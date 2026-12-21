@@ -1,0 +1,22 @@
+[
+  {
+    "id": "kt18-battlescribe",
+    "edition": "kt18",
+    "kind": "data",
+    "title": "Kill Team 2018 (BattleScribe)",
+    "file": "kt18-battlescribe.json",
+    "teams": 25,
+    "operatives": 436,
+    "importedAt": "2026-12-21T20:49:31.009Z"
+  },
+  {
+    "id": "kt24-ocr",
+    "edition": "kt24",
+    "kind": "data",
+    "title": "Kill Team 2024 (read from card scans)",
+    "file": "kt24-ocr.json",
+    "teams": 48,
+    "operatives": 437,
+    "importedAt": "2026-12-21T20:49:30.915Z"
+  }
+]

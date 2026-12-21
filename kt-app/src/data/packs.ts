@@ -1,9 +1,9 @@
-// Loading data packs (bundled in public/data by the importer, or picked from a file) into IndexedDB.
+// Loading data packs (bundled with the app by the importer, or picked from a file) into IndexedDB.
 import { db, type OperativeOverride } from '../core/db.ts';
 import { nowIso } from '../core/ids.ts';
 import { migrateMaps, migrateMatch, migratePack, migrateRoster } from '../core/migrations.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, MapsPack, MatchState, PackIndexEntry, Roster } from '../core/types.ts';
-import { HOSTED } from '../site.ts';
+import { DATA_URL, HOSTED } from '../site.ts';
 import { SAMPLE_PACKS } from './samples.ts';
 
 export interface TeamRef {
@@ -11,9 +11,9 @@ export interface TeamRef {
   team: AnyKillTeam;
 }
 
-async function fetchJson<T>(path: string): Promise<T | undefined> {
+async function fetchJson<T>(file: string): Promise<T | undefined> {
   try {
-    const r = await fetch(`${import.meta.env.BASE_URL}${path}`, { cache: 'no-cache' });
+    const r = await fetch(DATA_URL + file, { cache: 'no-cache' });
     if (!r.ok) return undefined;
     return (await r.json()) as T;
   } catch {
@@ -24,14 +24,16 @@ async function fetchJson<T>(path: string): Promise<T | undefined> {
 /** Copy bundled packs into IndexedDB when they're new or were re-imported. Returns what changed. */
 export async function syncBundledPacks(force = false): Promise<string[]> {
   const changed: string[] = [];
-  for (const s of SAMPLE_PACKS) if (!(HOSTED && s.edition === 'kt21') && !(await db.packs.get(s.id))) await db.packs.put(s);
-  if (HOSTED) return changed; // no packs are published with the site: people load their own files
-  const index = await fetchJson<PackIndexEntry[]>('data/index.json');
+  // The published site always comes with real data
+  if (!HOSTED) for (const s of SAMPLE_PACKS) if (!(await db.packs.get(s.id))) await db.packs.put(s);
+  const index = await fetchJson<PackIndexEntry[]>('index.json');
   for (const entry of index ?? []) {
     const current = await (entry.kind === 'maps' ? db.maps : db.packs).get(entry.id);
-    if (!force && current && entry.importedAt === current.source.importedAt) continue;
-    const pack = await fetchJson<DataPack | MapsPack>(`data/${entry.file}`);
-    if (!pack || (!force && current?.source.importedAt === pack.source.importedAt)) continue;
+    // Newer wins, so a pack you loaded from a file isn't replaced by an older bundled one
+    const have = force ? undefined : current?.source.importedAt;
+    if (have && entry.importedAt && have >= entry.importedAt) continue;
+    const pack = await fetchJson<DataPack | MapsPack>(entry.file);
+    if (!pack || (have && have >= pack.source.importedAt)) continue;
     await savePack(pack);
     changed.push(entry.title);
   }
@@ -50,9 +52,7 @@ async function savePack(json: DataPack | MapsPack): Promise<string> {
 }
 
 export async function importPackFile(file: File): Promise<string> {
-  const json = JSON.parse(await file.text()) as DataPack | MapsPack;
-  if (HOSTED && json && ('maps' in json || json.edition === 'kt21')) throw new Error('not needed here, KTDash already has the KT21 teams and the maps');
-  return `Imported ${await savePack(json)}`;
+  return `Imported ${await savePack(JSON.parse(await file.text()))}`;
 }
 
 export function overrideId(packId: string, teamId: string, opId: string): string {

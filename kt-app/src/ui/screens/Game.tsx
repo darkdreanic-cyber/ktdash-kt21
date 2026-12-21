@@ -35,7 +35,7 @@ function GameSetup() {
     const picked: (Roster | undefined)[] = [rosters.find((r) => r.id === a), rosters.find((r) => r.id === b)];
     const teams = (await Promise.all(picked.map(async (r) => (await loadTeam(r?.packId, r?.teamId)).team))) as [AnyKillTeam | undefined, AnyKillTeam | undefined];
     const missing = picked.find((r, i) => r && !teams[i]);
-    if (missing) return notify(`The kill team for ${missing.name} isn't loaded. Import its data pack first.`);
+    if (missing) return notify(`The kill team for ${missing.name} isn't loaded. Load its data in the Data tab first.`);
     let m = newMatch(edition, picked.map((r) => r?.name ?? 'Opponent').join(' vs '), rs.phases);
     const ops: MatchOperative[] = [];
     picked.forEach((r, i) => {

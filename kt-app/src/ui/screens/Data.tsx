@@ -15,7 +15,7 @@ export function DataScreen() {
   const overrides = useLiveQuery(() => db.overrides.count(), []) ?? 0;
   const reload = async () => {
     const changed = await syncBundledPacks(true);
-    notify(changed.length ? `Reloaded: ${changed.join(', ')}` : 'No bundled data found in data/index.json. Run npm run import first.');
+    notify(changed.length ? `Reloaded: ${changed.join(', ')}` : HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.');
   };
   const importFiles = async (files: File[]) => {
     const results: string[] = [];
@@ -37,8 +37,8 @@ export function DataScreen() {
                   <div className="font-semibold">{p.title}</div>
                   <div className="text-xs text-zinc-400">{EDITION_LABEL[p.edition]} · {p.source.label} · {p.source.importedAt.slice(0, 10)}</div>
                 </div>
-                {p.source.kind !== 'sample' && (
-                  <Button kind="danger" onClick={async () => { if (confirm(`Remove ${p.title}? Rosters using it will show as missing until you import it again.${HOSTED ? '' : ' Bundled packs come back when the app restarts.'}`)) await db.packs.delete(p.id); }}>Remove</Button>
+                {!HOSTED && p.source.kind !== 'sample' && (
+                  <Button kind="danger" onClick={async () => { if (confirm(`Remove ${p.title}? Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.`)) await db.packs.delete(p.id); }}>Remove</Button>
                 )}
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
@@ -57,13 +57,13 @@ export function DataScreen() {
         ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {!HOSTED && <Button kind="primary" onClick={reload}>Reload bundled data</Button>}
-        <FileButton multiple onFiles={importFiles}>Import data packs (.json)</FileButton>
+        <Button kind={HOSTED ? undefined : 'primary'} onClick={reload}>{HOSTED ? 'Reload data' : 'Reload bundled data'}</Button>
+        {!HOSTED && <FileButton multiple onFiles={importFiles}>Import data packs (.json)</FileButton>}
       </div>
       {HOSTED && (
         <p className="mt-2 text-sm text-zinc-400">
-          Kill team data isn't published with this site. Pick your own pack files (kt18-battlescribe.json, kt24-ocr.json) once on each device;
-          they stay in this browser and are never uploaded.
+          The KT24 data was read from card scans and can contain misreads, so check it against your cards. To correct a datacard, open it
+          and tap Edit; your corrections are kept on this device.
         </p>
       )}
       <SectionTitle>Backup</SectionTitle>

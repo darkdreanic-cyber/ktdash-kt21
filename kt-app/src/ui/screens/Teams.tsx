@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Weapon } from '../../core/types.ts';
+import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { equipmentFor, offeredTeams, useTeam, useTeams } from '../hooks.ts';
 import { isSamplePack } from '../../data/packs.ts';
@@ -16,6 +17,7 @@ function TeamList({ edition }: { edition: Edition }) {
   const { teams, packs, loading } = useTeams(edition);
   const openTeam = useApp((s) => s.openTeam);
   const setTab = useApp((s) => s.setTab);
+  const syncing = useApp((s) => s.syncing);
   const [q, setQ] = useState('');
   const onlySamples = teams.length > 0 && teams.every((t) => isSamplePack(t.packId));
   const groups = useMemo(() => {
@@ -26,9 +28,12 @@ function TeamList({ edition }: { edition: Edition }) {
       const k = factionName(t.packId, t.team.factionId);
       m.set(k, [...(m.get(k) ?? []), t]);
     }
-    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    const byFaction = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    // KT18: each faction is one kill team, so a heading per faction would only repeat its name
+    const oneEach = byFaction.length > 0 && byFaction.every(([f, list]) => list.length === 1 && list[0].team.name === f);
+    return oneEach ? [['', byFaction.flatMap(([, list]) => list)] as (typeof byFaction)[number]] : byFaction;
   }, [teams, packs, q]);
-  if (loading) return <Empty>Loading…</Empty>;
+  if (loading || (syncing && (onlySamples || !teams.length))) return <Empty>Loading kill teams…</Empty>;
   return (
     <div>
       {onlySamples && (
@@ -38,10 +43,10 @@ function TeamList({ edition }: { edition: Edition }) {
         </Card>
       )}
       <TextInput value={q} onChange={setQ} placeholder="Search kill teams" />
-      {groups.length === 0 && <div className="mt-4"><Empty>{q ? `No kill teams match “${q}”.` : 'No kill teams for this edition yet. Import your data from the Data tab.'}</Empty></div>}
+      {groups.length === 0 && <div className="mt-4"><Empty>{q ? `No kill teams match “${q}”.` : HOSTED ? 'The kill team data could not be loaded. Check your connection, then use Reload data in the Data tab.' : 'No kill teams for this edition yet. Import your data from the Data tab.'}</Empty></div>}
       {groups.map(([faction, list]) => (
         <section key={faction}>
-          <SectionTitle>{faction}</SectionTitle>
+          {faction ? <SectionTitle>{faction}</SectionTitle> : <div className="mt-3" />}
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {list.map(({ packId, team }) => (
               <Card key={`${packId}/${team.id}`} onClick={() => openTeam(packId, team.id)}>
@@ -78,7 +83,7 @@ function TeamDetail({ edition, packId, teamId }: { edition: Edition; packId: str
       </div>
       {team.needsReview && (
         <p className="mb-2 rounded-lg bg-yellow-900/30 p-2 text-sm text-yellow-200">
-          This kill team was read from your card PDFs by OCR. Check stats and weapons against the printed cards; tap Edit on a datacard to fix anything.
+          This kill team was read from card scans by OCR. Check stats and weapons against the printed cards; tap Edit on a datacard to fix anything.
         </p>
       )}
       <Tabs<TeamTab>

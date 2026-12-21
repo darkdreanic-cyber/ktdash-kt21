@@ -73,7 +73,8 @@ function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamR
   const openRoster = useApp((s) => s.openRoster);
   const [name, setName] = useState('');
   const options = [...teams].sort((a, b) => a.team.name.localeCompare(b.team.name)).map((t) => ({ value: `${t.packId}|${t.team.id}`, label: t.team.name }));
-  const [key, setKey] = useState(options[0]?.value ?? '');
+  const [picked, setPicked] = useState('');
+  const key = picked || (options[0]?.value ?? ''); // the teams may still be loading when this opens
   const create = async () => {
     const [packId, teamId] = key.split('|');
     const t = teams.find((x) => x.packId === packId && x.team.id === teamId)?.team;
@@ -93,11 +94,11 @@ function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamR
         <Select
           label="Kill team"
           value={key}
-          onChange={setKey}
+          onChange={setPicked}
           options={options}
         />
         <TextInput label="Roster name" value={name} onChange={setName} placeholder="e.g. Tuesday league list" />
-        <Button kind="primary" onClick={create}>Create</Button>
+        <Button kind="primary" onClick={create} disabled={!key}>Create</Button>
       </div>
     </Modal>
   );
@@ -113,7 +114,7 @@ function RosterEditor({ id }: { id: string }) {
   if (roster === null) return <Empty>This roster was deleted. <Button onClick={back}>Back</Button></Empty>;
   if (!roster || loading) return <Empty>Loading roster…</Empty>;
   const update = (fn: (r: Roster) => Partial<Roster>) => updateRoster(id, (r) => ({ ...r, ...fn(r) }));
-  if (!team) return <Empty>The kill team for this roster isn't loaded. Re-import its data pack. <Button onClick={back}>Back</Button></Empty>;
+  if (!team) return <Empty>The kill team for this roster isn't loaded. Load its data in the Data tab. <Button onClick={back}>Back</Button></Empty>;
   const rs = ruleset(roster.edition);
   const issues = rs.validate(roster, team);
   const costs = rs.costs(roster, team);

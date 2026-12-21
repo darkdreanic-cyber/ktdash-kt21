@@ -252,7 +252,7 @@ export function importKt24Ocr(dir: string): DataPack {
   }
   const factions: Faction[] = [...groups].map((g) => ({ id: g, name: GROUP_FACTIONS[g] ?? titleCase(g) })).sort((a, b) => a.name.localeCompare(b.name));
   return {
-    id: 'kt24-ocr', edition: 'kt24', schemaVersion: DATA_SCHEMA_VERSION, title: 'Kill Team 2024 (read from your card PDFs)',
+    id: 'kt24-ocr', edition: 'kt24', schemaVersion: DATA_SCHEMA_VERSION, title: 'Kill Team 2024 (read from card scans)',
     source: { kind: 'ocr', label: 'OCR of printed deck PDFs — review before relying on it', importedAt: new Date().toISOString(), files },
     factions, teams,
   };

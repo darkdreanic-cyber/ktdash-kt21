@@ -2,6 +2,9 @@
 // data and its own rosters, so this app links to it instead of keeping a second copy of the KT21 teams and rosters.
 export const HOSTED = import.meta.env.MODE === 'site';
 
+/** Folder with index.json and the data packs. The published ones are in KTDash's own data folder. */
+export const DATA_URL = HOSTED ? '../data/' : `${import.meta.env.BASE_URL}data/`;
+
 /** KTDash pages, relative to app/index.html. */
 export const KTDASH = {
   home: '../index.html',

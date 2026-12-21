@@ -28,8 +28,18 @@ list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in 
 
 - **Kill Team 2021 and maps link to KTDash**, which has newer KT21 data, its own rosters and better map tools.
   Only the KT21 dice calculator is kept.
-- **No data packs are included.** `public/` is not copied; people load their own pack files under **Data**.
+- **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
+  `public/` is not copied.
 - Fonts, icons, install manifest and service worker are KTDash's.
+
+To update the published KT24 data, import it there and refresh the offline list:
+
+```bash
+npm run import -- --kt24-ocr data-raw/kt24-ocr --out ../data
+node scripts/site-sw.ts
+```
+
+Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
 Links can open an edition or tab directly: `app/index.html#kt18`, `#kt24/data`.
 

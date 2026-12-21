@@ -24,12 +24,15 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 ];
 
 export function App() {
-  const { edition, setEdition, tab, setTab, toast, notify } = useApp();
+  const { edition, setEdition, tab, setTab, toast, notify, syncDone } = useApp();
   const match = useMatch((s) => s.match);
   const closeMatch = useMatch((s) => s.close);
   useEffect(() => {
-    void syncBundledPacks().then((changed) => changed.length && notify(`Loaded ${changed.join(', ')}`));
-  }, [notify]);
+    syncBundledPacks()
+      .then((changed) => { if (changed.length) notify(`Loaded ${changed.join(', ')}`); })
+      .catch((e: Error) => notify(`Kill team data could not be saved: ${e.message}`))
+      .finally(syncDone);
+  }, [notify, syncDone]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => notify(null), 3500);

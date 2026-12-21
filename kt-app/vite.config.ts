@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: [react(), tailwindcss(), ...(site ? [ktdashHead()] : [])],
-    // The published build never copies public/: the data packs there are for your own machine only.
+    // The published build reads the packs in KTDash's data folder (../data), so public/ isn't copied.
     publicDir: site ? false : 'public',
     build: {
       target: 'es2022',

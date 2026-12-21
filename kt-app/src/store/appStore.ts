@@ -12,12 +12,15 @@ interface AppState {
   /** Roster open in the editor; also the one a new game starts with. */
   rosterId: string | null;
   toast: string | null;
+  /** The bundled kill team data is still being read. */
+  syncing: boolean;
   setEdition: (e: Edition) => void;
   setTab: (t: Tab) => void;
   openTeam: (packId: string, teamId: string) => void;
   closeTeam: () => void;
   openRoster: (id: string | null) => void;
   notify: (msg: string | null) => void;
+  syncDone: () => void;
 }
 
 const EDITION_KEY = 'kt-app.edition';
@@ -52,6 +55,7 @@ export const useApp = create<AppState>((set) => ({
   team: null,
   rosterId: null,
   toast: null,
+  syncing: true,
   setEdition: (edition) => {
     saveEdition(edition);
     set({ edition, team: null, rosterId: null });
@@ -61,4 +65,5 @@ export const useApp = create<AppState>((set) => ({
   closeTeam: () => set({ team: null }),
   openRoster: (rosterId) => set({ rosterId, tab: 'rosters' }),
   notify: (toast) => set({ toast }),
+  syncDone: () => set({ syncing: false }),
 }));
