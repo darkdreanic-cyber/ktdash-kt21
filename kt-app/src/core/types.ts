@@ -1,0 +1,349 @@
+// Shared, edition-agnostic data model. Edition-specific stat/weapon shapes live here as
+// plain interfaces so data packs, rosters and matches can be typed without importing a ruleset.
+
+export type Edition = 'kt18' | 'kt21' | 'kt24';
+export const EDITIONS: readonly Edition[] = ['kt18', 'kt21', 'kt24'];
+export const EDITION_LABEL: Record<Edition, string> = {
+  kt18: 'Kill Team 2018',
+  kt21: 'Kill Team 2021',
+  kt24: 'Kill Team 2024',
+};
+
+/** Bump when the shape of a stored record changes; add a migration in core/migrations.ts. */
+export const DATA_SCHEMA_VERSION = 1;
+export const ROSTER_SCHEMA_VERSION = 1;
+export const MATCH_SCHEMA_VERSION = 1;
+
+export type SourceKind = 'battlescribe' | 'ktdash' | 'ocr' | 'manual' | 'sample';
+
+export interface SourceInfo {
+  kind: SourceKind;
+  label: string;
+  importedAt: string;
+  files?: string[];
+}
+
+export interface RuleText {
+  id: string;
+  name: string;
+  text: string;
+  kind?: 'ability' | 'action' | 'rule';
+  /** Action point cost for KT21/KT24 unique actions. */
+  ap?: number;
+}
+
+export type PloyKind = 'strategic' | 'tactical' | 'strategy' | 'firefight';
+
+export interface Ploy {
+  id: string;
+  name: string;
+  kind: PloyKind;
+  cp: number;
+  text: string;
+  needsReview?: boolean;
+}
+
+export interface EquipmentItem<P = unknown> {
+  id: string;
+  name: string;
+  text: string;
+  /** KT21: equipment points. KT18: points. KT24: unused (fixed 4 selections). */
+  cost?: number;
+  category?: string;
+  weapon?: Weapon<P>;
+  needsReview?: boolean;
+}
+
+export interface TacOp {
+  id: string;
+  name: string;
+  archetype: string;
+  text: string;
+}
+
+export interface Faction {
+  id: string;
+  name: string;
+}
+
+// ---------- edition stat lines ----------
+
+export interface Kt18Stats {
+  M: number; WS: number; BS: number; S: number; T: number; W: number; A: number; Ld: number; Sv: number;
+  /** Invulnerable save, when an ability grants one. */
+  inv?: number;
+}
+
+export type MoveShape = 'triangle' | 'circle' | 'square' | 'pentagon';
+
+export interface Kt21Stats {
+  /** Move in inches (shape count x shape size). */
+  M: number;
+  mShape: MoveShape;
+  mCount: number;
+  APL: number; GA: number; DF: number; SV: number; W: number;
+}
+
+export interface Kt24Stats {
+  APL: number; move: number; save: number; wounds: number;
+}
+
+// ---------- weapon profiles ----------
+
+export interface Kt18WeaponProfile {
+  name?: string;
+  /** Range in inches; null for melee. */
+  range: number | null;
+  /** e.g. "Rapid Fire 1", "Assault 2", "Melee", "Grenade D6". */
+  type: string;
+  S: string;
+  AP: number;
+  D: string;
+  abilities?: string;
+}
+
+export interface Kt21WeaponProfile {
+  name?: string;
+  A: number;
+  /** BS for ranged, WS for melee. */
+  hit: number;
+  D: number;
+  DC: number;
+  /** Special rules, e.g. ["AP1", "Lethal 5+", "Rng ⬟"]. */
+  SR: string[];
+  /** Critical hit rules, e.g. ["MW2", "P1", "Rending"]. */
+  crit?: string[];
+}
+
+export interface Kt24WeaponProfile {
+  name?: string;
+  atk: number;
+  hit: number;
+  dmg: number;
+  crit: number;
+  /** Weapon rules, e.g. ["Range 8\"", "Lethal 5+", "Piercing 1"]. */
+  wr: string[];
+}
+
+export interface Weapon<P> {
+  id: string;
+  name: string;
+  type: 'ranged' | 'melee';
+  profiles: P[];
+  /** KT18 points cost of the wargear. */
+  cost?: number;
+  isDefault?: boolean;
+}
+
+export interface OperativeType<S, P> {
+  id: string;
+  name: string;
+  stats: S;
+  keywords: string[];
+  weapons: Weapon<P>[];
+  abilities: RuleText[];
+  /** KT18 points per model (without wargear). */
+  cost?: number;
+  /** Max of this operative type per kill team (or fire team for KT21 compendium teams). */
+  max?: number;
+  isLeader?: boolean;
+  fireteamId?: string;
+  /** KT18: specialisms the model can take. KT21: Spec Ops specialisms. */
+  specialisms?: string[];
+  baseSize?: number;
+  /** Team equipment/wargear ids this operative may take (KT18 wargear). Undefined = any. */
+  equipmentIds?: string[];
+  needsReview?: boolean;
+  notes?: string;
+}
+
+export interface FireTeam {
+  id: string;
+  name: string;
+  archetypes?: string[];
+  /** How many times this fire team may be picked. */
+  max?: number;
+}
+
+export interface KillTeamBase<E extends Edition, S, P> {
+  id: string;
+  edition: E;
+  factionId: string;
+  name: string;
+  /** Team keyword, e.g. "KOMMANDO". */
+  keyword?: string;
+  archetypes?: string[];
+  /** Human-readable composition from the source (selection rules vary too much to encode generically). */
+  composition?: string;
+  fireteams?: FireTeam[];
+  operatives: OperativeType<S, P>[];
+  ploys: Ploy[];
+  equipment: EquipmentItem<P>[];
+  rules: RuleText[];
+  tacOps?: TacOp[];
+  needsReview?: boolean;
+}
+
+export type Kt18Team = KillTeamBase<'kt18', Kt18Stats, Kt18WeaponProfile>;
+export type Kt21Team = KillTeamBase<'kt21', Kt21Stats, Kt21WeaponProfile>;
+export type Kt24Team = KillTeamBase<'kt24', Kt24Stats, Kt24WeaponProfile>;
+export type AnyKillTeam = Kt18Team | Kt21Team | Kt24Team;
+
+export type Kt18Operative = OperativeType<Kt18Stats, Kt18WeaponProfile>;
+export type Kt21Operative = OperativeType<Kt21Stats, Kt21WeaponProfile>;
+export type Kt24Operative = OperativeType<Kt24Stats, Kt24WeaponProfile>;
+export type AnyOperative = Kt18Operative | Kt21Operative | Kt24Operative;
+
+export interface DataPack {
+  id: string;
+  edition: Edition;
+  schemaVersion: number;
+  title: string;
+  source: SourceInfo;
+  factions: Faction[];
+  teams: AnyKillTeam[];
+  universalEquipment?: EquipmentItem[];
+  tacOps?: TacOp[];
+}
+
+// ---------- rosters ----------
+
+export interface RosterOperative {
+  uid: string;
+  typeId: string;
+  /** Custom name for the model. */
+  name?: string;
+  weaponIds: string[];
+  /** KT21: per-operative equipment (EP). KT18: extra wargear ids. */
+  equipmentIds: string[];
+  /** KT18 specialism or KT21 Spec Ops specialism. */
+  specialism?: string;
+  /** KT18 campaign level 1-4. */
+  level?: number;
+  notes?: string;
+}
+
+export interface Roster {
+  id: string;
+  edition: Edition;
+  schemaVersion: number;
+  name: string;
+  packId: string;
+  teamId: string;
+  operatives: RosterOperative[];
+  /** KT24: up to 4 team-level equipment selections. */
+  equipmentIds: string[];
+  settings: {
+    /** KT18 points limit (100 core, 125 elites, 200 commanders). */
+    pointsLimit?: number;
+  };
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Issue {
+  level: 'error' | 'warn' | 'info';
+  code: string;
+  message: string;
+  uid?: string;
+}
+
+// ---------- matches ----------
+
+export type Order = 'engage' | 'conceal';
+
+export interface MatchOperative {
+  uid: string;
+  side: 0 | 1;
+  typeId: string;
+  name: string;
+  maxWounds: number;
+  wounds: number;
+  incapacitated: boolean;
+  activated: boolean;
+  /** KT21/KT24 order. */
+  order?: Order;
+  /** KT24: counteracted this turning point. */
+  counteracted?: boolean;
+  /** KT18 state. */
+  fleshWounds?: number;
+  shaken?: boolean;
+  readied?: boolean;
+  notes?: string;
+}
+
+export interface MatchSide {
+  name: string;
+  rosterId?: string;
+  /** The kill team itself, so ploys and datacards still show if the roster is deleted. */
+  packId?: string;
+  teamId?: string;
+  teamName?: string;
+  cp: number;
+  /** VP per category key (see ruleset vpCategories). */
+  vp: Record<string, number>;
+  /** ploy id -> turning point it was last used. */
+  ployUsage: Record<string, number>;
+  /** KT18: broken; KT24: secret primary op and kill grade. */
+  broken?: boolean;
+  primaryOp?: 'crit' | 'tac' | 'kill';
+  startingOperatives: number;
+}
+
+export interface LogEntry {
+  at: string;
+  turn: number;
+  msg: string;
+}
+
+export interface MatchState {
+  id: string;
+  edition: Edition;
+  schemaVersion: number;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Battle round (KT18) or turning point (KT21/KT24). 0 = setup. */
+  turn: number;
+  phase: string;
+  initiative: 0 | 1 | null;
+  sides: [MatchSide, MatchSide];
+  operatives: MatchOperative[];
+  log: LogEntry[];
+  finished: boolean;
+  /** Small edition-specific bookkeeping, e.g. which turn CP was last granted. */
+  meta?: Record<string, number | string | boolean>;
+}
+
+export interface MapEntry {
+  id: string;
+  pack: string;
+  packName: string;
+  title: string;
+  killzone: string;
+  boardInches: [number, number];
+  image?: string;
+  thumb?: string;
+  note?: string;
+  editions: Edition[];
+}
+
+export interface MapsPack {
+  id: string;
+  schemaVersion: number;
+  source: SourceInfo;
+  maps: MapEntry[];
+}
+
+export interface PackIndexEntry {
+  id: string;
+  edition?: Edition;
+  kind: 'data' | 'maps';
+  title: string;
+  file: string;
+  /** The pack's source.importedAt: lets the app skip downloading packs it already has. */
+  importedAt?: string;
+  teams?: number;
+  operatives?: number;
+}

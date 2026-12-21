@@ -1,0 +1,74 @@
+// Import your own Kill Team data into public/data so the app can load it offline.
+//
+//   npm run import -- --kt18 "C:\Users\you\BattleScribe\data\Warhammer 40,000 Kill Team (2018)"
+//                     --ktdash "C:\Users\you\Downloads\ktdash-2\ktdash-offline"
+//                     --kt24-ocr data-raw/kt24-ocr
+//                     --no-images   (map data without copying the map pictures)
+//
+// Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type { DataPack, MapsPack, PackIndexEntry } from '../../src/core/types.ts';
+import { importKt18Catalogs } from './battlescribe18.ts';
+import { importKtdash21 } from './ktdash21.ts';
+import { importKt24Ocr } from './kt24ocr.ts';
+import { importKtdashMaps } from './maps.ts';
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i < 0) return undefined;
+  const value = process.argv[i + 1];
+  if (!value || value.startsWith('--')) throw new Error(`--${name} needs a folder after it`);
+  return value;
+}
+
+const out = resolve(arg('out') ?? 'public/data');
+mkdirSync(out, { recursive: true });
+const indexPath = join(out, 'index.json');
+const index: PackIndexEntry[] = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : [];
+
+function save(entry: PackIndexEntry, body: DataPack | MapsPack) {
+  writeFileSync(join(out, entry.file), JSON.stringify(body));
+  const i = index.findIndex((e) => e.id === entry.id);
+  if (i >= 0) index[i] = entry;
+  else index.push(entry);
+  const counts = 'maps' in body ? `${body.maps.length} maps` : `${entry.teams} kill teams, ${entry.operatives} operatives`;
+  console.log(`✔ ${entry.title}: ${counts} -> ${entry.file}`);
+}
+
+function dataEntry(p: DataPack): PackIndexEntry {
+  return {
+    id: p.id, edition: p.edition, kind: 'data', title: p.title, file: `${p.id}.json`,
+    teams: p.teams.length, operatives: p.teams.reduce((a, t) => a + t.operatives.length, 0),
+    importedAt: p.source.importedAt,
+  };
+}
+
+const kt18 = arg('kt18');
+if (kt18) {
+  const pack = importKt18Catalogs(kt18);
+  save(dataEntry(pack), pack);
+}
+
+const ktdash = arg('ktdash');
+if (ktdash) {
+  const dataFile = existsSync(join(ktdash, 'data', 'kt21.js')) ? join(ktdash, 'data', 'kt21.js') : ktdash;
+  const pack = importKtdash21(dataFile);
+  save(dataEntry(pack), pack);
+  if (existsSync(join(ktdash, 'data', 'maps.js'))) {
+    const maps = importKtdashMaps(ktdash, process.argv.includes('--no-images') ? undefined : resolve(out, '..', 'maps'));
+    save({ id: maps.id, kind: 'maps', title: 'Killzone maps (KTDash)', file: `${maps.id}.json`, importedAt: maps.source.importedAt }, maps);
+  }
+}
+
+const kt24 = arg('kt24-ocr');
+if (kt24) {
+  const pack = importKt24Ocr(kt24);
+  save(dataEntry(pack), pack);
+}
+
+writeFileSync(indexPath, JSON.stringify(index, null, 2));
+if (!kt18 && !ktdash && !kt24) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder> and/or --kt24-ocr <folder>.');
+  process.exitCode = 1;
+}

@@ -1,0 +1,121 @@
+import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
+import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
+import { uid } from '../../core/ids.ts';
+import type { RulesetAdapter } from '../types.ts';
+import { KT24_START_CP, killOpVp, kt24KillGrades, primaryBonus } from './game.ts';
+import { KT24_RULES } from './rules.ts';
+
+export const KT24_EQUIPMENT_LIMIT = 4;
+const PHASES = ['Strategy', 'Firefight'];
+
+function typeOf(team: Kt24Team, typeId: string): Kt24Operative | undefined {
+  return team.operatives.find((o) => o.id === typeId);
+}
+
+export function isLeader(t: Kt24Operative | undefined): boolean {
+  return !!t && (t.isLeader || t.keywords.some((k) => k.toUpperCase() === 'LEADER'));
+}
+
+function derived(state: MatchState, side: 0 | 1): Record<string, number> {
+  const grades = kt24KillGrades(state);
+  const kill = killOpVp(grades[side], grades[1 - side], state.finished);
+  const vp = state.sides[side].vp;
+  const byOp: Record<string, number> = { crit: Math.min(6, vp.crit ?? 0), tac: Math.min(6, vp.tac ?? 0), kill };
+  const p = state.sides[side].primaryOp;
+  return { kill, killGrade: grades[side], primary: p ? primaryBonus(byOp[p]) : 0 };
+}
+
+export const kt24: RulesetAdapter<Kt24Team> = {
+  edition: 'kt24',
+  label: 'Kill Team 2024',
+  short: 'KT24',
+  turnLabel: 'Turning point',
+  maxTurns: 4,
+  phases: PHASES,
+  vpCategories: [
+    { key: 'crit', label: 'Crit Op', max: 6 },
+    { key: 'tac', label: 'Tac Op', max: 6 },
+  ],
+  maxVp: 21,
+  statColumns: [
+    { key: 'APL', label: 'APL' }, { key: 'move', label: 'MOVE' }, { key: 'save', label: 'SAVE' }, { key: 'wounds', label: 'WOUNDS' },
+  ],
+  formatStat(op, key) {
+    const s = op.stats;
+    if (!s[key as keyof typeof s]) return '?'; // not read from the card
+    if (key === 'move') return `${s.move}"`;
+    if (key === 'save') return `${s.save}+`;
+    return String(s[key as keyof typeof s]);
+  },
+  defaultRosterSettings: () => ({}),
+  newRosterOperative(type) {
+    return { uid: uid('op'), typeId: type.id, weaponIds: type.weapons.map((w) => w.id), equipmentIds: [] };
+  },
+  costs(roster) {
+    return [
+      { key: 'equipment', label: 'Equipment', value: roster.equipmentIds.length, limit: KT24_EQUIPMENT_LIMIT },
+      { key: 'ops', label: 'Operatives', value: roster.operatives.length },
+    ];
+  },
+  validate(roster, team) {
+    const issues: Issue[] = [];
+    if (roster.equipmentIds.length > KT24_EQUIPMENT_LIMIT) issues.push({ level: 'error', code: 'equipment', message: `At most ${KT24_EQUIPMENT_LIMIT} equipment selections.` });
+    if (new Set(roster.equipmentIds).size !== roster.equipmentIds.length) issues.push({ level: 'error', code: 'equipment-dup', message: 'Each equipment option can be selected once.' });
+    const leaders = roster.operatives.filter((o) => isLeader(typeOf(team, o.typeId)));
+    if (leaders.length > 1) issues.push({ level: 'error', code: 'leader', message: 'Only one LEADER operative is allowed.' });
+    if (leaders.length === 0 && team.operatives.some(isLeader)) issues.push({ level: 'warn', code: 'leader', message: 'No LEADER operative selected.' });
+    const counts = new Map<string, number>();
+    for (const o of roster.operatives) counts.set(o.typeId, (counts.get(o.typeId) ?? 0) + 1);
+    for (const [id, n] of counts) {
+      const t = typeOf(team, id);
+      if (!t) issues.push({ level: 'error', code: 'unknown', message: `Unknown operative type ${id}.` });
+      else if (t.max && n > t.max) issues.push({ level: 'error', code: 'max', message: `${t.name}: ${n} taken, max ${t.max}.` });
+    }
+    if (team.needsReview) issues.push({ level: 'info', code: 'review', message: 'This kill team was read from card images; check stats against your cards.' });
+    return issues;
+  },
+  matchOperatives(roster, team, side) {
+    return roster.operatives.map((ro) => {
+      const t = typeOf(team, ro.typeId);
+      const w = t?.stats.wounds || 1;
+      return {
+        uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
+        maxWounds: w, wounds: w, incapacitated: false, activated: false, counteracted: false, order: 'conceal' as const,
+      };
+    });
+  },
+  startMatch(state, teams) {
+    let s = state;
+    for (const side of [0, 1] as const) {
+      s = updateSide(s, side, (x) => ({
+        ...x, cp: KT24_START_CP, teamName: teams[side]?.name ?? x.teamName, startingOperatives: sideOperatives(state, side).length,
+      }));
+    }
+    return { ...s, meta: { ...s.meta, cpTurn: 0 } };
+  },
+  nextPhase(state) {
+    return advancePhase(state, PHASES, kt24.maxTurns, (s) => {
+      if (s.turn === 1) {
+        let out = s;
+        for (const side of [0, 1] as const) out = updateSide(out, side, (x) => ({ ...x, cp: x.cp + 1 }));
+        return log({ ...out, meta: { ...out.meta, cpTurn: 1 } }, 'Both players gain 1 CP');
+      }
+      return log({ ...s, initiative: null }, 'Roll off for initiative (CP is gained when you set it)');
+    });
+  },
+  applyDamage: applyWounds,
+  statusBadges(op) {
+    if (op.incapacitated) return ['Incapacitated'];
+    const b: string[] = [];
+    if (belowHalfWounds(op.wounds, op.maxWounds)) b.push('Injured: -2" Move, HIT +1');
+    if (op.counteracted) b.push('Counteracted');
+    return b;
+  },
+  derivedVp: derived,
+  totalVp(state, side) {
+    const vp = state.sides[side].vp;
+    const d = derived(state, side);
+    return Math.min(6, vp.crit ?? 0) + Math.min(6, vp.tac ?? 0) + d.kill + (state.finished ? d.primary : 0);
+  },
+  rules: KT24_RULES,
+};

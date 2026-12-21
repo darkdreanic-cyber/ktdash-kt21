@@ -23,9 +23,13 @@ version of KTDash limited to the 2021 edition of the game.
   Critical Ops and Sentries missions, killzone terrain and Killzone Register traits, Jungle
   Warfare cards, the Spec Ops campaign, Allied Games (4 players) and optional house rules.
   Click an underlined term to see the rule it refers to.
+- **KT18 & KT24** (`app/`): kill teams, rosters, a game tracker and rules for the 2018 and 2024
+  editions, and a dice calculator for all three. Their kill team data is not published here: load
+  your own data files under Data, once per device. Kill Team 2021 stays in the pages above.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
-  Backup & Restore, Save Backup File to keep a copy.
+  Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section has its own backup,
+  under Data.
 - After the first visit the site also works without a connection, and Edge or Chrome can
   install it as an app.
 
@@ -42,4 +46,7 @@ SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1).
 Kill Team and Warhammer 40,000 are trademarks of Games Workshop. This is an unofficial fan
 tool, not endorsed by Games Workshop; you need the official rules to play.
 
-This repository holds the built site only.
+This repository holds the built KTDash pages, and the source of the KT18 & KT24 section in `kt-app/`.
+After changing that source, run `npm run build:site` in `kt-app/`: it rebuilds `app/` and updates the
+offline file list in `sw.js`. After changing any other page, run `node kt-app/scripts/site-sw.ts` so
+that returning visitors get the new version.

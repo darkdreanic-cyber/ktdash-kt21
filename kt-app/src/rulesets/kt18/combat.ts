@@ -1,0 +1,134 @@
+// KT18 combat maths (8th-edition style rolls). Pure functions.
+import { expected, parseDiceExpr, type Dist, addTo } from '../../core/dice.ts';
+
+export function clampRoll(target: number): number {
+  return Math.min(7, Math.max(2, target));
+}
+
+/** Probability that a D6 meets `target`+ (natural 1 always fails, natural 6 always succeeds for hits/wounds). */
+export function pSuccess(target: number, natural6Succeeds = true): number {
+  if (target <= 2) return 5 / 6;
+  if (target >= 7) return natural6Succeeds ? 1 / 6 : 0;
+  return (7 - target) / 6;
+}
+
+/** Wound roll needed from Strength vs Toughness. */
+export function woundTarget(S: number, T: number): number {
+  if (S >= 2 * T) return 2;
+  if (S > T) return 3;
+  if (S === T) return 4;
+  if (2 * S <= T) return 6;
+  return 5;
+}
+
+export interface Kt18HitMods {
+  longRange?: boolean;
+  obscured?: boolean;
+  attackerFleshWounds?: number;
+  attackerBroken?: boolean;
+  overwatch?: boolean;
+  /** Extra modifier from abilities (+1 = easier). */
+  other?: number;
+}
+
+/** Hit roll required after modifiers. Modifiers apply to the roll, so -1 raises the target by 1. */
+export function hitTarget(skill: number, m: Kt18HitMods = {}): number {
+  if (m.overwatch) return 6;
+  let mod = m.other ?? 0;
+  if (m.longRange) mod -= 1;
+  if (m.obscured) mod -= 1;
+  mod -= m.attackerFleshWounds ?? 0;
+  if (m.attackerBroken) mod -= 1;
+  return clampRoll(skill - mod);
+}
+
+/** Save roll after AP (AP given as 0, -1, -2...), using the invulnerable save if it is better. */
+export function saveTarget(Sv: number, AP: number, inv?: number): number {
+  const armour = Sv - AP;
+  const best = inv ? Math.min(armour, inv) : armour;
+  return best;
+}
+
+export function pFailSave(target: number): number {
+  if (target >= 7) return 1;
+  if (target <= 2) return 1 / 6;
+  return (target - 1) / 6;
+}
+
+export interface Kt18AttackInput {
+  attacks: string;
+  skill: number;
+  S: number;
+  AP: number;
+  D: string;
+  T: number;
+  Sv: number;
+  inv?: number;
+  mods?: Kt18HitMods;
+}
+
+export interface Kt18AttackSummary {
+  hitOn: number;
+  woundOn: number;
+  saveOn: number;
+  expectedAttacks: number;
+  expectedHits: number;
+  expectedWounds: number;
+  expectedUnsaved: number;
+  expectedDamage: number;
+}
+
+export function kt18Attack(i: Kt18AttackInput): Kt18AttackSummary {
+  const hitOn = hitTarget(i.skill, i.mods);
+  const woundOn = woundTarget(i.S, i.T);
+  const saveOn = saveTarget(i.Sv, i.AP, i.inv);
+  const a = expected(parseDiceExpr(i.attacks));
+  const hits = a * pSuccess(hitOn);
+  const wounds = hits * pSuccess(woundOn);
+  const unsaved = wounds * pFailSave(saveOn);
+  return {
+    hitOn, woundOn, saveOn,
+    expectedAttacks: a,
+    expectedHits: hits,
+    expectedWounds: wounds,
+    expectedUnsaved: unsaved,
+    expectedDamage: unsaved * expected(parseDiceExpr(i.D)),
+  };
+}
+
+export interface InjuryInput {
+  /** Damage of the attack that removed the last wound (one die per point, highest counts). */
+  damage: number;
+  fleshWounds: number;
+  /** Shooting/psychic attack against an obscured target. */
+  obscuredShot?: boolean;
+  /** Extra modifier from abilities/weapons. */
+  other?: number;
+}
+
+/** Distribution of the modified injury result (highest of `damage` D6 plus modifiers). */
+export function injuryDist(i: InjuryInput): Dist {
+  const n = Math.max(1, i.damage);
+  const mod = i.fleshWounds - (i.obscuredShot ? 1 : 0) + (i.other ?? 0);
+  const out: Dist = new Map();
+  for (let v = 1; v <= 6; v++) {
+    const p = (v / 6) ** n - ((v - 1) / 6) ** n; // P(max == v)
+    addTo(out, v + mod, p);
+  }
+  return out;
+}
+
+/** As pOutOfAction, for a damage characteristic such as "D3" (averaged over its results). */
+export function pOutOfActionFor(D: string, i: Omit<InjuryInput, 'damage'>): number {
+  let p = 0;
+  for (const [damage, q] of parseDiceExpr(D)) p += q * pOutOfAction({ ...i, damage });
+  return p;
+}
+
+/** Probability the model goes out of action (4+ after modifiers, or a fourth flesh wound). */
+export function pOutOfAction(i: InjuryInput): number {
+  if (i.fleshWounds >= 3) return 1;
+  let p = 0;
+  for (const [v, q] of injuryDist(i)) if (v >= 4) p += q;
+  return p;
+}

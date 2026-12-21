@@ -1,0 +1,42 @@
+{
+  "name": "kt-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline Kill Team companion: rosters, datacards, game tracking, maps and rules for KT18, KT21 and KT24.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:site": "tsc -b && vite build --mode site && node scripts/site-sw.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit && tsc -p tsconfig.scripts.json",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "import": "node scripts/import/run.ts",
+    "import:kt24-ocr": "python tools/kt24_ocr.py data-raw/kt24-ocr",
+    "cap:sync": "npm run build && cap sync",
+    "cap:android": "npm run cap:sync && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0",
+    "dexie": "^4.2.0",
+    "dexie-react-hooks": "^1.1.7",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.0"
+  }
+}

@@ -1,0 +1,18 @@
+# Bulky or generated content Claude Code should not read.
+node_modules/
+dist/
+android/
+ios/
+package-lock.json
+*.tsbuildinfo
+
+# Raw catalogs and imported packs: read tests/fixtures instead.
+data-raw/
+public/data/*.json
+public/maps/
+*.cat
+*.catz
+*.gst
+*.gstz
+*.rosz
+*.pdf

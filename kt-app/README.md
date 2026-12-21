@@ -1,0 +1,94 @@
+# KT App
+
+An offline Kill Team companion for **Kill Team 2018, 2021 and 2024**: browse datacards, build and validate
+rosters, track games (CP, VP, wounds, orders, injuries), look up rules and killzone maps, and run exact dice odds.
+Each edition has its own rules engine, so mechanics never mix.
+
+Stack: Vite · React 19 · TypeScript · Tailwind CSS v4 · Capacitor (Android) · Dexie (IndexedDB) · Zustand.
+
+## Quick start
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm test             # rules engines, dice maths, importers (node:test, no extra deps)
+npm run build        # static build in dist/ (works offline, any browser)
+npm run build:site   # the KT18 & KT24 section of the KTDash site, in ../app (see below)
+```
+
+Needs Node 22.18 or newer (the importer and tests run TypeScript directly).
+
+The app opens with three small invented sample teams. To load your own data, import it (below), then
+restart the dev server or rebuild, and tap **Data → Reload bundled data**.
+
+## The published site
+
+`npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to KTDash's offline
+list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
+
+- **Kill Team 2021 and maps link to KTDash**, which has newer KT21 data, its own rosters and better map tools.
+  Only the KT21 dice calculator is kept.
+- **No data packs are included.** `public/` is not copied; people load their own pack files under **Data**.
+- Fonts, icons, install manifest and service worker are KTDash's.
+
+Links can open an edition or tab directly: `app/index.html#kt18`, `#kt24/data`.
+
+## Importing your data
+
+Data packs are generated from files you own and written to `public/data/` (git-ignored, because datacard
+and rules text belong to Games Workshop).
+
+```bash
+# Kill Team 2018 — BattleScribe (BSData) catalogues
+npm run import -- --kt18 "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill Team (2018)"
+
+# Kill Team 2021 + killzone maps — KTDash offline build (reads data/kt21.js, data/maps.js, copies maps/)
+npm run import -- --ktdash "C:\Users\<you>\Downloads\ktdash-2\ktdash-offline"   # add --no-images to skip the pictures
+
+# Kill Team 2024 — OCR your printed-deck PDFs, then import the drafts
+pip install pillow          # plus Poppler (pdftoppm) and Tesseract on PATH
+python tools/kt24_ocr.py data-raw/kt24-ocr "C:\...\Decks and Datacards\2024\xenos.Aug26\PDF\en\Kommandos\Kommandos Deck EasyCut RAug26.pdf" ...
+npm run import -- --kt24-ocr data-raw/kt24-ocr
+```
+
+KT24 datacards are read from card images, so every KT24 operative is marked **Check vs card**. Open a
+datacard, tap **Edit**, fix anything OCR misread, then **Save and mark checked**. Edits are stored as
+overrides on the device, so re-importing never overwrites them. Cards whose title OCR could not read are
+listed as **Name not read** with their full text.
+
+You can also load a pack file directly in the app: **Data → Import data packs (.json)**.
+
+## Android (Capacitor)
+
+```bash
+npx cap add android      # first time only
+npm run cap:android      # build, sync and open Android Studio
+```
+
+For a desktop window, open `dist/index.html` through any static server (e.g. `npx serve dist`) in Edge
+or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
+
+## What's where
+
+| Path | Contents |
+| :-- | :-- |
+| `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
+| `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring, rule summaries) + `CLAUDE.md` |
+| `src/ui/` | React screens: Teams, Rosters, Game, Rules (+ dice calculator), Maps, Data |
+| `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KT24 OCR drafts |
+| `tools/kt24_ocr.py` | Turns KT24 EasyCut deck PDFs into draft JSON (Tesseract) |
+| `tests/` | `node:test` suites; fixtures are invented |
+
+See `SCHEMA.md` for the data model and `CLAUDE.md` for Claude Code conventions.
+
+## Rules coverage
+
+| | KT18 | KT21 | KT24 |
+| :-- | :-- | :-- | :-- |
+| Roster checks | points limit, 20 models, Leader + 3 specialists, unique specialisms, per-model max | 10 EP, one LEADER, duplicate equipment, fire-team count, per-type max | 4 equipment picks (unique), one LEADER, per-type max |
+| Game tracker | battle rounds/phases, CP per round, injury roll → flesh wound / out of action, shaken, readied, broken-test helper | TPs, leader CP, orders, injured, ploys once per TP, primary/Tac Ops/painted (max 20) | TPs, CP by initiative, orders, counteract, injured, kill grade → Kill Op, Crit/Tac Op, primary bonus |
+| Dice calculator | hit/wound/save, injury odds | exact shooting odds incl. AP, P, Lethal, Rending, MW, re-rolls, cover; fight estimate | exact shooting odds incl. Accurate, Piercing (Crits), Devastating, Severe, Punishing, Saturate, cover, obscured; fight estimate |
+
+Rule summaries in the app are short and written for this project. Your rulebooks, FAQs and the latest
+balance dataslate always take precedence; some numbers (e.g. KT18 starting CP) vary by mission pack and
+can be adjusted with the steppers during a game.

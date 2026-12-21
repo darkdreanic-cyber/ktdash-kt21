@@ -2,8 +2,11 @@
  * KTDash Offline service worker. Keeps the app working without a connection when it
  * is served from a web server. Not used when the files are opened straight from disk.
  */
-var CACHE = 'ktdash21-82822cb31084';
+var CACHE = 'ktdash21-82f7abbc76fc';
 var CORE = [
+ "app/assets/index-B9zWIx2k.js",
+ "app/assets/index-CImpWVOv.css",
+ "app/index.html",
  "about.html",
  "compendium.html",
  "css/bootstrap-print.min.css",
@@ -144,7 +147,9 @@ self.addEventListener('fetch', function (e) {
 	if (req.method !== 'GET') return;
 	var url = new URL(req.url);
 	if (url.origin !== self.location.origin) return;
-	e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+	// The server answers a folder address with its index.html; the cache only knows the file
+	var wanted = url.pathname.slice(-1) === '/' ? new URL('index.html', url).href : req;
+	e.respondWith(caches.match(wanted, { ignoreSearch: true }).then(function (hit) {
 		if (hit) return hit;
 		return fetch(req).then(function (res) {
 			if (res && res.ok && (url.pathname.indexOf('/img/') >= 0 || url.pathname.indexOf('/maps/') >= 0)) {

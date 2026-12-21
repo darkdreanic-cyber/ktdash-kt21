@@ -1,0 +1,33 @@
+{
+  "team": "Vanguard Cell",
+  "group": "imperium",
+  "source": "ocr",
+  "cards": [
+    { "kind": "cover", "page": 1, "text": "VANGUARD CELL\nKILL TEAM\n| ARCHETYPES: INFLTRATION RECON =\nOPERATIVES\nN. 1 VANGUARD® SERGEANT operative\nN. 5 VANGUARD® operatives selected from the following list:\n° TROOPER e SPOTTER" },
+    {
+      "kind": "datacard", "page": 2, "name": "VANGUARD SERGEANT EE",
+      "stats": { "apl": 3, "move": 6, "save": 4, "wounds": 9 },
+      "weapons": [
+        { "name": "Pulse rifle (single)", "type": "ranged", "atk": 4, "hit": 3, "dmg": [3, 4], "wr": [] },
+        { "name": "Pulse rifle (burst)", "type": "ranged", "atk": 5, "hit": 4, "dmg": [3, 4], "wr": ["Torrent 1\""] },
+        { "name": "Bayonet", "type": "melee", "atk": 3, "hit": 4, "dmg": [3, 4], "wr": [] }
+      ],
+      "blocks": [{ "kind": "ability", "name": "Command", "text": "Invented fixture text." }],
+      "keywords": ["VANGUARO", "IMPERIUM", "LEADER", "SERGEANT"], "baseSize": 28
+    },
+    {
+      "kind": "datacard", "page": 2, "name": "VANGUARD SERGEANT",
+      "stats": { "apl": 1, "move": null, "save": null, "wounds": 3 },
+      "weapons": [], "blocks": [{ "kind": "ability", "name": "Steady Aim", "text": "Continued invented text." }], "keywords": [], "baseSize": null
+    },
+    {
+      "kind": "datacard", "page": 3, "name": "TROOPER",
+      "stats": { "apl": 2, "move": 6, "save": null, "wounds": 8 },
+      "weapons": [{ "name": "Pulse carbine", "type": "ranged", "atk": 4, "hit": 4, "dmg": [3, 4], "wr": ["Range 8\""] }],
+      "blocks": [], "keywords": ["VANGUARD", "IMPERIUM", "TROOPER"], "baseSize": 28
+    },
+    { "kind": "card", "page": 4, "header": "VANGUARD® FIREFIGHT PLOY", "title": "HOLD FAST", "text": "Invented fixture ploy text." },
+    { "kind": "card", "page": 4, "header": "VANGUARD® FACTION EQUIPMENT", "title": "", "text": "FLARE KIT\nInvented fixture equipment." },
+    { "kind": "card", "page": 4, "header": "VANGUARD® MARKER/TOKEN GUIDE", "title": "", "text": "Token" }
+  ]
+}
