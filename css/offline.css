@@ -251,6 +251,10 @@ span[ng-click^="updateOpW"] {
 }
 
 @media print {
+	/* A heading never ends a page or column with its text on the next one */
+	.printplain h2, .printplain h3, .printplain h4, .printplain h5, .printplain h6 {
+		break-after: avoid;
+	}
 	.ktsym, .KTSYM {
 		stroke: #000;
 	}
