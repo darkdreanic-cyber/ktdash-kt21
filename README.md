@@ -11,12 +11,15 @@ version of KTDash limited to the 2021 edition of the game.
 - Spec Ops narrative play: Battle Honours (rolled or chosen from the specialism and kill team
   tables), Battle Scars, Casualty and Recovery tests, and an After the Battle step on the
   Dashboard.
-- Maps: the killzone maps of 144 missions from the Kill Team 2021 books. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
+- Maps: 220 killzone maps from the Kill Team 2021 books and the Turning Point Tactics and CYRAC map packs. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
   (including your roster's operatives at their base sizes), and roll a random map,
   Critical Ops game or killzone layout (with simple shapes or a killzone's own terrain set).
 - Rules: a searchable rules reference (sequence of play, actions, orders, cover, weapon
-  special rules, terrain, and the Into the Dark additions), where a click on a rule term
-  shows the rule it refers to.
+  special rules, terrain, and the Into the Dark additions) with the Q2 2024 Balance Dataslate
+  and core rules errata, a line of sight check, Critical Ops, killzone terrain, Spec Ops and
+  Allied Games, where a click on a rule term shows the rule it refers to.
+- Kill team data checked against the Kill Team 2021 errata and the Q2 2024 Balance Dataslate
+  (the corrections are listed on the Rules page).
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy.
 - After the first visit the site also works without a connection, and Edge or Chrome can

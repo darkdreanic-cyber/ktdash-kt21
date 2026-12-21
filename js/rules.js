@@ -1,6 +1,10 @@
 /*
  * KTDash Offline: the Rules page. Its content comes from "The Kill Team '21 Reference" (v1.1) and
- * its "Into the Dark add-on" (v1.2), the two reference sheets in the Kill Team 2021 folder.
+ * its "Into the Dark add-on" (v1.2), the two reference sheets in the Kill Team 2021 folder, with
+ * the Core Rules update 2.1 and the Q2 2024 Balance Dataslate (Errata and FAQs folder), the
+ * community sheets for Critical Ops, Spec Ops, Allied Games and house rules, the terrain keys of
+ * the Turning Point Tactics and CYRAC map packs, and "L.O.S. rules for humans" (BoldlyRolling).
+ * The corrections made to the team data come from data/errata.js (window.KT21ERRATA).
  *
  * Text markup: {tri} {circle} {square} {pent} are the range symbols, **bold** is bold, and
  * [text|key] (or [key] when the text is the key) links to the rule with that key: clicking it
@@ -74,9 +78,17 @@
 		{
 			id: 'cover', title: 'Cover / Obscured', icon: 'fa-shield-alt', kind: 'defs',
 			items: [
-				{ key: 'cover', name: 'In cover', text: ['Operative within {tri} of terrain or other operative that cover line crosses.', 'Operatives not within {circle} of each other.'] },
+				{ key: 'cover', name: 'In cover', text: ['Operative within {tri} of terrain or other operative that cover line crosses.', 'Operatives not within {circle} of each other.', 'Another operative only gives cover if it is itself in the shooter\'s line of sight ([core errata|err-core]).'] },
 				{ key: 'obscured', name: 'Obscured', text: ['Further than {circle} from [heavy terrain|terrain-heavy] that cover line crosses, and shooter not within {tri} of the terrain.'] },
 				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice when shooting crosses operatives on [Engage|order-engage] order with a Wounds characteristic of 6 or more, unless in base contact.'] }
+			]
+		},
+		{
+			id: 'los-check', title: 'Line of Sight Check', icon: 'fa-question-circle', kind: 'flow',
+			intro: 'Answer the questions to find out whether an operative can be shot.',
+			note: 'Basic guidelines after "L.O.S. rules for humans" (\u00a9 2022 BoldlyRolling). Talk your intentions through with your opponent.',
+			items: [
+				{ key: 'los-check-tool', name: 'Can I shoot it?', flow: 'los', text: ['Visible: can the shooter\'s head see any part of the target. Obscured: heavy terrain in the fire cone, target more than {circle} from it and shooter not within {tri} of it. Cover on a Conceal order: more than {circle} apart and target within {tri} of terrain the cover line crosses. Line of sight, visible, obscured, cover, fire cone.'] }
 			]
 		},
 		{
@@ -91,7 +103,7 @@
 			note: 'Cannot repeat the same action in one activation.',
 			items: [
 				{ key: 'action-move', name: 'Normal Move', ap: '1AP', text: ['Move up to move characteristic.', 'Not after [Fall Back|action-fall-back] or [Charge|action-charge], and not within [engagement range] (within {tri} of enemy operative).'] },
-				{ key: 'action-charge', name: 'Charge', ap: '1AP', text: ['Move up to move characteristic +{circle}. Must finish within [engagement range].', 'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range].'] },
+				{ key: 'action-charge', name: 'Charge', ap: '1AP', text: ['Move up to move characteristic +{circle}. Must finish within [engagement range].', 'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range].', 'If a rule lets it Charge from within [engagement range], it can move out of it, but must finish within engagement range of an enemy ([core errata|err-core]).'] },
 				{ key: 'action-fall-back', name: 'Fall Back', ap: '2AP', text: ['Move up to move characteristic. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'] },
 				{ key: 'action-dash', name: 'Dash', ap: '1AP', text: ['Move up to {square}.', 'Not after [Charge|action-charge] and not within [engagement range].'] },
 				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Remove objective marker from kill zone to carry it.', 'Not within [engagement range].'] },
@@ -100,7 +112,7 @@
 				{ key: 'action-pass', name: 'Pass', ap: '1AP', text: ['Can be repeated in the same activation.'] },
 				{ key: 'action-overwatch', name: 'Overwatch', ap: 'if no ready operatives', text: ['Perform a shooting attack, but worsen BS by 1.', 'Only on [Engage|order-engage] order and not within [engagement range].'] },
 				{ key: 'action-guard', name: 'Guard', ap: '1AP', itdOnly: true, text: ['After an enemy action, interrupt with [Overwatch|action-overwatch], [Fight|action-fight] or point-blank overwatch.', 'Point-blank overwatch is an [Overwatch|action-overwatch] within [engagement range], but the operative loses the ability to fight in combat for the remainder of the enemy activation.', '**Guard** ends when an enemy is within [engagement range], the order changes to [Conceal|order-conceal] or at the end of the Turning Point.'] },
-				{ key: 'action-hatchway-fight', name: 'Hatchway Fight', ap: '1AP', itdOnly: true, text: ['[Fight|action-fight] when not within [engagement range].', 'Base must touch the access point.', 'Enemy on the other side of and within {circle} of the access point.'] },
+				{ key: 'action-hatchway-fight', name: 'Hatchway Fight', ap: '1AP', itdOnly: true, text: ['[Fight|action-fight] when not within [engagement range].', 'Base must touch the access point.', 'Enemy on the other side of and within {circle} of the access point.', 'That enemy counts as within [engagement range] in all steps of the combat ([core errata|err-core]).'] },
 				{ key: 'action-operate-hatch', name: 'Operate Hatch', ap: '1AP', itdOnly: true, text: ['Open or close a [Hatchway|terrain-hatchway] within {tri}.', 'Can be used during a [Move|action-move] or [Dash|action-dash].'] }
 			]
 		},
@@ -110,7 +122,7 @@
 				{ key: 'rule-apx', name: 'APx', text: ['Remove x defence dice from target before roll.'] },
 				{ key: 'rule-barrage', name: 'Barrage', text: ['Cover is measured from above.'] },
 				{ key: 'rule-balanced', name: 'Balanced', text: ['Can re-roll one attack dice.'] },
-				{ key: 'rule-blast', name: 'Blast x', text: ['After shooting do shooting attacks against all operatives within x, no [Overwatch|action-overwatch].'], itd: ['Attacks gain [Lethal 5+|rule-lethal].'] },
+				{ key: 'rule-blast', name: 'Blast x', text: ['After the attack on the target, attack (same profile) every other operative visible to and within x of the original target: they are valid targets and can\'t be in [cover]. No [Overwatch|action-overwatch].'], itd: ['Attacks gain [Lethal 5+|rule-lethal].'] },
 				{ key: 'rule-brutal', name: 'Brutal', text: ['Opponent can only parry with crits.'] },
 				{ key: 'rule-ceaseless', name: 'Ceaseless', text: ['Can re-roll any or all results of 1.'] },
 				{ key: 'rule-fly', name: 'Fly', text: ['Can cross terrain and other operatives during a [Move|action-move] action without penalty.'] },
@@ -146,9 +158,10 @@
 				{ key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
 				{ key: 'terrain-vantage', name: 'Vantage Point', text: ['Enemy operatives in [light cover|terrain-light] are treated as having an [Engage|order-engage] order.'] },
 				{ key: 'terrain-climb', name: 'Climb', text: ['Within {tri} of climbable part of terrain. Round vertical distance UP to nearest {circle}.'] },
-				{ key: 'terrain-drop', name: 'Drop', text: ['Within {tri} of climbable part of terrain. Round vertical distance DOWN to nearest {circle}.'] },
-				{ key: 'terrain-jump', name: 'Jump', text: ['Roll 2+ to move between two terrain features, within {square} horizontally and {circle} vertically.'] },
-				{ key: 'terrain-wall', name: 'Wall', itdOnly: true, text: ['[Heavy|terrain-heavy], but provides obscuring or [cover] only when the cover line crosses the end or corner of the wall.', 'Cannot be moved over or through, regardless of other rules.'] },
+				{ key: 'terrain-scalable', name: 'Scalable', text: ['Terrain more than 2{circle} tall: when climbing it, a last increment of less than {circle} is ignored instead of rounded up ([core errata|err-core]).'] },
+				{ key: 'terrain-drop', name: 'Drop', text: ['Within {tri} of the edge, landing no more than 3{circle} lower.', 'Vertical distance counts toward the move, in increments of {circle} rounded DOWN (less than {circle} is ignored). Can [Dash|action-dash] during a drop ([core errata|err-core]).'] },
+				{ key: 'terrain-jump', name: 'Jump', text: ['Move between two terrain features, within {square} horizontally and {circle} vertically.', 'Jump tests pass automatically, no roll ([Balance Dataslate|bd-core]).'] },
+				{ key: 'terrain-wall', name: 'Wall', itdOnly: true, text: ['[Heavy|terrain-heavy], but provides obscuring or [cover] only when the cover line crosses the end or corner of the wall.', 'Cannot be moved over or through, regardless of other rules.', 'Measure distances around walls, but through them to areas of the killzone (its centre, drop zones; not objective markers or tokens) ([core errata|err-core]).'] },
 				{ key: 'terrain-hatchway', name: 'Hatchway', itdOnly: true, text: ['Is a [Wall|terrain-wall] when the hatch is closed.', 'Access point is [Accessible|terrain-accessible] when the hatch is open.'] },
 				{ key: 'terrain-accessible', name: 'Accessible', itdOnly: true, text: ['Move through a [Wall|terrain-wall] up to {tri} adjacent.', 'Part of the base must move through the accessible feature.'] }
 			]
@@ -164,8 +177,130 @@
 				{ key: 'itd-actions', name: 'New actions', text: ['[Guard|action-guard], [Hatchway Fight|action-hatchway-fight] and [Operate Hatch|action-operate-hatch].'] },
 				{ key: 'itd-terrain', name: 'New terrain', text: ['[Wall|terrain-wall], [Hatchway|terrain-hatchway] and [Accessible|terrain-accessible].'] }
 			]
+		},
+		{
+			id: 'dataslate', title: 'Balance Dataslate & Errata', icon: 'fa-balance-scale', kind: 'defs',
+			intro: 'The latest official changes: the Q2 2024 Balance Dataslate (the last one for Kill Team 2021) and the Core Rules update 2.1. Team changes are already in the kill team pages.',
+			items: [
+				{ key: 'bd-core', name: 'Core rules (Balance Dataslate)', text: ['No more than two operatives can be activated in a row in a Turning Point before the opponent has had a turn to activate a ready operative or [Overwatch|action-overwatch].', 'Movement can\'t be modified to less than 2{circle}, even when [injured].', '[Jump|terrain-jump] tests pass automatically.'] },
+				{ key: 'bd-equipment', name: 'Indirect equipment', text: ['Each equipment with the [Indirect|rule-indirect] rule (e.g. dynamite, krak grenade, fusion grenade) can be selected only once per battle. An operative that already has one (e.g. the Assault Grenadier Pathfinder) counts as that selection.'] },
+				{ key: 'bd-bheta-decima', name: 'Killzone: Bheta-Decima', text: ['Restricted line of sight: the target is not visible (instead of [obscured]).', 'Operatives set up outside the drop zone by a Tactical Ploy (e.g. Sneaky Git, Dimensional Translocation) must be wholly within 2{circle} of your drop zone.'] },
+				{ key: 'bd-army-lists', name: 'Replaced army lists', text: ['For balance, especially in tournaments: Hunter Clade replaces Forge World, Warpcoven replaces Thousand Sons, Void-Dancer Troupe replaces Troupe.'] },
+				{ key: 'bd-critops', name: 'Critical Operations 2022', text: ['Up to 16 VP from the mission objective (instead of 12) and 24 VP in total (instead of 20).', 'Each objective marker can be looted up to four times (instead of three), see [Loot|co-loot].'] },
+				{ key: 'err-core', name: 'Core rules update 2.1', text: ['During activations, control of objective markers and tokens is checked at the start and end of each action.', 'Bases or parts of the shooter\'s own miniature that block its view of the target are ignored.', 'Also changed: [cover], [Charge|action-charge], [Blast|rule-blast], [Drop|terrain-drop] and the new [Scalable|terrain-scalable] trait.'] },
+				{ key: 'err-itd', name: 'Into the Dark errata', itdOnly: true, text: ['[Wall|terrain-wall] distances and [Hatchway Fight|action-hatchway-fight] changed.', 'Close Quarters: ploys that set up operatives outside the drop zone (e.g. Sneaky Git, Dimensional Translocation) are used once per battle at the end of the Scouting step instead: an operative with the ploy\'s keyword, wholly within your drop zone and on a [Conceal|order-conceal] order, makes a free [Normal Move|action-move] and/or [Operate Hatch|action-operate-hatch], and its order can\'t change in Turning Point 1 (Wyrmblade Hiding: up to two Neophytes).'] }
+			]
+		},
+		errataSection(),
+		{
+			id: 'critical-ops', title: 'Critical Operations', icon: 'fa-trophy', kind: 'steps',
+			intro: 'Matched play with the Critical Ops card pack (community game sequence v1.0, 06/06/2023). Map cards and killzone layouts are on the Maps page; its Random tab picks a Critical Ops game.',
+			items: [
+				{ key: 'co-mission', name: 'Determine mission and map', text: ['Pick or roll a map card and a mission: A [Loot|co-loot], B [Secure|co-secure] or C [Capture|co-capture].'] },
+				{ key: 'co-killzone', name: 'Set up objective markers and killzone', text: ['Objective markers as on the map card. Set up the terrain and agree the traits of each feature and its parts.'] },
+				{ key: 'co-attacker', name: 'Determine attacker and defender', text: ['Roll off: the winner decides who is attacker. The defender selects a drop zone.'] },
+				{ key: 'co-kill-team', name: 'Select a kill team', text: ['From your matched roster, then reveal it. Each player gains 3CP, with or without a LEADER.'] },
+				{ key: 'co-tac-ops', name: 'Select Tac Ops', text: ['Secretly select three: up to one faction Tac Op, the rest from one archetype. Reveal each when it says; the archetype stays secret until then.'] },
+				{ key: 'co-equipment', name: 'Select equipment', text: ['Up to 10 points, assigned and revealed.'] },
+				{ key: 'co-barricades', name: 'Set up barricades', text: ['Defender first, alternate until two each: within {pent} of your drop zone, more than {circle} from other barricades, not on terrain (unless [Insignificant|terrain-insignificant]).'] },
+				{ key: 'co-operatives', name: 'Set up operatives', text: ['Split them into three groups as evenly as possible; declare any set-up outside the drop zone now.', 'Defender first, alternate a group at a time, wholly within the drop zone, each with an [order|orders].'] },
+				{ key: 'co-scouting', name: 'Scouting', text: ['Secretly pick Fortify, Infiltrate or Recon (cards or dice), reveal together; the attacker resolves first.', 'Fortify: the extra [barricade|terrain-barricades] can go on a [Vantage Point|terrain-vantage]. Recon: the free [Dash|action-dash] can use [FLY|rule-fly].'] },
+				{ key: 'co-battle', name: 'Play the battle', text: ['Initiative in Turning Point 1: Fortify beats Infiltrate, Infiltrate beats Recon, Recon beats Fortify; the same pick: the attacker decides.'] },
+				{ key: 'co-end', name: 'End the battle', text: ['After four Turning Points, even if one side has no operatives left. Most VP wins; a tie is a draw.'] }
+			],
+			note: 'Scoring: up to 4 VP a Turning Point and 12 in total from the mission, up to 2 VP from each Tac Op (6), 2 VP for a Battle Ready painted roster: 20 VP at most. [Balance Dataslate|bd-critops]: 16 from the mission, 24 in total.'
+		},
+		{
+			id: 'critops-missions', title: 'Critical Ops Missions', icon: 'fa-bullseye', kind: 'actions',
+			items: [
+				{ key: 'co-loot', name: 'A \u00b7 Loot', ap: '1AP', text: ['Mission action: while controlling an objective marker not looted this Turning Point; it is then looted this Turning Point. Each objective marker can be looted three times per battle (four: [Balance Dataslate|bd-critops]).', 'Score 1 VP each time a friendly operative performs Loot.'] },
+				{ key: 'co-secure', name: 'B \u00b7 Secure', ap: '1AP', text: ['Mission action: while controlling an objective marker; it is secured by your kill team until the enemy secures it.', 'At the end of each Turning Point, score 1 VP for each objective marker your kill team has secured.'] },
+				{ key: 'co-capture', name: 'C \u00b7 Capture', ap: '', text: ['At the end of each Turning Point (before scoring), each objective marker your operatives control is captured by your kill team. It stays yours even with no friendly operative within {circle} of it, until enemy operatives control it.', 'At the end of each Turning Point, score 1 VP for each objective marker your kill team has captured.'] }
+			]
+		},
+		{
+			id: 'killzone-terrain', title: 'Killzone Terrain', icon: 'fa-industry', kind: 'defs',
+			intro: 'The killzones of the map packs on the Maps page, where each map has a Terrain key. From the Turning Point Tactics pack; the CYRAC notes are that pack\'s own rules.',
+			items: [
+				{ key: 'kz-octarius', name: 'Octarius', text: ['Ramshackle walls and barricades: [Light|terrain-light], [traversable|terrain-traversable]; walls have doors (move through) and hatches (climb or drop through). Oil pump: [Heavy|terrain-heavy], tap [Insignificant|terrain-insignificant].', 'Scrap piles: light and can\'t be climbed over: use [Scramble Over|kz-scramble-over] or [Charge Over|kz-charge-over].'] },
+				{ key: 'kz-scramble-over', name: 'Scramble Over (1AP)', text: ['Within {tri} of a scrap pile: a [Normal Move|action-move] as if it can [FLY|rule-fly] with unlimited Movement, ending within {tri} of the scrap pile, crossing no other terrain. It can pass through but not end within [engagement range].', 'Not from within engagement range, nor in an activation with a [Fall Back|action-fall-back] or [Charge|action-charge].'] },
+				{ key: 'kz-charge-over', name: 'Charge Over (1AP)', text: ['Within {tri} of a scrap pile: a [Charge|action-charge] as if it can [FLY|rule-fly] with unlimited Movement, ending within {tri} of the scrap pile, crossing no other terrain.', 'Not on a [Conceal|order-conceal] order or from within engagement range, nor in an activation with a [Normal Move|action-move] or [Fall Back|action-fall-back].'] },
+				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings: [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage] (2{circle} of climbing instead of 3{circle}). Ruined walls: heavy, scalable.', 'Doors: move through as if not there (end wholly on one side). Hatches: climb or drop through.'] },
+				{ key: 'kz-nachmund', name: 'Nachmund', text: ['Ferratonic furnace: [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]. Thermic plasma regulator: heavy, platform a vantage point with [Light|terrain-light] railings. Crane, fuel reservoirs, smog stacks: heavy. Pipes: light, [traversable|terrain-traversable].', 'Exhaust vents: light, traversable, smoke {circle} around them to any height: not visible if a cover line crosses into and out of it; inside it an operative is visible and in [cover]. Close Vent (1AP, within {tri}, not within [engagement range]) ends the smoke.'] },
+				{ key: 'kz-moroch', name: 'Moroch', text: ['Fronteris landing pad: [Heavy|terrain-heavy], top a [Vantage Point|terrain-vantage], step handrails [Insignificant|terrain-insignificant]; it is Low: climbing onto or dropping from it counts as {circle}, so a drop from it costs nothing.', 'Auspex shrine, Fronteris stockades: heavy. STC hab-bunker: heavy, roof a vantage point, doors to move through. Vox-antenna: heavy, platform a vantage point, console and ladder handrails insignificant.'] },
+				{ key: 'kz-gallowdark', name: 'Gallowdark', itdOnly: true, text: ['[Walls|terrain-wall] and [Hatchways|terrain-hatchway] with [Operate Hatch|action-operate-hatch]: see Into the Dark. The Turning Point Tactics Close Quarters maps name each wall piece (A1 to A4 long walls, B1 to B3 short walls).'] },
+				{ key: 'kz-cyrac', name: 'CYRAC layouts', text: ['Written for the 2024 rules. Hatches: climb straight up from under them, drop when on top. Doors, doorways and stockade gates: accessible.', 'WTC terrain: windows give visibility but can\'t be crossed; gaps at the sides and bottom of walls block visibility. Nachmund: gaps under pipes, fuel reservoirs and smog stacks block visibility; vent smoke 2" from the vent\'s edge, Close Vent within 1".', 'Moroch: steps cost 1" to climb and no move can end on them. Optional Exposed rule: operatives on the vox-antenna\'s platform are valid targets whatever their order.'] }
+			]
+		},
+		{
+			id: 'spec-ops', title: 'Spec Ops Campaign', icon: 'fa-medal', kind: 'steps',
+			intro: 'Campaign checklist from the Spec Ops Quick Reference Sheet (Spec Ops: Core Book p.110). Casualty and recovery tests, battle honours and scars are on the Dashboard (After the Battle).',
+			items: [
+				{ key: 'so-before', name: 'Before a match', text: ['You may remove an operative or a strategic asset from your dataslate.', 'Buy requisitions that can be bought before a game.', 'First game, or a Spec Op completed last game: select a new Spec Op and add it to your dataslate.'] },
+				{ key: 'so-play', name: 'Play the match', text: ['Narrative play mission sequence (Core Book p.116). If you completed the previous operation of your Spec Op last battle, play its next one.', 'A kill team with a LEADER adds 2CP. Compare the Battle Honours of deployed operatives plus strategic assets: for every two the lower total is behind, that player picks +1CP or two more equipment points.', 'Track XP: an operative gains 1XP each time it incapacitates an enemy, completes a mission action (not Operate Hatch) or scores VP for controlling an objective marker, or completes a Tac Op condition.'] },
+				{ key: 'so-update', name: 'Update dataslates (step 16)', text: ['Casualty tests for incapacitated operatives (p.102); a failed one gives a Battle Scar.', 'Tally XP: a new rank gains a Battle Honour (p.99); an incapacitated operative earns at most 3XP from the battle.', 'Recovery tests to remove Battle Scars (p.103).', 'Complete Spec Op operations, gain 1 Requisition point (5 at most) and buy requisitions usable now or after a game.'] },
+				{ key: 'so-after', name: 'After a match', text: ['Buy requisitions that can be bought after a game.', 'You may abandon an unfinished Spec Op.'] }
+			]
+		},
+		{
+			id: 'allied-games', title: 'Allied Games (4 players)', icon: 'fa-users', kind: 'defs',
+			intro: 'Two allied teams of two players, with the Kill Team Annual 2022 multiplayer rules (p.9). Community rules v1.0, 23/12/2022.',
+			items: [
+				{ key: 'ag-teams', name: 'Teams', text: ['Two players a side (by faction, by experience or at random): players 1A and 1B, 2A and 2B.'] },
+				{ key: 'ag-mission', name: 'Mission and killzone', text: ['Roll a D3 on Table 2 (Annual 2022 p.8) for the mission; set up the killzone as on Annual p.9.'] },
+				{ key: 'ag-order', name: 'Player order', text: ['Everyone rolls a D6: the team with the higher total has the initiative (re-roll ties); the higher die on each team is its team leader (re-roll ties).', 'Order: leader of the team with initiative, other team\'s leader, then the other player of each team in the same order. E.g. 1A 5, 1B 6, 2A 3, 2B 2: 1B, 2A, 1A, 2B.'] },
+				{ key: 'ag-drop-zones', name: 'Drop zones', text: ['In player order: the first player picks a drop zone and sets up; the second picks one not adjacent to it; the third one adjacent to the first player\'s; the fourth takes the last.'] },
+				{ key: 'ag-scoring', name: 'Victory points', text: ['Each team shares one VP pool. No Tac Ops: each player can score up to 18 VP from the mission objective (instead of 12).'] },
+				{ key: 'ag-turns', name: 'Scouting and turns', text: ['No Scouting step; Turning Point 1 uses the player order.', 'Activate in player order. In later Turning Points both players of each team roll a D6, the higher team total has the initiative, and the other player of each team becomes its leader.'] },
+				{ key: 'ag-ploys', name: 'Ploys and CP', text: ['Allied operatives can never be targets of your Strategic or Tactical Ploys. Each player has their own CP pool and spends only their own CP.'] }
+			]
+		},
+		{
+			id: 'house-rules', title: 'House Rules', icon: 'fa-home', kind: 'defs',
+			intro: 'Optional house rules from the KT21 House Rules sheet (v1.0, 31/05/2023), not official rules: agree them before playing.',
+			items: [
+				{ key: 'hr-tac-ops', name: 'Tac Ops', text: ['Select your six Tac Ops from every archetype your fire teams have (not just one), plus faction Tac Ops.'] },
+				{ key: 'hr-dataslate', name: 'Dataslate', text: ['Up to 24 operatives on a dataslate (instead of 20).'] },
+				{ key: 'hr-scoring', name: 'Scoring', text: ['No 2 VP for a Battle Ready painted roster, so 18 VP at most.'] }
+			]
 		}
-	];
+	].filter(Boolean);
+
+	// The corrections build.py made to the archived team data (data/errata.json), grouped by team
+	function errataSection() {
+		var list = window.KT21ERRATA;
+		if (!list || !list.length) {
+			return null;
+		}
+		var teams = {};
+		var order = [];
+		list.forEach(function (c) {
+			c.teams.forEach(function (t) {
+				if (!teams[t.key]) {
+					teams[t.key] = { name: t.name, lines: [] };
+					order.push(t.key);
+				}
+				// drop a "Team name: " start that only repeats the heading (Kommandos for Kommandoz...)
+				var s = c.summary;
+				var m = s.match(/^([^:]{2,60}): /);
+				var letters = function (x) { return x.toLowerCase().replace(/[^a-z]/g, ''); };
+				if (m && letters(m[1]).indexOf(letters(t.name).slice(0, 5)) === 0) {
+					s = s.charAt(m[0].length).toUpperCase() + s.slice(m[0].length + 1);
+				}
+				teams[t.key].lines.push(s + (c.source === 'typo' ? '' : ' (' + c.source + ')'));
+			});
+		});
+		order.sort(function (a, b) { return teams[a].name < teams[b].name ? -1 : 1; });
+		return {
+			id: 'team-errata', title: 'Team Errata', icon: 'fa-clipboard-check', kind: 'defs',
+			intro: 'The kill team data comes from the archived KTDash, which already had most errata and Balance Dataslate changes. Checked against the Kill Team 2021 errata and FAQ documents, these ' + list.length + ' corrections were missing and are made in this app:',
+			items: order.map(function (key) {
+				var p = key.split('/');
+				return { key: 'errata-' + key.replace('/', '-').toLowerCase(), name: teams[key].name, text: teams[key].lines,
+					href: 'killteam.html?fa=' + encodeURIComponent(p[0]) + '&kt=' + encodeURIComponent(p[1]) };
+			})
+		};
+	}
 
 	var ITD_KEY = 'ktdash21.rules.itd';
 	var byKey = {};
@@ -274,9 +409,14 @@
 				return '<div' + itemAttrs(it, 'rrow') + '><div class="rname">' + markup(it.name) + badge(it) + '</div><div class="rdesc">' +
 					(it.text || []).map(markup).join(' ') + itdLines(it) + '</div></div>';
 			}).join('') + '</div>';
+		} else if (s.kind === 'flow') {
+			body += s.items.map(function (it) {
+				return '<div' + itemAttrs(it, 'rflow-item') + '><div class="rflow" data-flow="' + esc(it.flow) + '"></div></div>';
+			}).join('');
 		} else {
 			body += '<div class="rdefs">' + s.items.map(function (it) {
-				return '<div' + itemAttrs(it, 'rdef') + '><div class="rname">' + markup(it.name) + badge(it) + '</div><ul class="rtext">' + lines(it.text) + '</ul></div>';
+				var name = it.href ? '<a class="rteam-link" href="' + esc(it.href) + '">' + markup(it.name) + '</a>' : markup(it.name);
+				return '<div' + itemAttrs(it, 'rdef') + '><div class="rname">' + name + badge(it) + '</div><ul class="rtext">' + lines(it.text) + '</ul></div>';
 			}).join('') + '</div>';
 		}
 		if (s.note) {
@@ -285,6 +425,97 @@
 		return '<details class="rsection' + (s.itdOnly ? ' ritd-only' : '') + '" id="' + esc(s.id) + '" open>' +
 			'<summary class="rsection-head"><i class="fas ' + esc(s.icon) + ' fa-fw"></i> ' + esc(s.title) + badge(s) +
 			'<span class="rcount"></span></summary><div class="rsection-body">' + body + '</div></details>';
+	}
+
+	// ------------------------------------------------------------------
+	// Question flows (the line of sight check)
+	// ------------------------------------------------------------------
+	var FLOWS = {
+		los: {
+			start: 'visible',
+			nodes: {
+				visible: { short: 'Visible?', q: 'Can the shooter\'s head see any part of the target?', answers: [['Yes', 'order'], ['No', 'r-not-visible']] },
+				order: { short: 'Order', q: 'What [order|orders] does the target have?', answers: [['Engage', 'cone', 'engage'], ['Conceal', 'cone', 'conceal']] },
+				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', answers: [['No', 'clear'], ['Yes', 'far']] },
+				far: { short: 'Target more than {circle} from it?', q: 'Is the target more than {circle} from a point where the fire cone crosses that terrain?', help: 'Measure from the bases to the terrain\'s centre line.', answers: [['No', 'clear'], ['Yes', 'near']] },
+				near: { short: 'Shooter within {tri} of it?', q: 'Is the shooter within {tri} of that point?', help: 'Terrain within {tri} of the shooter doesn\'t obscure.', answers: [['Yes', 'clear'], ['No', 'r-obscured']] },
+				clear: { auto: function (order) { return order === 'engage' ? 'r-target' : 'apart'; } },
+				apart: { short: 'More than {circle} apart?', q: 'Not [obscured]. Are the shooter and the target more than {circle} apart?', answers: [['No', 'r-target'], ['Yes', 'incover']] },
+				incover: { short: 'Target within {tri} of cover?', q: 'Is the target within {tri} of terrain or another operative that a cover line crosses?', answers: [['Yes', 'r-cover'], ['No', 'r-target']] },
+				'r-not-visible': { result: 'no', title: 'Not visible', text: 'It can\'t be selected as a target.' },
+				'r-obscured': { result: 'no', title: 'Obscured', text: 'It can\'t be selected as a target.' },
+				'r-cover': { result: 'no', title: 'In cover on a Conceal order', text: 'It can\'t be selected as a target.' },
+				'r-target': { result: 'yes', title: 'Valid target', text: function (order) {
+					return 'It can be shot.' + (order === 'engage' ? ' If it is in [cover], one defence dice is retained as a normal save without rolling.' : '');
+				} }
+			}
+		}
+	};
+
+	function flowState(el) {
+		if (!el._flow) {
+			el._flow = { node: FLOWS[el.getAttribute('data-flow')].start, order: '', path: [] };
+		}
+		return el._flow;
+	}
+
+	function renderFlow(el) {
+		var f = FLOWS[el.getAttribute('data-flow')];
+		var st = flowState(el);
+		while (f.nodes[st.node].auto) {
+			st.node = f.nodes[st.node].auto(st.order);
+		}
+		var n = f.nodes[st.node];
+		var html = '';
+		if (st.path.length) {
+			html += '<ol class="rflow-path">' + st.path.map(function (p) {
+				return '<li>' + markup(f.nodes[p.node].short) + ' <span class="rflow-a">' + esc(p.answer) + '</span></li>';
+			}).join('') + '</ol>';
+		}
+		if (n.result) {
+			html += '<div class="rflow-result rflow-' + n.result + '" role="status"><i class="fas ' + (n.result === 'yes' ? 'fa-crosshairs' : 'fa-ban') + ' fa-fw"></i> <strong>' +
+				esc(n.title) + '.</strong> ' + markup(typeof n.text === 'function' ? n.text(st.order) : n.text) + '</div>';
+		} else {
+			html += '<div class="rflow-q">' + markup(n.q) + '</div>' + (n.help ? '<div class="rflow-help">' + markup(n.help) + '</div>' : '') +
+				'<div class="rflow-answers">' + n.answers.map(function (a, i) {
+					return '<button type="button" class="btn btn-sm rflow-answer" data-i="' + i + '">' + esc(a[0]) + '</button>';
+				}).join('') + '</div>';
+		}
+		if (st.path.length) {
+			html += '<div class="rflow-tools"><button type="button" class="btn btn-secondary btn-sm rflow-back"><i class="fas fa-undo fa-fw"></i> Back</button> ' +
+				'<button type="button" class="btn btn-secondary btn-sm rflow-restart"><i class="fas fa-redo fa-fw"></i> Start again</button></div>';
+		}
+		el.innerHTML = html;
+	}
+
+	function flowClick(e) {
+		var btn = e.target.closest('.rflow-answer, .rflow-back, .rflow-restart');
+		if (!btn) {
+			return false;
+		}
+		var el = btn.closest('.rflow');
+		var f = FLOWS[el.getAttribute('data-flow')];
+		var st = flowState(el);
+		if (btn.classList.contains('rflow-answer')) {
+			var a = f.nodes[st.node].answers[+btn.getAttribute('data-i')];
+			st.path.push({ node: st.node, answer: a[0], order: st.order });
+			if (a[2]) {
+				st.order = a[2];
+			}
+			st.node = a[1];
+		} else if (btn.classList.contains('rflow-back')) {
+			var last = st.path.pop();
+			st.node = last.node;
+			st.order = last.order;
+		} else {
+			el._flow = null;
+		}
+		renderFlow(el);
+		var first = el.querySelector('.rflow-answer, .rflow-restart');
+		if (first) {
+			first.focus();
+		}
+		return true;
 	}
 
 	// ------------------------------------------------------------------
@@ -410,6 +641,7 @@
 			return;
 		}
 		root.innerHTML = SECTIONS.map(renderSection).join('');
+		Array.prototype.forEach.call(root.querySelectorAll('.rflow'), renderFlow);
 		var toc = document.getElementById('rulesToc');
 		if (toc) {
 			toc.innerHTML = SECTIONS.map(function (s) {
@@ -432,6 +664,10 @@
 		});
 
 		document.addEventListener('click', function (e) {
+			if (flowClick(e)) {
+				closePop();
+				return;
+			}
 			var term = e.target.closest('.rterm');
 			if (term) {
 				e.preventDefault();

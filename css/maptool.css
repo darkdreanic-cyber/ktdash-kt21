@@ -270,6 +270,17 @@
 	margin-left: 6px;
 }
 
+.mt-title .mt-key {
+	margin-left: 10px;
+	color: #e48b39;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.mt-title .mt-key:hover {
+	text-decoration: underline;
+}
+
 .mt-stage {
 	flex: 1;
 	position: relative;

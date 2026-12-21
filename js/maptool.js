@@ -119,7 +119,9 @@
 		var m = byId[id];
 		if (!m) return false;
 		var auto = { x: m.board[0], y: m.board[1], w: m.board[2], h: m.board[3] };
+		var pack = DATA.packs.filter(function (p) { return p.id === m.pack; })[0];
 		setMap({
+			keys: pack && pack.keys,
 			id: m.id,
 			kind: 'image',
 			title: m.title,
@@ -166,7 +168,12 @@
 		calib = null;
 		measure = null;
 		store('last', map.kind === 'generated' ? { gen: map.opts } : { id: map.id });
-		$('mtTitle').innerHTML = '<strong>' + esc(map.title) + '</strong> <span>' + esc(map.sub) + '</span>';
+		// terrain key pages of a community map pack come first, so a long subtitle can't hide them
+		$('mtTitle').innerHTML = '<strong>' + esc(map.title) + '</strong>' +
+			(map.keys || []).map(function (k, i, all) {
+				return ' <a class="mt-key" href="maps/' + esc(k) + '" target="_blank" rel="noopener" title="Terrain rules and features for these maps">' +
+					'<i class="fas fa-key"></i> Terrain key' + (all.length > 1 ? ' ' + (i + 1) : '') + '</a>';
+			}).join('') + ' <span>' + esc(map.sub) + '</span>';
 		$('mtEmpty').style.display = 'none';
 		$('mtCalibrate').classList.remove('active');
 		drawAll();
@@ -639,7 +646,7 @@
 			return '<option value="' + esc(k) + '">' + esc(k) + '</option>';
 		}).join('');
 		var pk = $('mtPack');
-		pk.innerHTML = '<option value="">All books</option>' + DATA.packs.map(function (p) {
+		pk.innerHTML = '<option value="">All books and map packs</option>' + DATA.packs.map(function (p) {
 			return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
 		}).join('');
 	}

@@ -311,6 +311,76 @@ body:not(.rules-itd) .ritd-only {
 	margin-left: 0;
 }
 
+/* Question flow (line of sight check) */
+.rflow {
+	max-width: 760px;
+	background: #2d2d2d;
+	border-left: 4px solid var(--maincolor);
+	border-radius: 0 4px 4px 0;
+	padding: 0.5em 0.8em 0.6em;
+}
+.rflow-path {
+	margin: 0 0 0.4em;
+	padding-left: 1.3em;
+	color: #BBB;
+	font-size: 0.9em;
+}
+.rflow-a {
+	color: var(--maincolor);
+	font-weight: 600;
+}
+.rflow-q {
+	font-size: 1.1em;
+	font-weight: 600;
+}
+.rflow-help {
+	font-style: italic;
+	color: #BBB;
+	font-size: 0.9em;
+}
+.rflow-answers {
+	display: flex;
+	gap: 0.5em;
+	margin-top: 0.45em;
+}
+.rflow-answer {
+	min-width: 6em;
+	background: var(--maincolor);
+	border-color: var(--maincolor);
+	color: #FFF;
+	font-weight: 600;
+}
+.rflow-answer:hover, .rflow-answer:focus {
+	color: #FFF;
+	filter: brightness(1.15);
+}
+.rflow-result {
+	padding: 0.4em 0.7em;
+	border-radius: 3px;
+	font-size: 1.05em;
+}
+.rflow-yes {
+	background: rgba(56, 142, 60, 0.3);
+	border: 1px solid #4caf50;
+}
+.rflow-no {
+	background: rgba(183, 28, 28, 0.3);
+	border: 1px solid #e53935;
+}
+.rflow-tools {
+	margin-top: 0.5em;
+}
+
+/* Team errata: team names link to their page */
+.rteam-link {
+	color: var(--white);
+	text-decoration: none;
+	border-bottom: 1px solid var(--maincolor);
+}
+.rteam-link:hover, .rteam-link:focus {
+	color: #FFF;
+}
+
 /* Terms and their explanations */
 .rterm {
 	color: inherit;
