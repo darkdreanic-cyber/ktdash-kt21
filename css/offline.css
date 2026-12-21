@@ -15,6 +15,84 @@
 }
 
 /* "KT21" tag next to the brand */
+/* Spec Ops (js/specops.js) */
+.ktso-sub {
+	font-size: 0.65em;
+	opacity: 0.85;
+	margin-left: 6px;
+}
+
+.ktso-badge {
+	background: #ffc107;
+	color: #222;
+	margin-left: 4px;
+}
+
+.ktso-slain {
+	background: #5a1d1d;
+	padding: 4px 8px;
+	margin-bottom: 6px;
+}
+
+.ktso-pending {
+	background: #3a2a22;
+	border-left: 4px solid var(--maincolor);
+	padding: 4px 8px;
+	margin: 4px 0;
+}
+
+.ktso-item {
+	padding: 2px 0;
+	border-bottom: 1px solid #333;
+}
+
+.ktso-roll {
+	background: #262626;
+	border: 1px solid #444;
+	padding: 6px 8px;
+	margin: 6px 0;
+}
+
+.ktso-die {
+	display: inline-block;
+	min-width: 1.6em;
+	text-align: center;
+	background: #eee;
+	color: #111;
+	border-radius: 4px;
+	font-weight: bold;
+	margin-right: 2px;
+}
+
+.ktso-table {
+	border: 1px solid #444;
+	height: 100%;
+}
+
+.ktso-table-head {
+	background: #2e2e2e;
+	padding: 4px 6px;
+	font-family: 'Oswald', sans-serif;
+	text-transform: uppercase;
+}
+
+.ktso-row {
+	padding: 2px 6px;
+	border-top: 1px solid #333;
+}
+
+.ktso-n {
+	display: inline-block;
+	width: 1.4em;
+	color: var(--maincolor);
+	font-weight: bold;
+}
+
+.ktso-deb td,
+.ktso-deb th {
+	vertical-align: middle;
+}
+
 .ktedition {
 	font-size: 40%;
 	vertical-align: super;

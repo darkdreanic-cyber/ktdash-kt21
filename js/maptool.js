@@ -1,0 +1,1127 @@
+/*
+ * KTDash Offline: killzone map tool (maps.html).
+ *
+ * Shows the killzone maps taken from your own Kill Team 2021 books (see extract_maps.py)
+ * and generated killzones, with measuring, range rings and tokens. Tokens, rings and edge
+ * adjustments are kept in this browser, per map.
+ */
+(function (global) {
+	'use strict';
+
+	var DATA = global.KT21MAPS || { packs: [], maps: [] };
+	var NS = 'http://www.w3.org/2000/svg';
+	var XLINK = 'http://www.w3.org/1999/xlink';
+	var KEY = 'ktdash21.maptool.';
+	var INCH_PER_MM = 1 / 25.4;
+	var OBJECTIVE_MM = 40;
+	var SYMS = [
+		{ inches: 1, html: "<svg class='ktsym' viewBox='0 0 24 24'><polygon points='12 3 22 20 2 20'/></svg>" },
+		{ inches: 2, html: "<svg class='ktsym' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/></svg>" },
+		{ inches: 3, html: "<svg class='ktsym' viewBox='0 0 24 24'><rect x='3.5' y='3.5' width='17' height='17'/></svg>" },
+		{ inches: 6, html: "<svg class='ktsym' viewBox='0 0 24 24'><polygon points='12 2.5 21.5 9.4 17.9 20.5 6.1 20.5 2.5 9.4'/></svg>" }
+	];
+	var CRITOPS_MISSIONS = [
+		{ id: 'A', name: 'Loot' },
+		{ id: 'B', name: 'Secure' },
+		{ id: 'C', name: 'Capture' }
+	];
+	var ZONE_NAMES = { long: 'Long edges', short: 'Short edges', corners: 'Corners', diagonal: 'Diagonal' };
+	var DENSITY_NAMES = { sparse: 'Light terrain', normal: 'Standard terrain', dense: 'Dense terrain' };
+
+	// ------------------------------------------------------------------
+	// Helpers
+	// ------------------------------------------------------------------
+	function $(id) { return document.getElementById(id); }
+
+	function el(name, attrs, parent) {
+		var e = document.createElementNS(NS, name);
+		Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+		if (parent) parent.appendChild(e);
+		return e;
+	}
+
+	function esc(s) {
+		return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+
+	function load(key, dflt) {
+		try {
+			var v = global.localStorage.getItem(KEY + key);
+			return v ? JSON.parse(v) : dflt;
+		} catch (e) {
+			return dflt;
+		}
+	}
+
+	function store(key, v) {
+		try {
+			if (v === null) global.localStorage.removeItem(KEY + key);
+			else global.localStorage.setItem(KEY + key, JSON.stringify(v));
+		} catch (e) { /* storage full or blocked */ }
+	}
+
+	function toast(msg) {
+		if (typeof global.toast === 'function') global.toast(msg);
+	}
+
+	function uid() {
+		return Math.random().toString(36).slice(2, 10);
+	}
+
+	function pick(list, rnd) {
+		return list[Math.floor((rnd || Math.random)() * list.length)];
+	}
+
+	function fmt(n) {
+		return (Math.round(n * 10) / 10).toFixed(1);
+	}
+
+	// ------------------------------------------------------------------
+	// State
+	// ------------------------------------------------------------------
+	var svg, stage, readout;
+	var layers = {};
+	var cur = null;          // the map on screen
+	var st = { tokens: [], rings: [] };
+	var vb = { x: 0, y: 0, w: 100, h: 100 };
+	var tool = 'select';
+	var showGrid = !!load('grid', false);
+	var selected = null;     // { kind: 'token'|'ring', id }
+	var calib = null;        // edges being adjusted
+	var drag = null;
+	var pointers = {};
+	var pinch = null;
+	var measure = null;
+	var byId = {};
+	DATA.maps.forEach(function (m) { byId[m.id] = m; });
+
+	function ppi() {
+		return (cur.board.w / cur.inches.w + cur.board.h / cur.inches.h) / 2;
+	}
+	function vx(ix) { return cur.board.x + ix * cur.board.w / cur.inches.w; }
+	function vy(iy) { return cur.board.y + iy * cur.board.h / cur.inches.h; }
+	function ix(px) { return (px - cur.board.x) * cur.inches.w / cur.board.w; }
+	function iy(py) { return (py - cur.board.y) * cur.inches.h / cur.board.h; }
+
+	function saveState() {
+		if (cur) store('state.' + cur.id, st);
+	}
+
+	// ------------------------------------------------------------------
+	// Opening maps
+	// ------------------------------------------------------------------
+	function openBookMap(id) {
+		var m = byId[id];
+		if (!m) return false;
+		var auto = { x: m.board[0], y: m.board[1], w: m.board[2], h: m.board[3] };
+		setMap({
+			id: m.id,
+			kind: 'image',
+			title: m.title,
+			sub: m.packName + ' · page ' + m.page + ' · ' + m.killzone + ' killzone' + (m.note ? ' · ' + m.note : ''),
+			W: m.size[0],
+			H: m.size[1],
+			auto: auto,
+			board: load('edges.' + m.id, null) || auto,
+			inches: { w: m.boardInches[0], h: m.boardInches[1] },
+			image: 'maps/' + m.image
+		});
+		markActive(m.id);
+		return true;
+	}
+
+	function genId(o) {
+		return 'gen:' + o.seed + ':' + o.density + ':' + o.zones + ':' + o.objectives;
+	}
+
+	function openGenerated(o) {
+		var g = generate(o);
+		var margin = 1.6;
+		setMap({
+			id: genId(o),
+			kind: 'generated',
+			title: 'Generated killzone ' + o.seed,
+			sub: DENSITY_NAMES[o.density] + ' · ' + ZONE_NAMES[g.zones] + ' drop zones · ' + g.markers.length + ' objective markers',
+			W: g.W + margin * 2,
+			H: g.H + margin * 2,
+			auto: { x: margin, y: margin, w: g.W, h: g.H },
+			board: { x: margin, y: margin, w: g.W, h: g.H },
+			inches: { w: g.W, h: g.H },
+			gen: g,
+			opts: o
+		});
+		markActive(null);
+	}
+
+	function setMap(map) {
+		cur = map;
+		st = load('state.' + map.id, null) || { tokens: [], rings: [] };
+		selected = null;
+		calib = null;
+		measure = null;
+		store('last', map.kind === 'generated' ? { gen: map.opts } : { id: map.id });
+		$('mtTitle').innerHTML = '<strong>' + esc(map.title) + '</strong> <span>' + esc(map.sub) + '</span>';
+		$('mtEmpty').style.display = 'none';
+		$('mtCalibrate').classList.remove('active');
+		drawAll();
+		fit();
+		showInfo();
+	}
+
+	// ------------------------------------------------------------------
+	// Drawing
+	// ------------------------------------------------------------------
+	function drawAll() {
+		while (svg.firstChild) svg.removeChild(svg.firstChild);
+		layers.bg = el('g', { 'class': 'mt-bg' }, svg);
+		layers.grid = el('g', { 'class': 'mt-gridlayer' }, svg);
+		layers.rings = el('g', { 'class': 'mt-rings' }, svg);
+		layers.tokens = el('g', { 'class': 'mt-tokens' }, svg);
+		layers.measure = el('g', { 'class': 'mt-measure' }, svg);
+		layers.calib = el('g', { 'class': 'mt-calib' }, svg);
+		if (cur.kind === 'image') {
+			var img = el('image', { x: 0, y: 0, width: cur.W, height: cur.H, preserveAspectRatio: 'none' }, layers.bg);
+			img.setAttribute('href', cur.image);
+			img.setAttributeNS(XLINK, 'xlink:href', cur.image);
+		} else {
+			drawGenerated(cur.gen, layers.bg, cur.board.x, cur.board.y);
+		}
+		drawGrid();
+		drawRings();
+		drawTokens();
+		drawCalib();
+		applyView();
+	}
+
+	function drawGrid() {
+		while (layers.grid.firstChild) layers.grid.removeChild(layers.grid.firstChild);
+		if (!showGrid) return;
+		var w = 0.025 * ppi();
+		for (var i = 0; i <= Math.floor(cur.inches.w + 0.001); i++) {
+			el('line', { x1: vx(i), y1: vy(0), x2: vx(i), y2: vy(cur.inches.h), 'stroke-width': w * (i % 6 === 0 ? 2 : 1), 'class': i % 6 === 0 ? 'major' : '' }, layers.grid);
+		}
+		for (var j = 0; j <= Math.floor(cur.inches.h + 0.001); j++) {
+			el('line', { x1: vx(0), y1: vy(j), x2: vx(cur.inches.w), y2: vy(j), 'stroke-width': w * (j % 6 === 0 ? 2 : 1), 'class': j % 6 === 0 ? 'major' : '' }, layers.grid);
+		}
+	}
+
+	function tokenById(id) {
+		for (var i = 0; i < st.tokens.length; i++) if (st.tokens[i].id === id) return st.tokens[i];
+		return null;
+	}
+
+	function ringById(id) {
+		for (var i = 0; i < st.rings.length; i++) if (st.rings[i].id === id) return st.rings[i];
+		return null;
+	}
+
+	function tokenRadius(t) {
+		return t.mm * INCH_PER_MM / 2;
+	}
+
+	function ringCentre(r) {
+		var t = r.token ? tokenById(r.token) : null;
+		return t ? { x: t.x, y: t.y, extra: tokenRadius(t) } : { x: r.x, y: r.y, extra: 0 };
+	}
+
+	function drawRings() {
+		while (layers.rings.firstChild) layers.rings.removeChild(layers.rings.firstChild);
+		var k = ppi();
+		st.rings.forEach(function (r) {
+			var c = ringCentre(r);
+			var rad = (r.inches + c.extra) * k;
+			var g = el('g', { 'class': 'mt-ring' + (selected && selected.id === r.id ? ' mt-sel' : ''), 'data-kind': 'ring', 'data-id': r.id }, layers.rings);
+			el('circle', { cx: vx(c.x), cy: vy(c.y), r: rad, 'stroke-width': 0.06 * k }, g);
+			var t = el('text', { x: vx(c.x), y: vy(c.y) - rad - 0.15 * k, 'font-size': 0.55 * k, 'text-anchor': 'middle' }, g);
+			t.textContent = r.inches + '"';
+		});
+	}
+
+	function drawTokens() {
+		while (layers.tokens.firstChild) layers.tokens.removeChild(layers.tokens.firstChild);
+		var k = ppi();
+		st.tokens.forEach(function (t) {
+			var r = tokenRadius(t) * k;
+			var g = el('g', { 'class': 'mt-token mt-' + t.side + (selected && selected.id === t.id ? ' mt-sel' : ''), 'data-kind': 'token', 'data-id': t.id }, layers.tokens);
+			el('circle', { cx: vx(t.x), cy: vy(t.y), r: r, 'stroke-width': Math.max(0.04 * k, r * 0.08) }, g);
+			if (t.label) {
+				var tx = el('text', { x: vx(t.x), y: vy(t.y), 'font-size': r * (t.label.length > 2 ? 0.75 : 0.95), 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
+				tx.textContent = t.label;
+			}
+			if (t.name) {
+				var tt = el('title', {}, g);
+				tt.textContent = t.name;
+			}
+		});
+	}
+
+	function drawCalib() {
+		while (layers.calib.firstChild) layers.calib.removeChild(layers.calib.firstChild);
+		if (!calib) return;
+		var b = calib.board;
+		var k = Math.max(cur.W, cur.H) / 150;
+		el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, 'stroke-width': k * 0.4, 'class': 'mt-calib-rect' }, layers.calib);
+		[['tl', b.x, b.y], ['tr', b.x + b.w, b.y], ['bl', b.x, b.y + b.h], ['br', b.x + b.w, b.y + b.h]].forEach(function (c) {
+			el('circle', { cx: c[1], cy: c[2], r: k * 1.6, 'class': 'mt-handle', 'data-kind': 'handle', 'data-id': c[0], 'stroke-width': k * 0.3 }, layers.calib);
+		});
+	}
+
+	function drawMeasure() {
+		while (layers.measure.firstChild) layers.measure.removeChild(layers.measure.firstChild);
+		if (!measure) return;
+		var k = ppi();
+		var a = measure.a, b = measure.b;
+		el('line', { x1: vx(a.x), y1: vy(a.y), x2: vx(b.x), y2: vy(b.y), 'stroke-width': 0.08 * k, 'class': 'mt-ruler' }, layers.measure);
+		el('circle', { cx: vx(a.x), cy: vy(a.y), r: 0.12 * k, 'class': 'mt-ruler-end' }, layers.measure);
+		el('circle', { cx: vx(b.x), cy: vy(b.y), r: 0.12 * k, 'class': 'mt-ruler-end' }, layers.measure);
+		var d = distance(measure);
+		var t = el('text', { x: (vx(a.x) + vx(b.x)) / 2, y: (vy(a.y) + vy(b.y)) / 2 - 0.3 * k, 'font-size': 0.7 * k, 'text-anchor': 'middle', 'class': 'mt-ruler-text' }, layers.measure);
+		t.textContent = fmt(d) + '"';
+	}
+
+	function distance(m) {
+		var d = Math.sqrt(Math.pow(m.b.x - m.a.x, 2) + Math.pow(m.b.y - m.a.y, 2));
+		if (m.fromToken) d -= tokenRadius(m.fromToken);
+		if (m.toToken) d -= tokenRadius(m.toToken);
+		return Math.max(0, d);
+	}
+
+	// ------------------------------------------------------------------
+	// View (pan and zoom)
+	// ------------------------------------------------------------------
+	function applyView() {
+		svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+	}
+
+	function fit() {
+		if (!cur) return;
+		var pad = Math.max(cur.W, cur.H) * 0.01;
+		vb = { x: -pad, y: -pad, w: cur.W + pad * 2, h: cur.H + pad * 2 };
+		applyView();
+	}
+
+	function scaleOfView() {
+		var r = svg.getBoundingClientRect();
+		return Math.max(vb.w / Math.max(1, r.width), vb.h / Math.max(1, r.height));
+	}
+
+	function zoomAt(px, py, factor) {
+		var nw = vb.w * factor;
+		var maxW = (cur ? Math.max(cur.W, cur.H) : 100) * 3;
+		var minW = (cur ? Math.max(cur.W, cur.H) : 100) * 0.04;
+		if (nw > maxW || nw < minW) return;
+		vb.x = px - (px - vb.x) * factor;
+		vb.y = py - (py - vb.y) * factor;
+		vb.w = nw;
+		vb.h = vb.h * factor;
+		applyView();
+	}
+
+	function svgPoint(evt) {
+		var pt = svg.createSVGPoint();
+		pt.x = evt.clientX;
+		pt.y = evt.clientY;
+		var m = svg.getScreenCTM();
+		return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+	}
+
+	// ------------------------------------------------------------------
+	// Info box (measurements and the selected token)
+	// ------------------------------------------------------------------
+	function symbolsHtml(d) {
+		return SYMS.map(function (s) {
+			return '<span class="mt-sym ' + (d <= s.inches + 1e-6 ? 'in' : 'out') + '" title="' + (d <= s.inches + 1e-6 ? 'Within ' : 'More than ') + s.inches + '&quot;">' + s.html + '</span>';
+		}).join('');
+	}
+
+	function showInfo() {
+		if (!cur) {
+			readout.innerHTML = '';
+			return;
+		}
+		if (calib) {
+			readout.innerHTML = '<div><strong>Killzone edges</strong>: drag the four corners onto the corners of the killzone.</div>' +
+				'<button type="button" class="btn btn-primary btn-sm" data-act="calib-save">Save</button> ' +
+				'<button type="button" class="btn btn-secondary btn-sm" data-act="calib-reset">Automatic</button> ' +
+				'<button type="button" class="btn btn-secondary btn-sm" data-act="calib-cancel">Cancel</button>';
+			return;
+		}
+		if (measure) {
+			var d = distance(measure);
+			readout.innerHTML = '<div class="mt-dist">' + fmt(d) + '"' + (measure.fromToken || measure.toToken ? ' <small>base to base</small>' : '') + '</div>' + symbolsHtml(d);
+			return;
+		}
+		if (selected && selected.kind === 'token') {
+			var t = tokenById(selected.id);
+			if (t) {
+				readout.innerHTML = '<div><strong>' + esc(t.name || 'Token') + '</strong> <small>' + t.mm + ' mm</small></div>' +
+					'<input type="text" class="form-control form-control-sm d-inline-block mt-label" maxlength="4" value="' + esc(t.label || '') + '" data-act="label" aria-label="Label"> ' +
+					'<button type="button" class="btn btn-secondary btn-sm" data-act="ring-token" title="Add a range ring around this base">Ring</button> ' +
+					'<button type="button" class="btn btn-secondary btn-sm" data-act="delete">Remove</button>';
+				return;
+			}
+		}
+		if (selected && selected.kind === 'ring') {
+			var r = ringById(selected.id);
+			if (r) {
+				readout.innerHTML = '<div><strong>Range ring ' + r.inches + '"</strong>' + (r.token ? ' <small>from the base edge</small>' : '') + '</div>' +
+					'<button type="button" class="btn btn-secondary btn-sm" data-act="delete">Remove</button>';
+				return;
+			}
+		}
+		var inch = function (v) { return String(Math.round(v * 10) / 10) + '"'; };
+		var parts = [cur.inches.w === 27.72 && cur.inches.h === 23.9 ? '704 × 607 mm' : inch(cur.inches.w) + ' × ' + inch(cur.inches.h)];
+		parts.push(st.tokens.length + ' token' + (st.tokens.length === 1 ? '' : 's'));
+		readout.innerHTML = '<div class="small">' + esc(parts.join(' · ')) + '</div>';
+	}
+
+	function onReadoutClick(e) {
+		var act = e.target.getAttribute('data-act');
+		if (!act || act === 'label') return;
+		if (act === 'delete') removeSelected();
+		if (act === 'ring-token' && selected && selected.kind === 'token') {
+			st.rings.push({ id: uid(), token: selected.id, x: 0, y: 0, inches: parseFloat($('mtRingSize').value) || 6 });
+			saveState();
+			drawRings();
+		}
+		if (act === 'calib-save') {
+			store('edges.' + cur.id, calib.board);
+			cur.board = calib.board;
+			calib = null;
+			$('mtCalibrate').classList.remove('active');
+			drawAll();
+			toast('Killzone edges saved for this map');
+		}
+		if (act === 'calib-reset') {
+			calib.board = JSON.parse(JSON.stringify(cur.auto));
+			drawCalib();
+		}
+		if (act === 'calib-cancel') {
+			calib = null;
+			$('mtCalibrate').classList.remove('active');
+			drawCalib();
+		}
+		showInfo();
+	}
+
+	function onReadoutInput(e) {
+		if (e.target.getAttribute('data-act') !== 'label' || !selected) return;
+		var t = tokenById(selected.id);
+		if (!t) return;
+		t.label = e.target.value.slice(0, 4);
+		saveState();
+		drawTokens();
+	}
+
+	function removeSelected() {
+		if (!selected) return;
+		if (selected.kind === 'token') {
+			st.tokens = st.tokens.filter(function (t) { return t.id !== selected.id; });
+			st.rings = st.rings.filter(function (r) { return r.token !== selected.id; });
+		} else {
+			st.rings = st.rings.filter(function (r) { return r.id !== selected.id; });
+		}
+		selected = null;
+		saveState();
+		drawRings();
+		drawTokens();
+		showInfo();
+	}
+
+	// ------------------------------------------------------------------
+	// Pointer handling
+	// ------------------------------------------------------------------
+	function hit(e) {
+		var n = e.target;
+		while (n && n !== svg) {
+			if (n.getAttribute && n.getAttribute('data-kind')) {
+				return { kind: n.getAttribute('data-kind'), id: n.getAttribute('data-id') };
+			}
+			n = n.parentNode;
+		}
+		return null;
+	}
+
+	function nextLabel(side) {
+		var prefix = { friendly: 'F', enemy: 'E', objective: 'O', neutral: 'M' }[side] || 'T';
+		var n = st.tokens.filter(function (t) { return t.side === side; }).length + 1;
+		return prefix + n;
+	}
+
+	function onDown(e) {
+		if (!cur) return;
+		pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+		svg.setPointerCapture(e.pointerId);
+		var ids = Object.keys(pointers);
+		if (ids.length === 2) {
+			var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+			pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y) };
+			drag = null;
+			measure = null;
+			drawMeasure();
+			return;
+		}
+		var p = svgPoint(e);
+		var h = hit(e);
+		if (calib) {
+			if (h && h.kind === 'handle') drag = { kind: 'handle', id: h.id };
+			else drag = { kind: 'pan', cx: e.clientX, cy: e.clientY, vb: { x: vb.x, y: vb.y } };
+			return;
+		}
+		if (tool === 'measure') {
+			var from = h && h.kind === 'token' ? tokenById(h.id) : null;
+			measure = { a: from ? { x: from.x, y: from.y } : { x: ix(p.x), y: iy(p.y) }, b: { x: ix(p.x), y: iy(p.y) }, fromToken: from, toToken: null };
+			drag = { kind: 'measure' };
+			drawMeasure();
+			showInfo();
+			return;
+		}
+		if (h && (h.kind === 'token' || h.kind === 'ring')) {
+			if (tool === 'ring' && h.kind === 'token') {
+				st.rings.push({ id: uid(), token: h.id, x: 0, y: 0, inches: parseFloat($('mtRingSize').value) || 6 });
+				saveState();
+				drawRings();
+				return;
+			}
+			selected = { kind: h.kind, id: h.id };
+			var obj = h.kind === 'token' ? tokenById(h.id) : ringById(h.id);
+			if (obj && !(h.kind === 'ring' && obj.token)) {
+				drag = { kind: h.kind, id: h.id, dx: obj.x - ix(p.x), dy: obj.y - iy(p.y), moved: false };
+			}
+			drawTokens();
+			drawRings();
+			showInfo();
+			return;
+		}
+		if (tool === 'ring') {
+			st.rings.push({ id: uid(), x: ix(p.x), y: iy(p.y), inches: parseFloat($('mtRingSize').value) || 6 });
+			saveState();
+			drawRings();
+			return;
+		}
+		if (tool === 'token') {
+			var side = $('mtTokenSide').value;
+			var t = {
+				id: uid(),
+				x: ix(p.x),
+				y: iy(p.y),
+				mm: side === 'objective' ? OBJECTIVE_MM : parseInt($('mtTokenSize').value, 10) || 32,
+				side: side,
+				label: nextLabel(side)
+			};
+			st.tokens.push(t);
+			selected = { kind: 'token', id: t.id };
+			saveState();
+			drawTokens();
+			showInfo();
+			return;
+		}
+		selected = null;
+		drawTokens();
+		drawRings();
+		showInfo();
+		drag = { kind: 'pan', cx: e.clientX, cy: e.clientY, vb: { x: vb.x, y: vb.y } };
+	}
+
+	function onMove(e) {
+		if (!cur) return;
+		if (pointers[e.pointerId]) pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+		if (pinch) {
+			var ids = Object.keys(pointers);
+			if (ids.length === 2) {
+				var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+				var d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+				var mid = svgPoint({ clientX: (p1.x + p2.x) / 2, clientY: (p1.y + p2.y) / 2 });
+				if (d > 0 && pinch.d > 0) zoomAt(mid.x, mid.y, pinch.d / d);
+				pinch.d = d;
+			}
+			return;
+		}
+		if (!drag) return;
+		var p = svgPoint(e);
+		if (drag.kind === 'pan') {
+			var s = scaleOfView();
+			vb.x = drag.vb.x - (e.clientX - drag.cx) * s;
+			vb.y = drag.vb.y - (e.clientY - drag.cy) * s;
+			applyView();
+		} else if (drag.kind === 'measure') {
+			var h = hit(e);
+			var to = h && h.kind === 'token' ? tokenById(h.id) : null;
+			measure.toToken = to && to !== measure.fromToken ? to : null;
+			measure.b = measure.toToken ? { x: to.x, y: to.y } : { x: ix(p.x), y: iy(p.y) };
+			drawMeasure();
+			showInfo();
+		} else if (drag.kind === 'token' || drag.kind === 'ring') {
+			var o = drag.kind === 'token' ? tokenById(drag.id) : ringById(drag.id);
+			if (!o) return;
+			o.x = ix(p.x) + drag.dx;
+			o.y = iy(p.y) + drag.dy;
+			drag.moved = true;
+			drawRings();
+			drawTokens();
+		} else if (drag.kind === 'handle') {
+			var b = calib.board;
+			var right = b.x + b.w, bottom = b.y + b.h;
+			if (drag.id.charAt(1) === 'l') { b.x = Math.min(p.x, right - 10); b.w = right - b.x; } else { b.w = Math.max(10, p.x - b.x); }
+			if (drag.id.charAt(0) === 't') { b.y = Math.min(p.y, bottom - 10); b.h = bottom - b.y; } else { b.h = Math.max(10, p.y - b.y); }
+			drawCalib();
+		}
+	}
+
+	function onUp(e) {
+		delete pointers[e.pointerId];
+		if (pinch && Object.keys(pointers).length < 2) pinch = null;
+		if (drag && (drag.kind === 'token' || drag.kind === 'ring') && drag.moved) saveState();
+		drag = null;
+	}
+
+	function onWheel(e) {
+		if (!cur) return;
+		e.preventDefault();
+		var p = svgPoint(e);
+		zoomAt(p.x, p.y, Math.exp(e.deltaY * 0.0015));
+	}
+
+	function onDblClick(e) {
+		var h = hit(e);
+		if (h && (h.kind === 'token' || h.kind === 'ring')) {
+			selected = { kind: h.kind, id: h.id };
+			removeSelected();
+		}
+	}
+
+	function onKey(e) {
+		if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
+		if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
+			e.preventDefault();
+			removeSelected();
+		}
+		if (e.key === 'Escape') {
+			measure = null;
+			selected = null;
+			drawMeasure();
+			drawTokens();
+			drawRings();
+			showInfo();
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// Library
+	// ------------------------------------------------------------------
+	function killzones() {
+		var seen = {};
+		DATA.maps.forEach(function (m) { seen[m.killzone] = true; });
+		return Object.keys(seen);
+	}
+
+	function filtered() {
+		var kz = $('mtKillzone').value;
+		var pack = $('mtPack').value;
+		var q = $('mtSearch').value.trim().toLowerCase();
+		return DATA.maps.filter(function (m) {
+			if (kz && m.killzone !== kz) return false;
+			if (pack && m.pack !== pack) return false;
+			if (q && (m.title + ' ' + m.packName).toLowerCase().indexOf(q) < 0) return false;
+			return true;
+		});
+	}
+
+	function fillFilters() {
+		var kz = $('mtKillzone');
+		kz.innerHTML = '<option value="">All killzones</option>' + killzones().map(function (k) {
+			return '<option value="' + esc(k) + '">' + esc(k) + '</option>';
+		}).join('');
+		var pk = $('mtPack');
+		pk.innerHTML = '<option value="">All books</option>' + DATA.packs.map(function (p) {
+			return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
+		}).join('');
+	}
+
+	function renderList() {
+		var list = filtered();
+		$('mtCount').textContent = DATA.maps.length ? list.length + ' of ' + DATA.maps.length + ' maps' : '';
+		var html = '';
+		var lastPack = '';
+		list.forEach(function (m) {
+			if (m.pack !== lastPack) {
+				html += '<div class="mt-pack">' + esc(m.packName) + '</div>';
+				lastPack = m.pack;
+			}
+			html += '<a class="mt-item' + (cur && cur.id === m.id ? ' active' : '') + '" href="#" data-id="' + esc(m.id) + '">' +
+				'<img loading="lazy" alt="" src="maps/' + esc(m.thumb) + '">' +
+				'<span><strong>' + esc(m.title) + '</strong><small>' + esc(m.killzone) + ' · p.' + m.page + '</small></span></a>';
+		});
+		if (!DATA.maps.length) {
+			html = '<div class="mt-none">No book maps in this copy of the app. Use the Random tab to generate killzones.</div>';
+		} else if (!list.length) {
+			html = '<div class="mt-none">No maps match.</div>';
+		}
+		$('mtList').innerHTML = html;
+	}
+
+	function markActive(id) {
+		Array.prototype.forEach.call(document.querySelectorAll('.mt-item'), function (a) {
+			a.classList.toggle('active', a.getAttribute('data-id') === id);
+		});
+	}
+
+	// ------------------------------------------------------------------
+	// Random
+	// ------------------------------------------------------------------
+	function result(html) {
+		$('mtRandomResult').innerHTML = html;
+	}
+
+	function randomMap() {
+		var list = filtered();
+		if (!list.length) {
+			result('<div class="mt-none">No book maps match the filters.</div>');
+			return;
+		}
+		var m = pick(list);
+		openBookMap(m.id);
+		result('<div class="mt-pick"><strong>' + esc(m.title) + '</strong><br>' + esc(m.packName) + ', page ' + m.page + '</div>');
+		closeSideOnSmall();
+	}
+
+	function randomCritOps() {
+		var maps = DATA.maps.filter(function (m) { return m.pack === 'critops-cards'; });
+		var mission = pick(CRITOPS_MISSIONS);
+		if (!maps.length) {
+			var n = Math.floor(Math.random() * 9) + 1;
+			result('<div class="mt-pick">Mission <strong>' + mission.id + ': ' + mission.name + '</strong> on map card <strong>' + n + '</strong>' +
+				'<br><small>The map cards are not in this copy of the app.</small></div>');
+			return;
+		}
+		var m = pick(maps);
+		openBookMap(m.id);
+		result('<div class="mt-pick">Mission <strong>' + mission.id + ': ' + mission.name + '</strong><br>Map <strong>' + esc(m.title) + '</strong></div>');
+		closeSideOnSmall();
+	}
+
+	function genOptions(newSeed) {
+		var seedInput = $('mtGenSeed');
+		var seed = parseInt(seedInput.value, 10);
+		if (newSeed || !seed || seed < 1) {
+			seed = Math.floor(Math.random() * 999999) + 1;
+			seedInput.value = seed;
+		}
+		return {
+			seed: seed,
+			density: $('mtGenDensity').value,
+			zones: $('mtGenZones').value,
+			objectives: $('mtGenObjectives').value
+		};
+	}
+
+	function legend() {
+		$('mtLegend').innerHTML =
+			'<span><i class="mt-sw mt-sw-heavy"></i>Heavy</span>' +
+			'<span><i class="mt-sw mt-sw-vantage"></i>Heavy, Vantage Point</span>' +
+			'<span><i class="mt-sw mt-sw-light"></i>Light</span>' +
+			'<span><i class="mt-sw mt-sw-obj"></i>Objective marker</span>';
+	}
+
+	// ------------------------------------------------------------------
+	// Killzone generator (seeded, point-symmetric)
+	// ------------------------------------------------------------------
+	function rng(seed) {
+		var a = seed >>> 0;
+		return function () {
+			a = (a + 0x6D2B79F5) | 0;
+			var t = Math.imul(a ^ (a >>> 15), 1 | a);
+			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+		};
+	}
+
+	function between(rnd, a, b) {
+		return a + rnd() * (b - a);
+	}
+
+	function mirrorPoint(p, W, H) {
+		return { x: W - p.x, y: H - p.y };
+	}
+
+	function mirrorRect(r, W, H) {
+		return { x: W - r.x - r.w, y: H - r.y - r.h, w: r.w, h: r.h };
+	}
+
+	function rotateRect(r, q) {
+		// rotate a rectangle given around the origin by q quarter turns
+		for (var i = 0; i < q; i++) r = { x: -(r.y + r.h), y: r.x, w: r.h, h: r.w };
+		return r;
+	}
+
+	function overlaps(a, b, pad) {
+		return a.x - pad < b.x + b.w && b.x - pad < a.x + a.w && a.y - pad < b.y + b.h && b.y - pad < a.y + a.h;
+	}
+
+	function inPoly(p, poly) {
+		var inside = false;
+		for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+			var xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+			if (((yi > p.y) !== (yj > p.y)) && (p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi)) inside = !inside;
+		}
+		return inside;
+	}
+
+	function distToRect(p, r) {
+		var dx = Math.max(r.x - p.x, 0, p.x - (r.x + r.w));
+		var dy = Math.max(r.y - p.y, 0, p.y - (r.y + r.h));
+		return Math.sqrt(dx * dx + dy * dy);
+	}
+
+	function shape(type, rnd) {
+		// rectangles around (0, 0), in inches
+		var t = 0.5;
+		if (type === 'ruin') {
+			var a = between(rnd, 3.5, 6), b = between(rnd, 3, 5);
+			return { kind: 'heavy', rects: [{ x: -a / 2, y: -b / 2, w: a, h: t }, { x: -a / 2, y: -b / 2, w: t, h: b }] };
+		}
+		if (type === 'wall') {
+			var l = between(rnd, 3, 6);
+			return { kind: 'heavy', rects: [{ x: -l / 2, y: -t / 2, w: l, h: t }] };
+		}
+		if (type === 'tower') {
+			var w = between(rnd, 3.5, 5), h = between(rnd, 2.5, 3.5);
+			return { kind: 'heavy', vantage: true, rects: [{ x: -w / 2, y: -h / 2, w: w, h: h }] };
+		}
+		if (type === 'barricade') {
+			return { kind: 'light', rects: [{ x: -1.15, y: -0.2, w: 2.3, h: 0.4 }] };
+		}
+		if (type === 'crates') {
+			return { kind: 'light', rects: [{ x: -1.5, y: -0.75, w: 1.5, h: 1.5 }, { x: 0, y: -0.75, w: 1.5, h: 1.2 }] };
+		}
+		return { kind: 'light', rects: [{ x: -1.3, y: -0.8, w: 2.6, h: 1.6 }] };
+	}
+
+	function zonesFor(style, W, H) {
+		var A;
+		if (style === 'long') A = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: 4.5 }, { x: 0, y: 4.5 }];
+		else if (style === 'short') A = [{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 6, y: H }, { x: 0, y: H }];
+		else if (style === 'corners') A = [{ x: 0, y: 0 }, { x: 11, y: 0 }, { x: 11, y: 7 }, { x: 0, y: 7 }];
+		else A = [{ x: 0, y: 0 }, { x: 15, y: 0 }, { x: 0, y: 11 }];
+		var B = A.map(function (p) { return mirrorPoint(p, W, H); });
+		return [A, B];
+	}
+
+	function generate(o) {
+		var W = 30, H = 22;
+		var rnd = rng(o.seed);
+		var style = o.zones === 'random' ? pick(['long', 'short', 'corners', 'diagonal'], rnd) : o.zones;
+		var count = o.objectives === 'random' ? pick([3, 4, 5, 6], rnd) : parseInt(o.objectives, 10);
+		var zones = zonesFor(style, W, H);
+		var markers = [];
+		var objR = OBJECTIVE_MM * INCH_PER_MM / 2;
+
+		function inZone(p, margin) {
+			return zones.some(function (z) {
+				if (inPoly(p, z)) return true;
+				// near the zone: test points around p
+				for (var a = 0; a < 8; a++) {
+					var q = { x: p.x + Math.cos(a * Math.PI / 4) * margin, y: p.y + Math.sin(a * Math.PI / 4) * margin };
+					if (inPoly(q, z)) return true;
+				}
+				return false;
+			});
+		}
+
+		if (count % 2 === 1) markers.push({ x: W / 2, y: H / 2 });
+		var tries = 0;
+		while (markers.length < count && tries < 4000) {
+			tries++;
+			var minGap = tries < 2500 ? 6 : 4.5;
+			var p = { x: between(rnd, 3, W - 3), y: between(rnd, 3, H - 3) };
+			var q = mirrorPoint(p, W, H);
+			if (inZone(p, 1.5)) continue;
+			if (Math.hypot(p.x - q.x, p.y - q.y) < minGap) continue;
+			var ok = markers.every(function (m) { return Math.hypot(m.x - p.x, m.y - p.y) >= minGap && Math.hypot(m.x - q.x, m.y - q.y) >= minGap; });
+			if (!ok) continue;
+			markers.push(p, q);
+		}
+		markers = markers.slice(0, count);
+
+		// Pairs of pieces, each mirrored through the centre: Vantage towers first, then heavy
+		// ruins and walls, then light cover
+		var plan = {
+			sparse: [[['tower'], 0], [['ruin', 'ruin', 'wall'], 2], [['barricade', 'crates', 'debris'], 2]],
+			normal: [[['tower'], 1], [['ruin', 'ruin', 'wall'], 2], [['barricade', 'crates', 'debris'], 3]],
+			dense: [[['tower'], 1], [['ruin', 'ruin', 'wall'], 3], [['barricade', 'barricade', 'crates', 'debris'], 4]]
+		}[o.density] || [];
+		var pieces = [];
+		var placedRects = [];
+
+		function centreOf(rects) {
+			var x0 = Math.min.apply(null, rects.map(function (r) { return r.x; }));
+			var y0 = Math.min.apply(null, rects.map(function (r) { return r.y; }));
+			var x1 = Math.max.apply(null, rects.map(function (r) { return r.x + r.w; }));
+			var y1 = Math.max.apply(null, rects.map(function (r) { return r.y + r.h; }));
+			return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+		}
+
+		function placePair(types) {
+			for (var attempt = 0; attempt < 800; attempt++) {
+				var s = shape(pick(types, rnd), rnd);
+				var qt = Math.floor(rnd() * 4);
+				var c = { x: between(rnd, 2, W - 2), y: between(rnd, 2, H - 2) };
+				var rects = s.rects.map(function (r) {
+					r = rotateRect(r, qt);
+					return { x: r.x + c.x, y: r.y + c.y, w: r.w, h: r.h };
+				});
+				var mirrored = rects.map(function (r) { return mirrorRect(r, W, H); });
+				var all = rects.concat(mirrored);
+				var inside = all.every(function (r) {
+					return r.x >= 0.5 && r.y >= 0.5 && r.x + r.w <= W - 0.5 && r.y + r.h <= H - 0.5;
+				});
+				if (!inside) continue;
+				if (rects.some(function (r) { return mirrored.some(function (m) { return overlaps(r, m, 1.2); }); })) continue;
+				if (all.some(function (r) { return placedRects.some(function (p2) { return overlaps(r, p2, 1.2); }); })) continue;
+				if (all.some(function (r) { return markers.some(function (m) { return distToRect(m, r) < objR + 0.6; }); })) continue;
+				// Heavy terrain may reach into a drop zone, but not stand in the middle of one
+				if (s.kind === 'heavy' && zones.some(function (z) { return inPoly(centreOf(rects), z) || inPoly(centreOf(mirrored), z); })) continue;
+				placedRects = placedRects.concat(all);
+				pieces.push({ kind: s.kind, vantage: !!s.vantage, rects: rects });
+				pieces.push({ kind: s.kind, vantage: !!s.vantage, rects: mirrored });
+				return true;
+			}
+			return false;
+		}
+
+		plan.forEach(function (step) {
+			for (var n = 0; n < step[1]; n++) placePair(step[0]);
+		});
+		return { W: W, H: H, zones: style, zonePolys: zones, markers: markers, pieces: pieces, seed: o.seed };
+	}
+
+	function drawGenerated(g, parent, ox, oy) {
+		var root = el('g', { transform: 'translate(' + ox + ' ' + oy + ')', 'class': 'mt-gen' }, parent);
+		el('rect', { x: -ox, y: -oy, width: g.W + ox * 2, height: g.H + oy * 2, 'class': 'mt-gen-outside' }, root);
+		el('rect', { x: 0, y: 0, width: g.W, height: g.H, 'class': 'mt-gen-board', 'stroke-width': 0.08 }, root);
+		var grid = el('g', { 'class': 'mt-gen-grid' }, root);
+		for (var i = 1; i < g.W; i++) el('line', { x1: i, y1: 0, x2: i, y2: g.H, 'stroke-width': i % 6 === 0 ? 0.05 : 0.025 }, grid);
+		for (var j = 1; j < g.H; j++) el('line', { x1: 0, y1: j, x2: g.W, y2: j, 'stroke-width': j % 6 === 0 ? 0.05 : 0.025 }, grid);
+		el('line', { x1: 0, y1: g.H / 2, x2: g.W, y2: g.H / 2, 'class': 'mt-gen-centre', 'stroke-width': 0.06 }, root);
+		el('line', { x1: g.W / 2, y1: 0, x2: g.W / 2, y2: g.H, 'class': 'mt-gen-centre', 'stroke-width': 0.06 }, root);
+		g.zonePolys.forEach(function (z, k) {
+			el('polygon', {
+				points: z.map(function (p) { return p.x + ',' + p.y; }).join(' '),
+				'class': k === 0 ? 'mt-gen-zone-a' : 'mt-gen-zone-b',
+				'stroke-width': 0.06
+			}, root);
+			var cx = z.reduce(function (s, p) { return s + p.x; }, 0) / z.length;
+			var cy = z.reduce(function (s, p) { return s + p.y; }, 0) / z.length;
+			var t = el('text', { x: cx, y: cy, 'font-size': 0.7, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'class': 'mt-gen-label' }, root);
+			t.textContent = (k === 0 ? 'Player A' : 'Player B') + ' drop zone';
+		});
+		g.pieces.forEach(function (p) {
+			p.rects.forEach(function (r) {
+				el('rect', {
+					x: r.x, y: r.y, width: r.w, height: r.h, rx: p.kind === 'light' ? 0.15 : 0.05,
+					'class': p.vantage ? 'mt-gen-vantage' : (p.kind === 'heavy' ? 'mt-gen-heavy' : 'mt-gen-light'),
+					'stroke-width': 0.06
+				}, root);
+			});
+			if (p.vantage) {
+				var r0 = p.rects[0];
+				var tv = el('text', { x: r0.x + r0.w / 2, y: r0.y + r0.h / 2, 'font-size': 0.8, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'class': 'mt-gen-vtext' }, root);
+				tv.textContent = 'V';
+			}
+		});
+		var objR = OBJECTIVE_MM * INCH_PER_MM / 2;
+		g.markers.forEach(function (m, n) {
+			el('circle', { cx: m.x, cy: m.y, r: objR, 'class': 'mt-gen-obj', 'stroke-width': 0.08 }, root);
+			var t = el('text', { x: m.x, y: m.y, 'font-size': 0.75, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'class': 'mt-gen-objtext' }, root);
+			t.textContent = String(n + 1);
+		});
+	}
+
+	// ------------------------------------------------------------------
+	// Roster tokens
+	// ------------------------------------------------------------------
+	function initials(name) {
+		var words = String(name || '').split(/[\s-]+/).filter(Boolean);
+		if (!words.length) return '?';
+		if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+		return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+	}
+
+	function openRosterDialog() {
+		if (!cur) return;
+		var sel = $('mtRosterSelect');
+		var rosters = global.KTLocal ? global.KTLocal.listRosters() : [];
+		if (!rosters.length) {
+			toast('You have no rosters yet');
+			return;
+		}
+		sel.innerHTML = rosters.map(function (r) {
+			return '<option value="' + esc(r.rosterid) + '">' + esc(r.rostername) + ' (' + esc(r.killteamname) + ')</option>';
+		}).join('');
+		if (global.jQuery) global.jQuery('#mtRosterModal').modal('show');
+	}
+
+	function addRoster() {
+		var r = global.KTLocal.getRoster($('mtRosterSelect').value);
+		if (!r) return;
+		var side = $('mtRosterSide').value;
+		var onlyDeployed = $('mtRosterDeployed').checked;
+		var ops = (r.operatives || []).filter(function (op) { return !onlyDeployed || !parseInt(op.hidden, 10); });
+		if (!ops.length) {
+			toast('No operatives to add');
+			return;
+		}
+		var y = side === 'enemy' ? 1.2 : cur.inches.h - 1.2;
+		var x = 1.2;
+		ops.forEach(function (op) {
+			var mm = parseInt(op.basesize, 10) || 32;
+			var rad = mm * INCH_PER_MM / 2;
+			if (x + rad > cur.inches.w - 0.5) {
+				x = 1.2;
+				y += side === 'enemy' ? 2.2 : -2.2;
+			}
+			x += rad;
+			st.tokens.push({ id: uid(), x: x, y: y, mm: mm, side: side, label: initials(op.opname), name: op.opname + ' (' + (op.optype || '') + ')' });
+			x += rad + 0.4;
+		});
+		saveState();
+		drawTokens();
+		showInfo();
+		if (global.jQuery) global.jQuery('#mtRosterModal').modal('hide');
+		toast(ops.length + ' operatives added');
+	}
+
+	// ------------------------------------------------------------------
+	// Start
+	// ------------------------------------------------------------------
+	function closeSideOnSmall() {
+		if (global.innerWidth < 992) $('mtWrap').classList.remove('side-open');
+	}
+
+	function setTool(t) {
+		tool = t;
+		Array.prototype.forEach.call(document.querySelectorAll('.mt-tool'), function (b) {
+			b.classList.toggle('active', b.getAttribute('data-tool') === t);
+		});
+		stage.setAttribute('data-tool', t);
+		if (t !== 'measure' && measure) {
+			measure = null;
+			drawMeasure();
+			showInfo();
+		}
+	}
+
+	function init() {
+		svg = $('mtSvg');
+		stage = $('mtStage');
+		readout = $('mtReadout');
+
+		fillFilters();
+		renderList();
+		legend();
+
+		$('mtKillzone').addEventListener('change', renderList);
+		$('mtPack').addEventListener('change', renderList);
+		$('mtSearch').addEventListener('input', renderList);
+		$('mtList').addEventListener('click', function (e) {
+			var a = e.target.closest ? e.target.closest('.mt-item') : null;
+			if (!a) return;
+			e.preventDefault();
+			openBookMap(a.getAttribute('data-id'));
+			closeSideOnSmall();
+		});
+
+		Array.prototype.forEach.call(document.querySelectorAll('.mt-tab'), function (b) {
+			b.addEventListener('click', function () {
+				Array.prototype.forEach.call(document.querySelectorAll('.mt-tab'), function (x) { x.classList.toggle('active', x === b); });
+				$('mtPanelLibrary').classList.toggle('hidden', b.getAttribute('data-tab') !== 'library');
+				$('mtPanelRandom').classList.toggle('hidden', b.getAttribute('data-tab') !== 'random');
+			});
+		});
+		Array.prototype.forEach.call(document.querySelectorAll('.mt-tool'), function (b) {
+			b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
+		});
+
+		$('mtRandomMap').addEventListener('click', randomMap);
+		$('mtRandomCritOps').addEventListener('click', randomCritOps);
+		$('mtGenerate').addEventListener('click', function () {
+			openGenerated(genOptions(true));
+			closeSideOnSmall();
+		});
+		$('mtGenerateSeed').addEventListener('click', function () {
+			openGenerated(genOptions(false));
+			closeSideOnSmall();
+		});
+
+		$('mtSideToggle').addEventListener('click', function () { $('mtWrap').classList.toggle('side-open'); });
+		$('mtZoomIn').addEventListener('click', function () { if (cur) zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 0.8); });
+		$('mtZoomOut').addEventListener('click', function () { if (cur) zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 1.25); });
+		$('mtFit').addEventListener('click', fit);
+		$('mtGrid').classList.toggle('active', showGrid);
+		$('mtGrid').addEventListener('click', function () {
+			showGrid = !showGrid;
+			store('grid', showGrid);
+			$('mtGrid').classList.toggle('active', showGrid);
+			if (cur) drawGrid();
+		});
+		$('mtCalibrate').addEventListener('click', function () {
+			if (!cur) return;
+			if (cur.kind !== 'image') {
+				toast('Generated killzones are always exact');
+				return;
+			}
+			calib = calib ? null : { board: JSON.parse(JSON.stringify(cur.board)) };
+			$('mtCalibrate').classList.toggle('active', !!calib);
+			drawCalib();
+			showInfo();
+		});
+		$('mtClear').addEventListener('click', function () {
+			if (!cur || (!st.tokens.length && !st.rings.length)) return;
+			if (!global.confirm('Remove all tokens and rings from this map?')) return;
+			st = { tokens: [], rings: [] };
+			selected = null;
+			saveState();
+			drawRings();
+			drawTokens();
+			showInfo();
+		});
+		$('mtAddRoster').addEventListener('click', openRosterDialog);
+		$('mtRosterAdd').addEventListener('click', addRoster);
+
+		svg.addEventListener('pointerdown', onDown);
+		svg.addEventListener('pointermove', onMove);
+		svg.addEventListener('pointerup', onUp);
+		svg.addEventListener('pointercancel', onUp);
+		svg.addEventListener('wheel', onWheel, { passive: false });
+		svg.addEventListener('dblclick', onDblClick);
+		document.addEventListener('keydown', onKey);
+		readout.addEventListener('click', onReadoutClick);
+		readout.addEventListener('input', onReadoutInput);
+
+		var last = load('last', null);
+		if (last && last.id && openBookMap(last.id)) return;
+		if (last && last.gen) {
+			$('mtGenSeed').value = last.gen.seed;
+			$('mtGenDensity').value = last.gen.density;
+			$('mtGenZones').value = last.gen.zones;
+			$('mtGenObjectives').value = last.gen.objectives;
+			openGenerated(last.gen);
+			return;
+		}
+		if (DATA.maps.length) {
+			openBookMap(DATA.maps[0].id);
+		} else {
+			openGenerated(genOptions(true));
+		}
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
+
+	global.KTMapTool = { generate: generate };
+})(window);

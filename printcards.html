@@ -39,6 +39,7 @@
 		<!-- App -->
 		<script src="js/utils.js"></script>
 		<script src="js/app.js"></script>
+		<script src="js/specops.js"></script>
 		<script src="js/offline-boot.js"></script>
 
 		<title>Print Roster Cards | KTDash KT21</title>
@@ -564,6 +565,13 @@
 				</div>
 			</div>
 			
+			<div class="row line-top-light m-0 p-0 noprint ktso-card" ng-if="settings['shownarrative'] == 'y' && (MODE == 'MyRoster' || MODE == 'Dashboard') && operative.userid == currentuser.userid">
+				<div class="col-12 p-1">
+					<a class="pointer" ng-click="specops.openOp(operative, MODE == 'Dashboard' ? dashboardroster : myRoster);"><i class="fas fa-medal fa-fw"></i> Battle Honours {{ specops.honourCount(operative) }}/{{ specops.rankIndex(operative) }}</a>
+					<span class="badge ktso-badge" ng-if="specops.pending(operative) > 0">+{{ specops.pending(operative) }} to gain</span>
+					<span class="small" ng-if="specops.scarCount(operative) > 0">&middot; <i class="fas fa-band-aid fa-fw"></i>{{ specops.scarCount(operative) }} Battle Scar{{ specops.scarCount(operative) > 1 ? 's' : '' }}</span>
+				</div>
+			</div>
 			
 			
 			<div ng-if="operative.userid == currentuser.userid" class="p-1 line-top-light noprint" style="overflow: hidden;">

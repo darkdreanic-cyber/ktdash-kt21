@@ -8,6 +8,12 @@ version of KTDash limited to the 2021 edition of the game.
 - Browse 55 kill teams with their operatives, weapons, abilities, ploys, equipment and Tac Ops.
 - Build rosters, add photos of your models, play games on the Dashboard, print datacards,
   and generate operative names.
+- Spec Ops narrative play: Battle Honours (rolled or chosen from the specialism and kill team
+  tables), Battle Scars, Casualty and Recovery tests, and an After the Battle step on the
+  Dashboard.
+- Maps: the killzone maps of 144 missions from the Kill Team 2021 books. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
+  (including your roster's operatives at their base sizes), and roll a random map,
+  Critical Ops game or killzone layout.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy.
 - After the first visit the site also works without a connection, and Edge or Chrome can

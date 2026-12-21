@@ -2,16 +2,18 @@
  * KTDash Offline service worker. Keeps the app working without a connection when it
  * is served from a web server. Not used when the files are opened straight from disk.
  */
-var CACHE = 'ktdash21-86b7fa46c698';
+var CACHE = 'ktdash21-162bdd091556';
 var CORE = [
  "about.html",
  "compendium.html",
  "css/bootstrap-print.min.css",
  "css/bootstrap.min.css",
+ "css/maptool.css",
  "css/offline.css",
  "css/styles.css",
  "dashboard.html",
  "data/kt21.js",
+ "data/maps.js",
  "faction.html",
  "gallery.html",
  "img/homesplash_5.jpg",
@@ -51,11 +53,14 @@ var CORE = [
  "js/bootstrap.bundle.min.js",
  "js/jquery-3.6.0.min.js",
  "js/local-api.js",
+ "js/maptool.js",
  "js/names.js",
  "js/offline-boot.js",
+ "js/specops.js",
  "js/utils.js",
  "killteam.html",
  "manifest.webmanifest",
+ "maps.html",
  "name.html",
  "printcards.html",
  "printroster.html",
@@ -81,7 +86,8 @@ var CORE = [
 
 self.addEventListener('install', function (e) {
 	e.waitUntil(caches.open(CACHE).then(function (c) {
-		return c.addAll(CORE);
+		// Fetch fresh copies, not ones the browser may still hold from an older version
+		return c.addAll(CORE.map(function (u) { return new Request(u, { cache: 'reload' }); }));
 	}).then(function () {
 		return self.skipWaiting();
 	}));
@@ -107,7 +113,7 @@ self.addEventListener('fetch', function (e) {
 	e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
 		if (hit) return hit;
 		return fetch(req).then(function (res) {
-			if (res && res.ok && url.pathname.indexOf('/img/') >= 0) {
+			if (res && res.ok && (url.pathname.indexOf('/img/') >= 0 || url.pathname.indexOf('/maps/') >= 0)) {
 				var copy = res.clone();
 				caches.open(CACHE).then(function (c) { c.put(req, copy); });
 			}

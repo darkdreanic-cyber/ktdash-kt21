@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+				<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<!-- Icons -->
+		<link rel="apple-touch-icon" sizes="192x192" href="img/icons/icon-192x192.png">
+		<link rel="icon" type="image/png" sizes="48x48" href="img/icons/icon-48x48.png">
+		<link rel="icon" type="image/png" sizes="72x72" href="img/icons/icon-72x72.png">
+		<meta name="msapplication-TileColor" content="#444">
+		<meta name="theme-color" content="#444">
+
+		<!-- jQuery (deferred, as in the original site) -->
+		<script src="js/jquery-3.6.0.min.js" defer></script>
+
+		<!-- Bootstrap 5.1 -->
+		<link rel="stylesheet" href="css/bootstrap.min.css">
+		<script src="js/bootstrap.bundle.min.js"></script>
+
+		<!-- Font Awesome 5 Free and fonts (local copies) -->
+		<link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+		<link rel="stylesheet" href="vendor/fonts/fonts.css">
+
+		<!-- Styles -->
+		<link rel="stylesheet" href="css/styles.css">
+		<link rel="stylesheet" href="css/offline.css">
+
+		<!-- AngularJS 1.8.3 -->
+		<script src="vendor/angular/angular.min.js"></script>
+		<script src="vendor/angular/angular-sanitize.min.js"></script>
+
+		<!-- KT2021 game data and the local stand-in for the old server -->
+		<script src="data/kt21.js"></script>
+		<script src="js/names.js"></script>
+		<script src="js/local-api.js"></script>
+
+		<!-- App -->
+		<script src="js/utils.js"></script>
+		<script src="js/app.js"></script>
+		<script src="js/specops.js"></script>
+		<script src="js/offline-boot.js"></script>
+
+		<link rel="stylesheet" href="css/maptool.css">
+		<script src="data/maps.js"></script>
+		<script src="js/maptool.js"></script>
+		<title>Maps | KTDash KT21</title>
+	</head>
+	<body class="mt-body">
+					<!-- Main Nav -->
+			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint p-0 m-0">
+				<a class="navbar-brand navloader" href="index.html">
+					<h1 class="d-inline">
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" src="img/icons/icon-96x96.png" />
+						KTDash <small class="ktedition">KT21</small>
+					</h1>
+				</a>
+
+				<h3 class="navbar-toggler p-1 m-0 shadow-none border-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+					<i class="fas fa-bars fa-fw"></i>
+				</h3>
+
+				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
+					<ul class="navbar-nav ms-auto ng-cloak">
+						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
+					</ul>
+				</div>
+			</nav>
+
+			<!-- Loading Modal -->
+			<div class="modal fade oswald noprint" id="navloadermodal" tabindex="-1" role="dialog" aria-labelledby="navloadermodallabel" aria-hidden="true">
+				<div class="modal-dialog" role="document">
+					<div class="modal-content dark">
+						<div class="modal-header orange">
+							<h5 class="modal-title cinzel" id="navloadermodallabel">Loading</h5>
+						</div>
+						<div class="modal-body dark">
+							<h3 class="center">
+								<br/>
+								<div>
+									<i class="fas fa-undo-alt fa-fw rotate" ></i>
+									<br />
+									Loading...
+								</div>
+							</h3>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+		<div class="mt-wrap" id="mtWrap">
+			<!-- Side panel: map library and random generator -->
+			<aside class="mt-side" id="mtSide">
+				<div class="mt-tabs">
+					<button type="button" class="mt-tab active" data-tab="library"><i class="fas fa-book-open fa-fw"></i> Book Maps</button>
+					<button type="button" class="mt-tab" data-tab="random"><i class="fas fa-dice fa-fw"></i> Random</button>
+				</div>
+
+				<div class="mt-panel" id="mtPanelLibrary">
+					<div class="mt-filters">
+						<select id="mtKillzone" class="form-select form-select-sm" aria-label="Killzone"></select>
+						<select id="mtPack" class="form-select form-select-sm" aria-label="Book"></select>
+						<input id="mtSearch" class="form-control form-control-sm" type="search" placeholder="Search missions" aria-label="Search missions">
+					</div>
+					<div class="mt-count" id="mtCount"></div>
+					<div class="mt-list" id="mtList"></div>
+				</div>
+
+				<div class="mt-panel hidden" id="mtPanelRandom">
+					<h5>Random map</h5>
+					<p class="small">Picks one of the book maps, using the Killzone and Book filters of the Book Maps tab.</p>
+					<button type="button" class="btn btn-primary btn-sm" id="mtRandomMap"><i class="fas fa-dice fa-fw"></i> Random Map</button>
+
+					<h5 class="mt-3">Random Critical Ops game</h5>
+					<p class="small">A mission card (A, B or C) and a map card (1 to 9), as for a matched play game with the Critical Ops card pack.</p>
+					<button type="button" class="btn btn-primary btn-sm" id="mtRandomCritOps"><i class="fas fa-dice fa-fw"></i> Random Game</button>
+
+					<h5 class="mt-3">Generate a killzone</h5>
+					<p class="small">A random terrain layout for an open 30" &times; 22" killzone, the same for both players (mirrored through the centre).</p>
+					<div class="mt-gen">
+						<label>Terrain <select id="mtGenDensity" class="form-select form-select-sm">
+							<option value="sparse">Light</option>
+							<option value="normal" selected>Standard</option>
+							<option value="dense">Dense</option>
+						</select></label>
+						<label>Drop zones <select id="mtGenZones" class="form-select form-select-sm">
+							<option value="random" selected>Random</option>
+							<option value="long">Long edges</option>
+							<option value="short">Short edges</option>
+							<option value="corners">Corners</option>
+							<option value="diagonal">Diagonal</option>
+						</select></label>
+						<label>Objectives <select id="mtGenObjectives" class="form-select form-select-sm">
+							<option value="random" selected>Random</option>
+							<option value="3">3</option>
+							<option value="4">4</option>
+							<option value="5">5</option>
+							<option value="6">6</option>
+						</select></label>
+						<label>Seed <input id="mtGenSeed" class="form-control form-control-sm" type="number" min="1" step="1"></label>
+					</div>
+					<button type="button" class="btn btn-primary btn-sm mt-1" id="mtGenerate"><i class="fas fa-random fa-fw"></i> Generate</button>
+					<button type="button" class="btn btn-secondary btn-sm mt-1" id="mtGenerateSeed" title="Build the layout for the seed above"><i class="fas fa-redo fa-fw"></i> Use Seed</button>
+					<div class="mt-legend" id="mtLegend"></div>
+
+					<div class="mt-result" id="mtRandomResult"></div>
+				</div>
+			</aside>
+
+			<!-- Board -->
+			<main class="mt-main">
+				<div class="mt-toolbar" role="toolbar" aria-label="Map tools">
+					<button type="button" class="mt-btn mt-sidetoggle" id="mtSideToggle" title="Show or hide the map list"><i class="fas fa-bars fa-fw"></i></button>
+					<span class="mt-group">
+						<button type="button" class="mt-btn mt-tool active" data-tool="select" title="Move tokens and the view"><i class="fas fa-hand-paper fa-fw"></i><span> Move</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="measure" title="Measure: drag between two points or two bases"><i class="fas fa-ruler fa-fw"></i><span> Measure</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="ring" title="Range ring: click to place"><i class="far fa-circle fa-fw"></i><span> Ring</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="token" title="Token: click to place"><i class="fas fa-circle fa-fw"></i><span> Token</span></button>
+					</span>
+					<span class="mt-group">
+						<select id="mtRingSize" class="form-select form-select-sm mt-inline" title="Ring radius">
+							<option value="1">Ring &#9650; 1"</option>
+							<option value="2">Ring &#9679; 2"</option>
+							<option value="3">Ring &#9632; 3"</option>
+							<option value="6" selected>Ring &#11040; 6"</option>
+							<option value="9">Ring 9"</option>
+						</select>
+						<select id="mtTokenSide" class="form-select form-select-sm mt-inline" title="Token type">
+							<option value="friendly">Friendly</option>
+							<option value="enemy">Enemy</option>
+							<option value="objective">Objective (40 mm)</option>
+							<option value="neutral">Marker</option>
+						</select>
+						<select id="mtTokenSize" class="form-select form-select-sm mt-inline" title="Base size">
+							<option value="25">25 mm</option>
+							<option value="28">28 mm</option>
+							<option value="32" selected>32 mm</option>
+							<option value="40">40 mm</option>
+							<option value="50">50 mm</option>
+							<option value="60">60 mm</option>
+						</select>
+					</span>
+					<span class="mt-group">
+						<button type="button" class="mt-btn" id="mtAddRoster" title="Add the operatives of one of your rosters"><i class="fas fa-users fa-fw"></i><span> Roster</span></button>
+						<button type="button" class="mt-btn" id="mtGrid" title="Show a 1-inch grid"><i class="fas fa-border-all fa-fw"></i><span> Grid</span></button>
+						<button type="button" class="mt-btn" id="mtZoomIn" title="Zoom in"><i class="fas fa-search-plus fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtZoomOut" title="Zoom out"><i class="fas fa-search-minus fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtFit" title="Fit the map"><i class="fas fa-compress fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtCalibrate" title="Adjust where the killzone edges are"><i class="fas fa-crop-alt fa-fw"></i><span> Edges</span></button>
+						<button type="button" class="mt-btn" id="mtClear" title="Remove all tokens and rings from this map"><i class="fas fa-trash-alt fa-fw"></i></button>
+					</span>
+				</div>
+				<div class="mt-title" id="mtTitle"></div>
+				<div class="mt-stage" id="mtStage">
+					<svg id="mtSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+					<div class="mt-readout" id="mtReadout"></div>
+					<div class="mt-empty" id="mtEmpty"></div>
+				</div>
+				<div class="mt-help small">
+					Drag the map to move it, scroll or pinch to zoom. Double-click a token or ring to remove it.
+					Measurements use the killzone size (30" &times; 22", or 704 &times; 607 mm for Gallowdark); use <i class="fas fa-crop-alt fa-fw"></i> Edges if a map's edges look off.
+				</div>
+			</main>
+		</div>
+
+		<!-- Add a roster's operatives -->
+		<div class="modal fade" id="mtRosterModal" tabindex="-1" role="dialog" aria-labelledby="mtRosterModalLabel" aria-hidden="true">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content dark">
+					<div class="modal-header orange">
+						<h5 class="modal-title" id="mtRosterModalLabel"><i class="fas fa-users fa-fw"></i> Add Operatives</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body dark p-2">
+						<label class="d-block mb-1">Roster <select id="mtRosterSelect" class="form-select"></select></label>
+						<label class="d-block mb-1">As <select id="mtRosterSide" class="form-select">
+							<option value="friendly">Friendly (blue)</option>
+							<option value="enemy">Enemy (red)</option>
+						</select></label>
+						<label class="d-block"><input type="checkbox" id="mtRosterDeployed" checked> Only operatives selected on the Dashboard</label>
+						<div class="small greytext mt-1">Tokens use each operative's base size and are lined up along the bottom edge (top edge for enemies).</div>
+					</div>
+					<div class="modal-footer dark p-1">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" id="mtRosterAdd">Add</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		
+		<div class="footer noprint">
+			<!-- Footer -->
+			<br/>
+			<hr/>
+
+			<div class="container-fluid">
+				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
+				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
+				<span class="greytext">KTDash Offline &middot; Kill Team 2021 &middot; Your rosters stay in this browser</span>
+			</div>
+
+			<!-- Toast Container -->
+			<div id="toast"></div>
+			<br/>
+		</div>
+
+	</body>
+</html>

@@ -30,6 +30,11 @@
 		booted = true;
 		KTLocal.installJQuery(window.jQuery);
 		angular.bootstrap(document.body, ['kt']);
+		// Spec Ops tools (js/specops.js) work on the page's ktCtrl scope
+		var scope = angular.element(document.body).scope();
+		if (window.KTSpecOps && scope && typeof scope.commitRosterOp === 'function') {
+			window.KTSpecOps.attach(scope);
+		}
 		if (document.body.getAttribute('data-autoprint') === '1') {
 			autoPrint();
 		}

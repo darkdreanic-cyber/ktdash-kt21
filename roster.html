@@ -39,6 +39,7 @@
 		<!-- App -->
 		<script src="js/utils.js"></script>
 		<script src="js/app.js"></script>
+		<script src="js/specops.js"></script>
 		<script src="js/offline-boot.js"></script>
 
 		<title>Roster | KTDash KT21</title>
@@ -63,6 +64,7 @@
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
 					</ul>
@@ -1008,6 +1010,256 @@
 
 
 
+				<!-- Spec Ops: operative progression (js/specops.js) -->
+		<div class="modal fade" id="specopsopmodal" tabindex="-1" role="dialog" aria-labelledby="specopsopmodallabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg" role="document">
+				<div class="modal-content dark">
+					<div class="modal-header orange">
+						<h5 class="modal-title" id="specopsopmodallabel">
+							<i class="fas fa-medal fa-fw"></i> {{ specops.cur.op.opname }}
+							<small class="ktso-sub">{{ specops.cur.op.optype }}</small>
+						</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body dark p-2" ng-if="specops.cur">
+						<div class="ktso-slain" ng-if="specops.isSlain(specops.cur.op)"><i class="fas fa-skull fa-fw"></i> Slain: this operative can no longer be used.</div>
+
+						<!-- XP, rank and rested -->
+						<div class="row m-0 p-0 text-center">
+							<div class="col-4 p-1">
+								<h6 class="m-0">XP</h6>
+								<span class="pointer" ng-click="specops.xp(-1);"><i class="far fa-minus-square fa-fw"></i></span>
+								<span class="h4">{{ specops.cur.op.xp }}</span>
+								<span class="pointer" ng-click="specops.xp(1);"><i class="far fa-plus-square fa-fw"></i></span>
+							</div>
+							<div class="col-4 p-1">
+								<h6 class="m-0">Rank</h6>
+								<span class="h4">{{ specops.rankName(specops.cur.op) }}</span>
+								<div class="small greytext" ng-if="specops.nextRank(specops.cur.op)">{{ specops.nextRank(specops.cur.op).name }} at {{ specops.nextRank(specops.cur.op).min }} XP</div>
+							</div>
+							<div class="col-4 p-1">
+								<h6 class="m-0">Rested</h6>
+								<span class="pointer" ng-click="specops.rested(-1);"><i class="far fa-minus-square fa-fw"></i></span>
+								<span class="h4">{{ specops.cur.op.rested }}</span>
+								<span class="pointer" ng-click="specops.rested(1);"><i class="far fa-plus-square fa-fw"></i></span>
+								<div class="small greytext">battles in a row not deployed</div>
+							</div>
+						</div>
+
+						<!-- Specialism -->
+						<h5 class="line-top-light pt-1 mb-1">Specialism</h5>
+						<div ng-if="specops.specialismList(specops.cur.op).length == 0" class="small greytext">This operative has no specialisms; use its kill team's Battle Honours.</div>
+						<div ng-if="specops.specialismList(specops.cur.op).length > 0">
+							<button type="button" class="btn btn-sm me-1 mb-1" ng-repeat="spec in specops.specialismList(specops.cur.op)"
+								ng-class="specops.cur.op.specialism == spec ? 'btn-primary' : 'btn-secondary'"
+								ng-disabled="specops.cur.specLocked && specops.cur.op.specialism != spec"
+								ng-click="specops.setSpecialism(spec);">
+								<i class="{{ specops.specialisms[spec].icon }} fa-fw"></i> {{ spec }}
+							</button>
+							<div class="small greytext">Chosen when the operative gains its first Battle Honour. Honours then come from that specialism.</div>
+						</div>
+
+						<!-- Battle Honours -->
+						<h5 class="line-top-light pt-1 mb-1">
+							Battle Honours
+							<small>{{ specops.honourCount(specops.cur.op) }} of {{ specops.rankIndex(specops.cur.op) }}</small>
+						</h5>
+						<div class="ktso-pending" ng-if="specops.pending(specops.cur.op) > 0">
+							<i class="fas fa-arrow-circle-up fa-fw"></i>
+							{{ specops.cur.op.opname }} can gain {{ specops.pending(specops.cur.op) }} Battle Honour{{ specops.pending(specops.cur.op) > 1 ? 's' : '' }}: roll on a table or choose one.
+						</div>
+						<div class="ktso-pending" ng-if="specops.pending(specops.cur.op) < 0">
+							<i class="fas fa-arrow-circle-down fa-fw"></i>
+							Its rank went down: remove {{ -specops.pending(specops.cur.op) }} Battle Honour{{ specops.pending(specops.cur.op) < -1 ? 's' : '' }}.
+						</div>
+						<div ng-if="specops.honours(specops.cur.op).length == 0" class="small greytext">None yet. Each rank above Adept gives one.</div>
+						<div ng-repeat="eq in specops.honours(specops.cur.op) track by eq.eqid" class="ktso-item">
+							<span class="pointer" ng-click="showpopup(eq.eqname, eq.eqdescription);"><i class="fas fa-medal fa-fw"></i> {{ eq.eqname }} <i class="far fa-question-circle fa-fw"></i></span>
+							<span class="pointer float-end" title="Remove" ng-click="specops.removeHonour(eq);"><i class="fas fa-times fa-fw"></i></span>
+						</div>
+
+						<!-- Roll result -->
+						<div class="ktso-roll" ng-if="specops.cur.roll">
+							<div>
+								<strong>{{ specops.cur.roll.table.label }}:</strong>
+								<span ng-repeat="r in specops.cur.roll.rolls"><span class="ktso-die">{{ r.value }}</span> {{ r.note }}{{ $last ? '' : ' · ' }}</span>
+							</div>
+							<div ng-if="specops.cur.roll.row" class="mt-1">
+								<button type="button" class="btn btn-primary btn-sm me-1 mb-1" ng-repeat="eq in specops.cur.roll.row.items"
+									ng-click="specops.takeHonour(eq, specops.cur.roll.table);">
+									Take {{ specops.shortName(eq) }}
+								</button>
+								<button type="button" class="btn btn-secondary btn-sm mb-1" ng-click="specops.rollHonour(specops.cur.roll.table);">Re-roll (not suitable)</button>
+							</div>
+						</div>
+
+						<!-- Tables -->
+						<div class="row m-0 p-0">
+							<div class="col-12 col-md-6 p-1" ng-repeat="table in specops.cur.tables track by table.key">
+								<div class="ktso-table">
+									<div class="ktso-table-head">
+										<i class="{{ table.icon }} fa-fw"></i> {{ table.label }}
+										<button type="button" class="btn btn-primary btn-sm float-end py-0" ng-disabled="specops.pending(specops.cur.op) <= 0" ng-click="specops.rollHonour(table);">
+											<i class="fas fa-dice fa-fw"></i> Roll D{{ table.die > 3 && table.die <= 6 ? 6 : table.die }}
+										</button>
+									</div>
+									<div class="ktso-row" ng-repeat="row in table.rows">
+										<span class="ktso-n">{{ row.n }}</span>
+										<span ng-repeat="eq in row.items">
+											<span class="pointer" ng-click="showpopup(eq.eqname, eq.eqdescription);">{{ specops.shortName(eq) }}</span>{{ $last ? '' : ' / ' }}
+										</span>
+										<span class="float-end">
+											<i class="fas fa-check fa-fw" ng-if="specops.owned(row)" title="Has it"></i>
+											<a class="pointer small" ng-if="!specops.owned(row) && specops.pending(specops.cur.op) > 0 && row.items.length == 1" ng-click="specops.takeHonour(row.items[0], table);">Take</a>
+										</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="small greytext" ng-if="!specops.cur.specTable && specops.specialismList(specops.cur.op).length > 0">Choose a specialism to see its Battle Honours.</div>
+
+						<!-- Battle Scars -->
+						<h5 class="line-top-light pt-1 mb-1">Battle Scars</h5>
+						<div ng-if="specops.scars(specops.cur.op).length == 0" class="small greytext">None.</div>
+						<div ng-repeat="eq in specops.scars(specops.cur.op) track by eq.eqid" class="ktso-item">
+							<span class="pointer" ng-click="showpopup(eq.eqname, eq.eqdescription);"><i class="fas fa-band-aid fa-fw"></i> {{ eq.eqname }} <i class="far fa-question-circle fa-fw"></i></span>
+							<span class="pointer float-end" title="Remove" ng-click="specops.removeScar(eq);"><i class="fas fa-times fa-fw"></i></span>
+						</div>
+						<div class="mt-1">
+							<button type="button" class="btn btn-secondary btn-sm me-1 mb-1" ng-disabled="!specops.cur.scarTable || specops.isSlain(specops.cur.op)" ng-click="specops.rollScar();">
+								<i class="fas fa-dice fa-fw"></i> Roll Battle Scar
+							</button>
+							<button type="button" class="btn btn-secondary btn-sm mb-1" ng-disabled="specops.scars(specops.cur.op).length == 0 || specops.isSlain(specops.cur.op)" ng-click="specops.recoveryTest();">
+								<i class="fas fa-dice fa-fw"></i> Recovery Test
+							</button>
+						</div>
+						<div class="ktso-roll" ng-if="specops.cur.scar">
+							<span ng-repeat="r in specops.cur.scar.rolls"><span class="ktso-die">{{ r.value }}</span><span ng-if="specops.cur.scar.existing"> &minus; {{ specops.cur.scar.existing }} = {{ r.total }}</span> {{ r.note }}{{ $last ? '' : ' · ' }}</span>
+							<div class="mt-1" ng-if="specops.cur.scar.eq">
+								<button type="button" class="btn btn-primary btn-sm" ng-click="specops.applyScar();">
+									{{ specops.cur.scar.cerebral ? 'OK (no scar, no XP from this battle)' : 'Apply ' + specops.cur.scar.eq.eqname }}
+								</button>
+							</div>
+						</div>
+						<div class="ktso-roll" ng-if="specops.cur.recovery">
+							Recovery test: <span class="ktso-die">{{ specops.cur.recovery.value }}</span> + {{ specops.cur.recovery.bonus }} rested = {{ specops.cur.recovery.total }}:
+							<strong>{{ specops.cur.recovery.passed ? 'passed' : 'failed' }}</strong>
+							<span ng-if="specops.cur.recovery.passed && !specops.cur.recovery.done">: remove one Battle Scar from a previous battle with <i class="fas fa-times fa-fw"></i> above.</span>
+						</div>
+						<div class="small greytext mt-1">
+							Casualty test after a battle for each incapacitated operative: 2+ passes (it gains at most 3 XP from that battle), a 1 means a Battle Scar.
+							The Battle Scar roll is a D6 minus 1 for each scar it already has; 1 or less is Slain.
+							Recovery test for an operative with a scar: D6 plus the battles in a row it was rested; 5+ removes a scar from an earlier battle.
+						</div>
+					</div>
+					<div class="modal-footer dark p-1">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Spec Ops: after the battle (js/specops.js) -->
+		<div class="modal fade" id="specopsdebriefmodal" tabindex="-1" role="dialog" aria-labelledby="specopsdebriefmodallabel" aria-hidden="true">
+			<div class="modal-dialog modal-xl" role="document">
+				<div class="modal-content dark">
+					<div class="modal-header orange">
+						<h5 class="modal-title" id="specopsdebriefmodallabel"><i class="fas fa-clipboard-check fa-fw"></i> After the Battle: {{ specops.deb.roster.rostername }}</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body dark p-2" ng-if="specops.deb && !specops.deb.applied">
+						<p class="mb-1">
+							Tick what each operative did, take the Casualty and Recovery tests, then update the dataslate.
+							XP: +1 for incapacitating any enemy, +1 for a mission action or objective VP, +1 for each Tac Op condition it scored.
+						</p>
+						<div class="table-responsive">
+							<table class="table table-sm table-dark ktso-deb align-middle">
+								<thead>
+									<tr>
+										<th>Operative</th>
+										<th class="text-center">Deployed</th>
+										<th class="text-center">Incapacitated</th>
+										<th class="text-center">Incapacitated an enemy</th>
+										<th class="text-center">Mission action / objective</th>
+										<th class="text-center">Tac Op XP</th>
+										<th>Casualty test</th>
+										<th>Recovery test</th>
+										<th class="text-center">XP</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr ng-repeat="row in specops.deb.rows">
+										<td>
+											<strong>{{ row.op.opname }}</strong>
+											<div class="small greytext">{{ specops.rankName(row.op) }} · {{ row.op.xp }} XP</div>
+										</td>
+										<td class="text-center"><input type="checkbox" ng-model="row.deployed" ng-change="row.incap = row.deployed && row.incap; row.casualty = null; row.scar = null;" /></td>
+										<td class="text-center"><input type="checkbox" ng-model="row.incap" ng-disabled="!row.deployed" ng-change="row.casualty = null; row.scar = null;" /></td>
+										<td class="text-center"><input type="checkbox" ng-model="row.killed" ng-disabled="!row.deployed" /></td>
+										<td class="text-center"><input type="checkbox" ng-model="row.objective" ng-disabled="!row.deployed" /></td>
+										<td class="text-center nowrap">
+											<span class="pointer" ng-click="specops.tacop(row, -1);" ng-if="row.deployed"><i class="far fa-minus-square fa-fw"></i></span>
+											{{ row.deployed ? row.tacop : '' }}
+											<span class="pointer" ng-click="specops.tacop(row, 1);" ng-if="row.deployed"><i class="far fa-plus-square fa-fw"></i></span>
+										</td>
+										<td>
+											<span ng-if="!row.deployed" class="small greytext">Rested</span>
+											<span ng-if="row.deployed && !row.incap" class="small greytext">&ndash;</span>
+											<button type="button" class="btn btn-primary btn-sm py-0" ng-if="row.deployed && row.incap && !row.casualty" ng-click="specops.casualtyTest(row);"><i class="fas fa-dice fa-fw"></i> Roll</button>
+											<span ng-if="row.casualty">
+												<span class="ktso-die">{{ row.casualty.value }}</span>
+												{{ row.casualty.passed ? 'passed (max 3 XP)' : 'failed' }}
+												<a class="pointer small" ng-if="!row.casualty.passed && specops.medicRerolls() > 0" ng-click="specops.casualtyTest(row, true);">Medic re-roll</a>
+											</span>
+											<div ng-if="row.scar" class="small">
+												Scar: <span ng-repeat="r in row.scar.rolls"><span class="ktso-die">{{ r.value }}</span><span ng-if="row.scar.existing">&minus;{{ row.scar.existing }}</span> {{ r.note }}{{ $last ? '' : ' · ' }}</span>
+											</div>
+										</td>
+										<td>
+											<span ng-if="!row.hadScars" class="small greytext">&ndash;</span>
+											<button type="button" class="btn btn-secondary btn-sm py-0" ng-if="row.hadScars && !row.recovery" ng-click="specops.recoveryRoll(row);"><i class="fas fa-dice fa-fw"></i> Roll</button>
+											<span ng-if="row.recovery">
+												<span class="ktso-die">{{ row.recovery.value }}</span> + {{ row.recovery.bonus }} = {{ row.recovery.total }}
+												{{ row.recovery.passed ? 'passed' : 'failed' }}
+												<select class="form-select form-select-sm d-inline-block w-auto" ng-if="row.recovery.passed" ng-model="row.recovery.remove"
+													ng-options="e.eqid as ('Remove ' + e.eqname) for e in specops.scars(row.op)"></select>
+											</span>
+										</td>
+										<td class="text-center h5">{{ specops.xpGain(row) > 0 ? '+' + specops.xpGain(row) : '0' }}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<div class="small greytext">
+							Medic re-rolls left: {{ specops.medicRerolls() }} (one per MEDIC operative that was deployed and not incapacitated).
+							Updating also recovers lost wounds, resets Rested for deployed operatives and adds 1 to it for the others.
+						</div>
+					</div>
+					<div class="modal-body dark p-2" ng-if="specops.deb && specops.deb.applied">
+						<table class="table table-sm table-dark align-middle">
+							<thead><tr><th>Operative</th><th class="text-center">XP</th><th>Rank</th><th>Notes</th><th></th></tr></thead>
+							<tbody>
+								<tr ng-repeat="s in specops.deb.applied">
+									<td><strong>{{ s.op.opname }}</strong></td>
+									<td class="text-center">+{{ s.gain }}</td>
+									<td>{{ s.rank }} <span class="badge bg-warning text-dark" ng-if="s.rankUp">Rank up!</span></td>
+									<td class="small">{{ s.rested ? 'Rested' : '' }}{{ s.rested && s.notes.length ? '; ' : '' }}{{ s.notes.join('; ') }}</td>
+									<td class="text-end">
+										<button type="button" class="btn btn-primary btn-sm py-0" ng-if="s.pending > 0" ng-click="specops.honoursFromDebrief(s.op);"><i class="fas fa-medal fa-fw"></i> Gain Battle Honour</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="modal-footer dark p-1">
+						<button type="button" class="btn btn-secondary" ng-if="!specops.deb.applied" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary" ng-if="!specops.deb.applied" ng-disabled="!specops.debriefReady()" ng-click="specops.applyDebrief();">Update Dataslate</button>
+						<button type="button" class="btn btn-primary" ng-if="specops.deb.applied" ng-click="specops.closeDebrief();">Done</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
 
 		<div class="orange container-fluid">
 			<div class="row">
@@ -1024,6 +1276,7 @@
 							<li><a class="pointer dropdown-item p-1" ng-click="initAddOp(myRoster);"><i class="far fa-plus-square fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Operative"></i> Add Operative</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="initEditRoster(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Name and Description"></i> Edit Name and Description</a></li>
 							<li ng-if="myRoster.edition == 'kt21' && settings['shownarrative'] == 'y'"><a class="pointer dropdown-item p-1" ng-click="initEditRosterNarr(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Narrative Info"></i> Narrative Info</a></li>
+							<li><a class="pointer dropdown-item p-1" ng-click="specops.toggleNarrative();"><i class="fas fa-medal fa-fw"></i> {{ settings['shownarrative'] == 'y' ? 'Hide' : 'Show' }} Spec Ops</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="deploy(myRoster);"><i class="fas fa-exclamation fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Deploy"></i> Deploy</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="initUploadRosterPortrait(myRoster)" data-bs-toggle="tooltip" data-bs-placement="top" title="Change Portrait"><i class="fas fa-camera fa-fw"></i> Edit Roster Portrait</a></li>
 							<li><a class="pointer dropdown-item p-1 navloader" href="gallery.html?rid={{ myRoster.rosterid }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Gallery"><i class="fas fa-images fa-fw"></i> Photo Gallery</a></li>
@@ -1588,6 +1841,13 @@
 				</div>
 			</div>
 			
+			<div class="row line-top-light m-0 p-0 noprint ktso-card" ng-if="settings['shownarrative'] == 'y' && (MODE == 'MyRoster' || MODE == 'Dashboard') && operative.userid == currentuser.userid">
+				<div class="col-12 p-1">
+					<a class="pointer" ng-click="specops.openOp(operative, MODE == 'Dashboard' ? dashboardroster : myRoster);"><i class="fas fa-medal fa-fw"></i> Battle Honours {{ specops.honourCount(operative) }}/{{ specops.rankIndex(operative) }}</a>
+					<span class="badge ktso-badge" ng-if="specops.pending(operative) > 0">+{{ specops.pending(operative) }} to gain</span>
+					<span class="small" ng-if="specops.scarCount(operative) > 0">&middot; <i class="fas fa-band-aid fa-fw"></i>{{ specops.scarCount(operative) }} Battle Scar{{ specops.scarCount(operative) > 1 ? 's' : '' }}</span>
+				</div>
+			</div>
 			
 			
 			<div ng-if="operative.userid == currentuser.userid" class="p-1 line-top-light noprint" style="overflow: hidden;">
