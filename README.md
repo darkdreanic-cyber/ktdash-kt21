@@ -16,8 +16,9 @@ version of KTDash limited to the 2021 edition of the game.
   Critical Ops game or killzone layout (with simple shapes or a killzone's own terrain set).
 - Rules: a searchable rules reference (sequence of play, actions, orders, cover, weapon
   special rules, terrain, and the Into the Dark additions) with the Q2 2024 Balance Dataslate
-  and core rules errata, a line of sight check, Critical Ops, killzone terrain, Spec Ops and
-  Allied Games, where a click on a rule term shows the rule it refers to.
+  and core rules errata, a line of sight check, Critical Ops and Sentries missions, killzone
+  terrain and Killzone Register traits, Jungle Warfare cards, Spec Ops and Allied Games, where a
+  click on a rule term shows the rule it refers to.
 - Kill team data checked against the Kill Team 2021 errata and the Q2 2024 Balance Dataslate
   (the corrections are listed on the Rules page).
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,

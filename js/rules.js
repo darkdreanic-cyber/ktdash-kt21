@@ -3,7 +3,8 @@
  * its "Into the Dark add-on" (v1.2), the two reference sheets in the Kill Team 2021 folder, with
  * the Core Rules update 2.1 and the Q2 2024 Balance Dataslate (Errata and FAQs folder), the
  * community sheets for Critical Ops, Spec Ops, Allied Games and house rules, the terrain keys of
- * the Turning Point Tactics and CYRAC map packs, and "L.O.S. rules for humans" (BoldlyRolling).
+ * the Turning Point Tactics and CYRAC map packs, "L.O.S. rules for humans" (BoldlyRolling), and
+ * White Dwarf 476 (Sentries), 478 (Killzone Register) and 495 (Jungle Warfare).
  * The corrections made to the team data come from data/errata.js (window.KT21ERRATA).
  *
  * Text markup: {tri} {circle} {square} {pent} are the range symbols, **bold** is bold, and
@@ -219,6 +220,22 @@
 			]
 		},
 		{
+			id: 'sentries', title: 'Sentries', icon: 'fa-user-secret', kind: 'defs',
+			intro: 'Critical Operations: Sentries (White Dwarf 476, also in the Kill Team Annual 2022), for any killzone: a lone intruder sneaks past two sentries before the battle. Roll a D6 for the mission (1 to 6 below); the maps are on the Maps page (Annual 2022: Sentries Critical Operations).',
+			items: [
+				{ key: 'sen-setup', name: 'Set-up', text: ['Set Up Operatives step: the defender sets up two sentries on an [Engage|order-engage] order and the attacker one intruder on a [Conceal|order-conceal] order, wholly within their drop zones (no set-up elsewhere).', 'Scouting step: no scouting options; play sentry patrol rounds instead (a Sentry phase, then an Intruder phase). No VP can be scored during a sentry patrol.'] },
+				{ key: 'sen-sentry-phase', name: 'Sentry phase', text: ['For each sentry in turn, both players roll off: on a tie the sentry performs a [Pass|action-pass]; otherwise the higher roller makes a [Normal Move|action-move] with it of up to D6 \u00d7 {tri}.'] },
+				{ key: 'sen-intruder-phase', name: 'Intruder phase', text: ['The attacker activates the intruder as in the Firefight phase: it keeps its [Conceal|order-conceal] order and can only [Dash|action-dash], [Normal Move|action-move], [Pass|action-pass] or perform mission actions (not Tac Op ones). Then a new round begins.'] },
+				{ key: 'sen-alarm', name: 'Raising the alarm', text: ['The intruder is in a sentry\'s line of sight (visible, not [obscured], not in [cover]), or visible to and within {square} of a sentry, or within {pent} of the defender\'s drop zone; or the attacker begins the assault; or as the mission says.', 'The patrol ends after that action. Set up the other operatives as normal (no set-up elsewhere) and begin the battle: roll off for initiative in Turning Point 1, where intruder and sentries can change their order when activated.'] },
+				{ key: 'sen-approach', name: '1 \u00b7 Secure the Approach', text: ['Alarm also with three active objective markers.', 'Secure Approach (1AP): while controlling a non-active objective marker; it is active for the rest of the battle.', 'End of each Turning Point: 1 VP per active objective marker your operatives control (4 VP at most a Turning Point).'] },
+				{ key: 'sen-capture', name: '2 \u00b7 Advance Capture', text: ['Alarm also when an intruder has performed Secure Asset three times.', 'Alpha: after drop zones are selected, the defender then the attacker each pick a different objective marker as their Alpha and move it {circle} straight towards their own killzone edge.', 'Secure Asset (1AP): while controlling an objective marker, move it up to {circle} straight towards your killzone edge (each marker once per Intruder phase and once per Turning Point). Claim Asset (1AP, not during a patrol): it is claimed by your kill team until the next Turning Point or until the enemy claims it.', 'End of each Turning Point and of the battle: 1 VP for claiming one or more markers, 1 VP for claiming more than your opponent, 1 VP for claiming their Alpha.'] },
+				{ key: 'sen-data-core', name: '3 \u00b7 Spike Data-Core', text: ['Alarm also when an intruder performs Breach Defence Layer.', 'Access Terminal (1AP): while controlling an objective marker not accessed this Turning Point; it is accessed this Turning Point. Breach Defence Layer (1AP, attacker\'s operatives): while controlling an objective marker when there is no alpha terminal; it is the alpha terminal for the battle.', '1 VP each time a friendly operative performs Access Terminal, 2 VP at the alpha terminal.'] },
+				{ key: 'sen-priorities', name: '4 \u00b7 Designated Priorities', text: ['Alarm also with three designated objective markers, or an intruder within 2{circle} of the defender\'s drop zone (instead of {pent}).', 'Designate Key Asset (1AP, intruder in the Intruder phase): while controlling a non-designated objective marker; it is designated for the battle. End of the first Initiative phase: the defender designates markers up to three, the others are removed.', 'End of each Turning Point and of the battle: 1 VP per objective marker your operatives control.'] },
+				{ key: 'sen-supplies', name: '5 \u00b7 Secure Supplies', text: ['Sabotage Supplies (1AP, attacker\'s operatives): while controlling a non-sabotaged objective marker; it is sabotaged for the battle.', 'Secure Supplies (1AP, 2AP if sabotaged): while controlling an objective marker not secured this Turning Point; it is secured this Turning Point.', '1 VP each time a friendly operative performs Secure Supplies (4 VP at most a Turning Point).'] },
+				{ key: 'sen-transmission', name: '6 \u00b7 Initiate Transmission', text: ['Alarm also when an intruder performs Amplify Transmission once or Initiate Transmission twice.', 'Initiate Transmission (1AP): while controlling an objective marker not transmitting for your kill team; it transmits for your kill team for the battle (it can transmit for both). Amplify Transmission (1AP): while controlling a non-amplified objective marker, if fewer than two are amplified; it is amplified for the battle.', 'End of each Turning Point: 1 VP per marker your operatives control that transmits for your kill team, 2 VP if amplified (4 VP at most a Turning Point).'] }
+			]
+		},
+		{
 			id: 'killzone-terrain', title: 'Killzone Terrain', icon: 'fa-industry', kind: 'defs',
 			intro: 'The killzones of the map packs on the Maps page, where each map has a Terrain key. From the Turning Point Tactics pack; the CYRAC notes are that pack\'s own rules.',
 			items: [
@@ -230,6 +247,43 @@
 				{ key: 'kz-moroch', name: 'Moroch', text: ['Fronteris landing pad: [Heavy|terrain-heavy], top a [Vantage Point|terrain-vantage], step handrails [Insignificant|terrain-insignificant]; it is Low: climbing onto or dropping from it counts as {circle}, so a drop from it costs nothing.', 'Auspex shrine, Fronteris stockades: heavy. STC hab-bunker: heavy, roof a vantage point, doors to move through. Vox-antenna: heavy, platform a vantage point, console and ladder handrails insignificant.'] },
 				{ key: 'kz-gallowdark', name: 'Gallowdark', itdOnly: true, text: ['[Walls|terrain-wall] and [Hatchways|terrain-hatchway] with [Operate Hatch|action-operate-hatch]: see Into the Dark. The Turning Point Tactics Close Quarters maps name each wall piece (A1 to A4 long walls, B1 to B3 short walls).'] },
 				{ key: 'kz-cyrac', name: 'CYRAC layouts', text: ['Written for the 2024 rules. Hatches: climb straight up from under them, drop when on top. Doors, doorways and stockade gates: accessible.', 'WTC terrain: windows give visibility but can\'t be crossed; gaps at the sides and bottom of walls block visibility. Nachmund: gaps under pipes, fuel reservoirs and smog stacks block visibility; vent smoke 2" from the vent\'s edge, Close Vent within 1".', 'Moroch: steps cost 1" to climb and no move can end on them. Optional Exposed rule: operatives on the vox-antenna\'s platform are valid targets whatever their order.'] }
+			]
+		},
+		{
+			id: 'killzone-register', title: 'Killzone Register', icon: 'fa-cubes', kind: 'table',
+			intro: 'More terrain traits for building your own killzones (White Dwarf 478, Creating a Killzone), alongside [Heavy|terrain-heavy], [Light|terrain-light], [Insignificant|terrain-insignificant], [Traversable|terrain-traversable] and [Vantage Point|terrain-vantage]. Give them to whole features or only to parts, and agree all traits before the battle. A part is controlled by your operatives while within {tri} of it and their total APL within {tri} of it is greater than the enemy\'s.',
+			items: [
+				{ key: 'kr-volatile', name: 'Volatile', text: ['Shooting attacks against operatives within a set distance of it gain [Lethal 5+|rule-lethal] (or Lethal x improves by 1). E.g. {tri} for a fuel barrel, {square} for promethium machinery.'] },
+				{ key: 'kr-punishing', name: 'Punishing Vantage Point', text: ['A [Vantage Point|terrain-vantage]. Shooting from it at a target not in [cover]: retain one attack dice as a normal hit without rolling. Shot at while on it, in cover and at least 2{circle} higher than the shooter: retain one more cover save. For high points, e.g. over 2{circle}.'] },
+				{ key: 'kr-inaccessible', name: 'Inaccessible', text: ['Operatives can\'t be set up on it, nor move over or through it unless they can [FLY|rule-fly]. Wrecks, chasms, lava flows.'] },
+				{ key: 'kr-dense', name: 'Dense', text: ['If a cover line to the target crosses more than one Dense feature, the target is [obscured]. Woods.'] },
+				{ key: 'kr-inspiring', name: 'Inspiring', text: ['An operative within {tri} of it ignores each lost wound on a 5+. Statues, banners, relics.'] },
+				{ key: 'kr-fortified', name: 'Fortified', text: ['A friendly operative in [cover] from it can re-roll one defence dice. Defence lines, bunkers.'] },
+				{ key: 'kr-protection', name: 'Protection', text: ['A friendly operative protected by it (on it, or within a set distance, e.g. {square}) has a 4+ [invulnerable save|rule-invuln] against shooting. Altars, shield generators.'] },
+				{ key: 'kr-smoke-haze', name: 'Smoke Haze', text: ['Smoke {circle} around it horizontally, unlimited height: an operative is [obscured] if every cover line to it crosses smoke. Chimneys, vents, burning wrecks.'] },
+				{ key: 'kr-noxious', name: 'Noxious', text: ['An operative within {square} of it is [injured] (it only loses {circle} of Movement if activated within {square} of it). Toxic or Nurgle-tainted terrain.'] },
+				{ key: 'kr-scalable', name: 'Scalable', text: ['When climbing it, a last increment of less than {circle} is ignored instead of rounded up ([core rule|terrain-scalable]). Terrain over 2{circle} tall, ladders.'] },
+				{ key: 'kr-inventory', name: 'Inventory', text: ['Search (1AP), while controlling it: roll D3+1 and equip the operative with faction equipment it can take of up to that many points (not one it has, nor a once-only item already used). Once per feature per Turning Point.'] },
+				{ key: 'kr-dangerous', name: 'Dangerous', text: ['The first time in an activation an operative is activated or moves within {tri} of it, roll a D6: 1-2 nothing, 3-4 1 mortal wound, 5-6 3 mortal wounds. Plasma coils, toxic pools (then: base touching).'] },
+				{ key: 'kr-gun-emplacement', name: 'Gun Emplacement', text: ['A friendly operative in it that hasn\'t moved and won\'t move this activation can re-roll one attack dice when shooting, [Overwatch|action-overwatch] included.'] },
+				{ key: 'kr-defendable', name: 'Defendable', text: ['In combat, a defender on an [Engage|order-engage] order counts as the attacker, if the active operative [charged|action-charge] this activation and can draw no cover line to it without crossing this feature. Barricades.'] },
+				{ key: 'kr-ingress', name: 'Ingress / Door', text: ['Move through it as if it weren\'t there, even if too big to fit; end wholly on one side. Doors, windows.'] },
+				{ key: 'kr-strategic', name: 'Strategic', text: ['In the Generate Command Points step, gain 1 extra CP if your operatives control it.'] },
+				{ key: 'kr-wall-of-martyrs', name: 'Example: Wall of Martyrs', text: ['Trench lines: floor [Insignificant|terrain-insignificant], the rest Fortified, [Heavy|terrain-heavy], [Traversable|terrain-traversable]; the gun emplacement trench is also a Gun Emplacement (in the trench, within {tri} of the embrasure). Bunker: roof a [Vantage Point|terrain-vantage] with Fortified, heavy, traversable ramparts. Supply dump: [Light|terrain-light], Inventory, traversable.'] },
+				{ key: 'kr-reactor-compound', name: 'Example: Reactor Compound', text: ['Industrial chimney: heavy, Smoke Haze. Thermic plasma conduit: light, traversable, exposed coils Dangerous. Industrial structure: upper levels Vantage Points, light and traversable ramparts, Scalable ladders (no cover), heavy and Scalable machine. Haemotrope reactor: heavy, Volatile within {circle}.'] }
+			]
+		},
+		{
+			id: 'jungle', title: 'Jungle Warfare', icon: 'fa-leaf', kind: 'defs', draw: 'Jungle card',
+			intro: 'Six Jungle cards for games on death worlds (White Dwarf 495). Before the game, roll off: the winner draws a card (or rolls a D6); it affects both players for the whole game.',
+			items: [
+				{ key: 'jg-brainleaf', name: '1 \u00b7 Catachan Brainleaf', text: ['An operative that ends its activation without a [Charge|action-charge], [Fall Back|action-fall-back] or [Normal Move|action-move] gains a Brainleaf token. Next Turning Point it can\'t be activated until all friendly operatives without one have been; remove the token when it is activated.'] },
+				{ key: 'jg-devil', name: '2 \u00b7 Catachan Devil', text: ['At the start of each Firefight phase, the player with initiative rolls a D6: the Devil attacks at the start of that activation (2: the second of the Turning Point), or the last one if that comes first. The attacked operative rolls a D6: 1-2 nothing, 3-5 D3+2 mortal wounds, 6 D6+2 mortal wounds.'] },
+				{ key: 'jg-spiker', name: '3 \u00b7 Spiker', text: ['An operative gains a Spiker token after it makes a shooting attack. Shooting at an enemy with a Spiker token gives the ranged weapons [MW1|rule-mwx]; remove the target\'s token after the attack.'] },
+				{ key: 'jg-traps', name: '4 \u00b7 Hidden Traps', text: ['An operative that makes a [Normal Move|action-move] and a [Dash|action-dash] in one activation rolls a D6 after the second move: on a 3+ it suffers 1 mortal wound.'] },
+				{ key: 'jg-creepers', name: '5 \u00b7 Hanging Creepers', text: ['An operative that ends its activation within {circle} of an objective marker rolls a D6: on a 3+, its APL counts as 1 less for controlling that marker until its next activation (not a modifier).'] },
+				{ key: 'jg-ptera', name: '6 \u00b7 Ptera-squirrel', text: ['While an operative is within {square} of an objective marker, worsen the BS and WS of its weapons by 1 (not cumulative with being [injured]).'] },
+				{ key: 'jg-variants', name: 'Other ways to play', nodraw: true, text: ['Each player draws a card and both apply; or each keeps theirs hidden and plays it when they choose (it then affects both).', 'In a campaign, one menace per week or round; in a narrative game only one side may suffer them; or draw a card when an objective marker is claimed, on a 5+.'] }
 			]
 		},
 		{
@@ -363,7 +417,8 @@
 	}
 
 	function itemAttrs(it, cls) {
-		return ' id="' + esc(it.key) + '" class="ritem ' + cls + (it.itdOnly ? ' ritd-only' : '') + '" data-search="' + esc(searchText(it)) + '"';
+		return ' id="' + esc(it.key) + '" class="ritem ' + cls + (it.itdOnly ? ' ritd-only' : '') + (it.nodraw ? ' rnodraw' : '') +
+			'" data-search="' + esc(searchText(it)) + '"';
 	}
 
 	function badge(it) {
@@ -379,6 +434,12 @@
 		var body = '';
 		if (s.intro) {
 			body += '<p class="rintro">' + markup(s.intro) + '</p>';
+		}
+		if (s.draw) {
+			body += '<div class="rdraw noprint">' +
+				'<button type="button" class="btn btn-sm rdraw-btn" data-n="1"><i class="fas fa-dice fa-fw"></i> Draw a ' + esc(s.draw) + '</button> ' +
+				'<button type="button" class="btn btn-secondary btn-sm rdraw-btn" data-n="2">Draw two</button> ' +
+				'<span class="rdraw-result" role="status"></span></div>';
 		}
 		if (s.kind === 'steps') {
 			body += '<ol class="rsteps">' + s.items.map(function (it) {
@@ -486,6 +547,29 @@
 				'<button type="button" class="btn btn-secondary btn-sm rflow-restart"><i class="fas fa-redo fa-fw"></i> Start again</button></div>';
 		}
 		el.innerHTML = html;
+	}
+
+	// "Draw a card" buttons: pick one or two of the section's cards at random and mark them
+	function drawClick(e) {
+		var btn = e.target.closest('.rdraw-btn');
+		if (!btn) {
+			return false;
+		}
+		var sec = btn.closest('.rsection');
+		var cards = Array.prototype.slice.call(sec.querySelectorAll('.ritem:not(.rnodraw)'));
+		var n = Math.min(+btn.getAttribute('data-n') || 1, cards.length);
+		var picked = [];
+		while (picked.length < n) {
+			var c = cards[Math.floor(Math.random() * cards.length)];
+			if (picked.indexOf(c) < 0) {
+				picked.push(c);
+			}
+		}
+		cards.forEach(function (c) { c.classList.toggle('rdrawn', picked.indexOf(c) >= 0); });
+		sec.querySelector('.rdraw-result').textContent = picked.map(function (c) {
+			return c.querySelector('.rname').textContent.trim();
+		}).join(' + ');
+		return true;
 	}
 
 	function flowClick(e) {
@@ -664,7 +748,7 @@
 		});
 
 		document.addEventListener('click', function (e) {
-			if (flowClick(e)) {
+			if (flowClick(e) || drawClick(e)) {
 				closePop();
 				return;
 			}

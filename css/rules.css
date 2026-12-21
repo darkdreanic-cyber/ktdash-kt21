@@ -371,6 +371,31 @@ body:not(.rules-itd) .ritd-only {
 	margin-top: 0.5em;
 }
 
+/* Draw a card (Jungle Warfare) */
+.rdraw {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4em;
+	margin-bottom: 0.6em;
+}
+.rdraw .rdraw-btn:not(.btn-secondary) {
+	background: var(--maincolor);
+	border-color: var(--maincolor);
+	color: #FFF;
+	font-weight: 600;
+}
+.rdraw-result {
+	font-weight: 600;
+	color: var(--maincolor);
+	margin-left: 0.3em;
+}
+.rdrawn {
+	outline: 2px solid var(--maincolor);
+	outline-offset: 3px;
+	background: rgba(197, 76, 33, 0.15);
+}
+
 /* Team errata: team names link to their page */
 .rteam-link {
 	color: var(--white);
