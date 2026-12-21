@@ -371,6 +371,29 @@ body:not(.rules-itd) .ritd-only {
 	margin-top: 0.5em;
 }
 
+/* Token legend */
+.rtokens {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 0.6em 1.4em;
+}
+.rtoken {
+	display: flex;
+	gap: 0.7em;
+	align-items: center;
+}
+.rtoken-imgs {
+	display: flex;
+	gap: 4px;
+	flex: none;
+	min-width: 116px;
+}
+.rtoken-img {
+	height: 56px;
+	width: auto;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
 /* Draw a card (Jungle Warfare) */
 .rdraw {
 	display: flex;
@@ -394,16 +417,6 @@ body:not(.rules-itd) .ritd-only {
 	outline: 2px solid var(--maincolor);
 	outline-offset: 3px;
 	background: rgba(197, 76, 33, 0.15);
-}
-
-/* Team errata: team names link to their page */
-.rteam-link {
-	color: var(--white);
-	text-decoration: none;
-	border-bottom: 1px solid var(--maincolor);
-}
-.rteam-link:hover, .rteam-link:focus {
-	color: #FFF;
 }
 
 /* Terms and their explanations */

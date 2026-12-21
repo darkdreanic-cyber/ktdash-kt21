@@ -19,8 +19,7 @@ version of KTDash limited to the 2021 edition of the game.
   and core rules errata, a line of sight check, Critical Ops and Sentries missions, killzone
   terrain and Killzone Register traits, Jungle Warfare cards, Spec Ops and Allied Games, where a
   click on a rule term shows the rule it refers to.
-- Kill team data checked against the Kill Team 2021 errata and the Q2 2024 Balance Dataslate
-  (the corrections are listed on the Rules page).
+- Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy.
 - After the first visit the site also works without a connection, and Edge or Chrome can
