@@ -2,7 +2,7 @@
  * KTDash Offline service worker. Keeps the app working without a connection when it
  * is served from a web server. Not used when the files are opened straight from disk.
  */
-var CACHE = 'ktdash21-1688fb55c157';
+var CACHE = 'ktdash21-b995951c2439';
 var CORE = [
  "about.html",
  "compendium.html",
@@ -10,6 +10,7 @@ var CORE = [
  "css/bootstrap.min.css",
  "css/maptool.css",
  "css/offline.css",
+ "css/rules.css",
  "css/styles.css",
  "dashboard.html",
  "data/kt21.js",
@@ -56,6 +57,7 @@ var CORE = [
  "js/maptool.js",
  "js/names.js",
  "js/offline-boot.js",
+ "js/rules.js",
  "js/specops.js",
  "js/utils.js",
  "killteam.html",
@@ -66,6 +68,7 @@ var CORE = [
  "printroster.html",
  "roster.html",
  "rosters.html",
+ "rules.html",
  "settings.html",
  "vendor/angular/angular-sanitize.min.js",
  "vendor/angular/angular.min.js",

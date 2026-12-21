@@ -9,6 +9,9 @@
 	'use strict';
 
 	var DATA = global.KT21MAPS || { packs: [], maps: [] };
+	// terrain sets of the killzones (extract_terrain.py), for the generator
+	var KITS = {};
+	((DATA.terrain && DATA.terrain.killzones) || []).forEach(function (k) { KITS[k.id] = k; });
 	var NS = 'http://www.w3.org/2000/svg';
 	var XLINK = 'http://www.w3.org/1999/xlink';
 	var KEY = 'ktdash21.maptool.';
@@ -133,17 +136,18 @@
 	}
 
 	function genId(o) {
-		return 'gen:' + o.seed + ':' + o.density + ':' + o.zones + ':' + o.objectives;
+		return 'gen:' + o.seed + ':' + o.density + ':' + o.zones + ':' + o.objectives + (o.killzone ? ':' + o.killzone : '');
 	}
 
 	function openGenerated(o) {
 		var g = generate(o);
 		var margin = 1.6;
+		var kz = g.kit ? g.kit.name + ' terrain' + (g.unplaced.length ? ' (no room for: ' + g.unplaced.join(', ') + ')' : '') : DENSITY_NAMES[o.density];
 		setMap({
 			id: genId(o),
 			kind: 'generated',
 			title: 'Generated killzone ' + o.seed,
-			sub: DENSITY_NAMES[o.density] + ' · ' + ZONE_NAMES[g.zones] + ' drop zones · ' + g.markers.length + ' objective markers',
+			sub: kz + ' · ' + ZONE_NAMES[g.zones] + ' drop zones · ' + g.markers.length + ' objective markers',
 			W: g.W + margin * 2,
 			H: g.H + margin * 2,
 			auto: { x: margin, y: margin, w: g.W, h: g.H },
@@ -713,16 +717,46 @@
 			seed: seed,
 			density: $('mtGenDensity').value,
 			zones: $('mtGenZones').value,
-			objectives: $('mtGenObjectives').value
+			objectives: $('mtGenObjectives').value,
+			killzone: $('mtGenKillzone') ? $('mtGenKillzone').value : ''
 		};
 	}
 
 	function legend() {
-		$('mtLegend').innerHTML =
-			'<span><i class="mt-sw mt-sw-heavy"></i>Heavy</span>' +
-			'<span><i class="mt-sw mt-sw-vantage"></i>Heavy, Vantage Point</span>' +
-			'<span><i class="mt-sw mt-sw-light"></i>Light</span>' +
-			'<span><i class="mt-sw mt-sw-obj"></i>Objective marker</span>';
+		var kit = KITS[$('mtGenKillzone') ? $('mtGenKillzone').value : ''];
+		if (!kit) {
+			$('mtLegend').innerHTML =
+				'<span><i class="mt-sw mt-sw-heavy"></i>Heavy</span>' +
+				'<span><i class="mt-sw mt-sw-vantage"></i>Heavy, Vantage Point</span>' +
+				'<span><i class="mt-sw mt-sw-light"></i>Light</span>' +
+				'<span><i class="mt-sw mt-sw-obj"></i>Objective marker</span>';
+			return;
+		}
+		var seen = {};
+		var rows = kitPieces(kit).filter(function (p) {
+			var k = p.name + '|' + p.traits;
+			if (seen[k]) {
+				seen[k].n++;
+				return false;
+			}
+			seen[k] = { n: 1 };
+			p.legendCount = seen[k];
+			return true;
+		});
+		$('mtLegend').innerHTML = '<div class="mt-kit"><strong>' + esc(kit.name) + '</strong> terrain set (' + esc(kit.book) + '):' +
+			'<ul>' + rows.map(function (p) {
+				return '<li><img src="maps/' + esc(p.image) + '" alt=""><span><strong>' + esc(p.name) + '</strong>' +
+					(p.legendCount.n > 1 ? ' &times;' + p.legendCount.n : '') + '<br><small>' + esc(p.traits) + '</small></span></li>';
+			}).join('') + '</ul>' + (kit.note || (kit.base && KITS[kit.base].note) ? '<small>' + esc(kit.note || KITS[kit.base].note) + '</small>' : '') + '</div>';
+	}
+
+	function kitPieces(kit) {
+		var base = kit.base ? KITS[kit.base] : null;
+		var out = [];
+		(base ? base.pieces : []).concat(kit.pieces).forEach(function (p) {
+			for (var i = 0; i < p.count; i++) out.push(p);
+		});
+		return out;
 	}
 
 	// ------------------------------------------------------------------
@@ -845,6 +879,11 @@
 		}
 		markers = markers.slice(0, count);
 
+		var kit = KITS[o.killzone];
+		if (kit) {
+			return generateKit(o, kit, rnd, W, H, style, zones, markers, objR);
+		}
+
 		// Pairs of pieces, each mirrored through the centre: Vantage towers first, then heavy
 		// ruins and walls, then light cover
 		var plan = {
@@ -897,6 +936,170 @@
 		return { W: W, H: H, zones: style, zonePolys: zones, markers: markers, pieces: pieces, seed: o.seed };
 	}
 
+	/*
+	 * A killzone laid out with the terrain set of one of the books' killzones (its features as
+	 * pictured on the book maps). Features of the same kind go in pairs mirrored through the centre;
+	 * the other features are paired by size; a feature marked as central (the furnace) goes in the
+	 * middle. Standard terrain is the whole set; light terrain leaves out its smallest third; dense
+	 * terrain adds more of its small features.
+	 */
+	function generateKit(o, kit, rnd, W, H, style, zones, markers, objR) {
+		function area(p) { return p.w * p.h; }
+		var list = kitPieces(kit).slice();
+		list.sort(function (a, b) { return area(b) - area(a); });
+		if (o.density === 'sparse') {
+			list = list.slice(0, Math.max(2, Math.ceil(list.length * 0.67)));
+		} else if (o.density === 'dense') {
+			var small = list.filter(function (p) { return area(p) < 10; });
+			for (var e = 0; e < Math.ceil(list.length * 0.3) && small.length; e++) list.push(small[e % small.length]);
+		}
+		var byKind = {};
+		list.forEach(function (p) { (byKind[p.image] = byKind[p.image] || []).push(p); });
+		var units = [], singles = [];
+		Object.keys(byKind).forEach(function (k) {
+			var a = byKind[k];
+			while (a.length >= 2) units.push([a.pop(), a.pop()]);
+			if (a.length) singles.push(a.pop());
+		});
+		singles.sort(function (a, b) { return area(b) - area(a); });
+		var centre = null;
+		for (var c0 = 0; c0 < singles.length && !kit.nocentre; c0++) {
+			if (singles[c0].centre) {
+				centre = singles.splice(c0, 1)[0];
+				break;
+			}
+		}
+		if (!centre && !kit.nocentre && singles.length % 2 === 1) centre = singles.pop();   // the smallest one
+		while (singles.length >= 2) units.push([singles.shift(), singles.shift()]);
+		units.sort(function (u, v) { return area(v[0]) + area(v[1]) - area(u[0]) - area(u[1]); });
+
+		// Features are placed on a grid of half-inch cells using their footprints (not their
+		// bounding boxes), keeping 1" between large features and 0.5" otherwise, and clear of the
+		// objective markers.
+		var S = (DATA.terrain && DATA.terrain.cell) || 0.5;
+		var GC = Math.round(W / S), GR = Math.round(H / S);
+		var near = [new Uint8Array(GC * GR), new Uint8Array(GC * GR)];   // within 0.5" and 1" of a feature
+		var taken = new Uint8Array(GC * GR);                              // under a feature
+		var onMarker = new Uint8Array(GC * GR);
+		for (var gy0 = 0; gy0 < GR; gy0++) {
+			for (var gx0 = 0; gx0 < GC; gx0++) {
+				var cellRect = { x: gx0 * S, y: gy0 * S, w: S, h: S };
+				if (markers.some(function (m) { return distToRect(m, cellRect) < objR + 0.3; })) onMarker[gy0 * GC + gx0] = 1;
+			}
+		}
+		var shapes = {};
+		function footprint(p, q) {
+			var key = p.image + ':' + q;
+			if (shapes[key]) return shapes[key];
+			var rows = p.cells || [];
+			var h0 = rows.length, w0 = h0 ? rows[0].length : 0;
+			if (!h0) {   // no footprint: the whole box
+				w0 = Math.max(1, Math.round(p.w / S));
+				h0 = Math.max(1, Math.round(p.h / S));
+				rows = [];
+				for (var r0 = 0; r0 < h0; r0++) rows.push(new Array(w0 + 1).join('1'));
+			}
+			var list = [];
+			for (var j = 0; j < h0; j++) {
+				for (var i = 0; i < w0; i++) {
+					if (rows[j].charAt(i) !== '1') continue;
+					// turned q quarter turns clockwise, as the picture is drawn
+					if (q === 0) list.push([i, j]);
+					else if (q === 1) list.push([h0 - 1 - j, i]);
+					else if (q === 2) list.push([w0 - 1 - i, h0 - 1 - j]);
+					else list.push([j, w0 - 1 - i]);
+				}
+			}
+			shapes[key] = { w: q % 2 ? h0 : w0, h: q % 2 ? w0 : h0, list: list };
+			return shapes[key];
+		}
+		// the area a feature really covers (a diagonal crane covers far less than its box)
+		function cover(p) { return footprint(p, 0).list.length * S * S; }
+		function big(p) { return cover(p) > 12; }
+		function fits(p, f, gx, gy, mayCoverMarkers) {
+			if (gx < 0 || gy < 0 || gx + f.w > GC || gy + f.h > GR) return false;
+			// gantries can be joined to other features; everything else keeps its distance
+			var grid = p.touch ? taken : near[big(p) ? 1 : 0];
+			// large structures may stand under objective markers (on their roofs, as on the books' maps)
+			var coverOk = mayCoverMarkers || cover(p) > 40;
+			for (var k = 0; k < f.list.length; k++) {
+				var idx = (gy + f.list[k][1]) * GC + gx + f.list[k][0];
+				if (grid[idx]) return false;
+				if (onMarker[idx] && !coverOk) return false;
+			}
+			return true;
+		}
+		function inDropZone(p, f, gx, gy) {
+			var c = { x: (gx + f.w / 2) * S, y: (gy + f.h / 2) * S };
+			return cover(p) > 10 && zones.some(function (z) { return inPoly(c, z); });
+		}
+		function put(p, q, f, gx, gy) {
+			f.list.forEach(function (c) {
+				var x = gx + c[0], y = gy + c[1];
+				taken[y * GC + x] = 1;
+				for (var d = 0; d < 2; d++) {
+					var r = d + 1;   // cells: 0.5" and 1"
+					for (var yy = Math.max(0, y - r); yy <= Math.min(GR - 1, y + r); yy++) {
+						for (var xx = Math.max(0, x - r); xx <= Math.min(GC - 1, x + r); xx++) near[d][yy * GC + xx] = 1;
+					}
+				}
+			});
+			pieces.push({ image: p.image, name: p.name, traits: p.traits, w: p.w, h: p.h, cx: (gx + f.w / 2) * S, cy: (gy + f.h / 2) * S, q: q });
+		}
+		// the cell where a feature goes so that its centre is mirrored from another one's
+		function mirrorCell(f, gx, gy, f2) {
+			return [Math.round(GC - gx - f.w / 2 - f2.w / 2), Math.round(GR - gy - f.h / 2 - f2.h / 2)];
+		}
+		var pieces = [], unplaced = [];
+		if (centre) {
+			var ok = false;
+			for (var t = 0; t < 4 && !ok; t++) {
+				var qc = (Math.floor(rnd() * 4) + t) % 4;
+				var fc = footprint(centre, qc);
+				var gxc = Math.round(GC / 2 - fc.w / 2), gyc = Math.round(GR / 2 - fc.h / 2);
+				// the central feature may carry objective markers, as the books' furnace does
+				if (fits(centre, fc, gxc, gyc, true)) {
+					put(centre, qc, fc, gxc, gyc);
+					ok = true;
+				}
+			}
+			if (!ok) singles.push(centre);
+		}
+		var alone = [];
+		units.forEach(function (u) {
+			for (var attempt = 0; attempt < 3000; attempt++) {
+				var q = Math.floor(rnd() * 4);
+				var fa = footprint(u[0], q), fb = footprint(u[1], (q + 2) % 4);
+				var gx = Math.floor(rnd() * (GC - fa.w + 1)), gy = Math.floor(rnd() * (GR - fa.h + 1));
+				var m2 = mirrorCell(fa, gx, gy, fb);
+				if (!fits(u[0], fa, gx, gy) || !fits(u[1], fb, m2[0], m2[1])) continue;
+				if (inDropZone(u[0], fa, gx, gy) || inDropZone(u[1], fb, m2[0], m2[1])) continue;
+				// the two may not touch each other either
+				var ax = (gx + fa.w / 2) * S, ay = (gy + fa.h / 2) * S;
+				if (Math.abs(W - 2 * ax) < (fa.w + fb.w) * S / 2 + 1 && Math.abs(H - 2 * ay) < (fa.h + fb.h) * S / 2 + 1) continue;
+				put(u[0], q, fa, gx, gy);
+				put(u[1], (q + 2) % 4, fb, m2[0], m2[1]);
+				return;
+			}
+			// no room for them face to face: each on its own, if it fits
+			alone.push(u[0], u[1]);
+		});
+		// a feature left over without a partner goes wherever it fits
+		alone.concat(singles).forEach(function (p) {
+			for (var attempt = 0; attempt < 3000; attempt++) {
+				var q = Math.floor(rnd() * 4);
+				var f = footprint(p, q);
+				var gx = Math.floor(rnd() * (GC - f.w + 1)), gy = Math.floor(rnd() * (GR - f.h + 1));
+				if (fits(p, f, gx, gy) && !inDropZone(p, f, gx, gy)) {
+					put(p, q, f, gx, gy);
+					return;
+				}
+			}
+			unplaced.push(p.name);
+		});
+		return { W: W, H: H, zones: style, zonePolys: zones, markers: markers, pieces: pieces, seed: o.seed, kit: kit, unplaced: unplaced };
+	}
+
 	function drawGenerated(g, parent, ox, oy) {
 		var root = el('g', { transform: 'translate(' + ox + ' ' + oy + ')', 'class': 'mt-gen' }, parent);
 		el('rect', { x: -ox, y: -oy, width: g.W + ox * 2, height: g.H + oy * 2, 'class': 'mt-gen-outside' }, root);
@@ -918,6 +1121,17 @@
 			t.textContent = (k === 0 ? 'Player A' : 'Player B') + ' drop zone';
 		});
 		g.pieces.forEach(function (p) {
+			if (p.image) {
+				// a terrain feature as pictured on the book maps, turned a quarter turn at a time
+				var im = el('image', {
+					x: p.cx - p.w / 2, y: p.cy - p.h / 2, width: p.w, height: p.h, preserveAspectRatio: 'none',
+					transform: 'rotate(' + p.q * 90 + ' ' + p.cx + ' ' + p.cy + ')', 'class': 'mt-gen-feature'
+				}, root);
+				im.setAttributeNS(XLINK, 'xlink:href', 'maps/' + p.image);
+				im.setAttribute('href', 'maps/' + p.image);
+				el('title', {}, im).textContent = p.name + ': ' + p.traits;
+				return;
+			}
 			p.rects.forEach(function (r) {
 				el('rect', {
 					x: r.x, y: r.y, width: r.w, height: r.h, rx: p.kind === 'light' ? 0.15 : 0.05,
@@ -1020,6 +1234,12 @@
 
 		fillFilters();
 		renderList();
+		var kzSel = $('mtGenKillzone');
+		kzSel.innerHTML = '<option value="">Any terrain (shapes)</option>' + Object.keys(KITS).map(function (id) {
+			return '<option value="' + esc(id) + '">' + esc(KITS[id].name) + '</option>';
+		}).join('');
+		kzSel.parentNode.classList.toggle('hidden', !Object.keys(KITS).length);
+		kzSel.addEventListener('change', legend);
 		legend();
 
 		$('mtKillzone').addEventListener('change', renderList);
@@ -1107,6 +1327,12 @@
 			$('mtGenDensity').value = last.gen.density;
 			$('mtGenZones').value = last.gen.zones;
 			$('mtGenObjectives').value = last.gen.objectives;
+			if (last.gen.killzone && KITS[last.gen.killzone]) {
+				$('mtGenKillzone').value = last.gen.killzone;
+				legend();
+			} else {
+				last.gen.killzone = '';
+			}
 			openGenerated(last.gen);
 			return;
 		}

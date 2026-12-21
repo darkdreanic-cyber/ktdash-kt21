@@ -67,6 +67,7 @@
 						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
 					</ul>
@@ -123,8 +124,10 @@
 					<button type="button" class="btn btn-primary btn-sm" id="mtRandomCritOps"><i class="fas fa-dice fa-fw"></i> Random Game</button>
 
 					<h5 class="mt-3">Generate a killzone</h5>
-					<p class="small">A random terrain layout for an open 30" &times; 22" killzone, the same for both players (mirrored through the centre).</p>
+					<p class="small">A random terrain layout for a 30" &times; 22" killzone, the same for both players (mirrored through the centre),
+						with simple shapes or with the terrain set of one of the books' killzones as pictured on its maps.</p>
 					<div class="mt-gen">
+						<label class="mt-gen-wide">Killzone <select id="mtGenKillzone" class="form-select form-select-sm"></select></label>
 						<label>Terrain <select id="mtGenDensity" class="form-select form-select-sm">
 							<option value="sparse">Light</option>
 							<option value="normal" selected>Standard</option>

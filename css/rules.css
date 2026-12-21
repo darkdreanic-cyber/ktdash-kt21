@@ -1,0 +1,415 @@
+/* KTDash Offline: the Rules page (js/rules.js) */
+.rules-page {
+	max-width: 1100px;
+	padding-bottom: 2em;
+}
+
+.rules-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1em;
+	align-items: center;
+	margin: 0.75em 0 0.5em;
+}
+.rules-toolbar #rulesSearch {
+	flex: 1 1 260px;
+	max-width: 420px;
+}
+.rules-itd-toggle {
+	white-space: nowrap;
+	cursor: pointer;
+}
+.rules-buttons .btn {
+	margin-right: 0.25em;
+}
+
+.rules-toc {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 0.5em;
+	margin-bottom: 0.5em;
+}
+.rtoc-link {
+	color: var(--white);
+	text-decoration: none;
+	border: 1px solid var(--grey);
+	border-radius: 3px;
+	padding: 0.1em 0.5em;
+	font-size: 0.9em;
+}
+.rtoc-link:hover, .rtoc-link:focus {
+	border-color: var(--maincolor);
+	color: #FFF;
+}
+body:not(.rules-itd) .ritd-only {
+	display: none !important;
+}
+
+.rules-help {
+	margin-bottom: 0.75em;
+}
+
+/* Sections */
+.rsection {
+	margin-bottom: 0.75em;
+	border: 1px solid #3a3a3a;
+	border-radius: 4px;
+	background: #262626;
+}
+.rsection-head {
+	font-family: Anton, Oswald, sans-serif;
+	text-transform: uppercase;
+	font-size: 1.25em;
+	letter-spacing: 0.03em;
+	padding: 0.3em 0.6em;
+	cursor: pointer;
+	background: #2e2e2e;
+	border-radius: 4px;
+	list-style: none;
+}
+.rsection-head::-webkit-details-marker {
+	display: none;
+}
+.rsection-head::after {
+	content: '\25B8';
+	float: right;
+	transition: transform 0.15s;
+	color: var(--grey);
+}
+.rsection[open] > .rsection-head::after {
+	transform: rotate(90deg);
+}
+.rsection[open] > .rsection-head {
+	border-bottom: 2px solid var(--maincolor);
+	border-radius: 4px 4px 0 0;
+}
+.rsection-head .fas {
+	color: var(--maincolor);
+}
+.rcount {
+	font-family: Oswald, sans-serif;
+	font-size: 0.7em;
+	color: var(--grey);
+	text-transform: none;
+}
+.rsection-body {
+	padding: 0.6em 0.8em;
+}
+.rintro, .rnote {
+	font-style: italic;
+	color: #BBB;
+	margin: 0 0 0.5em;
+}
+.rnote {
+	margin: 0.5em 0 0;
+}
+
+.rname {
+	font-weight: 600;
+}
+.rtext {
+	margin: 0.1em 0 0;
+	padding-left: 1.1em;
+	font-style: italic;
+	color: #DDD;
+}
+.rtext li {
+	margin: 0.05em 0;
+}
+
+/* Matched play sequence */
+.rsteps {
+	margin: 0;
+	padding-left: 1.6em;
+	columns: 3 280px;
+	column-gap: 2em;
+}
+.rstep {
+	break-inside: avoid;
+	margin-bottom: 0.35em;
+}
+.rstep::marker {
+	color: var(--maincolor);
+	font-weight: 700;
+}
+
+/* Turning point phases */
+.rphases {
+	display: flex;
+	align-items: stretch;
+	gap: 0.25em;
+	flex-wrap: wrap;
+}
+.rphase {
+	flex: 1 1 200px;
+	background: #333;
+	border-left: 4px solid var(--maincolor);
+	padding: 0.4em 0.7em;
+	clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+	padding-right: 1.4em;
+}
+.rphase-name {
+	font-family: Anton, Oswald, sans-serif;
+	text-transform: uppercase;
+	font-size: 1.1em;
+}
+.rphase-arrow {
+	display: none;
+}
+
+/* Distances */
+.rdistances {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em 1.5em;
+	font-size: 1.1em;
+}
+.rdist .rname {
+	font-weight: 400;
+}
+.rdist-value {
+	font-weight: 600;
+}
+#engagement-range {
+	flex-basis: 100%;
+	font-size: 0.9em;
+}
+#engagement-range .rdist-value {
+	font-weight: 400;
+	font-style: italic;
+}
+
+/* Range symbols */
+.rsym {
+	display: inline-block;
+	cursor: help;
+	line-height: 1;
+}
+.rsym .ktsym {
+	stroke-width: 2.2;
+}
+.rsym-tri .ktsym {
+	fill: currentColor;
+}
+.rsym-square .ktsym {
+	fill: #1e88ff;
+	stroke: #1e88ff;
+}
+.rsym-pent .ktsym {
+	fill: #e8202a;
+	stroke: #e8202a;
+}
+
+/* Orders */
+.rorders {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em 2em;
+}
+.rorder {
+	display: flex;
+	gap: 0.6em;
+	align-items: flex-start;
+	flex: 1 1 260px;
+}
+.rorder-icon {
+	width: 46px;
+	height: 40px;
+	flex: none;
+	fill: var(--maincolor);
+	stroke: var(--blackbg);
+}
+.rorder-icon circle, .rorder-icon rect, .rorder-icon path {
+	fill: var(--blackbg);
+	stroke: var(--blackbg);
+}
+.rorder-icon circle[fill='none'] {
+	fill: none;
+}
+
+/* Definitions (line of sight, cover, terrain...) */
+.rdefs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 0.5em 1.5em;
+}
+
+/* Actions */
+.ractions {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 0.6em 1em;
+}
+.raction-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	background: #e8870e;
+	background: linear-gradient(90deg, #e98a10, #f0a020);
+	color: var(--blacktext);
+	padding: 0.05em 0.5em;
+	font-family: 'Courier New', monospace;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	font-weight: 700;
+}
+.raction-head .rname {
+	font-weight: 700;
+}
+.raction-head .rterm {
+	color: var(--blacktext);
+}
+.rap, .rap-small {
+	white-space: nowrap;
+	font-weight: 700;
+}
+.rap-small {
+	font-size: 0.8em;
+	color: var(--maincolor);
+}
+
+/* Weapon special rules */
+.rtable {
+	display: grid;
+	grid-template-columns: 1fr;
+}
+.rrow {
+	display: grid;
+	grid-template-columns: 9.5em 1fr;
+	gap: 0.75em;
+	padding: 0.15em 0.4em;
+}
+.rrow:nth-child(odd) {
+	background: #2d2d2d;
+}
+.rdesc {
+	color: #DDD;
+}
+
+/* Into the Dark */
+.rbadge-itd {
+	display: inline-block;
+	font-family: Oswald, sans-serif;
+	font-style: normal;
+	font-size: 0.7em;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	background: #3d6b8a;
+	color: #FFF;
+	border-radius: 3px;
+	padding: 0 0.35em;
+	margin: 0 0.3em;
+	vertical-align: 0.15em;
+}
+.ritd-note {
+	margin-top: 0.15em;
+	font-style: italic;
+	color: #BFD7E6;
+}
+.ritd-note .rbadge-itd {
+	margin-left: 0;
+}
+
+/* Terms and their explanations */
+.rterm {
+	color: inherit;
+	text-decoration: underline dotted var(--maincolor);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+.rterm:hover, .rterm:focus {
+	color: #FFF;
+	text-decoration-style: solid;
+}
+.rpop {
+	position: absolute;
+	z-index: 2000;
+	max-width: min(380px, calc(100vw - 16px));
+	background: #2b2b2b;
+	color: var(--white);
+	border: 1px solid var(--maincolor);
+	border-radius: 4px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+	padding: 0.5em 0.8em 0.4em;
+	font-family: Oswald, sans-serif;
+}
+.rpop-title {
+	font-family: Anton, Oswald, sans-serif;
+	text-transform: uppercase;
+	font-size: 1.05em;
+	padding-right: 1.2em;
+	border-bottom: 2px solid var(--maincolor);
+	margin-bottom: 0.25em;
+}
+.rpop-close {
+	position: absolute;
+	top: 0.1em;
+	right: 0.35em;
+	border: 0;
+	background: none;
+	color: var(--white);
+	font-size: 1.3em;
+	line-height: 1;
+}
+.rpop-foot {
+	font-size: 0.8em;
+	margin-top: 0.3em;
+}
+.rpop-actions {
+	font-size: 0.85em;
+	margin-top: 0.2em;
+}
+.rpop-goto {
+	color: var(--maincolor);
+}
+
+/* Search and links into the page */
+.rhidden {
+	display: none !important;
+}
+.rmatch {
+	outline: 1px dashed rgba(197, 76, 33, 0.7);
+	outline-offset: 2px;
+}
+@keyframes rflash {
+	from { background-color: rgba(197, 76, 33, 0.55); }
+	to { background-color: transparent; }
+}
+.rflash {
+	animation: rflash 1.8s ease-out;
+}
+
+.rules-source {
+	margin-top: 1.5em;
+}
+
+@media (max-width: 600px) {
+	.rrow {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+	.rsteps {
+		columns: 1;
+	}
+}
+
+@media print {
+	.rules-page {
+		max-width: none;
+	}
+	.rsection, .rsection-head, .rphase, .rrow:nth-child(odd) {
+		background: none !important;
+		border-color: #999;
+	}
+	.rtext, .rdesc, .rintro, .rnote, .ritd-note {
+		color: #000;
+	}
+	.rterm {
+		text-decoration: none;
+	}
+	.rsection-head::after {
+		display: none;
+	}
+}

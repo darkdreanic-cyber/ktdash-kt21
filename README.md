@@ -13,7 +13,10 @@ version of KTDash limited to the 2021 edition of the game.
   Dashboard.
 - Maps: the killzone maps of 144 missions from the Kill Team 2021 books. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
   (including your roster's operatives at their base sizes), and roll a random map,
-  Critical Ops game or killzone layout.
+  Critical Ops game or killzone layout (with simple shapes or a killzone's own terrain set).
+- Rules: a searchable rules reference (sequence of play, actions, orders, cover, weapon
+  special rules, terrain, and the Into the Dark additions), where a click on a rule term
+  shows the rule it refers to.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy.
 - After the first visit the site also works without a connection, and Edge or Chrome can

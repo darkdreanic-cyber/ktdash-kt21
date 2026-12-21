@@ -129,6 +129,41 @@
 	color: #bbb;
 }
 
+.mt-gen .mt-gen-wide {
+	grid-column: 1 / -1;
+}
+
+/* the terrain set of the killzone chosen for the generator */
+.mt-kit ul {
+	list-style: none;
+	margin: 4px 0;
+	padding: 0;
+}
+
+.mt-kit li {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin-bottom: 3px;
+}
+
+.mt-kit li img {
+	width: 42px;
+	height: 32px;
+	object-fit: contain;
+	flex: none;
+	background: #2e3d34;
+	border-radius: 2px;
+}
+
+.mt-kit small {
+	color: #999;
+}
+
+.mt-gen-feature {
+	filter: drop-shadow(0 0.04px 0.08px rgba(0, 0, 0, 0.7));
+}
+
 .mt-legend {
 	margin-top: 6px;
 	font-size: 0.8em;
