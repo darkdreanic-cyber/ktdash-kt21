@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Weapon } from '../../core/types.ts';
+import { EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type SourceInfo, type Weapon } from '../../core/types.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { equipmentFor, offeredTeams, useTeam, useTeams } from '../hooks.ts';
@@ -60,6 +60,9 @@ function TeamList({ edition }: { edition: Edition }) {
             ))}
           </div>
         </section>
+      ))}
+      {packs.filter((p) => p.source.url).map((p) => (
+        <p key={p.id} className="mt-4 text-sm text-zinc-400">{EDITION_LABEL[edition]} data: <SourceLink source={p.source} />. Thank you!</p>
       ))}
     </div>
   );
@@ -161,6 +164,10 @@ function EquipmentList({ edition, items }: { edition: Edition; items: EquipmentI
   );
 }
 
+function SourceLink({ source }: { source: SourceInfo }) {
+  return source.url ? <a href={source.url} className="text-accent underline">{source.label}</a> : <>{source.label}</>;
+}
+
 function TeamRules({ team, pack }: { team: AnyKillTeam; pack?: DataPack }) {
   return (
     <div className="space-y-2">
@@ -177,7 +184,7 @@ function TeamRules({ team, pack }: { team: AnyKillTeam; pack?: DataPack }) {
           <RulesText text={r.text} />
         </Card>
       ))}
-      {pack && <p className="text-xs text-zinc-500">Source: {pack.source.label} · imported {pack.source.importedAt.slice(0, 10)}</p>}
+      {pack && <p className="text-xs text-zinc-500">Source: <SourceLink source={pack.source} /> · imported {pack.source.importedAt.slice(0, 10)}</p>}
     </div>
   );
 }

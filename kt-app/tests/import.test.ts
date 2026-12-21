@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseXml, kids } from '../scripts/import/xml.ts';
 import { readZip } from '../scripts/import/zip.ts';
 import { htmlToText } from '../scripts/import/ktdash21.ts';
+import { convertKtdash24, markdownToText, weaponRules, type KtdashSeed } from '../scripts/import/ktdash24.ts';
 import { cleanWeaponRules, convertOcrTeam, levenshtein } from '../scripts/import/kt24ocr.ts';
 import { uniqueIds } from '../src/core/ids.ts';
 import { migrateMatch, migratePack, migrateRoster, MigrationError } from '../src/core/migrations.ts';
@@ -108,4 +109,52 @@ test('files that are not what they claim to be are refused', () => {
   assert.throws(() => migrateMatch(r as unknown as MatchState), MigrationError);
   assert.throws(() => migrateRoster({ ...r, operatives: undefined } as unknown as Roster), MigrationError);
   for (const p of SAMPLE_PACKS) assert.equal(migratePack(p).id, p.id);
+});
+
+test('KTDash 2024: Markdown becomes readable plain text', () => {
+  assert.equal(markdownToText('**Bold** and *italic*,\rjoined line.  \nNew line.\n\n- One\n  - Two\n- Gun*\n\n---\n\n|**A**|**B**|\n|---|:-:|\n|1|2+|'),
+    'Bold and italic, joined line.\nNew line.\n\n• One\n\u2003• Two\n• Gun*\n\nA · B\n1 · 2+');
+});
+
+test('KTDash 2024: weapon rule codes are spelled out', () => {
+  assert.deepEqual(weaponRules('Rng 8", Prc1, PrcCrit 1, Rnd, Hvy(Repos), Tor2", 1" Dev3, Lim1, *Poison, Minimum Rng8"'),
+    ['Range 8"', 'Piercing 1', 'Piercing Crits 1', 'Rending', 'Heavy (Reposition only)', 'Torrent 2"', '1" Devastating 3', 'Limited 1', 'Poison*', 'Minimum Range 8"']);
+  assert.deepEqual(weaponRules('Paired: Pick one weapon, then add 1.'), ['Paired: Pick one weapon, then add 1.']);
+  assert.deepEqual(weaponRules(''), []);
+});
+
+test('KTDash 2024: tables become a kill team', () => {
+  const seed: KtdashSeed = {
+    factions: [{ factionId: 'F', factionName: 'Makers' }, { factionId: 'X', factionName: 'Unused' }],
+    killteams: [{ killteamId: 'F-T', factionId: 'F', killteamName: 'Hands Of The Forge', composition: '- 1 BOSS', archetypes: 'Seek And Destroy/Recon' }],
+    optypes: [
+      { opTypeId: 'F-T-B', killteamId: 'F-T', opTypeName: 'Boss', MOVE: '6"', APL: 3, SAVE: '3+', WOUNDS: 12, keywords: 'FORGE, LEADER, BOSS', basesize: 32 },
+      { opTypeId: 'F-T-H', killteamId: 'F-T', opTypeName: 'Hand', MOVE: '5"', APL: 2, SAVE: '4+', WOUNDS: 8, keywords: 'FORGE, HAND', basesize: 28 },
+    ],
+    weapons: [{ wepId: 'W', opTypeId: 'F-T-B', wepName: 'Hammer', wepType: 'M', isDefault: true }],
+    weaponprofiles: [{ wepId: 'W', profileName: '', ATK: '4', HIT: '3+', DMG: '4/5', WR: 'Brutal' }],
+    abilities: [
+      { abilityId: 'R1', opTypeId: 'F-T-B', abilityName: 'Forge Rule', description: 'Shared.', AP: null, isFactionRule: true },
+      { abilityId: 'A1', opTypeId: 'F-T-B', abilityName: 'Shout', description: 'Loud.', AP: 1, isFactionRule: false },
+      { abilityId: 'R2', opTypeId: 'F-T-H', abilityName: 'Forge Rule', description: 'Shared.', AP: null, isFactionRule: true },
+    ],
+    options: [{ optionId: 'O', opTypeId: 'F-T-B', optionName: '[CT] Sturdy', description: 'More wounds.', effects: 'W|+1' }],
+    equipments: [{ eqId: 'E', killteamId: 'F-T', eqName: 'Tongs', description: 'Has this weapon:\n\n|Name|ATK|\n|---|---|\n|Tongs|3|', effects: 'ADDWEP:Tongs|M|3|4+|2/3|Shock' }],
+    ploys: [{ ployId: 'P', killteamId: 'F-T', ployType: 'F', ployName: 'Strike', description: 'Now.' }],
+  };
+  const { teams, factions, universalEquipment } = convertKtdash24(seed, [{ eqId: 'U', killteamId: null, eqName: 'Rope', description: 'Long.', effects: '' }]);
+  assert.deepEqual(factions, [{ id: 'F', name: 'Makers' }]);
+  assert.equal(universalEquipment?.[0].name, 'Rope');
+  const t = teams[0] as import('../src/core/types.ts').Kt24Team;
+  assert.equal(t.name, 'Hands of the Forge');
+  assert.deepEqual(t.archetypes, ['Seek & Destroy', 'Recon']);
+  assert.deepEqual(t.rules.map((r) => r.name), ['Forge Rule'], 'a shared rule is listed once');
+  const boss = t.operatives[0];
+  assert.deepEqual(boss.stats, { APL: 3, move: 6, save: 3, wounds: 12 });
+  assert.ok(boss.isLeader && !t.operatives[1].isLeader);
+  assert.deepEqual(boss.abilities.map((a) => a.kind), ['action', 'rule']);
+  assert.deepEqual(boss.options?.map((o) => [o.name, o.wounds]), [['Chapter Tactic: Sturdy', 1]]);
+  assert.equal(t.equipment[0].text, 'Has this weapon:');
+  assert.deepEqual(t.equipment[0].weapon?.profiles[0], { name: undefined, atk: 3, hit: 4, dmg: 2, crit: 3, wr: ['Shock'] });
+  assert.equal(t.ploys[0].kind, 'firefight');
 });

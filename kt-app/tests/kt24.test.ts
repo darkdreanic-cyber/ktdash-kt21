@@ -52,6 +52,19 @@ test('weapon rules map onto the dice engine', () => {
   assert.equal(s.def.obscured, 'discard-and-downgrade');
 });
 
+test('new operatives start with the default weapons; a chosen option can add wounds', () => {
+  const type = structuredClone(SAMPLE_KT24.operatives[0]);
+  const weapon = (id: string, type: 'ranged' | 'melee', isDefault = false) => ({ id, name: id, type, isDefault, profiles: [] });
+  type.weapons = [weapon('a', 'ranged'), weapon('b', 'ranged', true), weapon('c', 'melee', true)];
+  assert.deepEqual(kt24.newRosterOperative(type).weaponIds, ['b', 'c']);
+  type.weapons = [weapon('a', 'ranged'), weapon('b', 'ranged'), weapon('c', 'melee')];
+  assert.deepEqual(kt24.newRosterOperative(type).weaponIds, ['a', 'c']);
+  type.options = [{ id: 'tough', name: 'Tough', text: '', wounds: 1 }];
+  const team = { ...SAMPLE_KT24, operatives: [type] };
+  const ops = kt24.matchOperatives(roster([{ ...op('x', type.id), equipmentIds: ['tough'] }, op('y', type.id)]), team, 0);
+  assert.deepEqual(ops.map((o) => o.maxWounds), [type.stats.wounds + 1, type.stats.wounds]);
+});
+
 test('roster validation', () => {
   assert.ok(kt24.validate(roster([op('a', 'leader')], ['smoke', 'scopes', 'x', 'y', 'z']), SAMPLE_KT24).some((i) => i.code === 'equipment'));
   assert.ok(kt24.validate(roster([op('a', 'leader')], ['smoke', 'smoke']), SAMPLE_KT24).some((i) => i.code === 'equipment-dup'));

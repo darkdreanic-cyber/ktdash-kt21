@@ -62,8 +62,8 @@ export function DataScreen() {
       </div>
       {HOSTED && (
         <p className="mt-2 text-sm text-zinc-400">
-          The KT24 data was read from card scans and can contain misreads, so check it against your cards. To correct a datacard, open it
-          and tap Edit; your corrections are kept on this device.
+          The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app" className="text-accent underline">KTDash</a>. The KT18 data
+          comes from the BattleScribe catalogues of BSData. To correct a datacard, open it and tap Edit; your corrections are kept on this device.
         </p>
       )}
       <SectionTitle>Backup</SectionTitle>

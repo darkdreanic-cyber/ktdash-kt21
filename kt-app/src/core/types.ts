@@ -19,6 +19,8 @@ export type SourceKind = 'battlescribe' | 'ktdash' | 'ocr' | 'manual' | 'sample'
 export interface SourceInfo {
   kind: SourceKind;
   label: string;
+  /** Where the data comes from, shown as a credit. */
+  url?: string;
   importedAt: string;
   files?: string[];
 }
@@ -41,6 +43,12 @@ export interface Ploy {
   cp: number;
   text: string;
   needsReview?: boolean;
+}
+
+/** A choice made for one operative when building the kill team (KT24 Chapter Tactics, marks, upgrades). */
+export interface OperativeOption extends RuleText {
+  /** Added to the operative's Wounds when chosen. */
+  wounds?: number;
 }
 
 export interface EquipmentItem<P = unknown> {
@@ -141,7 +149,9 @@ export interface OperativeType<S, P> {
   stats: S;
   keywords: string[];
   weapons: Weapon<P>[];
+  /** Kind 'rule' marks a rule shared by the whole kill team. */
   abilities: RuleText[];
+  options?: OperativeOption[];
   /** KT18 points per model (without wargear). */
   cost?: number;
   /** Max of this operative type per kill team (or fire team for KT21 compendium teams). */
@@ -214,7 +224,7 @@ export interface RosterOperative {
   /** Custom name for the model. */
   name?: string;
   weaponIds: string[];
-  /** KT21: per-operative equipment (EP). KT18: extra wargear ids. */
+  /** KT21: per-operative equipment (EP). KT18: extra wargear ids. KT24: chosen options. */
   equipmentIds: string[];
   /** KT18 specialism or KT21 Spec Ops specialism. */
   specialism?: string;

@@ -11,7 +11,8 @@ KillTeam  { id; edition; factionId; name; keyword?; archetypes?; composition?; f
            operatives: OperativeType[]; ploys: Ploy[]; equipment: EquipmentItem[]; rules: RuleText[];
            tacOps?; needsReview? }
 OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilities: RuleText[];
-           cost? (KT18 pts); max?; isLeader?; fireteamId?; specialisms?; baseSize?; equipmentIds?; needsReview?; notes? }
+           cost? (KT18 pts); max?; isLeader?; fireteamId?; specialisms?; baseSize?; equipmentIds?; needsReview?; notes?;
+           options? (KT24: Chapter Tactics, marks, upgrades; may add wounds) }
 ```
 
 | Edition | Stats `S` | Weapon profile `P` |
@@ -31,7 +32,7 @@ importers give repeats a `-2`, `-3` suffix (`uniqueIds`) and the first keeps its
 ```ts
 Roster { id; edition; schemaVersion; name; packId; teamId; operatives: RosterOperative[];
          equipmentIds (KT24 team picks); settings { pointsLimit? (KT18) }; notes? }
-RosterOperative { uid; typeId; name?; weaponIds; equipmentIds (KT21 EP / KT18 wargear); specialism?; level? }
+RosterOperative { uid; typeId; name?; weaponIds; equipmentIds (KT21 EP / KT18 wargear / KT24 chosen options); specialism?; level? }
 ```
 
 ## Matches (Dexie `matches`)

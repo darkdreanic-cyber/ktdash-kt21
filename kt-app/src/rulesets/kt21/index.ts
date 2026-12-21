@@ -1,6 +1,7 @@
 import type { Issue, Kt21Operative, Kt21Team, Roster } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
+import { startingWeaponIds } from '../../core/roster.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { formatMove } from './gauges.ts';
 import { KT21_RULES } from './rules.ts';
@@ -62,10 +63,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   },
   defaultRosterSettings: () => ({}),
   newRosterOperative(type) {
-    const defaults = type.weapons.filter((w) => w.isDefault);
-    // No defaults in the data: start with the first ranged and the first melee weapon.
-    const picked = defaults.length ? defaults : (['ranged', 'melee'] as const).flatMap((k) => type.weapons.find((w) => w.type === k) ?? []);
-    return { uid: uid('op'), typeId: type.id, weaponIds: picked.map((w) => w.id), equipmentIds: [] };
+    return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
   },
   costs(roster, team) {
     return [

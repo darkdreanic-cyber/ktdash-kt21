@@ -35,7 +35,7 @@ list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in 
 To update the published KT24 data, import it there and refresh the offline list:
 
 ```bash
-npm run import -- --kt24-ocr data-raw/kt24-ocr --out ../data
+npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosset's two repositories, see below
 node scripts/site-sw.ts
 ```
 
@@ -55,13 +55,18 @@ npm run import -- --kt18 "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill
 # Kill Team 2021 + killzone maps — KTDash offline build (reads data/kt21.js, data/maps.js, copies maps/)
 npm run import -- --ktdash "C:\Users\<you>\Downloads\ktdash-2\ktdash-offline"   # add --no-images to skip the pictures
 
-# Kill Team 2024 — OCR your printed-deck PDFs, then import the drafts
+# Kill Team 2024 — KTDash by vjosset (every kill team, kept up to date; reuse allowed with clear credit)
+git clone --depth 1 https://github.com/vjosset/ktdash-v4-public <folder>/ktdash-v4-public
+git clone --depth 1 https://github.com/vjosset/killteamjson <folder>/killteamjson
+npm run import -- --ktdash24 <folder>
+
+# Kill Team 2024 from your own cards instead — OCR your printed-deck PDFs, then import the drafts
 pip install pillow          # plus Poppler (pdftoppm) and Tesseract on PATH
 python tools/kt24_ocr.py data-raw/kt24-ocr "C:\...\Decks and Datacards\2024\xenos.Aug26\PDF\en\Kommandos\Kommandos Deck EasyCut RAug26.pdf" ...
 npm run import -- --kt24-ocr data-raw/kt24-ocr
 ```
 
-KT24 datacards are read from card images, so every KT24 operative is marked **Check vs card**. Open a
+With the OCR route, datacards are read from card images, so every operative is marked **Check vs card**. Open a
 datacard, tap **Edit**, fix anything OCR misread, then **Save and mark checked**. Edits are stored as
 overrides on the device, so re-importing never overwrites them. Cards whose title OCR could not read are
 listed as **Name not read** with their full text.
@@ -85,7 +90,7 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
 | `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring, rule summaries) + `CLAUDE.md` |
 | `src/ui/` | React screens: Teams, Rosters, Game, Rules (+ dice calculator), Maps, Data |
-| `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KT24 OCR drafts |
+| `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts |
 | `tools/kt24_ocr.py` | Turns KT24 EasyCut deck PDFs into draft JSON (Tesseract) |
 | `tests/` | `node:test` suites; fixtures are invented |
 

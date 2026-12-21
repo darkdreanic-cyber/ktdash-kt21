@@ -2,6 +2,7 @@
 //
 //   npm run import -- --kt18 "C:\Users\you\BattleScribe\data\Warhammer 40,000 Kill Team (2018)"
 //                     --ktdash "C:\Users\you\Downloads\ktdash-2\ktdash-offline"
+//                     --ktdash24 <folder with clones of vjosset/ktdash-v4-public and vjosset/killteamjson>
 //                     --kt24-ocr data-raw/kt24-ocr
 //                     --no-images   (map data without copying the map pictures)
 //
@@ -10,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { DataPack, MapsPack, PackIndexEntry } from '../../src/core/types.ts';
 import { importKt18Catalogs } from './battlescribe18.ts';
+import { importKtdash24 } from './ktdash24.ts';
 import { importKtdash21 } from './ktdash21.ts';
 import { importKt24Ocr } from './kt24ocr.ts';
 import { importKtdashMaps } from './maps.ts';
@@ -61,6 +63,12 @@ if (ktdash) {
   }
 }
 
+const ktdash24 = arg('ktdash24');
+if (ktdash24) {
+  const pack = importKtdash24(ktdash24);
+  save(dataEntry(pack), pack);
+}
+
 const kt24 = arg('kt24-ocr');
 if (kt24) {
   const pack = importKt24Ocr(kt24);
@@ -68,7 +76,7 @@ if (kt24) {
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !kt24) {
-  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder> and/or --kt24-ocr <folder>.');
+if (!kt18 && !ktdash && !ktdash24 && !kt24) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder> and/or --kt24-ocr <folder>.');
   process.exitCode = 1;
 }

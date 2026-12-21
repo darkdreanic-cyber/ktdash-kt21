@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
-import type { AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Team, Roster, RosterOperative } from '../../core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt18Team, Roster, RosterOperative } from '../../core/types.ts';
 import { EDITION_LABEL, ROSTER_SCHEMA_VERSION } from '../../core/types.ts';
 import { updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
@@ -220,9 +220,9 @@ function RosterOperativeRow(props: {
   if (!type) return <Card>Unknown operative type {ro.typeId}. <Button kind="danger" onClick={props.onRemove}>Remove</Button></Card>;
   const toggleWeapon = (wid: string) => props.onChange((o) => ({ weaponIds: toggled(o.weaponIds, wid) }));
   const toggleEq = (eid: string) => props.onChange((o) => ({ equipmentIds: toggled(o.equipmentIds, eid) }));
-  const eqOptions = edition === 'kt18'
+  const eqOptions: EquipmentItem[] = edition === 'kt18'
     ? team.equipment.filter((e) => !type.equipmentIds || type.equipmentIds.includes(e.id))
-    : edition === 'kt21' ? equipmentFor(team, pack) : [];
+    : edition === 'kt21' ? equipmentFor(team, pack) : type.options ?? [];
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2">
@@ -263,7 +263,7 @@ function RosterOperativeRow(props: {
       {eqOptions.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-xs font-semibold uppercase text-zinc-400">
-            {edition === 'kt18' ? 'Wargear' : 'Equipment'} ({ro.equipmentIds.length})
+            {edition === 'kt18' ? 'Wargear' : edition === 'kt21' ? 'Equipment' : 'Options'} ({ro.equipmentIds.length})
           </summary>
           <div className="mt-1 flex flex-wrap gap-1">
             {eqOptions.map((e) => (
@@ -280,7 +280,7 @@ function RosterOperativeRow(props: {
           </div>
         </details>
       )}
-      {open && <div className="mt-2"><Datacard edition={edition} op={type} selectedWeapons={ro.weaponIds} title={ro.name ?? type.name} /></div>}
+      {open && <div className="mt-2"><Datacard edition={edition} op={type} selectedWeapons={ro.weaponIds} selectedOptions={ro.equipmentIds} title={ro.name ?? type.name} /></div>}
     </Card>
   );
 }

@@ -1,6 +1,7 @@
 import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
+import { startingWeaponIds } from '../../core/roster.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { KT24_START_CP, killOpVp, kt24KillGrades, primaryBonus } from './game.ts';
 import { KT24_RULES } from './rules.ts';
@@ -42,14 +43,14 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   ],
   formatStat(op, key) {
     const s = op.stats;
-    if (!s[key as keyof typeof s]) return '?'; // not read from the card
+    if (!s[key as keyof typeof s] && op.needsReview) return '?'; // not read from the card
     if (key === 'move') return `${s.move}"`;
-    if (key === 'save') return `${s.save}+`;
+    if (key === 'save') return s.save ? `${s.save}+` : '-';
     return String(s[key as keyof typeof s]);
   },
   defaultRosterSettings: () => ({}),
   newRosterOperative(type) {
-    return { uid: uid('op'), typeId: type.id, weaponIds: type.weapons.map((w) => w.id), equipmentIds: [] };
+    return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
   },
   costs(roster) {
     return [
@@ -77,7 +78,8 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   matchOperatives(roster, team, side) {
     return roster.operatives.map((ro) => {
       const t = typeOf(team, ro.typeId);
-      const w = t?.stats.wounds || 1;
+      const extra = t?.options?.reduce((a, o) => a + (ro.equipmentIds.includes(o.id) ? o.wounds ?? 0 : 0), 0) ?? 0;
+      const w = (t?.stats.wounds || 1) + extra;
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
         maxWounds: w, wounds: w, incapacitated: false, activated: false, counteracted: false, order: 'conceal' as const,

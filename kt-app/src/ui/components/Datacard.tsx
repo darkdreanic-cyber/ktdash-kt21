@@ -1,5 +1,5 @@
 import type {
-  AnyOperative, Edition, Kt18Operative, Kt18WeaponProfile, Kt21Operative, Kt21WeaponProfile, Kt24WeaponProfile, Weapon,
+  AnyOperative, Edition, Kt18Operative, Kt18WeaponProfile, Kt21Operative, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
 } from '../../core/types.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
@@ -81,9 +81,9 @@ export function WeaponTable({ edition, weapons, selected }: { edition: Edition; 
           w.profiles.map((p, i) => (
             <tr key={`${w.id}-${i}`} className="border-t border-zinc-800 align-top">
               <td className="px-1 py-1"><span className="mr-1 text-zinc-500">{icon(w)}</span>{w.name}{p.name ? ` (${p.name})` : ''}</td>
-              <td className="tabular px-1">{p.atk}</td>
-              <td className="tabular px-1">{p.hit}+</td>
-              <td className="tabular px-1">{p.dmg}/{p.crit}</td>
+              <td className="tabular px-1">{p.atk || '-'}</td>
+              <td className="tabular px-1">{p.hit ? `${p.hit}+` : '-'}</td>
+              <td className="tabular px-1">{p.crit ? `${p.dmg}/${p.crit}` : p.atk ? '*' : '-'}</td>
               <td className="px-1 text-xs text-zinc-300">{p.wr.join(', ') || '-'}</td>
             </tr>
           )),
@@ -93,10 +93,32 @@ export function WeaponTable({ edition, weapons, selected }: { edition: Edition; 
   );
 }
 
+/** Rules the whole kill team shares, or choices not made: there when needed, out of the way otherwise. */
+function FoldedRules({ title, rules }: { title: string; rules: RuleText[] }) {
+  if (!rules.length) return null;
+  return (
+    <details>
+      <summary className="cursor-pointer text-sm font-semibold text-zinc-300">
+        {title}: <span className="font-normal text-zinc-400">{rules.map((r) => r.name).join(', ')}</span>
+      </summary>
+      <div className="mt-2 space-y-2 border-l border-zinc-800 pl-3">
+        {rules.map((r) => (
+          <div key={r.id}>
+            <div className="text-sm font-semibold text-zinc-100">{r.name}</div>
+            <RulesText text={r.text} />
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 export function Datacard(props: {
   edition: Edition;
   op: AnyOperative;
   selectedWeapons?: string[];
+  /** KT24 options chosen for this operative. */
+  selectedOptions?: string[];
   title?: string;
   onEdit?: () => void;
   compact?: boolean;
@@ -104,6 +126,8 @@ export function Datacard(props: {
   const { op, edition } = props;
   const k18 = edition === 'kt18' ? (op as Kt18Operative) : undefined;
   const k21 = edition === 'kt21' ? (op as Kt21Operative) : undefined;
+  const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
+  const open = op.options?.filter((o) => !chosen.includes(o)) ?? [];
   return (
     <article className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
       <header className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-800 bg-zinc-950/60 p-3">
@@ -125,7 +149,7 @@ export function Datacard(props: {
         {op.notes && <p className="rounded-md bg-yellow-900/30 px-2 py-1 text-xs text-yellow-200">{op.notes}</p>}
         <WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} />
         {!props.compact &&
-          op.abilities.map((a) => (
+          [...op.abilities.filter((a) => a.kind !== 'rule'), ...chosen].map((a) => (
             <div key={a.id}>
               <div className="text-sm font-semibold text-zinc-100">
                 {a.name || 'Rule'}
@@ -134,6 +158,8 @@ export function Datacard(props: {
               <RulesText text={a.text} />
             </div>
           ))}
+        {!props.compact && <FoldedRules title="Faction rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />}
+        {!props.compact && <FoldedRules title={chosen.length ? 'Other options' : 'Options'} rules={open} />}
         {k18?.specialisms?.length ? <div className="text-xs text-zinc-400">Specialisms: {k18.specialisms.join(', ')}</div> : null}
         {k21?.specialisms?.length ? <div className="text-xs text-zinc-400">Specialisms: {k21.specialisms.join(', ')}</div> : null}
         <div className="text-[11px] uppercase tracking-wide text-zinc-500">{op.keywords.join(', ')}</div>
