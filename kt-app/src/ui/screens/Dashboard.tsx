@@ -1,0 +1,428 @@
+// KTDash's Dashboard: one kill team at a time, the opponent on the second tab.
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useState } from 'react';
+import { db } from '../../core/db.ts';
+import { log, newMatch, updateOperative, updateSide } from '../../core/match.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, MatchOperative, MatchState, Roster } from '../../core/types.ts';
+import { loadTeam, updateRoster } from '../../data/packs.ts';
+import { ruleset } from '../../rulesets/index.ts';
+import { kt18BrokenCheck, kt18ResolveInjury } from '../../rulesets/kt18/index.ts';
+import { kt24SetInitiative } from '../../rulesets/kt24/game.ts';
+import { ROOT } from '../../site.ts';
+import { go, useApp } from '../../store/appStore.ts';
+import { announceMatch, useMatch } from '../../store/matchStore.ts';
+import { routeHref } from '../../store/route.ts';
+import { Calculator } from '../components/Calculator.tsx';
+import { OpCard, OpGrid } from '../components/Datacard.tsx';
+import { teamKey } from '../components/UnitPicker.tsx';
+import {
+  Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, cx, type TabOption,
+} from '../components/ui.tsx';
+import { equipmentFor, teamHref, useTitle } from '../hooks.ts';
+import { EquipmentList, PloyColumns } from './Factions.tsx';
+
+type Side = 0 | 1;
+
+const isGame = (id: string | undefined) => !!id?.startsWith('match_');
+
+/** `id` is a game to show, or a roster to deploy. */
+export function DashboardScreen({ edition, id }: { edition: Edition; id?: string }) {
+  const match = useMatch((s) => s.match);
+  const missing = useMatch((s) => s.missing);
+  const load = useMatch((s) => s.load);
+  const wanted = isGame(id) ? id : undefined;
+  useTitle('Dashboard');
+  useEffect(() => {
+    if (!wanted || useMatch.getState().match?.id === wanted) return;
+    void load(wanted);
+  }, [wanted, load]);
+  if (wanted && missing !== wanted) return match?.id === wanted ? <Tracker match={match} /> : <Loading>Loading Dashboard...</Loading>;
+  return <GameSetup edition={edition} rosterId={id} />;
+}
+
+function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string }) {
+  const notify = useApp((s) => s.notify);
+  const rosters = useLiveQuery(() => db.rosters.where('edition').equals(edition).reverse().sortBy('updatedAt'), [edition]);
+  const matches = useLiveQuery(() => db.matches.where('edition').equals(edition).reverse().sortBy('updatedAt'), [edition]) ?? [];
+  const start = useMatch((s) => s.start);
+  const [pickedA, setA] = useState<string | null>(null);
+  const [b, setB] = useState('');
+  const [names, setNames] = useState<[string, string]>(['Player 1', 'Player 2']);
+  const rs = ruleset(edition);
+  if (!rosters) return <Loading>Loading Dashboard...</Loading>;
+  // Until you choose: the roster to deploy, else the last one changed. "None" stays a real choice.
+  const a = pickedA ?? (rosters.find((r) => r.id === rosterId) ?? rosters[0])?.id ?? '';
+  const begin = async () => {
+    const picked: (Roster | undefined)[] = [rosters.find((r) => r.id === a), rosters.find((r) => r.id === b)];
+    const teams = (await Promise.all(picked.map(async (r) => (await loadTeam(r?.packId, r?.teamId)).team))) as [AnyKillTeam | undefined, AnyKillTeam | undefined];
+    const missing = picked.find((r, i) => r && !teams[i]);
+    if (missing) return notify(`The kill team for ${missing.name} isn't loaded. Load its data in Settings first.`);
+    let m = newMatch(edition, picked.map((r) => r?.name ?? 'Opponent').join(' vs '), rs.phases);
+    const ops: MatchOperative[] = [];
+    picked.forEach((r, i) => {
+      if (r && teams[i]) ops.push(...rs.matchOperatives(r, teams[i]!, i as Side));
+    });
+    m = { ...m, operatives: ops };
+    for (const side of [0, 1] as const) {
+      const r = picked[side];
+      m = updateSide(m, side, (s) => ({ ...s, name: names[side].trim() || s.name, rosterId: r?.id, packId: r?.packId, teamId: r?.teamId, equipmentIds: r?.equipmentIds }));
+    }
+    m = rs.startMatch(m, teams);
+    await start(m);
+    go({ edition, page: 'dashboard', id: m.id });
+    notify(`Game started. Set up, then use Begin Battle to start ${rs.turnLabel.toLowerCase()} 1.`);
+  };
+  const list = rosters.map((r) => ({ value: r.id, label: r.name }));
+  const remove = async (m: MatchState) => {
+    if (!confirm(`Delete the game "${m.title}"? This can't be undone.`)) return;
+    if (useMatch.getState().match?.id === m.id) useMatch.getState().close();
+    await db.matches.delete(m.id);
+    announceMatch(m.id);
+  };
+  return (
+    <>
+      <TitleBar icon="dice">Dashboard</TitleBar>
+      <div className="container">
+        <h2 className="pt-2">New Game</h2>
+        {!rosters.length && <p><a href={routeHref({ edition, page: 'rosters' })}>Build a roster</a> first to see its operatives here. You can also keep score without one.</p>}
+        <div className="row">
+          <div className="col-12 col-md-6">
+            <TextInput className="pb-2" label="Your Name" value={names[0]} onChange={(v) => setNames([v, names[1]])} />
+            <Select className="pb-2" label="Your Roster" value={a} onChange={setA} options={[{ value: '', label: '(none)' }, ...list]} />
+          </div>
+          <div className="col-12 col-md-6">
+            <TextInput className="pb-2" label="Opponent's Name" value={names[1]} onChange={(v) => setNames([names[0], v])} />
+            <Select className="pb-2" label="Opponent's Roster" value={b} onChange={setB} options={[{ value: '', label: '(not tracked)' }, ...list]} />
+          </div>
+        </div>
+        <Button kind="primary" onClick={begin}><Icon name="dice" /> Start Game</Button>
+        <br /><br />
+        <h2 className="line-top-light pt-2">Saved Games</h2>
+        {!matches.length && <p>No saved games for this edition.</p>}
+        <div className="row">
+          {matches.map((m) => (
+            <div key={m.id} className="col-12 col-md-6 p-1">
+              <div className="card darkcard h-100">
+                <div className="orange d-flex p-1">
+                  <h4 className="m-0 flex-grow-1 text-break"><a href={routeHref({ edition, page: 'dashboard', id: m.id })}>{m.title}</a></h4>
+                  <Menu label={`More for ${m.title}`} items={[{ icon: 'trash-alt', label: 'Delete Game', onClick: () => void remove(m) }]} />
+                </div>
+                <div className="p-1">{m.sides[0].name} {rs.totalVp(m, 0)} - {rs.totalVp(m, 1)} {m.sides[1].name}</div>
+                <div className="small p-1">
+                  {m.finished ? 'Finished' : m.turn === 0 ? 'Setup' : `${rs.turnLabel} ${m.turn} · ${m.phase}`} · {new Date(m.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+interface SideData {
+  team?: AnyKillTeam;
+  pack?: DataPack;
+  roster?: Roster;
+}
+
+function useSides(match: MatchState): SideData[] {
+  const data = useLiveQuery(
+    () => Promise.all(match.sides.map(async (s): Promise<SideData> => {
+      const roster = s.rosterId ? await db.rosters.get(s.rosterId) : undefined;
+      // Games saved before the kill team was stored with them: look it up through the roster.
+      const from = s.teamId ? s : roster;
+      return { ...(await loadTeam(from?.packId, from?.teamId)), roster };
+    })),
+    [match.id],
+  );
+  return data ?? [{}, {}];
+}
+
+type TrackerTab = 'ops' | 'ploys' | 'equipment' | 'tacops' | 'notes';
+
+function Tracker({ match }: { match: MatchState }) {
+  const { apply, undo, redo, past, future, close } = useMatch();
+  const sides = useSides(match);
+  const rs = ruleset(match.edition);
+  const [side, setSide] = useState<Side>(0);
+  const [picked, setTab] = useState<TrackerTab>('ops');
+  const [sticky, setSticky] = useState(false);
+  const [dialog, setDialog] = useState<'dice' | 'name' | null>(null);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const { team, pack, roster } = sides[side];
+  const s = match.sides[side];
+  const ops = match.operatives.filter((o) => o.side === side);
+  // A game under way follows the roster, so weapons and equipment chosen later still show; a finished one keeps what it was played with
+  const live = match.finished ? undefined : roster;
+  const equipmentIds = live?.equipmentIds ?? s.equipmentIds;
+  const equipment = team && equipmentFor(team, pack).filter((e) => equipmentIds?.includes(e.id));
+  const setInitiative = (x: Side) =>
+    apply((m) => (m.edition === 'kt24' ? kt24SetInitiative(m, x) : log({ ...m, initiative: x }, `${m.sides[x].name} has initiative`)));
+  const keyOf = (x: Side) => {
+    const { team: t, pack: p } = sides[x];
+    return t && p && teamKey(p.id, t.id);
+  };
+  const leave = () => {
+    close();
+    go({ edition: match.edition, page: 'dashboard' });
+  };
+  const tabs: TabOption<TrackerTab>[] = [{ value: 'ops', label: 'Operatives' }];
+  if (team?.ploys.length) tabs.push({ value: 'ploys', label: 'Ploys' });
+  if (equipment?.length) tabs.push({ value: 'equipment', label: 'Equip' });
+  if (team?.tacOps?.length) tabs.push({ value: 'tacops', label: 'Tac Ops' });
+  tabs.push({ value: 'notes', label: roster ? 'Notes & Log' : 'Log' });
+  const tab = tabs.some((t) => t.value === picked) ? picked : 'ops';
+  const column = 'col-4 center';
+  return (
+    <>
+      <Tabs<string>
+        label="Side" value={String(side)} onChange={(v) => setSide(Number(v) as Side)}
+        options={match.sides.map((x, i) => ({
+          value: String(i),
+          label: <>{match.initiative === i && <><Icon name="flag" /><span className="visually-hidden">Has initiative: </span></>}{x.name} <Badge tone="accent">{rs.totalVp(match, i as Side)} VP</Badge></>,
+        }))}
+      />
+      <div className={cx('orange container-fluid', sticky && 'sticky-top')}>
+        <div className="d-flex">
+          <h1 className="m-0 flex-grow-1 text-break">{roster?.name ?? s.teamName ?? s.name}</h1>
+          <div className="h3 m-0">
+            <Menu
+              label="More"
+              items={[
+                { icon: 'dice-d6', label: 'Dice Calculator', onClick: () => setDialog('dice') },
+                { icon: 'thumbtack', label: sticky ? 'Unstick Tracker' : 'Sticky Tracker', onClick: () => setSticky(!sticky) },
+                { icon: 'compress-arrows-alt', label: 'Collapse All', onClick: () => setFolded(new Set(match.operatives.map((o) => o.uid))) },
+                { icon: 'expand-arrows-alt', label: 'Expand All', onClick: () => setFolded(new Set()) },
+                { icon: 'edit', label: 'Edit Player Name', onClick: () => setDialog('name') },
+                ...(roster ? [{ icon: 'users', label: 'Go to Roster', href: routeHref({ edition: match.edition, page: 'roster', id: roster.id }) }] : []),
+                ...(match.finished ? [] : [{ icon: 'flag-checkered', label: 'End Battle', onClick: () => apply((m) => log({ ...m, finished: true }, 'Battle ended')) }]),
+                { icon: 'sign-out-alt', label: 'Close Game', onClick: leave },
+              ]}
+            />
+          </div>
+        </div>
+        <div>{team ? <a href={teamHref(team, s.packId ?? pack?.id ?? '')}>{team.name}</a> : s.teamName ?? 'Untracked team'}</div>
+        <div className="row h3 cinzel m-0">
+          <div className={column}>CP</div><div className={column}>Turn</div><div className={column}>VP</div>
+          <div className={column}><Stepper label="CP" value={s.cp} onChange={(cp) => apply((m) => updateSide(m, side, (x) => ({ ...x, cp })))} /></div>
+          <div className={column}>{match.finished ? 'Over' : match.turn === 0 ? '-' : `${match.turn}/${rs.maxTurns}`}</div>
+          <div className={column}>{rs.totalVp(match, side)}</div>
+        </div>
+      </div>
+      <div className="d-flex flex-wrap align-items-center gap-2 p-1">
+        <span className="h5 cinzel m-0">{match.finished ? 'Battle Over' : match.turn === 0 ? 'Setup' : match.phase}</span>
+        {!match.finished && <Button kind="primary" onClick={() => apply((m) => rs.nextPhase(m))}>{match.turn === 0 ? 'Begin Battle' : <>Next Phase <Icon name="arrow-right" /></>}</Button>}
+        <Button onClick={undo} disabled={!past.length} title="Undo"><Icon name="undo-alt" /><span className="visually-hidden">Undo</span></Button>
+        <Button onClick={redo} disabled={!future.length} title="Redo"><Icon name="redo-alt" /><span className="visually-hidden">Redo</span></Button>
+        <span className="h6 cinzel m-0">Initiative</span>
+        <div className="btn-group" role="group" aria-label="Initiative">
+          {([0, 1] as const).map((x) => (
+            <button key={x} type="button" aria-pressed={match.initiative === x} className={cx('btn', match.initiative === x ? 'btn-primary' : 'btn-secondary')} onClick={() => setInitiative(x)}>
+              {match.sides[x].name}
+            </button>
+          ))}
+        </div>
+        {match.edition === 'kt24' && match.turn >= 2 && !match.finished && match.initiative === null && <Badge tone="warn">Set initiative to gain CP</Badge>}
+      </div>
+      <Score match={match} side={side} team={team} />
+      <Tabs<TrackerTab> label="Kill team" value={tab} onChange={setTab} options={tabs} />
+      {tab === 'ops' && (
+        <>
+          {!!team?.archetypes?.length && <div className="p-1"><span className="h6 cinzel">Archetype</span>: <small>{team.archetypes.join(', ')}</small></div>}
+          {!ops.length && <Empty>Operatives aren't tracked for this side.</Empty>}
+          <OpGrid>
+            {ops.map((o) => (
+              <TrackedOp
+                key={o.uid} match={match} op={o} taken={live?.operatives.find((r) => `${o.side}-${r.uid}` === o.uid) ?? o} team={team} pack={pack} folded={folded.has(o.uid)}
+                onFold={() => setFolded((f) => { const next = new Set(f); if (!next.delete(o.uid)) next.add(o.uid); return next; })}
+              />
+            ))}
+          </OpGrid>
+        </>
+      )}
+      {tab === 'ploys' && team && <Ploys match={match} side={side} team={team} />}
+      {tab === 'equipment' && equipment && <EquipmentList edition={match.edition} items={equipment} pack={pack} />}
+      {tab === 'tacops' && (
+        <div className="row p-0 m-0 pt-2">
+          {team?.tacOps?.map((t) => <div key={t.id} className="col-12 col-lg-6 col-xl-4"><RuleEntry name={t.name} right={<em>{t.archetype}</em>} text={t.text} /></div>)}
+        </div>
+      )}
+      {tab === 'notes' && (
+        <div className="p-2">
+          {roster && <DraftTextarea label="Roster notes" rows={8} value={roster.notes ?? ''} onChange={(notes) => void updateRoster(roster.id, (r) => ({ ...r, notes }))} placeholder="Roster notes" />}
+          <h3 className="pt-2">Log</h3>
+          <ol className="list-unstyled">
+            {[...match.log].reverse().map((l, i) => <li key={match.log.length - i}><span className="greytext small">{l.turn ? `${rs.turnLabel} ${l.turn}` : 'Setup'}</span> {l.msg}</li>)}
+          </ol>
+        </div>
+      )}
+      {dialog === 'dice' && <Modal title="Dice Calculator" icon="dice-d6" onClose={() => setDialog(null)}><Calculator edition={match.edition} start={[keyOf(side), keyOf((1 - side) as Side)]} /></Modal>}
+      {dialog === 'name' && (
+        <PlayerName name={s.name} onClose={() => setDialog(null)} onSave={(name) => { if (name !== s.name) apply((m) => updateSide(m, side, (x) => ({ ...x, name }))); }} />
+      )}
+    </>
+  );
+}
+
+function PlayerName({ name, onSave, onClose }: { name: string; onSave: (n: string) => void; onClose: () => void }) {
+  const [text, setText] = useState(name);
+  const save = () => {
+    if (text.trim()) onSave(text.trim());
+    onClose();
+  };
+  return (
+    <Modal title="Edit Player Name" icon="edit" onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={save}>Save</Button></>}>
+      <TextInput className="p-1" label="Player Name" value={text} onChange={setText} />
+    </Modal>
+  );
+}
+
+/** Victory points by category and what else belongs to one side, on lines like KTDash's "Elite Points". */
+function Score({ match, side, team }: { match: MatchState; side: Side; team?: AnyKillTeam }) {
+  const apply = useMatch((x) => x.apply);
+  const rs = ruleset(match.edition);
+  const s = match.sides[side];
+  const derived = rs.derivedVp?.(match, side);
+  const setVp = (key: string, v: number) => apply((m) => updateSide(m, side, (x) => ({ ...x, vp: { ...x.vp, [key]: v } })));
+  const ldOf = (o: MatchOperative) => ((team?.operatives as AnyOperative[] | undefined)?.find((t) => t.id === o.typeId) as Kt18Operative | undefined)?.stats.Ld ?? 0;
+  const broken = match.edition === 'kt18' ? kt18BrokenCheck(match, side, ldOf) : undefined;
+  return (
+    <div className="d-flex flex-wrap align-items-center gap-3 p-1">
+      {rs.vpCategories.map((c) => (
+        <span key={c.key} className="h5 cinzel m-0 text-nowrap">{c.label} <Stepper label={c.label} value={s.vp[c.key] ?? 0} max={c.max ?? 99} onChange={(v) => setVp(c.key, v)} /></span>
+      ))}
+      {match.edition === 'kt24' && derived && (
+        <>
+          <span className="h5 cinzel m-0 text-nowrap">Kill Op {derived.kill} <small style={{ textTransform: 'none' }}>(grade {derived.killGrade})</small></span>
+          {!match.sides[1 - side].startingOperatives && (
+            <span className="h5 cinzel m-0 text-nowrap">Kill Grade <Stepper label="Kill grade" value={s.vp.killManual ?? 0} max={5} onChange={(v) => setVp('killManual', v)} /></span>
+          )}
+          <Select
+            label="Primary op" hideLabel value={s.primaryOp ?? ''}
+            onChange={(v) => apply((m) => updateSide(m, side, (x) => ({ ...x, primaryOp: (v || undefined) as typeof x.primaryOp })))}
+            options={[{ value: '', label: 'Primary op: secret' }, { value: 'crit', label: 'Primary: Crit Op' }, { value: 'tac', label: 'Primary: Tac Op' }, { value: 'kill', label: 'Primary: Kill Op' }]}
+          />
+          {s.primaryOp && <Badge>{match.finished ? `+${derived.primary} VP` : `+${derived.primary} VP at the end`}</Badge>}
+        </>
+      )}
+      {broken && (broken.kind !== 'none' || s.broken) && (
+        <span>
+          <Icon name="exclamation-triangle" className={broken.kind === 'auto' || s.broken ? 'text-danger' : 'text-warning'} />{' '}
+          {s.broken
+            ? 'This kill team is broken.'
+            : broken.kind === 'auto'
+            ? 'Every model is flesh-wounded, shaken or out of action: the kill team is broken.'
+            : `Broken test: ${broken.affected}/${broken.total} models affected. Roll 2D6; above ${broken.target} means broken.`}{' '}
+          <label className="pointer"><input type="checkbox" checked={!!s.broken} onChange={(e) => { const v = e.target.checked; apply((m) => updateSide(m, side, (x) => ({ ...x, broken: v }))); }} /> Broken</label>
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Ploys({ match, side, team }: { match: MatchState; side: Side; team: AnyKillTeam }) {
+  const apply = useMatch((x) => x.apply);
+  const s = match.sides[side];
+  const spend = (id: string, name: string, cp: number) =>
+    apply((m) => log(
+      updateSide(m, side, (x) => ({ ...x, cp: Math.max(0, x.cp - cp), ployUsage: { ...x.ployUsage, [id]: m.turn } })),
+      `${m.sides[side].name} used ${name} (${cp} CP)`,
+    ));
+  return (
+    <PloyColumns team={team}>
+      {(p) => {
+        const used = match.turn > 0 && s.ployUsage[p.id] === match.turn;
+        return (
+          <RuleEntry
+            key={p.id} name={p.name} text={p.text}
+            right={<Button small kind="primary" className="my-1 text-nowrap" disabled={used || s.cp < p.cp} onClick={() => spend(p.id, p.name, p.cp)}>{used ? 'Used' : `Use (${p.cp} CP)`}</Button>}
+          />
+        );
+      }}
+    </PloyColumns>
+  );
+}
+
+function TrackedOp(props: { match: MatchState; op: MatchOperative; taken: Pick<MatchOperative, 'weaponIds' | 'equipmentIds'>; team?: AnyKillTeam; pack?: DataPack; folded: boolean; onFold: () => void }) {
+  const { match, op, team, pack, folded } = props;
+  const apply = useMatch((s) => s.apply);
+  const rs = ruleset(match.edition);
+  const { edition } = match;
+  const type = (team?.operatives as AnyOperative[] | undefined)?.find((o) => o.id === op.typeId);
+  const set = (fn: (o: MatchOperative) => MatchOperative) => apply((m) => updateOperative(m, op.uid, fn));
+  const damage = (by: number) => apply((m) => rs.applyDamage(m, op.uid, by));
+  const badges = rs.statusBadges(op, type);
+  const down = op.incapacitated;
+  const hurt = badges.some((b) => /Injur|flesh/i.test(b));
+  const order = op.order === 'engage' ? 'Engage' : 'Conceal';
+  const heading = (
+    <div className="d-flex align-items-start gap-2">
+      <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
+        <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> {op.name}</button>
+      </h2>
+      {hurt && !down && <span className="h2 m-0" title="Injured"><Icon name="heartbeat" /></span>}
+      {down ? <span className="h2 m-0 greytext" title={badges[0]}><Icon name="skull" /></span> : (
+        <input
+          type="checkbox" className="mt-2 pointer" style={{ width: 22, height: 22, flexShrink: 0 }} checked={op.activated} aria-label={`${op.name} activated`} title="Activated"
+          onChange={() => set((o) => ({ ...o, activated: !o.activated }))}
+        />
+      )}
+      {op.order && !down && (
+        <button type="button" className="kt-plain kt-tap" aria-label={`${op.name}: ${order} order. Change`} title={order} onClick={() => set((o) => ({ ...o, order: o.order === 'engage' ? 'conceal' : 'engage' }))}>
+          <img style={{ height: '2rem' }} alt="" src={`${ROOT}img/icons/${order}${op.activated ? 'White' : 'Orange'}.png`} />
+        </button>
+      )}
+    </div>
+  );
+  const wounds = (
+    <span className="d-flex justify-content-between align-items-center" style={{ touchAction: 'manipulation' }}>
+      <button type="button" className="kt-plain kt-tap small" aria-label={`${op.name}: 1 damage`} disabled={op.wounds <= 0} onClick={() => damage(1)}><Icon name="far minus-square" /></button>
+      <span>{op.wounds}{edition !== 'kt18' && <span className="h6">/{op.maxWounds}</span>}</span>
+      <button type="button" className="kt-plain kt-tap small" aria-label={`${op.name}: heal 1`} disabled={op.wounds >= op.maxWounds} onClick={() => damage(-1)}><Icon name="far plus-square" /></button>
+    </span>
+  );
+  const toggle = (on: boolean | undefined, label: string, patch: (o: MatchOperative) => Partial<MatchOperative>) => (
+    <button type="button" aria-pressed={!!on} className={cx('btn btn-sm', on ? 'btn-primary' : 'btn-secondary')} onClick={() => set((o) => ({ ...o, ...patch(o) }))}>{label}</button>
+  );
+  const status = (
+    <div className="d-flex flex-wrap align-items-center gap-1 pt-1">
+      {op.maxWounds > 1 && !down && (
+        <>
+          <span className="h6 cinzel m-0">{edition === 'kt18' && `Wounds ${op.wounds}/${op.maxWounds} · `}Damage</span>
+          {[2, 3, 4].map((d) => <button key={d} type="button" className="btn btn-sm btn-secondary" aria-label={`${op.name}: ${d} damage`} onClick={() => damage(d)}>-{d}</button>)}
+        </>
+      )}
+      {edition === 'kt24' && op.activated && !down && toggle(op.counteracted, op.counteracted ? 'Counteracted' : 'Counteract', (o) => ({ counteracted: !o.counteracted }))}
+      {edition === 'kt18' && !down && (
+        <>
+          {toggle(op.shaken, 'Shaken', (o) => ({ shaken: !o.shaken }))}
+          {toggle(op.readied, 'Readied', (o) => ({ readied: !o.readied }))}
+          {op.wounds === 0 && (
+            <>
+              <Button small onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'flesh'))}>Flesh Wound</Button>
+              <Button small kind="danger" onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'ooa'))}>Out of Action</Button>
+            </>
+          )}
+        </>
+      )}
+      {badges.map((b) => <Badge key={b} tone={/Injur|Out|Incap|Shaken/.test(b) ? 'bad' : 'warn'}>{b}</Badge>)}
+    </div>
+  );
+  const ready = down ? badges[0] : edition === 'kt18' ? (op.activated ? 'Acted' : 'To act') : op.activated ? 'Activated' : 'Ready';
+  if (!type) {
+    return (
+      <article className="card darkcard h-100 p-1">
+        {heading}
+        {!folded && <><div className="h3 cinzel m-0" style={{ maxWidth: 160 }}>{wounds}</div>{status}</>}
+      </article>
+    );
+  }
+  return (
+    <OpCard
+      edition={edition} op={type} team={team!} pack={pack} framed collapsed={folded} heading={heading} wounds={wounds} status={status}
+      selectedWeapons={props.taken.weaponIds} selectedOptions={props.taken.equipmentIds}
+      sub={<div className="d-flex justify-content-between small"><span>{type.name}</span><span>{ready}</span></div>}
+    />
+  );
+}

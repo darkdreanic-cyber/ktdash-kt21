@@ -1,32 +1,54 @@
+// KTDash's My Rosters and roster pages.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
-import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt18Team, Roster, RosterOperative } from '../../core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Issue, Kt18Team, Roster, RosterOperative, RuleText, Weapon } from '../../core/types.ts';
 import { EDITION_LABEL, ROSTER_SCHEMA_VERSION } from '../../core/types.ts';
 import { updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { KT18_POINTS_PRESETS, KT18_SPECIALISMS, kt18ModelCost } from '../../rulesets/kt18/index.ts';
 import { KT24_EQUIPMENT_LIMIT } from '../../rulesets/kt24/index.ts';
-import { useApp } from '../../store/appStore.ts';
-import { Datacard } from '../components/Datacard.tsx';
-import { Button, Card, Chip, DraftInput, DraftTextarea, Empty, FileButton, Modal, RulesText, SectionTitle, Select, TextInput, cx } from '../components/ui.tsx';
+import { go, useApp } from '../../store/appStore.ts';
+import { routeHref } from '../../store/route.ts';
+import { CardNotes, OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
+import {
+  Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, pickFiles, portraitUrl,
+  type MenuItem,
+} from '../components/ui.tsx';
 import { download } from '../files.ts';
-import { equipmentFor, offeredTeams, useTeam, useTeams } from '../hooks.ts';
+import { equipmentFor, offeredTeams, teamHref, useTeam, useTeams, useTitle } from '../hooks.ts';
+import { Composition } from './Factions.tsx';
 
-export function RostersScreen() {
-  const { edition, rosterId } = useApp();
-  return rosterId ? <RosterEditor key={rosterId} id={rosterId} /> : <RosterList edition={edition} />;
+const openRoster = (r: Roster) => go({ edition: r.edition, page: 'roster', id: r.id });
+
+async function cloneRoster(r: Roster): Promise<Roster> {
+  const now = nowIso();
+  const copy = { ...r, id: uid('roster'), name: `${r.name} (copy)`, createdAt: now, updatedAt: now };
+  await db.rosters.put(copy);
+  return copy;
 }
 
-function RosterList({ edition }: { edition: Edition }) {
+async function deleteRoster(r: Roster): Promise<boolean> {
+  if (!confirm(`Delete roster "${r.name}"? This can't be undone.`)) return false;
+  await db.rosters.delete(r.id);
+  return true;
+}
+
+const saveFile = (r: Roster) => download(`${r.name}.ktroster.json`, r);
+
+export function RostersScreen({ edition }: { edition: Edition }) {
   const rosters = useLiveQuery(() => db.rosters.where('edition').equals(edition).reverse().sortBy('updatedAt'), [edition]);
   const { teams, loading } = useTeams(edition);
-  const openRoster = useApp((s) => s.openRoster);
+  const syncing = useApp((s) => s.syncing);
   const notify = useApp((s) => s.notify);
   const [creating, setCreating] = useState(false);
-  const importFile = async (f: File) => {
+  const [renaming, setRenaming] = useState<Roster | null>(null);
+  useTitle('My Rosters');
+  const importFile = async () => {
+    const [f] = await pickFiles();
+    if (!f) return;
     try {
       const r = migrateRoster(JSON.parse(await f.text()) as Roster);
       await db.rosters.put({ ...r, id: uid('roster'), updatedAt: nowIso() });
@@ -35,42 +57,85 @@ function RosterList({ edition }: { edition: Edition }) {
       notify(`Couldn't import: ${(e as Error).message}`);
     }
   };
+  const create = () => setCreating(true);
   return (
-    <div>
-      <div className="flex flex-wrap gap-2">
-        <Button kind="primary" onClick={() => setCreating(true)} disabled={!teams.length}>New roster</Button>
-        <FileButton onFiles={([f]) => importFile(f)}>Import roster file</FileButton>
-      </div>
-      <SectionTitle>My rosters</SectionTitle>
-      {!rosters?.length && <Empty>No rosters for this edition yet.</Empty>}
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <>
+      <TitleBar
+        icon="users"
+        menu={[
+          { icon: 'far plus-square', label: 'New Roster', onClick: create, disabled: !teams.length },
+          { icon: 'file-import', label: 'Import Roster File', onClick: importFile },
+          { icon: 'save', label: 'Backup & Restore', href: routeHref({ edition, page: 'settings' }) },
+        ]}
+      >
+        My Rosters
+      </TitleBar>
+      {!rosters ? <Loading>Loading Rosters...</Loading> : (
+        <div className="p-2">
+          {rosters.length ? (
+            <>
+              <Button kind="primary" onClick={create} disabled={!teams.length}><Icon name="far plus-square" /> New Roster</Button>{' '}
+              <Button onClick={importFile}><Icon name="file-import" /> Import Roster File</Button>
+            </>
+          ) : (
+            <>
+              You don't have any {ruleset(edition).short} rosters yet. Build a{' '}
+              <button type="button" className="kt-plain text-decoration-underline" disabled={!teams.length} onClick={create}>new roster</button> or{' '}
+              <button type="button" className="kt-plain text-decoration-underline" onClick={importFile}>import a roster file</button>.
+            </>
+          )}
+          {!teams.length && (loading || syncing) && <p className="m-0 pt-2 greytext" role="status">Loading the kill teams...</p>}
+        </div>
+      )}
+      <div className="row p-0 m-0">
         {rosters?.map((r) => {
-          const t = teams.find((x) => x.packId === r.packId && x.team.id === r.teamId)?.team;
-          const issues = t ? ruleset(edition).validate(r, t) : [];
-          const errors = issues.filter((i) => i.level === 'error').length;
-          return (
-            <Card key={r.id} onClick={() => openRoster(r.id)}>
-              <div className="font-display text-lg uppercase">{r.name}</div>
-              <div className="text-sm text-zinc-400">{t?.name ?? (loading ? '…' : 'Kill team not loaded')}</div>
-              <div className="mt-1 flex flex-wrap gap-1">
-                <Chip>{r.operatives.length} operatives</Chip>
-                {t && ruleset(edition).costs(r, t).filter((c) => c.limit).map((c) => (
-                  <Chip key={c.key} tone={c.value > (c.limit ?? Infinity) ? 'bad' : 'default'}>{c.label}: {c.value}/{c.limit}</Chip>
-                ))}
-                {errors > 0 && <Chip tone="bad">{errors} problem{errors > 1 ? 's' : ''}</Chip>}
-                {t && !errors && r.operatives.length > 0 && <Chip tone="ok">No problems found</Chip>}
-              </div>
-            </Card>
-          );
+          const ref = teams.find((x) => x.packId === r.packId && x.team.id === r.teamId);
+          return <RosterCard key={r.id} roster={r} team={ref?.team} loading={loading} onRename={() => setRenaming(r)} />;
         })}
       </div>
       {creating && <NewRoster edition={edition} teams={offeredTeams(teams)} onClose={() => setCreating(false)} />}
+      {renaming && <RenameRoster roster={renaming} onClose={() => setRenaming(null)} />}
+    </>
+  );
+}
+
+function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; team?: AnyKillTeam; loading: boolean; onRename: () => void }) {
+  const rs = ruleset(r.edition);
+  const errors = team ? rs.validate(r, team).filter((i) => i.level === 'error').length : 0;
+  const href = routeHref({ edition: r.edition, page: 'roster', id: r.id });
+  const names = r.operatives.map((o) => o.name || (team?.operatives as AnyOperative[] | undefined)?.find((t) => t.id === o.typeId)?.name || 'Operative');
+  const menu: MenuItem[] = [
+    { icon: 'users', label: 'View Roster', href },
+    { icon: 'edit', label: 'Edit Name', onClick: onRename },
+    { icon: 'dice', label: 'Deploy', href: routeHref({ edition: r.edition, page: 'dashboard', id: r.id }) },
+    { icon: 'share-square', label: 'Save Roster File', onClick: () => saveFile(r) },
+    { icon: 'far copy', label: 'Clone Roster', onClick: () => void cloneRoster(r) },
+    { icon: 'trash-alt', label: 'Delete Roster', onClick: () => void deleteRoster(r) },
+  ];
+  return (
+    <div className="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1">
+      <div className="card darkcard h-100">
+        <a href={href} aria-label={`View ${r.name}`} tabIndex={-1}><CardImage src={portraitUrl(team?.portrait)} height={250} /></a>
+        <div className="orange d-flex p-1">
+          <h4 className="m-0 flex-grow-1 text-break"><a href={href}>{r.name}</a></h4>
+          <Menu label={`More for ${r.name}`} items={menu} />
+        </div>
+        <div className="p-1">{team ? <a href={teamHref(team, r.packId)}>{team.name}</a> : loading ? '…' : 'Kill team not loaded'}</div>
+        <div className="p-1">
+          <Badge>{r.operatives.length} operative{r.operatives.length === 1 ? '' : 's'}</Badge>
+          {team && rs.costs(r, team).filter((c) => c.limit).map((c) => (
+            <Badge key={c.key} tone={c.value > (c.limit ?? Infinity) ? 'bad' : undefined}>{c.label}: {c.value}/{c.limit}</Badge>
+          ))}
+          {errors > 0 && <Badge tone="bad">{errors} problem{errors > 1 ? 's' : ''}</Badge>}
+        </div>
+        {r.notes ? <p className="card-text p-1 m-0" style={{ whiteSpace: 'pre-wrap', maxHeight: 250, overflow: 'auto' }}>{r.notes}</p>
+          : <p className="p-1 m-0" style={{ textAlign: 'justify' }}><em>{names.join(', ')}</em></p>}
+      </div>
     </div>
   );
 }
 
 function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamRef[]; onClose: () => void }) {
-  const openRoster = useApp((s) => s.openRoster);
   const [name, setName] = useState('');
   const options = [...teams].sort((a, b) => a.team.name.localeCompare(b.team.name)).map((t) => ({ value: `${t.packId}|${t.team.id}`, label: t.team.name }));
   const [picked, setPicked] = useState('');
@@ -86,124 +151,193 @@ function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamR
     };
     await db.rosters.put(r);
     onClose();
-    openRoster(r.id);
+    openRoster(r);
   };
   return (
-    <Modal title="New roster" onClose={onClose}>
-      <div className="space-y-3">
-        <Select
-          label="Kill team"
-          value={key}
-          onChange={setPicked}
-          options={options}
-        />
-        <TextInput label="Roster name" value={name} onChange={setName} placeholder="e.g. Tuesday league list" />
-        <Button kind="primary" onClick={create} disabled={!key}>Create</Button>
-      </div>
+    <Modal
+      title="New Roster" icon="far plus-square" onClose={onClose}
+      footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={create} disabled={!key}>Create</Button></>}
+    >
+      <Select className="p-1" label="Kill Team" value={key} onChange={setPicked} options={options} />
+      <TextInput className="p-1" label="Roster Name" value={name} onChange={setName} placeholder={options.find((o) => o.value === key)?.label} />
     </Modal>
   );
 }
 
-function RosterEditor({ id }: { id: string }) {
-  const roster = useLiveQuery(async () => (await db.rosters.get(id)) ?? null, [id]);
-  const { team, pack, loading } = useTeam(roster?.packId, roster?.teamId);
-  const openRoster = useApp((s) => s.openRoster);
-  const setTab = useApp((s) => s.setTab);
-  const [adding, setAdding] = useState(false);
-  const back = () => openRoster(null);
-  if (roster === null) return <Empty>This roster was deleted. <Button onClick={back}>Back</Button></Empty>;
-  if (!roster || loading) return <Empty>Loading roster…</Empty>;
-  const update = (fn: (r: Roster) => Partial<Roster>) => updateRoster(id, (r) => ({ ...r, ...fn(r) }));
-  if (!team) return <Empty>The kill team for this roster isn't loaded. Load its data in the Data tab. <Button onClick={back}>Back</Button></Empty>;
-  const rs = ruleset(roster.edition);
-  const issues = rs.validate(roster, team);
-  const costs = rs.costs(roster, team);
-  const updateOp = (u: string, fn: (o: RosterOperative) => Partial<RosterOperative>) =>
-    update((r) => ({ operatives: r.operatives.map((o) => (o.uid === u ? { ...o, ...fn(o) } : o)) }));
-  const removeOp = (u: string) => update((r) => ({ operatives: r.operatives.filter((o) => o.uid !== u) }));
-  const remove = async () => {
-    if (!confirm(`Delete roster "${roster.name}"? This can't be undone.`)) return;
-    await db.rosters.delete(roster.id);
-    back();
+function RenameRoster({ roster, onClose }: { roster: Roster; onClose: () => void }) {
+  const [name, setName] = useState(roster.name);
+  const save = async () => {
+    await updateRoster(roster.id, (r) => ({ ...r, name: name.trim() || r.name }));
+    onClose();
   };
   return (
-    <div>
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <Button kind="ghost" onClick={back}>← Rosters</Button>
-        <DraftInput
-          aria-label="Roster name"
-          value={roster.name}
-          onChange={(name) => update(() => ({ name }))}
-          className="min-w-0 flex-1 rounded-lg bg-transparent font-display text-2xl uppercase outline-none focus:bg-zinc-900"
-        />
-      </div>
-      <div className="text-sm text-zinc-400">{team.name}</div>
-      <div className="sticky top-0 z-10 -mx-3 mt-2 flex flex-wrap items-center gap-2 border-b border-zinc-800 bg-zinc-950/95 px-3 py-2 backdrop-blur">
-        {costs.map((c) => (
-          <Chip key={c.key} tone={c.limit && c.value > c.limit ? 'bad' : 'accent'}>{c.label}: {c.value}{c.limit ? ` / ${c.limit}` : ''}</Chip>
-        ))}
-        {roster.edition === 'kt18' && (
+    <Modal title="Edit Roster" icon="edit" onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={save}>Save</Button></>}>
+      <TextInput className="p-1" label="Roster Name" value={name} onChange={setName} />
+    </Modal>
+  );
+}
+
+const ISSUE_ICONS: Record<Issue['level'], string> = { error: 'times-circle', warn: 'exclamation-triangle', info: 'info-circle' };
+
+export function RosterScreen({ edition, id }: { edition: Edition; id: string }) {
+  const roster = useLiveQuery(async () => (await db.rosters.get(id)) ?? null, [id]);
+  if (roster === undefined) return <Loading>Loading Roster...</Loading>;
+  if (roster) return <RosterView roster={roster} />;
+  return (
+    <>
+      <TitleBar icon="users">My Rosters</TitleBar>
+      <Empty>This roster was deleted. <a href={routeHref({ edition, page: 'rosters' })}>Show all rosters</a>.</Empty>
+    </>
+  );
+}
+
+function RosterView({ roster }: { roster: Roster }) {
+  const { id, edition } = roster;
+  const { team, pack, loading } = useTeam(edition, roster.packId, roster.teamId);
+  const syncing = useApp((s) => s.syncing);
+  const showPopup = useApp((s) => s.showPopup);
+  const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  useTitle(roster.name);
+  if (loading || (!team && syncing)) return <Loading>Loading Roster...</Loading>;
+  if (!team) {
+    return (
+      <>
+        <TitleBar>{roster.name}</TitleBar>
+        <Empty>The kill team for this roster isn't loaded. Load its data in <a href={routeHref({ edition, page: 'settings' })}>Settings</a>.</Empty>
+      </>
+    );
+  }
+  const rs = ruleset(edition);
+  const update = (fn: (r: Roster) => Partial<Roster>) => updateRoster(id, (r) => ({ ...r, ...fn(r) }));
+  const updateOps = (fn: (ops: RosterOperative[]) => RosterOperative[]) => update((r) => ({ operatives: fn(r.operatives) }));
+  const edited = roster.operatives.find((o) => o.uid === editing);
+  const move = (from: number, by: number) => updateOps((ops) => {
+    const next = [...ops];
+    next.splice(from + by, 0, ...next.splice(from, 1));
+    return next;
+  });
+  const add = () => setAdding(true);
+  const deploy = routeHref({ edition: edition, page: 'dashboard', id: roster.id });
+  const issues = rs.validate(roster, team);
+  return (
+    <>
+      <TitleBar
+        menu={[
+          { icon: 'far plus-square', label: 'Add Operative', onClick: add },
+          { icon: 'edit', label: 'Edit Name', onClick: () => setRenaming(true) },
+          { icon: 'dice', label: 'Deploy', href: deploy },
+          { icon: 'share-square', label: 'Save Roster File', onClick: () => saveFile(roster) },
+          { icon: 'far copy', label: 'Clone Roster', onClick: async () => openRoster(await cloneRoster(roster)) },
+          { icon: 'trash-alt', label: 'Delete Roster', onClick: async () => { if (await deleteRoster(roster)) go({ edition, page: 'rosters' }, true); } },
+        ]}
+        sub={(
+          <>
+            <a href={teamHref(team, roster.packId)}>{team.name}</a> ({rs.costs(roster, team).map((c) => `${c.label}: ${c.value}${c.limit ? `/${c.limit}` : ''}`).join(', ')})
+          </>
+        )}
+      >
+        {roster.name}{' '}
+        {team.composition && (
+          <button type="button" className="kt-plain kt-tap" aria-label="Kill team composition" title="Kill team composition" onClick={() => showPopup({ title: team.name, body: <Composition team={team} /> })}>
+            <sup className="h5"><Icon name="info-circle" /></sup>
+          </button>
+        )}
+      </TitleBar>
+      <div className="p-1 d-flex flex-wrap gap-1 align-items-center">
+        <Button kind="primary" onClick={add}><Icon name="far plus-square" /> Add Operative</Button>
+        <a className="btn btn-secondary" href={deploy}><Icon name="dice" /> Deploy</a>
+        {edition === 'kt18' && (
           <Select
-            value={roster.settings.pointsLimit ?? 100}
+            label="Points limit" hideLabel value={roster.settings.pointsLimit ?? 100} options={KT18_POINTS_PRESETS}
             onChange={(pointsLimit) => update((r) => ({ settings: { ...r.settings, pointsLimit } }))}
-            options={KT18_POINTS_PRESETS}
           />
         )}
-        <div className="ml-auto flex gap-2">
-          <Button kind="primary" onClick={() => setAdding(true)}>Add operative</Button>
-          <Button onClick={() => setTab('game')}>Play</Button>
-        </div>
       </div>
       {issues.length > 0 && (
-        <ul className="mt-2 space-y-1">
-          {issues.map((i, n) => (
-            <li key={n} className={cx('rounded-md px-2 py-1 text-sm', i.level === 'error' ? 'bg-red-950 text-red-200' : i.level === 'warn' ? 'bg-yellow-950 text-yellow-200' : 'bg-zinc-900 text-zinc-300')}>
-              {i.message}
-            </li>
-          ))}
+        <ul className="list-unstyled px-2 m-0">
+          {issues.map((i, n) => <li key={n}><Icon name={ISSUE_ICONS[i.level]} className={i.level === 'error' ? 'text-danger' : i.level === 'warn' ? 'text-warning' : undefined} /> {i.message}</li>)}
         </ul>
       )}
-      {team.composition && (
-        <details className="mt-2 rounded-lg border border-zinc-800 p-2">
-          <summary className="cursor-pointer text-sm font-semibold">Composition rules</summary>
-          <RulesText text={team.composition} />
-        </details>
+      {!roster.operatives.length && (
+        <Empty>This roster has no operatives yet: <button type="button" className="kt-plain text-decoration-underline" onClick={add}>add one now</button>.</Empty>
       )}
-      <SectionTitle>Operatives</SectionTitle>
-      {!roster.operatives.length && <Empty>Add operatives to start building.</Empty>}
-      <div className="space-y-3">
-        {roster.operatives.map((ro) => {
-          const type = team.operatives.find((o) => o.id === ro.typeId);
-          return (
-            <RosterOperativeRow
-              key={ro.uid} edition={roster.edition} team={team} pack={pack} ro={ro} type={type}
-              onChange={(fn) => updateOp(ro.uid, fn)} onRemove={() => removeOp(ro.uid)}
-              onDuplicate={() => update((r) => ({ operatives: [...r.operatives, { ...ro, uid: uid('op'), name: undefined }] }))}
-            />
-          );
-        })}
+      <OpGrid>
+        {roster.operatives.map((ro, n) => (
+          <RosterOpCard
+            key={ro.uid} ro={ro} team={team} pack={pack} edition={edition}
+            onEdit={() => setEditing(ro.uid)}
+            onNotes={(notes) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, notes } : o)))}
+            menu={[
+              { icon: 'edit', label: 'Edit Operative', onClick: () => setEditing(ro.uid) },
+              { icon: 'far copy', label: 'Clone', onClick: () => updateOps((ops) => [...ops, { ...ro, uid: uid('op'), name: undefined }]) },
+              { icon: 'arrow-up', label: 'Move Up', disabled: n === 0, onClick: () => move(n, -1) },
+              { icon: 'arrow-down', label: 'Move Down', disabled: n === roster.operatives.length - 1, onClick: () => move(n, 1) },
+              { icon: 'trash-alt', label: 'Delete', onClick: () => updateOps((ops) => ops.filter((o) => o.uid !== ro.uid)) },
+            ]}
+          />
+        ))}
+      </OpGrid>
+      {edition === 'kt24' && (
+        <TeamEquipment ids={roster.equipmentIds} items={equipmentFor(team, pack)} onChange={(fn) => update((r) => ({ equipmentIds: fn(r.equipmentIds) }))} />
+      )}
+      <div className="p-2">
+        <h3>Notes</h3>
+        <DraftTextarea label="Roster notes" rows={4} value={roster.notes ?? ''} onChange={(notes) => update(() => ({ notes }))} placeholder="Tac ops, plans, painting notes…" />
       </div>
-      {roster.edition === 'kt24' && <TeamEquipment roster={roster} team={team} pack={pack} onChange={(fn) => update((r) => ({ equipmentIds: fn(r.equipmentIds) }))} />}
-      <SectionTitle>Notes</SectionTitle>
-      <DraftTextarea
-        aria-label="Notes"
-        value={roster.notes ?? ''}
-        onChange={(notes) => update(() => ({ notes }))}
-        className="min-h-20 w-full rounded-lg border border-zinc-800 bg-zinc-950 p-2 text-sm"
-        placeholder="Tac ops, plans, painting notes…"
-      />
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Button onClick={() => download(`${roster.name}.ktroster.json`, roster)}>Export roster file</Button>
-        <Button onClick={async () => { const now = nowIso(); const c = { ...roster, id: uid('roster'), name: `${roster.name} (copy)`, createdAt: now, updatedAt: now }; await db.rosters.put(c); openRoster(c.id); }}>Duplicate</Button>
-        <Button kind="danger" onClick={remove}>Delete roster</Button>
-      </div>
-      {adding && (
-        <AddOperative
-          edition={roster.edition} team={team} roster={roster} onClose={() => setAdding(false)}
-          onAdd={(type) => update((r) => ({ operatives: [...r.operatives, rs.newRosterOperative(type)] }))}
+      {adding && <AddOperative team={team} pack={pack} roster={roster} onClose={() => setAdding(false)} onAdd={(type) => updateOps((ops) => [...ops, rs.newRosterOperative(type)])} />}
+      {renaming && <RenameRoster roster={roster} onClose={() => setRenaming(false)} />}
+      {edited && (
+        <EditOperative
+          key={edited.uid} ro={edited} edition={edition} team={team} pack={pack} onClose={() => setEditing(null)}
+          onSave={(next) => { void updateOps((ops) => ops.map((o) => (o.uid === next.uid ? { ...o, ...next, notes: o.notes } : o))); setEditing(null); }}
         />
       )}
-    </div>
+    </>
+  );
+}
+
+function RosterOpCard(props: { ro: RosterOperative; team: AnyKillTeam; pack?: DataPack; edition: Edition; menu: MenuItem[]; onEdit: () => void; onNotes: (v: string) => void }) {
+  const { ro, team, pack, edition } = props;
+  const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
+  if (!type) {
+    return (
+      <article className="card darkcard h-100 p-2">
+        <div className="d-flex"><h2 className="flex-grow-1">{ro.name ?? 'Unknown operative'}</h2><Menu label="More" items={props.menu.filter((m) => m.label !== 'Edit Operative')} /></div>
+        Unknown operative type {ro.typeId}.
+      </article>
+    );
+  }
+  const name = ro.name || type.name;
+  const weapons = type.weapons as Weapon<unknown>[];
+  const open = (['ranged', 'melee'] as const).filter((t) => weapons.some((w) => w.type === t) && !weapons.some((w) => w.type === t && ro.weaponIds.includes(w.id)));
+  return (
+    <OpCard
+      edition={edition} op={type} team={team} pack={pack} framed selectedWeapons={ro.weaponIds} selectedOptions={ro.equipmentIds}
+      heading={(
+        <div className="d-flex">
+          <h2 className="m-0 flex-grow-1 text-break">
+            {name}{' '}
+            <button type="button" className="kt-plain kt-tap" aria-label={`Edit ${name}`} title="Edit Operative" onClick={props.onEdit}><span className="h6"><Icon name="edit" /></span></button>
+          </h2>
+          <Menu label={`More for ${name}`} items={props.menu} />
+        </div>
+      )}
+      sub={(
+        <div className="d-flex justify-content-between">
+          <span>{type.name}</span>
+          {edition === 'kt18' && <span>{ro.specialism && <em>{ro.specialism} · </em>}{kt18ModelCost(team as Kt18Team, ro)} pts</span>}
+        </div>
+      )}
+      status={open.length > 0 && (
+        <p className="small m-0 p-1">
+          <Icon name="info-circle" /> No {open.join(' or ')} weapon chosen: <button type="button" className="kt-plain text-decoration-underline" onClick={props.onEdit}>choose weapons</button>
+        </p>
+      )}
+    >
+      <CardNotes filled={!!ro.notes}><DraftTextarea label={`Notes on ${name}`} rows={3} value={ro.notes ?? ''} onChange={props.onNotes} /></CardNotes>
+    </OpCard>
   );
 }
 
@@ -211,134 +345,113 @@ function toggled(ids: string[], id: string): string[] {
   return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
 }
 
-function RosterOperativeRow(props: {
-  edition: Edition; team: AnyKillTeam; pack?: DataPack; ro: RosterOperative; type?: AnyOperative;
-  onChange: (fn: (o: RosterOperative) => Partial<RosterOperative>) => void; onRemove: () => void; onDuplicate: () => void;
-}) {
-  const { edition, team, pack, ro, type } = props;
-  const [open, setOpen] = useState(false);
-  if (!type) return <Card>Unknown operative type {ro.typeId}. <Button kind="danger" onClick={props.onRemove}>Remove</Button></Card>;
-  const toggleWeapon = (wid: string) => props.onChange((o) => ({ weaponIds: toggled(o.weaponIds, wid) }));
-  const toggleEq = (eid: string) => props.onChange((o) => ({ equipmentIds: toggled(o.equipmentIds, eid) }));
-  const eqOptions: EquipmentItem[] = edition === 'kt18'
-    ? team.equipment.filter((e) => !type.equipmentIds || type.equipmentIds.includes(e.id))
-    : edition === 'kt21' ? equipmentFor(team, pack) : type.options ?? [];
+/** Two columns of checkboxes, each with a (?) for its rules, as in KTDash's operative editor. */
+function CheckList({ items, selected, onToggle }: { items: (RuleText & { cost?: number })[]; selected: string[]; onToggle: (id: string) => void }) {
   return (
-    <Card>
-      <div className="flex flex-wrap items-center gap-2">
-        <DraftInput
-          aria-label="Operative name"
-          value={ro.name ?? ''}
-          placeholder={type.name}
-          onChange={(name) => props.onChange(() => ({ name: name || undefined }))}
-          className="min-w-0 flex-1 rounded-md bg-zinc-950 px-2 py-1 font-semibold outline-none focus:ring-1 focus:ring-accent"
-        />
-        <span className="text-xs text-zinc-400">{type.name}</span>
-        {edition === 'kt18' && <Chip tone="accent">{kt18ModelCost(team as Kt18Team, ro)} pts</Chip>}
-        {edition === 'kt18' && (
-          <Select
-            value={ro.specialism ?? ''}
-            onChange={(v) => props.onChange(() => ({ specialism: v || undefined }))}
-            options={[{ value: '', label: 'No specialism' }, ...(type.specialisms?.length ? type.specialisms : KT18_SPECIALISMS).map((s) => ({ value: s, label: s }))]}
-          />
-        )}
-        <Button kind="ghost" onClick={() => setOpen(!open)}>{open ? 'Hide card' : 'Card'}</Button>
-        <Button kind="ghost" onClick={props.onDuplicate}>Copy</Button>
-        <Button kind="danger" onClick={props.onRemove}>Remove</Button>
-      </div>
-      {type.weapons.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {type.weapons.map((w) => (
-            <button
-              type="button"
-              key={w.id}
-              onClick={() => toggleWeapon(w.id)}
-              className={cx('min-h-9 rounded-md px-2 text-sm', ro.weaponIds.includes(w.id) ? 'bg-accent/25 text-orange-200 ring-1 ring-accent' : 'bg-zinc-800 text-zinc-400')}
-            >
-              {w.type === 'melee' ? '⚔' : '⌖'} {w.name}{w.cost ? ` (${w.cost})` : ''}
-            </button>
-          ))}
+    <div className="row m-0">
+      {items.map((e) => (
+        <div key={e.id} className="col-6 p-0 pe-1">
+          <Checkbox checked={selected.includes(e.id)} onChange={() => onToggle(e.id)}>{e.name}</Checkbox>{' '}
+          {e.text && <PopupButton title={e.name} body={e.text} />}
         </div>
-      )}
-      {eqOptions.length > 0 && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-xs font-semibold uppercase text-zinc-400">
-            {edition === 'kt18' ? 'Wargear' : edition === 'kt21' ? 'Equipment' : 'Options'} ({ro.equipmentIds.length})
-          </summary>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {eqOptions.map((e) => (
-              <button
-                type="button"
-                key={e.id}
-                title={e.text}
-                onClick={() => toggleEq(e.id)}
-                className={cx('min-h-9 rounded-md px-2 text-sm', ro.equipmentIds.includes(e.id) ? 'bg-accent/25 text-orange-200 ring-1 ring-accent' : 'bg-zinc-800 text-zinc-400')}
-              >
-                {e.name}{e.cost !== undefined ? ` (${e.cost}${edition === 'kt18' ? 'pts' : 'EP'})` : ''}
-              </button>
-            ))}
-          </div>
-        </details>
-      )}
-      {open && <div className="mt-2"><Datacard edition={edition} op={type} selectedWeapons={ro.weaponIds} selectedOptions={ro.equipmentIds} title={ro.name ?? type.name} /></div>}
-    </Card>
+      ))}
+    </div>
   );
 }
 
-function AddOperative(props: { edition: Edition; team: AnyKillTeam; roster: Roster; onClose: () => void; onAdd: (t: AnyOperative) => void }) {
-  const [q, setQ] = useState('');
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const o of props.roster.operatives) m.set(o.typeId, (m.get(o.typeId) ?? 0) + 1);
-    return m;
-  }, [props.roster.operatives]);
-  const list = (props.team.operatives as AnyOperative[]).filter((o) => !q || o.name.toLowerCase().includes(q.toLowerCase()));
-  const fireteamName = (id?: string) => props.team.fireteams?.find((f) => f.id === id)?.name;
+function EditOperative(props: { ro: RosterOperative; edition: Edition; team: AnyKillTeam; pack?: DataPack; onClose: () => void; onSave: (o: RosterOperative) => void }) {
+  const { edition, team, pack } = props;
+  const [ro, setRo] = useState(props.ro);
+  const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
+  if (!type) return null;
+  const options: EquipmentItem[] = edition === 'kt18'
+    ? (team.equipment as EquipmentItem[]).filter((e) => !type.equipmentIds || type.equipmentIds.includes(e.id))
+    : edition === 'kt21' ? equipmentFor(team, pack) : type.options ?? [];
+  const unit = edition === 'kt18' ? 'pts' : 'EP';
   return (
-    <Modal title="Add operative" onClose={props.onClose} wide>
-      <TextInput value={q} onChange={setQ} placeholder="Search" />
-      <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        {list.map((o) => {
-          const n = counts.get(o.id) ?? 0;
-          const atMax = !!o.max && n >= o.max;
-          return (
-            <div key={o.id} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 p-2">
-              <div className="min-w-0">
-                <div className="truncate font-semibold">{o.name}</div>
-                <div className="flex flex-wrap gap-1 text-xs text-zinc-400">
-                  {fireteamName(o.fireteamId) && <Chip>{fireteamName(o.fireteamId)}</Chip>}
-                  {props.edition === 'kt18' && <Chip tone="accent">{o.cost ?? 0} pts</Chip>}
-                  <span>{n} taken{o.max ? ` / max ${o.max}` : ''}</span>
-                </div>
-              </div>
-              <Button kind={atMax ? 'subtle' : 'primary'} className="shrink-0 whitespace-nowrap" onClick={() => props.onAdd(o)}>+ Add</Button>
-            </div>
-          );
-        })}
-      </div>
+    <Modal
+      title={ro.name || type.name} icon="edit" sub={type.name} onClose={props.onClose}
+      footer={<><Button onClick={props.onClose}>Cancel</Button><Button kind="primary" onClick={() => props.onSave({ ...ro, name: ro.name?.trim() || undefined })}>Save</Button></>}
+    >
+      <TextInput label="Operative Name" value={ro.name ?? ''} placeholder={type.name} onChange={(name) => setRo({ ...ro, name })} />
+      {edition === 'kt18' && (
+        <div className="d-flex gap-2 align-items-end pt-2">
+          <Select
+            label="Specialism" className="flex-grow-1" value={ro.specialism ?? ''} onChange={(v) => setRo({ ...ro, specialism: v || undefined })}
+            options={[{ value: '', label: 'None' }, ...(type.specialisms?.length ? type.specialisms : KT18_SPECIALISMS).map((s) => ({ value: s, label: s }))]}
+          />
+          <span className="h4 cinzel">{kt18ModelCost(team as Kt18Team, ro)} pts</span>
+        </div>
+      )}
+      <br />
+      <WeaponTable
+        edition={edition} weapons={type.weapons as Weapon<unknown>[]} op={type} pack={pack} selected={ro.weaponIds}
+        onToggle={(id) => setRo({ ...ro, weaponIds: toggled(ro.weaponIds, id) })}
+      />
+      {options.length > 0 && (
+        <div className="line-top-light mt-3">
+          <h6>{edition === 'kt18' ? 'Wargear' : edition === 'kt21' ? 'Equipment' : 'Options'}</h6>
+          <CheckList
+            items={options.map((e) => ({ ...e, name: e.cost !== undefined ? `${e.name} (${e.cost} ${unit})` : e.name }))}
+            selected={ro.equipmentIds} onToggle={(id) => setRo({ ...ro, equipmentIds: toggled(ro.equipmentIds, id) })}
+          />
+        </div>
+      )}
     </Modal>
   );
 }
 
-function TeamEquipment({ roster, team, pack, onChange }: { roster: Roster; team: AnyKillTeam; pack?: DataPack; onChange: (fn: (ids: string[]) => string[]) => void }) {
-  const options = equipmentFor(team, pack);
+function AddOperative({ team, pack, roster, onClose, onAdd }: { team: AnyKillTeam; pack?: DataPack; roster: Roster; onClose: () => void; onAdd: (t: AnyOperative) => void }) {
+  const [q, setQ] = useState('');
+  const [reading, setReading] = useState<AnyOperative | null>(null);
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const o of roster.operatives) m.set(o.typeId, (m.get(o.typeId) ?? 0) + 1);
+    return m;
+  }, [roster.operatives]);
+  const list = (team.operatives as AnyOperative[]).filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const fireteamName = (id?: string) => team.fireteams?.find((f) => f.id === id)?.name;
   return (
-    <>
-      <SectionTitle right={<Chip tone={roster.equipmentIds.length > KT24_EQUIPMENT_LIMIT ? 'bad' : 'accent'}>{roster.equipmentIds.length} / {KT24_EQUIPMENT_LIMIT}</Chip>}>Equipment</SectionTitle>
-      {!options.length && <Empty>No equipment in this data pack. Universal equipment can be added by editing your data.</Empty>}
-      <div className="grid gap-2 sm:grid-cols-2">
-        {options.map((e) => (
-          <button
-            type="button"
-            key={e.id}
-            onClick={() => onChange((ids) => toggled(ids, e.id))}
-            className={cx('rounded-lg border p-2 text-left', roster.equipmentIds.includes(e.id) ? 'border-accent bg-accent/10' : 'border-zinc-800 bg-zinc-900')}
-          >
-            <div className="font-semibold">{e.name}</div>
-            <div className="line-clamp-3 text-xs text-zinc-400">{e.text}</div>
-          </button>
+    <Modal title="Add Operative" icon="far plus-square" sub={`${roster.name}: ${roster.operatives.length} operatives`} onClose={onClose} footer={<Button onClick={onClose}>Done</Button>}>
+      <TextInput className="pb-1" type="search" label="Search operatives" hideLabel value={q} onChange={setQ} placeholder="Search" />
+      {list.map((o) => {
+        const n = counts.get(o.id) ?? 0;
+        const facts = [fireteamName(o.fireteamId), roster.edition === 'kt18' && `${o.cost ?? 0} pts`, `${n} taken${o.max ? `, max ${o.max}` : ''}`].filter(Boolean).join(' · ');
+        return (
+          <div key={o.id} className="line-top-light d-flex align-items-center gap-2 py-1">
+            <img src={portraitUrl(o.portrait, team.portrait)} alt="" loading="lazy" width="48" height="48" style={{ objectFit: 'cover', objectPosition: '50% 0%' }} />
+            <button type="button" className="kt-plain flex-grow-1" aria-haspopup="dialog" onClick={() => setReading(o)}>
+              <span className="h6 cinzel d-block m-0">{o.name}</span>
+              <span className="small">{facts}</span>
+            </button>
+            <Button small kind={o.max && n >= o.max ? 'secondary' : 'primary'} onClick={() => onAdd(o)}><Icon name="plus" /><span className="visually-hidden">Add {o.name}</span></Button>
+          </div>
+        );
+      })}
+      {!list.length && <Empty>No operatives match “{q}”.</Empty>}
+      {reading && (
+        <Modal title={reading.name} onClose={() => setReading(null)}>
+          <OpCard edition={roster.edition} op={reading} team={team} pack={pack} heading={<span />} />
+        </Modal>
+      )}
+    </Modal>
+  );
+}
+
+function TeamEquipment({ ids, items, onChange }: { ids: string[]; items: EquipmentItem[]; onChange: (fn: (ids: string[]) => string[]) => void }) {
+  if (!items.length) return null;
+  const categories = [...new Set(items.map((e) => e.category ?? ''))];
+  return (
+    <section className="p-2">
+      <h3>Equipment <small className={ids.length > KT24_EQUIPMENT_LIMIT ? 'text-danger' : undefined}>{ids.length}/{KT24_EQUIPMENT_LIMIT}</small></h3>
+      <div className="row m-0">
+        {categories.map((c) => (
+          <div key={c} className="col-12 col-md-6 p-0 pb-2">
+            {c && <h6>{c}</h6>}
+            <CheckList items={items.filter((e) => (e.category ?? '') === c)} selected={ids} onToggle={(id) => onChange((x) => toggled(x, id))} />
+          </div>
         ))}
       </div>
-    </>
+    </section>
   );
 }

@@ -4,6 +4,7 @@ import { basename, extname, join } from 'node:path';
 import type { DataPack, EquipmentItem, Faction, Kt18Operative, Kt18Stats, Kt18Team, Kt18WeaponProfile, RuleText, Weapon } from '../../src/core/types.ts';
 import { DATA_SCHEMA_VERSION } from '../../src/core/types.ts';
 import { slug, uniqueIds } from '../../src/core/ids.ts';
+import { invulnerableSave } from '../../src/rulesets/kt18/combat.ts';
 import { child, kids, parseXml, walk, type XmlNode } from './xml.ts';
 import { readZip } from './zip.ts';
 
@@ -77,8 +78,8 @@ function hasMin(link: XmlNode): boolean {
 
 function weaponProfile(p: XmlNode): Kt18WeaponProfile {
   const c = chars(p);
-  const range = /melee/i.test(c.Range ?? '') ? null : num(c.Range);
-  return { name: p.attrs.name, range, type: c.Type ?? '', S: c.S ?? '', AP: num(c.AP), D: c.D ?? '1', abilities: c.Abilities && c.Abilities !== '-' ? c.Abilities : undefined };
+  const melee = /melee/i.test(c.Range ?? '') || /^mel+e/i.test(c.Type ?? ''); // "Mele" is in the catalogues too
+  return { name: p.attrs.name, range: melee ? null : num(c.Range), type: melee ? 'Melee' : c.Type ?? '', S: c.S ?? '', AP: num(c.AP), D: c.D ?? '1', abilities: c.Abilities && c.Abilities !== '-' ? c.Abilities : undefined };
 }
 
 interface Collected {
@@ -135,6 +136,9 @@ function collectOptions(idx: Index, node: XmlNode, out: Collected, depth = 0, in
   }
 }
 
+/** BattleScribe's own name for a link nobody named: the category it points to has the real one. */
+const UNNAMED = /^New CategoryLink$/i;
+
 function modelOf(idx: Index, entry: XmlNode): { op: Kt18Operative; wargear: EquipmentItem<Kt18WeaponProfile>[] } | undefined {
   const profiles = profilesOf(idx, entry);
   const model = profiles.find((p) => p.attrs.typeName === 'Model');
@@ -147,11 +151,11 @@ function modelOf(idx: Index, entry: XmlNode): { op: Kt18Operative; wargear: Equi
     .filter((p) => p.attrs.typeName === 'Ability')
     .map((p) => ({ id: p.attrs.id, name: p.attrs.name, kind: 'ability' as const, text: chars(p).Description ?? '' }));
   abilities.push(...rulesOf(idx, entry));
-  const inv = abilities.map((a) => a.text.match(/(\d)\+\s*invulnerable save/i)).find(Boolean);
-  if (inv) stats.inv = Number(inv[1]);
+  const inv = invulnerableSave(abilities.map((a) => a.text));
+  if (inv) stats.inv = inv.save;
   const keywords = kids(entry, 'categoryLinks', 'categoryLink')
-    .map((l) => l.attrs.name ?? '')
-    .filter((n) => n && n !== 'Model' && !/^Faction: /i.test(n))
+    .map((l) => (UNNAMED.test(l.attrs.name ?? '') ? idx.get(l.attrs.targetId)?.attrs.name : l.attrs.name) ?? '')
+    .filter((n) => n && n !== 'Model' && !UNNAMED.test(n) && !/^Faction: /i.test(n))
     .map((n) => n.toUpperCase());
   const collected: Collected = { weapons: [], wargear: [], specialisms: [] };
   collectOptions(idx, entry, collected);

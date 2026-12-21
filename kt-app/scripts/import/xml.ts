@@ -1,22 +1,11 @@
 // Minimal, forgiving XML parser: elements, attributes and text. Enough for BattleScribe catalogs.
+import { decodeEntities } from '../../src/core/text.ts';
 
 export interface XmlNode {
   tag: string;
   attrs: Record<string, string>;
   children: XmlNode[];
   text: string;
-}
-
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-
-export function decodeEntities(s: string): string {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
-    if (e[0] === '#') {
-      const code = e[1] === 'x' || e[1] === 'X' ? Number.parseInt(e.slice(2), 16) : Number.parseInt(e.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
-    }
-    return ENTITIES[e.toLowerCase()] ?? m;
-  });
 }
 
 export function parseXml(src: string): XmlNode {

@@ -1,45 +1,76 @@
 // Shooting/fight odds for each edition, using the pure dice engines.
 import { useMemo, useState } from 'react';
 import { resolveShooting, simulateFight } from '../../core/dice.ts';
-import type { Edition } from '../../core/types.ts';
-import { kt18Attack, pOutOfActionFor } from '../../rulesets/kt18/combat.ts';
-import { kt21Fighter, kt21ShotSpecs, splitRules } from '../../rulesets/kt21/weapons.ts';
-import { kt24Fighter, kt24ShotSpecs } from '../../rulesets/kt24/weapons.ts';
-import { Chip, Stepper, TextInput, cx } from './ui.tsx';
+import type { Edition, Kt18Stats, Kt18WeaponProfile, Kt21Stats, Kt21WeaponProfile, Kt24Stats, Kt24WeaponProfile } from '../../core/types.ts';
+import { invulnerableSave, kt18Attack, kt18Attacker, pOutOfActionFor } from '../../rulesets/kt18/combat.ts';
+import { glyphify } from '../../rulesets/kt21/gauges.ts';
+import { kt21Fighter, kt21ShotSpecs, parseKt21Rules, splitRules } from '../../rulesets/kt21/weapons.ts';
+import { kt24Fighter, kt24ShotSpecs, parseKt24Rules } from '../../rulesets/kt24/weapons.ts';
+import { useDiceTeams } from '../hooks.ts';
+import { EQUIPMENT, UnitPicker, WeaponSelect, isTarget, useUnit, weaponLines, type Unit, type WeaponLine } from './UnitPicker.tsx';
+import { Badge, Checkbox, Icon, Stepper, TextInput } from './ui.tsx';
 
-function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" onClick={() => onChange(!value)} className={cx('min-h-10 rounded-lg px-3 text-sm', value ? 'bg-accent text-black' : 'bg-zinc-800 text-zinc-300')}>
-      {label}
-    </button>
-  );
+/** One number to set: KTDash's −/+ with its name in front. */
+function Num(props: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  return <span className="h5 cinzel m-0 me-3 text-nowrap">{props.label} <Stepper {...props} /></span>;
 }
 
 function Bars({ dist, wounds }: { dist: Map<number, number>; wounds: number }) {
   const entries = [...dist.entries()].sort((a, b) => a[0] - b[0]).filter(([, p]) => p > 0.001);
   const max = Math.max(...entries.map(([, p]) => p), 0.0001);
   return (
-    <div className="mt-2 flex h-24 items-end gap-0.5">
+    <div className="d-flex align-items-end mt-2" style={{ height: 100, gap: 2 }}>
       {entries.map(([v, p]) => (
-        <div key={v} className="flex flex-1 flex-col items-center" title={`${v} dmg: ${(p * 100).toFixed(1)}%`}>
-          <div className={cx('w-full rounded-t', v >= wounds ? 'bg-red-500' : 'bg-accent')} style={{ height: `${(p / max) * 80}px` }} />
-          <span className="text-[9px] text-zinc-500">{v}</span>
+        <div key={v} className="flex-fill text-center" style={{ minWidth: 0 }} title={`${v} damage: ${(p * 100).toFixed(1)}%`}>
+          <div className={v >= wounds ? 'kt-bar kt-kill' : 'kt-bar'} style={{ height: `${(p / max) * 80}px` }} />
+          <span className="small greytext" style={{ fontSize: '0.7em' }}>{v}</span>
         </div>
       ))}
     </div>
   );
 }
 
-function Pct({ label, p }: { label: string; p: number }) {
+/** Results under orange headings, like a datacard's stats. */
+function Results({ rows }: { rows: [string, number][] }) {
   return (
-    <div className="rounded-lg bg-zinc-950 px-3 py-2 text-center">
-      <div className="text-[10px] uppercase text-zinc-500">{label}</div>
-      <div className="tabular font-display text-2xl">{p}</div>
-    </div>
+    <table className="text-center w-100 h3 cinzel mt-2 mb-0" style={{ tableLayout: 'fixed' }}>
+      <tbody>
+        <tr className="orange h6">{rows.map(([l]) => <th key={l} scope="col" className="fw-normal p-1 text-center">{l}</th>)}</tr>
+        <tr>{rows.map(([l, v]) => <td key={l} className="p-1">{v}</td>)}</tr>
+      </tbody>
+    </table>
   );
 }
 
-function AttackDiceCalc({ edition }: { edition: 'kt21' | 'kt24' }) {
+interface CalcProps {
+  /** Kill teams to begin with, as `teamKey`s: attacker, target. */
+  start?: [string | undefined, string | undefined];
+}
+
+/** Instead of odds that would belong to the operative chosen before. */
+function Unarmed({ op, melee }: { op: string; melee?: boolean }) {
+  return <p className="h5 m-0 mt-3"><Icon name="info-circle" /> {op} has no {melee === undefined ? '' : melee ? 'melee ' : 'ranged '}weapon.</p>;
+}
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+/** KT21 and KT24 weapons in the words this calculator uses. */
+function attackOf(edition: 'kt21' | 'kt24', profile: Kt21WeaponProfile | Kt24WeaponProfile) {
+  if (edition === 'kt21') {
+    const p = profile as Kt21WeaponProfile;
+    return { atk: p.A, hit: p.hit, nd: p.D, cd: p.DC, rules: [...p.SR, ...(p.crit ?? [])].join(', ') };
+  }
+  const p = profile as Kt24WeaponProfile;
+  return { atk: p.atk, hit: p.hit, nd: p.dmg, cd: p.crit, rules: p.wr.join(', ') };
+}
+
+function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt24' }) {
+  type Profile = Kt21WeaponProfile | Kt24WeaponProfile;
+  const teams = useDiceTeams(edition);
+  const attacker = useUnit(teams, start?.[0]);
+  const target = useUnit(teams, start?.[1]);
+  const [weapon, setWeapon] = useState('');
+  const [reply, setReply] = useState('');
   const [atk, setAtk] = useState(4);
   const [hit, setHit] = useState(3);
   const [nd, setNd] = useState(3);
@@ -56,8 +87,57 @@ function AttackDiceCalc({ edition }: { edition: 'kt21' | 'kt24' }) {
   const [defHit, setDefHit] = useState(3);
   const [defNd, setDefNd] = useState(4);
   const [defCd, setDefCd] = useState(5);
+  const [defRules, setDefRules] = useState('');
   const [attW, setAttW] = useState(12);
+
+  const weapons = weaponLines<Profile>(edition, attacker);
+  const replies = weaponLines<Profile>(edition, target).filter((l) => l.melee);
+  const chooseWeapon = (l: WeaponLine<Profile> | undefined) => {
+    setWeapon(l?.id ?? '');
+    if (!l) return;
+    const a = attackOf(edition, l.profile);
+    setAtk(clamp(a.atk, 1, 12)); setHit(clamp(a.hit, 2, 6)); setNd(a.nd); setCd(a.cd); setRules(a.rules);
+    setMelee(l.melee);
+  };
+  const chooseReply = (l: WeaponLine<Profile> | undefined) => {
+    setReply(l?.id ?? '');
+    if (!l) return;
+    const a = attackOf(edition, l.profile);
+    setDefAtk(clamp(a.atk, 1, 12)); setDefHit(clamp(a.hit, 2, 6)); setDefNd(a.nd); setDefCd(a.cd); setDefRules(a.rules);
+  };
+  const chooseAttacker = (key: string, opId?: string) => {
+    const unit = attacker.pick(key, opId);
+    if (!unit.op) return setWeapon('');
+    setAttW((unit.op.stats as Partial<Kt21Stats & Kt24Stats>).W ?? (unit.op.stats as Kt24Stats).wounds);
+    const lines = weaponLines<Profile>(edition, unit);
+    chooseWeapon(lines.find((l) => l.melee === melee) ?? lines[0]);
+  };
+  const chooseTarget = (key: string, opId?: string) => {
+    const unit = target.pick(key, opId);
+    if (!unit.op) return setReply('');
+    if (edition === 'kt21') {
+      const s = unit.op.stats as Kt21Stats;
+      setSave(clamp(s.SV, 2, 6)); setDf(s.DF); setWounds(s.W);
+    } else {
+      const s = unit.op.stats as Kt24Stats;
+      setSave(clamp(s.save, 2, 6)); setWounds(s.wounds);
+    }
+    // Not everyone may take every piece of equipment, so that is yours to choose
+    const own = weaponLines<Profile>(edition, unit).find((l) => l.melee && l.group !== EQUIPMENT);
+    chooseReply(own);
+    if (!own) { setDefAtk(0); setDefRules(''); }
+  };
+  const chooseMode = (fight: boolean) => {
+    if (fight === melee) return;
+    const current = weapons.find((l) => l.id === weapon);
+    const other = weapons.find((l) => l.melee === fight);
+    if (current && current.melee !== fight && other) chooseWeapon(other);
+    setMelee(fight); // also when the operative has no such weapon
+  };
+  const unarmed = !!attacker.op && !weapons.some((l) => l.melee === melee);
+
   const wr = splitRules(rules);
+  const defWr = splitRules(defRules);
   const res = useMemo(() => {
     if (edition === 'kt21') {
       const { att, def } = kt21ShotSpecs({ profile: { A: atk, hit, D: nd, DC: cd, SR: wr }, target: { DF: df, SV: save }, inCover: cover, attackerInjured: injured });
@@ -70,72 +150,101 @@ function AttackDiceCalc({ edition }: { edition: 'kt21' | 'kt24' }) {
     () => {
       if (!melee) return null;
       return edition === 'kt21'
-        ? simulateFight(kt21Fighter({ A: atk, hit, D: nd, DC: cd, SR: wr }, attW, injured), kt21Fighter({ A: defAtk, hit: defHit, D: defNd, DC: defCd, SR: [] }, wounds))
-        : simulateFight(kt24Fighter({ atk, hit, dmg: nd, crit: cd, wr }, attW, injured), kt24Fighter({ atk: defAtk, hit: defHit, dmg: defNd, crit: defCd, wr: [] }, wounds));
+        ? simulateFight(kt21Fighter({ A: atk, hit, D: nd, DC: cd, SR: wr }, attW, injured), kt21Fighter({ A: defAtk, hit: defHit, D: defNd, DC: defCd, SR: defWr }, wounds))
+        : simulateFight(kt24Fighter({ atk, hit, dmg: nd, crit: cd, wr }, attW, injured), kt24Fighter({ atk: defAtk, hit: defHit, dmg: defNd, crit: defCd, wr: defWr }, wounds));
     },
-    [edition, melee, atk, hit, nd, cd, rules, attW, injured, defAtk, defHit, defNd, defCd, wounds], // eslint-disable-line react-hooks/exhaustive-deps
+    [edition, melee, atk, hit, nd, cd, rules, attW, injured, defAtk, defHit, defNd, defCd, defRules, wounds], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  const parse = edition === 'kt21' ? parseKt21Rules : parseKt24Rules;
+  const inFight = (r: string) => (edition === 'kt21' ? /^Stun$/i : /^Shock$/i).test(r); // known, but the fight estimate leaves it out
+  const ignored = [...new Set([...parse(wr).other, ...(melee ? [...wr.filter(inFight), ...parse(defWr).other, ...defWr.filter(inFight)] : [])])]
+    .filter((r) => !/^(Rng|Range)\b/i.test(r));
+  const attack = edition === 'kt21' ? ['A', 'BS/WS'] : ['ATK', 'HIT'];
+  const defence = edition === 'kt21' ? ['A', 'WS'] : ['ATK', 'HIT'];
+  const rulesLabel = edition === 'kt21' ? 'Special Rules' : 'Weapon Rules';
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <Toggle label="Shooting" value={!melee} onChange={() => setMelee(false)} />
-        <Toggle label="Fight (estimate)" value={melee} onChange={() => setMelee(true)} />
+    <div className="p-1">
+      <div className="btn-group" role="group" aria-label="What to work out">
+        <button type="button" aria-pressed={!melee} className={melee ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => chooseMode(false)}>Shooting</button>
+        <button type="button" aria-pressed={melee} className={melee ? 'btn btn-primary' : 'btn btn-secondary'} onClick={() => chooseMode(true)}>Fight (estimate)</button>
       </div>
-      <div className="text-xs font-semibold uppercase text-zinc-400">Attacker</div>
-      <div className="flex flex-wrap gap-3">
-        <Stepper label={edition === 'kt21' ? 'A' : 'ATK'} value={atk} min={1} max={12} onChange={setAtk} />
-        <Stepper label={edition === 'kt21' ? 'BS/WS' : 'HIT'} value={hit} min={2} max={6} onChange={setHit} />
-        <Stepper label="Dmg" value={nd} min={0} max={12} onChange={setNd} />
-        <Stepper label="Crit" value={cd} min={0} max={12} onChange={setCd} />
-        {melee && <Stepper label="Wounds" value={attW} min={1} max={40} onChange={setAttW} />}
+      <h4 className="line-top-light mt-3 pt-1">Attacker</h4>
+      <UnitPicker who="Attacker" teams={teams} unit={attacker} onPick={chooseAttacker} />
+      <WeaponSelect label="Weapon" lines={weapons} value={weapon} onChange={chooseWeapon} />
+      <div className="d-flex flex-wrap gap-2 mb-2">
+        <Num label={attack[0]} value={atk} min={1} max={12} onChange={setAtk} />
+        <Num label={attack[1]} value={hit} min={2} max={6} onChange={setHit} />
+        <Num label="Dmg" value={nd} min={0} max={12} onChange={setNd} />
+        <Num label="Crit" value={cd} min={0} max={12} onChange={setCd} />
+        {melee && <Num label="Wounds" value={attW} min={1} max={99} onChange={setAttW} />}
       </div>
-      <TextInput label={edition === 'kt21' ? 'Special rules (comma separated: AP1, P1, Lethal 5+, Rending, MW2, Balanced, Ceaseless, Relentless, No Cover)' : 'Weapon rules (Accurate 1, Balanced, Ceaseless, Relentless, Lethal 5+, Piercing 1, Piercing Crits 1, Devastating 2, Rending, Severe, Punishing, Saturate, Brutal)'} value={rules} onChange={setRules} />
-      <div className="text-xs font-semibold uppercase text-zinc-400">Target</div>
-      <div className="flex flex-wrap gap-3">
-        {!melee && <Stepper label="Save" value={save} min={2} max={6} onChange={setSave} />}
-        {edition === 'kt21' && !melee && <Stepper label="DF" value={df} min={1} max={5} onChange={setDf} />}
-        <Stepper label="Wounds" value={wounds} min={1} max={40} onChange={setWounds} />
+      <TextInput label={rulesLabel} value={rules} onChange={setRules} />
+      <div className="small greytext">
+        Separate with commas: {edition === 'kt21'
+          ? 'AP1, P1, Lethal 5+, Rending, MW2, Balanced, Ceaseless, Relentless, No Cover'
+          : 'Accurate 1, Balanced, Ceaseless, Relentless, Lethal 5+, Piercing 1, Piercing Crits 1, Devastating 2, Rending, Severe, Punishing, Saturate, Brutal'}
+      </div>
+      <h4 className="line-top-light mt-3 pt-1">Target</h4>
+      <UnitPicker who="Target" choices={isTarget} teams={teams} unit={target} onPick={chooseTarget} />
+      {melee && <WeaponSelect label="Target Fights Back With" lines={replies} value={reply} onChange={chooseReply} />}
+      {melee && target.op && defAtk === 0 && <p className="small m-0 mb-2"><Icon name="info-circle" /> {target.op.name} has no melee weapon on its datacard, so it doesn't fight back.</p>}
+      <div className="d-flex flex-wrap gap-2 mb-2">
+        {!melee && <Num label="Save" value={save} min={2} max={6} onChange={setSave} />}
+        {edition === 'kt21' && !melee && <Num label="DF" value={df} min={1} max={5} onChange={setDf} />}
+        <Num label="Wounds" value={wounds} min={1} max={99} onChange={setWounds} />
         {melee && (
           <>
-            <Stepper label={edition === 'kt21' ? 'A' : 'ATK'} value={defAtk} min={1} max={12} onChange={setDefAtk} />
-            <Stepper label={edition === 'kt21' ? 'WS' : 'HIT'} value={defHit} min={2} max={6} onChange={setDefHit} />
-            <Stepper label="Dmg" value={defNd} min={0} max={12} onChange={setDefNd} />
-            <Stepper label="Crit" value={defCd} min={0} max={12} onChange={setDefCd} />
+            <Num label={defence[0]} value={defAtk} min={0} max={12} onChange={setDefAtk} />
+            <Num label={defence[1]} value={defHit} min={2} max={6} onChange={setDefHit} />
+            <Num label="Dmg" value={defNd} min={0} max={12} onChange={setDefNd} />
+            <Num label="Crit" value={defCd} min={0} max={12} onChange={setDefCd} />
           </>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {!melee && <Toggle label="In cover" value={cover} onChange={setCover} />}
-        {!melee && edition === 'kt24' && <Toggle label="Obscured" value={obscured} onChange={setObscured} />}
-        <Toggle label="Attacker injured" value={injured} onChange={setInjured} />
+      {melee && <TextInput className="mb-2" label={`Target's ${rulesLabel}`} value={defRules} onChange={setDefRules} />}
+      <div className="d-flex flex-wrap gap-3">
+        {!melee && <Checkbox checked={cover} onChange={setCover}>In cover</Checkbox>}
+        {!melee && edition === 'kt24' && <Checkbox checked={obscured} onChange={setObscured}>Obscured</Checkbox>}
+        <Checkbox checked={injured} onChange={setInjured}>Attacker injured</Checkbox>
       </div>
-      {!melee && (
-        <div>
-          <div className="flex flex-wrap gap-2">
-            <Pct label="Avg damage" p={Number(res.expected.toFixed(2))} />
-            <Pct label="Kill chance %" p={Number((res.pAtLeast(wounds) * 100).toFixed(1))} />
-            <Pct label="Any damage %" p={Number((res.pAtLeast(1) * 100).toFixed(1))} />
-          </div>
+      {unarmed && attacker.op && <Unarmed op={attacker.op.name} melee={weapons.length ? melee : undefined} />}
+      {!unarmed && ignored.length > 0 && <p className="small m-0 mt-2"><Icon name="info-circle" /> Not included in the odds: {ignored.map(glyphify).join(', ')}.</p>}
+      {!melee && !unarmed && (
+        <>
+          <Results
+            rows={[
+              ['Avg Damage', Number(res.expected.toFixed(2))],
+              ['Kill Chance %', Number((res.pAtLeast(wounds) * 100).toFixed(1))],
+              ['Any Damage %', Number((res.pAtLeast(1) * 100).toFixed(1))],
+            ]}
+          />
           <Bars dist={res.dist} wounds={wounds} />
-          <p className="mt-1 text-xs text-zinc-500">Exact odds; the defender allocates saves to minimise damage. Red bars incapacitate the target.</p>
-        </div>
+          <p className="small greytext mt-1">Exact odds; the defender allocates saves to minimise damage. Red bars incapacitate the target.</p>
+        </>
       )}
-      {melee && fight && (
-        <div>
-          <div className="flex flex-wrap gap-2">
-            <Pct label="Dmg dealt" p={Number(fight.attackerExpectedDamage.toFixed(2))} />
-            <Pct label="Dmg taken" p={Number(fight.defenderExpectedDamage.toFixed(2))} />
-            <Pct label="Kill %" p={Number((fight.pDefenderIncapacitated * 100).toFixed(1))} />
-            <Pct label="Die %" p={Number((fight.pAttackerIncapacitated * 100).toFixed(1))} />
-          </div>
-          <p className="mt-1 text-xs text-zinc-500">Simulated with a simple strike/block strategy (4,000 fights). Real choices can do better.</p>
-        </div>
+      {melee && !unarmed && fight && (
+        <>
+          <Results
+            rows={[
+              ['Dmg Dealt', Number(fight.attackerExpectedDamage.toFixed(2))],
+              ['Dmg Taken', Number(fight.defenderExpectedDamage.toFixed(2))],
+              ['Kill %', Number((fight.pDefenderIncapacitated * 100).toFixed(1))],
+              ['Die %', Number((fight.pAttackerIncapacitated * 100).toFixed(1))],
+            ]}
+          />
+          <p className="small greytext mt-1">Simulated with a simple strike/block strategy (4,000 fights). Real choices can do better.</p>
+        </>
       )}
     </div>
   );
 }
 
-function Kt18Calc() {
+function Kt18Calc({ start }: CalcProps) {
+  const teams = useDiceTeams('kt18');
+  const attacker = useUnit(teams, start?.[0]);
+  const target = useUnit(teams, start?.[1]);
+  const [weapon, setWeapon] = useState('');
+  const [halfRange, setHalfRange] = useState(false);
   const [attacks, setAttacks] = useState('2');
   const [skill, setSkill] = useState(3);
   const [S, setS] = useState(4);
@@ -144,45 +253,103 @@ function Kt18Calc() {
   const [T, setT] = useState(4);
   const [Sv, setSv] = useState(3);
   const [inv, setInv] = useState(0);
+  const [invFightOnly, setInvFightOnly] = useState(false);
   const [fw, setFw] = useState(0);
   const [longRange, setLongRange] = useState(false);
   const [obscured, setObscured] = useState(false);
-  const r = kt18Attack({ attacks, skill, S, AP: -AP, D, T, Sv, inv: inv || undefined, mods: { longRange, obscured } });
+
+  const weapons = weaponLines<Kt18WeaponProfile>('kt18', attacker);
+  const line = weapons.find((l) => l.id === weapon);
+  const roll = line && attacker.op ? kt18Attacker(attacker.op.stats as Kt18Stats, line.profile) : undefined;
+  const byHand = roll ? [!roll.attacks && 'attacks', roll.S === undefined && 'strength', roll.rolledAP && 'AP', !roll.D && 'damage'].filter((x) => x !== false) : [];
+  const chooseWeapon = (l: WeaponLine<Kt18WeaponProfile> | undefined, unit: Unit = attacker) => {
+    setWeapon(l?.id ?? '');
+    setHalfRange(false);
+    if (!l || !unit.op) return;
+    const a = kt18Attacker(unit.op.stats as Kt18Stats, l.profile);
+    setSkill(clamp(a.skill, 2, 6)); setAP(-a.AP);
+    if (a.attacks) setAttacks(a.attacks);
+    if (a.S !== undefined) setS(a.S);
+    if (a.D) setD(a.D);
+    if (l.melee) { setLongRange(false); setObscured(false); }
+  };
+  const chooseAttacker = (key: string, opId?: string) => {
+    const unit = attacker.pick(key, opId);
+    chooseWeapon(weaponLines<Kt18WeaponProfile>('kt18', unit)[0], unit);
+  };
+  const chooseTarget = (key: string, opId?: string) => {
+    const { op } = target.pick(key, opId);
+    if (!op) return;
+    const s = op.stats as Kt18Stats;
+    setInvFightOnly(!!invulnerableSave(op.abilities.map((a) => a.text))?.fightOnly);
+    setT(s.T); setSv(clamp(s.Sv, 2, 7)); setInv(s.inv ?? 0); setFw(0);
+  };
+  const chooseHalfRange = (on: boolean) => {
+    setHalfRange(on);
+    if (on) setLongRange(false);
+    if (roll?.attacks) setAttacks(on ? String(Number(roll.attacks) * 2) : roll.attacks);
+  };
+  const chooseLongRange = (on: boolean) => {
+    if (on && halfRange) chooseHalfRange(false);
+    setLongRange(on);
+  };
+  const unarmed = !!attacker.op && !weapons.length;
+  const invCounts = !invFightOnly || !!line?.melee;
+  const r = kt18Attack({ attacks, skill, S, AP: -AP, D, T, Sv, inv: (invCounts && inv) || undefined, mods: { longRange, obscured } });
   const ooa = pOutOfActionFor(D, { fleshWounds: fw, obscuredShot: obscured });
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-3">
-        <TextInput label="Attacks (e.g. 2, D6)" value={attacks} onChange={setAttacks} className="w-32" />
-        <Stepper label="BS/WS" value={skill} min={2} max={6} onChange={setSkill} />
-        <Stepper label="S" value={S} min={1} max={16} onChange={setS} />
-        <Stepper label="AP -" value={AP} min={0} max={6} onChange={setAP} />
-        <TextInput label="D (e.g. 1, D3)" value={D} onChange={setD} className="w-28" />
+    <div className="p-1">
+      <h4>Attacker</h4>
+      <UnitPicker who="Attacker" teams={teams} unit={attacker} onPick={chooseAttacker} />
+      <WeaponSelect label="Weapon" lines={weapons} value={weapon} onChange={chooseWeapon} />
+      <div className="d-flex flex-wrap gap-2 mb-2">
+        <Num label="BS/WS" value={skill} min={2} max={6} onChange={setSkill} />
+        <Num label="S" value={S} min={1} max={16} onChange={setS} />
+        <Num label="AP -" value={AP} min={0} max={6} onChange={setAP} />
       </div>
-      <div className="flex flex-wrap gap-3">
-        <Stepper label="T" value={T} min={1} max={10} onChange={setT} />
-        <Stepper label="Sv" value={Sv} min={2} max={7} onChange={setSv} />
-        <Stepper label="Inv (0=none)" value={inv} min={0} max={6} onChange={setInv} />
-        <Stepper label="Target flesh wounds" value={fw} min={0} max={3} onChange={setFw} />
+      <div className="row">
+        <TextInput className="col-6" label="Attacks (2, D6)" value={attacks} onChange={setAttacks} />
+        <TextInput className="col-6" label="Damage (1, D3)" value={D} onChange={setD} />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Toggle label="Long range" value={longRange} onChange={setLongRange} />
-        <Toggle label="Obscured" value={obscured} onChange={setObscured} />
+      {roll?.rapidFire && <div className="mt-2"><Checkbox checked={halfRange} onChange={chooseHalfRange}>Within half range (Rapid Fire: twice the shots)</Checkbox></div>}
+      {line?.profile.abilities && <p className="small m-0 mt-2"><Icon name="info-circle" /> Not included in the odds: {line.profile.abilities}</p>}
+      {byHand.length > 0 && <p className="small m-0 mt-2"><Icon name="exclamation-triangle" /> This weapon has a special rule for its {byHand.join(' and ')}: set that by hand.</p>}
+      <h4 className="line-top-light mt-3 pt-1">Target</h4>
+      <UnitPicker who="Target" choices={isTarget} teams={teams} unit={target} onPick={chooseTarget} />
+      <div className="d-flex flex-wrap gap-2 mb-2">
+        <Num label="T" value={T} min={1} max={10} onChange={setT} />
+        <Num label="Sv" value={Sv} min={2} max={7} onChange={setSv} />
+        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(v); setInvFightOnly(false); }} />
+        <Num label="Flesh Wounds" value={fw} min={0} max={3} onChange={setFw} />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Chip>Hit {Math.min(6, r.hitOn)}+</Chip><Chip>Wound {r.woundOn}+</Chip><Chip>Save {r.saveOn >= 7 ? 'none' : `${r.saveOn}+`}</Chip>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Pct label="Hits" p={Number(r.expectedHits.toFixed(2))} />
-        <Pct label="Wounds" p={Number(r.expectedWounds.toFixed(2))} />
-        <Pct label="Unsaved" p={Number(r.expectedUnsaved.toFixed(2))} />
-        <Pct label="Damage" p={Number(r.expectedDamage.toFixed(2))} />
-        <Pct label="OOA on injury %" p={Number((ooa * 100).toFixed(1))} />
-      </div>
+      {!invCounts && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save only counts in the Fight phase, so it is left out of the odds.</p>}
+      {!line?.melee && (
+        <div className="d-flex flex-wrap gap-3">
+          <Checkbox checked={longRange} onChange={chooseLongRange}>Long range</Checkbox>
+          <Checkbox checked={obscured} onChange={setObscured}>Obscured</Checkbox>
+        </div>
+      )}
+      {unarmed && attacker.op ? <Unarmed op={attacker.op.name} /> : (
+        <>
+          <div className="mt-2">
+            <Badge>Hit {Math.min(6, r.hitOn)}+</Badge><Badge>Wound {r.woundOn}+</Badge><Badge>Save {r.saveOn >= 7 ? 'none' : `${r.saveOn}+`}</Badge>
+          </div>
+          <Results
+            rows={[
+              ['Hits', Number(r.expectedHits.toFixed(2))],
+              ['Wounds', Number(r.expectedWounds.toFixed(2))],
+              ['Unsaved', Number(r.expectedUnsaved.toFixed(2))],
+              ['Damage', Number(r.expectedDamage.toFixed(2))],
+              ['Out on Injury %', Number((ooa * 100).toFixed(1))],
+            ]}
+          />
+        </>
+      )}
     </div>
   );
 }
 
-export function Calculator({ edition }: { edition: Edition }) {
+export function Calculator({ edition, start }: CalcProps & { edition: Edition }) {
   // The key gives each edition its own inputs, so KT21 rules text never carries over into KT24.
-  return edition === 'kt18' ? <Kt18Calc /> : <AttackDiceCalc key={edition} edition={edition} />;
+  return edition === 'kt18' ? <Kt18Calc start={start} /> : <AttackDiceCalc key={edition} edition={edition} start={start} />;
 }

@@ -1,0 +1,49 @@
+// Page addresses, all after the "#" so the published site needs no server rules and Back works:
+//   #kt24                      factions
+//   #kt24/faction/IMP          one faction
+//   #kt24/team/IMP-KAS         one kill team (+ /<pack id> when it isn't from the pack that comes with the app)
+//   #kt24/rosters, #kt24/roster/<id>, #kt24/dashboard/<game id>, #kt24/rules, #kt24/dice, #kt24/maps, #kt24/settings
+import { EDITIONS, type Edition } from '../core/types.ts';
+
+export const PAGES = ['factions', 'faction', 'team', 'rosters', 'roster', 'dashboard', 'maps', 'rules', 'dice', 'settings'] as const;
+export type Page = (typeof PAGES)[number];
+
+export interface Route {
+  edition: Edition;
+  page: Page;
+  id?: string;
+  packId?: string;
+}
+
+/** Page names used by links made before this app had an address for every page. */
+const OLD_NAMES: Record<string, Page> = { teams: 'factions', game: 'dashboard', data: 'settings' };
+/** Pages that show one thing, and where to go when no id is given. */
+const DETAIL: Partial<Record<Page, Page>> = { faction: 'factions', team: 'factions', roster: 'rosters' };
+
+function decode(s: string | undefined): string | undefined {
+  try {
+    return s ? decodeURIComponent(s) : undefined;
+  } catch {
+    return s;
+  }
+}
+
+/** Null when the address doesn't start with an edition. */
+export function parseHash(hash: string): Route | null {
+  const [e, p = '', id, packId] = hash.replace(/^#/, '').split('/');
+  const edition = EDITIONS.find((x) => x === e);
+  if (!edition) return null;
+  const page = PAGES.find((x) => x === p) ?? OLD_NAMES[p] ?? 'factions';
+  if (!id) return { edition, page: DETAIL[page] ?? page };
+  return { edition, page, id: decode(id), packId: decode(packId) };
+}
+
+export function routeHref(r: Route): string {
+  const tail = [r.id, r.id && r.packId].filter((x): x is string => !!x).map(encodeURIComponent);
+  return `#${[r.edition, ...(r.page === 'factions' ? [] : [r.page]), ...tail].join('/')}`;
+}
+
+/** The same page in another edition: its list when this one shows a single team, roster or game. */
+export function inEdition(r: Route, edition: Edition): Route {
+  return { edition, page: DETAIL[r.page] ?? r.page };
+}

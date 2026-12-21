@@ -1,4 +1,5 @@
 // KT18 combat maths (8th-edition style rolls). Pure functions.
+import type { Kt18Stats, Kt18WeaponProfile } from '../../core/types.ts';
 import { expected, parseDiceExpr, type Dist, addTo } from '../../core/dice.ts';
 
 export function clampRoll(target: number): number {
@@ -53,6 +54,41 @@ export function pFailSave(target: number): number {
   if (target >= 7) return 1;
   if (target <= 2) return 1 / 6;
   return (target - 1) / 6;
+}
+
+/** Strength of a weapon profile in someone's hands: "User", "+2", "x2" or a number. Undefined for rolls such as "2D6" and "*". */
+export function weaponStrength(S: string, user: number): number | undefined {
+  const v = S.trim();
+  if (!v || v === '-' || /^user$/i.test(v)) return user;
+  if (/^\+\d+$/.test(v)) return user + Number(v);
+  if (/^x\d+$/i.test(v)) return user * Number(v.slice(1));
+  return /^\d+$/.test(v) ? Number(v) : undefined;
+}
+
+/** The invulnerable save these ability texts give the model itself, and whether it only counts in the Fight phase. */
+export function invulnerableSave(texts: string[]): { save: number; fightOnly: boolean } | undefined {
+  for (const sentence of texts.flatMap((t) => t.split(/[.\n]/))) {
+    const m = sentence.match(/(\d)\+\s*invulnerable save|invulnerable save of (\d)\+/i);
+    if (m) return { save: Number(m[1] ?? m[2]), fightOnly: /\bin the fight\b/i.test(sentence) };
+  }
+  return undefined;
+}
+
+/** What to roll with for one model using one weapon profile; undefined where the card has a special rule instead of a number. */
+export function kt18Attacker(stats: Pick<Kt18Stats, 'WS' | 'BS' | 'S' | 'A'>, p: Kt18WeaponProfile): {
+  attacks?: string; skill: number; S?: number; AP: number; /** The AP is rolled for (listed as a positive number); `AP` is the average of a D3. */ rolledAP: boolean; D?: string; rapidFire: boolean;
+} {
+  const melee = p.range === null;
+  const shots = p.type.match(/(\d*D\d+|\d+)$/i)?.[1];
+  return {
+    attacks: melee ? (stats.A > 0 ? String(stats.A) : undefined) : shots?.toUpperCase(),
+    skill: melee ? stats.WS : stats.BS,
+    S: weaponStrength(p.S, stats.S),
+    AP: p.AP > 0 ? -2 : p.AP,
+    rolledAP: p.AP > 0,
+    D: /^(\d*D\d+|\d+)$/i.test(p.D.trim()) ? p.D.trim().toUpperCase() : undefined,
+    rapidFire: /^rapid fire/i.test(p.type),
+  };
 }
 
 export interface Kt18AttackInput {

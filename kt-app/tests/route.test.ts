@@ -1,0 +1,35 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { inEdition, parseHash, routeHref, type Route } from '../src/store/route.ts';
+
+test('addresses: pages, ids and round trips', () => {
+  const routes: [string, Route][] = [
+    ['#kt24', { edition: 'kt24', page: 'factions' }],
+    ['#kt18/faction/IMP', { edition: 'kt18', page: 'faction', id: 'IMP' }],
+    ['#kt24/team/IMP-KAS', { edition: 'kt24', page: 'team', id: 'IMP-KAS' }],
+    ['#kt24/team/IMP-KAS/my%20pack', { edition: 'kt24', page: 'team', id: 'IMP-KAS', packId: 'my pack' }],
+    ['#kt21/dice', { edition: 'kt21', page: 'dice' }],
+    ['#kt24/dashboard/match_1', { edition: 'kt24', page: 'dashboard', id: 'match_1' }],
+  ];
+  for (const [hash, route] of routes) {
+    assert.deepEqual({ ...parseHash(hash) }, { ...(route.id ? { packId: undefined } : {}), ...route }, hash);
+    assert.equal(routeHref(route), hash);
+  }
+});
+
+test('addresses: old links still work, broken ones lead somewhere', () => {
+  assert.equal(parseHash('#kt24/data')?.page, 'settings');
+  assert.equal(parseHash('#kt18/teams')?.page, 'factions');
+  assert.equal(parseHash('#kt18/game')?.page, 'dashboard');
+  assert.deepEqual(parseHash('#kt24/team'), { edition: 'kt24', page: 'factions' });
+  assert.deepEqual(parseHash('#kt24/roster/'), { edition: 'kt24', page: 'rosters' });
+  assert.equal(parseHash('#kt24/nonsense')?.page, 'factions');
+  assert.equal(parseHash('#kt24/team/%E0%A4%A')?.id, '%E0%A4%A');
+  assert.equal(parseHash(''), null);
+  assert.equal(parseHash('#kt99/rules'), null);
+});
+
+test('addresses: switching edition keeps the page, not the team', () => {
+  assert.deepEqual(inEdition({ edition: 'kt24', page: 'team', id: 'IMP-KAS' }, 'kt18'), { edition: 'kt18', page: 'factions' });
+  assert.deepEqual(inEdition({ edition: 'kt24', page: 'rules' }, 'kt18'), { edition: 'kt18', page: 'rules' });
+});

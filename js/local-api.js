@@ -85,7 +85,7 @@
 	(DATA.portraits || []).forEach(function (p) { portraitFiles[p] = true; });
 
 	function portraitFile(path) {
-		// Files whose names Windows reserves (CON, AUX, ...) are stored under another name
+		// Another file: a photo of the miniature (MINIS/), or a name Windows doesn't reserve (CON, AUX, ...)
 		var file = (DATA.portraitRenames || {})[path] || path;
 		return portraitFiles[path] ? 'img/portraits/' + file + '.jpg' : null;
 	}

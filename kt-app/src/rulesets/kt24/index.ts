@@ -83,6 +83,7 @@ export const kt24: RulesetAdapter<Kt24Team> = {
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
         maxWounds: w, wounds: w, incapacitated: false, activated: false, counteracted: false, order: 'conceal' as const,
+        weaponIds: ro.weaponIds, equipmentIds: ro.equipmentIds,
       };
     });
   },

@@ -9,6 +9,8 @@ const MAX_HISTORY = 200;
 
 interface MatchStore {
   match: MatchState | null;
+  /** The game that was asked for but isn't stored (any more). */
+  missing: string | null;
   past: MatchState[];
   future: MatchState[];
   load: (id: string) => Promise<void>;
@@ -20,17 +22,27 @@ interface MatchStore {
   redo: () => void;
 }
 
-function persist(m: MatchState | null) {
-  if (m) void db.matches.put(m);
+/** Tells the app's other tabs which stored game changed; "*" is any of them. */
+const tabs = typeof document === 'undefined' ? undefined : new BroadcastChannel('kt-app.matches');
+
+export function announceMatch(id = '*'): void {
+  tabs?.postMessage(id);
+}
+
+function persist(m: MatchState) {
+  void db.matches.put(m).then(() => announceMatch(m.id));
 }
 
 export const useMatch = create<MatchStore>((set, get) => ({
   match: null,
+  missing: null,
   past: [],
   future: [],
   async load(id) {
+    const before = get().match;
     const m = await db.matches.get(id);
-    set({ match: m ? migrateMatch(m) : null, past: [], future: [] });
+    if (get().match !== before) return; // changed by a tap in the meantime
+    set({ match: m ? migrateMatch(m) : null, missing: m ? null : id, past: [], future: [] });
   },
   async start(m) {
     await db.matches.put(m);
@@ -63,3 +75,9 @@ export const useMatch = create<MatchStore>((set, get) => ({
     persist(next);
   },
 }));
+
+// The same game in two tabs: show what the other one stored, else the next tap here would undo it
+tabs?.addEventListener('message', (e: MessageEvent<string>) => {
+  const { match, load } = useMatch.getState();
+  if (match && (e.data === '*' || e.data === match.id)) void load(match.id);
+});

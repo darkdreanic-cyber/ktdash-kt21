@@ -5,7 +5,7 @@ import type { AnyOperative, Edition, Kt21Stats, MoveShape, Weapon } from '../../
 import { overrideId, saveOverride } from '../../data/packs.ts';
 import { SHAPE_GLYPH, SHAPE_INCHES } from '../../rulesets/kt21/gauges.ts';
 import { useApp } from '../../store/appStore.ts';
-import { Button, Modal, Select, TextInput } from './ui.tsx';
+import { Button, Modal, Select, TextInput, cx } from './ui.tsx';
 
 type Profile = Record<string, unknown>;
 
@@ -26,15 +26,12 @@ function FieldInput({ k, v, onChange }: { k: string; v: unknown; onChange: (v: u
     else if (nullable && !t.trim()) onChange(null);
   };
   return (
-    <label className={`flex flex-col text-[11px] uppercase text-zinc-500 ${kind === 'number' ? 'w-20' : kind === 'list' ? 'min-w-48 flex-1' : 'min-w-24'}`}>
-      {k}
+    <label style={kind === 'number' ? { width: 72 } : { minWidth: 110, flex: kind === 'list' ? '1 1 220px' : '1 1 110px' }}>
+      <span className="small greytext text-uppercase">{k}</span>
       <input
-        inputMode={kind === 'number' ? 'numeric' : undefined}
-        aria-invalid={!ok}
+        type="text" inputMode={kind === 'number' ? 'numeric' : undefined} aria-invalid={!ok}
         title={ok ? undefined : 'Needs a whole number; the last valid value is kept'}
-        value={text}
-        onChange={(e) => change(e.target.value)}
-        className={`min-h-9 rounded-md border bg-zinc-950 px-2 text-sm text-zinc-100 ${ok ? 'border-zinc-700' : 'border-red-500'}`}
+        className={cx('form-control form-control-sm', !ok && 'is-invalid')} value={text} onChange={(e) => change(e.target.value)}
       />
     </label>
   );
@@ -46,7 +43,7 @@ function MoveInput({ stats, onChange }: { stats: Kt21Stats; onChange: (s: Partia
   return (
     <>
       <FieldInput k="move" v={stats.mCount} onChange={(n) => set(n as number, stats.mShape)} />
-      <Select label="SHAPE" value={stats.mShape} onChange={(s) => set(stats.mCount, s)} options={SHAPES} />
+      <Select label="Shape" value={stats.mShape} onChange={(s) => set(stats.mCount, s)} options={SHAPES} />
     </>
   );
 }
@@ -73,40 +70,35 @@ export function OperativeEditor(props: { edition: Edition; packId: string; teamI
   };
   const statFields = Object.entries(op.stats).filter(([k]) => props.edition !== 'kt21' || !['M', 'mShape', 'mCount'].includes(k));
   return (
-    <Modal title={`Edit ${props.op.name}`} onClose={props.onClose} wide>
-      <div className="space-y-4">
-        <TextInput label="Name" value={op.name} onChange={(name) => patch({ name })} />
-        <div>
-          <div className="mb-1 text-xs font-semibold uppercase text-zinc-400">Stats</div>
-          <div className="flex flex-wrap gap-2">
-            {props.edition === 'kt21' && <MoveInput stats={op.stats as Kt21Stats} onChange={setStats} />}
-            {statFields.map(([k, v]) => (
-              <FieldInput key={k} k={k} v={v} onChange={(nv) => setStats({ [k]: nv })} />
-            ))}
-          </div>
-        </div>
-        <div className="space-y-3">
-          <div className="text-xs font-semibold uppercase text-zinc-400">Weapons</div>
-          {weapons.map((w, wi) => (
-            <div key={w.id} className="rounded-lg border border-zinc-800 p-2">
-              <TextInput value={w.name} onChange={(name) => setWeapon(wi, (x) => ({ ...x, name }))} />
-              {w.profiles.map((p, pi) => (
-                <div key={pi} className="mt-2 flex flex-wrap gap-2">
-                  {Object.entries(p).map(([k, v]) => (
-                    <FieldInput key={k} k={k} v={v} onChange={(nv) => setProfile(wi, pi, k, nv)} />
-                  ))}
-                </div>
-              ))}
+    <Modal
+      title={props.op.name} icon="edit" sub="Your corrections are kept on this device." onClose={props.onClose}
+      footer={(
+        <>
+          <Button kind="danger" className="me-auto" onClick={revert}>Revert</Button>
+          <Button onClick={props.onClose}>Cancel</Button>
+          {props.op.needsReview && <Button onClick={() => save(true)}>Save and Mark Checked</Button>}
+          <Button kind="primary" onClick={() => save(false)}>Save</Button>
+        </>
+      )}
+    >
+      <TextInput label="Name" value={op.name} onChange={(name) => patch({ name })} />
+      <h6 className="line-top-light mt-3 pt-1">Stats</h6>
+      <div className="d-flex flex-wrap gap-1">
+        {props.edition === 'kt21' && <MoveInput stats={op.stats as Kt21Stats} onChange={setStats} />}
+        {statFields.map(([k, v]) => <FieldInput key={k} k={k} v={v} onChange={(nv) => setStats({ [k]: nv })} />)}
+      </div>
+      <h6 className="line-top-light mt-3 pt-1">Weapons</h6>
+      {weapons.map((w, wi) => (
+        <div key={w.id} className="mb-3">
+          <TextInput label="Weapon name" hideLabel value={w.name} onChange={(name) => setWeapon(wi, (x) => ({ ...x, name }))} />
+          {w.profiles.map((p, pi) => (
+            <div key={pi} className="d-flex flex-wrap gap-1">
+              {Object.entries(p).map(([k, v]) => <FieldInput key={k} k={k} v={v} onChange={(nv) => setProfile(wi, pi, k, nv)} />)}
             </div>
           ))}
         </div>
-        <TextInput label="Notes" value={op.notes ?? ''} onChange={(notes) => patch({ notes })} />
-        <div className="flex flex-wrap gap-2">
-          <Button kind="primary" onClick={() => save(true)}>Save and mark checked</Button>
-          <Button onClick={() => save(false)}>Save</Button>
-          <Button kind="danger" onClick={revert}>Revert to imported</Button>
-        </div>
-      </div>
+      ))}
+      <TextInput label="Notes" value={op.notes ?? ''} onChange={(notes) => patch({ notes })} />
     </Modal>
   );
 }

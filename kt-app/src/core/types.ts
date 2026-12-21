@@ -69,9 +69,14 @@ export interface TacOp {
   text: string;
 }
 
+/** A picture in KTDash's img/portraits folder, e.g. "IMP/KAS/KAS/SGT.jpg". */
+export type Portrait = string;
+
 export interface Faction {
   id: string;
   name: string;
+  description?: string;
+  portrait?: Portrait;
 }
 
 // ---------- edition stat lines ----------
@@ -165,6 +170,7 @@ export interface OperativeType<S, P> {
   equipmentIds?: string[];
   needsReview?: boolean;
   notes?: string;
+  portrait?: Portrait;
 }
 
 export interface FireTeam {
@@ -192,6 +198,8 @@ export interface KillTeamBase<E extends Edition, S, P> {
   rules: RuleText[];
   tacOps?: TacOp[];
   needsReview?: boolean;
+  description?: string;
+  portrait?: Portrait;
 }
 
 export type Kt18Team = KillTeamBase<'kt18', Kt18Stats, Kt18WeaponProfile>;
@@ -214,6 +222,8 @@ export interface DataPack {
   teams: AnyKillTeam[];
   universalEquipment?: EquipmentItem[];
   tacOps?: TacOp[];
+  /** What the weapon rules mean; "_" in a name stands for the number, e.g. "Piercing _". */
+  weaponRules?: { name: string; text: string }[];
 }
 
 // ---------- rosters ----------
@@ -281,6 +291,9 @@ export interface MatchOperative {
   shaken?: boolean;
   readied?: boolean;
   notes?: string;
+  /** Weapons and options (or wargear) taken, for the datacard. Games from before this show all of them. */
+  weaponIds?: string[];
+  equipmentIds?: string[];
 }
 
 export interface MatchSide {
@@ -290,6 +303,8 @@ export interface MatchSide {
   packId?: string;
   teamId?: string;
   teamName?: string;
+  /** KT24: equipment selected for the battle. */
+  equipmentIds?: string[];
   cp: number;
   /** VP per category key (see ruleset vpCategories). */
   vp: Record<string, number>;

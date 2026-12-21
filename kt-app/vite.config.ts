@@ -1,22 +1,49 @@
+import { cpSync, createReadStream, existsSync, statSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 
-/** The published build uses KTDash's own fonts, icons and install manifest, one folder up. */
-function ktdashHead(): Plugin {
+const KTDASH = resolve(import.meta.dirname, '..');
+/** KTDash's own files this app is dressed in. The published build uses them in place, other builds copy them. */
+const SHARED = [
+  'css/bootstrap.min.css', 'css/styles.css', 'css/offline.css', 'css/rules.css',
+  'vendor/fontawesome', 'vendor/fonts', 'img/icons', 'img/portraits', 'img/noimg.jpg',
+];
+const STYLES = [
+  'css/bootstrap.min.css', 'vendor/fontawesome/css/all.min.css', 'vendor/fonts/fonts.css', 'css/styles.css', 'css/offline.css', 'css/rules.css',
+];
+const TYPES: Record<string, string> = {
+  '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml',
+};
+
+/** The same styles, fonts and icons as KTDash's own pages, in the same order. */
+function ktdash(site: boolean): Plugin {
+  let outDir = '';
   return {
-    name: 'ktdash-head',
-    transformIndexHtml: {
-      order: 'post',
-      handler: (html) => ({
-        html: html.replace('<title>KT App</title>', '<title>KT18 &amp; KT24 | KTDash</title>'),
-        tags: [
-          { tag: 'link', attrs: { rel: 'stylesheet', href: '../vendor/fonts/fonts.css' }, injectTo: 'head' },
-          { tag: 'link', attrs: { rel: 'icon', href: '../img/icons/favicon.ico' }, injectTo: 'head' },
-          { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '../img/icons/apple-touch-icon.png' }, injectTo: 'head' },
-          { tag: 'link', attrs: { rel: 'manifest', href: '../manifest.webmanifest' }, injectTo: 'head' },
-        ],
-      }),
+    name: 'ktdash',
+    configResolved: (c) => { outDir = resolve(c.root, c.build.outDir); },
+    transformIndexHtml: (html) => {
+      const root = site ? '../' : './';
+      const head = [
+        `<link rel="apple-touch-icon" href="${root}img/icons/apple-touch-icon.png" />`,
+        `<link rel="icon" type="image/png" sizes="48x48" href="${root}img/icons/icon-48x48.png" />`,
+        ...(site ? [`<link rel="manifest" href="${root}manifest.webmanifest" />`] : []),
+        ...STYLES.map((f) => `<link rel="stylesheet" href="${root}${f}" />`),
+      ];
+      return html.replace('<!-- ktdash -->', head.join('\n    '));
+    },
+    configureServer: (server) => {
+      server.middlewares.use((req, res, next) => {
+        const path = decodeURIComponent((req.url ?? '').split('?')[0]).slice(1);
+        const file = join(KTDASH, path);
+        if (path.includes('..') || !SHARED.some((s) => path === s || path.startsWith(`${s}/`)) || !existsSync(file) || !statSync(file).isFile()) return next();
+        res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
+        createReadStream(file).pipe(res);
+      });
+    },
+    closeBundle: () => {
+      if (!site) for (const f of SHARED) cpSync(join(KTDASH, f), join(outDir, f), { recursive: true });
     },
   };
 }
@@ -26,7 +53,7 @@ export default defineConfig(({ mode }) => {
   const site = mode === 'site';
   return {
     base: './',
-    plugins: [react(), tailwindcss(), ...(site ? [ktdashHead()] : [])],
+    plugins: [react(), ktdash(site)],
     // The published build reads the packs in KTDash's data folder (../data), so public/ isn't copied.
     publicDir: site ? false : 'public',
     build: {

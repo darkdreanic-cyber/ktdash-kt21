@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allocateSaves, attackResults, mulberry32, parseDiceExpr, expected, resolveShooting, simulateFight, type AttackDiceSpec, type DefenceDiceSpec } from '../src/core/dice.ts';
+import { allocateSaves, attackResults, defenceResults, mulberry32, parseDiceExpr, expected, resolveShooting, simulateFight, type AttackDiceSpec, type DefenceDiceSpec } from '../src/core/dice.ts';
 
 const close = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
@@ -98,4 +98,14 @@ test('fights: re-rolls, Accurate and damage per crit all count', () => {
   // With no dice coming back, a fight is just the dice: 4 dice, 2/6 normals and 1/6 crits.
   const free = simulateFight({ ...f }, { ...f, attacks: 0, wounds: 99 }, 40000).attackerExpectedDamage;
   close(free, 4 * ((2 / 6) * 3 + (1 / 6) * 4), 0.08);
+});
+
+test('of two piercing values the higher one counts', () => {
+  const dice = (piercing: number, piercingCrits: number, crit: boolean) => {
+    const most = [...defenceResults({ dice: 3, save: 2, piercing, piercingCrits }, crit).keys()].map((k) => k.split(',').reduce((a, x) => a + Number(x), 0));
+    return Math.max(...most);
+  };
+  assert.equal(dice(1, 2, true), 1);
+  assert.equal(dice(1, 2, false), 2);
+  assert.equal(dice(2, 1, true), 1);
 });

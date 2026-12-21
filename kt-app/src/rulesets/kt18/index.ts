@@ -32,8 +32,12 @@ export function kt18Points(roster: Roster, team: Kt18Team): number {
   return roster.operatives.reduce((a, ro) => a + kt18ModelCost(team, ro), 0);
 }
 
+const COMMANDER_SPECIALISMS = ['Ferocity', 'Fortitude', 'Leadership', 'Logistics', 'Melee', 'Psyker', 'Shooting', 'Stealth', 'Strategist', 'Strength'];
+
+/** By keyword or, as many catalogue entries lack it, by having only the specialisms that commanders choose from. */
 export function isCommander(t: Kt18Operative | undefined): boolean {
-  return !!t?.keywords.some((k) => k.toUpperCase() === 'COMMANDER');
+  if (!t) return false;
+  return t.keywords.some((k) => k.toUpperCase() === 'COMMANDER') || (!!t.specialisms?.length && t.specialisms.every((s) => COMMANDER_SPECIALISMS.includes(s)));
 }
 
 export type BrokenCheck = { kind: 'auto' | 'test' | 'none'; target?: number; affected: number; total: number };
@@ -134,6 +138,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Model',
         maxWounds: w, wounds: w, incapacitated: false, activated: false, fleshWounds: 0, shaken: false, readied: false,
+        weaponIds: ro.weaponIds, equipmentIds: ro.equipmentIds,
       };
     });
   },

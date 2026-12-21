@@ -24,12 +24,12 @@ version of KTDash limited to the 2021 edition of the game.
   Warfare cards, the Spec Ops campaign, Allied Games (4 players) and optional house rules.
   Click an underlined term to see the rule it refers to.
 - **KT18 & KT24** (`app/`): kill teams, rosters, a game tracker and rules for the 2018 and 2024
-  editions, and a dice calculator for all three. The KT24 data is
+  editions, laid out like KTDash, and a dice calculator for all three: pick the attacker, the weapon and the target. The KT24 data is
   [KTDash](https://ktdash.app) data by vjosset. Kill Team 2021 stays in the pages above.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section has its own backup,
-  under Data.
+  under Settings.
 - After the first visit the site also works without a connection, and Edge or Chrome can
   install it as an app.
 
@@ -39,9 +39,10 @@ Vespid Stingwings and Tempestus Aquilons.
 ## Credits
 
 KTDash was created by vjosset (https://github.com/vjosset); this site is built from the
-code of the original KTDash and its kill team data. The KT24 data is his too, from
+code of the original KTDash, its kill team data and its operative portraits. The KT24 data is his too, from
 https://github.com/vjosset/ktdash-v4-public and https://github.com/vjosset/killteamjson. The KT18 data comes
-from the BSData BattleScribe catalogues (https://github.com/BSData). Bundled libraries: AngularJS 1.8.3,
+from the BSData BattleScribe catalogues (https://github.com/BSData). The photos of painted miniatures
+(`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads. Bundled libraries: AngularJS 1.8.3,
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
 SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1).
 

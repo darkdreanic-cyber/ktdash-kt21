@@ -1,16 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseXml, kids } from '../scripts/import/xml.ts';
 import { readZip } from '../scripts/import/zip.ts';
-import { htmlToText } from '../scripts/import/ktdash21.ts';
+import { importKt18Catalogs } from '../scripts/import/battlescribe18.ts';
+import { convertKtdash21, htmlToText, parseKt21Data } from '../src/data/ktdash21.ts';
 import { convertKtdash24, markdownToText, weaponRules, type KtdashSeed } from '../scripts/import/ktdash24.ts';
+import { decorate, readPictures } from '../scripts/import/portraits.ts';
 import { cleanWeaponRules, convertOcrTeam, levenshtein } from '../scripts/import/kt24ocr.ts';
 import { uniqueIds } from '../src/core/ids.ts';
 import { migrateMatch, migratePack, migrateRoster, MigrationError } from '../src/core/migrations.ts';
 import { SAMPLE_PACKS } from '../src/data/samples.ts';
-import type { DataPack, MatchState, Roster } from '../src/core/types.ts';
+import type { DataPack, Kt18Operative, Kt21Operative, MatchState, Roster } from '../src/core/types.ts';
 
 function zipOf(name: string, content: string): Buffer {
   const data = deflateRawSync(Buffer.from(content));
@@ -125,7 +129,7 @@ test('KTDash 2024: weapon rule codes are spelled out', () => {
 
 test('KTDash 2024: tables become a kill team', () => {
   const seed: KtdashSeed = {
-    factions: [{ factionId: 'F', factionName: 'Makers' }, { factionId: 'X', factionName: 'Unused' }],
+    factions: [{ factionId: 'F', factionName: 'Makers', description: 'They make.' }, { factionId: 'X', factionName: 'Unused' }],
     killteams: [{ killteamId: 'F-T', factionId: 'F', killteamName: 'Hands Of The Forge', composition: '- 1 BOSS', archetypes: 'Seek And Destroy/Recon' }],
     optypes: [
       { opTypeId: 'F-T-B', killteamId: 'F-T', opTypeName: 'Boss', MOVE: '6"', APL: 3, SAVE: '3+', WOUNDS: 12, keywords: 'FORGE, LEADER, BOSS', basesize: 32 },
@@ -141,9 +145,14 @@ test('KTDash 2024: tables become a kill team', () => {
     options: [{ optionId: 'O', opTypeId: 'F-T-B', optionName: '[CT] Sturdy', description: 'More wounds.', effects: 'W|+1' }],
     equipments: [{ eqId: 'E', killteamId: 'F-T', eqName: 'Tongs', description: 'Has this weapon:\n\n|Name|ATK|\n|---|---|\n|Tongs|3|', effects: 'ADDWEP:Tongs|M|3|4+|2/3|Shock' }],
     ploys: [{ ployId: 'P', killteamId: 'F-T', ployType: 'F', ployName: 'Strike', description: 'Now.' }],
+    weaponrules: [
+      { ruleName: 'Range _', description: 'Range limit.' }, { ruleName: 'Range _', description: 'Range limit.' },
+      { ruleName: 'Mortal Wounds _', description: 'KT21.' },
+    ],
   };
-  const { teams, factions, universalEquipment } = convertKtdash24(seed, [{ eqId: 'U', killteamId: null, eqName: 'Rope', description: 'Long.', effects: '' }]);
-  assert.deepEqual(factions, [{ id: 'F', name: 'Makers' }]);
+  const { teams, factions, universalEquipment, weaponRules: explained } = convertKtdash24(seed, [{ eqId: 'U', killteamId: null, eqName: 'Rope', description: 'Long.', effects: '' }]);
+  assert.deepEqual(factions, [{ id: 'F', name: 'Makers', description: 'They make.' }]);
+  assert.deepEqual(explained, [{ name: 'Range _', text: 'Range limit.' }], 'each rule once, without those of other editions');
   assert.equal(universalEquipment?.[0].name, 'Rope');
   const t = teams[0] as import('../src/core/types.ts').Kt24Team;
   assert.equal(t.name, 'Hands of the Forge');
@@ -157,4 +166,83 @@ test('KTDash 2024: tables become a kill team', () => {
   assert.equal(t.equipment[0].text, 'Has this weapon:');
   assert.deepEqual(t.equipment[0].weapon?.profiles[0], { name: undefined, atk: 3, hit: 4, dmg: 2, crit: 3, wr: ['Shock'] });
   assert.equal(t.ploys[0].kind, 'firefight');
+});
+
+const readPack = (file: string) => JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url), 'utf8')) as DataPack;
+
+test('BattleScribe: unnamed category links and misspelt weapon types are put right', () => {
+  const chars = (o: Record<string, string>) => `<characteristics>${Object.entries(o).map(([k, v]) => `<characteristic name="${k}">${v}</characteristic>`).join('')}</characteristics>`;
+  const dir = mkdtempSync(join(tmpdir(), 'kt18-'));
+  try {
+    writeFileSync(join(dir, 'Team.cat'), `<catalogue id="c" name="Team">
+      <categoryEntries><categoryEntry id="k1" name="Commander"/></categoryEntries>
+      <selectionEntries><selectionEntry id="m1" name="Boss" type="model">
+        <profiles>
+          <profile id="p1" name="Boss" typeName="Model">${chars({ M: '6"', WS: '3+', BS: '3+', S: '4', T: '4', W: '4', A: '3', Ld: '8', Sv: '3+' })}</profile>
+          <profile id="p2" name="Ward" typeName="Ability">${chars({ Description: 'This model has an invulnerable save of 4+.' })}</profile>
+        </profiles>
+        <categoryLinks><categoryLink id="l1" name="New CategoryLink" targetId="k1"/><categoryLink id="l2" name="New CategoryLink" targetId="gone"/><categoryLink id="l3" name="Infantry" targetId="k2"/></categoryLinks>
+        <selectionEntries><selectionEntry id="w1" name="Arc maul" type="upgrade">
+          <profiles><profile id="p3" name="Arc maul" typeName="Weapon">${chars({ Range: '-', Type: 'Mele', S: '+2', AP: '-1', D: '1' })}</profile></profiles>
+        </selectionEntry></selectionEntries>
+      </selectionEntry></selectionEntries></catalogue>`);
+    const [boss] = importKt18Catalogs(dir).teams[0].operatives as Kt18Operative[];
+    assert.deepEqual(boss.keywords, ['COMMANDER', 'INFANTRY']);
+    assert.equal(boss.stats.inv, 4);
+    assert.equal(boss.weapons[0].type, 'melee');
+    assert.deepEqual([boss.weapons[0].profiles[0].range, boss.weapons[0].profiles[0].type], [null, 'Melee']);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('pictures: KT18 teams move under a KTDash faction, ids stay', () => {
+  const pack = structuredClone(SAMPLE_PACKS.find((p) => p.edition === 'kt18')!);
+  const [team] = pack.teams;
+  const [first] = team.operatives;
+  const next = decorate(
+    pack,
+    { factions: { IMP: 'IMP/IMP.jpg' }, kt24: {}, kt18: { [team.id]: { faction: 'IMP', description: 'IMP/X', portrait: 'IMP/X/X.jpg', operatives: { [first.id]: 'IMP/X/X/A.jpg' } } } },
+    { factions: [{ factionid: 'IMP', factionname: 'Imperium', description: 'Big.<br/>Old.' }, { factionid: 'ORK', factionname: 'Orks' }], killteams: [{ factionid: 'IMP', killteamid: 'X', description: 'Few &amp; good.' }] },
+  );
+  assert.equal(next.teams[0].factionId, 'IMP');
+  assert.equal(next.teams[0].description, 'Few & good.');
+  assert.equal(next.teams[0].operatives[0].portrait, 'IMP/X/X/A.jpg');
+  assert.deepEqual(next.teams.map((t) => [t.id, t.operatives.map((o) => o.id)]), pack.teams.map((t) => [t.id, t.operatives.map((o) => o.id)]));
+  assert.deepEqual(next.factions.find((f) => f.id === 'IMP'), { id: 'IMP', name: 'Imperium', description: 'Big.\nOld.', portrait: 'IMP/IMP.jpg' });
+  assert.ok(!next.factions.some((f) => f.id === 'ORK'), 'only factions with kill teams');
+});
+
+test('pictures: every published kill team has one, and every file exists', () => {
+  const pictures = readPictures();
+  for (const pack of [readPack('kt18-battlescribe.json'), readPack('kt24-ktdash.json')]) {
+    const shown = [...pack.factions, ...pack.teams, ...pack.teams.flatMap((t): { name: string; portrait?: string }[] => t.operatives.filter((o) => o.portrait))];
+    for (const x of shown) assert.ok(x.portrait && existsSync(new URL(`../../img/portraits/${x.portrait}`, import.meta.url)), `${pack.edition} ${x.name}: ${x.portrait}`);
+    for (const t of pack.teams) {
+      const own = pictures[pack.edition as 'kt18' | 'kt24'][t.id].operatives;
+      for (const o of t.operatives) {
+        assert.equal(o.portrait, own[o.id], `${t.name}: ${o.name}`);
+        assert.ok(!o.keywords.includes('NEW CATEGORYLINK'), `${t.name}: ${o.name}`);
+      }
+      assert.ok(pack.factions.some((f) => f.id === t.factionId), `${t.name} has a faction`);
+    }
+  }
+});
+
+test("the dice calculator can read KTDash's own KT21 file", () => {
+  const src = readFileSync(new URL('../../data/kt21.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /"D":"\d+\/"/, 'a critical damage is missing');
+  const pack = convertKtdash21(parseKt21Data(src));
+  assert.equal(pack.edition, 'kt21');
+  assert.ok(pack.teams.length > 50);
+  for (const team of pack.teams) {
+    assert.ok(pack.factions.some((f) => f.id === team.factionId), team.name);
+    for (const o of team.operatives as Kt21Operative[]) {
+      const offBoard = / Assets$/.test(o.name); // strikes from elsewhere: weapons, no body
+      assert.ok(offBoard ? o.stats.W === 0 : o.stats.W > 0 && o.stats.DF > 0 && o.stats.SV >= 2, `${team.name} ${o.name}`);
+      for (const w of o.weapons) for (const p of w.profiles) assert.ok([p.A, p.hit, p.D, p.DC].every(Number.isFinite), `${team.name} ${o.name} ${w.name}`);
+      if (o.portrait) assert.ok(existsSync(new URL(`../../img/portraits/${o.portrait}`, import.meta.url)), o.portrait);
+    }
+  }
+  assert.throws(() => parseKt21Data('not found'));
 });

@@ -1,24 +1,27 @@
+import type { ReactNode } from 'react';
 import { create } from 'zustand';
+import { uid } from '../core/ids.ts';
 import { EDITIONS, type Edition } from '../core/types.ts';
+import { HOSTED } from '../site.ts';
+import { parseHash, routeHref, type Route } from './route.ts';
 
-export type Tab = 'teams' | 'rosters' | 'game' | 'rules' | 'maps' | 'data';
-const TAB_IDS: readonly Tab[] = ['teams', 'rosters', 'game', 'rules', 'maps', 'data'];
+export interface Popup {
+  title: string;
+  /** Rules text, or anything else to show. */
+  body?: ReactNode;
+  /** A picture instead of text. */
+  image?: string;
+}
 
 interface AppState {
-  edition: Edition;
-  tab: Tab;
-  /** Selected team in the Teams browser. */
-  team: { packId: string; teamId: string } | null;
-  /** Roster open in the editor; also the one a new game starts with. */
-  rosterId: string | null;
+  route: Route;
+  popup: Popup | null;
   toast: string | null;
   /** The bundled kill team data is still being read. */
   syncing: boolean;
-  setEdition: (e: Edition) => void;
-  setTab: (t: Tab) => void;
-  openTeam: (packId: string, teamId: string) => void;
-  closeTeam: () => void;
-  openRoster: (id: string | null) => void;
+  /** The browser refuses to store anything, so there are no kill teams, rosters or games. */
+  blocked: boolean;
+  showPopup: (p: Popup | null) => void;
   notify: (msg: string | null) => void;
   syncDone: () => void;
 }
@@ -26,6 +29,7 @@ interface AppState {
 const EDITION_KEY = 'kt-app.edition';
 
 function saveEdition(edition: Edition): void {
+  if (HOSTED && edition === 'kt21') return; // KTDash's own edition: this app isn't opened for it
   try {
     localStorage.setItem(EDITION_KEY, edition);
   } catch {
@@ -33,37 +37,77 @@ function saveEdition(edition: Edition): void {
   }
 }
 
-/** Where to start: a link such as #kt18 or #kt24/data, else the edition used last. */
-function startingPoint(): { edition: Edition; tab: Tab } {
-  const [e, t] = location.hash.slice(1).split('/');
-  const linked = EDITIONS.find((x) => x === e);
-  if (linked) {
-    saveEdition(linked);
-    history.replaceState(null, '', location.pathname + location.search);
-  }
+/** Where to start: the address, such as #kt18 or #kt24/settings, else the edition used last. */
+function startingRoute(): Route {
+  const linked = parseHash(location.hash);
+  if (linked) return linked;
   let saved: string | null = null;
   try {
     saved = localStorage.getItem(EDITION_KEY);
   } catch {
     /* storage unavailable */
   }
-  return { edition: linked ?? EDITIONS.find((x) => x === saved) ?? 'kt24', tab: TAB_IDS.find((x) => x === t) ?? 'teams' };
+  const edition = EDITIONS.find((x) => x === saved && !(HOSTED && x === 'kt21'));
+  return { edition: edition ?? 'kt24', page: 'factions' };
 }
 
 export const useApp = create<AppState>((set) => ({
-  ...startingPoint(),
-  team: null,
-  rosterId: null,
+  route: startingRoute(),
+  popup: null,
   toast: null,
   syncing: true,
-  setEdition: (edition) => {
-    saveEdition(edition);
-    set({ edition, team: null, rosterId: null });
-  },
-  setTab: (tab) => set({ tab }),
-  openTeam: (packId, teamId) => set({ team: { packId, teamId } }),
-  closeTeam: () => set({ team: null }),
-  openRoster: (rosterId) => set({ rosterId, tab: 'rosters' }),
+  blocked: false,
+  showPopup: (popup) => set({ popup }),
   notify: (toast) => set({ toast }),
   syncDone: () => set({ syncing: false }),
 }));
+
+export function useEdition(): Edition {
+  return useApp((s) => s.route.edition);
+}
+
+/** Open a page; `replace` leaves no step for the Back button. */
+export function go(route: Route, replace = false): void {
+  if (!replace) location.hash = routeHref(route);
+  else {
+    history.replaceState(history.state, '', routeHref(route));
+    show(route);
+  }
+}
+
+function show(route: Route): void {
+  saveEdition(route.edition);
+  useApp.setState({ route, popup: null });
+}
+
+/** Scroll places by history entry, so Back returns to where you were; browsers can't do it while the page still loads its data. */
+const places = new Map<string, number>();
+
+function restoreScroll(y: number): void {
+  const until = performance.now() + 1500;
+  const step = () => {
+    const ready = document.documentElement.scrollHeight >= y + innerHeight;
+    if (ready || performance.now() > until) scrollTo({ top: y, behavior: 'instant' });
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/** Follow the address bar. Call once, before the first render. */
+export function startRouting(): void {
+  const { route } = useApp.getState();
+  let entry = uid();
+  history.scrollRestoration = 'manual';
+  history.replaceState({ entry }, '', routeHref(route));
+  saveEdition(route.edition);
+  addEventListener('scroll', () => places.set(entry, scrollY), { passive: true });
+  addEventListener('popstate', () => {
+    const next = parseHash(location.hash);
+    if (!next) return; // e.g. a link to a spot in the page
+    const seen = (history.state as { entry?: string } | null)?.entry;
+    entry = seen ?? uid();
+    if (!seen) history.replaceState({ entry }, '');
+    show(next);
+    restoreScroll(places.get(entry) ?? 0);
+  });
+}

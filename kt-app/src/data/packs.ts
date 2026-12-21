@@ -1,4 +1,5 @@
 // Loading data packs (bundled with the app by the importer, or picked from a file) into IndexedDB.
+import { convertKtdash21, parseKt21Data } from './ktdash21.ts';
 import { db, type OperativeOverride } from '../core/db.ts';
 import { nowIso } from '../core/ids.ts';
 import { migrateMaps, migrateMatch, migratePack, migrateRoster } from '../core/migrations.ts';
@@ -21,9 +22,10 @@ async function fetchJson<T>(file: string): Promise<T | undefined> {
   }
 }
 
-/** Copy bundled packs into IndexedDB when they're new or were re-imported. Returns what changed. */
-export async function syncBundledPacks(force = false): Promise<string[]> {
+/** Copy bundled packs into IndexedDB when they're new or were re-imported. Returns the titles of those that changed and that failed. */
+export async function syncBundledPacks(force = false): Promise<{ changed: string[]; failed: string[] }> {
   const changed: string[] = [];
+  const failed: string[] = [];
   // The published site always comes with real data
   if (!HOSTED) for (const s of SAMPLE_PACKS) if (!(await db.packs.get(s.id))) await db.packs.put(s);
   const index = await fetchJson<PackIndexEntry[]>('index.json');
@@ -33,11 +35,12 @@ export async function syncBundledPacks(force = false): Promise<string[]> {
     const have = force ? undefined : current?.source.importedAt;
     if (have && entry.importedAt && have >= entry.importedAt) continue;
     const pack = await fetchJson<DataPack | MapsPack>(entry.file);
+    if (!pack) failed.push(entry.title);
     if (!pack || (have && have >= pack.source.importedAt)) continue;
     await savePack(pack);
     changed.push(entry.title);
   }
-  return changed;
+  return { changed, failed };
 }
 
 async function savePack(json: DataPack | MapsPack): Promise<string> {
@@ -62,7 +65,10 @@ export function overrideId(packId: string, teamId: string, opId: string): string
 export function applyOverrides(team: AnyKillTeam, packId: string, overrides: OperativeOverride[]): AnyKillTeam {
   const mine = overrides.filter((o) => o.packId === packId && o.teamId === team.id);
   if (!mine.length) return team;
-  const ops = team.operatives.map((op) => (mine.find((o) => o.operative.id === op.id)?.operative as typeof op | undefined) ?? op);
+  const ops = team.operatives.map((op) => {
+    const edited = mine.find((o) => o.operative.id === op.id)?.operative as typeof op | undefined;
+    return edited ? { ...edited, portrait: op.portrait } : op; // edits are whole datacards, some from before there were pictures
+  });
   return { ...team, operatives: ops, needsReview: team.needsReview && ops.some((o) => o.needsReview) } as AnyKillTeam;
 }
 
@@ -75,6 +81,30 @@ export async function loadTeams(edition: Edition): Promise<{ packs: DataPack[]; 
   const packs = await db.packs.where('edition').equals(edition).toArray();
   const overrides = await db.overrides.toArray();
   return { packs, teams: packs.flatMap((p) => p.teams.map((t) => ({ packId: p.id, team: applyOverrides(t, p.id, overrides) }))) };
+}
+
+let ktdash21: Promise<DataPack> | undefined;
+
+/** KTDash's KT21 kill teams, read from its own data file: only on the published site, which keeps no KT21 pack. */
+export function loadKtdash21(): Promise<DataPack> {
+  ktdash21 ??= fetch(`${DATA_URL}kt21.js`)
+    .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.text(); })
+    .then((src) => convertKtdash21(parseKt21Data(src)))
+    .catch((e: unknown) => { ktdash21 = undefined; throw e; });
+  return ktdash21;
+}
+
+/** The packs that come with the app or its importers: links to their kill teams leave the pack out. */
+const MAIN_PACKS = ['kt18-battlescribe', 'kt21-ktdash', 'kt24-ktdash'];
+
+export function isMainPack(packId: string): boolean {
+  return MAIN_PACKS.includes(packId);
+}
+
+/** The pack a link without a pack id means: the main one, else any with that kill team, samples last. */
+export async function packOfTeam(edition: Edition, teamId: string): Promise<string | undefined> {
+  const packs = (await db.packs.where('edition').equals(edition).toArray()).filter((p) => p.teams.some((t) => t.id === teamId));
+  return (packs.find((p) => isMainPack(p.id)) ?? packs.find((p) => !isSamplePack(p.id)) ?? packs[0])?.id;
 }
 
 export async function loadTeam(packId?: string, teamId?: string): Promise<{ pack?: DataPack; team?: AnyKillTeam }> {

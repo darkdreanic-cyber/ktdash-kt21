@@ -213,7 +213,9 @@ export function attackResults(spec: AttackDiceSpec): Map<string, number> {
 
 /** Distribution over (normalSaves, critSaves). key = "ns,cs" */
 export function defenceResults(def: DefenceDiceSpec, attackerHasCrit: boolean): Map<string, number> {
-  const dice = Math.max(0, def.dice - (def.piercing ?? 0) - (attackerHasCrit ? def.piercingCrits ?? 0 : 0));
+  // Two values of the same rule don't add up: the higher one counts
+  const removed = Math.max(def.piercing ?? 0, attackerHasCrit ? def.piercingCrits ?? 0 : 0);
+  const dice = Math.max(0, def.dice - removed);
   const cover = Math.min(def.coverSaves ?? 0, dice);
   const probs = classProbs(def.save, def.critOn ?? 6);
   const out = new Map<string, number>();

@@ -4,6 +4,7 @@
 //                     --ktdash "C:\Users\you\Downloads\ktdash-2\ktdash-offline"
 //                     --ktdash24 <folder with clones of vjosset/ktdash-v4-public and vjosset/killteamjson>
 //                     --kt24-ocr data-raw/kt24-ocr
+//                     --portraits <clone of vjosset/ktdash>   (copies the pictures this site lacks; also redoes those of the packs in the output)
 //                     --no-images   (map data without copying the map pictures)
 //
 // Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
@@ -15,6 +16,7 @@ import { importKtdash24 } from './ktdash24.ts';
 import { importKtdash21 } from './ktdash21.ts';
 import { importKt24Ocr } from './kt24ocr.ts';
 import { importKtdashMaps } from './maps.ts';
+import { copyPictures, withPictures } from './portraits.ts';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -46,17 +48,24 @@ function dataEntry(p: DataPack): PackIndexEntry {
   };
 }
 
+const saved = new Set<string>();
+function savePack(p: DataPack) {
+  const pack = withPictures(p);
+  saved.add(pack.id);
+  save(dataEntry(pack), pack);
+}
+
 const kt18 = arg('kt18');
 if (kt18) {
   const pack = importKt18Catalogs(kt18);
-  save(dataEntry(pack), pack);
+  savePack(pack);
 }
 
 const ktdash = arg('ktdash');
 if (ktdash) {
   const dataFile = existsSync(join(ktdash, 'data', 'kt21.js')) ? join(ktdash, 'data', 'kt21.js') : ktdash;
   const pack = importKtdash21(dataFile);
-  save(dataEntry(pack), pack);
+  savePack(pack);
   if (existsSync(join(ktdash, 'data', 'maps.js'))) {
     const maps = importKtdashMaps(ktdash, process.argv.includes('--no-images') ? undefined : resolve(out, '..', 'maps'));
     save({ id: maps.id, kind: 'maps', title: 'Killzone maps (KTDash)', file: `${maps.id}.json`, importedAt: maps.source.importedAt }, maps);
@@ -66,17 +75,27 @@ if (ktdash) {
 const ktdash24 = arg('ktdash24');
 if (ktdash24) {
   const pack = importKtdash24(ktdash24);
-  save(dataEntry(pack), pack);
+  savePack(pack);
 }
 
 const kt24 = arg('kt24-ocr');
 if (kt24) {
   const pack = importKt24Ocr(kt24);
-  save(dataEntry(pack), pack);
+  savePack(pack);
+}
+
+const portraits = arg('portraits');
+if (portraits) {
+  console.log(`✔ ${copyPictures(portraits)} new pictures -> img/portraits`);
+  for (const e of index.filter((x) => x.kind === 'data' && !saved.has(x.id))) {
+    const pack = JSON.parse(readFileSync(join(out, e.file), 'utf8')) as DataPack;
+    const next = withPictures(pack);
+    if (JSON.stringify(next) !== JSON.stringify(pack)) savePack({ ...next, source: { ...next.source, importedAt: new Date().toISOString() } });
+  }
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !ktdash24 && !kt24) {
-  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder> and/or --kt24-ocr <folder>.');
+if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder> and/or --portraits <folder>.');
   process.exitCode = 1;
 }

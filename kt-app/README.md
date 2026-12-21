@@ -4,7 +4,7 @@ An offline Kill Team companion for **Kill Team 2018, 2021 and 2024**: browse dat
 rosters, track games (CP, VP, wounds, orders, injuries), look up rules and killzone maps, and run exact dice odds.
 Each edition has its own rules engine, so mechanics never mix.
 
-Stack: Vite · React 19 · TypeScript · Tailwind CSS v4 · Capacitor (Android) · Dexie (IndexedDB) · Zustand.
+Stack: Vite · React 19 · TypeScript · Capacitor (Android) · Dexie (IndexedDB) · Zustand.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ npm run build:site   # the KT18 & KT24 section of the KTDash site, in ../app (se
 Needs Node 22.18 or newer (the importer and tests run TypeScript directly).
 
 The app opens with three small invented sample teams. To load your own data, import it (below), then
-restart the dev server or rebuild, and tap **Data → Reload bundled data**.
+restart the dev server or rebuild, and choose **Settings → Reload Bundled Data**.
 
 ## The published site
 
@@ -27,10 +27,10 @@ restart the dev server or rebuild, and tap **Data → Reload bundled data**.
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
 - **Kill Team 2021 and maps link to KTDash**, which has newer KT21 data, its own rosters and better map tools.
-  Only the KT21 dice calculator is kept.
+  Only the KT21 dice calculator is kept; it reads the kill teams from the site's own `data/kt21.js`.
 - **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
   `public/` is not copied.
-- Fonts, icons, install manifest and service worker are KTDash's.
+- Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css` holds only what they lack.
 
 To update the published KT24 data, import it there and refresh the offline list:
 
@@ -41,7 +41,17 @@ node scripts/site-sw.ts
 
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
-Links can open an edition or tab directly: `app/index.html#kt18`, `#kt24/data`.
+Every page has its own address: `app/index.html#kt18`, `#kt24/team/IMP-KAS`, `#kt24/dice` (see `src/store/route.ts`).
+
+### Operative pictures
+
+`scripts/import/portraits.json` says which picture each KT18 and KT24 operative gets; the importer puts it on the datacards.
+The pictures are in `../img/portraits/`:
+
+- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads.
+- the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
+
+KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative at another picture.
 
 ## Importing your data
 
@@ -71,7 +81,7 @@ datacard, tap **Edit**, fix anything OCR misread, then **Save and mark checked**
 overrides on the device, so re-importing never overwrites them. Cards whose title OCR could not read are
 listed as **Name not read** with their full text.
 
-You can also load a pack file directly in the app: **Data → Import data packs (.json)**.
+You can also load a pack file directly in the app: **Settings → Import Data Packs**.
 
 ## Android (Capacitor)
 
@@ -89,7 +99,7 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | :-- | :-- |
 | `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
 | `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring, rule summaries) + `CLAUDE.md` |
-| `src/ui/` | React screens: Teams, Rosters, Game, Rules (+ dice calculator), Maps, Data |
+| `src/ui/` | React screens, laid out like KTDash's pages: Factions and kill teams, Rosters, Dashboard, Rules, Dice, Maps, Settings |
 | `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts |
 | `tools/kt24_ocr.py` | Turns KT24 EasyCut deck PDFs into draft JSON (Tesseract) |
 | `tests/` | `node:test` suites; fixtures are invented |
@@ -102,7 +112,7 @@ See `SCHEMA.md` for the data model and `CLAUDE.md` for Claude Code conventions.
 | :-- | :-- | :-- | :-- |
 | Roster checks | points limit, 20 models, Leader + 3 specialists, unique specialisms, per-model max | 10 EP, one LEADER, duplicate equipment, fire-team count, per-type max | 4 equipment picks (unique), one LEADER, per-type max |
 | Game tracker | battle rounds/phases, CP per round, injury roll → flesh wound / out of action, shaken, readied, broken-test helper | TPs, leader CP, orders, injured, ploys once per TP, primary/Tac Ops/painted (max 20) | TPs, CP by initiative, orders, counteract, injured, kill grade → Kill Op, Crit/Tac Op, primary bonus |
-| Dice calculator | hit/wound/save, injury odds | exact shooting odds incl. AP, P, Lethal, Rending, MW, re-rolls, cover; fight estimate | exact shooting odds incl. Accurate, Piercing (Crits), Devastating, Severe, Punishing, Saturate, cover, obscured; fight estimate |
+| Dice calculator (pick attacker, weapon and target, or type the numbers) | hit/wound/save, injury odds | exact shooting odds incl. AP, P, Lethal, Rending, MW, re-rolls, cover; fight estimate | exact shooting odds incl. Accurate, Piercing (Crits), Devastating, Severe, Punishing, Saturate, cover, obscured; fight estimate |
 
 Rule summaries in the app are short and written for this project. Your rulebooks, FAQs and the latest
 balance dataslate always take precedence; some numbers (e.g. KT18 starting CP) vary by mission pack and

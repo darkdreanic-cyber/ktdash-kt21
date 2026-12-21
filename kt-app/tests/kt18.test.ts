@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hitTarget, kt18Attack, pOutOfAction, pOutOfActionFor, saveTarget, woundTarget } from '../src/rulesets/kt18/combat.ts';
-import { kt18, kt18BrokenCheck, kt18ResolveInjury } from '../src/rulesets/kt18/index.ts';
+import { hitTarget, invulnerableSave, kt18Attack, kt18Attacker, pOutOfAction, pOutOfActionFor, saveTarget, weaponStrength, woundTarget } from '../src/rulesets/kt18/combat.ts';
+import { isCommander, kt18, kt18BrokenCheck, kt18ResolveInjury } from '../src/rulesets/kt18/index.ts';
 import { SAMPLE_KT18 } from '../src/data/samples.ts';
 import { newMatch } from '../src/core/match.ts';
 import type { Roster } from '../src/core/types.ts';
@@ -27,6 +27,39 @@ test('hit modifiers and saves', () => {
   assert.equal(hitTarget(3, { overwatch: true }), 6);
   assert.equal(saveTarget(3, -1), 4);
   assert.equal(saveTarget(3, -3, 5), 5);
+});
+
+test('what a chosen weapon rolls with', () => {
+  assert.deepEqual(['User', '+2', 'x2', '7', '', '-', '*', '2D6'].map((s) => weaponStrength(s, 4)), [4, 6, 8, 7, 4, 4, undefined, undefined]);
+  const ork = { WS: 3, BS: 5, S: 4, A: 2 };
+  assert.deepEqual(kt18Attacker(ork, { range: 18, type: 'Assault 2', S: '4', AP: 0, D: '1' }), { attacks: '2', skill: 5, S: 4, AP: 0, rolledAP: false, D: '1', rapidFire: false });
+  assert.deepEqual(kt18Attacker(ork, { range: null, type: 'Melee', S: 'x2', AP: -3, D: 'D3' }), { attacks: '2', skill: 3, S: 8, AP: -3, rolledAP: false, D: 'D3', rapidFire: false });
+  assert.equal(kt18Attacker(ork, { range: 8, type: 'Assault 2D3', S: '4', AP: -3, D: '-' }).attacks, '2D3');
+  assert.equal(kt18Attacker(ork, { range: 8, type: 'Pistol *', S: '4', AP: 0, D: '-' }).attacks, undefined);
+  assert.equal(kt18Attacker(ork, { range: 24, type: 'Rapid fire 1', S: '4', AP: 0, D: '1' }).rapidFire, true);
+});
+
+test('weapons that leave a number to a dice roll', () => {
+  const stats = { WS: 4, BS: 4, S: 4, A: 0 };
+  assert.equal(kt18Attacker(stats, { name: 'claws', range: null, type: 'Melee', S: 'User', AP: 0, D: '1' }).attacks, undefined);
+  const gun = kt18Attacker(stats, { name: 'gun', range: 8, type: 'Assault D6', S: '3', AP: 3, D: '1' }); // "AP D3" is listed as a positive number
+  assert.deepEqual([gun.AP, gun.rolledAP], [-2, true]);
+});
+
+test('invulnerable saves are read from the ability text', () => {
+  assert.deepEqual(invulnerableSave(['Tough.', 'This model has a 5+ invulnerable save.']), { save: 5, fightOnly: false });
+  assert.deepEqual(invulnerableSave(['This model has an invulnerable save of 4+. Others have an invulnerable save of 6+.']), { save: 4, fightOnly: false });
+  assert.deepEqual(invulnerableSave(['This model has a 4+ invulnerable save in the Fight phase.']), { save: 4, fightOnly: true });
+  assert.deepEqual(invulnerableSave(['In the Fight phase, this model has a 4+ invulnerable save.']), { save: 4, fightOnly: true });
+  assert.equal(invulnerableSave(['Its invulnerable save is improved to 3+.']), undefined);
+});
+
+test('commanders are known by keyword or by their own list of specialisms', () => {
+  const op = SAMPLE_KT18.operatives[0];
+  assert.ok(isCommander({ ...op, keywords: ['Commander'] }));
+  assert.ok(isCommander({ ...op, keywords: [], specialisms: ['Leadership', 'Strength'] }));
+  assert.ok(!isCommander({ ...op, keywords: [], specialisms: ['Combat', 'Strategist', 'Veteran'] }));
+  assert.ok(!isCommander({ ...op, keywords: [], specialisms: [] }));
 });
 
 test('injury roll odds', () => {

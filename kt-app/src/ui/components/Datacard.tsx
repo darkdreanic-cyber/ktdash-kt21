@@ -1,170 +1,238 @@
+// KTDash's operative card for every edition: portrait, stats, weapons, then rules by name that open in a popup.
+import { useState, type ReactElement, type ReactNode } from 'react';
 import type {
-  AnyOperative, Edition, Kt18Operative, Kt18WeaponProfile, Kt21Operative, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
+  AnyKillTeam, AnyOperative, DataPack, Edition, Kt18WeaponProfile, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
 } from '../../core/types.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
-import { Chip, RulesText, cx } from './ui.tsx';
+import { ROOT } from '../../site.ts';
+import { equipmentFor } from '../hooks.ts';
+import { Icon, OpPortrait, PopupButton, cx, portraitUrl } from './ui.tsx';
 
-function StatBar({ edition, op }: { edition: Edition; op: AnyOperative }) {
+/** Headings as KTDash shortens them, so they fit next to the portrait. */
+const SHORT: Record<string, string> = { move: 'MOV', save: 'SAV', wounds: 'WND' };
+
+/** Stats in rows under orange headings: two per row for KT24, three for KT18 and KT21. `wounds` replaces the wounds cell. */
+function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative; wounds?: ReactNode }) {
   const rs = ruleset(edition);
+  const perRow = edition === 'kt24' ? 2 : 3;
+  const rows = Array.from({ length: Math.ceil(rs.statColumns.length / perRow) }, (_, i) => rs.statColumns.slice(i * perRow, (i + 1) * perRow));
   return (
-    <div className="flex flex-wrap gap-1">
-      {rs.statColumns.map((c) => (
-        <div key={c.key} className="min-w-12 rounded-md bg-zinc-950 px-2 py-1 text-center">
-          <div className="text-[10px] font-semibold uppercase text-zinc-500">{c.label}</div>
-          <div className="tabular font-display text-lg leading-tight text-zinc-50">{rs.formatStat(op as never, c.key)}</div>
-        </div>
+    <table className={cx('text-center w-100 h3 cinzel mb-0', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
+      {rows.map((cols) => (
+        <tbody key={cols[0].key}>
+          <tr className="orange">{cols.map((c) => <th key={c.key} scope="col" className="fw-normal p-0 text-center">{SHORT[c.key] ?? c.label}</th>)}</tr>
+          <tr>
+            {cols.map((c) => (
+              <td key={c.key} className="p-0">{wounds && (c.key === 'W' || c.key === 'wounds') ? wounds : glyphify(rs.formatStat(op as never, c.key))}</td>
+            ))}
+          </tr>
+        </tbody>
       ))}
-    </div>
-  );
-}
-
-function Th({ children, className }: { children: string; className?: string }) {
-  return <th className={cx('px-1 py-1 text-left text-[11px] font-semibold uppercase text-zinc-500', className)}>{children}</th>;
-}
-
-export function WeaponTable({ edition, weapons, selected }: { edition: Edition; weapons: Weapon<unknown>[]; selected?: string[] }) {
-  const shown = selected ? weapons.filter((w) => selected.includes(w.id)) : weapons;
-  if (!shown.length) return null;
-  const icon = (w: Weapon<unknown>) => (w.type === 'melee' ? '⚔' : '⌖');
-  if (edition === 'kt18') {
-    return (
-      <table className="w-full text-sm">
-        <thead><tr><Th>Weapon</Th><Th>Range</Th><Th>Type</Th><Th>S</Th><Th>AP</Th><Th>D</Th></tr></thead>
-        <tbody>
-          {(shown as Weapon<Kt18WeaponProfile>[]).flatMap((w) =>
-            w.profiles.map((p, i) => (
-              <tr key={`${w.id}-${i}`} className="border-t border-zinc-800 align-top">
-                <td className="px-1 py-1">
-                  <span className="mr-1 text-zinc-500">{icon(w)}</span>
-                  {w.profiles.length > 1 && p.name ? p.name : w.name}
-                  {!!w.cost && <span className="ml-1 text-xs text-zinc-500">{w.cost}pts</span>}
-                  {p.abilities && <div className="text-xs text-zinc-400">{p.abilities}</div>}
-                </td>
-                <td className="tabular px-1">{p.range === null ? 'Melee' : `${p.range}"`}</td>
-                <td className="px-1">{p.type}</td>
-                <td className="tabular px-1">{p.S}</td>
-                <td className="tabular px-1">{p.AP}</td>
-                <td className="tabular px-1">{p.D}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-    );
-  }
-  if (edition === 'kt21') {
-    return (
-      <table className="w-full text-sm">
-        <thead><tr><Th>Weapon</Th><Th>A</Th><Th>BS/WS</Th><Th>D</Th><Th>Special rules</Th></tr></thead>
-        <tbody>
-          {(shown as Weapon<Kt21WeaponProfile>[]).flatMap((w) =>
-            w.profiles.map((p, i) => (
-              <tr key={`${w.id}-${i}`} className="border-t border-zinc-800 align-top">
-                <td className="px-1 py-1"><span className="mr-1 text-zinc-500">{icon(w)}</span>{w.name}{p.name ? ` – ${p.name}` : ''}</td>
-                <td className="tabular px-1">{p.A}</td>
-                <td className="tabular px-1">{p.hit}+</td>
-                <td className="tabular px-1">{p.D}/{p.DC}</td>
-                <td className="px-1 text-xs text-zinc-300">{glyphify([...p.SR, ...(p.crit ?? []).map((c) => `!${c}`)].join(', ')) || '-'}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-    );
-  }
-  return (
-    <table className="w-full text-sm">
-      <thead><tr><Th>Name</Th><Th>ATK</Th><Th>HIT</Th><Th>DMG</Th><Th>WR</Th></tr></thead>
-      <tbody>
-        {(shown as Weapon<Kt24WeaponProfile>[]).flatMap((w) =>
-          w.profiles.map((p, i) => (
-            <tr key={`${w.id}-${i}`} className="border-t border-zinc-800 align-top">
-              <td className="px-1 py-1"><span className="mr-1 text-zinc-500">{icon(w)}</span>{w.name}{p.name ? ` (${p.name})` : ''}</td>
-              <td className="tabular px-1">{p.atk || '-'}</td>
-              <td className="tabular px-1">{p.hit ? `${p.hit}+` : '-'}</td>
-              <td className="tabular px-1">{p.crit ? `${p.dmg}/${p.crit}` : p.atk ? '*' : '-'}</td>
-              <td className="px-1 text-xs text-zinc-300">{p.wr.join(', ') || '-'}</td>
-            </tr>
-          )),
-        )}
-      </tbody>
     </table>
   );
 }
 
-/** Rules the whole kill team shares, or choices not made: there when needed, out of the way otherwise. */
-function FoldedRules({ title, rules }: { title: string; rules: RuleText[] }) {
+/** What a weapon rule means: the pack's list of rules, else a rule of the same name on the datacard. */
+function explain(rule: string, op?: AnyOperative, pack?: DataPack): string | undefined {
+  const bare = rule.replace(/\*$/, '');
+  const own = op?.abilities.find((a) => a.name.replace(/\*$/, '').toLowerCase() === bare.toLowerCase())?.text;
+  if (own) return own;
+  for (const r of pack?.weaponRules ?? []) {
+    const [before, after] = r.name.split('_');
+    const re = new RegExp(`^${before.replace(/[()*+?.]/g, '\\$&')}${after === undefined ? '' : `(\\S+)${after}`}$`, 'i');
+    const m = bare.match(re);
+    if (m) return r.text.replaceAll('_', m[1] ?? '_');
+  }
+  return undefined;
+}
+
+function WeaponRules({ title, rules, op, pack }: { title: string; rules: string[]; op?: AnyOperative; pack?: DataPack }) {
   if (!rules.length) return null;
+  const body = rules.map((r) => ({ rule: glyphify(r), text: explain(r, op, pack) }));
   return (
-    <details>
-      <summary className="cursor-pointer text-sm font-semibold text-zinc-300">
-        {title}: <span className="font-normal text-zinc-400">{rules.map((r) => r.name).join(', ')}</span>
-      </summary>
-      <div className="mt-2 space-y-2 border-l border-zinc-800 pl-3">
-        {rules.map((r) => (
-          <div key={r.id}>
-            <div className="text-sm font-semibold text-zinc-100">{r.name}</div>
-            <RulesText text={r.text} />
+    <em>
+      {' ('}
+      <PopupButton
+        title={title} inline className="dottedline fst-italic"
+        body={body.map(({ rule, text }) => (
+          <div key={rule} className="p-1">
+            <h6 className="m-0">{rule}</h6>
+            <div className="kt-rules">{text ? glyphify(text) : <span className="small greytext">See your rulebook.</span>}</div>
           </div>
         ))}
-      </div>
-    </details>
+      >
+        {body.map((b) => b.rule).join(', ')}
+      </PopupButton>
+      )
+    </em>
   );
 }
 
-export function Datacard(props: {
+interface Line {
+  name: string;
+  extra?: ReactNode;
+  below?: ReactNode;
+  cells: string[];
+}
+
+const HEADINGS: Record<Edition, string[]> = { kt18: ['Rng', 'S', 'AP', 'D'], kt21: ['A', 'BS', 'D'], kt24: ['ATK', 'HIT', 'DMG'] };
+
+function line(edition: Edition, profile: unknown, title: string, op?: AnyOperative, pack?: DataPack): Omit<Line, 'name'> {
+  if (edition === 'kt18') {
+    const p = profile as Kt18WeaponProfile;
+    return {
+      cells: [p.range === null ? '-' : `${p.range}"`, p.S, String(p.AP), p.D],
+      extra: <em> ({p.type})</em>,
+      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline small fst-italic dottedline">{p.abilities}</PopupButton>,
+    };
+  }
+  if (edition === 'kt21') {
+    const p = profile as Kt21WeaponProfile;
+    return { cells: [String(p.A), `${p.hit}+`, `${p.D}/${p.DC}`], extra: <WeaponRules title={title} rules={[...p.SR, ...(p.crit ?? []).map((c) => `!${c}`)]} op={op} pack={pack} /> };
+  }
+  const p = profile as Kt24WeaponProfile;
+  return {
+    cells: [p.atk ? String(p.atk) : '-', p.hit ? `${p.hit}+` : '-', p.crit ? `${p.dmg}/${p.crit}` : p.atk ? '*' : '-'],
+    extra: <WeaponRules title={title} rules={p.wr} op={op} pack={pack} />,
+  };
+}
+
+/** `onToggle` puts a checkbox before every weapon, as in KTDash's operative editor. */
+export function WeaponTable(props: {
+  edition: Edition; weapons: Weapon<unknown>[]; op?: AnyOperative; pack?: DataPack; selected?: string[]; onToggle?: (id: string) => void;
+}) {
+  const { edition, op, pack } = props;
+  const shown = props.selected && !props.onToggle ? props.weapons.filter((w) => props.selected?.includes(w.id)) : props.weapons;
+  if (!shown.length) return null;
+  const heads = HEADINGS[edition];
+  const label = (w: Weapon<unknown>) => (
+    <>
+      <img src={`${ROOT}img/icons/weptype${w.type === 'melee' ? 'M' : 'R'}.png`} width="13" height="13" alt={w.type === 'melee' ? 'Melee' : 'Ranged'} /> {w.name}
+      {!!w.cost && ` (${w.cost} pts)`}
+    </>
+  );
+  const first = (w: Weapon<unknown>) => (props.onToggle ? (
+    <label className="pointer"><input type="checkbox" checked={props.selected?.includes(w.id)} onChange={() => props.onToggle?.(w.id)} /> {label(w)}</label>
+  ) : label(w));
+  const cells = (l: Omit<Line, 'name'>) => l.cells.map((c, i) => <td key={i} className="text-center h5 text-nowrap">{c}</td>);
+  return (
+    <table className="line-top-light w-100">
+      <thead>
+        <tr>
+          <th scope="col"><h6>Weapons</h6></th>
+          {heads.map((h) => <th key={h} scope="col" className="text-center" style={{ width: edition === 'kt18' ? '11%' : '14%' }}><h6>{h}</h6></th>)}
+        </tr>
+      </thead>
+      {shown.map((w) => (
+        <tbody key={w.id}>
+          {w.profiles.length === 1 ? (() => {
+            const l = line(edition, w.profiles[0], w.name, op, pack);
+            return <tr><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
+          })() : (
+            <>
+              <tr><td colSpan={heads.length + 1}>{first(w)}</td></tr>
+              {w.profiles.map((profile, i) => {
+                const name = (profile as { name?: string }).name ?? w.name;
+                const l = line(edition, profile, `${w.name}: ${name}`, op, pack);
+                return <tr key={i}><td className="ps-3" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
+              })}
+            </>
+          )}
+        </tbody>
+      ))}
+    </table>
+  );
+}
+
+function NameGrid({ title, rules }: { title: string; rules: RuleText[] }) {
+  if (!rules.length) return null;
+  return (
+    <div className="p-1 line-top-light">
+      <div className="row m-0 p-0">
+        <h6 className="col-6 ps-0">{title}</h6>
+        {rules.map((r) => {
+          const name = `${r.name || 'Rule'}${r.kind === 'action' ? ` (${r.ap ?? 1} AP)` : ''}`;
+          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} body={r.text}>{name}</PopupButton></div>;
+        })}
+      </div>
+    </div>
+  );
+}
+
+export interface OpCardProps {
   edition: Edition;
   op: AnyOperative;
+  team: AnyKillTeam;
+  pack?: DataPack;
+  /** Weapons and options taken; left out, the card lists all of them. */
   selectedWeapons?: string[];
-  /** KT24 options chosen for this operative. */
   selectedOptions?: string[];
-  title?: string;
-  onEdit?: () => void;
-  compact?: boolean;
-}) {
-  const { op, edition } = props;
-  const k18 = edition === 'kt18' ? (op as Kt18Operative) : undefined;
-  const k21 = edition === 'kt21' ? (op as Kt21Operative) : undefined;
+  /** Replaces the plain name at the top. */
+  heading?: ReactNode;
+  /** A line under the heading. */
+  sub?: ReactNode;
+  /** Replaces the wounds number, for example by one with −/+. */
+  wounds?: ReactNode;
+  framed?: boolean;
+  /** Only the heading shows. */
+  collapsed?: boolean;
+  /** Extra rows after the portrait and stats. */
+  status?: ReactNode;
+  /** Extra rows at the end. */
+  children?: ReactNode;
+}
+
+export function OpCard(props: OpCardProps) {
+  const { op, edition, team, pack } = props;
   const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
-  const open = op.options?.filter((o) => !chosen.includes(o)) ?? [];
+  const wargear = props.selectedOptions ? equipmentFor(team, pack).filter((e) => props.selectedOptions?.includes(e.id)) : [];
+  const own = op.abilities.filter((a) => a.kind !== 'rule');
   return (
-    <article className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-      <header className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-800 bg-zinc-950/60 p-3">
-        <div className="min-w-0">
-          <h3 className="font-display text-xl uppercase leading-tight text-zinc-50">{props.title ?? op.name}</h3>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {k18?.cost !== undefined && <Chip tone="accent">{k18.cost} pts</Chip>}
-            {op.max && <Chip>max {op.max}</Chip>}
-            {op.baseSize && <Chip>⌀{op.baseSize}mm</Chip>}
-            {op.needsReview && <Chip tone="warn" title="Read from card images by OCR">Check vs card</Chip>}
-            {props.onEdit && (
-              <button type="button" onClick={props.onEdit} className="text-xs font-semibold text-accent hover:underline">Edit</button>
-            )}
-          </div>
-        </div>
-        <StatBar edition={edition} op={op} />
-      </header>
-      <div className="space-y-3 p-3">
-        {op.notes && <p className="rounded-md bg-yellow-900/30 px-2 py-1 text-xs text-yellow-200">{op.notes}</p>}
-        <WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} />
-        {!props.compact &&
-          [...op.abilities.filter((a) => a.kind !== 'rule'), ...chosen].map((a) => (
-            <div key={a.id}>
-              <div className="text-sm font-semibold text-zinc-100">
-                {a.name || 'Rule'}
-                {a.kind === 'action' && <span className="ml-1 text-xs text-accent">{a.ap ?? 1}AP</span>}
-              </div>
-              <RulesText text={a.text} />
+    <article className="card darkcard m-0 opcard h-100">
+      <div className="card-body m-0 p-1">
+        <div className="card-title m-0 p-1">{props.heading ?? <h2 className="m-0">{op.name}</h2>}</div>
+        {!props.collapsed && (
+          <>
+            {props.sub && <div className="p-1">{props.sub}</div>}
+            {op.notes && <p className="small m-0 p-1"><Icon name="exclamation-triangle" /> {op.notes}</p>}
+            <div className="row m-0 p-0">
+              <div className="col-5 m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>
+              <div className="col-7 p-0"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
             </div>
-          ))}
-        {!props.compact && <FoldedRules title="Faction rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />}
-        {!props.compact && <FoldedRules title={chosen.length ? 'Other options' : 'Options'} rules={open} />}
-        {k18?.specialisms?.length ? <div className="text-xs text-zinc-400">Specialisms: {k18.specialisms.join(', ')}</div> : null}
-        {k21?.specialisms?.length ? <div className="text-xs text-zinc-400">Specialisms: {k21.specialisms.join(', ')}</div> : null}
-        <div className="text-[11px] uppercase tracking-wide text-zinc-500">{op.keywords.join(', ')}</div>
+            {props.status}
+            <div className="pt-1"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} /></div>
+            <NameGrid title="Abilities" rules={own.filter((a) => a.kind !== 'action')} />
+            <NameGrid title="Unique Actions" rules={own.filter((a) => a.kind === 'action')} />
+            <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
+            <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />
+            <NameGrid title={edition === 'kt18' ? 'Wargear' : 'Equipment'} rules={wargear} />
+            {!props.selectedOptions && !!op.specialisms?.length && <div className="p-1 line-top-light"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
+            {props.children}
+          </>
+        )}
       </div>
+      {!props.collapsed && <div className="card-footer m-0 p-1"><em className="small text-uppercase">{op.keywords.join(', ')}</em></div>}
     </article>
   );
 }
 
+/** The grid KTDash lays its operative cards out in. */
+export function OpGrid({ children }: { children: ReactElement[] }) {
+  return (
+    <div className="row p-0 m-0">
+      {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-0">{c}</div>)}
+    </div>
+  );
+}
+
+/** KTDash's folding "Notes" at the bottom of a card. */
+export function CardNotes({ children, filled }: { children: ReactNode; filled: boolean }) {
+  const [open, setOpen] = useState(filled);
+  return (
+    <div className="p-1 line-top-light">
+      <h6 className="m-0"><button type="button" className="kt-plain" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'chevron-down' : 'chevron-right'} /> Notes</button></h6>
+      {open && children}
+    </div>
+  );
+}

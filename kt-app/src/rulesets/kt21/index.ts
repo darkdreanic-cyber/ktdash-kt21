@@ -110,6 +110,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
         maxWounds: w, wounds: w, incapacitated: false, activated: false, order: 'conceal' as const,
+        weaponIds: ro.weaponIds, equipmentIds: ro.equipmentIds,
       };
     });
   },

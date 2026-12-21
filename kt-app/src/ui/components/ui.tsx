@@ -1,164 +1,261 @@
-// Small UI primitives tuned for tabletop use: big tap targets, high contrast, few modals.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
+import { ROOT } from '../../site.ts';
+import { useApp } from '../../store/appStore.ts';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
   return c.filter(Boolean).join(' ');
 }
 
-type BtnKind = 'primary' | 'ghost' | 'danger' | 'subtle';
+/** Font Awesome 5 icon, e.g. "users" or "far question-circle". Decorative: the control around it needs its own name. */
+export function Icon({ name, className }: { name: string; className?: string }) {
+  const [set, icon] = name.includes(' ') ? name.split(' ') : ['fas', name];
+  return <i className={cx(set, `fa-${icon}`, 'fa-fw', className)} aria-hidden="true" />;
+}
 
 export function Button(props: {
-  children: ReactNode;
-  onClick?: () => void;
-  kind?: BtnKind;
-  disabled?: boolean;
-  title?: string;
-  className?: string;
-  type?: 'button' | 'submit';
+  children: ReactNode; onClick?: () => void; kind?: 'primary' | 'secondary' | 'danger'; small?: boolean; disabled?: boolean; title?: string; className?: string;
 }) {
-  const kind = props.kind ?? 'subtle';
   return (
     <button
-      type={props.type ?? 'button'}
-      title={props.title}
-      disabled={props.disabled}
-      onClick={props.onClick}
-      className={cx(
-        'inline-flex min-h-10 items-center justify-center gap-1 rounded-lg px-3 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-40',
-        kind === 'primary' && 'bg-accent text-black hover:brightness-110',
-        kind === 'subtle' && 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700',
-        kind === 'ghost' && 'text-zinc-300 hover:bg-zinc-800',
-        kind === 'danger' && 'bg-red-900/60 text-red-100 hover:bg-red-800',
-        props.className,
-      )}
+      type="button" title={props.title} disabled={props.disabled} onClick={props.onClick}
+      className={cx('btn', `btn-${props.kind ?? 'secondary'}`, props.small && 'btn-sm', props.className)}
     >
       {props.children}
     </button>
   );
 }
 
-export function Chip(props: { children: ReactNode; tone?: 'default' | 'accent' | 'warn' | 'bad' | 'ok'; title?: string }) {
-  const tone = props.tone ?? 'default';
+export function Badge(props: { children: ReactNode; tone?: 'warn' | 'bad' | 'accent'; title?: string }) {
+  const tone = props.tone === 'warn' ? 'bg-warning text-dark' : props.tone === 'bad' ? 'bg-danger' : props.tone === 'accent' ? 'orange' : 'bg-secondary';
+  return <span title={props.title} className={cx('badge fw-normal me-1', tone)}>{props.children}</span>;
+}
+
+/** KTDash's orange title bar, with an optional "..." menu and a line under the title. */
+export function TitleBar(props: { icon?: string; children: ReactNode; menu?: MenuItem[]; sub?: ReactNode }) {
+  const title = <>{props.icon && <Icon name={props.icon} />} {props.children}</>;
+  if (!props.menu && !props.sub) return <h1 className="orange">{title}</h1>;
   return (
-    <span
-      title={props.title}
-      className={cx(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold',
-        tone === 'default' && 'bg-zinc-800 text-zinc-300',
-        tone === 'accent' && 'bg-accent/20 text-orange-300',
-        tone === 'warn' && 'bg-yellow-900/50 text-yellow-200',
-        tone === 'bad' && 'bg-red-900/50 text-red-200',
-        tone === 'ok' && 'bg-green-900/40 text-green-200',
+    <div className="orange container-fluid">
+      <div className="d-flex">
+        <h1 className="m-0 p-0 flex-grow-1 text-break">{title}</h1>
+        {props.menu && <div className="h3 m-0 p-0"><Menu label="More" items={props.menu} /></div>}
+      </div>
+      {props.sub && <div>{props.sub}</div>}
+    </div>
+  );
+}
+
+export interface MenuItem {
+  icon: string;
+  label: string;
+  onClick?: () => void;
+  href?: string;
+  disabled?: boolean;
+}
+
+/** KTDash's "..." menu. */
+export function Menu({ items, label }: { items: MenuItem[]; label: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [open]);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) return;
+    const all = [...(root.current?.querySelectorAll<HTMLElement>('.dropdown-item:not(:disabled)') ?? [])];
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      setOpen(false);
+      root.current?.querySelector('button')?.focus();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      all[(at + (e.key === 'ArrowDown' ? 1 : all.length - (at < 0 ? 0 : 1))) % all.length]?.focus();
+    }
+  };
+  return (
+    <div className="btn-group" ref={root} onKeyDown={onKeyDown}>
+      <button type="button" className="kt-plain kt-tap" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name="ellipsis-h" />
+      </button>
+      {open && (
+        <ul className="dropdown-menu dropdown-menu-dark dropdown-menu-end show" data-bs-popper="none">
+          {items.map((i) => {
+            const body = <><Icon name={i.icon} /> {i.label}</>;
+            return (
+              <li key={i.label}>
+                {i.href
+                  ? <a className="dropdown-item p-1" href={i.href} onClick={() => setOpen(false)}>{body}</a>
+                  : <button type="button" className="dropdown-item p-1" disabled={i.disabled} onClick={() => { root.current?.querySelector('button')?.focus(); setOpen(false); i.onClick?.(); }}>{body}</button>}
+              </li>
+            );
+          })}
+        </ul>
       )}
+    </div>
+  );
+}
+
+export function Loading({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="center" role="status">
+      <br />
+      <i className="fas fa-undo-alt fa-fw rotate" aria-hidden="true" /><br />
+      {children}
+    </h3>
+  );
+}
+
+/** A line of text where a list would be. */
+export function Empty({ children }: { children: ReactNode }) {
+  return <div className="p-2">{children}</div>;
+}
+
+/** KTDash's square −/+ around a number. */
+export function Stepper(props: { value: number; onChange: (v: number) => void; label: string; min?: number; max?: number }) {
+  const { value, min = 0, max = 99 } = props;
+  const button = (by: number, icon: string, word: string) => (
+    <button
+      type="button" className="kt-plain kt-tap small" aria-label={`${word} ${props.label}`} disabled={by < 0 ? value <= min : value >= max}
+      onClick={() => props.onChange(Math.min(max, Math.max(min, value + by)))}
     >
-      {props.children}
+      <Icon name={`far ${icon}`} />
+    </button>
+  );
+  return (
+    <span className="text-nowrap" style={{ touchAction: 'manipulation' }}>
+      {button(-1, 'minus-square', 'Decrease')} <span aria-live="polite">{value}</span> {button(1, 'plus-square', 'Increase')}
     </span>
   );
 }
 
-export function Card(props: { children: ReactNode; className?: string; onClick?: () => void }) {
-  return (
-    <div
-      onClick={props.onClick}
-      className={cx('rounded-xl border border-zinc-800 bg-zinc-900/70 p-3', props.onClick && 'cursor-pointer hover:border-zinc-600', props.className)}
-    >
-      {props.children}
-    </div>
-  );
+export interface TabOption<T extends string> {
+  value: T;
+  label: ReactNode;
 }
 
-export function SectionTitle(props: { children: ReactNode; right?: ReactNode }) {
+export function Tabs<T extends string>(props: { value: T; options: TabOption<T>[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div className="mb-2 mt-4 flex items-center justify-between gap-2">
-      <h2 className="font-display text-lg uppercase text-zinc-200">{props.children}</h2>
-      {props.right}
-    </div>
-  );
-}
-
-export function Empty(props: { children: ReactNode }) {
-  return <div className="rounded-xl border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-400">{props.children}</div>;
-}
-
-/** Big +/- stepper for wounds, CP and VP. */
-export function Stepper(props: { value: number; onChange: (v: number) => void; min?: number; max?: number; label?: string; size?: 'sm' | 'lg' }) {
-  const { value, min = 0, max = 99 } = props;
-  const big = props.size === 'lg';
-  const step = (by: number) => {
-    const next = Math.min(max, Math.max(min, value + by));
-    if (next !== value) props.onChange(next);
-  };
-  return (
-    <div className="flex items-center gap-1">
-      {props.label && <span className="mr-1 text-xs uppercase text-zinc-400">{props.label}</span>}
-      <button
-        type="button"
-        aria-label={`decrease ${props.label ?? ''}`}
-        onClick={() => step(-1)}
-        className={cx('rounded-lg bg-zinc-800 font-bold hover:bg-zinc-700 active:scale-95', big ? 'h-12 w-12 text-2xl' : 'h-9 w-9 text-lg')}
-      >
-        −
-      </button>
-      <span className={cx('tabular min-w-8 text-center font-display', big ? 'text-3xl' : 'text-xl')}>{value}</span>
-      <button
-        type="button"
-        aria-label={`increase ${props.label ?? ''}`}
-        onClick={() => step(1)}
-        className={cx('rounded-lg bg-zinc-800 font-bold hover:bg-zinc-700 active:scale-95', big ? 'h-12 w-12 text-2xl' : 'h-9 w-9 text-lg')}
-      >
-        +
-      </button>
-    </div>
-  );
-}
-
-export function Tabs<T extends string>(props: { value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void }) {
-  return (
-    <div className="scroll-thin flex gap-1 overflow-x-auto border-b border-zinc-800 pb-1">
+    <ul className="nav nav-tabs" role="tablist" aria-label={props.label}>
       {props.options.map((o) => (
-        <button
-          type="button"
-          key={o.value}
-          onClick={() => props.onChange(o.value)}
-          className={cx(
-            'whitespace-nowrap rounded-t-lg px-3 py-2 text-sm font-semibold',
-            props.value === o.value ? 'bg-zinc-800 text-accent' : 'text-zinc-400 hover:text-zinc-200',
-          )}
-        >
-          {o.label}
-          {o.count !== undefined && <span className="ml-1 text-xs text-zinc-500">{o.count}</span>}
-        </button>
+        <li key={o.value} className="nav-item m-0 p-0 dark" role="presentation">
+          <button
+            type="button" role="tab" aria-selected={props.value === o.value} onClick={() => props.onChange(o.value)}
+            className={cx('nav-link', props.value === o.value ? 'active' : 'dark')}
+          >
+            {o.label}
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
-export function Modal(props: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [props]);
+export function Modal(props: { title: ReactNode; icon?: string; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; flush?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  // Before the element is removed: only then does closing it give the focus back
+  useLayoutEffect(() => {
+    const d = ref.current;
+    const { classList, clientWidth } = document.documentElement;
+    classList.toggle('kt-scrollbar', innerWidth > clientWidth);
+    d?.showModal();
+    return () => d?.close();
+  }, []);
   // Close on a press that starts and ends on the backdrop, not on a text selection dragged out of the dialog.
   const pressedBackdrop = useRef(false);
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center"
+    <dialog
+      ref={ref} aria-labelledby={titleId} className={cx('kt-modal', props.wide && 'kt-wide')}
+      onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); props.onClose(); } }}
       onMouseDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (pressedBackdrop.current && e.target === e.currentTarget) props.onClose(); }}
     >
-      <div
-        role="dialog" aria-modal="true" aria-label={props.title}
-        className={cx('max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-zinc-700 bg-zinc-900 p-4 sm:rounded-2xl', props.wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-xl uppercase">{props.title}</h3>
-          <Button kind="ghost" onClick={props.onClose}>Close</Button>
+      <div className="modal-content dark">
+        <div className="modal-header orange">
+          <div>
+            <h5 className="modal-title" id={titleId}>{props.icon && <Icon name={props.icon} />} {props.title}</h5>
+            {props.sub}
+          </div>
+          <button type="button" className="btn-close" aria-label="Close" onClick={props.onClose} />
         </div>
-        {props.children}
+        <div className={cx('modal-body dark', props.flush ? 'p-0' : 'p-1')}>{props.children}</div>
+        {props.footer && <div className="modal-footer dark p-1">{props.footer}</div>}
       </div>
-    </div>
+    </dialog>
+  );
+}
+
+/** Shows what `showPopup` in the app store was given: a rule, or a picture. */
+export function PopupHost() {
+  const popup = useApp((s) => s.popup);
+  const showPopup = useApp((s) => s.showPopup);
+  if (!popup) return null;
+  return (
+    <Modal title={popup.title} icon={popup.image ? 'camera' : 'far question-circle'} wide={!!popup.image} flush={!!popup.image} onClose={() => showPopup(null)}>
+      {popup.image
+        ? <img src={popup.image} alt={popup.title} width="100%" onError={noImage} />
+        : typeof popup.body === 'string' ? <RulesText text={popup.body} /> : popup.body}
+    </Modal>
+  );
+}
+
+/** Something that opens a popup, looking like the words it is made of. */
+export function PopupButton(props: { title: string; body: ReactNode; children?: ReactNode; className?: string; /** Wraps like text; a <button> can't. */ inline?: boolean }) {
+  const showPopup = useApp((s) => s.showPopup);
+  const open = () => showPopup({ title: props.title, body: props.body });
+  if (props.inline) {
+    return (
+      <span
+        role="button" tabIndex={0} aria-haspopup="dialog" className={cx('pointer', props.className)} onClick={open}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
+      >
+        {props.children}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button" className={cx('kt-plain', props.className)} aria-label={props.children ? undefined : `About ${props.title}`} aria-haspopup="dialog"
+      onClick={open}
+    >
+      {props.children ?? <Icon name="far question-circle" />}
+    </button>
+  );
+}
+
+const NO_IMAGE = `${ROOT}img/noimg.jpg`;
+
+function noImage(e: { currentTarget: HTMLImageElement }): void {
+  if (!e.currentTarget.src.endsWith('/noimg.jpg')) e.currentTarget.src = NO_IMAGE;
+}
+
+export function portraitUrl(...choices: (string | undefined)[]): string {
+  const path = choices.find(Boolean);
+  return path ? `${ROOT}img/portraits/${path.split('/').map(encodeURIComponent).join('/')}` : NO_IMAGE;
+}
+
+/** The picture on top of a faction, kill team or roster card. */
+export function CardImage({ src, height = 270 }: { src: string; height?: number }) {
+  return <img className="card-img-top" alt="" loading="lazy" src={src} onError={noImage} style={{ height, objectPosition: 'center top', objectFit: 'cover' }} />;
+}
+
+/** An operative's picture; tapping it shows it in full. */
+export function OpPortrait({ src, name, framed }: { src: string; name: string; framed?: boolean }) {
+  const showPopup = useApp((s) => s.showPopup);
+  return (
+    <button type="button" className="kt-plain d-block w-100" aria-label={`Picture of ${name}`} onClick={() => showPopup({ title: name, image: src })}>
+      <img className={cx('kt-portrait', framed && 'kt-framed')} src={src} alt="" loading="lazy" onError={noImage} />
+    </button>
   );
 }
 
@@ -178,69 +275,83 @@ export function useDraft(value: string, onChange: (v: string) => void) {
   };
 }
 
-export function DraftInput({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void; className?: string; placeholder?: string; 'aria-label'?: string }) {
-  return <input {...rest} {...useDraft(value, onChange)} />;
-}
-
-export function DraftTextarea({ value, onChange, ...rest }: { value: string; onChange: (v: string) => void; className?: string; placeholder?: string; 'aria-label'?: string }) {
-  return <textarea {...rest} {...useDraft(value, onChange)} />;
-}
-
-/** A button that picks .json files. Clears itself, so the same file can be picked again after a change. */
-export function FileButton(props: { children: ReactNode; multiple?: boolean; onFiles: (files: File[]) => void }) {
+export function DraftTextarea(props: { value: string; onChange: (v: string) => void; label: string; rows: number; placeholder?: string }) {
   return (
-    <label className="inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-zinc-800 px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-accent hover:bg-zinc-700">
-      {props.children}
-      <input
-        type="file" accept=".json,application/json" multiple={props.multiple} className="sr-only"
-        onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = '';
-          if (files.length) props.onFiles(files);
-        }}
-      />
-    </label>
+    <textarea
+      {...useDraft(props.value, props.onChange)} aria-label={props.label} rows={props.rows} placeholder={props.placeholder}
+      className="darkcard d-block" style={{ border: '1px solid #CCC', width: '100%', color: '#EEE' }}
+    />
   );
 }
 
-export function TextInput(props: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string; label?: string }) {
+/** Lets the person pick .json files; resolves with nothing when they cancel. */
+export function pickFiles(multiple = false): Promise<File[]> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.multiple = multiple;
+    input.onchange = () => resolve([...(input.files ?? [])]);
+    input.oncancel = () => resolve([]);
+    input.click();
+  });
+}
+
+export function TextInput(props: { value: string; onChange: (v: string) => void; label: string; hideLabel?: boolean; placeholder?: string; type?: 'search'; className?: string }) {
   return (
-    <label className={cx('flex flex-col gap-1 text-xs text-zinc-400', props.className)}>
-      {props.label}
+    <label className={cx('d-block', props.className)}>
+      <span className={props.hideLabel ? 'visually-hidden' : 'h6 cinzel'}>{props.label}</span>
       <input
-        value={props.value}
-        placeholder={props.placeholder}
+        type={props.type ?? 'text'} className="form-control" value={props.value} placeholder={props.placeholder}
         onChange={(e) => props.onChange(e.target.value)}
-        className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-accent"
       />
     </label>
   );
 }
 
-export function Select<T extends string | number>(props: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label?: string; className?: string }) {
+export function Select<T extends string | number>(props: { value: T; onChange: (v: T) => void; options: { value: T; label: string; group?: string }[]; label: string; hideLabel?: boolean; className?: string }) {
+  const option = (o: { value: T; label: string }) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>;
+  const groups = [...new Set(props.options.map((o) => o.group).filter((g) => g !== undefined))];
   return (
-    <label className={cx('flex flex-col gap-1 text-xs text-zinc-400', props.className)}>
-      {props.label}
+    <label className={cx('d-block', props.className)}>
+      <span className={props.hideLabel ? 'visually-hidden' : 'h6 cinzel'}>{props.label}</span>
       <select
-        value={String(props.value)}
+        className="form-select" value={String(props.value)}
         onChange={(e) => {
-          const raw = e.target.value;
-          const opt = props.options.find((o) => String(o.value) === raw);
+          const opt = props.options.find((o) => String(o.value) === e.target.value);
           if (opt) props.onChange(opt.value);
         }}
-        className="min-h-10 rounded-lg border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100 outline-none focus:border-accent"
       >
-        {props.options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)}>
-            {o.label}
-          </option>
-        ))}
+        {props.options.filter((o) => o.group === undefined).map(option)}
+        {groups.map((g) => <optgroup key={g} label={g}>{props.options.filter((o) => o.group === g).map(option)}</optgroup>)}
       </select>
     </label>
   );
 }
 
+export function Checkbox(props: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
+  return (
+    <label className="pointer">
+      <input type="checkbox" checked={props.checked} onChange={(e) => props.onChange(e.target.checked)} /> {props.children}
+    </label>
+  );
+}
+
 /** Render rules text, turning KT21 [CIRCLE]-style tokens into glyphs and keeping line breaks. */
-export function RulesText(props: { text: string; className?: string }) {
-  return <p className={cx('whitespace-pre-line text-sm leading-relaxed text-zinc-300', props.className)}>{glyphify(props.text)}</p>;
+export function RulesText({ text }: { text: string }) {
+  return <p className="kt-rules p-1 m-0">{glyphify(text)}</p>;
+}
+
+/** KTDash's ploy and equipment entries: a line above, the name left, its cost or type right, the text below. */
+export function RuleEntry(props: { name: ReactNode; right?: ReactNode; text: string; children?: ReactNode }) {
+  return (
+    <div className="mb-3">
+      <div className="line-top-light d-flex justify-content-between">
+        <h5 className="m-0">{props.name}</h5>
+        {props.right && <span className="text-end ps-2 pe-2">{props.right}</span>}
+      </div>
+      <RulesText text={props.text} />
+      {props.children}
+    </div>
+  );
 }

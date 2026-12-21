@@ -9,7 +9,7 @@ import type { DataPack, EquipmentItem, Kt24Operative, Kt24Team, Kt24WeaponProfil
 import { DATA_SCHEMA_VERSION } from '../../src/core/types.ts';
 import { slug, uniqueIds } from '../../src/core/ids.ts';
 
-interface Team { killteamId: string; factionId: string; killteamName: string; composition: string; archetypes: string; isPublished?: boolean }
+interface Team { killteamId: string; factionId: string; killteamName: string; description?: string; composition: string; archetypes: string; isPublished?: boolean }
 interface OpType { opTypeId: string; killteamId: string; opTypeName: string; MOVE: string; APL: number; SAVE: string; WOUNDS: number; keywords: string; basesize: number }
 interface Wep { wepId: string; opTypeId: string; wepName: string; wepType: string; isDefault: boolean }
 interface Profile { wepId: string; profileName: string; ATK: string; HIT: string; DMG: string; WR: string }
@@ -18,9 +18,10 @@ interface Option { optionId: string; opTypeId: string; optionName: string; descr
 interface Equipment { eqId: string; killteamId: string | null; eqName: string; description: string; effects: string }
 interface RawPloy { ployId: string; killteamId: string; ployType: string; ployName: string; description: string }
 export interface KtdashSeed {
-  factions: { factionId: string; factionName: string }[];
+  factions: { factionId: string; factionName: string; description?: string }[];
   killteams: Team[]; optypes: OpType[]; weapons: Wep[]; weaponprofiles: Profile[]; abilities: Ability[]; options: Option[];
   equipments: Equipment[]; ploys: RawPloy[];
+  weaponrules?: { ruleName: string; description: string }[];
 }
 
 function n(v: unknown): number {
@@ -121,9 +122,18 @@ function groupBy<T>(items: T[], key: (x: T) => string): (k: string) => T[] {
   return (k) => m.get(k) ?? [];
 }
 
+/** In vjosset's list, but not KT24 weapon rules. */
+const NOT_KT24 = /^(Armor Piercing|Mortal Wounds)/;
+
+/** His short explanations, once per rule. */
+function explanations(rules: KtdashSeed['weaponrules'] = []): DataPack['weaponRules'] {
+  const byName = new Map(rules.filter((r) => !NOT_KT24.test(r.ruleName)).map((r) => [r.ruleName, markdownToText(r.description)]));
+  return byName.size ? [...byName].map(([rule, text]) => ({ name: rule, text })) : undefined;
+}
+
 const OPTION_GROUPS: Record<string, string> = { '[CT]': 'Chapter Tactic:', '[BOT]': 'Boon of Tzeentch:' };
 
-export function convertKtdash24(seed: KtdashSeed, universal: Equipment[]): Pick<DataPack, 'factions' | 'teams' | 'universalEquipment'> {
+export function convertKtdash24(seed: KtdashSeed, universal: Equipment[]): Pick<DataPack, 'factions' | 'teams' | 'universalEquipment' | 'weaponRules'> {
   const opsOf = groupBy(seed.optypes, (o) => o.killteamId);
   const weaponsOf = groupBy(seed.weapons, (w) => w.opTypeId);
   const profilesOf = groupBy(seed.weaponprofiles, (p) => p.wepId);
@@ -176,6 +186,7 @@ export function convertKtdash24(seed: KtdashSeed, universal: Equipment[]): Pick<
       keyword: operatives[0].keywords[0],
       archetypes: k.archetypes.split('/').map((a) => a.trim().replace(' And ', ' & ')).filter(Boolean),
       composition: markdownToText(k.composition) || undefined,
+      description: markdownToText(k.description ?? '') || undefined,
       operatives,
       ploys: ploysOf(k.killteamId).map((p) => ({
         id: p.ployId, name: name(p.ployName), kind: p.ployType === 'S' ? 'strategy' as const : 'firefight' as const, cp: 1, text: markdownToText(p.description),
@@ -185,9 +196,12 @@ export function convertKtdash24(seed: KtdashSeed, universal: Equipment[]): Pick<
     };
   });
   return {
-    factions: seed.factions.filter((f) => teams.some((t) => t.factionId === f.factionId)).map((f) => ({ id: f.factionId, name: name(f.factionName) })),
+    factions: seed.factions.filter((f) => teams.some((t) => t.factionId === f.factionId)).map((f) => ({
+      id: f.factionId, name: name(f.factionName), description: markdownToText(f.description ?? '') || undefined,
+    })),
     teams,
     universalEquipment: universal.map((e) => equipment(e, 'Universal Equipment')),
+    weaponRules: explanations(seed.weaponrules),
   };
 }
 

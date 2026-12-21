@@ -1,128 +1,157 @@
-import { useEffect } from 'react';
-import { EDITIONS, EDITION_LABEL, type Edition } from './core/types.ts';
-import { ruleset } from './rulesets/index.ts';
-import { HOSTED, KTDASH } from './site.ts';
+import { useEffect, useState } from 'react';
+import { db } from './core/db.ts';
+import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { syncBundledPacks } from './data/packs.ts';
-import { useApp, type Tab } from './store/appStore.ts';
+import { ruleset } from './rulesets/index.ts';
+import { HOSTED, KTDASH, ROOT } from './site.ts';
+import { useApp } from './store/appStore.ts';
 import { useMatch } from './store/matchStore.ts';
-import { cx } from './ui/components/ui.tsx';
-import { DataScreen } from './ui/screens/Data.tsx';
-import { GameScreen } from './ui/screens/Game.tsx';
-import { KtDashScreen } from './ui/screens/KtDash.tsx';
+import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
+import { Icon, PopupHost, cx } from './ui/components/ui.tsx';
+import { DashboardScreen } from './ui/screens/Dashboard.tsx';
+import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
 import { MapsScreen } from './ui/screens/Maps.tsx';
-import { RostersScreen } from './ui/screens/Rosters.tsx';
-import { RulesScreen } from './ui/screens/Rules.tsx';
-import { TeamsScreen } from './ui/screens/Teams.tsx';
+import { RosterScreen, RostersScreen } from './ui/screens/Rosters.tsx';
+import { DiceScreen, RulesScreen } from './ui/screens/Rules.tsx';
+import { SettingsScreen } from './ui/screens/Settings.tsx';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'teams', label: 'Teams', icon: '◈' },
-  { id: 'rosters', label: 'Rosters', icon: '☰' },
-  { id: 'game', label: 'Game', icon: '⚔' },
-  { id: 'rules', label: 'Rules', icon: '§' },
-  { id: 'maps', label: 'Maps', icon: '▦' },
-  { id: 'data', label: 'Data', icon: '⇅' },
+const NAV: { page: Page; also?: Page[]; label: string; icon: string }[] = [
+  { page: 'factions', also: ['faction', 'team'], label: 'Factions', icon: 'book-dead' },
+  { page: 'dashboard', label: 'Dashboard', icon: 'dice' },
+  { page: 'rosters', also: ['roster'], label: 'My Rosters', icon: 'users' },
+  { page: 'maps', label: 'Maps', icon: 'map' },
+  { page: 'rules', label: 'Rules', icon: 'book' },
+  { page: 'dice', label: 'Dice', icon: 'dice-d6' },
+  { page: 'settings', label: 'Settings', icon: 'cogs' },
 ];
 
-export function App() {
-  const { edition, setEdition, tab, setTab, toast, notify, syncDone } = useApp();
+/** On the published site KT21 and the maps are KTDash's, so they are links instead of a second copy. */
+const KT21_PAGES: Partial<Record<Page, string>> = {
+  factions: KTDASH.factions, dashboard: KTDASH.dashboard, rosters: KTDASH.rosters, maps: KTDASH.maps, rules: KTDASH.rules, settings: `${ROOT}settings.html`,
+};
+
+function Nav({ route }: { route: Route }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [route]);
+  const { edition, page } = route;
   const match = useMatch((s) => s.match);
-  const closeMatch = useMatch((s) => s.close);
-  useEffect(() => {
-    syncBundledPacks()
-      .then((changed) => { if (changed.length) notify(`Loaded ${changed.join(', ')}`); })
-      .catch((e: Error) => notify(`Kill team data could not be saved: ${e.message}`))
-      .finally(syncDone);
-  }, [notify, syncDone]);
+  // The dashboard link goes back to the game you were playing
+  const hrefOf = (p: Page) => routeHref({ edition, page: p, id: p === 'dashboard' && page !== p && match?.edition === edition ? match.id : undefined });
+  const inKtDash = HOSTED && edition === 'kt21';
+  const items = NAV.filter((n) => !(HOSTED && n.page === 'maps' && edition === 'kt18'));
+  return (
+    <nav className="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
+      <a className="navbar-brand" href={HOSTED ? KTDASH.home : routeHref({ edition, page: 'factions' })}>
+        <h1 className="d-inline"><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
+      </a>
+      <span className="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
+        {EDITIONS.map((e) => (
+          <a
+            key={e} title={EDITION_LABEL[e]} aria-current={e === edition ? 'true' : undefined}
+            href={HOSTED && e === 'kt21' && !inKtDash ? KTDASH.home : routeHref(HOSTED && inKtDash && page === 'dice' ? { edition: e, page: 'dice' } : inEdition(route, e))}
+          >
+            {ruleset(e).short}
+          </a>
+        ))}
+      </span>
+      <button type="button" className="navbar-toggler p-1 m-0 shadow-none" aria-controls="navbarNav" aria-expanded={open} aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
+        <Icon name="bars" />
+      </button>
+      <div className={cx('navbar-collapse collapse', open && 'show')} id="navbarNav">
+        <ul className="navbar-nav ms-auto">
+          {items.map((n) => {
+            const active = n.page === page || !!n.also?.includes(page);
+            const elsewhere = inKtDash ? KT21_PAGES[n.page] : HOSTED && n.page === 'maps' ? KTDASH.maps : undefined;
+            return (
+              <li key={n.page} className="nav-item">
+                <a className={cx('nav-link', active && 'active')} aria-current={active ? 'page' : undefined} href={elsewhere ?? hrefOf(n.page)} onClick={() => setOpen(false)}>
+                  <Icon name={n.icon} />&nbsp;{n.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+function Screen({ route }: { route: Route }) {
+  const { edition, id, packId } = route;
+  switch (route.page) {
+    case 'faction': return <FactionScreen edition={edition} id={id!} />;
+    case 'team': return <TeamScreen edition={edition} id={id!} packId={packId} />;
+    case 'rosters': return <RostersScreen edition={edition} />;
+    case 'roster': return <RosterScreen edition={edition} id={id!} />;
+    case 'dashboard': return <DashboardScreen edition={edition} id={id} />;
+    case 'maps': return <MapsScreen edition={edition} />;
+    case 'rules': return <RulesScreen edition={edition} />;
+    case 'dice': return <DiceScreen edition={edition} />;
+    case 'settings': return <SettingsScreen />;
+    default: return <FactionsScreen edition={edition} />;
+  }
+}
+
+/** On the published site this app has no pages for KT21 but the dice calculator, and no maps. */
+function shown(route: Route): Route {
+  if (!HOSTED) return route;
+  if (route.edition === 'kt21') return { edition: 'kt21', page: 'dice' };
+  return route.page === 'maps' ? { edition: route.edition, page: 'factions' } : route;
+}
+
+function Toast() {
+  const toast = useApp((s) => s.toast);
+  const notify = useApp((s) => s.notify);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => notify(null), 3500);
     return () => clearTimeout(t);
   }, [toast, notify]);
-  // On the published site KT21 and the maps are KTDash's, so they are links instead of a second copy.
-  const inKtDash = HOSTED && edition === 'kt21';
-  const tabs = inKtDash ? [] : HOSTED ? TABS.filter((t) => t.id !== 'maps') : TABS;
-  const mapsLink = HOSTED && edition === 'kt24';
-  const screen = HOSTED && tab === 'maps' ? 'teams' : tab;
-  const switchEdition = (e: Edition) => {
-    if (match && match.edition !== e) closeMatch();
-    setEdition(e);
-  };
+  return <div role="status">{toast && <div className="kt-toast">{toast}</div>}</div>;
+}
+
+export function App() {
+  const route = shown(useApp((s) => s.route));
+  const notify = useApp((s) => s.notify);
+  const syncDone = useApp((s) => s.syncDone);
+  const blocked = useApp((s) => s.blocked);
+  useEffect(() => {
+    const sync = async () => {
+      const first = !(await db.packs.count()); // a first visit needs no message: the kill teams simply appear
+      const { changed } = await syncBundledPacks();
+      if (changed.length && !(HOSTED && first)) notify(`Updated: ${changed.join(', ')}`);
+    };
+    sync()
+      .catch((e: Error) => {
+        if (db.isOpen()) notify(`Kill team data could not be saved: ${e.message}`);
+        else useApp.setState({ blocked: true });
+      })
+      .finally(syncDone);
+  }, [notify, syncDone]);
   return (
-    <div className="flex h-full flex-col">
-      <header className="border-b border-zinc-800 bg-zinc-950 px-3 pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 py-2">
-          {HOSTED ? (
-            <a href={KTDASH.home} className="font-display text-xl uppercase tracking-wider text-accent">← KTDash</a>
-          ) : (
-            <div className="font-display text-xl uppercase tracking-wider text-accent">KT App</div>
-          )}
-          <div className="ml-auto flex rounded-lg bg-zinc-900 p-1" role="group" aria-label="Edition">
-            {EDITIONS.map((e) => (
-              <button
-                type="button"
-                key={e}
-                title={EDITION_LABEL[e]}
-                aria-pressed={edition === e}
-                onClick={() => switchEdition(e)}
-                className={cx('min-h-9 rounded-md px-3 text-sm font-bold', edition === e ? 'bg-accent text-black' : 'text-zinc-400 hover:text-zinc-100')}
-              >
-                {ruleset(e).short}
-              </button>
-            ))}
-          </div>
-          <nav className="hidden w-full gap-1 md:flex">
-            {tabs.map((t) => (
-              <button
-                type="button"
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className={cx('rounded-t-lg px-4 py-2 text-sm font-semibold', screen === t.id ? 'bg-zinc-900 text-accent' : 'text-zinc-400 hover:text-zinc-100')}
-              >
-                {t.label}
-              </button>
-            ))}
-            {mapsLink && <a href={KTDASH.maps} className="rounded-t-lg px-4 py-2 text-sm font-semibold text-zinc-400 hover:text-zinc-100">Maps ↗</a>}
-          </nav>
-        </div>
-      </header>
-      <main className="flex-1 overflow-y-auto px-3 pb-24 pt-3 md:pb-6">
-        <div className="mx-auto max-w-6xl">
-          {inKtDash ? <KtDashScreen /> : (
-            <>
-              {screen === 'teams' && <TeamsScreen />}
-              {screen === 'rosters' && <RostersScreen />}
-              {screen === 'game' && <GameScreen key={edition} />}
-              {screen === 'rules' && <RulesScreen />}
-              {screen === 'maps' && <MapsScreen />}
-              {screen === 'data' && <DataScreen />}
-            </>
-          )}
-        </div>
-      </main>
-      <nav className={cx('safe-bottom fixed inset-x-0 bottom-0 grid auto-cols-fr grid-flow-col border-t border-zinc-800 bg-zinc-950 md:hidden', !tabs.length && 'hidden')}>
-        {tabs.map((t) => (
-          <button
-            type="button"
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={cx('flex min-h-14 flex-col items-center justify-center text-[11px] font-semibold', screen === t.id ? 'text-accent' : 'text-zinc-400')}
-          >
-            <span className="text-lg leading-none">{t.icon}</span>
-            {t.label}
-          </button>
-        ))}
-        {mapsLink && (
-          <a href={KTDASH.maps} className="flex min-h-14 flex-col items-center justify-center text-[11px] font-semibold text-zinc-400">
-            <span className="text-lg leading-none">▦</span>
-            Maps
-          </a>
-        )}
-      </nav>
-      {toast && (
-        <div className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-md rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm shadow-xl md:bottom-6" role="status">
-          {toast}
-        </div>
+    <>
+      <Nav route={route} />
+      {/* A new page starts afresh; the dashboard stays while its address gets the id of the game just started */}
+      {blocked && (
+        <p className="p-2 m-0" role="alert">
+          <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so the kill teams, rosters and games can't be
+          shown. Allow cookies and site data for it, then reload the page. The <a href={routeHref({ edition: route.edition, page: 'rules' })}>rules</a> and
+          the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a> work without.
+        </p>
       )}
-    </div>
+      {(!blocked || route.page === 'rules' || route.page === 'dice') && <Screen key={route.page === 'dashboard' ? `${route.edition}/dashboard` : routeHref(route)} route={route} />}
+      <div className="footer noprint">
+        <br />
+        <hr />
+        <div className="container-fluid">
+          {HOSTED && <><a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a> &nbsp;&nbsp;&nbsp;</>}
+          <a href={HOSTED && route.edition === 'kt21' ? `${ROOT}settings.html#backup` : routeHref({ edition: route.edition, page: 'settings' })}><Icon name="save" /> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
+          <span className="greytext">KTDash {ruleset(route.edition).short} &middot; Unofficial {EDITION_LABEL[route.edition]} fan tool &middot; Your rosters stay in this browser</span>
+        </div>
+        <br />
+      </div>
+      <PopupHost />
+      <Toast />
+    </>
   );
 }
