@@ -1329,7 +1329,7 @@
 
 	function validateBackup(data) {
 		if (!data || data.app !== 'ktdash-offline-kt21' || !Array.isArray(data.rosters)) {
-			throw new Error('This is not a KTDash Offline (KT2021) roster file');
+			throw new Error('This is not a KTDash KT21 roster or backup file');
 		}
 	}
 
@@ -1519,7 +1519,7 @@
 				try {
 					resolve(JSON.parse(fr.result));
 				} catch (e) {
-					reject(new Error('This file is not a KTDash Offline roster file'));
+					reject(new Error('This is not a KTDash KT21 roster or backup file'));
 				}
 			};
 			fr.onerror = function () { reject(fr.error || new Error('Could not read the file')); };

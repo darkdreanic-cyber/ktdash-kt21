@@ -97,6 +97,7 @@
 	var pointers = {};
 	var pinch = null;
 	var measure = null;
+	var lastPress = null;    // the last press on a token or ring (a second one soon after removes it)
 	var byId = {};
 	DATA.maps.forEach(function (m) { byId[m.id] = m; });
 
@@ -463,6 +464,8 @@
 
 	function onDown(e) {
 		if (!cur) return;
+		// a second finger whose first finger only closed the map list (see init) does nothing either
+		if (!e.isPrimary && !Object.keys(pointers).length) return;
 		pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
 		svg.setPointerCapture(e.pointerId);
 		var ids = Object.keys(pointers);
@@ -496,6 +499,16 @@
 				drawRings();
 				return;
 			}
+			// a second mouse or pen press on the same token or ring removes it: the browser sends no dblclick for it,
+			// because the redraw below replaces the pressed element (a double-tap does get one, see onDblClick)
+			var now = Date.now();
+			if (e.pointerType !== 'touch' && lastPress && lastPress.id === h.id && now - lastPress.t < 500) {
+				lastPress = null;
+				selected = { kind: h.kind, id: h.id };
+				removeSelected();
+				return;
+			}
+			lastPress = { id: h.id, t: now };
 			selected = { kind: h.kind, id: h.id };
 			var obj = h.kind === 'token' ? tokenById(h.id) : ringById(h.id);
 			if (obj && !(h.kind === 'ring' && obj.token)) {
@@ -584,7 +597,10 @@
 	function onUp(e) {
 		delete pointers[e.pointerId];
 		if (pinch && Object.keys(pointers).length < 2) pinch = null;
-		if (drag && (drag.kind === 'token' || drag.kind === 'ring') && drag.moved) saveState();
+		if (drag && (drag.kind === 'token' || drag.kind === 'ring') && drag.moved) {
+			saveState();
+			lastPress = null;    // a drag is not the first half of a double-click
+		}
 		drag = null;
 	}
 
@@ -604,6 +620,14 @@
 	}
 
 	function onKey(e) {
+		// Escape with the map list open (small screens) only closes the list, and keeps a search typed in it
+		if (e.key === 'Escape' && $('mtWrap').classList.contains('side-open') && global.innerWidth < 992) {
+			var inSide = $('mtSide').contains(document.activeElement);
+			e.preventDefault();
+			closeSideOnSmall();
+			if (inSide) $('mtSideToggle').focus();
+			return;
+		}
 		if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
 		if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
 			e.preventDefault();
@@ -689,7 +713,7 @@
 	function randomMap() {
 		var list = filtered();
 		if (!list.length) {
-			result('<div class="mt-none">No book maps match the filters.</div>');
+			result('<div class="mt-none">No maps match the filters.</div>');
 			return;
 		}
 		var m = pick(list);
@@ -1218,7 +1242,10 @@
 	// Start
 	// ------------------------------------------------------------------
 	function closeSideOnSmall() {
-		if (global.innerWidth < 992) $('mtWrap').classList.remove('side-open');
+		if (global.innerWidth < 992) {
+			$('mtWrap').classList.remove('side-open');
+			$('mtSideToggle').setAttribute('aria-expanded', 'false');
+		}
 	}
 
 	function setTool(t) {
@@ -1235,6 +1262,15 @@
 	}
 
 	function init() {
+		// The board fills the window below the nav, whose height depends on the screen and the font
+		function fitWrap() {
+			var nav = document.querySelector('nav.navbar');
+			$('mtWrap').style.height = (global.innerHeight - (nav ? nav.offsetHeight : 64)) + 'px';
+		}
+		fitWrap();
+		global.addEventListener('resize', fitWrap);
+		global.addEventListener('load', fitWrap);
+
 		svg = $('mtSvg');
 		stage = $('mtStage');
 		readout = $('mtReadout');
@@ -1267,6 +1303,20 @@
 				$('mtPanelRandom').classList.toggle('hidden', b.getAttribute('data-tab') !== 'random');
 			});
 		});
+		// Links from other pages: maps.html#random, #library or #search=words open that part of the panel
+		var hash = global.location.hash.slice(1);
+		if (hash === 'random' || hash === 'library') {
+			document.querySelector('.mt-tab[data-tab="' + hash + '"]').click();
+			$('mtWrap').classList.add('side-open');
+			$('mtSideToggle').setAttribute('aria-expanded', 'true');
+		} else if (hash.indexOf('search=') === 0) {
+			try {
+				$('mtSearch').value = decodeURIComponent(hash.slice(7));
+			} catch (e) { /* malformed address */ }
+			renderList();
+			$('mtWrap').classList.add('side-open');
+			$('mtSideToggle').setAttribute('aria-expanded', 'true');
+		}
 		Array.prototype.forEach.call(document.querySelectorAll('.mt-tool'), function (b) {
 			b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
 		});
@@ -1282,7 +1332,24 @@
 			closeSideOnSmall();
 		});
 
-		$('mtSideToggle').addEventListener('click', function () { $('mtWrap').classList.toggle('side-open'); });
+		$('mtSideToggle').addEventListener('click', function (e) {
+			var open = $('mtWrap').classList.toggle('side-open');
+			this.setAttribute('aria-expanded', open ? 'true' : 'false');
+			// opened from the keyboard: go into the list, which comes before the toolbar
+			if (open && e.detail === 0) document.querySelector('#mtSide .mt-tab.active').focus();
+		});
+		// On small screens a tap outside the panel only closes it (no token, ring or measure on the board)
+		document.addEventListener('pointerdown', function (e) {
+			if (global.innerWidth < 992 && $('mtWrap').classList.contains('side-open') && !e.target.closest('#mtSide, #mtSideToggle')) {
+				closeSideOnSmall();
+				if (e.target.closest('#mtStage')) e.stopPropagation();
+			}
+		}, true);
+		// Focus that leaves the open list, or its button, for anything outside the list (Tab) closes the list,
+		// so that it covers no focused button
+		document.addEventListener('focusout', function (e) {
+			if (e.relatedTarget && e.target.closest('#mtSide, #mtSideToggle') && !$('mtSide').contains(e.relatedTarget)) closeSideOnSmall();
+		});
 		$('mtZoomIn').addEventListener('click', function () { if (cur) zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 0.8); });
 		$('mtZoomOut').addEventListener('click', function () { if (cur) zoomAt(vb.x + vb.w / 2, vb.y + vb.h / 2, 1.25); });
 		$('mtFit').addEventListener('click', fit);

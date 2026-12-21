@@ -1,4 +1,19 @@
-/* KTDash Offline (Kill Team 2021) additions to the original styles */
+/* KTDash KT21 additions to the original styles (loaded on every page) */
+
+:root {
+	/* Helper text (notes, counts, captions, descriptions). KTDash's --grey (#666) is only
+	   2.8:1 on the dark background; this is 5.7:1. --grey still draws the thin lines. */
+	--greytext: #999;
+}
+
+/* Jumps to a part of a page (#...) stop below the sticky top nav */
+html {
+	scroll-padding-top: 80px;
+}
+/* ...but focus on the sticky nav's own links and buttons (always on screen) does not scroll the page */
+nav.navbar a, nav.navbar button {
+	scroll-margin-top: -80px;
+}
 
 /* Range symbols ([TRI], [CIRCLE], [SQUARE], [PENT]) drawn as inline SVG.
    .KTSYM covers rule text that the app upper-cases before showing it. */
@@ -15,6 +30,116 @@
 }
 
 /* "KT21" tag next to the brand */
+.ktedition {
+	font-size: 40%;
+	vertical-align: super;
+	letter-spacing: 0.05em;
+	color: var(--maincolor);
+}
+
+/* Page title bars: the same inset as the nav and the lists (.px-2) on every page */
+body > h1, body > .orange.container-fluid {
+	padding: 0 0.5rem !important;
+}
+body > .orange.container-fluid > .row {
+	margin-left: 0;
+	margin-right: 0;
+}
+
+/* Long roster names wrap inside the Dashboard title bar */
+#dropdownMenuButton {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+/* Phones: the Dashboard '...' fits its narrow column instead of running past the screen edge,
+   8px in from it like the other '...' menus and the menu button */
+@media (max-width: 575.98px) {
+	#tracker > .orange.row > .col-1 {
+		padding-left: 0;
+		padding-right: 0.5rem;
+	}
+}
+
+/* Helper text in one readable grey. Operative cards keep KTDash's dark .greytext for
+   incapacitated operatives, and printed pages keep it too. */
+@media screen {
+	.small.greytext, .footer .greytext, .rpop-foot .greytext {
+		color: var(--greytext);
+	}
+}
+
+/* Keyboard focus on buttons: a clear ring on the dark theme (a tap or click shows none) */
+.btn:focus-visible, .navbar-toggler:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: 2px;
+}
+
+/* Bigger tap areas: the roster card icons get 24px targets that do not overlap (the icons sit up to
+   8px further left); the CP, TP, VP and wound +/- move nothing */
+.card .text-end > a.small.pointer {
+	display: inline-block;
+	padding: 6px 3.25px;
+	margin: -6px -1.6px;
+}
+/* ...and they stay on one line where four cards share a row (1200-1271px wide pages leave the icon
+   column 64.5-69px). 75em is 1200px at the default font size; with a larger default font the wider
+   icons wrap instead of running out of the card. */
+@media (min-width: 75em) {
+	.card .col-3.text-end {
+		white-space: nowrap;
+	}
+}
+span[ng-click^="updateCP"], span[ng-click^="updateTP"], span[ng-click^="updateVP"], span[ng-click^="updateRP"] {
+	display: inline-block;
+	padding: 8px 4px;
+	margin: -8px -4px;
+}
+span[ng-click^="updateOpW"] {
+	box-sizing: content-box;
+	padding: 8px 4px;
+	margin: -8px -4px;
+}
+
+/* Phones and tablets zoom into fields whose text is smaller than 16px */
+@media (max-width: 991px) {
+	.form-control-sm, .form-select-sm {
+		font-size: 1rem;
+	}
+}
+
+/* Links to the parts of a page: the Rules page contents and the home page */
+.rules-toc, .kt-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 0.5em;
+	margin-bottom: 0.5em;
+}
+.rtoc-link, .kt-chip {
+	color: var(--white);
+	text-decoration: none;
+	border: 1px solid var(--grey);
+	border-radius: 3px;
+	padding: 0.1em 0.5em;
+	font-size: 0.9em;
+}
+.rtoc-link:hover, .rtoc-link:focus, .kt-chip:hover, .kt-chip:focus {
+	border-color: var(--maincolor);
+	color: #FFF;
+}
+@media (pointer: coarse) {
+	.rtoc-link, .kt-chip {
+		padding: 0.35em 0.6em;
+	}
+}
+
+/* Home page: one line about a section, under its title bar */
+.kt-desc {
+	color: var(--greytext);
+	font-size: 0.875em;
+	margin: 0;
+	padding: 0.25rem 0.5rem;
+}
+
 /* Spec Ops (js/specops.js) */
 .ktso-sub {
 	font-size: 0.65em;
@@ -23,8 +148,8 @@
 }
 
 .ktso-badge {
-	background: #ffc107;
-	color: #222;
+	background: var(--maincolor);
+	color: var(--blacktext);
 	margin-left: 4px;
 }
 
@@ -72,8 +197,6 @@
 .ktso-table-head {
 	background: #2e2e2e;
 	padding: 4px 6px;
-	font-family: 'Oswald', sans-serif;
-	text-transform: uppercase;
 }
 
 .ktso-row {
@@ -91,13 +214,6 @@
 .ktso-deb td,
 .ktso-deb th {
 	vertical-align: middle;
-}
-
-.ktedition {
-	font-size: 40%;
-	vertical-align: super;
-	letter-spacing: 0.05em;
-	color: var(--maincolor);
 }
 
 /* Settings and about pages */

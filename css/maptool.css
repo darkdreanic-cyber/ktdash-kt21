@@ -35,7 +35,7 @@
 
 .mt-tab.active {
 	background: var(--maincolor, #c54c21);
-	color: #fff;
+	color: var(--blacktext);
 }
 
 .mt-panel {
@@ -49,7 +49,6 @@
 }
 
 .mt-panel h5 {
-	font-family: 'Oswald', sans-serif;
 	text-transform: uppercase;
 	margin: 0 0 2px 0;
 }
@@ -62,12 +61,12 @@
 
 .mt-count {
 	font-size: 0.8em;
-	color: #999;
+	color: var(--greytext);
 	margin: 4px 0;
 }
 
 .mt-pack {
-	font-family: 'Oswald', sans-serif;
+	font-family: Anton, sans-serif;
 	text-transform: uppercase;
 	color: var(--maincolor, #c54c21);
 	margin: 8px 0 2px 0;
@@ -110,11 +109,11 @@
 }
 
 .mt-item small {
-	color: #999;
+	color: var(--greytext);
 }
 
 .mt-none {
-	color: #aaa;
+	color: var(--greytext);
 	padding: 8px 2px;
 }
 
@@ -126,7 +125,7 @@
 
 .mt-gen label {
 	font-size: 0.85em;
-	color: #bbb;
+	color: var(--greytext);
 }
 
 .mt-gen .mt-gen-wide {
@@ -157,7 +156,7 @@
 }
 
 .mt-kit small {
-	color: #999;
+	color: var(--greytext);
 }
 
 .mt-gen-feature {
@@ -167,7 +166,7 @@
 .mt-legend {
 	margin-top: 6px;
 	font-size: 0.8em;
-	color: #bbb;
+	color: var(--greytext);
 }
 
 .mt-legend span {
@@ -242,7 +241,7 @@
 .mt-btn.active {
 	background: var(--maincolor, #c54c21);
 	border-color: var(--maincolor, #c54c21);
-	color: #fff;
+	color: var(--blacktext);
 }
 
 .mt-inline {
@@ -266,13 +265,13 @@
 }
 
 .mt-title span {
-	color: #999;
+	color: var(--greytext);
 	margin-left: 6px;
 }
 
 .mt-title .mt-key {
 	margin-left: 10px;
-	color: #e48b39;
+	color: var(--maincolor);
 	text-decoration: none;
 	white-space: nowrap;
 }
@@ -351,13 +350,13 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: #888;
+	color: var(--greytext);
 	pointer-events: none;
 }
 
 .mt-help {
 	padding: 3px 8px;
-	color: #888;
+	color: var(--greytext);
 	background: #1b1b1b;
 }
 
@@ -469,16 +468,25 @@
 		left: 0;
 		width: min(330px, 88vw);
 		transform: translateX(-105%);
-		transition: transform 0.2s;
+		visibility: hidden;
+		transition: transform 0.2s, visibility 0.2s;
 		box-shadow: 4px 0 12px rgba(0, 0, 0, 0.6);
 	}
 
 	.mt-wrap.side-open .mt-side {
 		transform: none;
+		visibility: visible;
+		transition: transform 0.2s;
 	}
 
+	/* The labels are hidden but still name the buttons for screen readers */
 	.mt-btn span {
-		display: none;
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 }
 

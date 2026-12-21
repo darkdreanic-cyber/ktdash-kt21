@@ -5,20 +5,24 @@ version of KTDash limited to the 2021 edition of the game.
 
 **Open it: https://darkdreanic-cyber.github.io/ktdash-kt21/**
 
-- Browse 55 kill teams with their operatives, weapons, abilities, ploys, equipment and Tac Ops.
-- Build rosters, add photos of your models, play games on the Dashboard, print datacards,
-  and generate operative names.
-- Spec Ops narrative play: Battle Honours (rolled or chosen from the specialism and kill team
-  tables), Battle Scars, Casualty and Recovery tests, and an After the Battle step on the
+- **Factions**: browse 55 kill teams with their operatives, weapons, abilities, ploys,
+  equipment and Tac Ops.
+- **My Rosters**: build rosters and add photos of your models; print datacards or a plain list.
+- **Dashboard**: play a game. Track wounds, orders, activations, Tac Ops, ploys, CP, VP and
+  the Turning Point.
+- **Names**: random names for your operatives.
+- **Spec Ops** (narrative play): Battle Honours (rolled or chosen from the specialism and kill
+  team tables), Battle Scars, Casualty and Recovery tests, and an After the Battle step on the
   Dashboard.
-- Maps: 220 killzone maps from the Kill Team 2021 books and the Turning Point Tactics and CYRAC map packs. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
+- **Maps**: 220 killzone maps from the Kill Team 2021 books and the Turning Point Tactics and CYRAC map packs. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
   (including your roster's operatives at their base sizes), and roll a random map,
   Critical Ops game or killzone layout (with simple shapes or a killzone's own terrain set).
-- Rules: a searchable rules reference (sequence of play, actions, orders, cover, weapon
-  special rules, terrain, and the Into the Dark additions) with the Q2 2024 Balance Dataslate
-  and core rules errata, a line of sight check, Critical Ops and Sentries missions, killzone
-  terrain and Killzone Register traits, Jungle Warfare cards, Spec Ops and Allied Games, where a
-  click on a rule term shows the rule it refers to.
+- **Rules**: a searchable rules reference (sequence of play, actions, orders, cover, weapon
+  special rules, terrain, and the Into the Dark additions) updated with the Q2 2024 Balance
+  Dataslate and core rules errata, with a line of sight check, a legend of the token sheet,
+  Critical Ops and Sentries missions, killzone terrain and Killzone Register traits, Jungle
+  Warfare cards, the Spec Ops campaign, Allied Games (4 players) and optional house rules.
+  Click an underlined term to see the rule it refers to.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy.

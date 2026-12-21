@@ -49,24 +49,24 @@
 	</head>
 	<body class="mt-body">
 					<!-- Main Nav -->
-			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint p-0 m-0">
+			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" src="img/icons/icon-96x96.png" />
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
 						KTDash <small class="ktedition">KT21</small>
 					</h1>
 				</a>
 
-				<h3 class="navbar-toggler p-1 m-0 shadow-none border-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-					<i class="fas fa-bars fa-fw"></i>
-				</h3>
+				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
+				</button>
 
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
+						<li class="nav-item"><a class="nav-link navloader active" aria-current="page" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
@@ -100,7 +100,7 @@
 			<!-- Side panel: map library and random generator -->
 			<aside class="mt-side" id="mtSide">
 				<div class="mt-tabs">
-					<button type="button" class="mt-tab active" data-tab="library"><i class="fas fa-book-open fa-fw"></i> Maps</button>
+					<button type="button" class="mt-tab active" data-tab="library"><i class="fas fa-map fa-fw"></i> Maps</button>
 					<button type="button" class="mt-tab" data-tab="random"><i class="fas fa-dice fa-fw"></i> Random</button>
 				</div>
 
@@ -116,7 +116,7 @@
 
 				<div class="mt-panel hidden" id="mtPanelRandom">
 					<h5>Random map</h5>
-					<p class="small">Picks one of the maps (books and map packs), using the Killzone and Book filters of the Maps tab.</p>
+					<p class="small">Picks one of the maps (books and map packs) that match the filters and search of the Maps tab.</p>
 					<button type="button" class="btn btn-primary btn-sm" id="mtRandomMap"><i class="fas fa-dice fa-fw"></i> Random Map</button>
 
 					<h5 class="mt-3">Random Critical Ops game</h5>
@@ -160,7 +160,7 @@
 			<!-- Board -->
 			<main class="mt-main">
 				<div class="mt-toolbar" role="toolbar" aria-label="Map tools">
-					<button type="button" class="mt-btn mt-sidetoggle" id="mtSideToggle" title="Show or hide the map list"><i class="fas fa-bars fa-fw"></i></button>
+					<button type="button" class="mt-btn mt-sidetoggle" id="mtSideToggle" title="Show or hide the map list" aria-label="Map list" aria-controls="mtSide" aria-expanded="false"><i class="fas fa-map fa-fw"></i></button>
 					<span class="mt-group">
 						<button type="button" class="mt-btn mt-tool active" data-tool="select" title="Move tokens and the view"><i class="fas fa-hand-paper fa-fw"></i><span> Move</span></button>
 						<button type="button" class="mt-btn mt-tool" data-tool="measure" title="Measure: drag between two points or two bases"><i class="fas fa-ruler fa-fw"></i><span> Measure</span></button>
@@ -193,11 +193,11 @@
 					<span class="mt-group">
 						<button type="button" class="mt-btn" id="mtAddRoster" title="Add the operatives of one of your rosters"><i class="fas fa-users fa-fw"></i><span> Roster</span></button>
 						<button type="button" class="mt-btn" id="mtGrid" title="Show a 1-inch grid"><i class="fas fa-border-all fa-fw"></i><span> Grid</span></button>
-						<button type="button" class="mt-btn" id="mtZoomIn" title="Zoom in"><i class="fas fa-search-plus fa-fw"></i></button>
-						<button type="button" class="mt-btn" id="mtZoomOut" title="Zoom out"><i class="fas fa-search-minus fa-fw"></i></button>
-						<button type="button" class="mt-btn" id="mtFit" title="Fit the map"><i class="fas fa-compress fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtZoomIn" title="Zoom in" aria-label="Zoom in"><i class="fas fa-search-plus fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtZoomOut" title="Zoom out" aria-label="Zoom out"><i class="fas fa-search-minus fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtFit" title="Fit the map" aria-label="Fit the map"><i class="fas fa-compress fa-fw"></i></button>
 						<button type="button" class="mt-btn" id="mtCalibrate" title="Adjust where the killzone edges are"><i class="fas fa-crop-alt fa-fw"></i><span> Edges</span></button>
-						<button type="button" class="mt-btn" id="mtClear" title="Remove all tokens and rings from this map"><i class="fas fa-trash-alt fa-fw"></i></button>
+						<button type="button" class="mt-btn" id="mtClear" title="Remove all tokens and rings from this map" aria-label="Clear tokens and rings"><i class="fas fa-trash-alt fa-fw"></i></button>
 					</span>
 				</div>
 				<div class="mt-title" id="mtTitle"></div>
@@ -247,7 +247,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash Offline &middot; Kill Team 2021 &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

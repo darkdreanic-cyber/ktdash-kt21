@@ -47,23 +47,23 @@
 	<body ng-controller="ktCtrl">
 		<script>KTLocal.preload.rosterPage('initRoster', GetQS('rid'));</script>
 					<!-- Main Nav -->
-			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint p-0 m-0">
+			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" src="img/icons/icon-96x96.png" />
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
 						KTDash <small class="ktedition">KT21</small>
 					</h1>
 				</a>
 
-				<h3 class="navbar-toggler p-1 m-0 shadow-none border-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-					<i class="fas fa-bars fa-fw"></i>
-				</h3>
+				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
+				</button>
 
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
+						<li class="nav-item"><a class="nav-link navloader active" aria-current="true" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
@@ -111,7 +111,7 @@
 					</li>
 					<li class="nav-item m-0 p-0" role="presentation">
 						<a class="nav-link dark" id="ploy-tab" data-bs-toggle="tab" data-bs-target="#killteamcomp" type="button" role="tab" aria-controls="ploys" aria-selected="false">
-							KillTeam Composition
+							Kill Team Composition
 						</a>
 					</li>
 				</ul>
@@ -158,7 +158,7 @@
 						<div ng-if="selectrosterops.killteam.fireteams.length > 1">
 							<hr/>
 							<div ng-repeat="ft in selectrosterops.killteam.fireteams">
-								<h5>Fireteam: {{ ft.fireteamname }}</h5>
+								<h5>Fire Team: {{ ft.fireteamname }}</h5>
 								<div ng-bind-html="ft.fireteamcomp"></div>
 								<hr ng-if="!$last" />
 							</div>
@@ -224,10 +224,10 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<p class="oswald">This copy of KTDash runs offline, so rosters are shared as files or as text instead of links.</p>
+				<p class="oswald">Rosters are saved in this browser, so they are shared as files or as text instead of links.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 				<div class="small greytext mb-2">
-					Another KTDash Offline user can add it from My Rosters &rarr; Import Roster File.
+					Another KTDash KT21 user can add it from My Rosters &rarr; Import Roster File.
 					Photos you added to the roster are included.
 				</div>
 				<a class="pointer" ng-if="canshare && shareroster.operatives" ng-click="shareRosterDescription(shareroster);"><i class="fas fa-list fa-fw"></i> Share Roster Description</a>
@@ -245,7 +245,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<p class="oswald">Galleries can't be shared as links offline. A roster file includes the roster's photos.</p>
+				<p class="oswald">Galleries can't be shared as links. A roster file includes the roster's photos.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 			</div>
 		</div>
@@ -280,7 +280,7 @@
 					</option>
 				</select>
 				
-				<h4 class="oswald">KillTeam</h4>
+				<h4 class="oswald">Kill Team</h4>
 				<select class="form-control oswald" ng-model="newroster.killteam">
 					<option ng-repeat="killteam in newroster.faction.killteams" ng-value="killteam">
 						{{ killteam.killteamname }}
@@ -316,7 +316,6 @@
 					<input type="text" id="newkeyword" class="form-control oswald" ng-model="rostertoedit.newkeyword" />
 					<br/>
 				</div>
-				<input type="checkbox" value="1" ng-model="rostertoedit.newportraitcopyok" ng-false-value="0" ng-true-value="1">&nbsp;&nbsp;Copy portraits when imported by other users
 			</div>
 			<div class="modal-footer dark p-1">
 				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -346,7 +345,7 @@
 				<h4>Equipment Notes</h4>
 				<textarea style="border: 0px solid; width: 100%;" rows="3" ng-model="rostertoedit.neweqnotes"></textarea>
 
-				<h4>SpecOps Notes</h4>
+				<h4>Spec Ops Notes</h4>
 				<textarea style="border: 0px solid; width: 100%;" rows="3" ng-model="rostertoedit.newspecopnotes"></textarea>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -385,7 +384,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<h6 ng-if="addop.killteam.fireteams.length > 1">FireTeam</h6>
+				<h6 ng-if="addop.killteam.fireteams.length > 1">Fire Team</h6>
 				<select class="form-control oswald" ng-model="addop.fireteam" ng-if="addop.killteam.fireteams.length > 1" ng-change="addop.operative = addop.fireteam.operatives[0];generateOpName(addop.operative.factionid, addop.operative.killteamid, addop.operative.fireteamid, addop.operative.opid, addop, 'opname');">
 					<option ng-repeat="fireteam in addop.killteam.fireteams" ng-value="fireteam">
 						{{ fireteam.fireteamname }}
@@ -881,7 +880,7 @@
 				<ul class="m-0 nav nav-tabs oswald dark" id="rosterktinfotabs" role="tablist">
 					<li class="nav-item m-0 p-0" role="presentation">
 						<a class="nav-link active dark" id="ktcomp-tab" data-bs-toggle="tab" data-bs-target="#rosterktinfokillteamcomp" type="button" role="tab" aria-controls="ops" aria-selected="true">
-							KillTeam
+							Kill Team
 						</a>
 					</li>
 					<li class="nav-item m-0 p-0" role="presentation">
@@ -891,7 +890,7 @@
 					</li>
 					<li class="nav-item m-0 p-0" role="presentation">
 						<a class="nav-link dark" id="tacops-tab" data-bs-toggle="tab" data-bs-target="#rosterktinfotacops" type="button" role="tab" aria-controls="ploys" aria-selected="false">
-							TacOps
+							Tac Ops
 						</a>
 					</li>
 				</ul>
@@ -904,7 +903,7 @@
 						<div ng-if="myRoster.killteam.fireteams.length > 1">
 							<hr/>
 							<div ng-repeat="ft in myRoster.killteam.fireteams">
-								<h5>Fireteam: {{ ft.fireteamname }}</h5>
+								<h5>Fire Team: {{ ft.fireteamname }}</h5>
 								<div ng-bind-html="ft.fireteamcomp"></div>
 								<hr ng-if="!$last" />
 							</div>
@@ -968,9 +967,9 @@
 					<li><a class="pointer" ng-click="printroster(myRoster, 'plain');">Plain Text</a></li>
 					<li><a class="pointer" ng-click="printroster(myRoster, 'plainbig');">Plain Text (big)</a></li>
 					<li><a class="pointer" ng-click="printroster(myRoster, 'TV');">Cards - Tarot Vertical</a> (best fit)</li>
-					<li><a class="pointer" ng-click="printroster(myRoster, 'TH');">Cards - Tarot Horizonal</a></li>
+					<li><a class="pointer" ng-click="printroster(myRoster, 'TH');">Cards - Tarot Horizontal</a></li>
 					<li><a class="pointer" ng-click="printroster(myRoster, 'PV');">Cards - Poker Vertical</a></li>
-					<li><a class="pointer" ng-click="printroster(myRoster, 'PH');">Cards - Poker Horizonal</a></li>
+					<li><a class="pointer" ng-click="printroster(myRoster, 'PH');">Cards - Poker Horizontal</a></li>
 				</ul>
 				<input id="chkprintploys" type="checkbox" value="1" />
 				<label for="chkprintploys">
@@ -978,7 +977,7 @@
 				</label><br/>
 				<input id="chkprinteqs" type="checkbox" value="1" />
 				<label for="chkprinteqs">
-					Print Equipments
+					Print Equipment
 				</label>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -1099,7 +1098,7 @@
 							<div class="col-12 col-md-6 p-1" ng-repeat="table in specops.cur.tables track by table.key">
 								<div class="ktso-table">
 									<div class="ktso-table-head">
-										<i class="{{ table.icon }} fa-fw"></i> {{ table.label }}
+										<i class="{{ table.icon }} fa-fw"></i> <span class="cinzel">{{ table.label }}</span>
 										<button type="button" class="btn btn-primary btn-sm float-end py-0" ng-disabled="specops.pending(specops.cur.op) <= 0" ng-click="specops.rollHonour(table);">
 											<i class="fas fa-dice fa-fw"></i> Roll D{{ table.die > 3 && table.die <= 6 ? 6 : table.die }}
 										</button>
@@ -1243,7 +1242,7 @@
 								<tr ng-repeat="s in specops.deb.applied">
 									<td><strong>{{ s.op.opname }}</strong></td>
 									<td class="text-center">+{{ s.gain }}</td>
-									<td>{{ s.rank }} <span class="badge bg-warning text-dark" ng-if="s.rankUp">Rank up!</span></td>
+									<td>{{ s.rank }} <span class="badge ktso-badge" ng-if="s.rankUp">Rank up!</span></td>
 									<td class="small">{{ s.rested ? 'Rested' : '' }}{{ s.rested && s.notes.length ? '; ' : '' }}{{ s.notes.join('; ') }}</td>
 									<td class="text-end">
 										<button type="button" class="btn btn-primary btn-sm py-0" ng-if="s.pending > 0" ng-click="specops.honoursFromDebrief(s.op);"><i class="fas fa-medal fa-fw"></i> Gain Battle Honour</button>
@@ -1264,7 +1263,7 @@
 
 		<div class="orange container-fluid">
 			<div class="row">
-				<h1 class="pointer col-11 m-0 p-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Killteam Composition" ng-click="showrosterkillteaminfo(myRoster);">
+				<h1 class="pointer col-11 m-0 p-0" data-bs-toggle="tooltip" data-bs-placement="top" title="Kill Team Info" ng-click="showrosterkillteaminfo(myRoster);">
 					<span ng-bind="myRoster.rostername"></span>
 					<sup><i class="h5 fas fa-info-circle fa-fw"></i></sup>
 				</h1>
@@ -1275,12 +1274,12 @@
 						</a>
 						<ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="rosteractions_{{ myRoster.rosterid }}">
 							<li><a class="pointer dropdown-item p-1" ng-click="initAddOp(myRoster);"><i class="far fa-plus-square fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Operative"></i> Add Operative</a></li>
-							<li><a class="pointer dropdown-item p-1" ng-click="initEditRoster(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Name and Description"></i> Edit Name and Description</a></li>
+							<li><a class="pointer dropdown-item p-1" ng-click="initEditRoster(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Name and Notes"></i> Edit Name and Notes</a></li>
 							<li ng-if="myRoster.edition == 'kt21' && settings['shownarrative'] == 'y'"><a class="pointer dropdown-item p-1" ng-click="initEditRosterNarr(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Narrative Info"></i> Narrative Info</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="specops.toggleNarrative();"><i class="fas fa-medal fa-fw"></i> {{ settings['shownarrative'] == 'y' ? 'Hide' : 'Show' }} Spec Ops</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="deploy(myRoster);"><i class="fas fa-exclamation fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Deploy"></i> Deploy</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="initUploadRosterPortrait(myRoster)" data-bs-toggle="tooltip" data-bs-placement="top" title="Change Portrait"><i class="fas fa-camera fa-fw"></i> Edit Roster Portrait</a></li>
-							<li><a class="pointer dropdown-item p-1 navloader" href="gallery.html?rid={{ myRoster.rosterid }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Gallery"><i class="fas fa-images fa-fw"></i> Photo Gallery</a></li>
+							<li><a class="pointer dropdown-item p-1 navloader" href="gallery.html?rid={{ myRoster.rosterid }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Photo Gallery"><i class="fas fa-images fa-fw"></i> Photo Gallery</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="showpopup(myRoster.rostername, getRosterTextDescription(myRoster));"><i class="fas fa-file-alt fa-fw"></i> Get Text Description</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="showShareRoster(myRoster);" data-bs-toggle="tooltip" data-bs-placement="top" title="Share Roster"><i class="fas fa-share-square fa-fw"></i> Share Roster</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="cloneRoster(myRoster, $index);" data-bs-toggle="tooltip" data-bs-placement="top" title="Clone Roster"><i class="far fa-copy fa-fw"></i> Clone Roster</a></li>
@@ -1293,7 +1292,7 @@
 			</div>
 			<div>
 				<a class="navloader" ng-href="killteam.html?fa={{ myRoster.factionid }}&kt={{ myRoster.killteamid }}">
-					{{ myRoster.killteamname }} <sup>{{ myRoster.edition }}</sup>
+					{{ myRoster.killteamname }}
 					<span ng-show="totalEqPts(myRoster) > 0">({{ totalEqPts(myRoster) }} {{ myRoster.killteamid.endsWith('NPO') ? ' Wounds' : 'EP' }})</span>
 				</a>
 			</div>
@@ -1310,8 +1309,8 @@
 					<div class="m-0 modal-body dark">
 						Manage your Roster and Operatives here.
 						<br/>
-						<img width="100%" src="img/RosterHelp.jpg" /><br/>
-						<h6 class="d-inline fa-fw">1:</h6>&nbsp;&nbsp;<i class="fas fa-edit fa-fw"></i> Change Operative Portrait<br/>
+						<img width="100%" src="img/RosterHelp.jpg" alt="Roster screen, numbered as in the list below" /><br/>
+						<h6 class="d-inline fa-fw">1:</h6>&nbsp;&nbsp;<i class="fas fa-edit fa-fw"></i> Edit Portrait<br/>
 						<h6 class="d-inline fa-fw">2:</h6>&nbsp;&nbsp;<i class="fas fa-arrow-up fa-fw"></i> Move Operative Up<br/>
 						<h6 class="d-inline fa-fw">3:</h6>&nbsp;&nbsp;<i class="fas fa-arrow-down fa-fw"></i> Move Operative Down<br/>
 						<h6 class="d-inline fa-fw">4:</h6>&nbsp;&nbsp;<i class="fas fa-edit fa-fw"></i> Edit Operative (name, weapons, and equipment)<br/>
@@ -1334,8 +1333,8 @@
 		<!-- Show this roster and its operatives -->
 		<div class="ng-cloak p-0 m-1" ng-hide="loading">
 			<div ng-if="myRoster.operatives == null || myRoster.operatives.length == 0">
-				This roster does not have any operatives yet
-				<a href="" ng-click="initAddOp(myRoster);" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Operative">add one now</a>!
+				This roster has no operatives yet:
+				<a href="" ng-click="initAddOp(myRoster);" data-bs-toggle="tooltip" data-bs-placement="top" title="Add Operative">add one now</a>.
 			</div>
 
 			<!-- Show this roster's operatives -->
@@ -1378,7 +1377,7 @@
 					<ul class="dropdown-menu dropdown-menu-dark p-0" aria-labelledby="opactions_{{ operative.rosteropid }}">
 						<li><a class="pointer dropdown-item p-1" ng-click="initEditOp(operative, myRoster);" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Operative"><i class="fas fa-edit fa-fw"></i> Edit Operative</a></li>
 						<li><a class="pointer dropdown-item p-1" ng-click="initUploadOpPortrait(operative)" data-bs-toggle="tooltip" data-bs-placement="top" title="Change Portrait"><i class="fas fa-camera fa-fw"></i> Edit Portrait</a></li>
-						<li><a class="pointer dropdown-item p-1" ng-click="cloneOp(operative);" data-bs-toggle="tooltip" data-bs-placement="top" title="Clone Roster"><i class="far fa-copy fa-fw"></i> Clone</a></li>
+						<li><a class="pointer dropdown-item p-1" ng-click="cloneOp(operative);" data-bs-toggle="tooltip" data-bs-placement="top" title="Clone Operative"><i class="far fa-copy fa-fw"></i> Clone</a></li>
 						<li><a class="pointer dropdown-item p-1" ng-click="moveOpUp(myRoster, operative, operative.seq);" data-bs-toggle="tooltip" data-bs-placement="top" title="Move Operative Up"><i class="fas fa-arrow-up fa-fw"></i> Move Up</a></li>
 						<li><a class="pointer dropdown-item p-1" ng-click="moveOpDown(myRoster, operative, operative.seq);" data-bs-toggle="tooltip" data-bs-placement="top" title="Move Operative Down"><i class="fas fa-arrow-down fa-fw"></i> Move Down</a></li>
 						
@@ -1895,7 +1894,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash Offline &middot; Kill Team 2021 &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

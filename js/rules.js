@@ -8,7 +8,8 @@
  *
  * Text markup: {tri} {circle} {square} {pent} are the range symbols, **bold** is bold, and
  * [text|key] (or [key] when the text is the key) links to the rule with that key: clicking it
- * shows that rule in place.
+ * shows that rule in place. A key that is a page (maps.html, or maps.html#random for a part of
+ * it) links to that page instead.
  */
 (function () {
 	'use strict';
@@ -64,8 +65,8 @@
 		{
 			id: 'orders', title: 'Orders', icon: 'fa-flag', kind: 'orders',
 			items: [
-				{ key: 'order-conceal', name: 'Conceal Order', icon: 'conceal', text: ["Can't [Charge|action-charge] and [Shoot|action-shoot].", "Can't be shot in [light cover|terrain-light]."] },
-				{ key: 'order-engage', name: 'Engage Order', icon: 'engage', text: ['Can do any action.', 'Visible in [light cover|terrain-light].'] }
+				{ key: 'order-conceal', name: 'Conceal order', icon: 'conceal', text: ["Can't [Charge|action-charge] and [Shoot|action-shoot].", "Can't be shot in [light cover|terrain-light]."] },
+				{ key: 'order-engage', name: 'Engage order', icon: 'engage', text: ['Can do any action.', 'Visible in [light cover|terrain-light].'] }
 			]
 		},
 		{
@@ -117,7 +118,7 @@
 				{ key: 'action-charge', name: 'Charge', ap: '1AP', text: ['Move up to move characteristic +{circle}. Must finish within [engagement range].', 'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range] (if a rule allows that, it can leave engagement range but must end within it again).'] },
 				{ key: 'action-fall-back', name: 'Fall Back', ap: '2AP', text: ['Move up to move characteristic. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'] },
 				{ key: 'action-dash', name: 'Dash', ap: '1AP', text: ['Move up to {square}.', 'Not after [Charge|action-charge] and not within [engagement range].'] },
-				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Remove objective marker from kill zone to carry it.', 'Not within [engagement range].'] },
+				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Remove objective marker from the killzone to carry it.', 'Not within [engagement range].'] },
 				{ key: 'action-shoot', name: 'Shoot', ap: '1AP', text: ['Not on a [Conceal|order-conceal] order, not within [engagement range].', 'Attacker rolls **A**ttack dice, compares against **BS**.', 'Defender rolls **DF** dice, compares against **SV**.', 'Apply unsaved hits as **D**amage to defender.'] },
 				{ key: 'action-fight', name: 'Fight', ap: '1AP', text: ['Must be within [engagement range].', 'Improve **WS** by 1 for each friendly operative within {tri} of the enemy operative and not within {tri} of any other enemy.', 'Both players roll **A**ttack dice, compare against **WS**.', 'Alternate either **Strike** or **Parry** until no more hits to resolve or an operative is incapacitated, attacker goes first.'] },
 				{ key: 'action-pass', name: 'Pass', ap: '1AP', text: ['Can be repeated in the same activation.'] },
@@ -191,8 +192,8 @@
 			]
 		},
 		{
-			id: 'critical-ops', title: 'Critical Operations', icon: 'fa-trophy', kind: 'defs',
-			intro: 'Matched play with the Critical Ops card pack: the sequence above with these changes. The maps are on the Maps page, whose Random tab picks a game.',
+			id: 'critical-ops', title: 'Critical Ops', icon: 'fa-trophy', kind: 'defs',
+			intro: 'Matched play with the Critical Ops card pack: the sequence above with these changes. The maps are on the [Maps page|maps.html], whose [Random tab|maps.html#random] picks a game.',
 			items: [
 				{ key: 'co-setup', name: 'Set-up', text: ['3 CP each, with or without a LEADER. Three secret Tac Ops from one archetype, up to one faction Tac Op among them.', 'Barricades more than {circle} apart. Declare any set-up outside the drop zone, then set up operatives in three groups as even as possible, alternating, DEFENDER first.'] },
 				{ key: 'co-scouting', name: 'Scouting', text: ['ATTACKER resolves first. Fortify\'s barricade can go on a [Vantage Point|terrain-vantage]; Recon\'s [Dash|action-dash] can use [FLY|rule-fly].'] },
@@ -204,7 +205,7 @@
 		},
 		{
 			id: 'sentries', title: 'Sentries', icon: 'fa-user-secret', kind: 'defs',
-			intro: 'Critical Operations: Sentries (White Dwarf 476, Annual 2022): before the battle a lone intruder sneaks past two sentries. Roll a D6 for the mission; maps on the Maps page.',
+			intro: 'Critical Operations: Sentries (White Dwarf 476, Annual 2022): before the battle a lone intruder sneaks past two sentries. Roll a D6 for the mission; maps on the [Maps page|maps.html#search=Sentries].',
 			items: [
 				{ key: 'sen-setup', name: 'Set-up', text: ['DEFENDER: two sentries on [Engage|order-engage]. ATTACKER: one intruder on [Conceal|order-conceal]. Wholly within drop zones; no scouting, no VP until the alarm.'] },
 				{ key: 'sen-patrol', name: 'Patrol rounds', text: ['Each sentry: roll off; a tie is a [Pass|action-pass], otherwise the winner moves it D6 \u00d7 {tri}.', 'Then the intruder stays on Conceal and can only [Dash|action-dash], [Move|action-move], [Pass|action-pass] or do mission actions (not Tac Op ones).'] },
@@ -221,7 +222,7 @@
 		},
 		{
 			id: 'killzone-terrain', title: 'Killzone Terrain', icon: 'fa-industry', kind: 'defs',
-			intro: 'The killzones of the Maps page; each community map has a Terrain key.',
+			intro: 'The killzones of the [Maps page|maps.html]; each community map has a Terrain key.',
 			items: [
 				{ key: 'kz-octarius', name: 'Octarius', text: ['Ramshackle walls [Heavy|terrain-heavy] with [Light|terrain-light], [traversable|terrain-traversable] battlements, platform a [Vantage Point|terrain-vantage]; doors and hatches can be moved through. Barricades light, traversable. Oil pump heavy, platform a vantage point, tap [Insignificant|terrain-insignificant].', 'Scrap piles are [Light|terrain-light] and can\'t be climbed. Within {tri} of one: Scramble Over (1AP, a [Move|action-move] that may cross but not end in [engagement range]) or Charge Over (1AP, a [Charge|action-charge]; [Dash|action-dash] still allowed), moving as if [FLY|rule-fly] with unlimited Movement, over no other terrain, to end within {tri} of the pile. Not from within [engagement range].'] },
 				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.'] },
@@ -254,7 +255,7 @@
 			]
 		},
 		{
-			id: 'jungle', title: 'Jungle Warfare', icon: 'fa-leaf', kind: 'defs', draw: 'Jungle card',
+			id: 'jungle', title: 'Jungle Warfare', icon: 'fa-leaf', kind: 'defs', draw: 'Jungle Card',
 			intro: 'White Dwarf 495. Before the game the winner of a roll-off draws a card (or rolls a D6); it affects both sides all game. Variant: both players draw and both cards apply.',
 			items: [
 				{ key: 'jg-brainleaf', name: '1 \u00b7 Catachan Brainleaf', text: ['An operative that didn\'t [Move|action-move], [Charge|action-charge] or [Fall Back|action-fall-back] in its activation gets a token: next Turning Point it activates after all friendly operatives without one.'] },
@@ -267,7 +268,7 @@
 		},
 		{
 			id: 'spec-ops', title: 'Spec Ops Campaign', icon: 'fa-medal', kind: 'steps',
-			intro: 'Casualty and recovery tests, battle honours and scars are on the Dashboard (After the Battle).',
+			intro: 'XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Dashboard|dashboard.html].',
 			items: [
 				{ key: 'so-before', name: 'Before a match', text: ['May remove an operative or strategic asset; buy pre-game requisitions; start a new Spec Op if needed.'] },
 				{ key: 'so-play', name: 'Play the match', text: ['Narrative sequence; play your Spec Op\'s next operation.', 'LEADER: +2 CP. For every two Battle Honours (deployed operatives only) and strategic assets behind: +1 CP or +2 equipment points.', 'Per battle: 1 XP for any enemies incapacitated, 1 XP for any mission actions (not Operate Hatch) or objective VP; 1 XP per Tac Op condition (to an operative that scored it).'] },
@@ -324,6 +325,9 @@
 		out = out.replace(/\{(tri|circle|square|pent)\}/g, function (m, n) { return symbol(n); });
 		out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 		out = out.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, function (m, text, key) {
+			if (key && /^[\w-]+\.html(#[\w=%-]*)?$/.test(key)) {
+				return '<a href="' + key + '">' + text + '</a>';
+			}
 			key = key || text.toLowerCase().replace(/\s+/g, '-');
 			if (!byKey[key] && !SECTION_LINKS[key]) {
 				if (window.console) {
@@ -373,8 +377,8 @@
 		}
 		if (s.draw) {
 			body += '<div class="rdraw noprint">' +
-				'<button type="button" class="btn btn-sm rdraw-btn" data-n="1"><i class="fas fa-dice fa-fw"></i> Draw a ' + esc(s.draw) + '</button> ' +
-				'<button type="button" class="btn btn-secondary btn-sm rdraw-btn" data-n="2">Draw two</button> ' +
+				'<button type="button" class="btn btn-primary btn-sm rdraw-btn" data-n="1"><i class="fas fa-dice fa-fw"></i> Draw a ' + esc(s.draw) + '</button> ' +
+				'<button type="button" class="btn btn-secondary btn-sm rdraw-btn" data-n="2">Draw Two</button> ' +
 				'<span class="rdraw-result" role="status"></span></div>';
 		}
 		if (s.kind === 'steps') {
@@ -479,12 +483,12 @@
 		} else {
 			html += '<div class="rflow-q">' + markup(n.q) + '</div>' + (n.help ? '<div class="rflow-help">' + markup(n.help) + '</div>' : '') +
 				'<div class="rflow-answers">' + n.answers.map(function (a, i) {
-					return '<button type="button" class="btn btn-sm rflow-answer" data-i="' + i + '">' + esc(a[0]) + '</button>';
+					return '<button type="button" class="btn btn-primary btn-sm rflow-answer" data-i="' + i + '">' + esc(a[0]) + '</button>';
 				}).join('') + '</div>';
 		}
 		if (st.path.length) {
 			html += '<div class="rflow-tools"><button type="button" class="btn btn-secondary btn-sm rflow-back"><i class="fas fa-undo fa-fw"></i> Back</button> ' +
-				'<button type="button" class="btn btn-secondary btn-sm rflow-restart"><i class="fas fa-redo fa-fw"></i> Start again</button></div>';
+				'<button type="button" class="btn btn-secondary btn-sm rflow-restart"><i class="fas fa-redo fa-fw"></i> Start Again</button></div>';
 		}
 		el.innerHTML = html;
 	}
@@ -595,14 +599,22 @@
 		if (!el) {
 			return;
 		}
-		if (el.classList.contains('ritd-only') && !itdOn()) {
+		// a rule inside the Into the Dark section, or hidden by the search, is shown first
+		if (el.closest('.ritd-only') && !itdOn()) {
 			setItd(true);
+		}
+		var input = document.getElementById('rulesSearch');
+		if (input && input.value && el.closest('.rhidden')) {
+			input.value = '';
+			filter();
 		}
 		var d = el.closest('details');
 		if (d) {
 			d.open = true;
 		}
-		el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		// a section, or anything taller than half the window, starts at its top (below the nav)
+		var tall = el.classList.contains('rsection') || el.offsetHeight > window.innerHeight / 2;
+		el.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
 		el.classList.remove('rflash');
 		void el.offsetWidth;
 		el.classList.add('rflash');

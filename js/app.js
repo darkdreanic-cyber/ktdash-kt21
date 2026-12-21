@@ -1456,7 +1456,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				// Validate the input
 				if ($scope.newroster.killteam == null) {
 					// No killteam selected
-					toast("Please select a KillTeam");
+					toast("Please select a kill team");
 					return;
 				}
 				if ($scope.newroster.rostername.trim() == "") {
@@ -2945,7 +2945,7 @@ var app = angular.module("kt", ['ngSanitize'])
 			
 			$scope.printop = function(operative) {
 				//te("roster", "print", "op", operative.rosterid, operative.rosteropid);
-				toast("Printing one operative is not available offline; use Print Roster.");
+				toast("Printing a single operative is not available; use Print Roster.");
 			}
 		
 			// initPrintOp()
@@ -3936,7 +3936,7 @@ var app = angular.module("kt", ['ngSanitize'])
 					},
 					error: function(error) {
 						// Failed
-						toast("Error scopring TacOp:\r\n" + error);
+						toast("Error scoring Tac Op:\r\n" + error);
 					}
 				});
 			}
@@ -3945,17 +3945,17 @@ var app = angular.module("kt", ['ngSanitize'])
 		// HELPERS
 		{
 			$scope.PlaceHolders = {
-				"[TRI]": "<svg class='ktsym' viewBox='0 0 24 24'><polygon points='12 3 22 20 2 20'/></svg>",
-				"[CIRCLE]": "<svg class='ktsym' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/></svg>",
-				"[SQUARE]": "<svg class='ktsym' viewBox='0 0 24 24'><rect x='3.5' y='3.5' width='17' height='17'/></svg>",
-				"[PENT]": "<svg class='ktsym' viewBox='0 0 24 24'><polygon points='12 2.5 21.5 9.4 17.9 20.5 6.1 20.5 2.5 9.4'/></svg>"
+				"[TRI]": "<svg class='ktsym' viewBox='0 0 24 24'><title>1″</title><polygon points='12 3 22 20 2 20'/></svg>",
+				"[CIRCLE]": "<svg class='ktsym' viewBox='0 0 24 24'><title>2″</title><circle cx='12' cy='12' r='9'/></svg>",
+				"[SQUARE]": "<svg class='ktsym' viewBox='0 0 24 24'><title>3″</title><rect x='3.5' y='3.5' width='17' height='17'/></svg>",
+				"[PENT]": "<svg class='ktsym' viewBox='0 0 24 24'><title>6″</title><polygon points='12 2.5 21.5 9.4 17.9 20.5 6.1 20.5 2.5 9.4'/></svg>"
 			}
 			
 			$scope.RevPlaceHolders = {
-				"<svg class='ktsym' viewBox='0 0 24 24'><polygon points='12 3 22 20 2 20'/></svg>": "[TRI]",
-				"<svg class='ktsym' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9'/></svg>": "[CIRCLE]",
-				"<svg class='ktsym' viewBox='0 0 24 24'><rect x='3.5' y='3.5' width='17' height='17'/></svg>": "[SQUARE]",
-				"<svg class='ktsym' viewBox='0 0 24 24'><polygon points='12 2.5 21.5 9.4 17.9 20.5 6.1 20.5 2.5 9.4'/></svg>": "[PENT]"
+				"<svg class='ktsym' viewBox='0 0 24 24'><title>1″</title><polygon points='12 3 22 20 2 20'/></svg>": "[TRI]",
+				"<svg class='ktsym' viewBox='0 0 24 24'><title>2″</title><circle cx='12' cy='12' r='9'/></svg>": "[CIRCLE]",
+				"<svg class='ktsym' viewBox='0 0 24 24'><title>3″</title><rect x='3.5' y='3.5' width='17' height='17'/></svg>": "[SQUARE]",
+				"<svg class='ktsym' viewBox='0 0 24 24'><title>6″</title><polygon points='12 2.5 21.5 9.4 17.9 20.5 6.1 20.5 2.5 9.4'/></svg>": "[PENT]"
 			}
 			
 			$scope.replacePlaceholders_Old = function(input) {
@@ -4086,7 +4086,7 @@ var app = angular.module("kt", ['ngSanitize'])
 								}
 								break;
 							case "COMBI-DWBG":
-								rule.ruletext = "Can be combined with a DeathWatch Boltgun";
+								rule.ruletext = "Can be combined with a Deathwatch Boltgun";
 								break;
 							case "COMBI-BOLTGUN":
 								rule.ruletext = "Can be combined with a Boltgun";
@@ -4356,7 +4356,7 @@ var app = angular.module("kt", ['ngSanitize'])
 						let ft = killteam.fireteams[i];
 						
 						if (ft.fireteamcomp != '' && ft.fireteamcomp != killteam.killteamcomp) {
-							out += "<hr/><h5>Fireteam: " + ft.fireteamname + "</h5>" + ft.fireteamcomp;
+							out += "<hr/><h5>Fire Team: " + ft.fireteamname + "</h5>" + ft.fireteamcomp;
 						}
 					}
 				}

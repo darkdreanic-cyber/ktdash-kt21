@@ -48,17 +48,17 @@
 	</head>
 	<body>
 					<!-- Main Nav -->
-			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint p-0 m-0">
+			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" src="img/icons/icon-96x96.png" />
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
 						KTDash <small class="ktedition">KT21</small>
 					</h1>
 				</a>
 
-				<h3 class="navbar-toggler p-1 m-0 shadow-none border-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-					<i class="fas fa-bars fa-fw"></i>
-				</h3>
+				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
+				</button>
 
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
@@ -66,7 +66,7 @@
 						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
+						<li class="nav-item"><a class="nav-link navloader active" aria-current="page" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
 					</ul>
@@ -95,7 +95,7 @@
 			</div>
 
 
-		<h1 class="orange cinzel"><i class="fas fa-book fa-fw"></i> Rules Reference</h1>
+		<h1 class="orange cinzel"><i class="fas fa-book fa-fw"></i> Rules</h1>
 
 		<div class="container oswald rules-page">
 			<div class="rules-toolbar noprint">
@@ -104,8 +104,8 @@
 					<input type="checkbox" id="rulesItd" checked> Into the Dark rules
 				</label>
 				<span class="rules-buttons">
-					<button type="button" class="btn btn-secondary btn-sm" id="rulesOpenAll" title="Open all sections"><i class="fas fa-expand-alt fa-fw"></i> Open all</button>
-					<button type="button" class="btn btn-secondary btn-sm" id="rulesCloseAll" title="Close all sections"><i class="fas fa-compress-alt fa-fw"></i> Close all</button>
+					<button type="button" class="btn btn-secondary btn-sm" id="rulesOpenAll" title="Expand all sections"><i class="fas fa-expand-alt fa-fw"></i> Expand All</button>
+					<button type="button" class="btn btn-secondary btn-sm" id="rulesCloseAll" title="Collapse all sections"><i class="fas fa-compress-alt fa-fw"></i> Collapse All</button>
 				</span>
 				<span id="rulesCount" class="greytext small"></span>
 			</div>
@@ -135,7 +135,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash Offline &middot; Kill Team 2021 &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

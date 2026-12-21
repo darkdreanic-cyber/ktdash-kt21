@@ -1,7 +1,7 @@
 {
- "name": "KTDash Offline (Kill Team 2021)",
+ "name": "KTDash KT21",
  "short_name": "KTDash KT21",
- "description": "Kill Team 2021 roster builder and game dashboard that works offline",
+ "description": "Unofficial Kill Team 2021 roster builder and game dashboard that also works offline",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

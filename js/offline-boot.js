@@ -24,6 +24,19 @@
 		setTimeout(check, 500);
 	}
 
+	// A link to a part of a page (settings.html#backup): the browser starts its (smooth) scroll
+	// before Angular has drawn the page, and drawing it moves that part, so scroll there again
+	// once the page is drawn. The Rules page (js/rules.js) handles its own links.
+	function scrollToHash() {
+		var el = null;
+		try {
+			el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+		} catch (e) { /* malformed address */ }
+		if (el && !document.getElementById('rulesContent')) {
+			setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 0);
+		}
+	}
+
 	var booted = false;
 	function boot() {
 		if (booted) return;
@@ -38,6 +51,7 @@
 		if (document.body.getAttribute('data-autoprint') === '1') {
 			autoPrint();
 		}
+		scrollToHash();
 	}
 
 	function start() {

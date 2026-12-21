@@ -42,22 +42,22 @@
 		<script src="js/specops.js"></script>
 		<script src="js/offline-boot.js"></script>
 
-		<title>About | KTDash KT21</title>
+		<title>About &amp; Help | KTDash KT21</title>
 	</head>
 	<body ng-controller="ktCtrl" ng-init="dataInfo = offline.dataInfo();">
 		<script>KTLocal.preload.user();</script>
 					<!-- Main Nav -->
-			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint p-0 m-0">
+			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" src="img/icons/icon-96x96.png" />
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
 						KTDash <small class="ktedition">KT21</small>
 					</h1>
 				</a>
 
-				<h3 class="navbar-toggler p-1 m-0 shadow-none border-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-					<i class="fas fa-bars fa-fw"></i>
-				</h3>
+				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
+				</button>
 
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
@@ -111,7 +111,7 @@
 					</li>
 					<li class="nav-item m-0 p-0" role="presentation">
 						<a class="nav-link dark" id="ploy-tab" data-bs-toggle="tab" data-bs-target="#killteamcomp" type="button" role="tab" aria-controls="ploys" aria-selected="false">
-							KillTeam Composition
+							Kill Team Composition
 						</a>
 					</li>
 				</ul>
@@ -158,7 +158,7 @@
 						<div ng-if="selectrosterops.killteam.fireteams.length > 1">
 							<hr/>
 							<div ng-repeat="ft in selectrosterops.killteam.fireteams">
-								<h5>Fireteam: {{ ft.fireteamname }}</h5>
+								<h5>Fire Team: {{ ft.fireteamname }}</h5>
 								<div ng-bind-html="ft.fireteamcomp"></div>
 								<hr ng-if="!$last" />
 							</div>
@@ -224,10 +224,10 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<p class="oswald">This copy of KTDash runs offline, so rosters are shared as files or as text instead of links.</p>
+				<p class="oswald">Rosters are saved in this browser, so they are shared as files or as text instead of links.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 				<div class="small greytext mb-2">
-					Another KTDash Offline user can add it from My Rosters &rarr; Import Roster File.
+					Another KTDash KT21 user can add it from My Rosters &rarr; Import Roster File.
 					Photos you added to the roster are included.
 				</div>
 				<a class="pointer" ng-if="canshare && shareroster.operatives" ng-click="shareRosterDescription(shareroster);"><i class="fas fa-list fa-fw"></i> Share Roster Description</a>
@@ -245,7 +245,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<p class="oswald">Galleries can't be shared as links offline. A roster file includes the roster's photos.</p>
+				<p class="oswald">Galleries can't be shared as links. A roster file includes the roster's photos.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 			</div>
 		</div>
@@ -280,7 +280,7 @@
 					</option>
 				</select>
 				
-				<h4 class="oswald">KillTeam</h4>
+				<h4 class="oswald">Kill Team</h4>
 				<select class="form-control oswald" ng-model="newroster.killteam">
 					<option ng-repeat="killteam in newroster.faction.killteams" ng-value="killteam">
 						{{ killteam.killteamname }}
@@ -316,7 +316,6 @@
 					<input type="text" id="newkeyword" class="form-control oswald" ng-model="rostertoedit.newkeyword" />
 					<br/>
 				</div>
-				<input type="checkbox" value="1" ng-model="rostertoedit.newportraitcopyok" ng-false-value="0" ng-true-value="1">&nbsp;&nbsp;Copy portraits when imported by other users
 			</div>
 			<div class="modal-footer dark p-1">
 				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -346,7 +345,7 @@
 				<h4>Equipment Notes</h4>
 				<textarea style="border: 0px solid; width: 100%;" rows="3" ng-model="rostertoedit.neweqnotes"></textarea>
 
-				<h4>SpecOps Notes</h4>
+				<h4>Spec Ops Notes</h4>
 				<textarea style="border: 0px solid; width: 100%;" rows="3" ng-model="rostertoedit.newspecopnotes"></textarea>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -385,7 +384,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<h6 ng-if="addop.killteam.fireteams.length > 1">FireTeam</h6>
+				<h6 ng-if="addop.killteam.fireteams.length > 1">Fire Team</h6>
 				<select class="form-control oswald" ng-model="addop.fireteam" ng-if="addop.killteam.fireteams.length > 1" ng-change="addop.operative = addop.fireteam.operatives[0];generateOpName(addop.operative.factionid, addop.operative.killteamid, addop.operative.fireteamid, addop.operative.opid, addop, 'opname');">
 					<option ng-repeat="fireteam in addop.killteam.fireteams" ng-value="fireteam">
 						{{ fireteam.fireteamname }}
@@ -881,7 +880,7 @@
 				<ul class="m-0 nav nav-tabs oswald dark" id="rosterktinfotabs" role="tablist">
 					<li class="nav-item m-0 p-0" role="presentation">
 						<a class="nav-link active dark" id="ktcomp-tab" data-bs-toggle="tab" data-bs-target="#rosterktinfokillteamcomp" type="button" role="tab" aria-controls="ops" aria-selected="true">
-							KillTeam
+							Kill Team
 						</a>
 					</li>
 					<li class="nav-item m-0 p-0" role="presentation">
@@ -891,7 +890,7 @@
 					</li>
 					<li class="nav-item m-0 p-0" role="presentation">
 						<a class="nav-link dark" id="tacops-tab" data-bs-toggle="tab" data-bs-target="#rosterktinfotacops" type="button" role="tab" aria-controls="ploys" aria-selected="false">
-							TacOps
+							Tac Ops
 						</a>
 					</li>
 				</ul>
@@ -904,7 +903,7 @@
 						<div ng-if="myRoster.killteam.fireteams.length > 1">
 							<hr/>
 							<div ng-repeat="ft in myRoster.killteam.fireteams">
-								<h5>Fireteam: {{ ft.fireteamname }}</h5>
+								<h5>Fire Team: {{ ft.fireteamname }}</h5>
 								<div ng-bind-html="ft.fireteamcomp"></div>
 								<hr ng-if="!$last" />
 							</div>
@@ -968,9 +967,9 @@
 					<li><a class="pointer" ng-click="printroster(myRoster, 'plain');">Plain Text</a></li>
 					<li><a class="pointer" ng-click="printroster(myRoster, 'plainbig');">Plain Text (big)</a></li>
 					<li><a class="pointer" ng-click="printroster(myRoster, 'TV');">Cards - Tarot Vertical</a> (best fit)</li>
-					<li><a class="pointer" ng-click="printroster(myRoster, 'TH');">Cards - Tarot Horizonal</a></li>
+					<li><a class="pointer" ng-click="printroster(myRoster, 'TH');">Cards - Tarot Horizontal</a></li>
 					<li><a class="pointer" ng-click="printroster(myRoster, 'PV');">Cards - Poker Vertical</a></li>
-					<li><a class="pointer" ng-click="printroster(myRoster, 'PH');">Cards - Poker Horizonal</a></li>
+					<li><a class="pointer" ng-click="printroster(myRoster, 'PH');">Cards - Poker Horizontal</a></li>
 				</ul>
 				<input id="chkprintploys" type="checkbox" value="1" />
 				<label for="chkprintploys">
@@ -978,7 +977,7 @@
 				</label><br/>
 				<input id="chkprinteqs" type="checkbox" value="1" />
 				<label for="chkprinteqs">
-					Print Equipments
+					Print Equipment
 				</label>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -1015,37 +1014,47 @@
 		<h1 class="orange cinzel"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</h1>
 
 		<div class="container oswald">
-			<h3>KTDash Offline &middot; Kill Team 2021</h3>
+			<h2>KTDash KT21 &middot; Kill Team 2021</h2>
 			<p>
-				This is an offline copy of KTDash, the roster builder and game dashboard for Kill Team,
-				limited to the 2021 edition of the game. It needs no account, no server and no internet connection.
+				KTDash KT21 is a copy of KTDash, the roster builder and game dashboard for Kill Team,
+				limited to the 2021 edition of the game. It needs no account: everything runs in your browser,
+				and once it has loaded it keeps working without an internet connection.
 			</p>
 
-			<h4 class="line-top-light pt-2">Getting started</h4>
+			<h2 class="line-top-light" id="getting-started">Getting Started</h2>
 			<ol>
 				<li>Browse the kill teams under <a href="compendium.html">Factions</a>.</li>
 				<li>Open <a href="rosters.html">My Rosters</a> and add a new roster for your kill team, then add its operatives.</li>
 				<li>Use <em>Deploy</em> on a roster to play it on the <a href="dashboard.html">Dashboard</a>:
 					track wounds, orders, activations, Tac Ops, ploys, CP, VP and the Turning Point.</li>
 				<li>Use <em>Print Roster</em> on a roster for datacards or a plain list.</li>
-				<li>Open <a href="maps.html">Maps</a> for the killzone maps of your books and of the Turning Point Tactics and CYRAC map packs,
-					or to roll a random map, game or killzone layout.
+				<li>Open <a href="maps.html">Maps</a> for the killzone maps of the Kill Team 2021 books and of the
+					<a href="maps.html#search=Turning%20Point%20Tactics">Turning Point Tactics</a> and <a href="maps.html#search=CYRAC">CYRAC</a> map packs,
+					or to roll a <a href="maps.html#random">random map, game or killzone layout</a>.
 					Measure distances, place range rings and line up your roster's operatives on the board.</li>
 				<li>Look up a rule under <a href="rules.html">Rules</a>: search it, or click an underlined term to see the rule it refers to.
-					It also has the latest Balance Dataslate changes, a line of sight check, Critical Ops and Sentries missions,
-					Killzone Register terrain traits, Jungle Warfare cards, Spec Ops and Allied Games.</li>
+					The rules are updated with the Core Rules update 2.1 and the Q2 2024 Balance Dataslate, and the Into the Dark rules
+					can be switched on or off. The page also has a <a href="rules.html#line-of-sight">line of sight check</a>,
+					a legend of the <a href="rules.html#tokens">token sheet</a>, <a href="rules.html#critical-ops">Critical Ops</a>
+					and <a href="rules.html#sentries">Sentries</a> missions, <a href="rules.html#killzone-terrain">killzone terrain</a>
+					and <a href="rules.html#killzone-register">Killzone Register</a> traits, <a href="rules.html#jungle">Jungle Warfare</a> cards,
+					the <a href="rules.html#spec-ops">Spec Ops campaign</a>, <a href="rules.html#allied-games">Allied Games</a>
+					and <a href="rules.html#house-rules">house rules</a>.</li>
+				<li>Generate random names for your operatives under <a href="name.html">Names</a>.</li>
+				<li>Set your player name, how operative cards look and the Dashboard's starting CP and VP under <a href="settings.html">Settings</a>.</li>
 			</ol>
 
-			<h4 class="line-top-light pt-2">Spec Ops (narrative play)</h4>
+			<h2 class="line-top-light" id="spec-ops">Spec Ops (Narrative Play)</h2>
 			<p>
-				Choose <em>Show Spec Ops</em> in a roster's menu (or turn on Narrative under Settings). Each operative card then shows its
-				Battle Honours: open them to track XP and rank, pick its specialism, and roll or choose Battle Honours from its
-				specialism's table or its kill team's own table, with Battle Scars and Recovery tests.
+				Choose <em>Show Spec Ops</em> in a roster's menu, or under <a href="settings.html#game-options">Settings &rarr; Game Options</a>.
+				Each operative card then shows its Battle Honours: open them to track XP and rank, pick its specialism, and roll or choose
+				Battle Honours from its specialism's table or its kill team's own table, with Battle Scars and Recovery tests.
 				After a game, use <em>After the Battle</em> in the Dashboard menu: it awards XP, takes the Casualty and Recovery tests
 				(with Medic re-rolls), keeps the Rested counts and heals the operatives, then shows who has a Battle Honour to gain.
+				The <a href="rules.html#spec-ops">Spec Ops Campaign</a> section of the Rules lists the steps of a campaign game.
 			</p>
 
-			<h4 class="line-top-light pt-2">Where your rosters are saved</h4>
+			<h2 class="line-top-light" id="saving">Where Your Rosters Are Saved</h2>
 			<p>
 				Rosters and photos are saved in this browser on this device. They are not uploaded anywhere.
 				Clearing the browser's site data deletes them, so save a backup file from
@@ -1053,7 +1062,7 @@
 				A backup file or a single roster file can be loaded on another device to move or share rosters.
 			</p>
 
-			<h4 class="line-top-light pt-2">Game data</h4>
+			<h2 class="line-top-light" id="game-data">Game Data</h2>
 			<p>
 				{{ dataInfo.factions }} factions and {{ dataInfo.killteams }} Kill Team 2021 kill teams, with their operatives,
 				weapons, abilities, unique actions, ploys, equipment and Tac Ops.
@@ -1063,10 +1072,10 @@
 				(for example Vespid Stingwings and Tempestus Aquilons).
 			</p>
 
-			<h4 class="line-top-light pt-2">Credits</h4>
+			<h2 class="line-top-light" id="credits">Credits</h2>
 			<p>
 				KTDash was created by vjosset (github.com/vjosset), who published this version of its code.
-				This offline edition reuses its interface and code.
+				KTDash KT21 reuses its interface and code.
 				Kill Team and Warhammer 40,000 are trademarks of Games Workshop; this is an unofficial fan tool,
 				and you need the official rules to play.
 			</p>
@@ -1080,7 +1089,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash Offline &middot; Kill Team 2021 &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->
