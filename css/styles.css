@@ -1,0 +1,296 @@
+:root {
+	--maincolor: #c54c21; /* Orig Orange: var(--maincolor) */
+	/*--maincolor: #4c5c22;*/
+	--blacktext: #202020;
+	--blackbg: #202020;
+	--white: #EEE;
+	--grey: #666;
+}
+
+/* Rotation for TopNav icon */
+.rotate {
+  animation: rotation 2s infinite linear;
+}
+
+@keyframes rotation {
+  from {
+    transform: rotate(359deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+body {
+	font-family: Oswald, Arial Narrow, Roboto, sans-serif;
+	/*font-size: 1em;*/
+	/*background-color: #343a40;*/
+	background-color: var(--blackbg);
+	color: var(--white);
+}
+
+.dark, .dropdown-menu-dark, .darkcard {
+	background-color: var(--blackbg);
+	color: var(--white);
+}
+
+.orange {
+	/*background-color: #dd7d00;*/
+	/*color: #343a40;*/
+	background-color: var(--maincolor);
+	color: var(--blacktext);
+}
+
+.orangetext {
+	color: var(--maincolor);
+}
+
+.greytext {
+	color: var(--grey);
+}
+
+.dottedline {
+	text-decoration: underline dashed;
+}
+
+/* Buttons */
+.btn-primary, .btn-primary:hover, .btn-primary:active, .btn-primary:visited, .btn-outline-primary {
+	background-color: var(--maincolor) !important;
+	border-color: var(--blacktext) !important;
+	color: var(--blacktext) !important;
+}
+
+input {
+	accent-color: var(--maincolor);
+}
+
+.card {
+	border-color: var(--white) !important;
+}
+
+.darkcard .card-footer {
+	border-color: var(--grey);
+}
+
+.eqtable {
+	border: 1px solid var(--grey);
+	width: 100%;
+}
+
+table, tr, th, td {
+	padding-left: 5px;
+	padding-right: 5px;
+}
+
+/* All headings use Cinzel font */
+h1, h2, h3, h4, h5, h6 {
+	font-family: Anton;
+	text-transform: uppercase;
+}
+
+.cinzel {
+	font-family: Anton;
+	text-transform: uppercase;
+}
+
+.orange a, .orange a:link, .orange a:visited, .orange a:hover, .orange a:active 
+{
+	cursor: pointer;
+	color: var(--blacktext);
+	text-decoration: none;
+}
+
+a, a:link, a:visited, a:hover, a:active,
+.dropdown-menu-dark a, .dropdown-menu-dark a:link, .dropdown-menu-dark a:visited, .dropdown-menu-dark a:hover, .dropdown-menu-dark a:active
+{
+	cursor: pointer;
+	color: var(--white);
+	/*text-decoration: none;*/
+}
+
+.bold {
+	font-weight: bold;
+}
+.light {
+	font-weight: 200;
+}
+
+.center {
+	text-align: center;
+}
+
+th, td {
+	vertical-align: top;
+}
+
+.line-top
+{
+	border-top: 1px solid var(--blacktext);
+}
+
+.line-top-light
+{
+	border-top: 1px solid var(--grey);
+}
+
+.line-bottom
+{
+	border-bottom: 1px solid var(--blacktext);
+}
+
+.line-bottom-light
+{
+	border-bottom: 1px solid var(--grey);
+}
+
+.pointer
+{
+	cursor: pointer;
+}
+
+.dropdown-menu-dark {
+	border: 1px solid var(--white);
+}
+
+.twocols {
+	columns: 2;
+}
+
+.twocols .section {
+	page-break-inside: avoid;
+}
+
+.section {
+	page-break-inside: avoid;
+}
+
+.span {
+	column-span: all;
+}
+	
+.printonly {
+	display: none;
+}
+
+@media print {
+	@page {
+    size: 8.5in 11in;
+		margin: .5in;
+  }
+	:root {
+		--bs-body-font-size: 24px;
+	}
+
+	body {
+		background-color: #FFF;
+		font-family: oswald, Arial Narrow, Roboto, sans-serif;
+		color: #000;
+		min-font-size: 18px;
+  	max-font-size: 24px;
+		/*
+			ZOOM - With opcards at double size in inches (i.e. Tarot at 5.5in x 9.5in instead of real life size 2.75in x 4.75in)
+		*/
+		zoom: 50%;
+	}
+	
+	.fas, .far {
+		display: none;
+	}
+
+	.nopagebreak {
+		page-break-inside: avoid;
+	}
+	
+	.card {
+		page-break-inside: avoid;
+		border: 1px solid #000 !important;
+	}
+
+	.darkcard {
+		background-color: transparent;
+		color: #000;
+	}
+
+	.orangetext, .orange {
+		background-color: var(--maincolor);
+		color: #000;
+	}
+
+	.dottedline {
+		text-decoration: none;
+	}
+	
+	.noprint {
+		display: none;
+	}
+	
+	.printonly {
+		display: block;
+	}
+
+	hr {
+		color: #000;
+	}
+
+	.line-top-light
+	{
+		border-top: 1px solid #000;
+	}
+
+	.line-bottom-light
+	{
+		border-bottom: 1px solid #000;
+	}
+}
+
+
+/* TOAST */
+/* The toast - position it at the bottom and in the middle of the screen */
+#toast {
+	visibility: hidden; /* Hidden by default. Visible on click */
+	min-width: 250px; /* Set a default minimum width */
+	margin-left: -125px; /* Divide value of min-width by 2 */
+	background-color: var(--maincolor); /* Orange background */
+	color: #262a2d; /* Dark dark grey font */
+	text-align: center; /* Centered text */
+	border: 2px solid #000;
+	border-radius: 2px; /* Rounded borders */
+	padding: 16px; /* Padding */
+	position: fixed; /* Sit on top of the screen */
+	z-index: 10000; /* Add a z-index if needed */
+	left: 50%; /* Center the toast */
+	bottom: 30px; /* 30px from the bottom */
+	font-family: oswald;
+	font-size: 1.10em;
+}
+
+/* Show the toast when clicking on a button (class added with JavaScript) */
+#toast.show {
+    visibility: visible; /* Show the toast */
+
+/* Add animation: Take 0.5 seconds to fade in and out the toast. 
+However, delay the fade out process for 2.5 seconds */
+    -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+/* Animations to fade the toast in and out */
+@-webkit-keyframes fadein {
+    from {bottom: 0; opacity: 0;} 
+    to {bottom: 30px; opacity: 1;}
+}
+
+@keyframes fadein {
+    from {bottom: 0; opacity: 0;}
+    to {bottom: 30px; opacity: 1;}
+}
+
+@-webkit-keyframes fadeout {
+    from {bottom: 30px; opacity: 1;} 
+    to {bottom: 0; opacity: 0;}
+}
+
+@keyframes fadeout {
+    from {bottom: 30px; opacity: 1;}
+    to {bottom: 0; opacity: 0;}
+}

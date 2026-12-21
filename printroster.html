@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+				<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<!-- Icons -->
+		<link rel="apple-touch-icon" sizes="192x192" href="img/icons/icon-192x192.png">
+		<link rel="icon" type="image/png" sizes="48x48" href="img/icons/icon-48x48.png">
+		<link rel="icon" type="image/png" sizes="72x72" href="img/icons/icon-72x72.png">
+		<meta name="msapplication-TileColor" content="#444">
+		<meta name="theme-color" content="#444">
+
+		<!-- jQuery (deferred, as in the original site) -->
+		<script src="js/jquery-3.6.0.min.js" defer></script>
+
+		<!-- Bootstrap 5.1 -->
+		<link rel="stylesheet" href="css/bootstrap.min.css">
+		<script src="js/bootstrap.bundle.min.js"></script>
+
+		<!-- Font Awesome 5 Free and fonts (local copies) -->
+		<link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+		<link rel="stylesheet" href="vendor/fonts/fonts.css">
+
+		<!-- Styles -->
+		<link rel="stylesheet" href="css/styles.css">
+		<link rel="stylesheet" href="css/offline.css">
+
+		<!-- AngularJS 1.8.3 -->
+		<script src="vendor/angular/angular.min.js"></script>
+		<script src="vendor/angular/angular-sanitize.min.js"></script>
+
+		<!-- KT2021 game data and the local stand-in for the old server -->
+		<script src="data/kt21.js"></script>
+		<script src="js/names.js"></script>
+		<script src="js/local-api.js"></script>
+
+		<!-- App -->
+		<script src="js/utils.js"></script>
+		<script src="js/app.js"></script>
+		<script src="js/offline-boot.js"></script>
+
+		<link rel="stylesheet" href="css/bootstrap-print.min.css">
+		<title>Print Roster | KTDash KT21</title>
+	</head>
+	<body ng-controller="ktCtrl" class="printplain">
+		<script>KTLocal.preload.printPage('plain');</script>
+
+		<div class="noprint p-2 ng-cloak">
+			<button class="btn btn-primary" onclick="window.print();"><i class="fas fa-print fa-fw"></i> Print</button>
+			<a class="btn btn-secondary" href="roster.html?rid={{ myRoster.rosterid }}"><i class="fas fa-users fa-fw"></i> Back to Roster</a>
+		</div>
+
+		<div class="ng-cloak">
+			<div class="orange container-fluid m-0 p-0">
+				<h2 class="m-0 p-0">
+					{{ myRoster.rostername }}
+					({{ myRoster.killteamname }})
+				</h2>
+			</div>
+			<br/>
+
+			<div class="row m-0" style="page-break-after: always;">
+				<div class="col-12">
+					<!-- Roster Summary -->
+					<div class="px-1" ng-repeat="op in myRoster.operatives | orderBy: 'seq' track by $index">
+						<h6 class="d-inline">{{ op.opname }}</h6> {{ op.optype }}
+						<br/>
+						<span ng-repeat="wep in op.weapons track by $index">{{ $first ? '' : ', ' }}{{ wepSymbol(wep.weptype) }}{{ wep.wepname }}</span>
+						<span ng-if="op.equipments.length > 0">
+							<br/>
+							<span ng-repeat="eq in op.equipments track by $index">{{ $first ? '' : ', ' }}{{ eq.eqname }}{{ eq.eqpts > 0 ? ' (' + eq.eqpts + ' EP)' : '' }}</span>
+						</span>
+						<br/><br/>
+					</div>
+				</div>
+			</div>
+
+			<div class="p-0 m-1" ng-class="{'twocols': printcols == 2}">
+				<!-- Show this roster and its operatives -->
+				<div class="mx-1 p-0" style="page-break-inside: avoid; page-break-before: auto; border: 1px solid #000;" ng-repeat="op in myRoster.operatives | orderBy: 'seq' track by $index">
+					<div class="m-0 p-0">
+						<div class="row p-0 m-0">
+							<div class="col-7 p-0 m-0">
+								<!-- Operative Name -->
+								<h2>{{ op.opname }}</h2>
+							</div>
+							<div class="col-5 p-0 m-0 text-end">
+								<!-- Operative Type -->
+								{{ op.optype }}
+							</div>
+						</div>
+						<div class="m-0 p-0 text-end">
+							<!-- Wounds Tracker -->
+							<h6 class="d-inline">W:</h6>
+							<input type="checkbox" ng-repeat="i in range(op.W) track by $index" />
+						</div>
+
+						<!-- Keywords -->
+						<em class="small">{{ op.keywords }}</em>
+
+						<div class="row p-0 m-0">
+							<div class="col-3 m-0 p-0 h-100" style="overflow: hidden;">
+								<!-- Operative Portrait -->
+								<img
+									ng-src="{{ opPortraitUrl(op.rosteropid) }}"
+									style="border: 1px solid #EEE; width: 100%; min-height: 140px; max-height: 140px; object-fit:cover; object-position:50% 0%; display:block;" />
+							</div>
+							<div class="col-9">
+								<!-- Operative Stats -->
+								<div class="row">
+									<h5 class="col-2 orange text-center">M</h5>
+									<h5 class="col-2 orange text-center">APL</h5>
+									<h5 class="col-2 orange text-center">GA</h5>
+									<h5 class="col-2 orange text-center">DF</h5>
+									<h5 class="col-2 orange text-center">SV</h5>
+									<h5 class="col-2 orange text-center">W</h5>
+								</div>
+								<div class="row">
+									<h5 class="col-2 text-center" ng-bind-html="op.M"></h5>
+									<h5 class="col-2 text-center">{{ op.APL }}</h5>
+									<h5 class="col-2 text-center">{{ op.GA }}</h5>
+									<h5 class="col-2 text-center">{{ op.DF }}</h5>
+									<h5 class="col-2 text-center">{{ op.SV }}</h5>
+									<h5 class="col-2 text-center">{{ op.W }}</h5>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Weapons -->
+					<div class="px-1">
+						<table width="100%" class="line-top-light">
+							<thead>
+								<tr>
+									<td><h6>Weapons</h6></td>
+									<td class="text-center"><h6>&nbsp;&nbsp;A&nbsp;&nbsp;</h6></td>
+									<td class="text-center"><h6>&nbsp;&nbsp;BS&nbsp;&nbsp;</h6></td>
+									<td class="text-center"><h6>&nbsp;&nbsp;D&nbsp;&nbsp;</h6></td>
+								</tr>
+							</thead>
+							<!-- Weapons (Regular + Equipment) -->
+							<tbody ng-repeat="wep in printWeapons(op) track by $index">
+								<tr ng-if="wep.profiles.length == 1">
+									<td width="70%">
+										{{ wepSymbol(wep.weptype) }}{{ wep.wepname }}
+										<em ng-if="wep.profiles[0].SR" ng-bind-html="'(' + wep.profiles[0].SR + ')'"></em>
+									</td>
+									<td class="text-center h6">&nbsp;&nbsp;{{ wep.profiles[0].A }}&nbsp;&nbsp;</td>
+									<td class="text-center h6">&nbsp;&nbsp;&nbsp;{{ wep.profiles[0].BS }}&nbsp;&nbsp;</td>
+									<td class="text-center h6">&nbsp;&nbsp;{{ wep.profiles[0].D }}&nbsp;&nbsp;</td>
+								</tr>
+								<tr ng-if="wep.profiles.length != 1">
+									<td colspan="4">{{ wepSymbol(wep.weptype) }}{{ wep.wepname }}</td>
+								</tr>
+								<tr ng-if="wep.profiles.length != 1" ng-repeat="pro in wep.profiles track by $index">
+									<td>
+										&nbsp;&nbsp;&nbsp;&nbsp;
+										- {{ pro.name }}
+										<em ng-if="pro.SR" ng-bind-html="'(' + pro.SR + ')'"></em>
+									</td>
+									<td class="text-center h6">&nbsp;&nbsp;{{ pro.A }}&nbsp;&nbsp;</td>
+									<td class="text-center h6">&nbsp;&nbsp;&nbsp;{{ pro.BS }}&nbsp;&nbsp;</td>
+									<td class="text-center h6">&nbsp;&nbsp;{{ pro.D }}&nbsp;&nbsp;</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Abilities -->
+					<div class="line-top-light px-1 m-0" ng-if="op.abilities.length > 0">
+						<h6>Abilities</h6>
+						<div ng-style="(op.abilities.length > 1 || op.abilities[0].description.length > 500) ? {'columns': '200px 2'} : {}">
+							<div class="px-1" ng-repeat="ab in op.abilities track by $index">
+								<strong>{{ ab.title }}: </strong>
+								<p class="d-inline px-2" style="text-align: justify;" ng-bind-html="ab.description"></p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Unique Actions -->
+					<div class="line-top-light px-1 m-0" ng-if="op.uniqueactions.length > 0">
+						<h6>Unique Actions</h6>
+						<div ng-style="(op.uniqueactions.length > 1 || op.uniqueactions[0].description.length > 500) ? {'columns': '200px 2'} : {}">
+							<div class="px-1" ng-repeat="ua in op.uniqueactions track by $index">
+								<strong>{{ ua.title }} ({{ ua.AP }} AP): </strong>
+								<p class="d-inline px-2" style="text-align: justify;" ng-bind-html="ua.description"></p>
+							</div>
+						</div>
+					</div>
+
+					<!-- Equipment -->
+					<div class="line-top-light px-1 m-0" ng-if="op.equipments.length > 0">
+						<h6>Equipment</h6>
+						<div ng-style="(op.equipments.length > 1 || op.equipments[0].eqdescription.length > 500) ? {'columns': '200px 2'} : {}">
+							<div class="px-1" ng-repeat="eq in op.equipments track by $index">
+								<strong>{{ eq.eqname }}{{ eq.eqpts > 0 ? ' (' + eq.eqpts + ' EP)' : '' }}</strong><span ng-if="eq.eqtype != 'Weapon'">:
+									<p class="d-inline px-2" style="text-align: justify;" ng-bind-html="eq.eqdescription"></p>
+								</span>
+								<span ng-if="eq.eqtype == 'Weapon'"> <em>(See Weapons)</em></span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Notes -->
+					<div class="line-top-light px-1 m-0" ng-if="op.notes">
+						<h6>Notes</h6>
+						<p class="d-inline px-2" style="text-align:justify; white-space: pre-line;">{{ op.notes }}</p>
+					</div>
+
+					<br/><br/>
+				</div>
+			</div>
+
+			<!-- Common Abilities -->
+			<div class="p-0 m-0" style="page-break-inside: avoid; page-break-before:auto;" ng-if="myRoster.longabilities.length > 0">
+				<br/><br/>
+				<h2>Abilities</h2>
+				<div class="p-1 twocols">
+					<div ng-repeat="ab in myRoster.longabilities track by $index">
+						<h3>{{ ab.title }}: </h3>
+						<div ng-bind-html="ab.description"></div>
+						<hr/>
+					</div>
+				</div>
+			</div>
+
+			<!-- Common Unique Actions -->
+			<div class="p-0 m-0" style="page-break-inside: avoid; page-break-before:auto;" ng-if="myRoster.longuniqueactions.length > 0">
+				<br/><br/>
+				<h2>Unique Actions</h2>
+				<div class="p-1 twocols">
+					<div style="page-break-inside: avoid; page-break-before:auto;" ng-repeat="ua in myRoster.longuniqueactions track by $index">
+						<h4>{{ ua.title }} ({{ ua.AP }} AP): </h4>
+						<div ng-bind-html="ua.description"></div>
+						<hr/>
+					</div>
+				</div>
+			</div>
+
+			<!-- Ploys -->
+			<div ng-if="printploys">
+				<br/><br/>
+				<div class="twocols" style="page-break-inside: avoid; page-break-before:auto;">
+					<!-- Strategic Ploys -->
+					<div class="p-0 m-0" style="page-break-inside: avoid;">
+						<h2>Strategic Ploys</h2>
+						<div ng-repeat="ploy in myRoster.killteam.ploys.strat track by $index">
+							<h4>{{ ploy.ployname }} ({{ ploy.CP }} CP): </h4>
+							<div ng-bind-html="ploy.description"></div>
+							<hr/>
+						</div>
+					</div>
+					<!-- Tactical Ploys -->
+					<div class="p-0 m-0" style="page-break-inside: avoid;">
+						<h2>Tactical Ploys</h2>
+						<div ng-repeat="ploy in myRoster.killteam.ploys.tac track by $index">
+							<h4>{{ ploy.ployname }} ({{ ploy.CP }} CP): </h4>
+							<div ng-bind-html="ploy.description"></div>
+							<hr/>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Equipments -->
+			<div ng-if="printeqs">
+				<br/><br/>
+				<div class="twocols" style="page-break-inside: avoid; page-break-before:auto;">
+					<h2>Equipment</h2>
+					<div ng-repeat="eq in myRoster.killteam.equipments track by $index" ng-if="eq.eqcategory == 'Equipment' || eq.eqcategory == 'Universal Equipment'">
+						<h5 class="line-top-light pt-1">{{ eq.eqname }}</h5>
+						<div ng-bind-html="eq.eqdescription"></div>
+						<br/>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

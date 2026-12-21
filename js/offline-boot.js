@@ -1,0 +1,63 @@
+/*
+ * KTDash Offline: starts the AngularJS app once the page, jQuery and saved portraits are ready.
+ * The original pages started Angular with ng-app; here it is started by hand so that the
+ * local API (js/local-api.js) is in place before the app asks for any data.
+ */
+(function () {
+	'use strict';
+
+	KTLocal.installAngular(angular.module('kt'));
+
+	// Print pages: open the print dialog once the cards and their pictures are on screen
+	function autoPrint() {
+		var started = Date.now();
+		function check() {
+			var waiting = Array.prototype.some.call(document.images, function (img) {
+				return img.getAttribute('src') && !img.complete;
+			});
+			if (waiting && Date.now() - started < 6000) {
+				setTimeout(check, 200);
+				return;
+			}
+			setTimeout(function () { window.print(); }, 300);
+		}
+		setTimeout(check, 500);
+	}
+
+	var booted = false;
+	function boot() {
+		if (booted) return;
+		booted = true;
+		KTLocal.installJQuery(window.jQuery);
+		angular.bootstrap(document.body, ['kt']);
+		if (document.body.getAttribute('data-autoprint') === '1') {
+			autoPrint();
+		}
+	}
+
+	function start() {
+		KTLocal.ready.then(boot, boot);
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', start);
+	} else {
+		start();
+	}
+
+	// Install support and offline cache for when the app is served from a web server
+	// (neither is needed when the files are opened straight from disk)
+	if (/^https?:$/.test(location.protocol)) {
+		var manifest = document.createElement('link');
+		manifest.rel = 'manifest';
+		manifest.href = 'manifest.webmanifest';
+		document.head.appendChild(manifest);
+	}
+	if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+		window.addEventListener('load', function () {
+			navigator.serviceWorker.register('sw.js').catch(function (e) {
+				console.warn('KTDash Offline: service worker not registered', e);
+			});
+		});
+	}
+})();

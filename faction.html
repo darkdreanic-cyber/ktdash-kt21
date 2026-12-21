@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+				<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<!-- Icons -->
+		<link rel="apple-touch-icon" sizes="192x192" href="img/icons/icon-192x192.png">
+		<link rel="icon" type="image/png" sizes="48x48" href="img/icons/icon-48x48.png">
+		<link rel="icon" type="image/png" sizes="72x72" href="img/icons/icon-72x72.png">
+		<meta name="msapplication-TileColor" content="#444">
+		<meta name="theme-color" content="#444">
+
+		<!-- jQuery (deferred, as in the original site) -->
+		<script src="js/jquery-3.6.0.min.js" defer></script>
+
+		<!-- Bootstrap 5.1 -->
+		<link rel="stylesheet" href="css/bootstrap.min.css">
+		<script src="js/bootstrap.bundle.min.js"></script>
+
+		<!-- Font Awesome 5 Free and fonts (local copies) -->
+		<link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+		<link rel="stylesheet" href="vendor/fonts/fonts.css">
+
+		<!-- Styles -->
+		<link rel="stylesheet" href="css/styles.css">
+		<link rel="stylesheet" href="css/offline.css">
+
+		<!-- AngularJS 1.8.3 -->
+		<script src="vendor/angular/angular.min.js"></script>
+		<script src="vendor/angular/angular-sanitize.min.js"></script>
+
+		<!-- KT2021 game data and the local stand-in for the old server -->
+		<script src="data/kt21.js"></script>
+		<script src="js/names.js"></script>
+		<script src="js/local-api.js"></script>
+
+		<!-- App -->
+		<script src="js/utils.js"></script>
+		<script src="js/app.js"></script>
+		<script src="js/offline-boot.js"></script>
+
+		<title>Faction | KTDash KT21</title>
+	</head>
+	<body ng-controller="ktCtrl" ng-init="initFaction();"
+		style="
+			background-color: rgba(32, 32, 32, 0.9);
+			background-attachment:fixed;
+			background-position: top center;
+			background-size: cover;
+			background-blend-mode: multiply;">
+		<script>KTLocal.preload.user(); KTLocal.preload.background(KTLocal.factionPortraitUrl(GetQS('fa')));</script>
+					<!-- Main Nav -->
+			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint p-0 m-0">
+				<a class="navbar-brand navloader" href="index.html">
+					<h1 class="d-inline">
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" src="img/icons/icon-96x96.png" />
+						KTDash <small class="ktedition">KT21</small>
+					</h1>
+				</a>
+
+				<h3 class="navbar-toggler p-1 m-0 shadow-none border-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+					<i class="fas fa-bars fa-fw"></i>
+				</h3>
+
+				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
+					<ul class="navbar-nav ms-auto ng-cloak">
+						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
+					</ul>
+				</div>
+			</nav>
+
+			<!-- Loading Modal -->
+			<div class="modal fade oswald noprint" id="navloadermodal" tabindex="-1" role="dialog" aria-labelledby="navloadermodallabel" aria-hidden="true">
+				<div class="modal-dialog" role="document">
+					<div class="modal-content dark">
+						<div class="modal-header orange">
+							<h5 class="modal-title cinzel" id="navloadermodallabel">Loading</h5>
+						</div>
+						<div class="modal-body dark">
+							<h3 class="center">
+								<br/>
+								<div>
+									<i class="fas fa-undo-alt fa-fw rotate" ></i>
+									<br />
+									Loading...
+								</div>
+							</h3>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+		<h1 class="orange">{{ faction.factionname }}</h1>
+
+		<div class="row" style="padding: 0 0 0 0; margin: 0 0 0 0;">
+			<div class="col-12 col-sm-5 col-lg-4 center"
+				style="overflow: hidden;
+				background-repeat: no-repeat; background-size: cover;
+				background-position: top;"
+				ng-style="{'background-image': 'url(' + factionPortraitUrl(faction.factionid) + ')'}">
+				<br/><br/><br/><br/>
+				<br/><br/><br/><br/>
+			</div>
+			<div class="col-12 col-sm-7 col-lg-8 oswald">
+				<p style="text-align:justify;" ng-bind-html="faction.description"></p>
+			</div>
+		</div>
+		<br/><br/>
+
+		<h1>KillTeams</h1>
+
+		<div>
+			<div class="card-group">
+				<div class="col-12 col-md-6 col-xl-4 col-xxl-3 p-1" ng-repeat="killteam in faction.killteams">
+					<div class="card darkcard h-100">
+						<!-- Portrait -->
+						<img class="card-img-top" ng-src="{{ killteamPortraitUrl(faction.factionid, killteam.killteamid) }}" style="max-height: 270px; min-height: 270px; object-position: center top; object-fit: cover;" />
+
+						<h2 class="card-title orange text-center">
+							<a class="navloader" href="killteam.html?fa={{ faction.factionid }}&kt={{ killteam.killteamid }}">
+								{{ killteam.killteamname }} <sup>{{ killteam.edition }}</sup>
+							</a>
+						</h2>
+
+						<p class="card-text p-2 m-0 oswald" style="text-align:justify;" ng-bind-html="killteam.description"></p>
+					</div>
+					<br/>
+				</div>
+			</div>
+		</div>
+
+		
+		<div class="footer noprint">
+			<!-- Footer -->
+			<br/>
+			<hr/>
+
+			<div class="container-fluid">
+				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
+				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
+				<span class="greytext">KTDash Offline &middot; Kill Team 2021 &middot; Your rosters stay in this browser</span>
+			</div>
+
+			<!-- Toast Container -->
+			<div id="toast"></div>
+			<br/>
+		</div>
+
+	</body>
+</html>

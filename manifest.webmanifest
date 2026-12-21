@@ -1,0 +1,22 @@
+{
+ "name": "KTDash Offline (Kill Team 2021)",
+ "short_name": "KTDash KT21",
+ "description": "Kill Team 2021 roster builder and game dashboard that works offline",
+ "start_url": "index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#202020",
+ "theme_color": "#444444",
+ "icons": [
+  {
+   "src": "img/icons/icon-192x192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icons/icon-512x512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

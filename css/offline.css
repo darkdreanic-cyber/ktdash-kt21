@@ -1,0 +1,66 @@
+/* KTDash Offline (Kill Team 2021) additions to the original styles */
+
+/* Range symbols ([TRI], [CIRCLE], [SQUARE], [PENT]) drawn as inline SVG.
+   .KTSYM covers rule text that the app upper-cases before showing it. */
+.ktsym, .KTSYM {
+	display: inline-block;
+	width: 0.9em;
+	height: 0.9em;
+	vertical-align: -0.1em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.4;
+	stroke-linejoin: round;
+	overflow: visible;
+}
+
+/* "KT21" tag next to the brand */
+.ktedition {
+	font-size: 40%;
+	vertical-align: super;
+	letter-spacing: 0.05em;
+	color: var(--maincolor);
+}
+
+/* Settings and about pages */
+.offline-box {
+	border: 1px solid var(--grey);
+	border-radius: 4px;
+	padding: 0.75rem;
+	margin-bottom: 1rem;
+}
+
+.offline-box h5 {
+	margin-top: 0;
+}
+
+.offline-stat {
+	display: inline-block;
+	min-width: 7em;
+	margin-right: 1em;
+}
+
+.offline-stat strong {
+	display: block;
+	font-size: 1.6em;
+	color: var(--maincolor);
+}
+
+.btn-wide {
+	min-width: 180px;
+	margin: 0.25rem 0.5rem 0.25rem 0;
+}
+
+/* Plain-text print page */
+.printplain h2 {
+	margin-bottom: 0.25rem;
+}
+
+@media print {
+	.ktsym, .KTSYM {
+		stroke: #000;
+	}
+	.noprint, .footer, nav.navbar {
+		display: none !important;
+	}
+}

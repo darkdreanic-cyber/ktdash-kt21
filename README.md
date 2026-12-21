@@ -1,0 +1,29 @@
+# KTDash KT21
+
+An unofficial Kill Team 2021 roster builder and game dashboard: a static, offline-capable
+version of KTDash limited to the 2021 edition of the game.
+
+**Open it: https://darkdreanic-cyber.github.io/ktdash-kt21/**
+
+- Browse 55 kill teams with their operatives, weapons, abilities, ploys, equipment and Tac Ops.
+- Build rosters, add photos of your models, play games on the Dashboard, print datacards,
+  and generate operative names.
+- Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
+  Backup & Restore, Save Backup File to keep a copy.
+- After the first visit the site also works without a connection, and Edge or Chrome can
+  install it as an app.
+
+Some kill teams were never archived in their 2021 form and are missing, among them
+Vespid Stingwings and Tempestus Aquilons.
+
+## Credits
+
+KTDash was created by vjosset (https://github.com/vjosset); this site is built from the
+code of the original KTDash and its kill team data. Bundled libraries: AngularJS 1.8.3,
+jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
+SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1).
+
+Kill Team and Warhammer 40,000 are trademarks of Games Workshop. This is an unofficial fan
+tool, not endorsed by Games Workshop; you need the official rules to play.
+
+This repository holds the built site only.

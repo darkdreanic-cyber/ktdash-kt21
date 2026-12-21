@@ -1,0 +1,117 @@
+/*
+ * KTDash Offline service worker. Keeps the app working without a connection when it
+ * is served from a web server. Not used when the files are opened straight from disk.
+ */
+var CACHE = 'ktdash21-86b7fa46c698';
+var CORE = [
+ "about.html",
+ "compendium.html",
+ "css/bootstrap-print.min.css",
+ "css/bootstrap.min.css",
+ "css/offline.css",
+ "css/styles.css",
+ "dashboard.html",
+ "data/kt21.js",
+ "faction.html",
+ "gallery.html",
+ "img/homesplash_5.jpg",
+ "img/icons/android-chrome-192x192.png",
+ "img/icons/android-chrome-512x512.png",
+ "img/icons/apple-touch-icon.png",
+ "img/icons/ConcealOrange.png",
+ "img/icons/ConcealWhite.png",
+ "img/icons/EngageOrange.png",
+ "img/icons/EngageWhite.png",
+ "img/icons/favicon-16x16.png",
+ "img/icons/favicon-32x32.png",
+ "img/icons/favicon.ico",
+ "img/icons/icon-128x128.png",
+ "img/icons/icon-144x144.png",
+ "img/icons/icon-152x152.png",
+ "img/icons/icon-192x192.png",
+ "img/icons/icon-384x384.png",
+ "img/icons/icon-48x48.png",
+ "img/icons/icon-512x512.png",
+ "img/icons/icon-72x72.png",
+ "img/icons/icon-96x96.png",
+ "img/icons/weptypeE.png",
+ "img/icons/weptypeE_Black.png",
+ "img/icons/weptypeM.png",
+ "img/icons/weptypeM_Black.png",
+ "img/icons/weptypeP.png",
+ "img/icons/weptypeP_Black.png",
+ "img/icons/weptypeR.png",
+ "img/icons/weptypeR_Black.png",
+ "img/noimg.jpg",
+ "img/portraithelp.jpg",
+ "img/RosterHelp.jpg",
+ "img/RostersHelp.jpg",
+ "index.html",
+ "js/app.js",
+ "js/bootstrap.bundle.min.js",
+ "js/jquery-3.6.0.min.js",
+ "js/local-api.js",
+ "js/names.js",
+ "js/offline-boot.js",
+ "js/utils.js",
+ "killteam.html",
+ "manifest.webmanifest",
+ "name.html",
+ "printcards.html",
+ "printroster.html",
+ "roster.html",
+ "rosters.html",
+ "settings.html",
+ "vendor/angular/angular-sanitize.min.js",
+ "vendor/angular/angular.min.js",
+ "vendor/fontawesome/css/all.min.css",
+ "vendor/fontawesome/webfonts/fa-brands-400.woff2",
+ "vendor/fontawesome/webfonts/fa-regular-400.woff2",
+ "vendor/fontawesome/webfonts/fa-solid-900.woff2",
+ "vendor/fonts/1Ptgg87LROyAm3K8-C8QSw.woff2",
+ "vendor/fonts/1Ptgg87LROyAm3K9-C8QSw.woff2",
+ "vendor/fonts/1Ptgg87LROyAm3Kz-C8.woff2",
+ "vendor/fonts/fonts.css",
+ "vendor/fonts/TK3iWkUHHAIjg752FD8Ghe4.woff2",
+ "vendor/fonts/TK3iWkUHHAIjg752Fj8Ghe4.woff2",
+ "vendor/fonts/TK3iWkUHHAIjg752Fz8Ghe4.woff2",
+ "vendor/fonts/TK3iWkUHHAIjg752GT8G.woff2",
+ "vendor/fonts/TK3iWkUHHAIjg752HT8Ghe4.woff2"
+];
+
+self.addEventListener('install', function (e) {
+	e.waitUntil(caches.open(CACHE).then(function (c) {
+		return c.addAll(CORE);
+	}).then(function () {
+		return self.skipWaiting();
+	}));
+});
+
+self.addEventListener('activate', function (e) {
+	e.waitUntil(caches.keys().then(function (keys) {
+		return Promise.all(keys.filter(function (k) {
+			return k.indexOf('ktdash21-') === 0 && k !== CACHE;
+		}).map(function (k) {
+			return caches.delete(k);
+		}));
+	}).then(function () {
+		return self.clients.claim();
+	}));
+});
+
+self.addEventListener('fetch', function (e) {
+	var req = e.request;
+	if (req.method !== 'GET') return;
+	var url = new URL(req.url);
+	if (url.origin !== self.location.origin) return;
+	e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+		if (hit) return hit;
+		return fetch(req).then(function (res) {
+			if (res && res.ok && url.pathname.indexOf('/img/') >= 0) {
+				var copy = res.clone();
+				caches.open(CACHE).then(function (c) { c.put(req, copy); });
+			}
+			return res;
+		});
+	}));
+});
