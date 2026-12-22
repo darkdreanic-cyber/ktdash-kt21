@@ -18,7 +18,7 @@ export function SettingsScreen({ id }: { id?: string }) {
   const stored = useLiveQuery(() => db.packs.toArray(), []);
   const packs = stored ?? [];
   const maps = useLiveQuery(() => db.maps.toArray(), []) ?? [];
-  const counts = useLiveQuery(async () => ({ rosters: await db.rosters.count(), games: await db.matches.count(), edits: await db.overrides.count() }), []);
+  const counts = useLiveQuery(async () => ({ rosters: await db.rosters.count(), games: await db.matches.count(), edits: await db.overrides.count(), schemes: await db.schemes.count() }), []);
   useTitle('Settings');
   const loaded = !!stored; // until then the page is too short to get there
   const route = useApp((s) => s.route); // a new one each time, also when the same address is gone to again
@@ -52,7 +52,7 @@ export function SettingsScreen({ id }: { id?: string }) {
         <h2 className="pt-2" id="backup">Backup &amp; Restore</h2>
         <div className="m-2">
           <p>
-            Your rosters, games and datacard edits are saved in this browser only. Clearing the browser's site data removes them, so keep a
+            Your rosters, games, datacard edits and colour schemes are saved in this browser only. Clearing the browser's site data removes them, so keep a
             backup file somewhere safe. A backup file also moves them to another device or browser.
             {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>.</>}
           </p>
@@ -60,6 +60,7 @@ export function SettingsScreen({ id }: { id?: string }) {
             <span className="offline-stat"><strong>{counts?.rosters ?? '…'}</strong> rosters</span>
             <span className="offline-stat"><strong>{counts?.games ?? '…'}</strong> games</span>
             <span className="offline-stat"><strong>{counts?.edits ?? '…'}</strong> datacard edits</span>
+            <span className="offline-stat"><strong>{counts?.schemes ?? '…'}</strong> colour schemes</span>
           </div>
           <Button kind="primary" className="btn-wide" onClick={async () => download(`kt-app-backup-${nowIso().slice(0, 10)}.json`, await exportBackup())}><Icon name="save" /> Save Backup File</Button>{' '}
           <Button className="btn-wide" onClick={restore}><Icon name="undo-alt" /> Restore Backup</Button>
@@ -90,7 +91,8 @@ export function SettingsScreen({ id }: { id?: string }) {
             <p className="pt-3">
               The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app">KTDash</a>. The KT18 data comes from the BattleScribe
               catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads and its books, the other portraits from
-              KTDash. Operatives without a picture of their own show the closest one. To correct a datacard, use its <Icon name="edit" /> button; your corrections are kept on this device.
+              KTDash. Operatives without a picture of their own show the closest one. The paint colours are approximations, based in part on the
+              miniature-paints database of Rick Fleuren. To correct a datacard, use its <Icon name="edit" /> button; your corrections are kept on this device.
             </p>
           ) : (
             <>

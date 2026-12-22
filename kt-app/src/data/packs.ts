@@ -2,7 +2,8 @@
 import { convertKtdash21, parseKt21Data } from './ktdash21.ts';
 import { db, type OperativeOverride } from '../core/db.ts';
 import { nowIso } from '../core/ids.ts';
-import { migrateMaps, migrateMatch, migratePack, migrateRoster } from '../core/migrations.ts';
+import { migrateMaps, migrateMatch, migratePack, migrateRoster, migrateScheme } from '../core/migrations.ts';
+import type { ColourScheme } from '../core/paint.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, MapsPack, MatchState, PackIndexEntry, Roster } from '../core/types.ts';
 import { DATA_URL, HOSTED } from '../site.ts';
 import { SAMPLE_PACKS } from './samples.ts';
@@ -134,12 +135,15 @@ export interface Backup {
   rosters: Roster[];
   matches: MatchState[];
   overrides: OperativeOverride[];
+  /** Missing in backups made before there were colour schemes. */
+  schemes?: ColourScheme[];
 }
 
 export async function exportBackup(): Promise<Backup> {
   return {
     kind: 'kt-app-backup', version: 1, exportedAt: nowIso(),
     rosters: await db.rosters.toArray(), matches: await db.matches.toArray(), overrides: await db.overrides.toArray(),
+    schemes: await db.schemes.toArray(),
   };
 }
 
@@ -150,11 +154,13 @@ export async function restoreBackup(file: File): Promise<string> {
   const rosters = (b.rosters ?? []).map(migrateRoster);
   const matches = (b.matches ?? []).map(migrateMatch);
   const overrides = (b.overrides ?? []).filter((o) => o?.id && o.operative);
-  await db.transaction('rw', db.rosters, db.matches, db.overrides, async () => {
+  const schemes = (b.schemes ?? []).map(migrateScheme);
+  await db.transaction('rw', db.rosters, db.matches, db.overrides, db.schemes, async () => {
     await db.rosters.bulkPut(rosters);
     await db.matches.bulkPut(matches);
     await db.overrides.bulkPut(overrides);
+    await db.schemes.bulkPut(schemes);
   });
   const kt21 = HOSTED && [...rosters, ...matches].some((r) => r.edition === 'kt21') ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
-  return `Restored ${rosters.length} rosters, ${matches.length} games and ${overrides.length} datacard edits${kt21}`;
+  return `Restored ${rosters.length} rosters, ${matches.length} games, ${overrides.length} datacard edits and ${schemes.length} colour schemes${kt21}`;
 }

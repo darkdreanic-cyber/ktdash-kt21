@@ -11,8 +11,17 @@ test('addresses: pages, ids and round trips', () => {
     ['#kt24/team/IMP-KAS', { edition: 'kt24', page: 'team', id: 'IMP-KAS' }],
     ['#kt24/team/IMP-KAS/my%20pack', { edition: 'kt24', page: 'team', id: 'IMP-KAS', packId: 'my pack' }],
     ['#kt21/dice', { edition: 'kt21', page: 'dice' }],
+    ['#kt21/paint/40k.orks.goffs', { edition: 'kt21', page: 'paint', id: '40k.orks.goffs' }],
     ['#kt24/dashboard/match_1', { edition: 'kt24', page: 'dashboard', id: 'match_1' }],
   ];
+  const schemes: [string, Route][] = [
+    ['#kt24/scheme/scheme_1', { edition: 'kt24', page: 'scheme', id: 'scheme_1' }],
+    ['#kt21/scheme/scheme_1/guide', { edition: 'kt21', page: 'scheme', id: 'scheme_1', view: 'guide' }],
+  ];
+  for (const [hash, route] of schemes) {
+    assert.deepEqual(parseHash(hash), route, hash);
+    assert.equal(routeHref(route), hash);
+  }
   for (const [hash, route] of routes) {
     assert.deepEqual({ ...parseHash(hash) }, { ...(route.id ? { packId: undefined } : {}), ...route }, hash);
     assert.equal(routeHref(route), hash);
@@ -34,6 +43,8 @@ test('addresses: old links still work, broken ones lead somewhere', () => {
 test('addresses: switching edition keeps the page, not the team', () => {
   assert.deepEqual(inEdition({ edition: 'kt24', page: 'team', id: 'IMP-KAS' }, 'kt18'), { edition: 'kt18', page: 'factions' });
   assert.deepEqual(inEdition({ edition: 'kt24', page: 'rules', id: 'counteract' }, 'kt18'), { edition: 'kt18', page: 'rules' });
+  // A colour scheme belongs to no edition
+  assert.deepEqual(inEdition({ edition: 'kt24', page: 'scheme', id: 'scheme_1', view: 'guide' }, 'kt18'), { edition: 'kt18', page: 'scheme', id: 'scheme_1', view: 'guide' });
 });
 
 test('addresses: a rule or a heading is a spot in its page, a team is a page of its own', () => {

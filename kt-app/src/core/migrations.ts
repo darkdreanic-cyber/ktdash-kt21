@@ -1,4 +1,6 @@
 // Non-destructive upgrades for stored records. Each record carries `edition` + `schemaVersion`.
+import { nowIso, uid, uniqueIds } from './ids.ts';
+import { SCHEME_SCHEMA_VERSION, TECHNIQUES, type ColourScheme, type PaintStep, type SchemeZone } from './paint.ts';
 import type { DataPack, MapsPack, MatchState, Roster } from './types.ts';
 import { DATA_SCHEMA_VERSION, EDITIONS, MATCH_SCHEMA_VERSION, ROSTER_SCHEMA_VERSION } from './types.ts';
 
@@ -19,6 +21,7 @@ function checkShape(x: unknown, what: string, arrays: string[], strings: string[
 const rosterSteps: Record<number, (r: Roster) => Roster> = {};
 const matchSteps: Record<number, (m: MatchState) => MatchState> = {};
 const packSteps: Record<number, (p: DataPack) => DataPack> = {};
+const schemeSteps: Record<number, (s: ColourScheme) => ColourScheme> = {};
 
 function run<T extends { schemaVersion: number }>(rec: T, target: number, steps: Record<number, (x: T) => T>, what: string): T {
   let r = rec;
@@ -43,6 +46,28 @@ export function migrateMatch(m: MatchState): MatchState {
   checkShape(m, 'game', ['operatives', 'sides', 'log'], ['id']);
   checkEdition(m.edition);
   return run(m, MATCH_SCHEMA_VERSION, matchSteps, 'Match');
+}
+
+const text = (x: unknown): string => (typeof x === 'string' ? x : '');
+const list = <T>(x: T[] | undefined): Partial<T>[] => (Array.isArray(x) ? x.filter((i) => i && typeof i === 'object') : []);
+
+const SOURCE_KINDS = ['white-dwarf', 'book', 'guide', 'standard'];
+
+/** Also fills in what a scheme file written by hand may lack, and drops what is not what it should be. */
+export function migrateScheme(s: ColourScheme): ColourScheme {
+  checkShape(s, 'colour scheme', ['zones'], ['name']);
+  if (s.system !== '40k' && s.system !== 'killteam') throw new MigrationError(`Unknown game system: ${String(s.system)}`);
+  const out = { ...run(s, SCHEME_SCHEMA_VERSION, schemeSteps, 'Colour scheme') };
+  for (const k of ['factionId', 'subfactionId', 'customName', 'presetId'] as const) if (!text(out[k])) delete out[k];
+  if (!SOURCE_KINDS.includes(out.source?.kind as string) || !text(out.source?.title)) delete out.source;
+  const step = (p: Partial<PaintStep>): PaintStep => ({
+    id: text(p.id) || uid('step'), paintId: text(p.paintId), techniques: TECHNIQUES.filter((t) => Array.isArray(p.techniques) && p.techniques.includes(t)), note: text(p.note),
+  });
+  const zone = (z: Partial<SchemeZone>): SchemeZone => ({
+    id: text(z.id) || uid('zone'), name: text(z.name) || 'Zone', steps: uniqueIds(list(z.steps).map(step).filter((p) => p.paintId)), notes: text(z.notes),
+  });
+  const now = nowIso();
+  return { ...out, id: text(out.id) || uid('scheme'), createdAt: text(out.createdAt) || now, updatedAt: text(out.updatedAt) || now, zones: uniqueIds(list(out.zones).map(zone)) };
 }
 
 export function migrateMaps(p: MapsPack): MapsPack {

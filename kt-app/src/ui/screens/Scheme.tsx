@@ -1,0 +1,251 @@
+// One of your colour schemes: the picker, where each zone gets its paints and recipe notes, and the painting guide.
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
+import { db } from '../../core/db.ts';
+import {
+  SYSTEM_LABEL, TECHNIQUES, changed, moved, newStep, newZone, suggestTechnique, type ColourScheme, type Paint, type PaintStep, type SchemeZone,
+} from '../../core/paint.ts';
+import type { Edition } from '../../core/types.ts';
+import { paintById } from '../../data/paints/index.ts';
+import { factionOf, placeName } from '../../data/schemes.ts';
+import { updateScheme } from '../../store/schemes.ts';
+import { go, useApp } from '../../store/appStore.ts';
+import { routeHref } from '../../store/route.ts';
+import { Guide, PaintHead, PaintPicker, PaintTags, PaletteBar, SimilarPaints, Swatch } from '../components/Paint.tsx';
+import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, useDraft } from '../components/ui.tsx';
+import { useTitle } from '../hooks.ts';
+import { SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
+
+export function SchemeScreen({ edition, id, guide }: { edition: Edition; id: string; guide: boolean }) {
+  const scheme = useLiveQuery(async () => (await db.schemes.get(id)) ?? null, [id]);
+  if (scheme === undefined) return <Loading>Loading Scheme...</Loading>;
+  if (scheme) return <SchemeView scheme={scheme} edition={edition} guide={guide} />;
+  return (
+    <>
+      <TitleBar icon="palette">My Schemes</TitleBar>
+      <Empty>This colour scheme was deleted. <a href={routeHref({ edition, page: 'paint', id: 'saved' })}>Show all schemes</a>.</Empty>
+    </>
+  );
+}
+
+/** The one dialog that is open. */
+type Dialog =
+  | { kind: 'details' }
+  | { kind: 'zone'; zoneId?: string }
+  | { kind: 'add'; zoneId: string; added: string[] }
+  /** `back`: opened from the step dialog, so cancelling returns to it. */
+  | { kind: 'step' | 'change' | 'similar'; zoneId: string; stepId: string; back?: true };
+
+function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition: Edition; guide: boolean }) {
+  const { id, zones } = scheme;
+  const notify = useApp((s) => s.notify);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  useTitle(scheme.name);
+  const close = () => setDialog(null);
+  const cancel = () => setDialog(dialog && 'back' in dialog && dialog.back ? { kind: 'step', zoneId: dialog.zoneId, stepId: dialog.stepId } : null);
+  const setZones = (fn: (z: SchemeZone[]) => SchemeZone[]) => void updateScheme(id, (s) => ({ ...s, zones: fn(s.zones) }));
+  const setZone = (zoneId: string, fn: (z: SchemeZone) => SchemeZone) => setZones((all) => changed(all, zoneId, fn));
+  const setSteps = (zoneId: string, fn: (s: PaintStep[]) => PaintStep[]) => setZone(zoneId, (z) => ({ ...z, steps: fn(z.steps) }));
+
+  const at = dialog && 'zoneId' in dialog ? zones.find((z) => z.id === dialog.zoneId) : undefined;
+  const step = dialog && 'stepId' in dialog ? at?.steps.find((s) => s.id === dialog.stepId) : undefined;
+  const swap = (zoneId: string, stepId: string, p: Paint) => {
+    const old = paintById(step?.paintId ?? '');
+    setSteps(zoneId, (all) => changed(all, stepId, (s) => ({ ...s, paintId: p.id })));
+    if (old && old.id !== p.id) notify(`${old.name} is now ${p.name}`);
+    setDialog({ kind: 'step', zoneId, stepId });
+  };
+  const show = (view: 'edit' | 'guide') => go({ edition, page: 'scheme', id, ...(view === 'guide' && { view }) }, true);
+  const empty = !zones.some((z) => z.steps.length || z.notes.trim());
+  return (
+    <>
+      <TitleBar
+        icon="palette" sub={factionOf(scheme.system, scheme.factionId) ? <>{SYSTEM_LABEL[scheme.system]} &middot; {placeName(scheme)}</> : SYSTEM_LABEL[scheme.system]}
+        menu={[
+          { icon: 'edit', label: 'Edit Name & Faction', onClick: () => setDialog({ kind: 'details' }) },
+          { icon: 'print', label: 'Print Painting Guide', onClick: () => { show('guide'); setTimeout(() => print(), 300); } },
+          ...schemeMenu(scheme, edition),
+          { icon: 'trash-alt', label: 'Delete Scheme', onClick: () => void deleteScheme(scheme).then((gone) => { if (gone) go({ edition, page: 'paint', id: 'saved' }, true); }) },
+        ]}
+      >
+        {scheme.name}
+      </TitleBar>
+      <div className="noprint">
+        <Tabs label="View" value={guide ? 'guide' : 'edit'} onChange={show} options={[{ value: 'edit', label: 'Colour Scheme' }, { value: 'guide', label: 'Painting Guide' }]} />
+      </div>
+      <div className="p-1">
+        <PaletteBar zones={zones} />
+        {scheme.source && <p className="small greytext m-0 pt-1">Started from: <Source source={scheme.source} /></p>}
+      </div>
+      {guide ? (
+        <div className="p-2">{empty ? <>No paints yet: add them under <button type="button" className="kt-plain text-decoration-underline" onClick={() => show('edit')}>Colour Scheme</button>.</> : <Guide zones={zones} />}</div>
+      ) : (
+        <div className="p-1">
+          <div className="kt-zones">
+            {zones.map((z, i) => (
+              <ZoneCard
+                key={z.id} zone={z} first={i === 0} last={i === zones.length - 1}
+                onMove={(by) => setZones((all) => moved(all, z.id, by))}
+                onRename={() => setDialog({ kind: 'zone', zoneId: z.id })}
+                onRemove={() => { if ((!z.steps.length && !z.notes.trim()) || confirm(`Remove "${z.name}" with its paints and notes?`)) setZones((all) => all.filter((x) => x.id !== z.id)); }}
+                onAdd={() => setDialog({ kind: 'add', zoneId: z.id, added: [] })}
+                onNotes={(notes) => setZone(z.id, (x) => ({ ...x, notes }))}
+                onOpen={(kind, stepId) => setDialog({ kind, zoneId: z.id, stepId })}
+                onMoveStep={(stepId, by) => setSteps(z.id, (all) => moved(all, stepId, by))}
+                onRemoveStep={(stepId) => setSteps(z.id, (all) => all.filter((s) => s.id !== stepId))}
+              />
+            ))}
+          </div>
+          <Button onClick={() => setDialog({ kind: 'zone' })}><Icon name="far plus-square" /> Add Zone</Button>
+        </div>
+      )}
+      {dialog?.kind === 'details' && <SchemeDetails edition={edition} scheme={scheme} onClose={close} />}
+      {dialog?.kind === 'zone' && (
+        <ZoneName
+          zone={at} onClose={close}
+          onSave={(name) => { if (at) setZone(at.id, (z) => ({ ...z, name })); else setZones((all) => [...all, newZone(name)]); close(); }}
+        />
+      )}
+      {dialog?.kind === 'add' && at && (
+        <PaintPicker
+          title={`Add Paints: ${at.name}`} added={dialog.added} onClose={close}
+          onPick={(p) => {
+            setSteps(at.id, (all) => [...all, newStep(p.id, [suggestTechnique(p, all.length === 0)])]);
+            setDialog({ ...dialog, added: [...dialog.added, p.id] });
+          }}
+        />
+      )}
+      {dialog?.kind === 'step' && at && step && (
+        <StepDialog
+          step={step} zone={at.name} onClose={close}
+          onChange={(fn) => setSteps(at.id, (all) => changed(all, step.id, fn))}
+          onPaint={() => setDialog({ ...dialog, kind: 'change', back: true })} onSimilar={() => setDialog({ ...dialog, kind: 'similar', back: true })}
+        />
+      )}
+      {dialog?.kind === 'change' && at && step && (
+        <PaintPicker title={`Change Paint: ${at.name}`} onClose={cancel} onPick={(p) => swap(at.id, step.id, p)} />
+      )}
+      {dialog?.kind === 'similar' && at && step && paintById(step.paintId) && (
+        <Modal title="Find Similar Paint" icon="exchange-alt" onClose={cancel}>
+          <PaintHead paint={paintById(step.paintId)!} />
+          <SimilarPaints paint={paintById(step.paintId)!} onUse={(p) => swap(at.id, step.id, p)} />
+        </Modal>
+      )}
+    </>
+  );
+}
+
+function ZoneCard(props: {
+  zone: SchemeZone; first: boolean; last: boolean;
+  onMove: (by: -1 | 1) => void; onRename: () => void; onRemove: () => void; onAdd: () => void; onNotes: (notes: string) => void;
+  onOpen: (kind: 'step' | 'change' | 'similar', stepId: string) => void; onMoveStep: (stepId: string, by: -1 | 1) => void; onRemoveStep: (stepId: string) => void;
+}) {
+  const { zone: z } = props;
+  const [notesOpen, setNotesOpen] = useState(false);
+  const hasNotes = !!z.notes.trim();
+  return (
+    <section className="card darkcard kt-zone" aria-label={z.name}>
+      <div className="orange d-flex align-items-center p-1 gap-2">
+        <h5 className="m-0 flex-grow-1 text-break">{z.name}</h5>
+        <button type="button" className="kt-plain kt-tap" aria-label={`Move ${z.name} up`} title="Move up" disabled={props.first} onClick={() => props.onMove(-1)}><Icon name="arrow-up" /></button>
+        <button type="button" className="kt-plain kt-tap" aria-label={`Move ${z.name} down`} title="Move down" disabled={props.last} onClick={() => props.onMove(1)}><Icon name="arrow-down" /></button>
+        <Menu
+          label={`More for ${z.name}`}
+          items={[
+            { icon: 'edit', label: 'Rename Zone', onClick: props.onRename },
+            { icon: 'far plus-square', label: 'Add Paint', onClick: props.onAdd },
+            { icon: 'trash-alt', label: 'Remove Zone', onClick: props.onRemove },
+          ]}
+        />
+      </div>
+      <div className="p-1">
+        {z.steps.length > 0 && (
+          <ol className="kt-steps">
+            {z.steps.map((s, i) => {
+              const p = paintById(s.paintId);
+              return (
+                <li key={s.id}>
+                  <button type="button" className="kt-plain kt-step" title="Technique, note and paint of this step" onClick={() => props.onOpen('step', s.id)}>
+                    <Swatch hex={p?.hex} />
+                    <span>
+                      <strong>{p?.name ?? 'Unknown paint'}</strong>{' '}{p && <PaintTags paint={p} />}
+                      {(s.techniques.length > 0 || s.note) && (
+                        <span className="small d-block"><span className="orangetext">{s.techniques.join(' + ')}</span>{s.techniques.length > 0 && s.note && ': '}{s.note}</span>
+                      )}
+                    </span>
+                  </button>
+                  <Menu
+                    label={`More for ${p?.name ?? 'this step'}`}
+                    items={[
+                      { icon: 'edit', label: 'Technique & Note', onClick: () => props.onOpen('step', s.id) },
+                      { icon: 'exchange-alt', label: 'Find Similar Paint', onClick: () => props.onOpen('similar', s.id), disabled: !p },
+                      { icon: 'palette', label: 'Change Paint', onClick: () => props.onOpen('change', s.id) },
+                      { icon: 'arrow-up', label: 'Move Up', onClick: () => props.onMoveStep(s.id, -1), disabled: i === 0 },
+                      { icon: 'arrow-down', label: 'Move Down', onClick: () => props.onMoveStep(s.id, 1), disabled: i === z.steps.length - 1 },
+                      { icon: 'trash-alt', label: 'Remove', onClick: () => props.onRemoveStep(s.id) },
+                    ]}
+                  />
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        <div className="d-flex align-items-center justify-content-between pt-1">
+          <Button small onClick={props.onAdd}><Icon name="far plus-square" /> Add Paint</Button>
+          <button type="button" className="kt-plain kt-tap small" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
+            <Icon name={hasNotes ? 'sticky-note' : 'far sticky-note'} className={hasNotes ? 'orangetext' : undefined} /> Recipe Notes{hasNotes && <span className="visually-hidden"> (written)</span>}{' '}
+            <Icon name={notesOpen ? 'caret-up' : 'caret-down'} />
+          </button>
+        </div>
+        {notesOpen && (
+          <div className="pt-1">
+            <DraftTextarea label={`Recipe notes for ${z.name}`} rows={4} value={z.notes} onChange={props.onNotes} placeholder="Thinning, paint mixes, brush or airbrush tips, order of work..." />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function StepDialog(props: { step: PaintStep; zone: string; onChange: (fn: (s: PaintStep) => PaintStep) => void; onPaint: () => void; onSimilar: () => void; onClose: () => void }) {
+  const { step: s, onChange } = props;
+  const paint = paintById(s.paintId);
+  const note = useDraft(s.note, (text) => onChange((x) => ({ ...x, note: text })));
+  return (
+    <Modal
+      title={props.zone} icon="paint-brush" onClose={props.onClose}
+      footer={<><Button onClick={props.onSimilar} disabled={!paint}><Icon name="exchange-alt" /> Find Similar Paint</Button><Button onClick={props.onPaint}>Change Paint</Button><Button kind="primary" onClick={props.onClose}>Done</Button></>}
+    >
+      {paint && <PaintHead paint={paint} />}
+      <div className="p-1">
+        <h6 className="m-0 pb-1">Technique</h6>
+        <div className="kt-chips" role="group" aria-label="Technique">
+          {TECHNIQUES.map((t) => (
+            <button
+              key={t} type="button" className="kt-chip" aria-pressed={s.techniques.includes(t)}
+              onClick={() => onChange((x) => ({ ...x, techniques: x.techniques.includes(t) ? x.techniques.filter((y) => y !== t) : TECHNIQUES.filter((y) => y === t || x.techniques.includes(y)) }))}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <label className="d-block">
+          <span className="h6 cinzel">Note</span>
+          <input type="text" className="form-control" placeholder="e.g. 1:1 with Lahmian Medium" {...note} />
+        </label>
+      </div>
+    </Modal>
+  );
+}
+
+function ZoneName({ zone, onSave, onClose }: { zone?: SchemeZone; onSave: (name: string) => void; onClose: () => void }) {
+  const [name, setName] = useState(zone?.name ?? '');
+  return (
+    <Modal
+      title={zone ? 'Rename Zone' : 'Add Zone'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose}
+      footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" disabled={!name.trim()} onClick={() => onSave(name.trim())}>{zone ? 'Save' : 'Add'}</Button></>}
+    >
+      <TextInput className="p-1" label="Zone Name" value={name} onChange={setName} placeholder="e.g. Skin, Leather, Eye lenses" />
+    </Modal>
+  );
+}

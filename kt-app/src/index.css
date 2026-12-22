@@ -295,3 +295,254 @@ body:has(dialog[open]) {
 	min-height: 0;
 	overflow-y: auto;
 }
+
+/* Painting pages */
+.kt-chip[aria-pressed="true"] {
+	background: var(--maincolor);
+	border-color: var(--maincolor);
+	color: var(--blacktext);
+}
+.kt-type {
+	border: 1px solid var(--grey);
+	color: inherit;
+}
+.kt-swatch {
+	flex: none;
+	display: inline-block;
+	width: 2.4rem;
+	height: 2.4rem;
+	border: 1px solid #888;
+	border-radius: 3px;
+}
+.kt-swatch.kt-small {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+.kt-swatch.kt-large {
+	width: 4rem;
+	height: 4rem;
+}
+.kt-strip {
+	display: flex;
+	background: #333;
+}
+.kt-strip span {
+	flex: 1;
+}
+/* The live palette. On phones two rows to swipe through, so the zones below stay near */
+.kt-palette {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+	gap: 0.25rem 0.5rem;
+	font-size: 0.875em;
+}
+.kt-palette > div {
+	display: flex;
+	gap: 0.4rem;
+	line-height: 1.3;
+	min-width: 0;
+}
+.kt-palette > div > span:last-child {
+	min-width: 0;
+}
+.kt-palette strong + span {
+	display: block;
+	overflow-wrap: anywhere;
+}
+.kt-palette strong {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.kt-palette:focus-visible {
+	outline: 2px solid var(--white);
+}
+.kt-hex {
+	flex: none;
+	width: 3.6rem;
+	height: 2.6rem;
+	padding: 1px 3px;
+	font-size: 0.75em;
+	border: 1px solid #666;
+	border-radius: 3px;
+}
+@media screen and (max-width: 767.98px) {
+	.kt-palette {
+		grid-template-columns: none;
+		grid-template-rows: repeat(2, auto);
+		grid-auto-flow: column;
+		grid-auto-columns: 185px;
+		overflow-x: auto;
+		scrollbar-width: thin;
+		scrollbar-color: #777 transparent;
+	}
+}
+/* Paints to choose from */
+.kt-paints {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+	gap: 0.25rem;
+}
+button.kt-paint {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem;
+	border: 1px solid #444;
+	border-radius: 3px;
+	line-height: 1.3;
+	content-visibility: auto;
+	contain-intrinsic-height: auto 52px;
+}
+button.kt-paint:hover, button.kt-paint.kt-picked {
+	border-color: var(--maincolor);
+}
+.kt-pair {
+	flex: none;
+	display: flex;
+	width: 4.4rem;
+	height: 2.4rem;
+	border: 1px solid #888;
+	border-radius: 3px;
+	overflow: hidden;
+}
+.kt-pair span {
+	flex: 1;
+}
+/* Select boxes you can type in */
+.kt-search {
+	min-width: 0;
+}
+.kt-search .dropdown-menu {
+	width: 100%;
+	max-height: min(22rem, 50vh);
+	overflow-y: auto;
+	z-index: 1030;
+}
+.kt-search .dropdown-item {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.35rem 0.75rem;
+	white-space: normal;
+	cursor: pointer;
+}
+/* In a dialog the list takes room: the dialog grows with it instead of cutting it off */
+dialog .kt-search .dropdown-menu {
+	position: static;
+}
+.kt-search .dropdown-item.active {
+	background: var(--maincolor);
+	color: var(--blacktext);
+}
+.kt-clear {
+	position: absolute;
+	right: 2.2rem;
+	top: 50%;
+	transform: translateY(-50%);
+	color: #333 !important;
+}
+button.kt-clear:focus-visible {
+	outline-color: var(--blacktext);
+}
+/* Zones and recipes run down columns, so a long one leaves no gap under the short ones beside it */
+.kt-zones, .kt-guide {
+	columns: 3 330px;
+	column-gap: 0.5rem;
+}
+.kt-guide {
+	column-gap: 1.5rem;
+}
+.kt-zones > *, .kt-guide > * {
+	break-inside: avoid;
+	margin-bottom: 0.5rem;
+}
+/* In a column Chrome cuts off a menu that hangs out of its last card, but not one of an inline box */
+.kt-zones > .kt-zone {
+	display: inline-flex;
+	width: 100%;
+	vertical-align: top;
+}
+/* Technique names: KTDash's orange is too dark for text this small */
+@media screen {
+	.kt-guide .orangetext, .kt-step .orangetext {
+		color: #ea7a4f;
+	}
+}
+.kt-guide ol, .kt-steps {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.kt-guide li {
+	display: flex;
+	gap: 0.5rem;
+	padding: 0.2rem 0;
+	line-height: 1.3;
+}
+.kt-guide .kt-swatch {
+	width: 1.8rem;
+	height: 1.8rem;
+	print-color-adjust: exact;
+}
+.kt-notes {
+	margin: 0.2rem 0 0;
+	padding-left: 0.5rem;
+	border-left: 3px solid var(--maincolor);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.kt-steps li {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	padding: 0.3rem 0;
+	border-bottom: 1px solid #444;
+}
+.kt-steps .kt-step {
+	flex-grow: 1;
+	display: flex;
+	gap: 0.5rem;
+	min-width: 0;
+	line-height: 1.3;
+}
+.kt-zone summary {
+	cursor: pointer;
+	padding: 0.25rem 0;
+}
+/* Preset cards: the zones with their colours */
+.kt-zonelist {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.875em;
+}
+.kt-zonelist li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0.5rem;
+	border-bottom: 1px solid #3a3a3a;
+	padding: 0.1rem 0;
+}
+.kt-zonelist li > span:last-child {
+	flex: none;
+	display: flex;
+	gap: 2px;
+}
+@media print {
+	.kt-hex, .kt-strip {
+		print-color-adjust: exact;
+	}
+	.kt-type, .kt-guide .badge, .kt-palette .badge {
+		border: 1px solid #000;
+		color: #000;
+		background: none !important;
+	}
+	/* KTDash prints orange text on an orange bar */
+	.kt-guide .orangetext, .kt-palette .greytext {
+		color: #000 !important;
+		background: none !important;
+	}
+}

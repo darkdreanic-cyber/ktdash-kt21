@@ -27,7 +27,7 @@ restart the dev server or rebuild, and choose **Settings → Reload Bundled Data
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
 - **Kill Team 2021 and maps link to KTDash**, which has newer KT21 data, its own rosters and better map tools.
-  Only the KT21 dice calculator is kept; it reads the kill teams from the site's own `data/kt21.js`.
+  Only the KT21 dice calculator, which reads the kill teams from the site's own `data/kt21.js`, and the painting pages are kept.
 - **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
   `public/` is not copied.
 - Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css` holds only what they lack.
@@ -42,6 +42,12 @@ node scripts/site-sw.ts
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
+
+### Painting
+
+`#kt24/paint` (the same in every edition, also for KT21) has colour schemes for Warhammer 40,000 armies and kill teams, your own
+schemes, and a library of about 1,000 paints from seven ranges. The factions, paints and preset schemes are plain files in `src/data/`:
+[SCHEMA.md](SCHEMA.md) says how to add some. Paint colours are approximations; see [NOTICE.md](NOTICE.md) for where they come from.
 
 ### Operative pictures
 
@@ -100,7 +106,8 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | :-- | :-- |
 | `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
 | `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring), its Rules page (`rules.ts`, `rules/`) + `CLAUDE.md` |
-| `src/ui/` | React screens, laid out like KTDash's pages: Home, Factions and kill teams, Rosters, Dashboard, Rules, Dice, Maps, Settings |
+| `src/ui/` | React screens, laid out like KTDash's pages: Home, Factions and kill teams, Rosters, Dashboard, Painting, Rules, Dice, Maps, Settings |
+| `src/data/` | Data packs and samples; paints, factions and preset colour schemes of the painting pages |
 | `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts |
 | `tools/kt24_ocr.py` | Turns KT24 EasyCut deck PDFs into draft JSON (Tesseract) |
 | `tests/` | `node:test` suites; fixtures are invented |

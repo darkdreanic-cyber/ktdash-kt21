@@ -1,0 +1,211 @@
+// Paints, colour schemes and the presets they start from. Colour schemes belong to no edition: the same model is painted
+// the same way whichever rules it is used with.
+import { difference, lab } from './colour.ts';
+import { nowIso, uid } from './ids.ts';
+
+export const SCHEME_SCHEMA_VERSION = 1;
+
+export type PaintRangeId = 'citadel' | 'tone-pro' | 'pro-acryl' | 'scalecolor' | 'metal-alchemy' | 'instant-colours' | 'fantasy-games';
+
+export type PaintType =
+  | 'Base' | 'Layer' | 'Tone' | 'Matte' | 'Metallic' | 'Shade' | 'Glaze' | 'Contrast' | 'Instant' | 'Transparent' | 'Dry' | 'Air' | 'Technical'
+  | 'Fluorescent' | 'Primer' | 'Spray' | 'Classic';
+
+export interface Paint {
+  /** `<range>:<name>`; saved schemes refer to it, so it must not change. */
+  id: string;
+  name: string;
+  brand: string;
+  range: PaintRangeId;
+  type: PaintType;
+  hex: string;
+  metallic?: true;
+  /** No longer in the maker's shop. */
+  retired?: true;
+}
+
+/** Technique tags for the steps of a recipe. */
+export const TECHNIQUES = [
+  'Undercoat', 'Basecoat', 'Wash / Recess Shade', 'Layer', 'Edge Highlight', 'Drybrush', 'Glaze', 'Contrast / Slapchop', 'Airbrush', 'Wet Blend', 'Stipple',
+  'Texture', 'Effect', 'Varnish',
+] as const;
+export type Technique = (typeof TECHNIQUES)[number];
+
+export type GameSystem = '40k' | 'killteam';
+export const SYSTEM_LABEL: Record<GameSystem, string> = { '40k': 'Warhammer 40,000', killteam: 'Kill Team' };
+
+/** The usual parts of a miniature: what a new scheme starts with. */
+export const ZONES = {
+  primary: 'Primary Armour',
+  secondary: 'Secondary / Trim',
+  accent: 'Accent / Details',
+  cloth: 'Cloth / Undersuit',
+  metal: 'Weapon / Metallics',
+  shade: 'Shade / Wash',
+  highlight: 'Highlight',
+  basing: 'Basing',
+} as const;
+export type StandardZone = keyof typeof ZONES;
+
+export interface PaintStep {
+  id: string;
+  paintId: string;
+  techniques: Technique[];
+  note: string;
+}
+
+export interface SchemeZone {
+  id: string;
+  name: string;
+  steps: PaintStep[];
+  /** Recipe notes: thinning, mixes, brush or airbrush tips, order. */
+  notes: string;
+}
+
+export interface SchemeSource {
+  /** Where the recipe is from; "standard" are the usual colours, not a recipe from a book. */
+  kind: 'white-dwarf' | 'book' | 'guide' | 'standard';
+  title: string;
+}
+
+export interface ColourScheme {
+  id: string;
+  schemaVersion: number;
+  name: string;
+  system: GameSystem;
+  factionId?: string;
+  /** A subfaction or kill team, or CUSTOM. */
+  subfactionId?: string;
+  /** The name of your own subfaction, when `subfactionId` is CUSTOM. */
+  customName?: string;
+  zones: SchemeZone[];
+  presetId?: string;
+  source?: SchemeSource;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The "Custom / Homebrew" choice, in every faction. */
+export const CUSTOM = 'custom';
+
+export interface Subfaction {
+  id: string;
+  name: string;
+  /** Kill teams: selector keys ("40k.space-marines") whose schemes suit them too. */
+  like?: string[];
+}
+
+export interface PaintFaction {
+  id: string;
+  name: string;
+  /** Imperium, Chaos, Xenos */
+  group: string;
+  subfactions: Subfaction[];
+}
+
+export interface Preset {
+  id: string;
+  name: string;
+  /** Selector keys it is for: "40k.space-marines.ultramarines", or "40k.necrons" for the whole faction. */
+  for: string[];
+  source: SchemeSource;
+  zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[];
+}
+
+/** `system.faction.subfaction`, as far as it is chosen. Used in addresses and in the presets. */
+export function selectorKey(system: GameSystem, factionId?: string, subfactionId?: string): string {
+  return [system, factionId, factionId && subfactionId].filter(Boolean).join('.');
+}
+
+export function parseSelector(key: string | undefined): { system: GameSystem; factionId?: string; subfactionId?: string } {
+  const [system, factionId, subfactionId] = (key ?? '').split('.');
+  return { system: system === '40k' ? '40k' : 'killteam', factionId: factionId || undefined, subfactionId: subfactionId || undefined };
+}
+
+export function newStep(paintId: string, techniques: Technique[] = [], note = ''): PaintStep {
+  return { id: uid('step'), paintId, techniques, note };
+}
+
+export function newZone(name: string): SchemeZone {
+  return { id: uid('zone'), name, steps: [], notes: '' };
+}
+
+/** An empty scheme with the default zones, or a copy of a preset. */
+export function newScheme(at: Pick<ColourScheme, 'system' | 'factionId' | 'subfactionId' | 'customName'>, name: string, preset?: Preset): ColourScheme {
+  const now = nowIso();
+  return {
+    id: uid('scheme'), schemaVersion: SCHEME_SCHEMA_VERSION, name, ...at,
+    zones: preset
+      ? preset.zones.map((z) => ({ ...newZone(z.name), notes: z.notes, steps: z.steps.map((s) => newStep(s.paintId, [...s.techniques], s.note)) }))
+      : Object.values(ZONES).map(newZone),
+    ...(preset && { presetId: preset.id, source: preset.source }),
+    createdAt: now, updatedAt: now,
+  };
+}
+
+/** The technique a paint is made for, for a step that was just added. */
+export function suggestTechnique(p: Paint, first: boolean): Technique {
+  const own: Partial<Record<PaintType, Technique>> = {
+    Primer: 'Undercoat', Spray: 'Undercoat', Shade: 'Wash / Recess Shade', Contrast: 'Contrast / Slapchop', Instant: 'Contrast / Slapchop', Dry: 'Drybrush', Glaze: 'Glaze',
+    Transparent: 'Glaze', Technical: 'Effect', Air: 'Airbrush',
+  };
+  return own[p.type] ?? (first ? 'Basecoat' : 'Layer');
+}
+
+/** Move an item one place; the same list when it is already at that end. */
+export function moved<T extends { id: string }>(list: T[], id: string, by: -1 | 1): T[] {
+  const at = list.findIndex((x) => x.id === id);
+  const to = at + by;
+  if (at < 0 || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[at], next[to]] = [next[to], next[at]];
+  return next;
+}
+
+export function changed<T extends { id: string }>(list: T[], id: string, fn: (x: T) => T): T[] {
+  return list.map((x) => (x.id === id ? fn(x) : x));
+}
+
+/** Each paint of a scheme once, in order of use, with the zones it is used in. */
+export function palette(zones: { name: string; steps: { paintId: string }[] }[]): { paintId: string; zones: string[] }[] {
+  const uses = new Map<string, string[]>();
+  for (const z of zones) {
+    for (const s of z.steps) {
+      const names = uses.get(s.paintId) ?? [];
+      if (!names.includes(z.name)) names.push(z.name);
+      uses.set(s.paintId, names);
+    }
+  }
+  return [...uses].map(([paintId, names]) => ({ paintId, zones: names }));
+}
+
+/** Paints that do the same job: a wash is no stand-in for a base paint, nor a gold for a yellow. */
+type Job = 'metallic' | 'wash' | 'effect' | 'paint';
+
+export function jobOf(p: Paint): Job {
+  if (p.metallic) return 'metallic';
+  if (['Shade', 'Glaze', 'Contrast', 'Instant', 'Transparent'].includes(p.type)) return 'wash';
+  return p.type === 'Technical' ? 'effect' : 'paint';
+}
+
+export interface Match {
+  paint: Paint;
+  /** CIEDE2000 */
+  distance: number;
+  sameJob: boolean;
+}
+
+/** The paints most like one, best first; those that do the same job come before those that don't. */
+export function similarPaints(to: Paint, among: Paint[], count = 8): Match[] {
+  const target = lab(to.hex);
+  const job = jobOf(to);
+  return among
+    .filter((p) => p.id !== to.id && !p.retired && jobOf(p) !== 'effect')
+    .map((paint) => ({ paint, distance: difference(target, lab(paint.hex)), sameJob: jobOf(paint) === job }))
+    .sort((a, b) => Number(b.sameJob) - Number(a.sameJob) || a.distance - b.distance)
+    .slice(0, count);
+}
+
+export function matchWord(distance: number): string {
+  return distance < 2.5 ? 'Nearly the same' : distance < 6 ? 'Close' : distance < 12 ? 'Similar' : 'Different';
+}

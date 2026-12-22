@@ -95,11 +95,19 @@ function Factions({ edition }: { edition: Edition }) {
 export function HomeScreen({ edition }: { edition: Edition }) {
   const blocked = useApp((s) => s.blocked);
   useTitle('Home');
-  const to = (page: 'factions' | 'rosters' | 'dashboard' | 'maps' | 'rules' | 'dice' | 'settings', id?: string) => routeHref({ edition, page, id });
+  const to = (page: 'factions' | 'paint' | 'rosters' | 'dashboard' | 'maps' | 'rules' | 'dice' | 'settings', id?: string) => routeHref({ edition, page, id });
   const { short, rules } = ruleset(edition);
   const column = 'm-0 p-0 col-12 col-md-6 col-xl-4';
   const dice = <Tile icon="dice-d6" title="Dice Calculator" href={to('dice')} about="Pick the attacker, the weapon and the target, and see the shooting or fighting odds." />;
-  const diceLeft = HOSTED && edition === 'kt24'; // with Maps and Names, the right column would be the tallest
+  const painting = (
+    <Tile icon="palette" title="Painting" href={to('paint')} about="Colour schemes with step-by-step recipes for the armies of Warhammer 40,000 and the kill teams. Load one, change it or build your own.">
+      <Chips label="Painting">
+        <Chip icon="folder-open" title="The colour schemes you saved" href={to('paint', 'saved')}>My Schemes</Chip>
+        <Chip icon="fill-drip" title="Citadel, Tone Pro, Pro Acryl and Scale75 paints, and the closest match of each" href={to('paint', 'paints')}>Paint Library</Chip>
+      </Chips>
+    </Tile>
+  );
+  const diceWithRules = HOSTED && edition === 'kt24'; // there the right column already has Maps, and Rules is the shortest
   return (
     <>
       <div
@@ -122,7 +130,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
             {!blocked && <MyRosters edition={edition} />}
           </Tile>
           <Tile icon="dice" title="Dashboard" href={to('dashboard')} about={ABOUT[edition].dashboard} />
-          {diceLeft && dice}
+          {painting}
         </div>
         <div className={column}>
           <Tile icon="book" title="Rules" href={to('rules')} about="Search the rules, or click an underlined term to see the rule it refers to.">
@@ -130,6 +138,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
               {rules.sections.map((s) => <Chip key={s.id} icon={s.icon} title={s.hint} href={to('rules', s.id)}>{s.title}</Chip>)}
             </Chips>
           </Tile>
+          {diceWithRules && dice}
         </div>
         <div className={column}>
           {!HOSTED && <Tile icon="map" title="Maps" href={to('maps')} about="Killzone maps of your map packs." />}
@@ -140,7 +149,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
               </Chips>
             </Tile>
           )}
-          {!diceLeft && dice}
+          {!diceWithRules && dice}
           {HOSTED && <Tile icon="signature" title="Names" href={KTDASH.names} about="Random names for your operatives." />}
           <Tile icon="layer-group" title="Other Editions" about="Each edition has its own kill teams, rosters, games and rules.">
             <Chips label="Other editions">
@@ -155,7 +164,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
           </Tile>
         </div>
         <div className={`${column} order-xl-last`}>
-          <Tile icon="cogs" title="Settings" href={to('settings')} about="Backups of your rosters and games, and the kill team data.">
+          <Tile icon="cogs" title="Settings" href={to('settings')} about="Backups of your rosters, games and colour schemes, and the kill team data.">
             <Chips label="Settings">
               <Chip icon="save" title="Save a backup file, restore a backup" href={to('settings', 'backup')}>Backup &amp; Restore</Chip>
               <Chip icon="database" title="Where the kill teams come from, and reloading them" href={to('settings', 'data')}>Game Data</Chip>

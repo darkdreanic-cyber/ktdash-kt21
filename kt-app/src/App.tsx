@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { syncBundledPacks } from './data/packs.ts';
@@ -7,7 +7,7 @@ import { HOSTED, KTDASH, ROOT } from './site.ts';
 import { useApp } from './store/appStore.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
-import { Icon, PopupHost, cx } from './ui/components/ui.tsx';
+import { Empty, Icon, Loading, PopupHost, cx } from './ui/components/ui.tsx';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
 import { HomeScreen } from './ui/screens/Home.tsx';
@@ -16,10 +16,19 @@ import { RosterScreen, RostersScreen } from './ui/screens/Rosters.tsx';
 import { DiceScreen, RulesScreen } from './ui/screens/Rules.tsx';
 import { SettingsScreen } from './ui/screens/Settings.tsx';
 
+/** The painting pages load when first opened: their paints and presets are large. */
+const lateScreen = <P,>(load: () => Promise<React.ComponentType<P>>) => lazy<React.ComponentType<P>>(() => load().then(
+  (screen) => ({ default: screen }),
+  () => ({ default: () => <Empty>This page could not be loaded. Check your connection, then reload the page.</Empty> }),
+));
+const PaintingScreen = lateScreen(() => import('./ui/screens/Painting.tsx').then((m) => m.PaintingScreen));
+const SchemeScreen = lateScreen(() => import('./ui/screens/Scheme.tsx').then((m) => m.SchemeScreen));
+
 const NAV: { page: Page; also?: Page[]; label: string; icon: string }[] = [
   { page: 'factions', also: ['faction', 'team'], label: 'Factions', icon: 'book-dead' },
   { page: 'dashboard', label: 'Dashboard', icon: 'dice' },
   { page: 'rosters', also: ['roster'], label: 'My Rosters', icon: 'users' },
+  { page: 'paint', also: ['scheme'], label: 'Painting', icon: 'palette' },
   { page: 'maps', label: 'Maps', icon: 'map' },
   { page: 'rules', label: 'Rules', icon: 'book' },
   { page: 'dice', label: 'Dice', icon: 'dice-d6' },
@@ -30,6 +39,9 @@ const NAV: { page: Page; also?: Page[]; label: string; icon: string }[] = [
 const KT21_PAGES: Partial<Record<Page, string>> = {
   factions: KTDASH.factions, dashboard: KTDASH.dashboard, rosters: KTDASH.rosters, maps: KTDASH.maps, rules: KTDASH.rules, settings: `${ROOT}settings.html`,
 };
+
+/** The same in every edition, so switching edition keeps them open. */
+const PAINTING: Page[] = ['paint', 'scheme'];
 
 function Nav({ route }: { route: Route }) {
   const [open, setOpen] = useState(false);
@@ -49,7 +61,7 @@ function Nav({ route }: { route: Route }) {
         {EDITIONS.map((e) => (
           <a
             key={e} title={EDITION_LABEL[e]} aria-current={e === edition ? 'true' : undefined}
-            href={HOSTED && e === 'kt21' && !inKtDash ? KTDASH.home : routeHref(HOSTED && inKtDash && page === 'dice' ? { edition: e, page: 'dice' } : inEdition(route, e))}
+            href={HOSTED && e === 'kt21' && !inKtDash && !PAINTING.includes(page) ? KTDASH.home : routeHref(inEdition(route, e))}
           >
             {ruleset(e).short}
           </a>
@@ -88,23 +100,34 @@ function Screen({ route }: { route: Route }) {
     case 'dashboard': return <DashboardScreen edition={edition} id={id} />;
     case 'maps': return <MapsScreen edition={edition} />;
     case 'rules': return <RulesScreen edition={edition} id={id} />;
+    case 'paint': return <PaintingScreen edition={edition} id={id} />;
+    case 'scheme': return <SchemeScreen edition={edition} id={id!} guide={route.view === 'guide'} />;
     case 'dice': return <DiceScreen edition={edition} />;
     case 'settings': return <SettingsScreen id={id} />;
     default: return <HomeScreen edition={edition} />;
   }
 }
 
-/** On the published site this app has no pages for KT21 but the dice calculator, and no maps. */
+/** The pages this app has for KT21 on the published site: KTDash has nothing like them. */
+const KT21_OWN: Page[] = ['dice', 'paint', 'scheme'];
+
+/** On the published site KT21's other pages, and the maps, are KTDash's. */
 function shown(route: Route): Route {
   if (!HOSTED) return route;
-  if (route.edition === 'kt21') return { edition: 'kt21', page: 'dice' };
+  if (route.edition === 'kt21') return KT21_OWN.includes(route.page) ? route : { edition: 'kt21', page: 'dice' };
   return route.page === 'maps' ? { edition: route.edition, page: 'home' } : route;
 }
 
-/** A new page starts afresh. These stay: the dashboard when its address gets the id of the game just started, the others when you go to another spot in them. */
-const STAYS: Page[] = ['dashboard', 'rules', 'settings'];
+/** A new page starts afresh. These stay: the dashboard when its address gets the id of the game just started, the others when you go to another spot, tab or faction in them. */
+const STAYS: Page[] = ['dashboard', 'rules', 'settings', 'paint'];
 /** Pages that need no saved data. */
-const UNSAVED: Page[] = ['home', 'rules', 'dice'];
+const UNSAVED: Page[] = ['home', 'rules', 'dice', 'paint'];
+const needsSaved = (r: Route): boolean => !UNSAVED.includes(r.page) || (r.page === 'paint' && r.id === 'saved');
+
+function screenKey(r: Route): string {
+  if (r.page === 'scheme') return `scheme/${r.id}`; // its editor and its guide are one page
+  return STAYS.includes(r.page) ? `${r.edition}/${r.page}` : routeHref(r);
+}
 
 function Toast() {
   const toast = useApp((s) => s.toast);
@@ -122,6 +145,11 @@ export function App() {
   const notify = useApp((s) => s.notify);
   const syncDone = useApp((s) => s.syncDone);
   const blocked = useApp((s) => s.blocked);
+  const painting = PAINTING.includes(route.page);
+  // KTDash backs up the KT21 rosters, but the colour schemes are in this app's own backup
+  const backup = HOSTED && route.edition === 'kt21'
+    ? painting ? routeHref({ edition: 'kt24', page: 'settings', id: 'backup' }) : `${ROOT}settings.html#backup`
+    : routeHref({ edition: route.edition, page: 'settings' });
   useEffect(() => {
     const sync = async () => {
       const first = !(await db.packs.count()); // a first visit needs no message: the kill teams simply appear
@@ -140,19 +168,19 @@ export function App() {
       <Nav route={route} />
       {blocked && (
         <p className="p-2 m-0" role="alert">
-          <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so the kill teams, rosters and games can't be
-          shown. Allow cookies and site data for it, then reload the page. The <a href={routeHref({ edition: route.edition, page: 'rules' })}>rules</a> and
-          the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a> work without.
+          <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so the kill teams, rosters, games and your colour
+          schemes can't be shown. Allow cookies and site data for it, then reload the page. The <a href={routeHref({ edition: route.edition, page: 'rules' })}>rules</a>,
+          the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a>, and the <a href={routeHref({ edition: route.edition, page: 'paint' })}>painting guides and paints</a> work without.
         </p>
       )}
-      {(!blocked || UNSAVED.includes(route.page)) && <Screen key={STAYS.includes(route.page) ? `${route.edition}/${route.page}` : routeHref(route)} route={route} />}
+      {(!blocked || !needsSaved(route)) && <Suspense fallback={<Loading>Loading...</Loading>}><Screen key={screenKey(route)} route={route} /></Suspense>}
       <div className="footer noprint">
         <br />
         <hr />
         <div className="container-fluid">
           {HOSTED && <><a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a> &nbsp;&nbsp;&nbsp;</>}
-          <a href={HOSTED && route.edition === 'kt21' ? `${ROOT}settings.html#backup` : routeHref({ edition: route.edition, page: 'settings' })}><Icon name="save" /> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-          <span className="greytext">KTDash {ruleset(route.edition).short} &middot; Unofficial {EDITION_LABEL[route.edition]} fan tool &middot; Your rosters stay in this browser</span>
+          <a href={backup}><Icon name="save" /> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
+          <span className="greytext">KTDash {ruleset(route.edition).short} &middot; Unofficial {EDITION_LABEL[route.edition]} fan tool &middot; Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
         </div>
         <br />
       </div>

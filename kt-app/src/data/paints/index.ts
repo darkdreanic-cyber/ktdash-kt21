@@ -1,0 +1,58 @@
+// All paint ranges together, and finding a paint by the way recipes write it.
+import { slug } from '../../core/ids.ts';
+import type { Paint, PaintRangeId, PaintType } from '../../core/paint.ts';
+import { CITADEL } from './citadel.ts';
+import type { PaintRange } from './define.ts';
+import { FANTASY_GAMES } from './fantasy-games.ts';
+import { INSTANT_COLOURS } from './instant-colours.ts';
+import { METAL_ALCHEMY } from './metal-alchemy.ts';
+import { PRO_ACRYL } from './pro-acryl.ts';
+import { SCALECOLOR } from './scalecolor.ts';
+import { TONE_PRO } from './tone-pro.ts';
+
+export const RANGES: PaintRange[] = [CITADEL, TONE_PRO, PRO_ACRYL, SCALECOLOR, METAL_ALCHEMY, INSTANT_COLOURS, FANTASY_GAMES];
+
+export const PAINTS: Paint[] = RANGES.flatMap((r) => r.paints);
+
+const BY_ID = new Map(PAINTS.map((p) => [p.id, p]));
+
+export function paintById(id: string): Paint | undefined {
+  return BY_ID.get(id);
+}
+
+export function rangeOf(id: PaintRangeId): PaintRange {
+  return RANGES.find((r) => r.id === id)!;
+}
+
+/** The type/finish filter of the paint picker. */
+export const FINISHES: { id: string; label: string; types?: PaintType[] }[] = [
+  { id: 'base', label: 'Base', types: ['Base'] },
+  { id: 'layer', label: 'Layer', types: ['Layer'] },
+  { id: 'tone', label: 'Tone', types: ['Tone'] },
+  { id: 'matte', label: 'Matte', types: ['Matte', 'Fluorescent'] },
+  { id: 'metallic', label: 'Metallic' },
+  { id: 'shade', label: 'Shade / Wash', types: ['Shade', 'Glaze', 'Transparent'] },
+  { id: 'contrast', label: 'Contrast / Instant', types: ['Contrast', 'Instant'] },
+  { id: 'dry', label: 'Dry', types: ['Dry'] },
+  { id: 'air', label: 'Air', types: ['Air'] },
+  { id: 'technical', label: 'Technical', types: ['Technical'] },
+  { id: 'primer', label: 'Primer / Spray', types: ['Primer', 'Spray'] },
+  { id: 'classic', label: 'Classic (before 2012)', types: ['Classic'] },
+];
+
+export function hasFinish(p: Paint, finish: string): boolean {
+  return finish === 'metallic' ? !!p.metallic : !!FINISHES.find((f) => f.id === finish)?.types?.includes(p.type);
+}
+
+const PREFIXES: Record<string, string> = { air: 'air-', dry: 'dry-', spray: 'spray-', old: 'old-', amp: 'amp-' };
+
+/**
+ * A paint as recipes write it: "Macragge Blue" (Citadel), "Macragge Blue (Air)" (also Dry, Spray, and Old for the paints
+ * sold before 2012), "Pro Acryl: Rich Gold" or "Tone Pro: Ultramar Blue 3".
+ */
+export function paintNamed(text: string): Paint | undefined {
+  const [, rangeName, rest] = text.match(/^(?:([^:]+): )?(.+)$/) ?? [];
+  const range = rangeName ? RANGES.find((r) => [r.label, r.short].includes(rangeName)) : CITADEL;
+  const [, name, kind] = rest?.match(/^(.+?)(?: \((Air|Dry|Spray|Old|AMP)\))?$/) ?? [];
+  return range && name ? paintById(`${range.id}:${kind ? PREFIXES[kind.toLowerCase()] : ''}${slug(name)}`) : undefined;
+}

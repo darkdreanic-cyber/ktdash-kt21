@@ -1,0 +1,319 @@
+// Building blocks of the painting pages: swatches, the palette bar, the paint picker, Find Similar Paint and the painting guide.
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { colourFamily, inkOn } from '../../core/colour.ts';
+import { matchWord, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep } from '../../core/paint.ts';
+import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
+import { Badge, Button, Checkbox, Icon, Modal, Select, TextInput, cx } from './ui.tsx';
+
+/** Lower case without accents and apostrophes, so "vashya" finds "Vash'ya". */
+export function plain(s: string): string {
+  return s.normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase();
+}
+
+export function finds(text: string, query: string): boolean {
+  return plain(query).split(/\s+/).every((word) => text.includes(word));
+}
+
+export function RangeBadge({ paint }: { paint: Paint }) {
+  const r = rangeOf(paint.range);
+  return <Badge title={`${r.label} by ${r.brand}`}>{r.short}</Badge>;
+}
+
+export function PaintTags({ paint }: { paint: Paint }) {
+  return (
+    <>
+      <RangeBadge paint={paint} />
+      <span className="badge fw-normal me-1 kt-type">{paint.type}{paint.metallic && paint.type !== 'Metallic' ? ' metallic' : ''}</span>
+      {paint.retired && <span className="badge fw-normal me-1 kt-type" title="No longer in the maker's shop: use Find Similar Paint for one that is">Not sold now</span>}
+    </>
+  );
+}
+
+export function Swatch({ hex, className }: { hex: string | undefined; className?: string }) {
+  return <span className={cx('kt-swatch', className)} style={{ background: hex ?? 'transparent' }} aria-hidden="true" />;
+}
+
+type Zones = { name: string; steps: { paintId: string }[] }[];
+
+/** Every paint of a scheme as a band of colour. */
+export function PaletteStrip({ zones, height = 36 }: { zones: Zones; height?: number }) {
+  const paints = palette(zones).map((p) => paintById(p.paintId)).filter((p) => p !== undefined);
+  return (
+    <div className="kt-strip" style={{ height }} role="img" aria-label={paints.length ? `Colours: ${paints.map((p) => p.name).join(', ')}` : 'No colours yet'}>
+      {paints.map((p) => <span key={p.id} style={{ background: p.hex }} title={p.name} />)}
+    </div>
+  );
+}
+
+/** The live preview: each paint with its colour, name, range and the zones it is on. */
+export function PaletteBar({ zones }: { zones: Zones }) {
+  const used = palette(zones);
+  if (!used.length) return null;
+  return (
+    <div className="kt-palette" role="list" aria-label="Palette" tabIndex={0}>
+      {used.map(({ paintId, zones: on }) => {
+        const p = paintById(paintId);
+        return (
+          <div key={paintId} role="listitem" title={on.join(', ')}>
+            <span className="kt-hex" style={p && { background: p.hex, color: inkOn(p.hex) }}>{p?.hex.toUpperCase() ?? '?'}</span>
+            <span>
+              <strong>{p?.name ?? 'Unknown paint'}</strong>
+              <span>{p && <RangeBadge paint={p} />}<span className="small greytext">{on.join(', ')}</span></span>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The recipe zone by zone, to paint from. */
+export function Guide({ zones }: { zones: { name: string; steps: Pick<PaintStep, 'paintId' | 'techniques' | 'note'>[]; notes: string }[] }) {
+  return (
+    <div className="kt-guide">
+      {zones.filter((z) => z.steps.length || z.notes.trim()).map((z, n) => (
+        <section key={n} className="line-top-light">
+          <h5 className="m-0 pt-1">{z.name}</h5>
+          <ol>
+            {z.steps.map((s, i) => {
+              const p = paintById(s.paintId);
+              return (
+                <li key={i}>
+                  <Swatch hex={p?.hex} />
+                  <div>
+                    {s.techniques.length > 0 && <span className="orangetext">{s.techniques.join(' + ')}: </span>}
+                    <strong>{p?.name ?? 'Unknown paint'}</strong> {p && <RangeBadge paint={p} />}
+                    {s.note && <div className="small">{s.note}</div>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {z.notes.trim() && <p className="kt-notes small">{z.notes}</p>}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export interface Choice {
+  value: string;
+  label: string;
+  group?: string;
+  /** Small text on the right. */
+  hint?: string;
+}
+
+/** On a touch screen, show what was chosen instead of the keyboard. */
+function hideKeyboard() {
+  if (matchMedia('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur();
+}
+
+/** A select box you can type in. `more` are choices that only turn up in a search. */
+export function SearchSelect(props: {
+  label: string; value: string | undefined; options: Choice[]; more?: Choice[]; onChange: (value: string | undefined) => void; placeholder?: string; disabled?: boolean; className?: string;
+}) {
+  const { label, value, options, more, onChange, placeholder, disabled } = props;
+  const id = useId();
+  const [query, setQuery] = useState<string | null>(null); // null: closed
+  const [at, setAt] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const open = query !== null;
+  // Close on the click elsewhere, not already when its press takes the focus: in a dialog the buttons move up as the list goes
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setQuery(null); };
+    document.addEventListener('click', away);
+    return () => document.removeEventListener('click', away);
+  }, [open]);
+  const current = options.find((o) => o.value === value);
+  const shown = useMemo(() => {
+    if (!query) return options;
+    const hit = (o: Choice) => finds(plain(`${o.label} ${o.group ?? ''}`), query);
+    return [...options.filter(hit), ...(more ?? []).filter((o) => finds(plain(o.label), query)).slice(0, 40)];
+  }, [options, more, query]);
+  useEffect(() => { if (open) list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); }, [open, at]);
+  const show = () => {
+    if (open || disabled) return;
+    setQuery('');
+    setAt(Math.max(0, options.findIndex((o) => o.value === value)));
+  };
+  const choose = (o: Choice | undefined) => {
+    if (!o) return;
+    setQuery(null);
+    if (o.value !== value) onChange(o.value);
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) show();
+      else setAt((at + (e.key === 'ArrowDown' ? 1 : shown.length - 1)) % Math.max(1, shown.length));
+    } else if (e.key === 'Enter' && open) {
+      e.preventDefault();
+      choose(shown[at]);
+    } else if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      e.stopPropagation();
+      setQuery(null);
+    } else if (e.key === 'Tab') setQuery(null);
+  };
+  const onBlur = () => {
+    if (!document.documentElement.matches(':active')) setTimeout(() => setQuery(null), 100); // no press: another window, or a phone's keyboard closed
+  };
+  let group: string | undefined;
+  return (
+    <div ref={root} className={cx('kt-search', props.className)}>
+      <label className="h6 cinzel d-block m-0" htmlFor={id}>{label}</label>
+      <div className="position-relative">
+        <input
+          id={id} type="text" className="form-select" autoComplete="off" spellCheck={false} disabled={disabled}
+          role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={open && shown[at] ? `${id}-${at}` : undefined}
+          placeholder={open ? current?.label ?? 'Type to search' : placeholder} value={query ?? current?.label ?? ''}
+          onClick={show} onBlur={onBlur} onKeyDown={onKeyDown}
+          // Typing in the closed box, which shows the choice, starts a new search
+          onChange={(e) => { setQuery(open ? e.target.value : (e.nativeEvent as InputEvent).data ?? ''); setAt(0); }}
+        />
+        {value !== undefined && !open && !disabled && (
+          <button type="button" className="kt-plain kt-tap kt-clear" aria-label={`Clear ${label}`} title="Clear" onClick={() => onChange(undefined)}><Icon name="times" /></button>
+        )}
+        {open && (
+          <ul ref={list} tabIndex={-1} id={`${id}-list`} role="listbox" aria-label={label} className="dropdown-menu dropdown-menu-dark show" onMouseDown={(e) => e.preventDefault()}>
+            {shown.map((o, i) => {
+              const head = o.group !== group ? (group = o.group) : undefined;
+              return [
+                head && <li key={`g-${head}`} role="presentation" className="dropdown-header">{head}</li>,
+                <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={i === at} className={cx('dropdown-item', i === at && 'active')} onClick={() => { choose(o); hideKeyboard(); }}>
+                  <span>{o.label}</span>{o.hint && <span className="small">{o.hint}</span>}
+                </li>,
+              ];
+            })}
+            {!shown.length && <li className="dropdown-item disabled" role="presentation">Nothing found</li>}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** What a paint can be found by: name, range, maker, type and colour family. */
+const WORDS = new Map(PAINTS.map((p) => {
+  const r = rangeOf(p.range);
+  return [p.id, plain(`${p.name} ${r.label} ${r.brand} ${p.type} ${colourFamily(p.hex, p.metallic)} ${p.metallic ? 'metallic' : ''} ${p.hex}`)];
+}));
+
+const PAGE = 150;
+
+function RangePills(props: { value: PaintRangeId | ''; onChange: (r: PaintRangeId | '') => void; all: string }) {
+  return (
+    <div className="kt-chips" role="group" aria-label="Paint range">
+      {[{ id: '' as const, short: props.all, label: props.all }, ...RANGES].map((r) => (
+        <button key={r.id} type="button" className="kt-chip" aria-pressed={props.value === r.id} title={r.label} onClick={() => props.onChange(r.id)}>{r.short}</button>
+      ))}
+    </div>
+  );
+}
+
+/** All paints with search and filters. */
+export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint) => void; picked?: string[]; verb: string }) {
+  const [query, setQuery] = useState('');
+  const [range, setRange] = useState<PaintRangeId | ''>('');
+  const [finish, setFinish] = useState('');
+  const [retired, setRetired] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
+  const top = useRef<HTMLDivElement>(null);
+  // Type at once; on a touch screen that would only bring up the keyboard
+  useEffect(() => { if (matchMedia('(pointer: fine)').matches) top.current?.querySelector('input')?.focus({ preventScroll: true }); }, []);
+  const inRange = useMemo(() => PAINTS.filter((p) => (!range || p.range === range) && (retired || !p.retired)), [range, retired]);
+  const finishes = FINISHES.filter((f) => inRange.some((p) => hasFinish(p, f.id)));
+  const chosen = finishes.some((f) => f.id === finish) ? finish : '';
+  const found = useMemo(
+    () => inRange.filter((p) => (!chosen || hasFinish(p, chosen)) && (!query.trim() || finds(WORDS.get(p.id)!, query.trim()))),
+    [inRange, chosen, query],
+  );
+  const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(PAGE); };
+  return (
+    <>
+      <div ref={top} className="p-1">
+        <div className="d-flex flex-wrap gap-2 pb-2">
+          <TextInput className="flex-grow-1" type="search" label="Search paints" hideLabel placeholder="Name, range or colour: teal, bone, gold..." value={query} onChange={filter(setQuery)} />
+          <Select label="Paint type" hideLabel value={chosen} onChange={filter(setFinish)} options={[{ value: '', label: 'All types' }, ...finishes.map((f) => ({ value: f.id, label: f.label }))]} />
+        </div>
+        <RangePills value={range} onChange={filter(setRange)} all="All" />
+        <div className="d-flex flex-wrap justify-content-between">
+          <span className="small greytext" role="status">{found.length} paint{found.length === 1 ? '' : 's'}</span>
+          <span className="small"><Checkbox checked={retired} onChange={filter(setRetired)}>Also paints no longer sold</Checkbox></span>
+        </div>
+      </div>
+      <div className="kt-paints p-1">
+        {found.slice(0, limit).map((p) => (
+          <button key={p.id} type="button" className={cx('kt-plain kt-paint', picked.includes(p.id) && 'kt-picked')} title={`${verb} ${p.name}`} onClick={() => onPick(p)}>
+            <Swatch hex={p.hex} />
+            <span><strong>{p.name}</strong><br /><PaintTags paint={p} /></span>
+          </button>
+        ))}
+      </div>
+      {found.length > limit && <div className="p-1 center"><Button onClick={() => setLimit(Infinity)}>Show All {found.length}</Button></div>}
+      {!found.length && <p className="p-2 m-0">No paint matches. Try another word{(range || chosen) && ', or the filter All'}{!retired && ', or tick "Also paints no longer sold"'}.</p>}
+    </>
+  );
+}
+
+/** Choose one paint, or with `added` as many as you like. */
+export function PaintPicker(props: { title: string; onPick: (p: Paint) => void; onClose: () => void; added?: string[] }) {
+  const { added } = props;
+  return (
+    <Modal
+      title={props.title} icon="palette" wide onClose={props.onClose}
+      footer={added && (
+        <>
+          <span className="flex-grow-1 d-flex flex-wrap align-items-center gap-1" role="status">
+            {added.length ? <>Added: {added.map((id, i) => <Swatch key={i} hex={paintById(id)?.hex} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
+          </span>
+          <Button kind="primary" onClick={props.onClose}>Done</Button>
+        </>
+      )}
+    >
+      <PaintBrowser onPick={props.onPick} picked={added} verb={added ? 'Add' : 'Use'} />
+    </Modal>
+  );
+}
+
+/** The closest paints in the other ranges, or in one of them. With `onUse` each can be taken. */
+export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Paint) => void }) {
+  const [range, setRange] = useState<PaintRangeId | ''>('');
+  const matches = useMemo((): Match[] => {
+    if (range) return similarPaints(paint, rangeOf(range).paints);
+    return RANGES.filter((r) => r.id !== paint.range || paint.retired).flatMap((r) => similarPaints(paint, r.paints, 1)).sort((a, b) => Number(b.sameJob) - Number(a.sameJob) || a.distance - b.distance);
+  }, [paint, range]);
+  return (
+    <>
+      <div className="p-1"><RangePills value={range} onChange={setRange} all="Best of Each" /></div>
+      <div className="p-1">
+        {matches.map(({ paint: p, distance, sameJob }) => (
+          <div key={p.id} className="line-top-light d-flex align-items-center gap-2 py-1">
+            <span className="kt-pair" role="img" aria-label={`${paint.name} beside ${p.name}`}><span style={{ background: paint.hex }} /><span style={{ background: p.hex }} /></span>
+            <div className="flex-grow-1">
+              <strong>{p.name}</strong><br /><PaintTags paint={p} />
+              <span className="small" title={`Colour difference ${distance.toFixed(1)} (CIEDE2000): under 2.5 looks the same, over 12 clearly different`}>
+                {matchWord(distance)}{!sameJob && ', another kind of paint'}
+              </span>
+            </div>
+            {onUse && <Button small kind="primary" onClick={() => onUse(p)}>Use<span className="visually-hidden"> {p.name}</span></Button>}
+          </div>
+        ))}
+        {!matches.length && <p className="m-0">This range has nothing like it.</p>}
+      </div>
+    </>
+  );
+}
+
+/** A paint in large, on top of a dialog about it. */
+export function PaintHead({ paint, children }: { paint: Paint; children?: ReactNode }) {
+  return (
+    <div className="d-flex align-items-center gap-2 p-1">
+      <Swatch hex={paint.hex} className="kt-large" />
+      <div><strong>{paint.name}</strong> <span className="small greytext">{paint.hex.toUpperCase()}</span><br /><PaintTags paint={paint} />{children}</div>
+    </div>
+  );
+}

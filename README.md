@@ -28,10 +28,14 @@ version of KTDash limited to the 2021 edition of the game.
   Each has its own Rules page like the one above, with the updates and expansions of that edition (Elites, Commanders
   and Arena for KT18; close quarters for KT24). The KT24 data is
   [KTDash](https://ktdash.app) data by vjosset. Kill Team 2021 stays in the pages above.
+- **Painting** (`app/index.html#kt21/paint`): colour schemes with step-by-step recipes for Warhammer 40,000 armies and kill teams, many of them
+  from White Dwarf and the painting guides, with their source. Load one, change it, or build your own from seven paint ranges
+  (Citadel Colour, Tone Pro, Pro Acryl, Scalecolor, Metal & Alchemy, Instant Colours, Scalecolor Fantasy & Games) with
+  techniques and notes for each zone, and find the closest paint in another range.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
-  Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section has its own backup,
-  under Settings.
+  Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section and the colour schemes
+  have their own backup, under its Settings.
 - After the first visit the site also works without a connection, and Edge or Chrome can
   install it as an app.
 
@@ -47,7 +51,8 @@ from the BSData BattleScribe catalogues (https://github.com/BSData). The photos 
 (`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads; so are the photos and artwork in
 `img/portraits/BOOKS/`, from its Kill Team and Warhammer 40,000 books and downloads. Bundled libraries: AngularJS 1.8.3,
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
-SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1).
+SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). Part of the paint colours come from Rick Fleuren's
+miniature-paints database (MIT, see `kt-app/NOTICE.md`).
 
 Kill Team and Warhammer 40,000 are trademarks of Games Workshop. This is an unofficial fan
 tool, not endorsed by Games Workshop; you need the official rules to play.
