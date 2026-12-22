@@ -60,7 +60,7 @@ Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons')
 
 | What | File | To add one |
 | :-- | :-- | :-- |
-| Paints | `src/data/paints/<range>.ts` | One line per paint, `#1f3d7b Macragge Blue`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
+| Paints | `src/data/paints/<range>.ts` | One line per paint, `#2d437c Macragge Blue`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
 | Factions, subfactions, kill teams | `src/data/factions.ts` | Its name in the list; kill teams come last, each with the other places whose schemes suit it too. The app sorts them by name |
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
 | Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |

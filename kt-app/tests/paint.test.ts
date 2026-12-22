@@ -32,6 +32,7 @@ test('colour: families and readable text', () => {
   assert.match(colourFamily('#c9a227', true), /gold/);
   assert.match(colourFamily('#ae3d71'), /pink/);
   assert.match(colourFamily('#d94d29'), /orange/);
+  assert.match(colourFamily(paintNamed('Khorne Red')!.hex), /red/);
   assert.equal(inkOn('#FFFFFF'), '#000');
   assert.equal(inkOn('#101010'), '#FFF');
 });
@@ -67,6 +68,18 @@ test('similar paints: the closest first, a gold for a gold, none that is no long
     assert.ok(found.every((m) => !m.paint.retired && m.paint.id !== gold.id));
     assert.ok(found.filter((m) => m.sameJob).every((m, i, all) => i === 0 || all[i - 1].distance <= m.distance));
   }
+});
+
+test('paints: the pot, the air and the spray version of a Citadel paint look alike', () => {
+  const pots = new Map(PAINTS.filter((p) => p.range === 'citadel' && /^(Base|Layer)$/.test(p.type)).map((p) => [p.name, p]));
+  for (const p of PAINTS) {
+    const pot = p.range === 'citadel' && /^(Air|Spray)$/.test(p.type) && pots.get(p.name);
+    if (pot) assert.ok(difference(lab(p.hex), lab(pot.hex)) < 6, `${p.name} (${p.type}) ${p.hex}, pot ${pot.hex}`);
+  }
+});
+
+test('alternatives: white ink gets a white paint, not a tinted wash', () => {
+  for (const p of PAINTS.filter((p) => jobOf(p) === 'wash' && p.hex === '#ffffff')) assert.ok(alternatives(p)[0].distance! < 6, p.name);
 });
 
 test('alternatives: a Citadel paint first, then other makers, and NRM\'s own stand-ins', () => {

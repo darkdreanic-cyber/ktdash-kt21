@@ -1,10 +1,10 @@
 // Green Stuff World: fluorescent paints and inks, the other inks, effects and liquid pigments. Colours from the open miniature-paints database (MIT, see NOTICE.md);
-// fluorescents, effects and pigments as measured in Elminiaturista's guides.
+// fluorescents, effects and pigments as measured in Elminiaturista's guides, Fluor Blue and Turquoise Oxide as in the Hobby Desk data.
 import { defineRange } from './define.ts';
 
 export const GREEN_STUFF_WORLD = defineRange('green-stuff-world', 'Green Stuff World', 'Green Stuff World', 'GSW', [
   { type: 'Fluorescent', paints: `
-#5e88ff Fluor Blue
+#1246c0 Fluor Blue
 #2bd45a Fluor Green
 #4efd72 Fluor Lime
 #f86d32 Fluor Orange
@@ -96,6 +96,6 @@ export const GREEN_STUFF_WORLD = defineRange('green-stuff-world', 'Green Stuff W
 #4e0405 Coagulated Blood
 #342a21 Fresh Engine Oil
 #a40000 True Blood
-#00627b Turquoise Oxide
+#02aeba Turquoise Oxide
 #e6e6e6 White Dust` },
 ]);

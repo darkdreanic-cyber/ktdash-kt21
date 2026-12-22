@@ -1,4 +1,4 @@
-// Vallejo for the airbrush: Model Air, Game Air and Metal Color. Colours from the open miniature-paints database (MIT, see NOTICE.md).
+// Vallejo for the airbrush: Model Air, Game Air and Metal Color. Colours from the open miniature-paints database (MIT) with corrections (see NOTICE.md).
 import { defineRange } from './define.ts';
 
 export const VALLEJO_AIR = defineRange('vallejo-air', 'Vallejo', 'Vallejo Air', 'Vallejo Air', [
@@ -120,7 +120,7 @@ export const VALLEJO_AIR = defineRange('vallejo-air', 'Vallejo', 'Vallejo Air', 
 #c8b269 Ivory RLM05
 #70665c JGSD Brown 3606
 #917957 Khaki Brown
-#615e4b Khaki Green No. 3
+#554b42 Khaki Green No. 3
 #c6c9c0 Light Blue
 #899d9c Light Blue RLM65
 #96aba4 Light Blue RLM76
@@ -155,7 +155,7 @@ export const VALLEJO_AIR = defineRange('vallejo-air', 'Vallejo', 'Vallejo Air', 
 #e8d8be Off-White
 #343a38 Olive Green
 #4c4f3a Olive Green RLM80
-#6c635e Olive Grey
+#586056 Olive Grey
 #e14c24 Orange
 #c76832 Orange Rust
 #759496 Pale Blue
@@ -230,7 +230,7 @@ export const VALLEJO_AIR = defineRange('vallejo-air', 'Vallejo', 'Vallejo Air', 
 #324d2c Angel Green
 #c85b54 Athena Skin
 #926641 Barbarian Skin
-#a4a3a1 Neutral Grey (Game Air)
+#6f6d61 Neutral Grey (Game Air)
 #933d46 Succubus Skin (Game Air)
 #7c5222 Beasty Brown
 #d5d900 Bile Green

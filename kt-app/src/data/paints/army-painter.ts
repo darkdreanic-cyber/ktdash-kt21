@@ -1,4 +1,4 @@
-// The Army Painter Warpaints Fanatic, and the Warpaints Air and Speedpaints that Elminiaturista uses. Colours from the open miniature-paints database (MIT, see NOTICE.md).
+// The Army Painter Warpaints Fanatic, and the Warpaints Air and Speedpaints that Elminiaturista uses. Colours from the open miniature-paints database (MIT) with corrections (see NOTICE.md).
 import { defineRange } from './define.ts';
 
 export const ARMY_PAINTER = defineRange('army-painter', 'The Army Painter', 'Warpaints Fanatic', 'Army Painter', [
@@ -30,7 +30,7 @@ export const ARMY_PAINTER = defineRange('army-painter', 'The Army Painter', 'War
 #5d4d4d Bootstrap Brown
 #dedbd3 Brainmatter Beige
 #d0d0d2 Brigade Grey
-#443a40 Brigadine Brown
+#2a1f1e Brigadine Brown
 #84cef0 Bright Sapphire
 #b3756a Buffed Hide
 #f2653e Burning Ore
@@ -42,7 +42,6 @@ export const ARMY_PAINTER = defineRange('army-painter', 'The Army Painter', 'War
 #0273bc Crystal Blue
 #6962ab Cultist Purple
 #fece2a Daemonic Yellow
-#3b4a25 Dark Emerald
 #006b79 Deep Azure
 #4b5164 Deep Grey
 #1b3044 Deep Ocean Blue
@@ -128,6 +127,7 @@ export const ARMY_PAINTER = defineRange('army-painter', 'The Army Painter', 'War
 #0162af Royal Blue
 #fbb99d Ruby Skin
 #985951 Ruddy Umber
+#7496b4 Runic Cobalt
 #f1634c Sacred Scarlet
 #193c44 Scarab Green
 #08a1cc Shieldwall Blue
@@ -199,31 +199,31 @@ export const ARMY_PAINTER = defineRange('army-painter', 'The Army Painter', 'War
   { type: 'Metallic', metallic: true, paints: `
 #987b1a Bright Gold
 #2e4249 Cobalt Metal
+#3b4a25 Dark Emerald
 #2b2b2b Death Metal
 #5b3b2f Evil Chrome
 #821d23 Gemstone Red
 #2e794a Glittering Green
-#745218 Greedy Gold
+#a06f0e Greedy Gold
 #4f5053 Gun Metal
 #9e9fa3 Mithril
 #686a6e Plate Mail Metal
 #4d2c30 Red Copper
 #352d25 Rough Iron
-#7496b4 Runic Cobalt
 #86888c Shining Silver
 #575235 Tainted Gold
-#635d58 True Brass
+#7f786a True Brass
 #6b4731 True Copper
 #955610 Weapon Bronze` },
   { type: 'Air', paints: `
 #20321d Angel Green (Air)
-#c52822 Archangel Red
+#f23316 Archangel Red
 #abbe55 Canopy Green
-#7f815c Drab Green
+#5d6b19 Drab Green
 #d7752a Incursion Orange
-#bf3d20 Lava Orange (Air)
+#d75a2b Lava Orange (Air)
 #7d3222 Molten Orange
-#c52822 Orange Magma
+#ffab61 Orange Magma
 #de8f58 Safety Orange
 #63b0b5 Toxic Mist` },
   { type: 'Air', metallic: true, paints: `

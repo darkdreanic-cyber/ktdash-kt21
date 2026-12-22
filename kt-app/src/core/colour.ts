@@ -68,12 +68,12 @@ export function colourFamily(hex: string, metallic = false): string {
     return hue < 66 ? 'copper bronze' : L < 48 ? 'bronze brass' : 'gold brass';
   }
   if (L < 14 && chroma < 12) return 'black';
-  if (chroma < 7) return L > 92 ? 'white' : 'grey';
+  if (chroma < 7) return L > 92 ? 'white' : L < 30 && hue > 15 && hue < 90 && chroma > 3 ? 'grey brown' : 'grey';
   if (L > 72 && chroma < 34 && hue > 40 && hue < 112) return hue < 72 ? 'flesh skin' : 'bone cream';
   if ((hue < 12 || hue >= 340) && L > 38 && L <= 55 && chroma > 30) return 'pink magenta red crimson';
   if (hue < 20 || hue >= 345) return L > 55 ? 'pink' : chroma < 24 ? 'brown red' : 'red crimson';
-  if (hue < 48) return L > 66 ? 'flesh skin pink' : chroma < 34 ? 'brown' : hue > 41 && chroma > 55 ? 'red orange' : 'red';
-  if (hue < 76) return chroma > 58 && L > 48 ? 'orange' : L > 66 && chroma < 45 ? 'flesh skin' : 'brown';
+  if (hue < 48) return L > 66 ? 'flesh skin pink' : chroma < 34 ? (L < 40 && chroma > 24 && hue < 40 ? 'red brown' : 'brown') : hue > 41 && chroma > 55 ? 'red orange' : 'red';
+  if (hue < 76) return chroma > 58 && L > 48 ? (hue > 64 ? 'orange yellow' : 'orange') : L > 66 && chroma < 45 ? 'flesh skin' : 'brown';
   if (hue < 105) return L > 62 && chroma > 45 ? 'yellow' : L > 60 ? 'khaki sand' : 'brown ochre';
   if (hue < 125) return L > 78 && chroma > 60 ? 'yellow' : 'green olive';
   if (hue < 172) return 'green';

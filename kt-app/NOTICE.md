@@ -8,6 +8,16 @@ The paint lists in `src/data/paints/` were put together from:
   Pro Acryl and Scale75 paints, and of Citadel's metallic, gem and retired paints.
 - **The makers' own shops**: which paints are sold and what they are called, and the colours of the other Citadel and Tone Pro paints
   (Games Workshop) and of the Pro Acryl 1-Step and AMP paints and Nova Orange (Monument Hobbies), read from the pictures of the paints in December 2026.
+- **Corrections, December 2026**: all ranges were compared with the makers' current charts and pictures, other databases and painted samples.
+  Citadel follows Games Workshop's 2026 chart, except where measured paint is closer to the old colour. In the other ranges a colour was
+  replaced where the maker and another source agreed against it; a few single paints were set by hand from the maker's pictures. Used for this:
+  - **Paint Commons** (https://github.com/paintcommons/catalog, CC0): its readings of Games Workshop's 2026 chart, for most Citadel paints still sold;
+    others are averaged into some Pro Acryl and Vallejo Air colours.
+  - **Paintdex** (https://github.com/s10-steve/paintdex, copyright (c) 2026 Paintdex contributors, MIT licence as below): the same chart, for Contrast paints.
+  - **Hobby Desk**: paint data from hobby-desk-data by Alex Parlett (https://github.com/alexparlett/hobby-desk-data), licensed under CC BY 4.0
+    (https://creativecommons.org/licenses/by/4.0/). Adapted: averaged into some AK, Army Painter and Scale75 colours; two Green Stuff World colours are unchanged.
+  - **Oldhammer forum** (https://forum.oldhammer.org): paints measured with a spectrophotometer. They tested the other sources and give six old Citadel paints their colour.
+  - **Tale of Painters** by Stahly (https://taleofpainters.com/paint-swatches/): the free swatches and review photos, only to test the others.
 - **The painters' guides**: the inks, oils, pigments and effects of other makers. Their colours are estimates.
 
 A colour on a screen only comes near a paint. Paint names are trademarks of their makers, who have nothing to do with this app.

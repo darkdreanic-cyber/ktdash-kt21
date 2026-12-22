@@ -1,5 +1,6 @@
 // AK Interactive 3rd Generation acrylics, with the inks, the figure colours, and the Punch and Quick Gen paints that Elminiaturista uses.
-// Colours from the open miniature-paints database (MIT, see NOTICE.md); Punch colours as measured in his guides, Quick Gen by eye.
+// Colours from the open miniature-paints database (MIT, see NOTICE.md), corrected where AK's shop and another source agree on a different one;
+// Punch colours as measured in his guides, four of them and Quick Gen mostly from AK's shop.
 import { defineRange } from './define.ts';
 
 export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
@@ -9,28 +10,28 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #332a47 Amethyst Blue
 #1c2a2b Anthracite Grey
 #006557 Aquatic Turquoise
-#003839 Archaic Turquoise
+#026373 Archaic Turquoise
 #42423a Ash Grey
 #5b605a Basalt Grey
-#f7b57b Basic Skin Tone
+#faccab Basic Skin Tone
 #e2b848 Beige
-#de935a Beige Red
+#b4705a Beige Red
 #101207 Black
 #131e0d Black Green
 #42271e Black Red
 #c52219 Blood Red
 #c7d0cd Blue Grey
-#886da4 Blue Violet
+#5951a0 Blue Violet
 #358578 Blue-green
 #a13b2f Bordeaux Red
 #9e4429 Brick Red
 #654d1f British Khaki
-#d78464 Brown Rose
+#a46e66 Brown Rose
 #57460e Brownish Green
 #d1ac5c Buff
-#db5e30 Burn Orange
+#d23f21 Burn Orange
 #533125 Burnt Red
-#2d1e01 Burnt Umber
+#212418 Burnt Umber
 #e9582c Cadmium Red
 #4f411c Camouflage Green
 #b83e26 Carmine
@@ -44,7 +45,7 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #312e0d Command Green
 #8f6b4c Cork
 #1e2d4c Dark Blue
-#4a5e53 Dark Blue-grey
+#445553 Dark Blue-grey
 #533914 Dark Brown
 #eba43a Dark Flesh
 #224618 Dark Green
@@ -52,7 +53,7 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #494a45 Dark Grey
 #0a0c1b Dark Prussian Blue
 #542303 Dark Rust
-#e6bc56 Dark Sand
+#c5ab77 Dark Sand
 #0d1814 Dark Sea Blue
 #7b7873 Dark Sea Grey
 #f54949 Dead Red
@@ -64,12 +65,12 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #fe5e14 Deep Orange
 #7a4967 Deep Purple
 #dc211a Deep Red
-#69b4c7 Deep Sky Blue
-#74536e Deep Violet
+#4ec2f1 Deep Sky Blue
+#5c3ea3 Deep Violet
 #fdc500 Deep Yellow
 #7f190d Dirty Red
 #eca71c Dirty Yellow
-#3a889f Ducat Blue
+#0f97d1 Ducat Blue
 #036242 Emerald
 #6d6d65 English Grey
 #243128 Extra Dark Green
@@ -77,7 +78,7 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #545653 French Blue
 #97b821 Frog Green
 #423e23 German Field Grey
-#383830 German Grey
+#2d2e30 German Grey
 #ab7602 Golden Brown
 #737b26 Golden Olive
 #feb449 Golden Yellow
@@ -90,14 +91,14 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #e4eecc Greenish White
 #808064 Grey Green
 #5f6772 Grey-blue
-#705b3c Grey-brown
+#5b4935 Grey-brown
 #211404 Grim Brown
-#dfc998 Grimy Grey
+#d9cab0 Grimy Grey
 #485335 Gunship Green
 #381a02 Hull Red
-#feee8e Ice Yellow
+#f7ebb1 Ice Yellow
 #192152 Imperial Blue
-#e9748f Intense Pink
+#cc639e Intense Pink
 #aca300 Interior Yellow Green
 #676966 Intermediate Blue
 #506e32 Intermediate Green
@@ -105,20 +106,20 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #966d1b Japanese Brown
 #6b102f Laser Magenta
 #f5ef2b Laser Yellow
-#464741 Lead Grey
+#2e3537 Lead Grey
 #46311e Leather Brown
 #ffe121 Lemon Yellow
-#cf8139 Light Brown
+#b76734 Light Brown
 #d0b580 Light Earth
-#ffdfb6 Light Flesh
+#fbe6d5 Light Flesh
 #59922b Light Green
 #f07a3c Light Orange
 #132a38 Light Prussian Blue
 #db5615 Light Rust
-#656074 Lilac
+#4d6ab3 Lilac
 #819f1d Lime Green
 #175a31 Lizard Green
-#edc180 Luminous Flesh
+#f5d1af Luminous Flesh
 #cdd742 Luminous Green
 #f18700 Luminous Orange
 #b1325f Magenta
@@ -141,57 +142,57 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #f5a75f Ocher Orange
 #c7932d Ochre
 #ebebe1 Offwhite
-#fe9679 Old Rose
+#ce868d Old Rose
 #4b5f20 Olive Green
 #b1581e Orange Brown
 #353942 Oxford
 #b4c4b7 Pale Blue
 #aeafb4 Pale Grey
-#efd581 Pale Sand
+#e8d6b0 Pale Sand
 #fedd58 Pale Yellow
-#bdddb8 Pastel Blue
-#a9d099 Pastel Green
+#b8e0ea Pastel Blue
+#a3d2c0 Pastel Green
 #f59a54 Pastel Peach
-#f9c1aa Pastel Pink
-#fee6f4 Pastel Violet
+#f9cac2 Pastel Pink
+#d5c2de Pastel Violet
 #fdda76 Pastel Yellow
 #dcd225 Pistachio
-#58444f Purple
-#ebd03b Purulent Yellow
+#553753 Purple
+#d3c472 Purulent Yellow
 #feb254 Radiant Flesh
 #ffd409 Radiant Yellow
-#7b6b52 Reddish Grey
+#665c54 Reddish Grey
 #352e11 Reflective Green
-#c1b897 Rock Grey
-#29251a Rubber Black
-#cf4747 Ruby
+#b1ada2 Rock Grey
+#1d1d1b Rubber Black
+#be2f52 Ruby
 #292907 Russian Green
 #683a2b Saddle Brown
-#b1930d Sahara Yellow
+#b48744 Sahara Yellow
 #f5a175 Salmon
 #e9bd3a Sand Yellow
 #d03b27 Scarlet Red
-#f6af91 Sickly Pink
+#f3aba9 Sickly Pink
 #e2d7b7 Silver Grey
-#88c2cd Sky Blue
+#97cfea Sky Blue
 #bbbab6 Sky Grey
-#2b2b21 Smoke Black
+#1c1d17 Smoke Black
 #cae4e1 Snow Blue
 #b4bebf Spectrum Blue
-#014760 Star Blue
+#004a87 Star Blue
 #04151f Strong Dark Blue
 #ffa84f Sunny Skin Tone
 #7d5c33 Tan Earth
 #d19849 Tan Yellow
-#302c21 Tenebrous Grey
+#212224 Tenebrous Grey
 #004a4d Turquoise
 #423910 US Dark Green
 #1e357b Ultramarine
-#cfbc81 Vampiric Flesh
-#c44c33 Vermillion
-#573536 Violet Red
+#c1b292 Vampiric Flesh
+#af2e19 Vermillion
+#531b36 Violet Red
 #f09218 Volcanic Yellow
-#b6a88b Warm Grey
+#a09a8d Warm Grey
 #ffffff White
 #f5f5ed White Grey
 #69140d Wine Red
@@ -209,7 +210,7 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #8f6c46 Denison Tan Base
 #9a6a15 Desert Uniform Base
 #554631 Dot44 Brown Base
-#7c5836 Field Drab
+#69583a Field Drab
 #423e25 Field Grey Base 1 (Green Uniform)
 #424437 Field Grey Base 2 (Grey Uniform)
 #415057 French Greyish Blue
@@ -280,24 +281,24 @@ export const AK = defineRange('ak', 'AK Interactive', 'AK 3rd Gen', 'AK', [
 #005e5e Turquoise Ink` },
   { type: 'Contrast', paints: `
 #241503 Afro Shadow
-#00653d Cold Green
-#573536 Dragon Blood
+#0b5243 Cold Green
+#4f2945 Dragon Blood
 #234417 Greenskin Punch
 #b8714f Human Flesh
 #35164a King Purple
-#6d3f22 Leather
-#1b2a4a Night Blue (Quick Gen)
-#c7807d Pink Flesh
-#8a5a76 Purple Flesh
-#381a02 Redskin Shadow
-#cad541 Slime Green
-#d99a1e Space Yellow
+#693a20 Leather
+#0c4a6f Night Blue (Quick Gen)
+#d75c9d Pink Flesh
+#975a8f Purple Flesh
+#391d10 Redskin Shadow
+#7bb02f Slime Green
+#f7ce00 Space Yellow
 #f9672b Sun Orange
 #da5c25 Sun Red
 #2b1f2f Black Purple
-#3b3f43 German Grey (Quick Gen)
-#552a73 Necromancer Purple
-#12161f Blue Black (Quick Gen)
-#7f93a3 Winter Grey
+#3f3f47 German Grey (Quick Gen)
+#624595 Necromancer Purple
+#242d36 Blue Black (Quick Gen)
+#778a8e Winter Grey
 #6b4a2b Wood` },
 ]);

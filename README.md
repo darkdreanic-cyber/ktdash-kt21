@@ -51,8 +51,9 @@ from the BSData BattleScribe catalogues (https://github.com/BSData). The photos 
 (`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads; so are the photos and artwork in
 `img/portraits/BOOKS/`, from its Kill Team and Warhammer 40,000 books and downloads. Bundled libraries: AngularJS 1.8.3,
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
-SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). Part of the paint colours come from Rick Fleuren's
-miniature-paints database (MIT, see `kt-app/NOTICE.md`).
+SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). The paint colours come from the makers'
+charts and the databases miniature-paints by Rick Fleuren (MIT), Paint Commons (CC0), Paintdex (MIT) and Hobby Desk
+by Alex Parlett (CC BY 4.0, adapted); see `kt-app/NOTICE.md`.
 
 Kill Team and Warhammer 40,000 are trademarks of Games Workshop. This is an unofficial fan
 tool, not endorsed by Games Workshop; you need the official rules to play.

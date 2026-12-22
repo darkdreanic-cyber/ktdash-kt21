@@ -1,5 +1,5 @@
 // The artist inks, oils, pigments and other effects that Elminiaturista and NRM Paint use beside their acrylics.
-// Colours as measured in Elminiaturista's guides, or by eye where those show no swatch.
+// Colours as measured in Elminiaturista's guides, or by eye where those show no swatch; the magenta oil from AK's shop.
 import { defineRange } from './define.ts';
 
 export const INKS_OILS = defineRange('inks-oils', 'Several makers', 'Inks, Oils & Pigments', 'Inks & Oils', [
@@ -43,7 +43,7 @@ export const INKS_OILS = defineRange('inks-oils', 'Several makers', 'Inks, Oils 
 #a2562b Ammo Light Rust Wash
 #3c2b1e Ammo Track Wash` },
   { type: 'Technical', brand: 'Abteilung 502', paints: `
-#ff3ac8 Abteilung Magenta Oil
+#9d1e52 Abteilung Magenta Oil
 #521719 Abteilung Track Rust Pigment` },
   { type: 'Technical', brand: 'Rembrandt', paints: `
 #17150f Rembrandt Ivory Black Oil` },

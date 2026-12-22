@@ -1,5 +1,5 @@
 // Stand-ins for a paint: the closest Citadel paint first, then the closest ones of other makers.
-import { similarPaints, type Paint } from '../../core/paint.ts';
+import { jobOf, similarPaints, type Paint } from '../../core/paint.ts';
 import { RANGES, paintNamed, rangeOf } from './index.ts';
 
 export interface Alternative {
@@ -66,11 +66,18 @@ export function alternatives(paint: Paint): Alternative[] {
   const best = RANGES.filter((r) => r.id !== paint.range).flatMap((r) => similarPaints(paint, r.paints, 1)).filter((m) => m.sameJob)
     .sort((a, b) => a.distance - b.distance).map((m): Alternative => ({ paints: [m.paint], distance: m.distance }));
   const isCitadel = (a: Alternative) => a.paints[0].range === 'citadel';
-  const citadel = NRM_STAND_INS.get(paint.id) ?? best.find(isCitadel);
+  const citadel = NRM_STAND_INS.get(paint.id) ?? thinned(paint, best.find(isCitadel));
   const others = best.filter((a) => !isCitadel(a)).slice(0, citadel ? 2 : 3);
   const list = [...(citadel ? [citadel] : paint.retired && paint.range === 'citadel' ? inOwnRange(paint) : []), ...others];
   found.set(paint.id, list);
   return list;
+}
+
+/** Citadel has no wash in some colours, white for one: then a paint of that colour, to be thinned, is the better stand-in. */
+function thinned(paint: Paint, wash?: Alternative): Alternative | undefined {
+  if (jobOf(paint) !== 'wash' || (wash?.distance ?? 99) < 12) return wash;
+  const [match] = similarPaints(paint, rangeOf('citadel').paints.filter((p) => jobOf(p) === 'paint'), 1);
+  return match && match.distance < 6 ? { paints: [match.paint], distance: match.distance } : wash;
 }
 
 /** For a paint no longer sold: its maker's closest one that is. */

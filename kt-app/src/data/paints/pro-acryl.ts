@@ -1,5 +1,5 @@
 // Pro Acryl by Monument Hobbies: the standard, 1-Step (Contrast-like), Signature Series and AMP Colors paints of its shop
-// (December 2026). Colours from the open miniature-paints database (MIT, see NOTICE.md); 1-Step, AMP and Nova Orange are
+// (December 2026). Colours from the open miniature-paints database (MIT) with corrections (see NOTICE.md); 1-Step, AMP and Nova Orange are
 // newer than that and were read from the maker's bottle pictures, so they are approximate.
 import { defineRange } from './define.ts';
 
@@ -12,9 +12,9 @@ export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl
 #0855a3 Blue
 #e9d035 Golden Yellow
 #e56b20 Orange
-#631410 Burnt Red
-#261410 Mahogany
-#63306b Purple
+#783132 Burnt Red
+#4e3c39 Mahogany
+#7f4f7e Purple
 #a14d6f Magenta
 #248ccb Sky Blue
 #638ac1 Faded Ultramarine
@@ -24,40 +24,40 @@ export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl
 #be9953 Golden Brown
 #5e4433 Light Umber
 #423431 Dark Umber
-#365337 Camo Green
+#51604b Camo Green
 #03535a Jade
 #e7e8c8 Bright Ivory
 #d5d0b3 Ivory
 #c39f85 Tan Flesh
 #142038 Dark Blue
 #1d2347 Dark Purple
-#313c2c Dark Camo Green
-#802715 Burnt Orange
-#ae7f31 Yellow Ochre
+#3c4036 Dark Camo Green
+#9c473b Burnt Orange
+#d09c4a Yellow Ochre
 #88b423 Bright Yellow Green
-#2c2d28 Black Brown
-#ccc6ae Olive Flesh
+#353130 Black Brown
+#c6b49d Olive Flesh
 #8d5345 Shadow Flesh
-#e0cabf Pale Pink
+#fad8d5 Pale Pink
 #2a3235 Dark Neutral Grey
 #abaea7 Bright Neutral Grey
-#75f1f1 Turquoise
-#bce3f2 Grey Blue
-#517283 Blue Black
-#3f5f50 Black Green
+#13a2b3 Turquoise
+#7fa2c0 Grey Blue
+#30353c Blue Black
+#333c36 Black Green
 #d8f4e8 Bright Pale Green
-#ad4e32 Burnt Sienna
-#e8e7d2 Pale Yellow
+#6d2f23 Burnt Sienna
+#fdf1b1 Pale Yellow
 #ac9e6b Khaki
-#a58f56 Dark Golden Brown
+#5f481b Dark Golden Brown
 #c8b5d5 Faded Plum
 #879245 Yellow Green
 #9aa37f Faded Green
-#408c8e Bright Jade
+#3ba08c Bright Jade
 #674137 Dark Flesh
 #733739 Burgundy
 #8e5384 Plum
-#eba59f Pink
+#f2a0ad Pink
 #f6c847 Warm Yellow
 #f6c67c Warm Flesh
 #54544a Warm Grey
@@ -66,17 +66,17 @@ export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl
   { type: 'Metallic', metallic: true, paints: `
 #9a9e9d Silver
 #9c8d64 Light Bronze
-#ae7849 Copper
+#925b38 Copper
 #b47a30 Rich Gold
 #9e9b8a White Gold
 #25292c Dark Silver
 #bc9866 Bright Gold
-#78685b Bronze
+#5e4935 Bronze
 ` },
   { type: 'Transparent', paints: `
 #09125d Transparent Blue
 #90111c Transparent Red
-#082930 Transparent Green
+#194631 Transparent Green
 #e6b802 Transparent Yellow
 #a22207 Transparent Orange
 #16172b Transparent Purple
@@ -129,17 +129,17 @@ export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl
 ` },
   { type: 'Matte', paints: `
 #2c4855 Dark Jade
-#2d3844 Payne's Grey
+#262a3f Payne's Grey
 #3b3053 Royal Purple
-#afbdba White Blue
+#c4e8ed White Blue
 #a68e86 Beige Red
 #6a7546 Dark Yellow Green
 #b7b4a6 Dark Ivory
-#c59157 Dark Warm Flesh
-#6b4b38 Warm Brown
+#e0b16f Dark Warm Flesh
+#703e2f Warm Brown
 #80303f Dark Magenta
-#4e3b3d Dark Plum
-#837876 Red Grey
+#3b2229 Dark Plum
+#715d60 Red Grey
 #09202e Dark Sea Ben
 #3b2313 Petroleum Brown
 #2e1b1b Dark Burgundy
@@ -151,10 +151,10 @@ export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl
 #e6e6e6 Heavy Titanium White
 #4b4945 Brown Grey
 #8d857e Bone
-#614529 Dark Green Brown
-#8d5c25 Dark Orange Brown
-#805f3e Orange Brown
-#805f3e Caramel Brown
+#403120 Dark Green Brown
+#5b4028 Dark Orange Brown
+#8e5c27 Orange Brown
+#7e603e Caramel Brown
 #dda55b Bright Yellow Ochre
 #fff7cc Bright Pale Yellow
 #e53941 Orange Red
