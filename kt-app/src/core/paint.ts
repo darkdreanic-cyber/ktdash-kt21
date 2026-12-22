@@ -3,7 +3,7 @@
 import { difference, lab } from './colour.ts';
 import { nowIso, uid } from './ids.ts';
 
-export const SCHEME_SCHEMA_VERSION = 1;
+export const SCHEME_SCHEMA_VERSION = 2;
 
 export type PaintRangeId =
   | 'citadel' | 'ak' | 'vallejo-model' | 'vallejo-game' | 'vallejo-air' | 'army-painter' | 'tone-pro' | 'pro-acryl' | 'scalecolor' | 'metal-alchemy'
@@ -32,9 +32,6 @@ export const TECHNIQUES = [
   'Texture', 'Effect', 'Varnish',
 ] as const;
 export type Technique = (typeof TECHNIQUES)[number];
-
-export type GameSystem = '40k' | 'killteam';
-export const SYSTEM_LABEL: Record<GameSystem, string> = { '40k': 'Warhammer 40,000', killteam: 'Kill Team' };
 
 /** The usual parts of a miniature: what a new scheme starts with. */
 export const ZONES = {
@@ -82,7 +79,6 @@ export interface ColourScheme {
   id: string;
   schemaVersion: number;
   name: string;
-  system: GameSystem;
   factionId?: string;
   /** A subfaction or kill team, or CUSTOM. */
   subfactionId?: string;
@@ -101,7 +97,8 @@ export const CUSTOM = 'custom';
 export interface Subfaction {
   id: string;
   name: string;
-  /** Kill teams: selector keys ("40k.space-marines") whose schemes suit them too. */
+  killTeam?: true;
+  /** Kill teams: selector keys whose schemes suit them too, and the other way round. */
   like?: string[];
 }
 
@@ -116,20 +113,24 @@ export interface PaintFaction {
 export interface Preset {
   id: string;
   name: string;
-  /** Selector keys it is for: "40k.space-marines.ultramarines", or "40k.necrons" for the whole faction. */
+  /** Selector keys it is for: "space-marines.ultramarines", or "necrons" for the whole faction. */
   for: string[];
   source: SchemeSource;
   zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[];
 }
 
-/** `system.faction.subfaction`, as far as it is chosen. Used in addresses and in the presets. */
-export function selectorKey(system: GameSystem, factionId?: string, subfactionId?: string): string {
-  return [system, factionId, factionId && subfactionId].filter(Boolean).join('.');
+/** Where a scheme belongs: a faction, a part of it, or your own part. */
+export type Place = Pick<ColourScheme, 'factionId' | 'subfactionId' | 'customName'>;
+
+/** `faction.subfaction`, as far as it is chosen. Used in addresses and in the presets. */
+export function selectorKey(factionId?: string, subfactionId?: string): string {
+  return [factionId, factionId && subfactionId].filter(Boolean).join('.');
 }
 
-export function parseSelector(key: string | undefined): { system: GameSystem; factionId?: string; subfactionId?: string } {
-  const [system, factionId, subfactionId] = (key ?? '').split('.');
-  return { system: system === '40k' ? '40k' : 'killteam', factionId: factionId || undefined, subfactionId: subfactionId || undefined };
+/** Also reads the addresses from when 40k armies and kill teams were apart: "40k.orks.goffs", "killteam.grey-knights.grey-knights". */
+export function parseSelector(key: string | undefined): { factionId?: string; subfactionId?: string } {
+  const [factionId, subfactionId] = (key ?? '').replace(/^(40k|killteam)(\.|$)/, '').split('.');
+  return { factionId: factionId || undefined, subfactionId: subfactionId && subfactionId !== factionId ? subfactionId : undefined };
 }
 
 export function newStep(paintId: string, techniques: Technique[] = [], note = '', mix?: string[]): PaintStep {
@@ -156,7 +157,7 @@ export function newZone(name: string): SchemeZone {
 }
 
 /** An empty scheme with the default zones, or a copy of a preset. */
-export function newScheme(at: Pick<ColourScheme, 'system' | 'factionId' | 'subfactionId' | 'customName'>, name: string, preset?: Preset): ColourScheme {
+export function newScheme(at: Place, name: string, preset?: Preset): ColourScheme {
   const now = nowIso();
   return {
     id: uid('scheme'), schemaVersion: SCHEME_SCHEMA_VERSION, name, ...at,

@@ -3,13 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import {
-  CUSTOM, SOURCE_KINDS, SYSTEM_LABEL, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type GameSystem, type Paint, type PaintStep, type Preset, type SchemeSource, type SourceKind,
+  CUSTOM, SOURCE_KINDS, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type Paint, type PaintStep, type Place, type Preset, type SchemeSource, type SourceKind,
 } from '../../core/paint.ts';
 import type { Edition } from '../../core/types.ts';
 import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
 import { PRESETS } from '../../data/presets/index.ts';
 import { photoOf } from '../../data/presets/photos.ts';
-import { FACTIONS, factionOf, partWord, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
+import { FACTIONS, factionOf, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
@@ -19,7 +19,7 @@ import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 
 type Tab = 'factions' | 'saved' | 'paints';
-const SYSTEMS = Object.keys(SYSTEM_LABEL) as GameSystem[];
+const PART = 'Subfaction / Kill Team';
 
 export const schemeHref = (edition: Edition, id: string, guide = false) => routeHref({ edition, page: 'scheme', id, ...(guide && { view: 'guide' }) });
 const saveFile = (s: ColourScheme) => download(`${s.name}.ktscheme.json`, s);
@@ -61,47 +61,38 @@ for (const p of PRESETS) {
 }
 const count = (n = 0) => (n ? `${n} scheme${n === 1 ? '' : 's'}` : '');
 
-/** Game system, faction and subfaction or kill team. Typing a subfaction's name in the faction box finds it too. */
+const FACTION_CHOICES = FACTIONS.map((f): Choice => ({ value: f.id, label: f.name, group: f.group, hint: count(presetCount.get(f.id)) }));
+const PART_CHOICES = FACTIONS.flatMap((f) => partsByName(f).map((s): Choice => ({ value: selectorKey(f.id, s.id), label: s.name, group: `In ${f.name}` })));
+
+/** Faction, and its subfaction or kill team. Typing a subfaction's name in the faction box finds it too. */
 export function PlacePicker(props: {
-  system: GameSystem; factionId?: string; subfactionId?: string; customName: string;
-  onChange: (system: GameSystem, factionId?: string, subfactionId?: string) => void; onCustomName: (name: string) => void; stacked?: boolean; children?: React.ReactNode;
+  factionId?: string; subfactionId?: string; customName: string;
+  onChange: (factionId?: string, subfactionId?: string) => void; onCustomName: (name: string) => void; stacked?: boolean; children?: React.ReactNode;
 }) {
-  const { system, factionId, subfactionId, onChange } = props;
-  const faction = factionOf(system, factionId);
-  const choices = useMemo(() => ({
-    factions: FACTIONS[system].map((f): Choice => ({ value: f.id, label: f.name, group: f.group, hint: count(presetCount.get(selectorKey(system, f.id))) })),
-    all: FACTIONS[system].flatMap((f) => f.subfactions.map((s): Choice => ({ value: `${f.id}.${s.id}`, label: s.name, group: `In ${f.name}` }))),
-  }), [system]);
+  const { factionId, subfactionId, onChange } = props;
+  const faction = factionOf(factionId);
   const parts = useMemo((): Choice[] => [
     { value: CUSTOM, label: 'Custom / Homebrew' },
-    ...(faction?.subfactions ?? []).map((s) => ({ value: s.id, label: s.name, hint: count(presetCount.get(selectorKey(system, faction!.id, s.id))) })),
-  ], [system, faction]);
+    ...(faction ? partsByName(faction) : []).map((s) => ({
+      value: s.id, label: s.name, hint: [s.killTeam && 'Kill Team', count(presetCount.get(selectorKey(faction!.id, s.id)))].filter(Boolean).join(' · '),
+    })),
+  ], [faction]);
   const cell = props.stacked ? 'col-12' : 'col-12 col-md';
   return (
     <div className={cx('row m-0 p-1 g-2', !props.stacked && 'kt-fields')}>
-      <div className={props.stacked ? cell : 'col-12 col-md-auto text-nowrap'}>
-        <span className="h6 cinzel d-block m-0" id="kt-system">Game System</span>
-        <div className="btn-group w-100" role="group" aria-labelledby="kt-system">
-          {SYSTEMS.map((s) => (
-            <button key={s} type="button" style={{ flex: '1 1 0' }} className={`btn ${s === system ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={s === system} onClick={() => s !== system && onChange(s, factionOf(s, factionId)?.id)}>
-              {SYSTEM_LABEL[s]}
-            </button>
-          ))}
-        </div>
-      </div>
       <SearchSelect
-        className={cell} label="Faction" placeholder="Choose or type a faction" value={factionId} options={choices.factions} more={choices.all}
-        onChange={(v) => onChange(system, ...((v?.split('.') ?? []) as [string?, string?]))}
+        className={cell} label="Faction" placeholder="Choose or type a faction" value={factionId} options={FACTION_CHOICES} more={PART_CHOICES}
+        onChange={(v) => onChange(...((v?.split('.') ?? []) as [string?, string?]))}
       />
       <SearchSelect
-        className={cell} label={partWord(system)} placeholder={faction ? `Choose or type a ${partWord(system).toLowerCase()}` : 'Choose a faction first'} disabled={!faction}
-        value={subfactionId} options={parts} onChange={(v) => onChange(system, factionId, v)}
+        className={cell} label={PART} placeholder={faction ? 'Choose or type one' : 'Choose a faction first'} disabled={!faction}
+        value={subfactionId} options={parts} onChange={(v) => onChange(factionId, v)}
       />
       {props.children && <div className="col-12 col-md-auto align-self-end">{props.children}</div>}
       {subfactionId === CUSTOM && (
         <TextInput
-          className={cell} label={`Name of Your ${partWord(system)}`} value={props.customName} onChange={props.onCustomName}
-          placeholder={system === '40k' ? 'e.g. Sons of the Comet' : 'e.g. The Ash Hounds'}
+          className={cell} label="Name of Your Subfaction" value={props.customName} onChange={props.onCustomName}
+          placeholder="e.g. Sons of the Comet"
         />
       )}
     </div>
@@ -116,16 +107,16 @@ let lastCustomName = '';
 
 function Factions({ edition, selected }: { edition: Edition; selected?: string }) {
   const notify = useApp((s) => s.notify);
-  const { system, factionId, subfactionId: asked } = parseSelector(selected);
+  const { factionId, subfactionId: asked } = parseSelector(selected);
   const [customName, setCustomName] = useState(lastCustomName);
   const [preview, setPreview] = useState<Preset | null>(null);
   useEffect(() => { setPreview(null); setQuery(''); }, [selected]); // another faction, or the browser's Back button
-  const faction = factionOf(system, factionId);
+  const faction = factionOf(factionId);
   const part = subfactionOf(faction, asked);
   const subfactionId = part?.id ?? (faction && asked === CUSTOM ? CUSTOM : undefined);
-  const groups = useMemo(() => presetGroups(PRESETS, system, factionId, subfactionId), [system, factionId, subfactionId]);
-  const place = { system, factionId: faction?.id, subfactionId, ...(subfactionId === CUSTOM && customName.trim() && { customName: customName.trim() }) };
-  const here = subfactionId === CUSTOM ? customName.trim() || `your own ${partWord(system).toLowerCase()}` : part?.name ?? faction?.name;
+  const groups = useMemo(() => presetGroups(PRESETS, factionId, subfactionId), [factionId, subfactionId]);
+  const place: Place = { factionId: faction?.id, subfactionId, ...(subfactionId === CUSTOM && customName.trim() && { customName: customName.trim() }) };
+  const here = subfactionId === CUSTOM ? customName.trim() || 'your own subfaction' : part?.name ?? faction?.name;
   const open = async (s: ColourScheme, guide: boolean) => {
     try {
       await db.schemes.put(s);
@@ -134,7 +125,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
       notify(`The scheme could not be saved: ${(e as Error).message}`);
     }
   };
-  const load = (p: Preset, guide: boolean) => void open(newScheme(placeFor(p, system, faction?.id, subfactionId, place.customName), place.customName ?? p.name, p), guide);
+  const load = (p: Preset, guide: boolean) => void open(newScheme(placeFor(p, faction?.id, subfactionId, place.customName), place.customName ?? p.name, p), guide);
   const scratch = () => void open(newScheme(place, place.customName ?? part?.name ?? faction?.name ?? 'New Scheme'), false);
   const actions = (p: Preset) => (
     <>
@@ -162,12 +153,12 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
   return (
     <>
       <PlacePicker
-        system={system} factionId={faction?.id} subfactionId={subfactionId} customName={customName} onCustomName={(name) => setCustomName(lastCustomName = name)}
+        factionId={faction?.id} subfactionId={subfactionId} customName={customName} onCustomName={(name) => setCustomName(lastCustomName = name)}
         onChange={(...to) => go({ edition, page: 'paint', id: selectorKey(...to) }, true)}
       >
         {exact && <Button onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>}
       </PlacePicker>
-      {!faction ? <FactionList edition={edition} system={system} /> : (
+      {!faction ? <FactionList edition={edition} /> : (
         <>
           {!exact && (
             <div className="px-2 pb-1">
@@ -196,7 +187,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
           {cards.length > limit && (
             <div className="p-2">
               <Button onClick={() => setMore({ choice, count: limit + PAGE * 2 })}><Icon name="caret-down" /> Show More</Button>{' '}
-              <span className="small greytext">{limit} of {cards.length} schemes. {faction.subfactions.length > 0 && `Choose a ${partWord(system).toLowerCase()} above to see its own.`}</span>
+              <span className="small greytext">{limit} of {cards.length} schemes. {faction.subfactions.length > 0 && 'Choose a subfaction or kill team above to see its own.'}</span>
             </div>
           )}
           {filtering && !shown.length && <Empty>No scheme matches. <button type="button" className="kt-plain text-decoration-underline" onClick={() => { setQuery(''); setKind(''); }}>Show all</button></Empty>}
@@ -215,16 +206,16 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
   );
 }
 
-function FactionList({ edition, system }: { edition: Edition; system: GameSystem }) {
+function FactionList({ edition }: { edition: Edition }) {
   return (
     <div className="kt-factions px-2">
-      {[...new Set(FACTIONS[system].map((f) => f.group))].map((group) => (
+      {[...new Set(FACTIONS.map((f) => f.group))].map((group) => (
         <div key={group} className="pb-2">
           <h5 className="m-0 orangetext" style={{ breakAfter: 'avoid' }}>{group}</h5>
-          {FACTIONS[system].filter((f) => f.group === group).map((f) => (
+          {FACTIONS.filter((f) => f.group === group).map((f) => (
             <div key={f.id} className="line-top-light d-flex justify-content-between py-1" style={{ breakInside: 'avoid' }}>
-              <a href={routeHref({ edition, page: 'paint', id: selectorKey(system, f.id) })}>{f.name}</a>
-              <span className="small greytext">{count(presetCount.get(selectorKey(system, f.id)))}</span>
+              <a href={routeHref({ edition, page: 'paint', id: f.id })}>{f.name}</a>
+              <span className="small greytext">{count(presetCount.get(f.id))}</span>
             </div>
           ))}
         </div>
@@ -292,7 +283,6 @@ function MySchemes({ edition }: { edition: Edition }) {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<ColourScheme | null>(null);
   const [query, setQuery] = useState('');
-  const [system, setSystem] = useState('');
   const [faction, setFaction] = useState('');
   const [part, setPart] = useState('');
   const [range, setRange] = useState('');
@@ -307,12 +297,11 @@ function MySchemes({ edition }: { edition: Edition }) {
   };
   if (!schemes) return <Loading>Loading Schemes...</Loading>;
   // Each box offers what the ones before it leave, so no choice leads to an empty list
-  const inSystem = schemes.filter((s) => !system || s.system === system);
-  const factions = [...new Map(inSystem.filter((s) => s.factionId).map((s) => [s.factionId!, factionOf(s.system, s.factionId)?.name ?? s.factionId!]))].sort((a, b) => a[1].localeCompare(b[1]));
+  const factions = [...new Map(schemes.filter((s) => s.factionId).map((s) => [s.factionId!, factionOf(s.factionId)?.name ?? s.factionId!]))].sort((a, b) => a[1].localeCompare(b[1]));
   const factionId = factions.some(([id]) => id === faction) ? faction : '';
-  const inFaction = inSystem.filter((s) => !factionId || s.factionId === factionId);
+  const inFaction = schemes.filter((s) => !factionId || s.factionId === factionId);
   const partKey = (s: ColourScheme) => (s.subfactionId === CUSTOM ? `${CUSTOM}:${s.customName ?? ''}` : s.subfactionId);
-  const partName = (s: ColourScheme) => (s.subfactionId === CUSTOM ? s.customName || 'Custom / Homebrew' : subfactionOf(factionOf(s.system, s.factionId), s.subfactionId)?.name ?? s.subfactionId!);
+  const partName = (s: ColourScheme) => (s.subfactionId === CUSTOM ? s.customName || 'Custom / Homebrew' : subfactionOf(factionOf(s.factionId), s.subfactionId)?.name ?? s.subfactionId!);
   const parts = [...new Map(inFaction.filter((s) => s.subfactionId).map((s) => [partKey(s)!, partName(s)]))].sort((a, b) => a[1].localeCompare(b[1]));
   const partId = parts.some(([id]) => id === part) ? part : '';
   const inPart = inFaction.filter((s) => !partId || partKey(s) === partId);
@@ -336,12 +325,11 @@ function MySchemes({ edition }: { edition: Edition }) {
           </>
         )}
       </div>
-      {(schemes.length > 1 || query || system) && (
+      {(schemes.length > 1 || query) && (
         <div className="row m-0 p-1 pt-0 g-2 kt-fields">
-          <TextInput className="col-12 col-md-4 col-xl" type="search" label="Search" value={query} onChange={setQuery} placeholder="Name of a scheme" />
-          <Select className="col-6 col-md-4 col-xl" label="Game System" value={system} onChange={setSystem} options={any('Both', SYSTEMS.map((s) => [s, SYSTEM_LABEL[s]]))} />
-          <Select className="col-6 col-md-4 col-xl" label="Faction" value={factionId} onChange={setFaction} options={any('All', factions)} />
-          <Select className="col-6 col-md-6 col-xl" label="Subfaction / Kill Team" value={partId} onChange={setPart} options={any('All', parts)} />
+          <TextInput className="col-12 col-md-6 col-xl" type="search" label="Search" value={query} onChange={setQuery} placeholder="Name of a scheme" />
+          <Select className="col-12 col-md-6 col-xl" label="Faction" value={factionId} onChange={setFaction} options={any('All', factions)} />
+          <Select className="col-6 col-md-6 col-xl" label={PART} value={partId} onChange={setPart} options={any('All', parts)} />
           <Select className="col-6 col-md-6 col-xl" label="Paint Range" value={rangeId} onChange={setRange} options={any('All', ranges.map((r) => [r.id, r.label]))} />
         </div>
       )}
@@ -373,7 +361,7 @@ function SchemeCard({ scheme: s, edition, onDetails }: { scheme: ColourScheme; e
         />
       </div>
       <a href={href} tabIndex={-1} aria-hidden="true"><PaletteStrip zones={s.zones} height={56} /></a>
-      <div className="p-1">{placeName(s)}{factionOf(s.system, s.factionId) && <> <span className="small greytext">{SYSTEM_LABEL[s.system]}</span></>}</div>
+      <div className="p-1">{placeName(s)}</div>
       <div className="p-1 flex-grow-1"><ZoneList zones={s.zones} /></div>
       <div className="p-1">
         {rangesIn(s).map((r) => <Badge key={r}>{rangeOf(r).short}</Badge>)}
@@ -386,10 +374,10 @@ function SchemeCard({ scheme: s, edition, onDetails }: { scheme: ColourScheme; e
 /** Name and faction of a new scheme, or of one you have. */
 export function SchemeDetails({ edition, scheme, onClose }: { edition: Edition; scheme?: ColourScheme; onClose: () => void }) {
   const [name, setName] = useState(scheme?.name ?? '');
-  const [place, setPlace] = useState<Pick<ColourScheme, 'system' | 'factionId' | 'subfactionId'>>({ system: scheme?.system ?? 'killteam', factionId: scheme?.factionId, subfactionId: scheme?.subfactionId });
+  const [place, setPlace] = useState<Place>({ factionId: scheme?.factionId, subfactionId: scheme?.subfactionId });
   const [customName, setCustomName] = useState(scheme?.customName ?? '');
   const at = { ...place, customName: place.subfactionId === CUSTOM && customName.trim() ? customName.trim() : undefined };
-  const fallback = at.customName ?? subfactionOf(factionOf(at.system, at.factionId), at.subfactionId)?.name ?? factionOf(at.system, at.factionId)?.name ?? 'New Scheme';
+  const fallback = at.customName ?? subfactionOf(factionOf(at.factionId), at.subfactionId)?.name ?? factionOf(at.factionId)?.name ?? 'New Scheme';
   const save = async () => {
     if (scheme) {
       await db.schemes.update(scheme.id, { ...at, name: name.trim() || scheme.name, updatedAt: new Date().toISOString() });
@@ -405,7 +393,7 @@ export function SchemeDetails({ edition, scheme, onClose }: { edition: Edition; 
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={() => void save()}>{scheme ? 'Save' : 'Create'}</Button></>}
     >
       <TextInput className="p-2 pb-0" label="Scheme Name" value={name} onChange={setName} placeholder={scheme?.name ?? fallback} />
-      <PlacePicker stacked {...place} customName={customName} onCustomName={setCustomName} onChange={(system, factionId, subfactionId) => setPlace({ system, factionId, subfactionId })} />
+      <PlacePicker stacked {...place} customName={customName} onCustomName={setCustomName} onChange={(factionId, subfactionId) => setPlace({ factionId, subfactionId })} />
     </Modal>
   );
 }

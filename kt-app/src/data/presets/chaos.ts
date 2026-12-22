@@ -5,7 +5,7 @@ import { preset } from './define.ts';
 
 export const CHAOS_PRESETS: Preset[] = [
   // ---------- Chaos Space Marines ----------
-  preset('Black Legion (Battle Ready)', ['40k.chaos-space-marines', '40k.chaos-space-marines.black-legion', '40k.chaos-space-marines.cultists-and-traitor-guard'], { kind: 'book', title: 'Codex: Chaos Space Marines (10th edition), pp. 79-80' }, [
+  preset('Black Legion (Battle Ready)', ['chaos-space-marines', 'chaos-space-marines.black-legion', 'chaos-space-marines.cultists-and-traitor-guard'], { kind: 'book', title: 'Codex: Chaos Space Marines (10th edition), pp. 79-80' }, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight | a light drybrush works too'], 'Start with the whole model black.'],
     ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
     ['metal: silver details', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
@@ -16,7 +16,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Flames', ['Evil Sunz Scarlet | Basecoat', 'Khorne Red | Layer | on the raised parts', 'Abaddon Black | Layer | on the very tips']],
     ['basing', ['Astrogranite | Texture', 'Nuln Oil | Wash / Recess Shade', 'Wraithbone | Drybrush']],
   ]),
-  preset('Black Legion (display)', ['40k.chaos-space-marines.black-legion', 'killteam.chaos-space-marines.legionaries', 'killteam.chaos-space-marines.traitor-space-marines', 'killteam.chaos-space-marines.servants-of-the-abyss'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Black Legion" }, [
+  preset('Black Legion (display)', ['chaos-space-marines.black-legion', 'chaos-space-marines.legionaries', 'chaos-space-marines.traitor-space-marines', 'chaos-space-marines.servants-of-the-abyss'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Black Legion" }, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Incubi Darkness | Layer | a wide highlight along the edges', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | finer', 'Blue Horror | Edge Highlight | finest']],
     ['Gold trim', ['Liberator Gold | Basecoat | 1:1 with Dryad Bark', 'Gore-Grunta Fur | Wash / Recess Shade | or a flesh wash mixed with Agrax Earthshade', 'Rhinox Hide | Wash / Recess Shade | 1:1 with Abaddon Black, deepest recesses', 'Liberator Gold | Layer', 'Stormhost Silver | Edge Highlight | first mixed into Liberator Gold, then pure', 'Casandora Yellow | Glaze | 2:1 with Carroburg Crimson'], 'The sheet uses a silver from another maker for the last highlight.'],
     ['metal: weapons', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade | mixed with black ink', 'Ironbreaker | Layer', 'Stormhost Silver | Edge Highlight'], 'The sheet uses metallics from other makers; these are the nearest.'],
@@ -29,13 +29,13 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Bone and skulls', ['Ushabti Bone | Basecoat', 'Baneblade Brown | Wash / Recess Shade', 'Rhinox Hide | Wash / Recess Shade | mixed with Baneblade Brown, deepest recesses', 'Ushabti Bone | Layer', 'White Scar | Edge Highlight | 1:1 with Ushabti Bone, then more white']],
     ['Eye lenses', ['Abaddon Black | Basecoat', 'Khorne Red | Layer', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Edge Highlight', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Black Legion', ['40k.chaos-space-marines.black-legion'], { kind: 'white-dwarf', title: 'White Dwarf 456 (September 2020), p. 7' }, [
+  preset('Black Legion', ['chaos-space-marines.black-legion'], { kind: 'white-dwarf', title: 'White Dwarf 456 (September 2020), p. 7' }, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Incubi Darkness | Layer | a wide highlight', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | spots on the corners and highest parts']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Liberator Gold | Layer', 'Agrax Earthshade | Wash / Recess Shade', 'Nuln Oil | Wash / Recess Shade | in the recesses']],
     ['accent: red details', ['Mephiston Red | Basecoat', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finer']],
     ['basing', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Karak Stone | Drybrush', 'Corax White | Drybrush'], 'A sandstone base.'],
   ]),
-  preset('Word Bearers (display)', ['40k.chaos-space-marines.word-bearers'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Word Bearers" }, [
+  preset('Word Bearers (display)', ['chaos-space-marines.word-bearers'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Word Bearers" }, [
     ['primary: dark red armour', ['Khorne Red | Basecoat | mixed with Mephiston Red', 'Incubi Darkness | Wash / Recess Shade | mixed with Khorne Red', 'Abaddon Black | Wash / Recess Shade | added to that mix for the deepest recesses', 'Wazdakka Red | Layer | a wide highlight', 'Wild Rider Red | Edge Highlight | first mixed with Wazdakka Red, then pure', 'Tau Light Ochre | Edge Highlight | corners only']],
     ['metal: silver trim', ['Leadbelcher | Basecoat', 'Incubi Darkness | Wash / Recess Shade | mixed with black ink', 'Black Ink (Old) | Wash / Recess Shade | deepest recesses', 'Ironbreaker | Layer | first mixed with Leadbelcher, then pure', 'Stormhost Silver | Edge Highlight']],
     ['Black ribbing', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight | mixed with Abaddon Black', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight'], 'The sheet refers to the Black Legion recipes for this and for bone, horns and leather.'],
@@ -43,18 +43,18 @@ export const CHAOS_PRESETS: Preset[] = [
     ['cloth', ['Stegadon Scale Green | Basecoat | mixed with Abaddon Black', 'Abaddon Black | Wash / Recess Shade', 'Thunderhawk Blue | Layer | first mixed with Stegadon Scale Green, then pure', 'Fenrisian Grey | Edge Highlight']],
     ['Eye lenses', ['Abaddon Black | Basecoat', 'Caliban Green | Layer', 'Warpstone Glow | Layer', 'Moot Green | Edge Highlight', 'White Scar | Effect | mixed with Moot Green for the last dot']],
   ]),
-  preset('Word Bearers', ['40k.chaos-space-marines.word-bearers'], { kind: 'white-dwarf', title: 'White Dwarf 514 (July 2025), p. 8' }, [
+  preset('Word Bearers', ['chaos-space-marines.word-bearers'], { kind: 'white-dwarf', title: 'White Dwarf 514 (July 2025), p. 8' }, [
     ['primary: dark red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade | twice, over armour and trim together', 'Khorne Red | Layer | thinned, back over the plates', 'Tuskgor Fur | Edge Highlight', 'Squig Orange | Edge Highlight', 'Wild Rider Red | Edge Highlight']],
     ['metal: armour trim', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade | twice']],
     ['Flayed skin', ["Bugman's Glow | Basecoat", 'Reikland Fleshshade | Wash / Recess Shade', 'Cadian Fleshtone | Layer', 'Pallid Wych Flesh | Edge Highlight']],
   ]),
-  preset('Word Bearers', ['40k.chaos-space-marines.word-bearers', 'killteam.chaos-space-marines.legionaries', 'killteam.chaos-space-marines.traitor-space-marines'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 55' }, [
+  preset('Word Bearers', ['chaos-space-marines.word-bearers', 'chaos-space-marines.legionaries', 'chaos-space-marines.traitor-space-marines'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 55' }, [
     ['primary: dark red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Khorne Red | Layer', 'Wazdakka Red | Edge Highlight', 'Wild Rider Red | Edge Highlight | finer, on the sharpest edges']],
     ['metal: silver trim', ['Stormhost Silver | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Drakenhof Nightshade | Wash / Recess Shade | in the recesses', 'Stormhost Silver | Edge Highlight']],
     ['metal: iron parts', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
     ['Brown flesh', ['Rhinox Hide | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Mournfang Brown | Layer', 'Skrag Brown | Edge Highlight', 'Deathclaw Brown | Edge Highlight | finer']],
   ]),
-  preset('Iron Warriors', ['40k.chaos-space-marines.iron-warriors'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), pp. 102-103' }, [
+  preset('Iron Warriors', ['chaos-space-marines.iron-warriors'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), pp. 102-103' }, [
     ['primary: metal armour', ['Leadbelcher | Basecoat', 'Basilicanum Grey | Glaze | pull it down each plate, then again a little lower, so the bottom is darkest', 'Ironbreaker | Edge Highlight'], 'From a Horus Heresy guide. The Legion still wears the same colours.'],
     ['metal: joints and vents', ['Iron Warriors | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ironbreaker | Edge Highlight']],
     ['accent: hazard stripes', ['Averland Sunset | Basecoat | thinned for the guide lines, then fill in', 'Averland Sunset | Stipple | small chips on the black', 'Skrag Brown | Glaze | to shade the yellow', 'Rhinox Hide | Stipple | battle damage'], 'Mark out the stripes with thin lines first.'],
@@ -64,76 +64,76 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Copper details', ['Balthasar Gold | Basecoat', 'Cygor Brown | Wash / Recess Shade | 1:1 with Contrast Medium', 'Runelord Brass | Edge Highlight']],
     ['Plasma glow', ['Temple Guard Blue | Basecoat', 'Sotek Green | Wash / Recess Shade | 1:1 with Contrast Medium', 'Stegadon Scale Green | Wash / Recess Shade | 1:1 with Contrast Medium, in the recesses', 'Baharroth Blue | Edge Highlight', 'White Scar | Edge Highlight | dots on the highest points']],
   ]),
-  preset('Iron Warriors: 5th Grand Company', ['40k.chaos-space-marines.iron-warriors'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 62' }, [
+  preset('Iron Warriors: 5th Grand Company', ['chaos-space-marines.iron-warriors'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 62' }, [
     ['primary: iron armour', ['Chaos Black (Spray) | Undercoat', 'Leadbelcher (Spray) | Undercoat', 'Nuln Oil | Wash / Recess Shade', 'Druchii Violet | Wash / Recess Shade', 'Leadbelcher | Drybrush', 'Runefang Steel | Drybrush', 'Runefang Steel | Edge Highlight']],
     ['cloth: dark blue cloth', ['Abaddon Black | Basecoat', 'The Fang | Drybrush', 'Russ Grey | Drybrush', 'Russ Grey | Edge Highlight', 'Blue Horror | Edge Highlight | finer']],
     ['Gold', ['Retributor Armour | Basecoat', "Gehenna's Gold | Layer", 'Agrax Earthshade | Wash / Recess Shade', 'Druchii Violet | Wash / Recess Shade', 'Auric Armour Gold | Edge Highlight']],
     ['accent: yellow chevrons', ['Averland Sunset | Basecoat', 'Zandri Dust | Layer', 'Yriel Yellow | Edge Highlight', 'Seraphim Sepia | Wash / Recess Shade', 'Flash Gitz Yellow | Edge Highlight']],
     ['Black chevrons', ['Abaddon Black | Basecoat', 'The Fang | Edge Highlight', 'Runefang Steel | Stipple | bare metal chips']],
   ]),
-  preset('Iron Warriors: Sons of Medrengard', ['40k.chaos-space-marines.iron-warriors'], { kind: 'white-dwarf', title: 'White Dwarf 439 (February 2019), p. 42' }, [
+  preset('Iron Warriors: Sons of Medrengard', ['chaos-space-marines.iron-warriors'], { kind: 'white-dwarf', title: 'White Dwarf 439 (February 2019), p. 42' }, [
     ['primary: metal armour', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Leadbelcher | Layer', 'Ironbreaker | Edge Highlight']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Auric Armour Gold | Edge Highlight']],
     ['accent: hazard chevrons', ['Abaddon Black | Basecoat', 'Averland Sunset | Layer', 'Agrax Earthshade | Wash / Recess Shade | to weather them'], 'Draw the chevrons in pencil first.'],
   ]),
-  preset('Alpha Legion (display)', ['40k.chaos-space-marines.alpha-legion'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Alpha Legion" }, [
+  preset('Alpha Legion (display)', ['chaos-space-marines.alpha-legion'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Alpha Legion" }, [
     ['primary: blue-green armour', ['Sotek Green | Basecoat | 2:2:2:1 with Kabalite Green, Kantor Blue and Abaddon Black', 'Kantor Blue | Wash / Recess Shade | 1:1 with Abaddon Black', 'Sotek Green | Edge Highlight | 1:1 with Kabalite Green', 'Sybarite Green | Edge Highlight | finer', 'Gauss Blaster Green | Edge Highlight | finest']],
     ['cloth: loincloth', ['Daemonette Hide | Basecoat | 1:1 with Screamer Pink', 'Screamer Pink | Wash / Recess Shade | mixed with Abaddon Black', 'Ushabti Bone | Edge Highlight | added to the base mix']],
   ]),
-  preset('Alpha Legion: metallic armour', ['40k.chaos-space-marines.alpha-legion'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), p. 109' }, [
+  preset('Alpha Legion: metallic armour', ['chaos-space-marines.alpha-legion'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), p. 109' }, [
     ['primary: metallic armour', ['Leadbelcher (Spray) | Undercoat', 'Nuln Oil | Wash / Recess Shade', 'Black Templar | Wash / Recess Shade | only in the recesses'], 'Everything below the glaze has to be metal, or the shine is lost.'],
     ['shade: turquoise glaze', ['Akhelian Green | Glaze + Airbrush | 1:1:2 with Aethermatic Blue and Contrast Medium, sprayed over the whole model', 'Akhelian Green | Wash / Recess Shade | 1:1:2 with Ultramarines Blue and Contrast Medium, in the recesses']],
     ['highlight: edges', ['Runefang Steel | Edge Highlight', 'Stormhost Silver | Edge Highlight | finer']],
   ]),
-  preset('Alpha Legion: teal armour, quick', ['40k.chaos-space-marines.alpha-legion'], { kind: 'white-dwarf', title: 'White Dwarf 481 (October 2022), p. 147' }, [
+  preset('Alpha Legion: teal armour, quick', ['chaos-space-marines.alpha-legion'], { kind: 'white-dwarf', title: 'White Dwarf 481 (October 2022), p. 147' }, [
     ['primary: teal armour', ['Sotek Green | Basecoat', 'Sotek Green | Layer | after the wash', 'Temple Guard Blue | Edge Highlight']],
     ['metal: trim', ['Leadbelcher | Basecoat', 'Runefang Steel | Edge Highlight | after the wash']],
     ['shade: whole model', ['Coelia Greenshade | Wash / Recess Shade | over armour and trim together, before any highlight']],
   ]),
-  preset('Night Lords', ['40k.chaos-space-marines.night-lords', 'killteam.chaos-space-marines.nemesis-claw', 'killteam.chaos-space-marines.murderwing'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 54' }, [
+  preset('Night Lords', ['chaos-space-marines.night-lords', 'chaos-space-marines.nemesis-claw', 'chaos-space-marines.murderwing'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 54' }, [
     ['primary: midnight blue armour', ['Chaos Black (Spray) | Undercoat', 'Night Lords Blue | Basecoat', 'Abaddon Black | Wash / Recess Shade | 1:1 with Night Lords Blue', 'Kantor Blue | Edge Highlight', 'Altdorf Guard Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | finest']],
     ['Brass trim', ['Runelord Brass | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Runelord Brass | Edge Highlight', 'Stormhost Silver | Edge Highlight | finer'], 'Paint the trim before the blue armour.'],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Leadbelcher | Edge Highlight', 'Stormhost Silver | Edge Highlight | finer']],
     ['Skin', ['Cadian Fleshtone | Basecoat', 'Carroburg Crimson | Wash / Recess Shade', 'Cadian Fleshtone | Layer | 1:1 with Pallid Wych Flesh']],
   ]),
-  preset('Red Corsairs', ['40k.chaos-space-marines.red-corsairs'], { kind: 'white-dwarf', title: 'White Dwarf 408 (December 2013), p. 121' }, [
+  preset('Red Corsairs', ['chaos-space-marines.red-corsairs'], { kind: 'white-dwarf', title: 'White Dwarf 408 (December 2013), p. 121' }, [
     ['primary: red armour', ['Khorne Red | Basecoat', 'Evil Sunz Scarlet | Drybrush'], 'Painted on fortifications to match a Red Corsairs army; the same steps suit troops and tanks.'],
     ['secondary: black edging', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Drybrush', 'Administratum Grey | Drybrush | lighter']],
     ['Gold details', ['Balthasar Gold | Basecoat', "Gehenna's Gold | Layer", 'Auric Armour Gold | Layer']],
   ]),
-  preset('Red Corsairs Knight', ['40k.chaos-space-marines.red-corsairs', '40k.chaos-knights'], { kind: 'white-dwarf', title: 'White Dwarf 524 (May 2026), p. 43' }, [
+  preset('Red Corsairs Knight', ['chaos-space-marines.red-corsairs', 'chaos-knights'], { kind: 'white-dwarf', title: 'White Dwarf 524 (May 2026), p. 43' }, [
     ['primary: red armour', ['Chaos Black (Spray) | Undercoat', 'Rhinox Hide | Basecoat', 'Macragge Blue | Stipple | patches only', 'Wraithbone | Stipple | patches only', 'Mephiston Red | Stipple', 'Wazdakka Red | Stipple'], "All done with sponges and drybrushes. The blue and bone are the Knight's old colours showing through."],
     ['Ancient brass', ['Chaos Black (Spray) | Undercoat', 'Runelord Brass | Basecoat', 'Brass Scorpion | Drybrush']],
     ['Plasma glow', ['Iyanden Yellow | Contrast / Slapchop', 'Averland Sunset | Layer']],
     ['Eye lenses', ['Warpstone Glow | Drybrush']],
   ]),
-  preset('Crimson Slaughter', ['40k.chaos-space-marines.crimson-slaughter'], { kind: 'white-dwarf', title: 'White Dwarf 485 (February 2023), p. 8' }, [
+  preset('Crimson Slaughter', ['chaos-space-marines.crimson-slaughter'], { kind: 'white-dwarf', title: 'White Dwarf 485 (February 2023), p. 8' }, [
     ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Abaddon Black | Wash / Recess Shade | only in the recesses, so the red stays bright', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finer']],
     ['metal: brass trim', ['Runelord Brass | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
   ]),
-  preset('The Flawless Host', ['40k.chaos-space-marines.the-flawless-host'], { kind: 'white-dwarf', title: 'White Dwarf 480 (September 2022), p. 8' }, [
+  preset('The Flawless Host', ['chaos-space-marines.the-flawless-host'], { kind: 'white-dwarf', title: 'White Dwarf 480 (September 2022), p. 8' }, [
     ['primary: dark purple armour', ['Naggaroth Night | Basecoat', 'Abaddon Black | Wash / Recess Shade | in the recesses', 'Naggaroth Night | Edge Highlight | 1:1 with Administratum Grey', 'Administratum Grey | Edge Highlight | finer'], 'Paint this before the pink: a slip is easier to cover.'],
     ['secondary: pink armour', ['Rakarth Flesh | Basecoat | 3:1 with Mephiston Red', 'Mephiston Red | Wash / Recess Shade | in the recesses', 'Rakarth Flesh | Edge Highlight | 3:1:1 with Mephiston Red and White Scar', 'White Scar | Edge Highlight | finest'], 'On the model shown: the left shoulder pad and arm. Quicker: Fulgrim Pink or Kislev Flesh with a wash of Volupus Pink.'],
   ]),
-  preset('Brazen Beasts', ['40k.chaos-space-marines.brazen-beasts'], { kind: 'white-dwarf', title: 'White Dwarf 477 (June 2022), pp. 108-109' }, [
+  preset('Brazen Beasts', ['chaos-space-marines.brazen-beasts'], { kind: 'white-dwarf', title: 'White Dwarf 477 (June 2022), pp. 108-109' }, [
     ['primary: dark brass armour', ['Warplock Bronze | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Runelord Brass | Edge Highlight'], 'The helmets are red with gold trim; the guide gives no paints for them.'],
     ['Bronze trim', ['Runelord Brass | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
     ['Blood splatter', ['Blood For The Blood God | Effect | draw it from the edge of the blade inwards, or stipple it on']],
   ]),
-  preset('Sons of Horus (display)', ['40k.chaos-space-marines.sons-of-horus'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Sons of Horus" }, [
+  preset('Sons of Horus (display)', ['chaos-space-marines.sons-of-horus'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Sons of Horus" }, [
     ['primary: sea green armour', ['Sons of Horus Green | Basecoat', 'Lupercal Green | Wash / Recess Shade | a soft shade', 'Incubi Darkness | Wash / Recess Shade | 1:1 with Abaddon Black, in the recesses', 'Doombull Brown | Glaze | in the deepest shade'], 'Quicker: skip Doombull Brown and Magos Purple, and glaze the shadows with Rhinox Hide and Abaddon Black 1:1.'],
     ['highlight: sea green armour', ['Sons of Horus Green | Edge Highlight | 1:1 with Sybarite Green, broad', 'Sybarite Green | Edge Highlight', 'Sybarite Green | Edge Highlight | 1:1 with Wraithbone', 'Sybarite Green | Edge Highlight | 1:2:1 with Wraithbone and Elysian Green', 'Wraithbone | Edge Highlight | dots']],
     ['shade: armour in shadow', ['Incubi Darkness | Glaze | 1:1:1 with Rhinox Hide and Abaddon Black', 'Magos Purple | Glaze']],
     ['Weathering', ['Nocturne Green | Effect | scratches', 'Sybarite Green | Edge Highlight | on the scratches', 'Doombull Brown | Glaze | rust and oil stains']],
   ]),
-  preset('Sons of Horus', ['40k.chaos-space-marines.sons-of-horus'], { kind: 'white-dwarf', title: 'White Dwarf 478 (July 2022), p. 117' }, [
+  preset('Sons of Horus', ['chaos-space-marines.sons-of-horus'], { kind: 'white-dwarf', title: 'White Dwarf 478 (July 2022), p. 117' }, [
     ['primary: sea green armour', ['Sons of Horus Green | Basecoat', 'Lupercal Green | Wash / Recess Shade | in the recesses', 'Sons of Horus Green | Airbrush | 1:1 with Sybarite Green, the top of each plate', 'Sybarite Green | Edge Highlight', 'Gauss Blaster Green | Edge Highlight', 'Wraithbone | Edge Highlight | finest']],
     ['secondary: black armour', ['Abaddon Black | Basecoat', 'Corvus Black | Edge Highlight', 'Dawnstone | Edge Highlight', 'Grey Seer | Edge Highlight | finest']],
     ['Brass', ['Warplock Bronze | Basecoat', 'Hashut Copper | Edge Highlight', 'Liberator Gold | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Basilicanum Grey | Wash / Recess Shade', 'Ironbreaker | Edge Highlight']],
     ['Weathering', ['Doombull Brown | Glaze', 'Black Templar | Glaze', 'Nocturne Green | Effect | scratches'], 'Skip the highlights on lower legs that you will cover in dirt.'],
   ]),
-  preset('The Fallen', ['40k.chaos-space-marines.the-fallen'], { kind: 'book', title: 'Codex Supplement: The Fallen (9th edition), pp. 17-18' }, [
+  preset('The Fallen', ['chaos-space-marines.the-fallen'], { kind: 'book', title: 'Codex Supplement: The Fallen (9th edition), pp. 17-18' }, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
     ['cloth: bone robes', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ushabti Bone | Layer', 'Screaming Skull | Layer | thicker edges than on the armour']],
     ['cloth: inner robes', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Khorne Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
@@ -143,7 +143,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Rope', ['Rhinox Hide | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Balor Brown | Edge Highlight']],
     ['Eye lenses', ['Corax White | Basecoat', 'Blood Angels Red | Contrast / Slapchop']],
   ]),
-  preset('The Fallen (Contrast)', ['40k.chaos-space-marines.the-fallen'], { kind: 'book', title: 'Codex Supplement: The Fallen (9th edition), pp. 19-20' }, [
+  preset('The Fallen (Contrast)', ['chaos-space-marines.the-fallen'], { kind: 'book', title: 'Codex Supplement: The Fallen (9th edition), pp. 19-20' }, [
     ['primary: black armour', ['Wraithbone (Spray) | Undercoat', 'Black Templar | Contrast / Slapchop', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer'], 'Two thin coats of Black Templar beat one thick coat.'],
     ['cloth: bone robes', ['Wraithbone (Spray) | Undercoat', "Skeleton Horde | Contrast / Slapchop | mixed with Contrast Medium; don't let it pool at the hem", 'Ushabti Bone | Layer', 'Screaming Skull | Layer']],
     ['cloth: inner robes', ['Wraithbone (Spray) | Undercoat', 'Flesh Tearers Red | Contrast / Slapchop', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight']],
@@ -154,13 +154,13 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Rope', ['Wraithbone | Basecoat', 'Wyldwood | Contrast / Slapchop', 'Balor Brown | Edge Highlight']],
     ['Eye lenses', ['Corax White | Basecoat', 'Blood Angels Red | Contrast / Slapchop']],
   ]),
-  preset('Traitor Guard (display)', ['40k.chaos-space-marines.cultists-and-traitor-guard', 'killteam.chaos-space-marines.servants-of-the-abyss', 'killteam.cults-and-renegades.blooded'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Renegade Guard" }, [
+  preset('Traitor Guard (display)', ['chaos-space-marines.cultists-and-traitor-guard', 'chaos-space-marines.servants-of-the-abyss', 'cults-and-renegades.blooded'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Renegade Guard" }, [
     ['primary: black flak armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight | broad', 'Dark Reaper | Edge Highlight | 1:1 with Administratum Grey', 'Administratum Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | 1:1 with White Scar']],
     ['cloth: sand fatigues', ['Tallarn Sand | Basecoat', 'Tallarn Sand | Wash / Recess Shade | 1:1 with Rhinox Hide', 'Tallarn Sand | Layer | blend and tidy', 'Tallarn Sand | Edge Highlight | mixed with Screaming Skull']],
     ['cloth: brown fatigues', ['Steel Legion Drab | Basecoat', 'Steel Legion Drab | Wash / Recess Shade | mixed with Dryad Bark', 'Steel Legion Drab | Layer | blend and tidy', 'Baneblade Brown | Edge Highlight', 'Karak Stone | Edge Highlight'], 'The sheet gives two fatigue colours; use either or both in a squad.'],
     ['metal', ['Ironbreaker | Basecoat | 1:1 with Abaddon Black; the sheet uses Army Painter Plate Mail', 'Agrax Earthshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo Silver']],
   ]),
-  preset('The Purge', ['40k.chaos-space-marines.the-purge'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('The Purge', ['chaos-space-marines.the-purge'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: olive green armour', ['Castellan Green | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Loren Forest | Layer', 'Elysian Green | Edge Highlight'], 'Shoulder pads, forearms, hands and everything below the knee. The badge is a black three-armed symbol.'],
     ['secondary: black armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight', 'Dawnstone | Edge Highlight | only the sharpest corners'], 'Torso, upper arms, thighs, helmet, backpack and bolter casing.'],
     ['metal: gun parts, pipes and chains', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
@@ -168,7 +168,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Horns', ['Rakarth Flesh | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ushabti Bone | Edge Highlight']],
     ['Eye lenses', ['Mephiston Red | Basecoat', 'Wild Rider Red | Edge Highlight']],
   ]),
-  preset('The Scourged', ['40k.chaos-space-marines.the-scourged'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('The Scourged', ['chaos-space-marines.the-scourged'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | finest']],
     ['secondary: red armour', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight'], 'Shoulder pads, forearms and hands. The badge is a white eye with a flame rising from it.'],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight'], 'The faceplate is gold too.'],
@@ -178,7 +178,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Eye lenses', ['Warpstone Glow | Basecoat', 'Moot Green | Edge Highlight']],
   ]),
   // ---------- World Eaters ----------
-  preset('World Eaters (Battle Ready)', ['40k.world-eaters', '40k.world-eaters.khorne-berzerkers', '40k.world-eaters.jakhals', 'killteam.world-eaters.goremongers'], { kind: 'book', title: 'Codex: World Eaters (10th edition), pp. 57-58' }, [
+  preset('World Eaters (Battle Ready)', ['world-eaters', 'world-eaters.khorne-berzerkers', 'world-eaters.jakhals', 'world-eaters.goremongers'], { kind: 'book', title: 'Codex: World Eaters (10th edition), pp. 57-58' }, [
     ['primary: red armour', ['Wraithbone (Spray) | Undercoat | the whole model; or thin coats from the pot', 'Wraithbone | Basecoat | a thin coat over the spray', 'Mephiston Red | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses']],
     ['Brass trim and icons', ['Runelord Brass | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight'], "Also the tops of the Jakhals' blood tanks."],
     ['secondary: black parts', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight'], 'Ribbing, cables and weapon casings; on Jakhals also leather, cloth and boots.'],
@@ -189,7 +189,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Lenses and plasma coils', ['Sybarite Green | Basecoat']],
     ['basing', ['Astrogranite | Texture', 'Nuln Oil | Wash / Recess Shade', 'Wraithbone | Drybrush', 'Abaddon Black | Basecoat | the rim']],
   ]),
-  preset('World Eaters', ['40k.world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 477 (June 2022), pp. 106-107' }, [
+  preset('World Eaters', ['world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 477 (June 2022), pp. 106-107' }, [
     ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Gal Vorbak Red | Wash / Recess Shade | thinned with Lahmian Medium, only in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight | finer']],
     ['Brass trim', ['Balthasar Gold | Basecoat', 'Cygor Brown | Wash / Recess Shade | 1:3 with Contrast Medium', 'Hashut Copper | Edge Highlight', 'Canoptek Alloy | Edge Highlight | finer']],
     ['secondary: black gun casing', ['Corvus Black | Basecoat', 'Abaddon Black | Wash / Recess Shade | in the recesses', 'Dark Reaper | Edge Highlight', 'Thunderhawk Blue | Edge Highlight | finer']],
@@ -198,23 +198,23 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Armour joints', ['Mechanicus Standard Grey | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight | finer']],
     ['Eye lenses', ['Warpstone Glow | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Warpstone Glow | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('World Eaters (airbrush)', ['40k.world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 513 (June 2025), p. 92' }, [
+  preset('World Eaters (airbrush)', ['world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 513 (June 2025), p. 92' }, [
     ['primary: red armour', ['Chaos Black (Spray) | Undercoat', 'Dawnstone | Airbrush | from above, over the upper surfaces', 'Khorne Red | Airbrush', 'Mephiston Red | Airbrush', 'Evil Sunz Scarlet | Airbrush', 'Wild Rider Red | Airbrush'], 'The grey from above makes the reds fade from light on the head to dark on the legs. Sharpen edges with a brush at the end if needed.'],
     ['Brass trim', ['Runelord Brass | Basecoat | 1:1 with Nuln Oil', 'Runelord Brass | Edge Highlight', 'Sycorax Bronze | Edge Highlight | finer']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
   ]),
-  preset('World Eaters: The Wrath', ['40k.world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 477 (June 2022), pp. 108-109' }, [
+  preset('World Eaters: The Wrath', ['world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 477 (June 2022), pp. 108-109' }, [
     ['primary: dark red shoulder pads and lower legs', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finer'], 'Torso, arms and thighs are black, the trim is brass; the guide gives no paints for either.'],
     ['secondary: bone helmets and weapon casings', ['Ushabti Bone | Basecoat', 'Seraphim Sepia | Wash / Recess Shade | in the recesses', 'Screaming Skull | Edge Highlight', 'Pallid Wych Flesh | Edge Highlight | finer']],
     ['Blood splatter', ['Blood For The Blood God | Effect | draw it from the edge of the blade inwards, or stipple it on']],
   ]),
-  preset('World Eaters (Great Crusade)', ['40k.world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), p. 108' }, [
+  preset('World Eaters (Great Crusade)', ['world-eaters'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), p. 108' }, [
     ['primary: white armour', ['Corax White | Basecoat', 'Grey Seer | Wash / Recess Shade', 'Stormvermin Fur | Wash / Recess Shade | in the recesses', 'Corax White | Edge Highlight', 'Grey Seer | Edge Highlight | 1:1 with White Scar', 'White Scar | Edge Highlight | only the sharpest corners'], "The Legion's colours before it fell to Khorne."],
     ['secondary: blue shoulder pads', ['Kantor Blue | Basecoat', 'Caledor Sky | Layer', 'Teclis Blue | Layer', 'Lothern Blue | Edge Highlight']],
     ['Gold trim', ['Reikland Fleshshade | Wash / Recess Shade | for a red tint'], 'The guide does not name the gold paint.'],
     ['Weathering', ['Baneblade Brown | Glaze | thinned, on the lower legs', 'Skavenblight Dinge | Glaze | thinned, on the lower legs; also for paint chips', 'Mournfang Brown | Glaze | rust streaks below rivets and bullet holes']],
   ]),
-  preset('Jakhals (escaped workers)', ['40k.world-eaters.jakhals'], { kind: 'white-dwarf', title: 'White Dwarf 508 (January 2025), p. 124' }, [
+  preset('Jakhals (escaped workers)', ['world-eaters.jakhals'], { kind: 'white-dwarf', title: 'White Dwarf 508 (January 2025), p. 124' }, [
     ['primary: orange dungarees', ['Troll Slayer Orange | Basecoat', 'Baal Red | Wash / Recess Shade | thinned with water', 'White Scar | Edge Highlight | tiny points']],
     ['Skin', ['Cadian Fleshtone | Basecoat', 'Baal Red | Wash / Recess Shade | thinned with water', 'White Scar | Edge Highlight | tiny points']],
     ['secondary: white vests and knee pads', ['Ulthuan Grey | Basecoat', 'White Scar | Edge Highlight | tiny points']],
@@ -222,7 +222,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Gold trim', ['Hobgrot Hide | Basecoat', 'Dorn Yellow | Edge Highlight', 'White Scar | Edge Highlight | tiny points']],
   ]),
   // ---------- Death Guard ----------
-  preset('Death Guard (Battle Ready)', ['40k.death-guard'], { kind: 'book', title: 'Codex: Death Guard (10th edition), pp. 63-64' }, [
+  preset('Death Guard (Battle Ready)', ['death-guard'], { kind: 'book', title: 'Codex: Death Guard (10th edition), pp. 63-64' }, [
     ['primary: green armour', ['Death Guard Green (Spray) | Undercoat | or thin coats of the base paint', 'Wraithbone | Drybrush', 'Agrax Earthshade | Wash / Recess Shade | in the recesses']],
     ['Bronze trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight | thinned', 'Thunderhawk Blue | Wash / Recess Shade | heavily thinned, around trim and rivets']],
     ['metal: weapons and pipes', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight | thinned']],
@@ -233,7 +233,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Lenses and cables', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade']],
     ['basing', ['Astrogranite | Texture', 'Agrax Earthshade | Wash / Recess Shade', 'Wraithbone | Drybrush', 'Abaddon Black | Basecoat | the rim']],
   ]),
-  preset('Death Guard (display)', ['40k.death-guard', 'killteam.death-guard.plague-marines', 'killteam.death-guard.death-guard'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Death Guard" }, [
+  preset('Death Guard (display)', ['death-guard', 'death-guard.plague-marines'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Death Guard" }, [
     ['primary: green armour', ['Death Guard Green | Basecoat | or Deathworld Forest 1:1 with Nurgling Green', 'Athonian Camoshade | Wash / Recess Shade | 1:1 with water', 'Rhinox Hide | Wash / Recess Shade | 1:1 with Caliban Green, thin lines in the deepest recesses', 'Death Guard Green | Layer | tidy up', 'Ogryn Camo | Edge Highlight', 'Krieg Khaki | Edge Highlight', 'Krieg Khaki | Edge Highlight | mixed with White Scar', 'White Scar | Edge Highlight | final points'], 'For bronze and gunmetal the sheet uses Army Painter metallics. The steps below give the nearest Citadel paints.'],
     ['Bronze trim', ['Brass Scorpion | Basecoat | 9:1 with Doombull Brown', 'Agrax Earthshade | Wash / Recess Shade', 'Khorne Red | Wash / Recess Shade | 1:1 with Abaddon Black, placed with care', 'Brass Scorpion | Layer | the base mix again', 'Retributor Armour | Layer | 7:3 with Stormhost Silver', 'Stormhost Silver | Edge Highlight']],
     ['metal: rusty gunmetal', ['Leadbelcher | Basecoat | 1:1 with Ironbreaker', 'Agrax Earthshade | Wash / Recess Shade | 1:1 with Nuln Oil', 'Ironbreaker | Edge Highlight', 'Stormhost Silver | Edge Highlight | finer']],
@@ -245,7 +245,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Horns', ['Ushabti Bone | Basecoat', 'XV-88 | Glaze', 'Mournfang Brown | Glaze', 'Doombull Brown | Glaze', 'Ushabti Bone | Edge Highlight', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight']],
     ['Red lenses', ['Mephiston Red | Basecoat', 'Khorne Red | Wash / Recess Shade | 1:1 with Abaddon Black', 'Wild Rider Red | Layer', 'Fire Dragon Bright | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | 1:1 with White Scar', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Death Guard', ['40k.death-guard'], { kind: 'white-dwarf', title: 'White Dwarf 419 (June 2017), pp. 144-146' }, [
+  preset('Death Guard', ['death-guard'], { kind: 'white-dwarf', title: 'White Dwarf 419 (June 2017), pp. 144-146' }, [
     ['primary: green armour', ['Deathworld Forest | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Deathworld Forest | Layer', 'Ogryn Camo | Edge Highlight', 'Krieg Khaki | Edge Highlight']],
     ['Brass trim', ['Warplock Bronze | Basecoat', 'Brass Scorpion | Layer', 'Agrax Earthshade | Wash / Recess Shade', 'Sycorax Bronze | Edge Highlight', 'Runefang Steel | Edge Highlight']],
     ['metal: rusty blade', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Agrax Earthshade | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
@@ -259,7 +259,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Green Nurgling', ['Deathworld Forest | Basecoat', 'Nurgling Green | Layer', 'Biel-Tan Green | Wash / Recess Shade', 'Nurgling Green | Layer', 'Flayed One Flesh | Edge Highlight']],
     ['Fumes', ['Celestra Grey | Basecoat', 'Coelia Greenshade | Wash / Recess Shade', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
   ]),
-  preset('The Harbingers: Typhus', ['40k.death-guard.the-harbingers'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 122-123' }, [
+  preset('The Harbingers: Typhus', ['death-guard.the-harbingers'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 122-123' }, [
     ['primary: dark green armour', ['Caliban Green | Undercoat | sprayed if you can', 'Castellan Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Elysian Green | Edge Highlight', 'Ogryn Camo | Edge Highlight'], 'Typhus leads the 1st Plague Company. Its warriors wear the same dark green.'],
     ['Pale helmet', ['Celestra Grey | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
     ['Copper housing on the scythe', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Fulgurite Copper | Layer', 'Stormhost Silver | Edge Highlight']],
@@ -271,7 +271,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Destroyer Hive: smoke', ['Celestra Grey | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Ulthuan Grey | Drybrush', 'White Scar | Drybrush']],
     ['Destroyer Hive: flies', ['Abaddon Black | Basecoat', 'Kabalite Green | Edge Highlight', 'Sybarite Green | Edge Highlight', 'Evil Sunz Scarlet | Effect | the eyes']],
   ]),
-  preset('The Inexorable: Pallid Hand', ['40k.death-guard.the-inexorable', 'killteam.death-guard.plague-marines', 'killteam.death-guard.death-guard'], { kind: 'white-dwarf', title: 'White Dwarf 465 (June 2021), pp. 24-25 and 27' }, [
+  preset('The Inexorable: Pallid Hand', ['death-guard.the-inexorable', 'death-guard.plague-marines'], { kind: 'white-dwarf', title: 'White Dwarf 465 (June 2021), pp. 24-25 and 27' }, [
     ['primary: off-white armour', ['Grey Seer (Spray) | Undercoat', 'Rakarth Flesh | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | 1:1 with Lahmian Medium', 'Pallid Wych Flesh | Edge Highlight | 1:1 with Rakarth Flesh', 'Nazdreg Yellow | Glaze | thinned with Contrast Medium, in streaks']],
     ['secondary: green shoulder pads and knees', ['Loren Forest | Basecoat', 'Athonian Camoshade | Wash / Recess Shade | 1:1 with Lahmian Medium', 'Nurgling Green | Edge Highlight']],
     ['Bronze trim', ['Balthasar Gold | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight', 'Nihilakh Oxide | Effect | in the recesses']],
@@ -282,7 +282,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Lenses', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
     ['basing', ['Agrellan Earth | Texture | 1:1 with Armageddon Dunes', 'Doombull Brown | Layer', 'Skrag Brown | Drybrush', 'Tau Light Ochre | Drybrush', 'Dryad Bark | Basecoat | the rim']],
   ]),
-  preset("Mortarion's Chosen Sons: Fecund Ones", ['40k.death-guard.mortarions-chosen-sons', 'killteam.death-guard.plague-marines'], { kind: 'white-dwarf', title: 'White Dwarf 465 (June 2021), pp. 26-27' }, [
+  preset("Mortarion's Chosen Sons: Fecund Ones", ['death-guard.mortarions-chosen-sons', 'death-guard.plague-marines'], { kind: 'white-dwarf', title: 'White Dwarf 465 (June 2021), pp. 26-27' }, [
     ['primary: greenish black armour', ['Abaddon Black | Basecoat', 'Incubi Darkness | Edge Highlight', 'Kabalite Green | Edge Highlight | finer']],
     ['Bronze trim', ['Retributor Armour | Basecoat', 'Guilliman Flesh | Contrast / Slapchop', 'Liberator Gold | Edge Highlight | 1:1 with Stormhost Silver']],
     ['accent: white boltgun casing', ['Corax White | Basecoat', 'Nuln Oil | Wash / Recess Shade | mixed with Lahmian Medium', 'White Scar | Edge Highlight']],
@@ -294,7 +294,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Lenses', ['Caledor Sky | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Sotek Green | Edge Highlight']],
     ['basing', ['Agrellan Earth | Texture | 1:1 with Armageddon Dunes', 'Doombull Brown | Layer', 'Skrag Brown | Drybrush', 'Tau Light Ochre | Drybrush', 'Dryad Bark | Basecoat | the rim']],
   ]),
-  preset('The Poxmongers: Weeping Legion', ['40k.death-guard.the-poxmongers'], { kind: 'white-dwarf', title: 'White Dwarf 512 (May 2025), p. 38' }, [
+  preset('The Poxmongers: Weeping Legion', ['death-guard.the-poxmongers'], { kind: 'white-dwarf', title: 'White Dwarf 512 (May 2025), p. 38' }, [
     ['primary: pale armour', ['White Scar (Spray) | Undercoat', 'Nuln Oil | Wash / Recess Shade', 'Seraphim Sepia | Wash / Recess Shade', 'Carroburg Crimson | Glaze | around wounds']],
     ['secondary: green trim', ['Castellan Green | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Elysian Green | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Agrax Earthshade | Stipple', 'Stormhost Silver | Drybrush']],
@@ -302,7 +302,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Brass', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Sycorax Bronze | Edge Highlight']],
     ['Pustules', ['Yriel Yellow | Basecoat', 'Flash Gitz Yellow | Layer', 'Blood For The Blood God | Stipple']],
   ]),
-  preset('The Inexorable: Pallid Hand Champion', ['40k.death-guard.the-inexorable', 'killteam.death-guard.plague-marines', 'killteam.death-guard.death-guard'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 124-125' }, [
+  preset('The Inexorable: Pallid Hand Champion', ['death-guard.the-inexorable', 'death-guard.plague-marines'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 124-125' }, [
     ['primary: bone armour', ['Screaming Skull | Basecoat', 'Seraphim Sepia | Wash / Recess Shade | in the recesses', 'Screaming Skull | Layer', 'White Scar | Edge Highlight'], 'The guide names no company; the codex shows bone armour with green panels as the Pallid Hand.'],
     ['secondary: green shoulder pads and knee', ['Castellan Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Elysian Green | Edge Highlight', 'Ogryn Camo | Edge Highlight'], 'The plate on the left forearm is green too.'],
     ['Brass trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Fulgurite Copper | Layer', 'Stormhost Silver | Edge Highlight']],
@@ -314,25 +314,25 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Nurgling', ['Ogryn Camo | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Flayed One Flesh | Layer', 'Blood For The Blood God | Glaze | wounds', 'Rhinox Hide | Layer | the mouth', 'Yriel Yellow | Layer | the eyes']],
     ['Fumes', ['Corax White | Basecoat | the guide uses Ceramite White, no longer sold', 'Biel-Tan Green | Wash / Recess Shade', 'White Scar | Layer']],
   ]),
-  preset("Mortarion's Anvil: Putrid Choir", ['40k.death-guard.mortarions-anvil'], { kind: 'standard', title: 'Usual colours' }, [
+  preset("Mortarion's Anvil: Putrid Choir", ['death-guard.mortarions-anvil'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: verdigris armour', ['Kabalite Green | Basecoat | 1:1 with Administratum Grey', 'Coelia Greenshade | Wash / Recess Shade', 'Administratum Grey | Layer | mixed with a little Kabalite Green', 'Gauss Blaster Green | Edge Highlight', 'Rhinox Hide | Stipple | chips and dirt'], 'Helmet and shoulder pads are the same colour.'],
     ['Bronze trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Sycorax Bronze | Edge Highlight', 'Nihilakh Oxide | Effect | in the recesses']],
     ['metal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ryza Rust (Dry) | Drybrush']],
     ['Mutant flesh', ['Cadian Fleshtone | Basecoat', 'Carroburg Crimson | Wash / Recess Shade', 'Kislev Flesh | Edge Highlight']],
   ]),
-  preset('The Wretched: Apostles of Contagion', ['40k.death-guard.the-wretched'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('The Wretched: Apostles of Contagion', ['death-guard.the-wretched'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: yellowed bone armour', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight', 'Rhinox Hide | Stipple | chips and dirt, mostly on the lower legs'], 'Helmet and shoulder pads are the same colour.'],
     ['Bronze trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Sycorax Bronze | Edge Highlight', 'Nihilakh Oxide | Effect | in the recesses']],
     ['metal: rusty weapons and pipes', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ryza Rust (Dry) | Drybrush']],
     ['Eye lenses', ['Mephiston Red | Basecoat', 'Wild Rider Red | Edge Highlight']],
   ]),
-  preset('Poxwalkers', ['40k.death-guard.poxwalkers', 'killteam.death-guard.death-guard'], { kind: 'white-dwarf', title: 'White Dwarf 419 (June 2017), p. 147' }, [
+  preset('Poxwalkers', ['death-guard.poxwalkers'], { kind: 'white-dwarf', title: 'White Dwarf 419 (June 2017), p. 147' }, [
     ['primary: pale flesh', ['White Scar | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Athonian Camoshade | Wash / Recess Shade', 'Druchii Violet | Wash / Recess Shade', 'Pallid Wych Flesh | Edge Highlight']],
     ['secondary: orange jumpsuit', ['Jokaero Orange | Basecoat', 'Troll Slayer Orange | Layer', 'Agrax Earthshade | Wash / Recess Shade', 'Bestigor Flesh | Edge Highlight']],
     ['metal: brass parts', ['Warplock Bronze | Basecoat', 'Brass Scorpion | Layer', 'Agrax Earthshade | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
     ['Rope and cord', ['Steel Legion Drab | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Karak Stone | Layer', 'Steel Legion Drab | Edge Highlight']],
   ]),
-  preset('Poxwalkers (quick)', ['40k.death-guard.poxwalkers'], { kind: 'white-dwarf', title: 'White Dwarf 420 (July 2017), p. 119' }, [
+  preset('Poxwalkers (quick)', ['death-guard.poxwalkers'], { kind: 'white-dwarf', title: 'White Dwarf 420 (July 2017), p. 119' }, [
     ['primary: green clothes', ['Death Guard Green | Undercoat | over the whole model; also sold as a spray']],
     ['Skin', ['Rakarth Flesh | Basecoat']],
     ['metal: weapons', ['Leadbelcher | Basecoat']],
@@ -341,7 +341,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['basing', ['Armageddon Dust | Texture']],
   ]),
   // ---------- Thousand Sons ----------
-  preset('Thousand Sons (Battle Ready)', ['40k.thousand-sons', '40k.thousand-sons.tzaangors'], { kind: 'book', title: 'Codex: Thousand Sons (10th edition), pp. 59-60' }, [
+  preset('Thousand Sons (Battle Ready)', ['thousand-sons', 'thousand-sons.tzaangors'], { kind: 'book', title: 'Codex: Thousand Sons (10th edition), pp. 59-60' }, [
     ['primary: blue armour', ['Thousand Sons Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses']],
     ['Gold trim', ['Retributor Armour (Spray) | Undercoat | the whole Marine; Grey Seer spray for Tzaangors', 'Retributor Armour | Drybrush | heavy, over the whole Marine', 'Agrax Earthshade | Wash / Recess Shade', 'Leadbelcher | Drybrush']],
     ['accent: yellow stripes on the crest', ['Averland Sunset | Basecoat | every other band', 'Agrax Earthshade | Wash / Recess Shade']],
@@ -353,7 +353,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Eyes, gems, runes and sorcery', ['Sybarite Green | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade']],
     ['basing', ['Abaddon Black | Basecoat', 'Agrellan Earth | Texture', 'Grey Seer | Drybrush | rocks']],
   ]),
-  preset('Thousand Sons (display)', ['40k.thousand-sons'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Thousand Sons" }, [
+  preset('Thousand Sons (display)', ['thousand-sons'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Thousand Sons" }, [
     ['primary: blue armour', ['Thousand Sons Blue | Basecoat', 'Thousand Sons Blue | Wash / Recess Shade | 1:1 with Phoenician Purple', 'Abaddon Black | Wash / Recess Shade | added to that mix, deepest recesses', 'Ahriman Blue | Edge Highlight | broad', 'Ahriman Blue | Edge Highlight | 1:1 with Gauss Blaster Green', 'Ahriman Blue | Edge Highlight | that mix 1:1 with White Scar, corners', 'White Scar | Edge Highlight | dots']],
     ['Gold trim', ['Retributor Armour | Basecoat | 3:1 with Stormhost Silver', 'Gore-Grunta Fur | Wash / Recess Shade | 2:1 with Druchii Violet, along the edges of the trim', 'Gore-Grunta Fur | Glaze | the same mix, thinned', 'Retributor Armour | Layer | the base mix again', 'Stormhost Silver | Edge Highlight'], 'The sheet uses Army Painter and Vallejo metallics and inks; these are the nearest Citadel paints.'],
     ['accent: yellow bands', ['Averland Sunset | Basecoat', 'Skrag Brown | Wash / Recess Shade', 'Doombull Brown | Wash / Recess Shade | deepest recesses', 'Yriel Yellow | Edge Highlight', 'Yriel Yellow | Edge Highlight | 1:1 with White Scar, corners', 'White Scar | Edge Highlight | dots']],
@@ -361,7 +361,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Green gems and energy', ['Gauss Blaster Green | Basecoat', 'Sybarite Green | Wash / Recess Shade', 'Kabalite Green | Wash / Recess Shade | deepest recesses', 'Gauss Blaster Green | Edge Highlight | 2:1 with White Scar, then 1:1', 'White Scar | Effect | dots of light']],
     ['Red gems', ['Abaddon Black | Basecoat', 'Khorne Red | Layer', 'Evil Sunz Scarlet | Layer', 'Troll Slayer Orange | Layer', 'Fire Dragon Bright | Edge Highlight', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Rubric Marines', ['40k.thousand-sons', 'killteam.thousand-sons.warp-coven', 'killteam.thousand-sons.thousand-sons'], { kind: 'white-dwarf', title: 'White Dwarf 413 (December 2016), pp. 132-133' }, [
+  preset('Rubric Marines', ['thousand-sons', 'thousand-sons.warp-coven'], { kind: 'white-dwarf', title: 'White Dwarf 413 (December 2016), pp. 132-133' }, [
     ['primary: blue armour', ['Macragge Blue (Spray) | Undercoat', 'Thousand Sons Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses, after the gold', 'Thousand Sons Blue | Layer', 'Ahriman Blue | Edge Highlight', 'Baharroth Blue | Edge Highlight | finer'], 'Paint the gold trim first, then come back and tidy the blue.'],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade Gloss | Wash / Recess Shade | gives a shinier, warmer gold than the normal shade', 'Auric Armour Gold | Drybrush', 'Necron Compound (Dry) | Drybrush']],
     ['accent: yellow panels', ['Averland Sunset | Basecoat', 'Yriel Yellow | Layer', 'Pallid Wych Flesh | Edge Highlight']],
@@ -370,14 +370,14 @@ export const CHAOS_PRESETS: Preset[] = [
     ['cloth: tabard', ['Celestra Grey | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade | in the recesses', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
     ['Eyes, runes and gems', ['Ulthuan Grey | Basecoat', 'Waystone Green | Glaze']],
   ]),
-  preset('Prodigal Sons', ['40k.thousand-sons.prodigal-sons', 'killteam.thousand-sons.warp-coven'], { kind: 'white-dwarf', title: 'White Dwarf 514 (July 2025), p. 62' }, [
+  preset('Prodigal Sons', ['thousand-sons.prodigal-sons', 'thousand-sons.warp-coven'], { kind: 'white-dwarf', title: 'White Dwarf 514 (July 2025), p. 62' }, [
     ['primary: teal armour', ['Sotek Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Sotek Green | Layer', 'Lothern Blue | Edge Highlight', 'Blue Horror | Edge Highlight | finer'], "Ahriman's own warband. Darker and greener than the rest of the Legion."],
     ['Gold trim', ['Sycorax Bronze | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
     ['cloth: cloaks and crimson skin', ['Screamer Pink | Basecoat', 'Druchii Violet | Wash / Recess Shade', 'Screamer Pink | Layer', "Emperor's Children | Layer", 'Fulgrim Pink | Layer', 'Carroburg Crimson | Glaze | on Magnus only']],
     ['Green fire', ['Warpstone Glow | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Moot Green | Layer', 'Flash Gitz Yellow | Edge Highlight']],
     ['Orange fire', ['Wild Rider Red | Basecoat', 'Fuegan Orange | Wash / Recess Shade', 'Troll Slayer Orange | Layer', 'Fire Dragon Bright | Layer']],
   ]),
-  preset('Tzaangors', ['40k.thousand-sons.tzaangors'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 120 (14 May 2016), pp. 20-21' }, [
+  preset('Tzaangors', ['thousand-sons.tzaangors'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 120 (14 May 2016), pp. 20-21' }, [
     ['Skin', ['The Fang | Undercoat | sprayed if you can', 'Fenrisian Grey | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Fenrisian Grey | Layer | tidy up', 'Blue Horror | Edge Highlight', 'Guilliman Blue | Glaze | towards hands and feet']],
     ['Fur', ['Screamer Pink | Basecoat', 'Pink Horror | Layer', 'Bestigor Flesh | Edge Highlight']],
     ['Horns', ['Zandri Dust | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Ushabti Bone | Layer', 'Pallid Wych Flesh | Edge Highlight']],
@@ -389,7 +389,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Green gem', ['Corax White | Basecoat | the guide uses Ceramite White, no longer sold', 'Waywatcher Green | Glaze']],
     ['Eyes', ['Evil Sunz Scarlet | Basecoat', 'Tau Light Ochre | Effect | a dot of light']],
   ]),
-  preset('Cult of Magic: Tizcan Host', ['40k.thousand-sons.cult-of-magic'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Magic: Tizcan Host', ['thousand-sons.cult-of-magic'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: blue armour', ['Caledor Sky | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade | in the recesses', 'Hoeth Blue | Edge Highlight', 'Blue Horror | Edge Highlight | finest']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['cloth: blue-grey tabard', ['The Fang | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Russ Grey | Layer', 'Fenrisian Grey | Edge Highlight']],
@@ -398,7 +398,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal: magazine, muzzle and tubing', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
     ['Eye lenses and warpfire', ['Sybarite Green | Basecoat', 'Gauss Blaster Green | Edge Highlight', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Cult of Time: Sect of the Red Echo', ['40k.thousand-sons.cult-of-time'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Time: Sect of the Red Echo', ['thousand-sons.cult-of-time'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: dark teal armour', ['Incubi Darkness | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Sotek Green | Layer | thinned, over the plates', 'Temple Guard Blue | Edge Highlight']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['cloth: crimson tabard', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Wazdakka Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
@@ -407,7 +407,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal: magazine, muzzle and tubing', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
     ['Eyes and gems', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Cult of Mutation: Hermetic Blades', ['40k.thousand-sons.cult-of-mutation'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Mutation: Hermetic Blades', ['thousand-sons.cult-of-mutation'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: pale ice blue armour', ['Celestra Grey | Basecoat', 'Coelia Greenshade | Wash / Recess Shade | thinned, in the recesses', 'Celestra Grey | Layer', 'Ulthuan Grey | Edge Highlight', 'White Scar | Edge Highlight | finest']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['cloth: black tabard', ['Abaddon Black | Basecoat', 'Dark Reaper | Layer', 'Dawnstone | Edge Highlight'], 'The shoulder icons are black too.'],
@@ -416,7 +416,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['accent: yellow bands on the crest', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Yriel Yellow | Edge Highlight']],
     ['Eyes and gems', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Cult of Change: Prism of Fate', ['40k.thousand-sons.cult-of-change'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Change: Prism of Fate', ['thousand-sons.cult-of-change'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: teal armour', ['Stegadon Scale Green | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Sotek Green | Layer | thinned, over the plates', 'Temple Guard Blue | Edge Highlight']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['secondary: white left shoulder pad', ['Celestra Grey | Basecoat', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight'], 'Its icon is teal; the icon on the right pad is pale grey.'],
@@ -426,7 +426,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['accent: ochre bands on the crest', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Yriel Yellow | Edge Highlight']],
     ['Gems and lenses', ['Wild Rider Red | Basecoat', 'Fire Dragon Bright | Edge Highlight', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Cult of Manipulation: Blades of Magnus', ['40k.thousand-sons.cult-of-manipulation'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Manipulation: Blades of Magnus', ['thousand-sons.cult-of-manipulation'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: gold armour plates', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight'], 'The shoulder icons are black.'],
     ['secondary: dark blue trim', ['Kantor Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Alaitoc Blue | Edge Highlight', 'Hoeth Blue | Edge Highlight | finest'], "The Legion's usual colours the other way round: gold plates, blue borders."],
     ['cloth: white tabard', ['Celestra Grey | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade | in the folds', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
@@ -435,7 +435,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['accent: pale blue bands on the crest', ['Lothern Blue | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Blue Horror | Edge Highlight']],
     ['Eye lenses and gems', ['Fenrisian Grey | Basecoat', 'Blue Horror | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Cult of Duplicity: Crimson Sons', ['40k.thousand-sons.cult-of-duplicity'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Duplicity: Crimson Sons', ['thousand-sons.cult-of-duplicity'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: crimson armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Wazdakka Red | Layer', 'Evil Sunz Scarlet | Edge Highlight'], 'Crimson was the colour of the whole Legion before the Heresy. The icon is yellow.'],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['cloth: white tabard', ['Celestra Grey | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade | in the folds', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
@@ -444,7 +444,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal: magazine, muzzle and tubing', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
     ['Eye lenses and warpfire', ['Sybarite Green | Basecoat', 'Gauss Blaster Green | Edge Highlight', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Cult of Scheming: Thralls of Magnus', ['40k.thousand-sons.cult-of-scheming'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Cult of Scheming: Thralls of Magnus', ['thousand-sons.cult-of-scheming'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: blue armour', ['Thousand Sons Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Ahriman Blue | Edge Highlight', 'Baharroth Blue | Edge Highlight | finest']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['cloth: ochre tabard and crest bands', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Averland Sunset | Layer', 'Yriel Yellow | Edge Highlight']],
@@ -455,7 +455,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Gems', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
   // ---------- Emperor's Children ----------
-  preset("Emperor's Children (Battle Ready)", ['40k.emperors-children', '40k.emperors-children.flawless-blades'], { kind: 'book', title: "Codex: Emperor's Children (10th edition), pp. 61-62" }, [
+  preset("Emperor's Children (Battle Ready)", ['emperors-children', 'emperors-children.flawless-blades'], { kind: 'book', title: "Codex: Emperor's Children (10th edition), pp. 61-62" }, [
     ['primary: pink armour', ['Chaos Black (Spray) | Undercoat | the whole model', "Emperor's Children | Basecoat", 'Targor Rageshade | Wash / Recess Shade | in the recesses', 'Fulgrim Pink | Edge Highlight']],
     ['secondary: black armour, ribbing and leather', ['Abaddon Black | Basecoat']],
     ['metal: trim, weapons and backpack', ['Leadbelcher | Basecoat', 'Targor Rageshade | Wash / Recess Shade | trim and details', 'Nuln Oil | Wash / Recess Shade | weapons and vents', 'Runefang Steel | Edge Highlight | or a light drybrush']],
@@ -465,7 +465,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Tassels, tubes, vials and lenses', ['Sybarite Green | Basecoat', 'Nuln Oil | Wash / Recess Shade']],
     ['basing', ['Astrogranite | Texture', 'Nuln Oil | Wash / Recess Shade', 'Corax White | Drybrush', 'Abaddon Black | Basecoat | the rim']],
   ]),
-  preset('Noise Marines', ['40k.emperors-children.noise-marines'], { kind: 'white-dwarf', title: 'White Dwarf 511 (April 2025), pp. 40-41' }, [
+  preset('Noise Marines', ['emperors-children.noise-marines'], { kind: 'white-dwarf', title: 'White Dwarf 511 (April 2025), pp. 40-41' }, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | finer']],
     ['secondary: pink armour', ["Emperor's Children | Basecoat", 'Screamer Pink | Glaze | to shade the plates', 'Naggaroth Night | Wash / Recess Shade | in the recesses', 'Fulgrim Pink | Edge Highlight']],
     ['metal: weapons and trim', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade | weapons', 'Targor Rageshade | Wash / Recess Shade | trim', 'Runefang Steel | Edge Highlight']],
@@ -478,7 +478,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Undersuit', ['Corvus Black | Basecoat', 'Nuln Oil | Wash / Recess Shade']],
     ['Green tubes', ['Caliban Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Warpstone Glow | Edge Highlight', 'Moot Green | Edge Highlight']],
   ]),
-  preset("Emperor's Children: Fulgrim", ['40k.emperors-children'], { kind: 'white-dwarf', title: 'White Dwarf 511 (April 2025), pp. 38-39' }, [
+  preset("Emperor's Children: Fulgrim", ['emperors-children'], { kind: 'white-dwarf', title: 'White Dwarf 511 (April 2025), pp. 38-39' }, [
     ['primary: purple snake body', ['Naggaroth Night | Basecoat', 'Screamer Pink | Layer', "Emperor's Children | Glaze", 'Rakarth Flesh | Glaze', 'White Scar | Glaze', 'Naggaroth Night | Glaze | back into the shade, then Screamer Pink the same way', "Emperor's Children | Edge Highlight", 'Rakarth Flesh | Edge Highlight', 'White Scar | Edge Highlight | finest'], 'Build up the light areas with many thin glazes, then shade the same way.'],
     ['secondary: turquoise body and wings', ['Incubi Darkness | Basecoat', 'Stegadon Scale Green | Layer', 'Ionrach Skin | Glaze', 'Deepkin Flesh | Glaze', 'Incubi Darkness | Glaze | 1:1 with Stegadon Scale Green, back into the shade', 'Ionrach Skin | Edge Highlight', 'Deepkin Flesh | Edge Highlight | finer']],
     ['Pale skin', ['Daemonette Hide | Basecoat | 1:1:1:1 with Rakarth Flesh, Kislev Flesh and White Scar', "Bugman's Glow | Glaze", 'Dryad Bark | Wash / Recess Shade | in the recesses', 'Naggaroth Night | Glaze', 'Daemonette Hide | Glaze | the base mix again', 'Daemonette Hide | Glaze | the base mix 1:1 with White Scar', 'White Scar | Edge Highlight']],
@@ -488,13 +488,13 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Studded leather', ['Abaddon Black | Basecoat', 'Incubi Darkness | Edge Highlight', 'Incubi Darkness | Edge Highlight | 1:1 with Deepkin Flesh', 'Deepkin Flesh | Edge Highlight', 'Deepkin Flesh | Edge Highlight | mixed with White Scar']],
     ['Undersuit', ['Corvus Black | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | 1:1 with White Scar']],
   ]),
-  preset("Emperor's Children (purple)", ['40k.emperors-children'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 56' }, [
+  preset("Emperor's Children (purple)", ['emperors-children'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 56' }, [
     ['primary: purple armour', ['Phoenician Purple | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Xereus Purple | Edge Highlight', 'Genestealer Purple | Edge Highlight | finer']],
     ['metal', ['Leadbelcher (Spray) | Undercoat', 'Nuln Oil | Wash / Recess Shade', 'Necron Compound (Dry) | Drybrush'], 'Some parts are Brass Scorpion instead.'],
     ['Flesh', ['Rakarth Flesh | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Xereus Purple | Wash / Recess Shade | 1:2 with Lahmian Medium', 'Rakarth Flesh | Glaze', 'Pallid Wych Flesh | Glaze']],
   ]),
   // ---------- Chaos Daemons ----------
-  preset('Khorne: Skarbrand and Bloodthirsters', ['40k.chaos-daemons.khorne'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 87 (26 September 2015), pp. 16-17' }, [
+  preset('Khorne: Skarbrand and Bloodthirsters', ['chaos-daemons.khorne'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 87 (26 September 2015), pp. 16-17' }, [
     ['primary: blood red flesh', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Mephiston Red | Drybrush', 'Evil Sunz Scarlet | Drybrush', 'Fire Dragon Bright | Layer | only the highest edges']],
     ['Horns', ['Steel Legion Drab | Basecoat', 'Baneblade Brown | Layer | only two thirds of the way along', 'Nuln Oil | Wash / Recess Shade', 'Karak Stone | Layer', 'Screaming Skull | Edge Highlight']],
     ['Brass trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Sycorax Bronze | Layer', 'Runefang Steel | Edge Highlight']],
@@ -505,14 +505,14 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Blue eye', ['Celestra Grey | Basecoat', 'Guilliman Blue | Glaze', 'White Scar | Edge Highlight'], "Skarbrand's eyes do not match: this is the one on his wounded side. Paint both before the last highlights on the face."],
     ['Yellow eye', ['Rhinox Hide | Basecoat', 'Yriel Yellow | Layer', 'White Scar | Edge Highlight | finer']],
   ]),
-  preset('Khorne: Flesh Hounds', ['40k.chaos-daemons.khorne'], { kind: 'white-dwarf', title: 'White Dwarf 449 (December 2019), p. 67' }, [
+  preset('Khorne: Flesh Hounds', ['chaos-daemons.khorne'], { kind: 'white-dwarf', title: 'White Dwarf 449 (December 2019), p. 67' }, [
     ['primary: blood red skin', ['Wraithbone (Spray) | Undercoat', 'Flesh Tearers Red | Contrast / Slapchop', 'Druchii Violet | Wash / Recess Shade', 'Shyish Purple | Contrast / Slapchop', 'Wazdakka Red | Drybrush', 'Fire Dragon Bright | Drybrush']],
     ['Teeth and claws', ['Incubi Darkness | Basecoat', 'Kabalite Green | Layer', 'Sybarite Green | Edge Highlight']],
     ['Gold details', ['Brass Scorpion | Basecoat', 'Agrax Earthshade Gloss | Wash / Recess Shade | mixed with normal Agrax Earthshade', 'Sycorax Bronze | Edge Highlight']],
     ['Eyes', ['Fire Dragon Bright | Basecoat']],
     ['basing: skulls', ['Ushabti Bone | Basecoat', 'Skeleton Horde | Contrast / Slapchop']],
   ]),
-  preset('Tzeentch: Horrors', ['40k.chaos-daemons.tzeentch'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 121 (21 May 2016), p. 15' }, [
+  preset('Tzeentch: Horrors', ['chaos-daemons.tzeentch'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 121 (21 May 2016), p. 15' }, [
     ['primary: Pink Horror skin', ['Corax White (Spray) | Undercoat', "Emperor's Children | Basecoat", 'Carroburg Crimson | Wash / Recess Shade', "Emperor's Children | Layer", 'Fulgrim Pink | Edge Highlight', 'Druchii Violet | Wash / Recess Shade | light, on hands, feet and tentacle tips'], 'Mixed with the blue below it also suits Flamers.'],
     ['secondary: Blue Horror skin', ['Corax White (Spray) | Undercoat', 'Sotek Green | Basecoat', 'Temple Guard Blue | Edge Highlight', 'Coelia Greenshade | Wash / Recess Shade | hands, feet and tentacles', 'Xereus Purple | Layer | tentacle tips'], 'Also good for Screamers.'],
     ['Brimstone Horrors and flames', ['Corax White (Spray) | Undercoat', 'Casandora Yellow | Wash / Recess Shade', 'Fuegan Orange | Wash / Recess Shade | tips of flames and claws']],
@@ -521,7 +521,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Blue Horror teeth and claws', ['Rhinox Hide | Basecoat', 'Ushabti Bone | Edge Highlight']],
     ['Blue Horror tongue', ['Pink Horror | Basecoat']],
   ]),
-  preset('Tzeentch: Lord of Change', ['40k.chaos-daemons.tzeentch'], { kind: 'white-dwarf', title: 'White Dwarf 415 (February 2017), pp. 101-103' }, [
+  preset('Tzeentch: Lord of Change', ['chaos-daemons.tzeentch'], { kind: 'white-dwarf', title: 'White Dwarf 415 (February 2017), pp. 101-103' }, [
     ['primary: blue skin', ['Macragge Blue (Spray) | Undercoat', 'Kantor Blue | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Kantor Blue | Layer', 'Imrik Blue (Dry) | Drybrush', 'Skink Blue (Dry) | Drybrush', 'Guilliman Blue | Glaze'], 'The guide paints Kairos Fateweaver; the same steps suit any Lord of Change.'],
     ['secondary: blue wings', ['Kantor Blue | Basecoat', 'Drakenhof Nightshade | Wash / Recess Shade', 'Imrik Blue (Dry) | Drybrush']],
     ['accent: pink feathers', ['Screamer Pink | Basecoat', 'Pink Horror | Layer + Stipple | towards the tips', 'Cadian Fleshtone | Layer + Stipple | closer to the tips', 'Kislev Flesh | Layer | the tips', 'Druchii Violet | Wash / Recess Shade | thinned with Lahmian Medium', 'Eldar Flesh (Dry) | Drybrush', 'Praxeti White (Dry) | Drybrush']],
@@ -535,7 +535,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Gems', ['Incubi Darkness | Basecoat', 'Kabalite Green | Layer', 'Sybarite Green | Edge Highlight']],
     ['Eyes', ['Rhinox Hide | Basecoat', 'Flash Gitz Yellow | Layer']],
   ]),
-  preset('Tzeentch: Horrors (display)', ['40k.chaos-daemons.tzeentch'], { kind: 'guide', title: "'Eavy Metal recipe sheet: The Silver Tower" }, [
+  preset('Tzeentch: Horrors (display)', ['chaos-daemons.tzeentch'], { kind: 'guide', title: "'Eavy Metal recipe sheet: The Silver Tower" }, [
     ['primary: Pink Horror skin', ["Emperor's Children | Basecoat", 'Warlock Purple (Old) | Wash / Recess Shade', 'Warlock Purple (Old) | Wash / Recess Shade | 1:1 with Xereus Purple', 'Xereus Purple | Wash / Recess Shade | deeper folds', 'Xereus Purple | Wash / Recess Shade | mixed with Kantor Blue, deepest folds', "Emperor's Children | Layer", "Ushabti Bone | Edge Highlight | mixed into Emperor's Children"]],
     ['secondary: Blue Horror skin', ['Teclis Blue | Basecoat', 'Kantor Blue | Wash / Recess Shade', 'Kantor Blue | Wash / Recess Shade | mixed with Abaddon Black, deepest folds', 'Sotek Green | Layer | around the limbs', 'Ushabti Bone | Edge Highlight | mixed into Teclis Blue, lightest around the face'], 'Touch the tips of long tentacles with purple, a trace of the pink daemon they came from.'],
     ['Yellow Horrors and flames', ['Averland Sunset | Basecoat', 'Flash Gitz Yellow | Layer', 'Fire Dragon Bright | Layer | towards the tips', 'Wild Rider Red | Layer', 'Khorne Red | Layer | tips, then mixed with Abaddon Black', 'White Scar | Edge Highlight | mixed with Flash Gitz Yellow, the hottest parts'], 'Yellow in the middle, orange and red at the tips.'],
@@ -543,7 +543,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal: silver', ['Ironbreaker | Basecoat | 1:1 with Stormhost Silver', 'Kantor Blue | Wash / Recess Shade', 'Kantor Blue | Wash / Recess Shade | mixed with Abaddon Black, in the recesses', 'Stormhost Silver | Edge Highlight'], 'The sheet uses Army Painter metallics for silver and gold.'],
     ['Gold', ['Retributor Armour | Basecoat | 4:1 with Stormhost Silver', 'Reikland Fleshshade | Wash / Recess Shade | 1:1 with Druchii Violet', 'Rhinox Hide | Wash / Recess Shade | in the recesses and around rivets', 'Retributor Armour | Glaze | the base mix with more Stormhost Silver', 'Stormhost Silver | Edge Highlight']],
   ]),
-  preset('Nurgle: Plaguebearers', ['40k.chaos-daemons.nurgle', 'killteam.chaos-daemons.chaos-daemons'], { kind: 'white-dwarf', title: 'White Dwarf 426 (January 2018), pp. 136-137' }, [
+  preset('Nurgle: Plaguebearers', ['chaos-daemons.nurgle'], { kind: 'white-dwarf', title: 'White Dwarf 426 (January 2018), pp. 136-137' }, [
     ['primary: green skin', ['Corax White (Spray) | Undercoat', 'Ogryn Camo | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Ogryn Camo | Drybrush | heavy', 'Krieg Khaki | Layer', 'Pallid Wych Flesh | Edge Highlight'], 'The same steps suit every daemon of Nurgle.'],
     ['Entrails and wounds', ['Cadian Fleshtone | Basecoat', 'Blood For The Blood God | Wash / Recess Shade | 1:1 with Carroburg Crimson', 'Cadian Fleshtone | Layer', 'Kislev Flesh | Edge Highlight']],
     ['Mouth and tongue', ['Screamer Pink | Basecoat', 'Druchii Violet | Wash / Recess Shade', 'Pink Horror | Layer', 'Kislev Flesh | Edge Highlight']],
@@ -552,7 +552,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Plague sword', ['Abaddon Black | Basecoat', 'Stegadon Scale Green | Edge Highlight | broad', 'Sotek Green | Edge Highlight', 'Administratum Grey | Edge Highlight']],
     ['Eye', ['Yriel Yellow | Basecoat', 'Pallid Wych Flesh | Layer', 'Abaddon Black | Effect | the pupil']],
   ]),
-  preset('Nurgle: Beast of Nurgle', ['40k.chaos-daemons.nurgle'], { kind: 'white-dwarf', title: 'White Dwarf 426 (January 2018), pp. 138-140' }, [
+  preset('Nurgle: Beast of Nurgle', ['chaos-daemons.nurgle'], { kind: 'white-dwarf', title: 'White Dwarf 426 (January 2018), pp. 138-140' }, [
     ['primary: green skin', ['Corax White (Spray) | Undercoat', 'Ogryn Camo | Basecoat', 'Castellan Green | Layer | upper parts', 'Athonian Camoshade | Wash / Recess Shade', 'Biel-Tan Green | Wash / Recess Shade | in patches', 'Deathworld Forest | Drybrush', 'Ogryn Camo | Drybrush', 'Krieg Khaki | Drybrush | mostly the light parts', 'Pallid Wych Flesh | Drybrush | mostly the light parts']],
     ['Pale belly', ['Rakarth Flesh | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Rakarth Flesh | Drybrush', 'Pallid Wych Flesh | Drybrush', 'Blood For The Blood God | Wash / Recess Shade | 1:1 with Carroburg Crimson, on sores', "Nurgle's Rot | Effect"]],
     ['Tentacles', ['Pink Horror | Glaze | thinned with Lahmian Medium', 'Screamer Pink | Glaze | thinned with Lahmian Medium', 'Druchii Violet | Wash / Recess Shade | thinned with Lahmian Medium', 'Blue Horror | Layer', 'Cadian Fleshtone | Drybrush', 'Biel-Tan Green | Wash / Recess Shade', "Nurgle's Rot | Effect"], 'Start on the finished green skin and let each colour get stronger towards the tips.'],
@@ -565,12 +565,12 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Purple guts', ['Russ Grey | Basecoat', 'Druchii Violet | Wash / Recess Shade', 'Russ Grey | Layer', 'Fenrisian Grey | Layer', 'Blue Horror | Layer', 'Pallid Wych Flesh | Edge Highlight']],
     ['Ribs', ['Ushabti Bone | Basecoat', 'Seraphim Sepia | Wash / Recess Shade', 'Screaming Skull | Layer', 'Pallid Wych Flesh | Edge Highlight']],
   ]),
-  preset('Nurgle: Great Unclean One (display)', ['40k.chaos-daemons.nurgle'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Great Unclean One" }, [
+  preset('Nurgle: Great Unclean One (display)', ['chaos-daemons.nurgle'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Great Unclean One" }, [
     ['primary: green flesh', ['Ogryn Camo | Basecoat', 'Warboss Green | Wash / Recess Shade', 'Caliban Green | Wash / Recess Shade | deepest folds', 'Ogryn Camo | Layer | tidy up', 'Ogryn Camo | Edge Highlight | 2:1 with Zamesi Desert', 'Ushabti Bone | Edge Highlight', 'Ushabti Bone | Edge Highlight | 1:1 with White Scar']],
     ['Boils and pus', ['Screamer Pink | Basecoat', 'Screamer Pink | Layer | 1:1 with Balor Brown', 'Balor Brown | Layer', 'Balor Brown | Layer | 1:1 with Ushabti Bone', 'Ushabti Bone | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Doombull Brown | Wash / Recess Shade | 1:1 with Abaddon Black', 'Stormhost Silver | Edge Highlight'], 'The sheet uses Army Painter Gun Metal and Shining Silver.'],
   ]),
-  preset('Slaanesh: Daemonettes (dark skin)', ['40k.chaos-daemons.slaanesh'], { kind: 'white-dwarf', title: 'White Dwarf 476 (May 2022), p. 112' }, [
+  preset('Slaanesh: Daemonettes (dark skin)', ['chaos-daemons.slaanesh'], { kind: 'white-dwarf', title: 'White Dwarf 476 (May 2022), p. 112' }, [
     ['primary: dark skin', ['Rhinox Hide | Basecoat | 3:2 with Cadian Fleshtone', 'Rhinox Hide | Wash / Recess Shade | 1:1 with Abaddon Black, in the recesses', 'Rhinox Hide | Layer | 1:1 with Cadian Fleshtone', 'Rhinox Hide | Layer | 2:3 with Cadian Fleshtone', 'Cadian Fleshtone | Edge Highlight', 'Cadian Fleshtone | Edge Highlight | 1:1 with Ushabti Bone', 'Khorne Red | Glaze']],
     ['accent: claws and hair', ['Khorne Red | Basecoat | 1:1 with Screamer Pink', 'Druchii Violet | Wash / Recess Shade | in the recesses', 'Screamer Pink | Layer', 'Pink Horror | Edge Highlight', 'Pink Horror | Edge Highlight | 1:1 with White Scar']],
     ['cloth: blue cloth', ['Kantor Blue | Basecoat | 1:1 with Temple Guard Blue', 'Kantor Blue | Wash / Recess Shade', 'Kantor Blue | Wash / Recess Shade | 1:1 with Abaddon Black, in the recesses', 'Kantor Blue | Layer | 1:1 with Temple Guard Blue', 'Temple Guard Blue | Edge Highlight | 1:1 with Lothern Blue', 'Lothern Blue | Edge Highlight', 'Lothern Blue | Edge Highlight | 1:1 with Screaming Skull']],
@@ -578,14 +578,14 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Gold', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade | 1:1 with Reikland Fleshshade Gloss', 'Doombull Brown | Wash / Recess Shade | 1:1 with Abaddon Black, in the recesses', 'Liberator Gold | Layer', 'Liberator Gold | Edge Highlight | 1:1 with Ironbreaker', 'Stormhost Silver | Edge Highlight']],
     ['basing', ['Balor Brown | Basecoat', 'Screaming Skull | Drybrush']],
   ]),
-  preset("Shadow Legion: Be'lakor", ['40k.chaos-daemons.shadow-legion'], { kind: 'white-dwarf', title: 'White Dwarf 483 (December 2022), p. 58' }, [
+  preset("Shadow Legion: Be'lakor", ['chaos-daemons.shadow-legion'], { kind: 'white-dwarf', title: 'White Dwarf 483 (December 2022), p. 58' }, [
     ['primary: shadowy daemon skin', ['Chaos Black (Spray) | Undercoat', 'Eshin Grey | Airbrush', 'Shyish Purple | Contrast / Slapchop', 'Ryza Rust (Dry) | Drybrush | very light']],
     ['Purple glow', ['Genestealer Purple | Layer', 'Fulgrim Pink | Edge Highlight'], 'The three glows are painted light: the colour rises from the base, with a cooler light from above.'],
     ['Blue glow', ['Macragge Blue | Basecoat', 'White Scar | Wash / Recess Shade | thinned', 'Aethermatic Blue | Contrast / Slapchop', 'Baharroth Blue | Edge Highlight']],
     ['Pink glow', ['Carroburg Crimson | Wash / Recess Shade', 'Dawnstone | Edge Highlight', 'Volupus Pink | Glaze']],
   ]),
   // ---------- Chaos Knights ----------
-  preset('House Lucaris (Battle Ready)', ['40k.chaos-knights', '40k.chaos-knights.house-lucaris'], { kind: 'book', title: 'Codex: Chaos Knights (10th edition), pp. 57-59' }, [
+  preset('House Lucaris (Battle Ready)', ['chaos-knights', 'chaos-knights.house-lucaris'], { kind: 'book', title: 'Codex: Chaos Knights (10th edition), pp. 57-59' }, [
     ['primary: blue armour', ['Stegadon Scale Green | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | in the recesses', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | optional second highlight', 'Stormhost Silver | Layer | rivets, also optional', 'Stormshield Satin Varnish | Varnish | over the transfers, once dry']],
     ['metal: chassis and brass', ['Chaos Black (Spray) | Undercoat', 'Leadbelcher (Spray) | Undercoat', 'Leadbelcher | Drybrush', 'Brass Scorpion | Basecoat | brass parts', 'Agrax Earthshade | Wash / Recess Shade', 'Stormhost Silver | Drybrush']],
     ['secondary: black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Fenrisian Grey | Edge Highlight | optional second highlight']],
@@ -594,7 +594,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Lenses and glow behind the ribs', ['Wraithbone | Basecoat', 'Volupus Pink | Contrast / Slapchop']],
     ['basing', ['Astrogranite | Texture', 'Agrax Earthshade | Wash / Recess Shade', 'Wraithbone | Drybrush', 'Abaddon Black | Basecoat | the rim']],
   ]),
-  preset('House Lucaris (display)', ['40k.chaos-knights.house-lucaris'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Chaos Knight House Lucaris" }, [
+  preset('House Lucaris (display)', ['chaos-knights.house-lucaris'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Chaos Knight House Lucaris" }, [
     ['primary: blue-green armour', ['Stegadon Scale Green | Basecoat', 'Incubi Darkness | Wash / Recess Shade | mixed with Abaddon Black', 'Thunderhawk Blue | Edge Highlight | mixed into the base colour', 'Fenrisian Grey | Edge Highlight', 'Blue Horror | Edge Highlight | if needed', 'Rhinox Hide | Glaze | or Mournfang Brown, as weathering where needed']],
     ['Brass trim', ['Brass Scorpion | Basecoat', 'Stormhost Silver | Edge Highlight | mixed into Brass Scorpion', 'Gore-Grunta Fur | Wash / Recess Shade', 'Doombull Brown | Wash / Recess Shade | mixed with Abaddon Black, deepest recesses']],
     ['secondary: black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight | mixed with Abaddon Black', 'Eshin Grey | Edge Highlight | mixed with Dawnstone', 'Administratum Grey | Edge Highlight | add White Scar if needed']],
@@ -602,24 +602,24 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Rhinox Hide | Glaze | or Mournfang Brown, where it should look rusty']],
     ['Dark bronze', ['Warplock Bronze | Basecoat', 'Castellax Bronze | Edge Highlight', 'Stormhost Silver | Edge Highlight | mixed into Castellax Bronze', 'Wyldwood | Wash / Recess Shade', 'Incubi Darkness | Glaze | weathering']],
   ]),
-  preset('Dreadblades', ['40k.chaos-knights.dreadblades'], { kind: 'book', title: 'Codex: Chaos Knights (10th edition), p. 60' }, [
+  preset('Dreadblades', ['chaos-knights.dreadblades'], { kind: 'book', title: 'Codex: Chaos Knights (10th edition), p. 60' }, [
     ['primary: brass with verdigris', ['Runelord Brass | Basecoat | the hull', 'Canoptek Alloy | Basecoat | rims and the ridge of the canopy', 'Leadbelcher | Basecoat | pipes', 'Agrax Earthshade | Wash / Recess Shade | in the recesses, several coats on the pipes', 'Stormhost Silver | Drybrush', 'Nihilakh Oxide | Effect | over the Runelord Brass only', 'Sotek Green | Wash / Recess Shade | thinned, in the recesses']],
     ['secondary: bone armour', ['Wraithbone (Spray) | Undercoat', 'Seraphim Sepia | Wash / Recess Shade | thinned', 'White Scar | Drybrush'], 'The codex shows this and the brass as two separate schemes: pick one for the armour.'],
     ['accent: red freehand on the bone', ['Khorne Red | Basecoat | outline the design first, then fill it in', 'Agrax Earthshade | Wash / Recess Shade', 'Wazdakka Red | Layer', 'Wild Rider Red | Edge Highlight']],
   ]),
-  preset('Dreadblades (blue and bone)', ['40k.chaos-knights.dreadblades'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 21' }, [
+  preset('Dreadblades (blue and bone)', ['chaos-knights.dreadblades'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 21' }, [
     ['primary: dark blue armour', ['Incubi Darkness | Basecoat', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | finer', 'Blue Horror | Edge Highlight | finest'], 'A former House Lucaris Knight that now fights beside World Eaters.'],
     ['Brass trim', ['Fulgurite Copper | Basecoat', 'Canoptek Alloy | Edge Highlight', 'Stormhost Silver | Edge Highlight | finer']],
     ['secondary: bone armour', ['Ushabti Bone | Basecoat']],
     ['Blood splatter', ['Skrag Brown | Stipple', 'Blood For The Blood God | Stipple']],
   ]),
-  preset('House Malinax (cadet branch)', ['40k.chaos-knights.house-malinax'], { kind: 'white-dwarf', title: 'White Dwarf 512 (May 2025), p. 32' }, [
+  preset('House Malinax (cadet branch)', ['chaos-knights.house-malinax'], { kind: 'white-dwarf', title: 'White Dwarf 512 (May 2025), p. 32' }, [
     ['primary: bone armour', ['Leadbelcher (Spray) | Undercoat', 'Balor Brown | Basecoat', 'Zandri Dust | Stipple', 'Zandri Dust | Stipple | 1:1 with Ushabti Bone', 'Nuln Oil | Wash / Recess Shade | 1:1 with Seraphim Sepia', 'Ushabti Bone | Stipple', 'Mechanicus Standard Grey | Stipple | chips'], 'The Zol-Kothine Clone Baronies, a cadet branch. Stipple on Typhus Corrosion before the spray for a rough, fleshy texture.'],
     ['metal: armour trim', ['Iron Warriors | Basecoat', 'Nuln Oil | Wash / Recess Shade | 1:1 with Seraphim Sepia', 'Iron Hands Steel | Drybrush']],
     ['Daemon skin', ['Screamer Pink | Basecoat', 'Carroburg Crimson | Wash / Recess Shade', "Emperor's Children | Edge Highlight", 'Ardcoat Gloss Varnish | Varnish']],
     ['Lenses', ['Stormhost Silver | Basecoat', 'Blood For The Blood God | Effect']],
   ]),
-  preset('House Khomentis', ['40k.chaos-knights.house-khomentis'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('House Khomentis', ['chaos-knights.house-khomentis'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: red armour', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finest']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Liberator Gold | Edge Highlight']],
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ironbreaker | Drybrush']],
@@ -628,7 +628,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Eyes and glow behind the ribs', ['Averland Sunset | Basecoat', 'Flash Gitz Yellow | Layer']],
     ['Blood splatter', ['Blood For The Blood God | Stipple']],
   ]),
-  preset('House Herpetrax', ['40k.chaos-knights.house-herpetrax'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('House Herpetrax', ['chaos-knights.house-herpetrax'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: olive green armour', ['Death Guard Green | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | in the recesses', 'Ogryn Camo | Edge Highlight', 'Krieg Khaki | Edge Highlight | finest']],
     ['secondary: bone panels', ['Ushabti Bone | Basecoat', 'Seraphim Sepia | Wash / Recess Shade', 'Screaming Skull | Edge Highlight']],
     ['accent: black panels', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight'], 'White swords and red Chaos stars go on the black. The badge, a black crowned dragon, goes on the bone and the green.'],
@@ -636,7 +636,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Eyes and glow behind the ribs', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'Troll Slayer Orange | Edge Highlight']],
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ironbreaker | Drybrush']],
   ]),
-  preset('House Khymere', ['40k.chaos-knights.house-khymere'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('House Khymere', ['chaos-knights.house-khymere'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: dark red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Wazdakka Red | Edge Highlight', 'Evil Sunz Scarlet | Edge Highlight | finest']],
     ['secondary: black panels', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight'], 'White Chaos stars go on the black. The badge, a black beast breathing yellow flame, goes on the red.'],
     ['Copper trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Hashut Copper | Edge Highlight']],
@@ -644,7 +644,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ironbreaker | Drybrush']],
     ['cloth: red banner', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Wazdakka Red | Edge Highlight']],
   ]),
-  preset('House Korvax', ['40k.chaos-knights.house-korvax'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('House Korvax', ['chaos-knights.house-korvax'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight']],
     ['secondary: bone white shoulder pads', ['Rakarth Flesh | Basecoat', 'Seraphim Sepia | Wash / Recess Shade | in the recesses', 'Pallid Wych Flesh | Layer', 'White Scar | Edge Highlight'], 'The badge on them is a black raven. The banner and parts of the greaves are the same bone white.'],
     ['accent: red stripes', ['Khorne Red | Basecoat', 'Evil Sunz Scarlet | Edge Highlight']],
@@ -652,7 +652,7 @@ export const CHAOS_PRESETS: Preset[] = [
     ['Eyes and glow behind the ribs', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'Troll Slayer Orange | Edge Highlight | the eyes']],
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ironbreaker | Drybrush']],
   ]),
-  preset('House Vextrix', ['40k.chaos-knights.house-vextrix'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('House Vextrix', ['chaos-knights.house-vextrix'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: green armour', ['Warpstone Glow | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses', 'Moot Green | Edge Highlight']],
     ['secondary: black panels', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight'], 'The badge is a white cog with a black skull and sword.'],
     ['Bronze trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Sycorax Bronze | Edge Highlight', 'Ryza Rust (Dry) | Drybrush | for heavy rust']],
@@ -660,12 +660,12 @@ export const CHAOS_PRESETS: Preset[] = [
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ryza Rust (Dry) | Drybrush | light, for rust']],
     ['cloth: green and black banner', ['Warpstone Glow | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Moot Green | Edge Highlight']],
   ]),
-  preset('House Makabius', ['40k.chaos-knights.house-makabius'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 114 (2 April 2016), p. 19' }, [
+  preset('House Makabius', ['chaos-knights.house-makabius'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 114 (2 April 2016), p. 19' }, [
     ['primary: dark blue armour', ['Night Lords Blue (Air) | Basecoat + Airbrush | then lighten it, also with the airbrush', 'Ardcoat Gloss Varnish | Varnish | over the transfers', 'Seraphim Sepia | Wash / Recess Shade | weathering, with Agrax Earthshade'], 'Paint the armour panels off the skeleton. Put the transfers on before the weathering.'],
     ['secondary: bone armour', ['Karak Stone | Basecoat + Airbrush | then lighten it, also with the airbrush', 'Ardcoat Gloss Varnish | Varnish | over the transfers', 'Seraphim Sepia | Wash / Recess Shade | weathering, with Agrax Earthshade']],
     ['metal: skeleton', ['Seraphim Sepia | Wash / Recess Shade', 'Agrax Earthshade | Wash / Recess Shade'], 'Use any dark silver below: the article names only the washes, which make the metal look oily.'],
   ]),
-  preset('House Makabius', ['40k.imperial-knights.house-makabius'], { kind: 'white-dwarf', title: 'White Dwarf 429 (April 2018), pp. 85-87' }, [
+  preset('House Makabius', ['imperial-knights.house-makabius'], { kind: 'white-dwarf', title: 'White Dwarf 429 (April 2018), pp. 85-87' }, [
     ['primary: purple armour', ['Chaos Black (Spray) | Undercoat', 'Leadbelcher (Spray) | Undercoat', 'Eidolon Purple Clear (Air) | Airbrush | two coats', 'Druchii Violet | Wash / Recess Shade | in the recesses', 'Stormhost Silver | Edge Highlight'], 'Colours of the Knights that stayed loyal; the traitors wear dark grey-blue and bone.'],
     ['secondary: bone armour', ['Ushabti Bone | Basecoat', 'Seraphim Sepia | Wash / Recess Shade | in the recesses', 'Screaming Skull | Edge Highlight']],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Retributor Armour | Layer', 'Stormhost Silver | Edge Highlight']],

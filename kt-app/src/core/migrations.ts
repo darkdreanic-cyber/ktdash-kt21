@@ -21,7 +21,14 @@ function checkShape(x: unknown, what: string, arrays: string[], strings: string[
 const rosterSteps: Record<number, (r: Roster) => Roster> = {};
 const matchSteps: Record<number, (m: MatchState) => MatchState> = {};
 const packSteps: Record<number, (p: DataPack) => DataPack> = {};
-const schemeSteps: Record<number, (s: ColourScheme) => ColourScheme> = {};
+const schemeSteps: Record<number, (s: ColourScheme) => ColourScheme> = {
+  // 40k armies and kill teams became one list of factions, in which a kill team named like its faction is the faction itself
+  1: (s) => {
+    const { system, subfactionId, ...rest } = s as ColourScheme & { system?: unknown };
+    if (system !== undefined && system !== '40k' && system !== 'killteam') throw new MigrationError(`Unknown game system: ${String(system)}`);
+    return { ...rest, ...(subfactionId && subfactionId !== s.factionId && { subfactionId }) };
+  },
+};
 
 function run<T extends { schemaVersion: number }>(rec: T, target: number, steps: Record<number, (x: T) => T>, what: string): T {
   let r = rec;
@@ -54,7 +61,6 @@ const list = <T>(x: T[] | undefined): Partial<T>[] => (Array.isArray(x) ? x.filt
 /** Also fills in what a scheme file written by hand may lack, and drops what is not what it should be. */
 export function migrateScheme(s: ColourScheme): ColourScheme {
   checkShape(s, 'colour scheme', ['zones'], ['name']);
-  if (s.system !== '40k' && s.system !== 'killteam') throw new MigrationError(`Unknown game system: ${String(s.system)}`);
   const out = { ...run(s, SCHEME_SCHEMA_VERSION, schemeSteps, 'Colour scheme') };
   for (const k of ['factionId', 'subfactionId', 'customName', 'presetId'] as const) if (!text(out[k])) delete out[k];
   if (!Object.keys(SOURCE_KINDS).includes(out.source?.kind as string) || !text(out.source?.title)) delete out.source;

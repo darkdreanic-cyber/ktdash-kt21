@@ -1,5 +1,6 @@
 // IndexedDB storage via Dexie. All app data lives on the device; nothing is uploaded.
 import Dexie, { type Table } from 'dexie';
+import { migrateScheme } from './migrations.ts';
 import type { ColourScheme } from './paint.ts';
 import type { AnyOperative, DataPack, MapsPack, MatchState, Roster } from './types.ts';
 
@@ -31,6 +32,11 @@ class KtDb extends Dexie {
       settings: 'key', // unused, kept so databases made by earlier builds still match
     });
     this.version(2).stores({ schemes: 'id, updatedAt' }); // the tables of version 1 stay as they are
+    this.version(3).upgrade((tx) => tx.table<ColourScheme, string>('schemes').toCollection().modify((s, ref) => {
+      try {
+        ref.value = migrateScheme(s);
+      } catch { /* one odd scheme must not keep the database, with all rosters, from opening */ }
+    }));
   }
 }
 

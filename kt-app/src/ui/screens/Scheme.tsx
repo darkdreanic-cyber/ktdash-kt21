@@ -3,11 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../../core/db.ts';
 import {
-  SYSTEM_LABEL, TECHNIQUES, changed, moved, newStep, newZone, paintsOf, suggestTechnique, withPaint, type ColourScheme, type Paint, type PaintStep, type SchemeZone,
+  TECHNIQUES, changed, moved, newStep, newZone, paintsOf, suggestTechnique, withPaint, type ColourScheme, type Paint, type PaintStep, type SchemeZone,
 } from '../../core/paint.ts';
 import type { Edition } from '../../core/types.ts';
 import { paintById } from '../../data/paints/index.ts';
-import { factionOf, placeName } from '../../data/schemes.ts';
+import { placeName } from '../../data/schemes.ts';
 import { updateScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
@@ -62,7 +62,7 @@ function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition:
   return (
     <>
       <TitleBar
-        icon="palette" sub={factionOf(scheme.system, scheme.factionId) ? <>{SYSTEM_LABEL[scheme.system]} &middot; {placeName(scheme)}</> : SYSTEM_LABEL[scheme.system]}
+        icon="palette" sub={placeName(scheme)}
         menu={[
           { icon: 'edit', label: 'Edit Name & Faction', onClick: () => setDialog({ kind: 'details' }) },
           { icon: 'print', label: 'Print Painting Guide', onClick: () => { show('guide'); setTimeout(() => print(), 300); } },

@@ -45,23 +45,23 @@ MatchOperative { uid; side; typeId; name; maxWounds; wounds; incapacitated; acti
                  order? (KT21/24); counteracted? (KT24); fleshWounds?/shaken?/readied? (KT18) }
 ```
 
-## Colour schemes (Dexie `schemes`, since database version 2)
+## Colour schemes (Dexie `schemes`, since database version 2; version 3 dropped `system`)
 
-They belong to no edition: `system` says whether a scheme is for a 40k army or a kill team. Types and helpers: `src/core/paint.ts`.
+They belong to no edition, and 40k armies and kill teams share one list of factions. Types and helpers: `src/core/paint.ts`.
 
 ```ts
-ColourScheme { id; schemaVersion; name; system: '40k'|'killteam'; factionId?; subfactionId? ('custom' + customName? for your own);
+ColourScheme { id; schemaVersion (2); name; factionId?; subfactionId? ('custom' + customName? for your own);
                zones: SchemeZone[]; presetId?; source?: { kind: SourceKind ('white-dwarf', 'book', 'elminiaturista', ...); title }; createdAt; updatedAt }
 SchemeZone   { id; name; steps: PaintStep[] (in painting order); notes }
 PaintStep    { id; paintId; mix?: string[] (paints mixed into it); techniques: Technique[]; note }
 Paint        { id: '<range>:<name>'; name; brand; range; type; hex; metallic?; retired? }
-Preset       { id; name; for: string[] ('40k.space-marines.ultramarines', '40k.necrons'); source; zones (without ids) }
+Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons'); source; zones (without ids) }
 ```
 
 | What | File | To add one |
 | :-- | :-- | :-- |
 | Paints | `src/data/paints/<range>.ts` | One line per paint, `#1f3d7b Macragge Blue`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
-| Factions, subfactions, kill teams | `src/data/factions-40k.ts`, `src/data/factions-killteam.ts` | Its name in the list. `like` gives a kill team the schemes of a 40k army too |
+| Factions, subfactions, kill teams | `src/data/factions.ts` | Its name in the list; kill teams come last, each with the other places whose schemes suit it too. The app sorts them by name |
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
 | Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |
 

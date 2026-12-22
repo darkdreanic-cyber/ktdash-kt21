@@ -5,7 +5,7 @@ import { preset } from './define.ts';
 
 export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   // ---------- Orks: Goffs ----------
-  preset('Goffs', ['40k.orks.goffs', 'killteam.orks.greenskins', 'killteam.orks.nobz-mob', 'killteam.orks.wrecka-krew'], { kind: 'white-dwarf', title: 'White Dwarf 454 (May 2020), pp. 30-31' }, [
+  preset('Goffs', ['orks.goffs', 'orks.greenskins', 'orks.nobz-mob', 'orks.wrecka-krew'], { kind: 'white-dwarf', title: 'White Dwarf 454 (May 2020), pp. 30-31' }, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Mournfang Brown | Wash / Recess Shade | thinned with water, as dirt and rust in the recesses', 'Ironbreaker | Edge Highlight | where the black paint has chipped off']],
     ['Skin', ['Waaagh! Flesh | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight']],
     ['cloth: black cloth', ['Abaddon Black | Basecoat', 'Eshin Grey | Layer', 'Administratum Grey | Edge Highlight']],
@@ -16,7 +16,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Fingernails', ['Incubi Darkness | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Kabalite Green | Layer', 'Sybarite Green | Edge Highlight']],
     ['Checks', ['Wraithbone | Layer | draw a grid, then fill every other square', 'Abaddon Black | Layer | straighten the lines', 'Agrax Earthshade | Wash / Recess Shade']],
   ]),
-  preset('Goffs (Contrast)', ['40k.orks.goffs', 'killteam.orks.nobz-mob'], { kind: 'white-dwarf', title: 'White Dwarf 454 (May 2020), pp. 32-33' }, [
+  preset('Goffs (Contrast)', ['orks.goffs', 'orks.nobz-mob'], { kind: 'white-dwarf', title: 'White Dwarf 454 (May 2020), pp. 32-33' }, [
     ['primary: black armour', ['Wraithbone (Spray) | Undercoat', 'Leadbelcher | Basecoat', 'Black Templar | Contrast / Slapchop | two coats; some silver should show through', 'Ironbreaker | Edge Highlight']],
     ['Skin', ['Ork Flesh | Contrast / Slapchop', 'Skarsnik Green | Layer', 'Krieg Khaki | Edge Highlight']],
     ['cloth: black cloth', ['Black Templar | Contrast / Slapchop | two coats', 'Eshin Grey | Layer', 'Administratum Grey | Edge Highlight']],
@@ -26,7 +26,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Fingernails', ['Wraithbone | Basecoat', 'Terradon Turquoise | Contrast / Slapchop', 'Kabalite Green | Layer', 'Sybarite Green | Edge Highlight']],
     ['Checks', ['Wraithbone | Basecoat', 'Black Templar | Contrast / Slapchop | every other square; tidy up with Wraithbone', 'Gore-Grunta Fur | Contrast / Slapchop | thinned with Contrast Medium, over the whole pattern']],
   ]),
-  preset('Goffs (rusty desert bases)', ['40k.orks.goffs'], { kind: 'white-dwarf', title: 'White Dwarf 505 (October 2024), p. 73' }, [
+  preset('Goffs (rusty desert bases)', ['orks.goffs'], { kind: 'white-dwarf', title: 'White Dwarf 505 (October 2024), p. 73' }, [
     ['primary: black armour', ['Corvus Black | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Dark Reaper | Edge Highlight', 'Fenrisian Grey | Edge Highlight | finer']],
     ['Skin', ['Elysian Green | Basecoat', 'Ork Flesh | Wash / Recess Shade | 1:1 with Contrast Medium', 'Elysian Green | Edge Highlight', 'Elysian Green | Edge Highlight | 1:1 with Ogryn Camo', 'Ogryn Camo | Edge Highlight', 'Ogryn Camo | Edge Highlight | 1:1 with Flayed One Flesh', 'Flayed One Flesh | Glaze | on ears, scars and lips']],
     ['secondary: white armour', ['Wraithbone | Basecoat', 'Pallid Wych Flesh | Layer', 'Karak Stone | Glaze | 1:1 with Lahmian Medium', 'White Scar | Edge Highlight', 'Dryad Bark | Effect | battle damage on the edges']],
@@ -39,7 +39,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Bad Moons ----------
-  preset('Bad Moons Boyz', ['40k.orks.bad-moons', 'killteam.orks.greenskins'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 8-41' }, [
+  preset('Bad Moons Boyz', ['orks.bad-moons', 'orks.greenskins'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 8-41' }, [
     ['primary: yellow armour', ['Chaos Black (Spray) | Undercoat', 'Steel Legion Drab | Basecoat | over the whole model', 'Ushabti Bone | Basecoat', 'Flash Gitz Yellow | Layer', 'Casandora Yellow | Wash / Recess Shade', 'Reikland Fleshshade | Wash / Recess Shade', 'White Scar | Edge Highlight']],
     ['Skin', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight', 'Kislev Flesh | Edge Highlight']],
     ['cloth: grey trousers', ['Mechanicus Standard Grey | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Dawnstone | Layer']],
@@ -50,7 +50,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Teeth and gums', ['Ushabti Bone | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Screaming Skull | Layer', 'Carroburg Crimson | Wash / Recess Shade | on the gums']],
     ['Eyes', ['Evil Sunz Scarlet | Layer']],
   ]),
-  preset('Bad Moons Nobz', ['40k.orks.bad-moons', 'killteam.orks.nobz-mob'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 46-88' }, [
+  preset('Bad Moons Nobz', ['orks.bad-moons', 'orks.nobz-mob'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 46-88' }, [
     ['primary: yellow armour', ['Averland Sunset | Basecoat', 'Flash Gitz Yellow | Layer', 'Doombull Brown | Wash / Recess Shade | 1:1 with Lahmian Medium, around the spikes', 'White Scar | Edge Highlight | the guide uses Ceramite White, no longer sold', 'Runefang Steel | Layer | the spikes']],
     ['secondary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Runefang Steel | Edge Highlight']],
     ['Skin', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight', 'Kislev Flesh | Edge Highlight'], 'Eyes: Rhinox Hide, then Evil Sunz Scarlet.'],
@@ -61,7 +61,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Teeth', ['Karak Stone | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Screaming Skull | Layer']],
     ['Tongue', ['Wazdakka Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Genestealer Purple | Layer', 'Ulthuan Grey | Edge Highlight']],
   ]),
-  preset('Bad Moons', ['40k.orks.bad-moons', 'killteam.orks.greenskins', 'killteam.orks.nobz-mob'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 128-129' }, [
+  preset('Bad Moons', ['orks.bad-moons', 'orks.greenskins', 'orks.nobz-mob'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 128-129' }, [
     ['primary: yellow armour', ['Corax White (Spray) | Undercoat', 'Flash Gitz Yellow (Air) | Airbrush | over the whole model', 'Casandora Yellow | Wash / Recess Shade', 'Flash Gitz Yellow | Layer', 'Pallid Wych Flesh | Edge Highlight'], 'For flames, paint one tall flame in Abaddon Black in the middle of the plate, then shorter ones on both sides.'],
     ['Skin', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight', 'Kislev Flesh | Edge Highlight | lips, elbows and ear tips']],
     ['cloth: brown trousers', ['Mournfang Brown | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Mournfang Brown | Layer', 'Skrag Brown | Layer', 'Deathclaw Brown | Edge Highlight']],
@@ -74,7 +74,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Freebooterz ----------
-  preset('Freebooterz (Kaptin Badrukk)', ['40k.orks.freebooterz'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 379-445' }, [
+  preset('Freebooterz (Kaptin Badrukk)', ['orks.freebooterz'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 379-445' }, [
     ['primary: black coat and hat', ['Abaddon Black | Basecoat', 'Skavenblight Dinge | Layer', 'Karak Stone | Edge Highlight'], 'The hat gets a Dawnstone highlight instead. Its feather is White Scar, a Guilliman Blue glaze, then White Scar again.'],
     ['secondary: purple cuffs', ['Naggaroth Night | Basecoat', 'Druchii Violet | Wash / Recess Shade', 'Xereus Purple | Layer', 'Genestealer Purple | Edge Highlight']],
     ['Skin', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight', 'Flayed One Flesh | Edge Highlight'], 'His one eye: Rhinox Hide, then Evil Sunz Scarlet.'],
@@ -85,7 +85,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['cloth: loincloth', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Zandri Dust | Layer', 'Screaming Skull | Edge Highlight', 'Dryad Bark | Layer | the lines of the treasure map', 'Khorne Red | Layer | the red marks on the map']],
     ['Teeth', ['Karak Stone | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Screaming Skull | Layer'], "Gums: Bugman's Glow, Druchii Violet, Flayed One Flesh."],
   ]),
-  preset('Flash Gitz', ['40k.orks.freebooterz'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 451-518' }, [
+  preset('Flash Gitz', ['orks.freebooterz'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 451-518' }, [
     ['primary: yellow armour', ['Ushabti Bone | Basecoat', 'Flash Gitz Yellow | Layer', 'Rhinox Hide | Effect | chips', 'White Scar | Edge Highlight | the guide uses Ceramite White, no longer sold'], 'Black zigzags: Abaddon Black with Runefang Steel chips.'],
     ['secondary: purple shirt', ['Xereus Purple | Basecoat', 'Druchii Violet | Wash / Recess Shade', 'Xereus Purple | Layer', 'Genestealer Purple | Edge Highlight']],
     ['Skin', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight', 'Kislev Flesh | Edge Highlight'], 'Eyes: Rhinox Hide, then Evil Sunz Scarlet. Teeth: Karak Stone, Reikland Fleshshade, Screaming Skull.'],
@@ -99,7 +99,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Gretchin ----------
-  preset('Gretchin', ['40k.orks.gretchin', 'killteam.orks.greenskins'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 690-717' }, [
+  preset('Gretchin', ['orks.gretchin', 'orks.greenskins'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Orks (2014), pp. 690-717' }, [
     ['primary: green skin', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Skarsnik Green | Layer', 'Screaming Skull | Edge Highlight', 'Abaddon Black | Layer | the nails']],
     ['cloth: vest', ['Steel Legion Drab | Basecoat', 'Seraphim Sepia | Wash / Recess Shade', 'Karak Stone | Edge Highlight']],
     ['cloth: blue trousers', ['Thunderhawk Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Russ Grey | Edge Highlight']],
@@ -109,7 +109,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Face', ['Rhinox Hide | Basecoat | in the eye sockets and mouth', 'Evil Sunz Scarlet | Layer | eyes', 'Pallid Wych Flesh | Layer | teeth'], "The earring is Balthasar Gold, then Gehenna's Gold."],
     ['cloth: red bandana', ['Khorne Red | Basecoat', 'Carroburg Crimson | Wash / Recess Shade', 'Wazdakka Red | Layer', 'Squig Orange | Edge Highlight']],
   ]),
-  preset('Goff Gretchin', ['40k.orks.gretchin'], { kind: 'white-dwarf', title: 'White Dwarf 462 (March 2021), p. 27' }, [
+  preset('Goff Gretchin', ['orks.gretchin'], { kind: 'white-dwarf', title: 'White Dwarf 462 (March 2021), p. 27' }, [
     ['primary: pale skin', ['Wraithbone (Spray) | Undercoat', 'Ionrach Skin | Basecoat', 'Athonian Camoshade | Wash / Recess Shade | thinned with Lahmian Medium', 'Deepkin Flesh | Layer']],
     ['cloth', ['Rakarth Flesh | Basecoat', 'Wyldwood | Contrast / Slapchop | or Basilicanum Grey or Skeleton Horde, so the grots differ']],
     ['secondary: black armour', ['Abaddon Black | Basecoat', 'Skavenblight Dinge | Edge Highlight']],
@@ -119,7 +119,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Evil Sunz ----------
-  preset('Evil Sunz', ['40k.orks.evil-sunz'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Evil Sunz Orks (2012), pp. 7-36' }, [
+  preset('Evil Sunz', ['orks.evil-sunz'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Evil Sunz Orks (2012), pp. 7-36' }, [
     ['primary: bright red armour', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Mephiston Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
     ['secondary: dark red armour', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Mephiston Red | Layer', 'Wazdakka Red | Edge Highlight']],
     ['Skin', ['Waaagh! Flesh | Basecoat', 'Warboss Green | Layer', 'Biel-Tan Green | Wash / Recess Shade', 'Warboss Green | Layer | raised areas again']],
@@ -129,7 +129,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Fur', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Terminatus Stone (Dry) | Layer']],
     ['Teeth', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight']],
   ]),
-  preset('Evil Sunz (Wazdakka Gutsmek)', ['40k.orks.evil-sunz'], { kind: 'white-dwarf', title: 'White Dwarf 524 (May 2026), pp. 94-95' }, [
+  preset('Evil Sunz (Wazdakka Gutsmek)', ['orks.evil-sunz'], { kind: 'white-dwarf', title: 'White Dwarf 524 (May 2026), pp. 94-95' }, [
     ['primary: red armour', ['Evil Sunz Scarlet | Basecoat', 'Mephiston Red | Glaze', 'Abaddon Black | Wash / Recess Shade | 1:1 with Khorne Red, recesses only', 'Wild Rider Red | Edge Highlight', 'Wild Rider Red | Edge Highlight | 2:1 with White Scar', 'Flesh Tearers Red | Glaze', 'Wild Rider Red | Edge Highlight | the 2:1 mix again']],
     ['accent: yellow markings', ['Averland Sunset | Basecoat | 3:1 with Yriel Yellow', 'Averland Sunset | Glaze | 3:1:1 with Yriel Yellow and Skrag Brown', 'Averland Sunset | Layer | 3:1:1 with Yriel Yellow and Dorn Yellow']],
     ['Skin', ['Ogryn Camo | Basecoat | 2:1 with Gauss Blaster Green', 'Loren Forest | Glaze', 'Caliban Green | Wash / Recess Shade | 1:2 with Loren Forest', 'Rhinox Hide | Wash / Recess Shade | 1:1 with Caliban Green, deepest recesses', 'Krieg Khaki | Glaze', 'Krieg Khaki | Edge Highlight | 2:1 with Dorn Yellow', 'Krieg Khaki | Edge Highlight | 2:1:1 with Dorn Yellow and White Scar', 'Elysian Green | Glaze'], 'Veins are Sons of Horus Green, lips Incubi Darkness 1:1 with Khorne Red. Fixit the grot is Nurgling Green 2:1 with Dorn Yellow, shaded with Skarsnik Green, Loren Forest and Waaagh! Flesh, with Krieg Khaki edges.'],
@@ -140,7 +140,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Beast skull', ['Ushabti Bone | Basecoat | 1:1 with White Scar', 'Skeleton Horde | Glaze', 'Reikland Fleshshade | Glaze', 'Abaddon Black | Wash / Recess Shade | 1:1 with Rhinox Hide, recesses only', 'Screaming Skull | Edge Highlight | 2:1 with White Scar'], 'Horns: Skavenblight Dinge, an Abaddon Black glaze, Administratum Grey edges.'],
     ['basing', ['Morghast Bone | Basecoat', 'XV-88 | Glaze', 'Screaming Skull | Drybrush', 'Gryph-Hound Orange | Glaze | 1:1 with Aggaros Dunes', 'Screaming Skull | Drybrush | 1:1 with White Scar', 'Averland Sunset | Glaze'], 'Ash wastes. Rocks: Administratum Grey, thinned Wyldwood, a drybrush of Karak Stone 1:1 with White Scar, an Averland Sunset glaze, a White Scar drybrush.'],
   ]),
-  preset('Evil Sunz (Boomdakka Snazzwagon)', ['40k.orks.evil-sunz'], { kind: 'white-dwarf', title: 'White Dwarf 524 (May 2026), pp. 96-99' }, [
+  preset('Evil Sunz (Boomdakka Snazzwagon)', ['orks.evil-sunz'], { kind: 'white-dwarf', title: 'White Dwarf 524 (May 2026), pp. 96-99' }, [
     ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Fire Dragon Bright | Drybrush', 'Fire Dragon Bright | Stipple | the first layer of chips', 'Rhinox Hide | Stipple | a light touch, on edges and over white symbols', 'Leadbelcher | Stipple | bare metal']],
     ['accent: yellow flames', ['Averland Sunset | Layer | outline first, then fill in']],
     ['metal: grimy metal', ['Chaos Black (Spray) | Undercoat', 'Leadbelcher (Spray) | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Runefang Steel | Drybrush']],
@@ -153,21 +153,21 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Deathskulls ----------
-  preset('Deathskulls', ['40k.orks.deathskulls'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 129-131' }, [
+  preset('Deathskulls', ['orks.deathskulls'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 129-131' }, [
     ['primary: blue armour', ['Kantor Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Caledor Sky | Layer', 'Fenrisian Grey | Edge Highlight'], 'Checks: paint a grid, then fill every other square with thinned Fenrisian Grey.'],
     ['secondary: white armour', ['Ulthuan Grey | Basecoat', 'Seraphim Sepia | Wash / Recess Shade | recesses only', 'Celestra Grey | Layer', 'White Scar | Edge Highlight', 'Rhinox Hide | Effect | small chips along the edges']],
     ['Skin', ['Skarsnik Green | Basecoat | mixed with Averland Sunset', 'Biel-Tan Green | Wash / Recess Shade', 'Coelia Greenshade | Wash / Recess Shade | recesses only', 'Skarsnik Green | Layer', 'Ogryn Camo | Edge Highlight', 'Krieg Khaki | Edge Highlight | finer']],
     ['metal: gunmetal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Necron Compound (Dry) | Drybrush'], 'As on the Bad Moons in the same article.'],
     ['Leather', ['Rhinox Hide | Basecoat', 'Doombull Brown | Layer', 'Karak Stone | Edge Highlight'], 'As on the Bad Moons in the same article.'],
   ]),
-  preset('Deathskulls (Big Mek)', ['40k.orks.deathskulls'], { kind: 'white-dwarf', title: 'White Dwarf 483 (December 2022), p. 65' }, [
+  preset('Deathskulls (Big Mek)', ['orks.deathskulls'], { kind: 'white-dwarf', title: 'White Dwarf 483 (December 2022), p. 65' }, [
     ['primary: blue armour', ['Kantor Blue | Basecoat', 'Caledor Sky | Layer', 'Nuln Oil | Wash / Recess Shade', 'Teclis Blue | Edge Highlight']],
     ['metal', ['Iron Warriors | Basecoat', 'Ironbreaker | Layer', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight']],
     ['Green energy glow', ['Corax White | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Tesseract Glow | Drybrush', 'White Scar | Edge Highlight']],
   ]),
 
   // ---------- Orks: Snakebites ----------
-  preset('Snakebites (Battle Ready)', ['40k.orks.snakebites'], { kind: 'book', title: 'Codex: Orks (10th edition), pp. 71-72' }, [
+  preset('Snakebites (Battle Ready)', ['orks.snakebites'], { kind: 'book', title: 'Codex: Orks (10th edition), pp. 71-72' }, [
     ['primary: white armour', ['White Scar (Spray) | Undercoat', 'White Scar | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only']],
     ['cloth: trousers, fur, grips, teeth and bones', ['White Scar | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | all over; several coats on the fur']],
     ['Skin', ['Orruk Flesh | Basecoat | several thin coats', 'Biel-Tan Green | Wash / Recess Shade'], 'For Orks and grots. The eyes are a dot of Khorne Red.'],
@@ -178,7 +178,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Leadbelcher | Drybrush']],
     ['basing', ['Astrogranite | Texture', 'Agrax Earthshade | Wash / Recess Shade', 'White Scar | Drybrush', 'Abaddon Black | Layer | the rim']],
   ]),
-  preset('Snakebites', ['40k.orks.snakebites'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 129-130' }, [
+  preset('Snakebites', ['orks.snakebites'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 129-130' }, [
     ['primary: brown armour', ['Mephiston Red | Basecoat | mixed with Rhinox Hide', 'Nuln Oil | Wash / Recess Shade', 'Gorthor Brown | Layer', 'Karak Stone | Edge Highlight'], 'Every plate has its own colour, so the model looks put together from scrap.'],
     ['secondary: blue armour', ['Thunderhawk Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Thunderhawk Blue | Layer | mixed with Fenrisian Grey', 'Fenrisian Grey | Edge Highlight', 'Blue Horror | Edge Highlight | finer'], 'Start from Incubi Darkness on the helmet, for a darker blue.'],
     ['accent: yellow armour', ['Zamesi Desert | Basecoat | a mustard yellow']],
@@ -187,19 +187,19 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Blood Axes and Kommandos ----------
-  preset('Blood Axes', ['40k.orks.blood-axes', 'killteam.orks.kommandos', 'killteam.orks.greenskins'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 129-130' }, [
+  preset('Blood Axes', ['orks.blood-axes', 'orks.kommandos', 'orks.greenskins'], { kind: 'white-dwarf', title: 'White Dwarf 436 (November 2018), pp. 129-130' }, [
     ['primary: green armour', ['Castellan Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Elysian Green | Layer', 'Ogryn Camo | Edge Highlight']],
     ['metal: chrome', ['Leadbelcher (Spray) | Undercoat', 'Ironbreaker | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormhost Silver | Edge Highlight', 'Seraphim Sepia | Wash / Recess Shade | where it should look oily']],
     ['metal: dark steel', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Necron Compound (Dry) | Drybrush']],
     ['cloth: camouflage trousers', ['Zandri Dust | Layer | patches', 'Rhinox Hide | Layer | patches', 'Steel Legion Drab | Layer | patches', 'Screaming Skull | Edge Highlight']],
     ['Skin', ['Skarsnik Green | Basecoat | mixed with Averland Sunset', 'Biel-Tan Green | Wash / Recess Shade', 'Coelia Greenshade | Wash / Recess Shade | recesses only', 'Skarsnik Green | Layer', 'Ogryn Camo | Edge Highlight', 'Krieg Khaki | Edge Highlight | finer']],
   ]),
-  preset('Red Skull Kommandos', ['40k.orks.blood-axes', 'killteam.orks.kommandos'], { kind: 'white-dwarf', title: 'White Dwarf 480 (September 2022), p. 66' }, [
+  preset('Red Skull Kommandos', ['orks.blood-axes', 'orks.kommandos'], { kind: 'white-dwarf', title: 'White Dwarf 480 (September 2022), p. 66' }, [
     ['primary: green skin', ['Orruk Flesh | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Orruk Flesh | Layer', 'Ogryn Camo | Edge Highlight'], "Boss Snikrot's mob."],
     ['cloth: patchwork camouflage', ['Castellan Green | Layer', 'Deathworld Forest | Layer', 'Death Korps Drab | Layer', 'Death Guard Green | Layer'], 'Mix these four over the gear in patches; the article gives no order. The boots are a sandy colour.'],
     ['accent: red skulls', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight'], 'On gas masks, belt buckles and gear.'],
   ]),
-  preset('Kommandos (Da Sneaky Ladz)', ['killteam.orks.kommandos', '40k.orks.blood-axes'], { kind: 'white-dwarf', title: 'White Dwarf 479 (August 2022), p. 62' }, [
+  preset('Kommandos (Da Sneaky Ladz)', ['orks.blood-axes', 'orks.kommandos'], { kind: 'white-dwarf', title: 'White Dwarf 479 (August 2022), p. 62' }, [
     ['primary: green skin', ['Chaos Black (Spray) | Undercoat', 'Corax White (Spray) | Undercoat | from above only', 'Waaagh! Flesh | Basecoat', 'Coelia Greenshade | Wash / Recess Shade', 'Warboss Green | Layer', 'Skarsnik Green | Edge Highlight'], 'Give each Ork another green; Ork Flesh, Orruk Flesh, Nurgling Green and Ogryn Camo also work.'],
     ['cloth: red camouflage trousers', ['Flesh Tearers Red | Contrast / Slapchop', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight', 'Abaddon Black | Layer | the camouflage pattern']],
     ['cloth: black shirts', ['Abaddon Black | Glaze | thin, so the white from above shows through']],
@@ -208,7 +208,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: Beast Snaggas ----------
-  preset('Beast Snaggas (display)', ['40k.orks.beast-snaggas'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Orks (Beast Snagga)" }, [
+  preset('Beast Snaggas (display)', ['orks.beast-snaggas'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Orks (Beast Snagga)" }, [
     ['primary: dark red armour', ['Barak-Nar Burgundy | Basecoat', 'Abaddon Black | Wash / Recess Shade', 'Khorne Red | Layer | a wide highlight', 'Wazdakka Red | Edge Highlight', 'Deathclaw Brown | Edge Highlight', 'Ungor Flesh | Edge Highlight | corners only']],
     ['secondary: white armour', ['Pallid Wych Flesh | Basecoat | over Corax White if it covers badly', 'Baneblade Brown | Wash / Recess Shade | thinned with medium', 'Dryad Bark | Wash / Recess Shade', 'White Scar | Edge Highlight | and a first set of chips', 'Dryad Bark | Effect | chips']],
     ['accent: light red armour', ['Wazdakka Red | Basecoat', 'Khorne Red | Wash / Recess Shade | mixed with Abaddon Black', 'Wazdakka Red | Layer | mixed with Ungor Flesh', 'Ungor Flesh | Edge Highlight', 'Ungor Flesh | Edge Highlight | mixed with White Scar', 'White Scar | Edge Highlight | corners only']],
@@ -216,7 +216,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Leather', ['Rhinox Hide | Basecoat', 'Abaddon Black | Wash / Recess Shade', 'Doombull Brown | Layer | a wide highlight; the sheet uses Dark Flesh, its old name', 'Mournfang Brown | Edge Highlight', 'XV-88 | Edge Highlight', 'XV-88 | Edge Highlight | mixed with White Scar, corners only']],
     ['metal: brass', ['Screaming Bell | Basecoat', 'Wyldwood | Wash / Recess Shade | a thin coat first, then pure in the deepest recesses', 'Hashut Copper | Layer', 'Hashut Copper | Edge Highlight | mixed with Runefang Steel', 'Runefang Steel | Edge Highlight | corners only; the sheet uses Mithril Silver, its old name']],
   ]),
-  preset("Beast Snaggas (Rukkskar's Huntas)", ['40k.orks.beast-snaggas'], { kind: 'white-dwarf', title: 'White Dwarf 506 (November 2024), p. 14' }, [
+  preset("Beast Snaggas (Rukkskar's Huntas)", ['orks.beast-snaggas'], { kind: 'white-dwarf', title: 'White Dwarf 506 (November 2024), p. 14' }, [
     ['primary: red details and squigs', ['Zandri Dust (Spray) | Undercoat', 'Flesh Tearers Red | Contrast / Slapchop'], 'Nearly everything is one coat of Contrast over the same undercoat.'],
     ['Skin', ['Gutrippa Flesh | Contrast / Slapchop', 'Carroburg Crimson | Wash / Recess Shade | on the scars only']],
     ['secondary: white armour', ['Corax White | Basecoat', 'Nuln Oil | Wash / Recess Shade']],
@@ -224,7 +224,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Nazdreg Yellow | Glaze']],
     ['Bone', ['Skeleton Horde | Contrast / Slapchop']],
   ]),
-  preset('Squighogs (display)', ['40k.orks.beast-snaggas'], { kind: 'white-dwarf', title: 'White Dwarf 478 (July 2022), p. 8' }, [
+  preset('Squighogs (display)', ['orks.beast-snaggas'], { kind: 'white-dwarf', title: 'White Dwarf 478 (July 2022), p. 8' }, [
     ['primary: red body', ['Mephiston Red | Basecoat', 'Khorne Red | Wash / Recess Shade', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Layer', 'Wild Rider Red | Edge Highlight | mixed with Ungor Flesh', 'Ungor Flesh | Edge Highlight', 'Screaming Skull | Edge Highlight']],
     ['secondary: dark red legs', ['Mephiston Red | Basecoat', 'Khorne Red | Wash / Recess Shade', 'Khorne Red | Wash / Recess Shade | mixed with Phoenician Purple and Abaddon Black', 'Abaddon Black | Wash / Recess Shade | recesses only', 'Khorne Red | Layer', 'Khorne Red | Edge Highlight | mixed with Cadian Fleshtone', 'Cadian Fleshtone | Edge Highlight', 'Cadian Fleshtone | Edge Highlight | mixed with White Scar']],
     ['Pale bellies', ['Pallid Wych Flesh | Basecoat', 'Kislev Flesh | Wash / Recess Shade', 'Ungor Flesh | Wash / Recess Shade', 'Mephiston Red | Glaze', 'Pallid Wych Flesh | Layer', 'White Scar | Edge Highlight']],
@@ -235,7 +235,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Orks: any clan ----------
-  preset('Orks (any clan)', ['40k.orks', 'killteam.orks'], { kind: 'book', title: 'Codex: Orks (11th edition), pp. 116-117' }, [
+  preset('Orks (any clan)', ['orks'], { kind: 'book', title: 'Codex: Orks (11th edition), pp. 116-117' }, [
     ['Skin: pale', ['Nurgling Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Krieg Khaki | Edge Highlight'], 'Use a different green for each Ork in a mob.'],
     ['Skin: mid green', ['Skarsnik Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Nurgling Green | Edge Highlight']],
     ['Skin: dark green', ['Warboss Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Skarsnik Green | Edge Highlight']],
@@ -245,7 +245,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- T'au Empire: T'au Sept ----------
-  preset("T'au Sept (display)", ['40k.tau-empire', 'killteam.tau-empire', '40k.tau-empire.tau-sept'], { kind: 'guide', title: "'Eavy Metal recipe sheet: T'au" }, [
+  preset("T'au Sept (display)", ['tau-empire', 'tau-empire.tau-sept'], { kind: 'guide', title: "'Eavy Metal recipe sheet: T'au" }, [
     ['primary: ochre armour', ['Tau Light Ochre | Basecoat', 'Skrag Brown | Wash / Recess Shade', 'Ungor Flesh | Edge Highlight', 'Ushabti Bone | Edge Highlight | finer', 'White Scar | Edge Highlight | finest']],
     ['Sept markings', ['Ulthuan Grey | Basecoat', 'White Scar | Layer']],
     ['accent: dark red', ['Khorne Red | Basecoat | 1:1 with Abaddon Black', 'Khorne Red | Edge Highlight | 4 parts of the base mix to 1 part Ushabti Bone', 'Khorne Red | Edge Highlight | 3 parts of the base mix to 2 parts Ushabti Bone']],
@@ -253,7 +253,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Skin', ['Russ Grey | Basecoat', 'Russ Grey | Wash / Recess Shade | 1:1 with Abaddon Black', 'Russ Grey | Layer | 3:1 with Ushabti Bone', 'Russ Grey | Edge Highlight | 1:1 with Ushabti Bone', 'Ushabti Bone | Edge Highlight | finer']],
     ['Vehicle camouflage', ['Ungor Flesh | Basecoat', 'Tau Light Ochre | Layer | one set of patches', 'Ratskin Flesh | Layer | the other set of patches']],
   ]),
-  preset("T'au Sept", ['40k.tau-empire.tau-sept', 'killteam.tau-empire.hunter-cadre', 'killteam.tau-empire.pathfinders'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (2015), pp. 44-52' }, [
+  preset("T'au Sept", ['tau-empire.tau-sept', 'tau-empire.hunter-cadre', 'tau-empire.pathfinders'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (2015), pp. 44-52' }, [
     ['primary: ochre armour', ['Chaos Black (Spray) | Undercoat', 'XV-88 | Basecoat', 'Tau Light Ochre | Layer', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Ungor Flesh | Edge Highlight']],
     ['secondary: white shoulder pad and helmets', ['Celestra Grey | Basecoat', 'Ulthuan Grey | Layer', 'Nuln Oil | Wash / Recess Shade | recesses only', 'White Scar | Edge Highlight'], 'Paint the lines and dots on the armour in White Scar; the guide uses Ceramite White, no longer sold.'],
     ['accent: red armour', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finer']],
@@ -264,7 +264,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Lenses', ['Abaddon Black | Basecoat', 'Evil Sunz Scarlet | Layer | a crescent', 'Fire Dragon Bright | Layer | a thinner crescent', 'White Scar | Effect | a dot on the opposite edge']],
     ['Chipped edges', ['Skavenblight Dinge | Stipple | small amounts, with a piece of sponge', 'Ironbreaker | Effect | dots inside the chips']],
   ]),
-  preset("T'au Sept battlesuits", ['40k.tau-empire.tau-sept'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 92 (31 October 2015), pp. 22-23' }, [
+  preset("T'au Sept battlesuits", ['tau-empire.tau-sept'], { kind: 'white-dwarf', title: 'White Dwarf Weekly 92 (31 October 2015), pp. 22-23' }, [
     ['primary: ochre armour', ['Chaos Black (Spray) | Undercoat', 'XV-88 | Basecoat', 'Tau Light Ochre | Layer', 'Agrax Earthshade | Wash / Recess Shade', 'Tau Light Ochre | Layer | tidy up the plates', 'Eldar Flesh (Dry) | Drybrush', 'Ungor Flesh | Edge Highlight']],
     ['accent: red bands', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finer']],
     ['secondary: white sensor head', ['Celestra Grey | Basecoat', 'Ulthuan Grey | Layer', 'Nuln Oil | Wash / Recess Shade', 'Ulthuan Grey | Layer | tidy up', 'White Scar | Edge Highlight']],
@@ -275,7 +275,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- T'au Empire: Vior'la Sept ----------
-  preset("Vior'la Sept (Battle Ready)", ['40k.tau-empire.viorla-sept', 'killteam.tau-empire.hunter-cadre', 'killteam.tau-empire.pathfinders'], { kind: 'book', title: "Codex: T'au Empire (10th edition), pp. 67-68" }, [
+  preset("Vior'la Sept (Battle Ready)", ['tau-empire.viorla-sept', 'tau-empire.hunter-cadre', 'tau-empire.pathfinders'], { kind: 'book', title: "Codex: T'au Empire (10th edition), pp. 67-68" }, [
     ['primary: white armour', ['White Scar (Spray) | Undercoat', 'White Scar | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only']],
     ['accent: red details', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Evil Sunz Scarlet | Edge Highlight']],
     ['cloth: black cloth, armour and wargear', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
@@ -285,7 +285,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Lenses', ['Sotek Green | Basecoat', 'Baharroth Blue | Layer']],
     ['basing', ['Astrogranite Debris | Texture', 'Nuln Oil | Wash / Recess Shade', 'White Scar | Drybrush', 'Mechanicus Standard Grey | Layer | the rim']],
   ]),
-  preset("Vior'la Sept (display)", ['40k.tau-empire.viorla-sept', 'killteam.tau-empire.xv26-stealth-battlesuits', 'killteam.tau-empire.hunter-cadre'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Vior'la Sept" }, [
+  preset("Vior'la Sept (display)", ['tau-empire.viorla-sept', 'tau-empire.xv26-stealth-battlesuits', 'tau-empire.hunter-cadre'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Vior'la Sept" }, [
     ['primary: white armour', ['White Scar | Airbrush | over a grey primer', 'Gorthor Brown | Wash / Recess Shade | lines between the plates', 'White Scar | Layer | tidy up', 'Baneblade Brown | Glaze | soft shadows', 'White Scar | Edge Highlight', 'Gorthor Brown | Effect | chips'], 'The sheet uses an Army Painter white; White Scar is the nearest here.'],
     ['accent: red armour', ['Mephiston Red | Basecoat', 'Khorne Red | Wash / Recess Shade | mixed with Abaddon Black', 'Evil Sunz Scarlet | Layer | a wide highlight', 'Troll Slayer Orange | Edge Highlight', 'Tau Light Ochre | Edge Highlight', 'Tau Light Ochre | Edge Highlight | mixed with White Scar, corners only'], 'Red markings are Mephiston Red, shaded with Khorne Red.'],
     ['secondary: grey armour', ['Dawnstone | Basecoat', 'Eshin Grey | Wash / Recess Shade | only if needed', 'Administratum Grey | Layer | a wide highlight', 'Administratum Grey | Edge Highlight | mixed with White Scar', 'Gorthor Brown | Effect | chips']],
@@ -296,7 +296,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Skin', ['Russ Grey | Basecoat', 'Russ Grey | Wash / Recess Shade | mixed with Abaddon Black', 'Russ Grey | Layer | 3:1 with Ushabti Bone', 'Russ Grey | Edge Highlight | mixed with more Ushabti Bone', 'Ushabti Bone | Edge Highlight']],
     ['basing', ['Nuln Oil | Wash / Recess Shade', 'Mechanicus Standard Grey | Drybrush | heavy', 'Agrax Earthshade | Wash / Recess Shade | rocks', 'Dawnstone | Drybrush', 'Ushabti Bone | Drybrush | light, on the sand', 'Administratum Grey | Drybrush | rocks', 'Administratum Grey | Drybrush | rocks, mixed with White Scar']],
   ]),
-  preset("Vior'la Sept", ['40k.tau-empire.viorla-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (2015), pp. 68-79' }, [
+  preset("Vior'la Sept", ['tau-empire.viorla-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (2015), pp. 68-79' }, [
     ['primary: white armour', ['Corax White (Spray) | Undercoat', 'Ulthuan Grey | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight', 'Gorthor Brown | Effect | chips'], 'On battlesuits, a light Praxeti White drybrush replaces the edge highlight.'],
     ['accent: red armour', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | finer'], 'Sept markings are Khorne Red.'],
     ['cloth: red fatigues', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Khorne Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
@@ -307,132 +307,132 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- T'au Empire: Sa'cea Sept ----------
-  preset("Sa'cea Sept", ['40k.tau-empire.sacea-sept', 'killteam.tau-empire.pathfinders'], { kind: 'white-dwarf', title: 'White Dwarf 491 (August 2023), p. 107' }, [
+  preset("Sa'cea Sept", ['tau-empire.sacea-sept', 'tau-empire.pathfinders'], { kind: 'white-dwarf', title: 'White Dwarf 491 (August 2023), p. 107' }, [
     ['primary: blue armour', ['Alaitoc Blue | Airbrush', 'Drakenhof Nightshade | Airbrush | mostly towards the back of the model', 'Alaitoc Blue | Edge Highlight | mixed with Ulthuan Grey']],
     ['cloth: black fatigues', ['Black Templar | Contrast / Slapchop', 'Alaitoc Blue | Drybrush | mixed with Ulthuan Grey', 'Black Templar | Wash / Recess Shade']],
     ['accent: orange markings', ['Jokaero Orange | Basecoat', 'Troll Slayer Orange | Layer', 'Troll Slayer Orange | Edge Highlight | mixed with Ushabti Bone']],
     ['basing', ['Martian Ironcrust | Texture', 'Agrax Earthshade | Wash / Recess Shade'], 'Finished with weathering powder.'],
   ]),
-  preset("Sa'cea Sept Fire Warriors", ['40k.tau-empire.sacea-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 54' }, [
+  preset("Sa'cea Sept Fire Warriors", ['tau-empire.sacea-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 54' }, [
     ['primary: blue-grey armour', ['The Fang | Basecoat', 'Russ Grey | Layer', 'Fenrisian Grey | Edge Highlight']],
     ['accent: orange markings', ['Jokaero Orange | Basecoat', 'Fire Dragon Bright | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("Sa'cea Sept Pathfinders", ['40k.tau-empire.sacea-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 109' }, [
+  preset("Sa'cea Sept Pathfinders", ['tau-empire.sacea-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 109' }, [
     ['primary: pale blue armour', ['Russ Grey | Basecoat', 'Fenrisian Grey | Layer', 'White Scar | Edge Highlight']],
     ['accent: orange markings', ['Jokaero Orange | Basecoat', 'Fire Dragon Bright | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
 
   // ---------- T'au Empire: Farsight Enclaves ----------
-  preset('Farsight Enclaves battlesuits', ['40k.tau-empire.farsight-enclaves'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 82-96' }, [
+  preset('Farsight Enclaves battlesuits', ['tau-empire.farsight-enclaves'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 82-96' }, [
     ['primary: red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Khorne Red | Layer', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight | finer']],
     ['secondary: grey armour', ['Mechanicus Standard Grey | Basecoat', 'Dawnstone | Layer', 'Administratum Grey | Edge Highlight']],
     ['Black guns and joints', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['Lens', ['Ungor Flesh | Basecoat', 'Yriel Yellow | Layer', 'White Scar | Layer', 'Lamenters Yellow | Glaze', 'White Scar | Effect | a dot of light']],
   ]),
-  preset('Farsight Enclaves (Commander Farsight)', ['40k.tau-empire.farsight-enclaves'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 59-74' }, [
+  preset('Farsight Enclaves (Commander Farsight)', ['tau-empire.farsight-enclaves'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 59-74' }, [
     ['primary: red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Khorne Red | Layer', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight', 'Bestigor Flesh | Edge Highlight | finer']],
     ['secondary: white shield generator', ['Celestra Grey | Basecoat', 'The Fang | Wash / Recess Shade | thinned with Lahmian Medium', 'Ulthuan Grey | Layer']],
     ['accent: shield marking', ['Mephiston Red | Basecoat', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight'], 'Its black areas are Abaddon Black with a Mechanicus Standard Grey highlight.'],
     ['metal: Dawn Blade', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Ironbreaker | Layer']],
     ['Blade hilt', ['Kantor Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Hoeth Blue | Edge Highlight']],
   ]),
-  preset('Farsight Enclaves Pathfinders', ['40k.tau-empire.farsight-enclaves', 'killteam.tau-empire.pathfinders'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 99-107' }, [
+  preset('Farsight Enclaves Pathfinders', ['tau-empire.farsight-enclaves', 'tau-empire.pathfinders'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 99-107' }, [
     ['primary: red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight | finer']],
     ['cloth: black fatigues and guns', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['Skin', ['The Fang | Basecoat', 'Russ Grey | Drybrush', 'Ulthuan Grey | Drybrush']],
   ]),
 
   // ---------- T'au Empire: other septs ----------
-  preset("Bork'an Sept (urban)", ['40k.tau-empire.borkan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 55' }, [
+  preset("Bork'an Sept (urban)", ['tau-empire.borkan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 55' }, [
     ['primary: blue armour', ['Kantor Blue | Basecoat', 'Hoeth Blue | Layer', 'Lothern Blue | Edge Highlight']],
     ['accent: teal markings', ['Stegadon Scale Green | Basecoat', 'Sotek Green | Layer']],
     ['cloth: dark fatigues', ['Incubi Darkness | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Thunderhawk Blue | Edge Highlight']],
   ]),
-  preset("Bork'an Sept (snow)", ['40k.tau-empire.borkan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 56' }, [
+  preset("Bork'an Sept (snow)", ['tau-empire.borkan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 56' }, [
     ['primary: white armour', ['Russ Grey | Basecoat', 'Fenrisian Grey | Layer', 'White Scar | Edge Highlight']],
     ['accent: teal markings', ['Stegadon Scale Green | Basecoat', 'Sotek Green | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("Bork'an Sept Pathfinders (jungle)", ['40k.tau-empire.borkan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 110' }, [
+  preset("Bork'an Sept Pathfinders (jungle)", ['tau-empire.borkan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 110' }, [
     ['primary: green armour', ['Caliban Green | Basecoat', 'Warpstone Glow | Layer', 'Moot Green | Edge Highlight']],
     ['accent: teal markings', ['Stegadon Scale Green | Basecoat', 'Sotek Green | Layer']],
     ['cloth: green fatigues', ['Deathworld Forest | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Ogryn Camo | Edge Highlight']],
   ]),
-  preset("D'yanoi Sept Fire Warriors", ['40k.tau-empire.dyanoi-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 51' }, [
+  preset("D'yanoi Sept Fire Warriors", ['tau-empire.dyanoi-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 51' }, [
     ['primary: red armour', ['Khorne Red | Basecoat', 'Wazdakka Red | Layer', 'Squig Orange | Edge Highlight']],
     ['accent: blue markings', ['Caledor Sky | Basecoat', 'Lothern Blue | Layer', 'White Scar | Edge Highlight']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("D'yanoi Sept Pathfinders (purple)", ['40k.tau-empire.dyanoi-sept', 'killteam.tau-empire.pathfinders'], { kind: 'white-dwarf', title: 'White Dwarf 479 (August 2022), p. 70' }, [
+  preset("D'yanoi Sept Pathfinders (purple)", ['tau-empire.dyanoi-sept', 'tau-empire.pathfinders'], { kind: 'white-dwarf', title: 'White Dwarf 479 (August 2022), p. 70' }, [
     ['primary: purple armour', ['Naggaroth Night | Basecoat', 'Daemonette Hide | Edge Highlight', 'Fenrisian Grey | Edge Highlight | finer']],
     ['accent: blue markings', ['Lothern Blue | Basecoat', 'Fenrisian Grey | Edge Highlight', 'Talassar Blue | Wash / Recess Shade | thinned with Lahmian Medium, recesses only', 'Blue Horror | Edge Highlight']],
     ['cloth: black fatigues', ['Skavenblight Dinge | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Stormvermin Fur | Edge Highlight', 'Fenrisian Grey | Edge Highlight']],
     ['secondary: white details', ['Fenrisian Grey | Basecoat', 'Blue Horror | Edge Highlight', 'White Scar | Edge Highlight']],
     ['basing', ['Valhallan Blizzard | Texture | snow']],
   ]),
-  preset("Fal'shia Sept", ['40k.tau-empire.falshia-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 50' }, [
+  preset("Fal'shia Sept", ['tau-empire.falshia-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 50' }, [
     ['primary: green armour', ['Waaagh! Flesh | Basecoat', 'Loren Forest | Layer', 'Nurgling Green | Edge Highlight']],
     ['accent: bone markings', ['Zandri Dust | Basecoat', 'Screaming Skull | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
   ]),
-  preset("Ke'lshan Sept", ['40k.tau-empire.kelshan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 53' }, [
+  preset("Ke'lshan Sept", ['tau-empire.kelshan-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 53' }, [
     ['primary: grey armour', ['Mechanicus Standard Grey | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Administratum Grey | Edge Highlight']],
     ['accent: yellow markings', ['Averland Sunset | Basecoat', 'Yriel Yellow | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("Vash'ya Sept Pathfinders", ['40k.tau-empire.vashya-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 112' }, [
+  preset("Vash'ya Sept Pathfinders", ['tau-empire.vashya-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 112' }, [
     ['primary: dark grey armour', ['Dark Reaper | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Dawnstone | Edge Highlight']],
     ['accent: purple markings', ['Daemonette Hide | Basecoat', 'Slaanesh Grey | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("Au'taal Sept", ['40k.tau-empire.autaal-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 52' }, [
+  preset("Au'taal Sept", ['tau-empire.autaal-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 52' }, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Layer', 'Thunderhawk Blue | Edge Highlight']],
     ['accent: green markings', ['Waaagh! Flesh | Basecoat', 'Moot Green | Layer']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("N'dras Sept", ['40k.tau-empire.ndras-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 57' }, [
+  preset("N'dras Sept", ['tau-empire.ndras-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 57' }, [
     ['primary: blue camouflage', ['Macragge Blue | Basecoat', 'Russ Grey | Layer | patches', 'Temple Guard Blue | Layer | patches']],
     ['accent: pale markings', ['Russ Grey | Basecoat', 'Fenrisian Grey | Layer', 'White Scar | Edge Highlight']],
     ['cloth: black fatigues', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
   ]),
-  preset("T'olku Sept Pathfinders", ['40k.tau-empire.tolku-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 111' }, [
+  preset("T'olku Sept Pathfinders", ['tau-empire.tolku-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 111' }, [
     ['primary: pale blue armour', ['Russ Grey | Basecoat', 'Fenrisian Grey | Layer', 'White Scar | Edge Highlight']],
     ['secondary: pale green armour', ['Celestra Grey | Basecoat', 'Waywatcher Green | Glaze', 'White Scar | Edge Highlight']],
     ['accent: green markings', ['Sybarite Green | Layer']],
     ['cloth: green fatigues', ['Warpstone Glow | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Kabalite Green | Edge Highlight']],
   ]),
-  preset("N'dras Sept Stealth Battlesuits", ['40k.tau-empire.ndras-sept', 'killteam.tau-empire.xv26-stealth-battlesuits'], { kind: 'white-dwarf', title: 'White Dwarf 400 (April 2013), p. 133' }, [
+  preset("N'dras Sept Stealth Battlesuits", ['tau-empire.ndras-sept', 'tau-empire.xv26-stealth-battlesuits'], { kind: 'white-dwarf', title: 'White Dwarf 400 (April 2013), p. 133' }, [
     ['primary: pale green armour', ['Nurgling Green | Basecoat', 'Ushabti Bone | Edge Highlight']],
     ['secondary: dark teal panels', ['Incubi Darkness | Basecoat'], 'A few whole armour panels, to break up the green.'],
     ['cloth: black undersuit', ['Abaddon Black | Basecoat']],
     ['accent: black sept markings', ['Abaddon Black | Layer']],
   ]),
-  preset("Sa'cea Sept Stealth Battlesuits", ['killteam.tau-empire.xv26-stealth-battlesuits', '40k.tau-empire.sacea-sept'], { kind: 'white-dwarf', title: 'White Dwarf 400 (April 2013), p. 133' }, [
+  preset("Sa'cea Sept Stealth Battlesuits", ['tau-empire.sacea-sept', 'tau-empire.xv26-stealth-battlesuits'], { kind: 'white-dwarf', title: 'White Dwarf 400 (April 2013), p. 133' }, [
     ['primary: dark grey armour', ['Eshin Grey | Basecoat', 'Dawnstone | Edge Highlight']],
     ['cloth: undersuit', ['Mechanicus Standard Grey | Basecoat', 'Abaddon Black | Basecoat'], 'The magazine names both paints but not how they go together; a mix of the two gives the dark grey in the photo.'],
     ['accent: orange sept markings', ['Troll Slayer Orange | Layer']],
   ]),
-  preset("T'au'n Sept", ['40k.tau-empire.taun-sept'], { kind: 'standard', title: 'Usual colours' }, [
+  preset("T'au'n Sept", ['tau-empire.taun-sept'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: light grey armour', ['Administratum Grey | Basecoat', 'Nuln Oil | Wash / Recess Shade | recesses only', 'Ulthuan Grey | Edge Highlight']],
     ['secondary: dark grey helmet, shield and markings', ['Mechanicus Standard Grey | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Dawnstone | Edge Highlight']],
     ['cloth: black joints', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight'], 'Gun barrels are black too; the round gyros in the arms are bronze.'],
     ['Lenses', ['Temple Guard Blue | Basecoat', 'Baharroth Blue | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset("Tash'var Sept", ['40k.tau-empire.tashvar-sept'], { kind: 'standard', title: 'Usual colours' }, [
+  preset("Tash'var Sept", ['tau-empire.tashvar-sept'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: steel blue armour', ['Russ Grey | Basecoat', 'Nuln Oil | Wash / Recess Shade | recesses only', 'Fenrisian Grey | Edge Highlight']],
     ['accent: dark red helmet, shield and markings', ['Khorne Red | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Wazdakka Red | Edge Highlight']],
     ['cloth: black joints', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight'], 'Gun barrels are black too; the round gyros in the arms are bronze.'],
     ['Lens', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset("D'yanoi Sept", ['40k.tau-empire.dyanoi-sept'], { kind: 'standard', title: 'Usual colours' }, [
+  preset("D'yanoi Sept", ['tau-empire.dyanoi-sept'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: sand armour', ['Zandri Dust | Basecoat', 'Agrax Earthshade | Wash / Recess Shade | recesses only', 'Ushabti Bone | Edge Highlight']],
     ['accent: light blue shield and markings', ['Lothern Blue | Basecoat', 'White Scar | Edge Highlight | mixed with Lothern Blue']],
     ['cloth: black joints', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight'], 'Gun barrels are black too; the round gyros in the arms are bronze.'],
     ['Lens', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
-  preset("Vash'ya Sept", ['40k.tau-empire.vashya-sept'], { kind: 'standard', title: 'Usual colours' }, [
+  preset("Vash'ya Sept", ['tau-empire.vashya-sept'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: purple armour', ['Naggaroth Night | Basecoat', 'Xereus Purple | Layer', 'Genestealer Purple | Edge Highlight']],
     ['accent: pale lilac helmet, shield and markings', ['Slaanesh Grey | Basecoat', 'White Scar | Edge Highlight | mixed with Slaanesh Grey']],
     ['cloth: black joints', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight'], 'Gun barrels are black too; the round gyros in the arms are bronze.'],
@@ -440,7 +440,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- T'au Empire: Kroot and Vespid ----------
-  preset('Kroot', ['40k.tau-empire.kroot', 'killteam.tau-empire.kroot', 'killteam.tau-empire.farstalker-kinband', 'killteam.tau-empire.cadre-mercenaries'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 124-145' }, [
+  preset('Kroot', ['tau-empire.kroot', 'tau-empire.farstalker-kinband', 'tau-empire.cadre-mercenaries'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), pp. 124-145' }, [
     ['primary: green flesh', ['Deathworld Forest | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Straken Green | Layer', 'Ogryn Camo | Edge Highlight']],
     ['Spines', ['Rhinox Hide | Basecoat', 'Gorthor Brown | Layer', 'Kislev Flesh | Edge Highlight']],
     ['Leather', ['Mournfang Brown | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Skrag Brown | Layer', 'Tau Light Ochre | Edge Highlight']],
@@ -448,28 +448,28 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
     ['Gold', ['Balthasar Gold | Basecoat', "Gehenna's Gold | Layer", 'Agrax Earthshade | Wash / Recess Shade', 'Runefang Steel | Edge Highlight']],
   ]),
-  preset('Kroot Farstalker Kinband (display)', ['40k.tau-empire.kroot', 'killteam.tau-empire.farstalker-kinband', 'killteam.tau-empire.cadre-mercenaries', 'killteam.tau-empire.kroot'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Kroot" }, [
+  preset('Kroot Farstalker Kinband (display)', ['tau-empire.kroot', 'tau-empire.farstalker-kinband', 'tau-empire.cadre-mercenaries'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Kroot" }, [
     ['Skin: yellow-green', ['Karak Stone | Basecoat | 1:1 with Nurgling Green', 'Vulkan Green | Wash / Recess Shade | 1:1 with Baneblade Brown, soft', 'Vulkan Green | Wash / Recess Shade | 1:1 with Doombull Brown, deeper', 'Ionrach Skin | Layer | mixed with the base colour', 'Ionrach Skin | Edge Highlight'], 'Use a different skin for each member of the kinband. Tidy up with the base mix before the highlights.'],
     ['Skin: pale bone', ['Karak Stone | Basecoat | 1:1 with Wraithbone', 'Steel Legion Drab | Wash / Recess Shade | 1:1 with Sons of Horus Green', 'Sons of Horus Green | Wash / Recess Shade | 1:1 with Rhinox Hide, deeper', 'Ionrach Skin | Layer | mixed with the base colour', 'Ionrach Skin | Edge Highlight']],
     ['Skin: warm brown', ['Karak Stone | Basecoat | 1:1 with Wraithbone', 'Mournfang Brown | Wash / Recess Shade | 1:1 with Nurgling Green', 'Loren Forest | Wash / Recess Shade | 1:1 with Doombull Brown, deeper', 'Ionrach Skin | Layer | mixed with the base colour', 'Ionrach Skin | Edge Highlight']],
     ['Skin: cool grey', ['Karak Stone | Basecoat | 1:1 with Fenrisian Grey', 'Baneblade Brown | Wash / Recess Shade | 1:1 with Sons of Horus Green', 'Sons of Horus Green | Wash / Recess Shade | 2:1 with Abaddon Black, deeper', 'Ionrach Skin | Layer | mixed with the base colour', 'Ionrach Skin | Edge Highlight'], 'If any skin needs more light, add White Scar to a last Ionrach Skin highlight.'],
   ]),
-  preset("Kroot (Vior'la Sept)", ['40k.tau-empire.kroot'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 147' }, [
+  preset("Kroot (Vior'la Sept)", ['tau-empire.kroot'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 147' }, [
     ['primary: dark green flesh', ['Castellan Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Elysian Green | Layer']],
     ['secondary: black armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Layer', 'Dawnstone | Edge Highlight']],
     ['accent: red markings', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer']],
   ]),
-  preset("Kroot (T'olku Sept)", ['40k.tau-empire.tolku-sept', 'killteam.tau-empire.farstalker-kinband'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 148' }, [
+  preset("Kroot (T'olku Sept)", ['tau-empire.tolku-sept', 'tau-empire.farstalker-kinband'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 148' }, [
     ['primary: pale flesh', ['Rakarth Flesh | Basecoat', 'Athonian Camoshade | Wash / Recess Shade', 'Pallid Wych Flesh | Layer']],
     ['Leather', ['Mournfang Brown | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Bestigor Flesh | Edge Highlight']],
     ['accent: green markings', ['Incubi Darkness | Basecoat', 'Kabalite Green | Layer', 'Sybarite Green | Edge Highlight']],
   ]),
-  preset("Kroot (Elsy'eir Sept)", ['40k.tau-empire.elsyeir-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 149' }, [
+  preset("Kroot (Elsy'eir Sept)", ['tau-empire.elsyeir-sept'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 149' }, [
     ['primary: olive flesh', ['Deathworld Forest | Basecoat', 'Reikland Fleshshade | Wash / Recess Shade', 'Nurgling Green | Layer']],
     ['Leather', ['Mournfang Brown | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Bestigor Flesh | Edge Highlight']],
     ['accent: war paint', ['Khorne Red | Basecoat', 'Lothern Blue | Layer', 'Xereus Purple | Layer | separate patches, the mark of the sept']],
   ]),
-  preset('Vespid (Firewing Strain)', ['40k.tau-empire.vespid', 'killteam.tau-empire.vespid-stingwings'], { kind: 'white-dwarf', title: 'White Dwarf 507 (December 2024), pp. 90-91' }, [
+  preset('Vespid (Firewing Strain)', ['tau-empire.vespid', 'tau-empire.vespid-stingwings'], { kind: 'white-dwarf', title: 'White Dwarf 507 (December 2024), pp. 90-91' }, [
     ['primary: orange exoskeleton', ['Wraithbone (Spray) | Undercoat', 'Tau Light Ochre | Basecoat', 'Fuegan Orange | Wash / Recess Shade', 'Khorne Red | Layer | mottled markings', 'Tau Light Ochre | Glaze | as a highlight', 'Screaming Skull | Edge Highlight']],
     ['secondary: pale underbelly', ['Wraithbone | Basecoat', 'Fuegan Orange | Wash / Recess Shade', 'Screaming Skull | Edge Highlight']],
     ['Wings', ['Ionrach Skin | Basecoat', 'Fuegan Orange | Wash / Recess Shade | thinned with Lahmian Medium', 'Sons of Horus Green | Layer | the pattern', 'Ionrach Skin | Layer | a stripe down the middle of the pattern', 'White Scar | Edge Highlight | on the stripe']],
@@ -480,12 +480,12 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Lenses', ['Temple Guard Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'White Scar | Effect | a dot of light']],
     ['basing', ['Mechanicus Standard Grey | Basecoat', 'Nuln Oil | Wash / Recess Shade'], 'Rubble.'],
   ]),
-  preset("Vespid (N'dras Sept)", ['40k.tau-empire.vespid', 'killteam.tau-empire.vespid-stingwings'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 157' }, [
+  preset("Vespid (N'dras Sept)", ['tau-empire.vespid', 'tau-empire.vespid-stingwings'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 157' }, [
     ['primary: turquoise carapace', ['Sotek Green | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Temple Guard Blue | Edge Highlight']],
     ['secondary: blue-grey armour', ['The Fang | Basecoat', 'Russ Grey | Layer', 'Fenrisian Grey | Edge Highlight'], 'Black markings on the helmet and blaster show the sept.'],
     ['Neutron crystal', ['Warpstone Glow | Basecoat', 'Moot Green | Layer', 'White Scar | Edge Highlight']],
   ]),
-  preset("Vespid (Vior'la Sept)", ['40k.tau-empire.vespid', 'killteam.tau-empire.vespid-stingwings'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 158' }, [
+  preset("Vespid (Vior'la Sept)", ['tau-empire.vespid', 'tau-empire.vespid-stingwings'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tau Empire (iPad edition), p. 158' }, [
     ['primary: turquoise carapace', ['Sotek Green | Basecoat', 'Lothern Blue | Layer', 'Ulthuan Grey | Edge Highlight']],
     ['Wings', ["Bugman's Glow | Basecoat", 'Reikland Fleshshade | Wash / Recess Shade', 'Tuskgor Fur | Edge Highlight']],
     ['Black blaster', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
@@ -493,7 +493,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
   ]),
 
   // ---------- Leagues of Votann ----------
-  preset('Greater Thurian League (Battle Ready)', ['40k.leagues-of-votann', 'killteam.leagues-of-votann', '40k.leagues-of-votann.greater-thurian-league', 'killteam.leagues-of-votann.hearthkyn-salvagers'], { kind: 'book', title: 'Codex: Leagues of Votann (10th edition), pp. 91-92' }, [
+  preset('Greater Thurian League (Battle Ready)', ['leagues-of-votann', 'leagues-of-votann.greater-thurian-league', 'leagues-of-votann.hearthkyn-salvagers'], { kind: 'book', title: 'Codex: Leagues of Votann (10th edition), pp. 91-92' }, [
     ['primary: green armour and void suits', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat | an even coat over the spray', 'Sons of Horus Green | Basecoat', 'Nuln Oil | Wash / Recess Shade | recesses only'], 'Exo-armour bodies and limbs and the panels of exo-frames are darker: two coats of Nuln Oil all over, then thinned Sons of Horus Green on the edges.'],
     ['secondary: pale void armour', ['Deepkin Flesh | Basecoat', 'Coelia Greenshade | Wash / Recess Shade | recesses only']],
     ['Leather', ['Mournfang Brown | Basecoat', 'Nuln Oil | Wash / Recess Shade | recesses only']],
@@ -504,7 +504,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['accent: lights, lenses and plasma blades', ['Deepkin Flesh | Basecoat', 'Casandora Yellow | Wash / Recess Shade']],
     ['basing', ['Astrogranite | Texture | rocks are Mechanicus Standard Grey', 'Nuln Oil | Wash / Recess Shade', 'Deepkin Flesh | Drybrush', 'Abaddon Black | Layer | the rim']],
   ]),
-  preset('Greater Thurian League (display)', ['40k.leagues-of-votann.greater-thurian-league', 'killteam.leagues-of-votann.hearthkyn-salvagers'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Greater Thurian League" }, [
+  preset('Greater Thurian League (display)', ['leagues-of-votann.greater-thurian-league', 'leagues-of-votann.hearthkyn-salvagers'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Greater Thurian League" }, [
     ['primary: pale armour', ['Deepkin Flesh | Basecoat | 5:1 with Rakarth Flesh', 'Nurgling Green | Wash / Recess Shade | 1:1 with Fenrisian Grey, soft', 'Dark Reaper | Wash / Recess Shade | 1:1 with Loren Forest, deeper', 'Deepkin Flesh | Layer | also as a glaze', 'Deepkin Flesh | Edge Highlight | 1:1 with White Scar', 'White Scar | Edge Highlight | corners only', 'Stormvermin Fur | Effect | chips and scratches']],
     ['secondary: teal armour', ['Sons of Horus Green | Basecoat', 'Sons of Horus Green | Wash / Recess Shade | 1:1 with Incubi Darkness', 'Incubi Darkness | Wash / Recess Shade', 'Incubi Darkness | Wash / Recess Shade | 1:1 with Abaddon Black, deepest recesses', 'Sons of Horus Green | Edge Highlight | 1:1 with Nurgling Green', 'Ionrach Skin | Edge Highlight | 1:1 with the last mix', 'Deepkin Flesh | Edge Highlight | 1:1 with the last mix, then pure on the corners'], 'Chips and dirt: Mournfang Brown, Rhinox Hide and Gorthor Brown.'],
     ['cloth: green fatigues', ['Sons of Horus Green | Basecoat', 'Incubi Darkness | Wash / Recess Shade | first 1:1 with Sons of Horus Green if you want it softer', 'Sons of Horus Green | Layer | 1:1 with Ionrach Skin', 'Ionrach Skin | Edge Highlight']],
@@ -516,7 +516,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['Gold runes', ['Retributor Armour | Basecoat | 1:1 with Balthasar Gold', 'Gore-Grunta Fur | Wash / Recess Shade', 'Doombull Brown | Wash / Recess Shade | 1:1 with Abaddon Black, if needed', 'Stormhost Silver | Edge Highlight | mixed with the base colour, then pure']],
     ['accent: helmet lenses', ['Evil Sunz Scarlet | Basecoat', 'Gal Vorbak Red | Wash / Recess Shade', 'Evil Sunz Scarlet | Layer | 1:1 with Wraithbone', 'Wraithbone | Edge Highlight', 'White Scar | Effect | the reflection']],
   ]),
-  preset('Greater Thurian League', ['40k.leagues-of-votann.greater-thurian-league', 'killteam.leagues-of-votann.hearthkyn-salvagers'], { kind: 'white-dwarf', title: 'White Dwarf 482 (November 2022), pp. 65-67' }, [
+  preset('Greater Thurian League', ['leagues-of-votann.greater-thurian-league', 'leagues-of-votann.hearthkyn-salvagers'], { kind: 'white-dwarf', title: 'White Dwarf 482 (November 2022), pp. 65-67' }, [
     ['primary: pale Hearthkyn armour', ['Deepkin Flesh | Basecoat | 5:1 with Rakarth Flesh', 'Nurgling Green | Glaze | 1:1 with Fenrisian Grey', 'Dark Reaper | Wash / Recess Shade | 1:1 with Loren Forest, recesses only', 'Deepkin Flesh | Layer', 'Deepkin Flesh | Edge Highlight | 1:1 with White Scar', 'White Scar | Edge Highlight']],
     ['secondary: dark teal Hearthguard armour', ['Dark Reaper | Basecoat | 1:1 with Lupercal Green', 'Abaddon Black | Glaze | 1:1 with the base mix', 'Abaddon Black | Wash / Recess Shade | recesses only', 'Sons of Horus Green | Layer | 1:1 with the base mix', 'Sons of Horus Green | Edge Highlight', 'Sons of Horus Green | Edge Highlight | 1:1 with Ionrach Skin', 'Deepkin Flesh | Edge Highlight']],
     ['cloth: teal fatigues', ['Sons of Horus Green | Basecoat', 'Incubi Darkness | Glaze | 1:1 with Sons of Horus Green', 'Incubi Darkness | Wash / Recess Shade', 'Sons of Horus Green | Layer | 1:1 with Ionrach Skin', 'Ionrach Skin | Edge Highlight'], 'The same teal suits Hearthkyn helmets and Hearthguard pauldrons.'],
@@ -527,20 +527,20 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['metal: gold', ['Balthasar Gold | Basecoat | 1:1 with Retributor Armour', 'Gore-Grunta Fur | Wash / Recess Shade', 'Abaddon Black | Wash / Recess Shade | 1:1 with Doombull Brown, recesses only', 'Stormhost Silver | Edge Highlight | 1:1 with the base mix', 'Stormhost Silver | Edge Highlight']],
     ['basing', ['Rakarth Flesh | Basecoat | 1:1 with Grey Seer', 'Baneblade Brown | Glaze', 'Dryad Bark | Wash / Recess Shade | recesses only', 'Grey Seer | Drybrush', 'White Scar | Drybrush', 'Steel Legion Drab | Glaze | weathering', 'Mournfang Brown | Glaze | weathering'], 'Rocks.'],
   ]),
-  preset('Trans-Hyperian Alliance', ['40k.leagues-of-votann.trans-hyperian-alliance', 'killteam.leagues-of-votann.hernkyn-yaegirs'], { kind: 'white-dwarf', title: 'White Dwarf 503 (August 2024), p. 101' }, [
+  preset('Trans-Hyperian Alliance', ['leagues-of-votann.trans-hyperian-alliance', 'leagues-of-votann.hernkyn-yaegirs'], { kind: 'white-dwarf', title: 'White Dwarf 503 (August 2024), p. 101' }, [
     ['primary: orange armour', ['Troll Slayer Orange | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Fire Dragon Bright | Layer', 'Ushabti Bone | Edge Highlight']],
     ['secondary: cream panels', ['Wraithbone | Basecoat', 'Seraphim Sepia | Wash / Recess Shade | recesses only', 'White Scar | Edge Highlight']],
     ['cloth: dark fatigues', ['Thunderhawk Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Mechanicus Standard Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
     ['Black details', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight', 'Russ Grey | Edge Highlight | finer']],
     ['metal', ['Iron Warriors | Basecoat', 'Nuln Oil | Wash / Recess Shade', 'Iron Hands Steel | Edge Highlight']],
   ]),
-  preset('Ymyr Conglomerate', ['40k.leagues-of-votann.ymyr-conglomerate'], { kind: 'white-dwarf', title: 'White Dwarf 500 (May 2024), p. 9' }, [
+  preset('Ymyr Conglomerate', ['leagues-of-votann.ymyr-conglomerate'], { kind: 'white-dwarf', title: 'White Dwarf 500 (May 2024), p. 9' }, [
     ['primary: red armour', ['Mephiston Red | Basecoat | the spray does the same job', 'Abaddon Black | Wash / Recess Shade | thinned with plenty of Lahmian Medium', 'Evil Sunz Scarlet | Edge Highlight | 2:1 with Fenrisian Grey', 'Evil Sunz Scarlet | Edge Highlight | 1:1 with Fenrisian Grey, finer']],
     ['secondary: dark red panels', ['Khorne Red | Basecoat', 'Abaddon Black | Wash / Recess Shade | the same thinned black, in one go with the main armour', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight | finer']],
     ['cloth: blue', ['Thunderhawk Blue | Basecoat', 'Abaddon Black | Wash / Recess Shade | 1:1 with Dark Reaper', 'Thunderhawk Blue | Layer | 1:1 with Ushabti Bone', 'White Scar | Edge Highlight | 1:1 with the last mix']],
     ['Black guns and cloth', ['Abaddon Black | Basecoat', 'Dark Reaper | Layer | the page lists it as the shade, though it is lighter than the black', 'Administratum Grey | Edge Highlight | Fenrisian Grey on cloth']],
   ]),
-  preset('Kronus Hegemony', ['40k.leagues-of-votann.kronus-hegemony'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Kronus Hegemony', ['leagues-of-votann.kronus-hegemony'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight', 'Administratum Grey | Edge Highlight | finer']],
     ['cloth: yellow void suit', ['Averland Sunset | Basecoat', 'Casandora Yellow | Wash / Recess Shade', 'Yriel Yellow | Layer']],
     ['Leather', ['Mournfang Brown | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Skrag Brown | Edge Highlight'], 'For gloves, belts and knee pads; the boots are black.'],
@@ -548,7 +548,7 @@ export const ORK_TAU_VOTANN_PRESETS: Preset[] = [
     ['accent: red visor', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
     ['Orange knotwork', ['Troll Slayer Orange | Basecoat', 'Fire Dragon Bright | Edge Highlight']],
   ]),
-  preset('Urani-Surtr Regulates', ['40k.leagues-of-votann.urani-surtr-regulates'], { kind: 'standard', title: 'Usual colours' }, [
+  preset('Urani-Surtr Regulates', ['leagues-of-votann.urani-surtr-regulates'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: green armour', ['Castellan Green | Basecoat', 'Loren Forest | Layer', 'Straken Green | Edge Highlight']],
     ['cloth: yellow-green void suit', ['Elysian Green | Basecoat', 'Biel-Tan Green | Wash / Recess Shade', 'Ogryn Camo | Layer']],
     ['Leather', ['Mournfang Brown | Basecoat', 'Agrax Earthshade | Wash / Recess Shade', 'Skrag Brown | Edge Highlight'], 'For gloves, belts and boots; the knee pads and toe caps are black.'],

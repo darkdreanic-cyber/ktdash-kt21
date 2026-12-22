@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { colourFamily, difference, inkOn, lab } from '../src/core/colour.ts';
 import { migrateScheme } from '../src/core/migrations.ts';
-import { TECHNIQUES, ZONES, jobOf, moved, newScheme, newStep, paintsOf, palette, parseSelector, selectorKey, similarPaints, withPaint, type ColourScheme, type GameSystem } from '../src/core/paint.ts';
+import { TECHNIQUES, ZONES, jobOf, moved, newScheme, newStep, paintsOf, palette, parseSelector, selectorKey, similarPaints, withPaint, type ColourScheme } from '../src/core/paint.ts';
 import { NRM_STAND_INS, alternatives } from '../src/data/paints/alternatives.ts';
 import { PAINTS, RANGES, hasFinish, paintById, paintNamed } from '../src/data/paints/index.ts';
 import { PRESETS } from '../src/data/presets/index.ts';
 import { photoOf } from '../src/data/presets/photos.ts';
-import { FACTIONS, factionOf, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../src/data/schemes.ts';
+import { FACTIONS, factionOf, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../src/data/schemes.ts';
 
 const known = (key: string): boolean => {
-  const { system, factionId, subfactionId } = parseSelector(key);
-  const faction = factionOf(system, factionId);
-  return !!faction && (!subfactionId || !!subfactionOf(faction, subfactionId)) && key === selectorKey(system, factionId, subfactionId);
+  const { factionId, subfactionId } = parseSelector(key);
+  const faction = factionOf(factionId);
+  return !!faction && (!subfactionId || !!subfactionOf(faction, subfactionId)) && key === selectorKey(factionId, subfactionId);
 };
 const twice = (list: string[]) => list.filter((x, i) => list.indexOf(x) !== i);
 
@@ -94,13 +94,31 @@ test('mixes: paints are changed, added and left out', () => {
 });
 
 test('factions: ids are unique, "like" leads somewhere', () => {
-  for (const system of Object.keys(FACTIONS) as GameSystem[]) {
-    assert.deepEqual(twice(FACTIONS[system].map((f) => f.id)), []);
-    for (const f of FACTIONS[system]) {
-      assert.deepEqual(twice(f.subfactions.map((s) => s.id)), [], f.id);
-      for (const s of f.subfactions) for (const key of s.like ?? []) assert.ok(known(key), `${f.id}.${s.id}: ${key}`);
+  assert.deepEqual(twice(FACTIONS.map((f) => f.id)), []);
+  for (const f of FACTIONS) {
+    assert.deepEqual(twice(f.subfactions.map((s) => s.id)), [], f.id);
+    assert.deepEqual(twice(f.subfactions.map((s) => s.name)), [], f.id);
+    for (const s of f.subfactions) {
+      assert.notEqual(s.id, f.id, 'a kill team named like its faction is the faction itself');
+      for (const key of s.like ?? []) assert.ok(known(key), `${f.id}.${s.id}: ${key}`);
     }
   }
+});
+
+test('factions: subfactions and kill teams are listed by name', () => {
+  const names = (id: string) => partsByName(factionOf(id)!).map((s) => s.name);
+  assert.deepEqual(names('grey-knights').slice(0, 3), ['Blades of Victory', 'Exactors', 'Prescient Brethren']);
+  assert.deepEqual(names('adepta-sororitas').slice(0, 3), ['Celestian Insidiants', 'Ecclesiarchy', 'Novitiates']);
+  assert.ok(names('tau-empire').indexOf("Dal'yth Sept") < names('tau-empire').indexOf("D'yanoi Sept"));
+});
+
+test('factions: addresses from when 40k armies and kill teams were apart still work', () => {
+  const at = (key?: string) => selectorKey(...(Object.values(parseSelector(key)) as [string?, string?]));
+  assert.equal(at('orks.goffs'), 'orks.goffs');
+  assert.equal(at('40k.orks.goffs'), 'orks.goffs');
+  assert.equal(at('killteam.orks.kommandos'), 'orks.kommandos');
+  assert.equal(at('killteam.grey-knights.grey-knights'), 'grey-knights');
+  for (const nowhere of [undefined, '', '40k', 'killteam']) assert.equal(at(nowhere), '');
 });
 
 test('presets: real places, paints and techniques', () => {
@@ -121,14 +139,16 @@ test('presets: real places, paints and techniques', () => {
 });
 
 test('presets: every faction has at least one, its own first', () => {
-  for (const system of Object.keys(FACTIONS) as GameSystem[]) {
-    for (const f of FACTIONS[system]) assert.ok(presetGroups(PRESETS, system, f.id).length, `${system}.${f.id}`);
-  }
-  const groups = presetGroups(PRESETS, '40k', 'space-marines', 'ultramarines');
+  for (const f of FACTIONS) assert.ok(presetGroups(PRESETS, f.id).length, f.id);
+  const groups = presetGroups(PRESETS, 'space-marines', 'ultramarines');
   assert.equal(groups[0].title, 'Ultramarines');
   const ids = groups.flatMap((g) => g.presets.map((p) => p.id));
   assert.deepEqual(twice(ids), []);
-  assert.deepEqual(presetGroups(PRESETS, '40k'), []);
+  assert.deepEqual(presetGroups(PRESETS), []);
+  // A kill team has the schemes of an army like it, and that army those of the kill team
+  const titles = (...at: [string, string]) => presetGroups(PRESETS, ...at).map((g) => g.title);
+  assert.ok(titles('space-marines', 'titus').includes('Ultramarines'));
+  assert.ok(titles('chaos-space-marines', 'cultists-and-traitor-guard').includes('Blooded'));
 });
 
 test('presets: the example photos are there, and none without its preset', () => {
@@ -137,20 +157,22 @@ test('presets: the example photos are there, and none without its preset', () =>
 });
 
 test('schemes: a new one has the usual zones, a preset is copied with its notes', () => {
-  const empty = newScheme({ system: 'killteam' }, 'Mine');
+  const empty = newScheme({}, 'Mine');
   assert.deepEqual(empty.zones.map((z) => z.name), Object.values(ZONES));
-  const preset = presetGroups(PRESETS, '40k', 'space-marines', 'ultramarines')[0].presets[0];
-  const s = newScheme(placeFor(preset, '40k', 'space-marines', 'ultramarines'), preset.name, preset);
+  const preset = presetGroups(PRESETS, 'space-marines', 'ultramarines')[0].presets[0];
+  const s = newScheme(placeFor(preset, 'space-marines', 'ultramarines'), preset.name, preset);
   assert.equal(placeName(s), 'Space Marines: Ultramarines');
   assert.deepEqual(s.zones.map((z) => [z.name, z.notes, z.steps.map((x) => x.paintId)]), preset.zones.map((z) => [z.name, z.notes, z.steps.map((x) => x.paintId)]));
   assert.deepEqual(s.source, preset.source);
   s.zones[0].steps[0].techniques.push('Varnish');
   assert.ok(!preset.zones[0].steps[0].techniques.includes('Varnish'), 'changing a scheme leaves the preset as it was');
   assert.ok(rangesIn(s).length);
-  assert.equal(placeName({ system: '40k', factionId: 'orks', subfactionId: 'custom', customName: 'Da Rusty Gitz' }), 'Orks: Da Rusty Gitz');
-  assert.equal(placeName({ system: 'killteam' }), 'Kill Team');
+  assert.equal(placeName({ factionId: 'orks', subfactionId: 'custom', customName: 'Da Rusty Gitz' }), 'Orks: Da Rusty Gitz');
+  assert.equal(placeName({}), 'No faction');
   // Without a chosen subfaction, a loaded preset goes where it belongs
-  assert.deepEqual(placeFor(preset, '40k', 'space-marines'), { system: '40k', factionId: 'space-marines', subfactionId: 'ultramarines' });
+  const kasrkin = PRESETS.find((p) => p.name.startsWith('Kasrkin') && p.for[0] === 'astra-militarum.cadian-shock-troops')!;
+  assert.equal(placeName(placeFor(kasrkin, 'astra-militarum')), 'Astra Militarum: Kasrkin');
+  assert.deepEqual(placeFor(preset, 'space-marines'), { factionId: 'space-marines', subfactionId: 'ultramarines' });
 });
 
 test('schemes: moving a zone, and the palette in order of use', () => {
@@ -164,7 +186,7 @@ test('schemes: moving a zone, and the palette in order of use', () => {
 });
 
 test('schemes: files are checked, and gaps in them filled', () => {
-  const whole = newScheme({ system: '40k', factionId: 'orks' }, 'Orks');
+  const whole = newScheme({ factionId: 'orks' }, 'Orks');
   assert.deepEqual(migrateScheme(whole), whole);
   const rough = { schemaVersion: 1, name: 'Rough', system: 'killteam', zones: [{ name: 'Skin', steps: [{ paintId: 'citadel:nuln-oil', techniques: ['Glaze', 'Magic'] }, null, {}] }, {}] };
   const s = migrateScheme(rough as unknown as ColourScheme);
@@ -175,7 +197,19 @@ test('schemes: files are checked, and gaps in them filled', () => {
   const fixed = migrateScheme(odd as unknown as ColourScheme);
   assert.ok(!('source' in fixed) && !('customName' in fixed));
   assert.deepEqual(fixed.zones.map((z) => z.id), ['1', '1-2']);
-  assert.throws(() => migrateScheme({ name: 'x', system: '40k' } as unknown as ColourScheme));
-  assert.throws(() => migrateScheme({ ...whole, system: 'aos' } as unknown as ColourScheme));
+  assert.throws(() => migrateScheme({ name: 'x' } as unknown as ColourScheme));
+  assert.throws(() => migrateScheme({ ...whole, schemaVersion: 1, system: 'aos' } as unknown as ColourScheme));
   assert.throws(() => migrateScheme({ ...whole, schemaVersion: 99 }));
+});
+
+test('schemes: those saved for a 40k army or a kill team keep their place', () => {
+  const now = newScheme({ factionId: 'orks', subfactionId: 'kommandos' }, 'Sneaky');
+  const old = (system: string, factionId?: string, subfactionId?: string) =>
+    migrateScheme({ ...now, schemaVersion: 1, system, factionId, subfactionId } as unknown as ColourScheme);
+  assert.deepEqual(old('killteam', 'orks', 'kommandos'), now);
+  assert.equal(placeName(old('40k', 'orks', 'goffs')), 'Orks: Goffs');
+  assert.equal(placeName(old('killteam', 'death-guard', 'death-guard')), 'Death Guard');
+  assert.equal(placeName({ ...old('killteam', 'orks', 'custom'), customName: 'Da Rusty Gitz' }), 'Orks: Da Rusty Gitz');
+  assert.equal(placeName(old('killteam')), 'No faction');
+  assert.ok(!('subfactionId' in old('killteam', 'death-guard', 'death-guard')) && !('system' in old('40k')));
 });

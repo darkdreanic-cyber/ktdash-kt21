@@ -5,7 +5,7 @@
 //   #kt24/team/IMP-KAS         one kill team (+ /<pack id> when it isn't from the pack that comes with the app)
 //   #kt24/rules/cover          the Rules page, at one rule or section
 //   #kt24/settings/data        the Settings page, at one heading
-//   #kt24/paint/40k.orks.goffs the Painting page with a faction chosen; /saved is My Schemes, /paints the Paint Library
+//   #kt24/paint/orks.goffs     the Painting page with a faction chosen; /saved is My Schemes, /paints the Paint Library
 //   #kt24/scheme/<id>          one of your colour schemes (+ /guide to paint from)
 //   #kt24/rosters, #kt24/roster/<id>, #kt24/dashboard/<game id>, #kt24/rules, #kt24/dice, #kt24/maps, #kt24/settings
 import { EDITIONS, type Edition } from '../core/types.ts';
