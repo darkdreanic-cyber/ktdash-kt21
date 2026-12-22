@@ -135,6 +135,12 @@ body:has(dialog[open]) {
 	line-height: 1.45rem;
 	padding: 0 2px;
 }
+/* No wider than on a phone, and the stats take the rest: the picture is 140px high, so a wider one would only show a strip of its top */
+.kt-portrait-col {
+	flex: none;
+	width: 41.6667%;
+	max-width: 152px;
+}
 .kt-portrait {
 	display: block;
 	width: 100%;

@@ -197,8 +197,8 @@ export function OpCard(props: OpCardProps) {
             {props.sub && <div className="p-1">{props.sub}</div>}
             {op.notes && <p className="small m-0 p-1"><Icon name="exclamation-triangle" /> {op.notes}</p>}
             <div className="row m-0 p-0">
-              <div className="col-5 m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>
-              <div className="col-7 p-0"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
+              <div className="kt-portrait-col m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>
+              <div className="col p-0"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
             </div>
             {props.status}
             <div className="pt-1"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} /></div>

@@ -245,6 +245,20 @@ span[ng-click^="updateOpW"] {
 	margin: 0.25rem 0.5rem 0.25rem 0;
 }
 
+/* Operative pictures on cards and print pages: no wider than on a phone, and the stats take the rest.
+   The picture is 140px high, so a wider one would only show a strip of its top. */
+.opinfo > .row > .col-5.h-100,
+.printplain .row > .col-3.h-100 {
+	flex: none;
+	max-width: 152px;
+}
+.opinfo > .row > .col-5.h-100 + .col-7,
+.printplain .row > .col-3.h-100 + .col-9 {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+}
+
 /* Plain-text print page */
 .printplain h2 {
 	margin-bottom: 0.25rem;
