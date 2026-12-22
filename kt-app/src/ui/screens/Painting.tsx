@@ -13,7 +13,7 @@ import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { Guide, PaintBrowser, PaintHead, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, Swatch, finds, plain, type Choice } from '../components/Paint.tsx';
-import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 
@@ -77,7 +77,7 @@ export function PlacePicker(props: {
   ], [system, faction]);
   const cell = props.stacked ? 'col-12' : 'col-12 col-md';
   return (
-    <div className="row m-0 p-1 g-2">
+    <div className={cx('row m-0 p-1 g-2', !props.stacked && 'kt-fields')}>
       <div className={props.stacked ? cell : 'col-12 col-md-auto text-nowrap'}>
         <span className="h6 cinzel d-block m-0" id="kt-system">Game System</span>
         <div className="btn-group w-100" role="group" aria-labelledby="kt-system">
@@ -162,7 +162,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
               <Button kind="primary" onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>
             </div>
           )}
-          <div className="row p-0 m-0">
+          <div className="kt-cards">
             {groups.filter((g) => g !== other).map(card)}
             {other && showOther && card(other)}
           </div>
@@ -183,7 +183,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
 
 function FactionList({ edition, system }: { edition: Edition; system: GameSystem }) {
   return (
-    <div className="px-2" style={{ columnWidth: 260 }}>
+    <div className="kt-factions px-2">
       {[...new Set(FACTIONS[system].map((f) => f.group))].map((group) => (
         <div key={group} className="pb-2">
           <h5 className="m-0 orangetext" style={{ breakAfter: 'avoid' }}>{group}</h5>
@@ -216,19 +216,15 @@ function ZoneList({ zones }: { zones: { name: string; steps: { paintId: string }
   );
 }
 
-const CARD = 'col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1';
-
 function PresetCard({ preset: p, suits, actions, onPreview }: { preset: Preset; suits?: string; actions: React.ReactNode; onPreview: () => void }) {
   return (
-    <div className={CARD}>
-      <div className="card darkcard h-100">
-        <h4 className="orange m-0 p-1 text-break">{p.name}</h4>
-        <PaletteStrip zones={p.zones} />
-        <div className="p-1 flex-grow-1"><ZoneList zones={p.zones} /></div>
-        {suits && <div className="px-1 small greytext"><Icon name="users" /> {suits}</div>}
-        <div className="p-1 small greytext"><Source source={p.source} /></div>
-        <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>View</Button></div>
-      </div>
+    <div className="card darkcard">
+      <h4 className="orange m-0 p-1 text-break">{p.name}</h4>
+      <PaletteStrip zones={p.zones} />
+      <div className="p-1 flex-grow-1"><ZoneList zones={p.zones} /></div>
+      {suits && <div className="px-1 small greytext"><Icon name="users" /> {suits}</div>}
+      <div className="p-1 small greytext"><Source source={p.source} /></div>
+      <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>View</Button></div>
     </div>
   );
 }
@@ -289,7 +285,7 @@ function MySchemes({ edition }: { edition: Edition }) {
         )}
       </div>
       {(schemes.length > 1 || query || system) && (
-        <div className="row m-0 p-1 pt-0 g-2">
+        <div className="row m-0 p-1 pt-0 g-2 kt-fields">
           <TextInput className="col-12 col-md-4 col-xl" type="search" label="Search" value={query} onChange={setQuery} placeholder="Name of a scheme" />
           <Select className="col-6 col-md-4 col-xl" label="Game System" value={system} onChange={setSystem} options={any('Both', SYSTEMS.map((s) => [s, SYSTEM_LABEL[s]]))} />
           <Select className="col-6 col-md-4 col-xl" label="Faction" value={factionId} onChange={setFaction} options={any('All', factions)} />
@@ -297,7 +293,7 @@ function MySchemes({ edition }: { edition: Edition }) {
           <Select className="col-6 col-md-6 col-xl" label="Paint Range" value={rangeId} onChange={setRange} options={any('All', ranges.map((r) => [r.id, r.label]))} />
         </div>
       )}
-      <div className="row p-0 m-0">
+      <div className="kt-cards">
         {shown.map((s) => <SchemeCard key={s.id} scheme={s} edition={edition} onDetails={() => setEditing(s)} />)}
       </div>
       {schemes.length > 0 && !shown.length && <Empty>No scheme matches these filters.</Empty>}
@@ -310,28 +306,26 @@ function MySchemes({ edition }: { edition: Edition }) {
 function SchemeCard({ scheme: s, edition, onDetails }: { scheme: ColourScheme; edition: Edition; onDetails: () => void }) {
   const href = schemeHref(edition, s.id);
   return (
-    <div className={CARD}>
-      <div className="card darkcard h-100">
-        <div className="orange d-flex p-1">
-          <h4 className="m-0 flex-grow-1 text-break"><a href={href}>{s.name}</a></h4>
-          <Menu
-            label={`More for ${s.name}`}
-            items={[
-              { icon: 'palette', label: 'Edit Scheme', href },
-              { icon: 'paint-brush', label: 'Painting Guide', href: schemeHref(edition, s.id, true) },
-              { icon: 'edit', label: 'Edit Name & Faction', onClick: onDetails },
-              ...schemeMenu(s, edition),
-              { icon: 'trash-alt', label: 'Delete Scheme', onClick: () => void deleteScheme(s) },
-            ]}
-          />
-        </div>
-        <a href={href} tabIndex={-1} aria-hidden="true"><PaletteStrip zones={s.zones} height={56} /></a>
-        <div className="p-1">{placeName(s)}{factionOf(s.system, s.factionId) && <> <span className="small greytext">{SYSTEM_LABEL[s.system]}</span></>}</div>
-        <div className="p-1 flex-grow-1"><ZoneList zones={s.zones} /></div>
-        <div className="p-1">
-          {rangesIn(s).map((r) => <Badge key={r}>{rangeOf(r).short}</Badge>)}
-          {s.zones.some((z) => z.notes.trim()) && <span className="small greytext"><Icon name="sticky-note" /> Recipe notes</span>}
-        </div>
+    <div className="card darkcard">
+      <div className="orange d-flex p-1">
+        <h4 className="m-0 flex-grow-1 text-break"><a href={href}>{s.name}</a></h4>
+        <Menu
+          label={`More for ${s.name}`}
+          items={[
+            { icon: 'palette', label: 'Edit Scheme', href },
+            { icon: 'paint-brush', label: 'Painting Guide', href: schemeHref(edition, s.id, true) },
+            { icon: 'edit', label: 'Edit Name & Faction', onClick: onDetails },
+            ...schemeMenu(s, edition),
+            { icon: 'trash-alt', label: 'Delete Scheme', onClick: () => void deleteScheme(s) },
+          ]}
+        />
+      </div>
+      <a href={href} tabIndex={-1} aria-hidden="true"><PaletteStrip zones={s.zones} height={56} /></a>
+      <div className="p-1">{placeName(s)}{factionOf(s.system, s.factionId) && <> <span className="small greytext">{SYSTEM_LABEL[s.system]}</span></>}</div>
+      <div className="p-1 flex-grow-1"><ZoneList zones={s.zones} /></div>
+      <div className="p-1">
+        {rangesIn(s).map((r) => <Badge key={r}>{rangeOf(r).short}</Badge>)}
+        {s.zones.some((z) => z.notes.trim()) && <span className="small greytext"><Icon name="sticky-note" /> Recipe notes</span>}
       </div>
     </div>
   );

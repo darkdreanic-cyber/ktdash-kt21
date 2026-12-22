@@ -236,11 +236,11 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
     <>
       <div ref={top} className="p-1">
         <div className="d-flex flex-wrap gap-2 pb-2">
-          <TextInput className="flex-grow-1" type="search" label="Search paints" hideLabel placeholder="Name, range or colour: teal, bone, gold..." value={query} onChange={filter(setQuery)} />
+          <TextInput className="kt-query" type="search" label="Search paints" hideLabel placeholder="Name, range or colour: teal, bone, gold..." value={query} onChange={filter(setQuery)} />
           <Select label="Paint type" hideLabel value={chosen} onChange={filter(setFinish)} options={[{ value: '', label: 'All types' }, ...finishes.map((f) => ({ value: f.id, label: f.label }))]} />
         </div>
         <RangePills value={range} onChange={filter(setRange)} all="All" />
-        <div className="d-flex flex-wrap justify-content-between">
+        <div className="d-flex flex-wrap gap-3">
           <span className="small greytext" role="status">{found.length} paint{found.length === 1 ? '' : 's'}</span>
           <span className="small"><Checkbox checked={retired} onChange={filter(setRetired)}>Also paints no longer sold</Checkbox></span>
         </div>

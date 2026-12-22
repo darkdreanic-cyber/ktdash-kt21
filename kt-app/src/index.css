@@ -351,9 +351,6 @@ body:has(dialog[open]) {
 }
 .kt-palette strong {
 	display: block;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 .kt-palette:focus-visible {
 	outline: 2px solid var(--white);
@@ -373,7 +370,7 @@ body:has(dialog[open]) {
 		grid-template-rows: repeat(2, auto);
 		grid-auto-flow: column;
 		grid-auto-columns: 185px;
-		overflow-x: auto;
+		overflow: auto hidden;
 		scrollbar-width: thin;
 		scrollbar-color: #777 transparent;
 	}
@@ -448,8 +445,10 @@ button.kt-clear:focus-visible {
 }
 /* Zones and recipes run down columns, so a long one leaves no gap under the short ones beside it */
 .kt-zones, .kt-guide {
-	columns: 3 330px;
+	columns: 8 330px;
 	column-gap: 0.5rem;
+	orphans: 1; /* a zone may stand alone in its column */
+	widows: 1;
 }
 .kt-guide {
 	column-gap: 1.5rem;
@@ -510,6 +509,32 @@ button.kt-clear:focus-visible {
 .kt-zone summary {
 	cursor: pointer;
 	padding: 0.25rem 0;
+}
+/* Very wide windows: at most 8 cards in a row, and boxes to fill in no wider than they need to be */
+.kt-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(285px, 12%)), 1fr));
+	gap: 0.5rem;
+	padding: 0.25rem;
+}
+.kt-query {
+	flex: 0 1 40rem;
+}
+@media (min-width: 1400px) {
+	.kt-fields > * {
+		max-width: 26rem;
+	}
+}
+/* Imperium, Chaos and Xenos side by side */
+.kt-factions {
+	columns: 260px;
+}
+@media (min-width: 768px) {
+	.kt-factions {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 26rem));
+		column-gap: 1.5rem;
+	}
 }
 /* Preset cards: the zones with their colours */
 .kt-zonelist {
