@@ -7,7 +7,8 @@ const KTDASH = resolve(import.meta.dirname, '..');
 /** KTDash's own files this app is dressed in. The published build uses them in place, other builds copy them. */
 const SHARED = [
   'css/bootstrap.min.css', 'css/styles.css', 'css/offline.css', 'css/rules.css',
-  'vendor/fontawesome', 'vendor/fonts', 'img/icons', 'img/portraits', 'img/noimg.jpg',
+  'vendor/fontawesome', 'vendor/fonts', 'img/icons', 'img/portraits', 'img/noimg.jpg', 'img/homesplash_5.jpg',
+  'img/tokens/kt18', 'img/tokens/kt24',
 ];
 const STYLES = [
   'css/bootstrap.min.css', 'vendor/fontawesome/css/all.min.css', 'vendor/fonts/fonts.css', 'css/styles.css', 'css/offline.css', 'css/rules.css',

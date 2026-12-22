@@ -28,10 +28,13 @@ button.kt-plain:focus-visible, .kt-chip:focus-visible, a:focus-visible, .nav-lin
 .orange button.kt-plain:focus-visible, .orange a:focus-visible {
 	outline-color: var(--blacktext);
 }
-button.rtoc-link {
+button.kt-chip {
 	background: none;
 	font-family: inherit;
 	line-height: inherit;
+}
+button.kt-chip:disabled {
+	opacity: 0.5;
 }
 /* Taps on the small +/- and icon buttons may land up to 8px beside them */
 .kt-tap {
@@ -179,4 +182,110 @@ body:has(dialog[open]) {
 	color: #262a2d;
 	font-size: 1.1em;
 	text-align: center;
+}
+
+/* Rules page: small tables, and what KTDash's KT21 rules have no need for */
+.kt-rgrid {
+	overflow-x: auto;
+	margin: 0.35em 0;
+}
+.kt-rgrid table {
+	border-collapse: collapse;
+	font-size: 0.95em;
+}
+.kt-rgrid caption {
+	caption-side: top;
+	padding: 0 0 0.2em;
+	color: var(--greytext);
+	font-style: italic;
+}
+.kt-rgrid th, .kt-rgrid td {
+	padding: 0.1em 0.6em;
+	border: 1px solid #444;
+	vertical-align: top;
+}
+.kt-rgrid th {
+	background: #333;
+	font-weight: 600;
+}
+.rsection-body > .kt-rgrid, .rsection-body > .rflow {
+	margin-top: 0.75em;
+}
+.rsection-body > .rflow {
+	max-width: none;
+}
+/* The rules of a section run down columns: in rows, a long one would leave a gap under the short ones beside it */
+.rules-page .rdefs, .rules-page .ractions, .rules-page .rtokens, .rules-page .rtable {
+	display: block;
+	columns: 3 290px;
+	column-gap: 1.5em;
+}
+.rules-page .rtable {
+	columns: 2 440px;
+}
+.rules-page .rtokens {
+	columns: 4 230px;
+}
+.rules-page .ritem {
+	break-inside: avoid;
+}
+.rules-page .rdef, .rules-page .raction, .rules-page .rtoken {
+	margin-bottom: 0.5em;
+}
+.rules-page .rsection {
+	margin-bottom: 0.5em;
+}
+.rules-page .rrow {
+	grid-template-columns: 8em 1fr;
+}
+.rules-page .rtoken-imgs {
+	min-width: 0;
+}
+.rules-page .rtoken-img {
+	height: 40px;
+}
+@media (max-width: 600px) {
+	.rules-page .rrow {
+		grid-template-columns: 1fr;
+	}
+}
+@media print {
+	.kt-rgrid th {
+		background: none;
+	}
+	.kt-rgrid th, .kt-rgrid td {
+		border-color: #999;
+	}
+	.kt-rgrid caption {
+		color: #000;
+	}
+	.rules-page a[href] {
+		color: inherit;
+	}
+}
+/* Costs outside KTDash's orange action bars: its orange is too dark for small print */
+@media screen {
+	.rules-page .rap-small, .kt-rpop .rap-small {
+		color: #ea7a4f;
+	}
+}
+.rsection-head h2 {
+	display: inline;
+	margin: 0;
+	font: inherit;
+	letter-spacing: inherit;
+}
+/* The rule just gone to flashes instead */
+.ritem:focus:not(.rdrawn, .rmatch) {
+	outline: none;
+}
+/* A long rule or list scrolls in its box, under the title and the X */
+.kt-rpop {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100vh - 100px);
+}
+.kt-rpop-body {
+	min-height: 0;
+	overflow-y: auto;
 }

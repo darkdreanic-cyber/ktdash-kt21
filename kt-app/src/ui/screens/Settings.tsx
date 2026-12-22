@@ -1,5 +1,6 @@
 // KTDash's Settings page: backup and game data. KTDash's own display settings are for its KT21 pages.
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso } from '../../core/ids.ts';
 import { EDITION_LABEL } from '../../core/types.ts';
@@ -12,12 +13,16 @@ import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 import { SourceLink } from './Factions.tsx';
 
-export function SettingsScreen() {
+export function SettingsScreen({ id }: { id?: string }) {
   const notify = useApp((s) => s.notify);
-  const packs = useLiveQuery(() => db.packs.toArray(), []) ?? [];
+  const stored = useLiveQuery(() => db.packs.toArray(), []);
+  const packs = stored ?? [];
   const maps = useLiveQuery(() => db.maps.toArray(), []) ?? [];
   const counts = useLiveQuery(async () => ({ rosters: await db.rosters.count(), games: await db.matches.count(), edits: await db.overrides.count() }), []);
   useTitle('Settings');
+  const loaded = !!stored; // until then the page is too short to get there
+  const route = useApp((s) => s.route); // a new one each time, also when the same address is gone to again
+  useEffect(() => { if (id && loaded && !useApp.getState().returning) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }); }, [route, id, loaded]);
   const reload = async () => {
     const { changed, failed } = await syncBundledPacks(true);
     const missed = failed.length ? `Could not load ${failed.join(', ')}. Check your connection and try again.` : '';
@@ -44,7 +49,7 @@ export function SettingsScreen() {
     <>
       <TitleBar icon="cogs">Settings</TitleBar>
       <div className="container">
-        <h2 className="pt-2">Backup &amp; Restore</h2>
+        <h2 className="pt-2" id="backup">Backup &amp; Restore</h2>
         <div className="m-2">
           <p>
             Your rosters, games and datacard edits are saved in this browser only. Clearing the browser's site data removes them, so keep a
@@ -60,7 +65,7 @@ export function SettingsScreen() {
           <Button className="btn-wide" onClick={restore}><Icon name="undo-alt" /> Restore Backup</Button>
         </div>
         <br />
-        <h2 className="line-top-light pt-2">Game Data</h2>
+        <h2 className="line-top-light pt-2" id="data">Game Data</h2>
         <div className="m-2">
           {packs.map((p) => {
             const ops = p.teams.reduce((a, t) => a + t.operatives.length, 0);

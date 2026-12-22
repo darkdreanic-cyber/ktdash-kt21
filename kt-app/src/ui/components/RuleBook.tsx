@@ -1,0 +1,309 @@
+// Parts of the Rules page, looking and working like KTDash's (../js/rules.js, ../css/rules.css).
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { parseMarkup } from '../../core/markup.ts';
+import type { Edition } from '../../core/types.ts';
+import { addOnOf, findRule } from '../../rulesets/book.ts';
+import type { RuleBook, RuleCheck, RuleGrid, RuleItem, RuleSection } from '../../rulesets/types.ts';
+import { HOSTED, KTDASH, ROOT } from '../../site.ts';
+import { routeHref, type Page } from '../../store/route.ts';
+import { Button, Icon, cx } from './ui.tsx';
+
+interface BookState {
+  edition: Edition;
+  book: RuleBook;
+  /** The expansions whose rules are shown. */
+  addOns: ReadonlySet<string>;
+  /** Shows a rule next to the words that name it. */
+  explain: (key: string, words: HTMLElement) => void;
+}
+
+export const BookContext = createContext<BookState | null>(null);
+
+function useBook(): BookState {
+  const state = useContext(BookContext);
+  if (!state) throw new Error('BookContext is missing');
+  return state;
+}
+
+/** The id of a rule or section in the page. */
+export const spotId = (key: string) => `rule-${key}`;
+
+/** Clicks that open a link in a new tab or window. */
+export const newTab = (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => e.ctrlKey || e.metaKey || e.shiftKey;
+
+/** Rules text with its bold words and links. */
+export function Marked({ text, plain }: { text: string; /** No links, e.g. in a link. */ plain?: boolean }) {
+  const { edition, explain } = useBook();
+  return parseMarkup(text).map((m, i) => {
+    if (m.type === 'bold') return <strong key={i}>{m.text}</strong>;
+    if (m.type === 'text' || plain) return m.text;
+    if (m.type === 'page') return <a key={i} href={HOSTED && m.page === 'maps' ? KTDASH.mapsKt24 : routeHref({ edition, page: m.page as Page })}>{m.text}</a>;
+    return (
+      <a
+        key={i} className="rterm" href={routeHref({ edition, page: 'rules', id: m.key })} aria-haspopup="dialog"
+        onClick={(e) => {
+          if (newTab(e)) return;
+          e.preventDefault();
+          explain(m.key, e.currentTarget);
+        }}
+      >
+        {m.text}
+      </a>
+    );
+  });
+}
+
+function AddOnBadge({ id }: { id?: string }) {
+  const addOn = useBook().book.addOns.find((a) => a.id === id);
+  return addOn ? <span className="rbadge-itd" title={addOn.label}>{addOn.badge}</span> : null;
+}
+
+function Lines({ item }: { item: RuleItem }) {
+  if (!item.text?.length) return null;
+  return <ul className="rtext">{item.text.map((t, i) => <li key={i}><Marked text={t} /></li>)}</ul>;
+}
+
+/** What an expansion changes about a rule. */
+function Extra({ item }: { item: RuleItem }) {
+  const { addOns } = useBook();
+  if (!item.extra || !addOns.has(item.extra.addOn)) return null;
+  return (
+    <div className="ritd-note">
+      <AddOnBadge id={item.extra.addOn} />
+      {item.extra.text.map((t, i) => <span key={i} className={i > 0 ? 'd-block' : undefined}><Marked text={t} /></span>)}
+    </div>
+  );
+}
+
+function Grid({ grid }: { grid?: RuleGrid }) {
+  if (!grid) return null;
+  return (
+    <div className="kt-rgrid">
+      <table>
+        {grid.caption && <caption><Marked text={grid.caption} /></caption>}
+        <thead><tr>{grid.head.map((h, i) => <th key={i} scope="col"><Marked text={h} /></th>)}</tr></thead>
+        <tbody>{grid.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Marked text={c} /></td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Copies of the app without the token pictures just show the names. */
+const hideImage = (e: { currentTarget: HTMLImageElement }) => { e.currentTarget.hidden = true; };
+
+/** Class of the list and of one rule in it. */
+const LOOKS: Record<RuleSection['kind'], [string, string]> = {
+  defs: ['rdefs', 'rdef'], steps: ['rsteps', 'rstep'], phases: ['rphases', 'rphase'],
+  actions: ['ractions', 'raction'], table: ['rtable', 'rrow'], tokens: ['rtokens', 'rtoken'],
+};
+
+function RuleBody({ item, kind }: { item: RuleItem; kind: RuleSection['kind'] }) {
+  const name = <><Marked text={item.name} /><AddOnBadge id={item.addOn} /></>;
+  const cost = item.cost && <span className="rap-small">{item.cost}</span>;
+  const rest = <><Lines item={item} /><Grid grid={item.grid} /><Extra item={item} /></>;
+  switch (kind) {
+    case 'phases': return <><div className="rphase-name">{name}</div>{rest}</>;
+    case 'actions': return <><div className="raction-head"><span className="rname">{name}</span><span className="rap">{item.cost}</span></div>{rest}</>;
+    case 'table':
+      return (
+        <>
+          <div className="rname">{name} {cost}</div>
+          <div className="rdesc">{item.text?.map((t, i) => <span key={i}><Marked text={t} /> </span>)}<Grid grid={item.grid} /><Extra item={item} /></div>
+        </>
+      );
+    case 'tokens':
+      return (
+        <>
+          <div className="rtoken-imgs">{item.img?.map((f) => <img key={f} className="rtoken-img" src={`${ROOT}img/tokens/${f}.webp`} alt="" loading="lazy" onError={hideImage} />)}</div>
+          <div><div className="rname">{name}</div>{rest}</div>
+        </>
+      );
+    default: return <><div className="rname">{name} {cost}</div>{rest}</>;
+  }
+}
+
+/** One or two of the rules at random, e.g. the Crit Op of the game. */
+function Draw({ what, from, drawn, onDraw }: { what: string; from: RuleItem[]; drawn: RuleItem[]; onDraw: (items: RuleItem[]) => void }) {
+  const pick = (n: number) => {
+    const left = [...from];
+    onDraw(Array.from({ length: Math.min(n, left.length) }, () => left.splice(Math.floor(Math.random() * left.length), 1)[0]));
+  };
+  return (
+    <div className="rdraw noprint">
+      <Button kind="primary" small onClick={() => pick(1)}><Icon name="dice" /> Draw a {what}</Button>
+      <Button small onClick={() => pick(2)}>Draw Two</Button>
+      <span className="rdraw-result" role="status">{drawn.map((i, n) => <span key={i.key}>{n > 0 && ' + '}<Marked text={i.name} plain /></span>)}</span>
+    </div>
+  );
+}
+
+function Check({ check }: { check: RuleCheck }) {
+  const [path, setPath] = useState<{ node: string; answer: string; add: number }[]>([]);
+  const [node, setNode] = useState(check.start);
+  const root = useRef<HTMLDivElement>(null);
+  const answered = useRef(false);
+  const question = useId();
+  useEffect(() => {
+    if (answered.current) root.current?.querySelector<HTMLElement>('.rflow-answer, .rflow-restart')?.focus({ preventScroll: true });
+    answered.current = false;
+  }, [node, path]);
+  const n = check.nodes[node];
+  const total = path.reduce((a, p) => a + p.add, 0);
+  const goto = (next: string, to: typeof path) => { answered.current = true; setNode(next); setPath(to); };
+  return (
+    <div className="rflow" ref={root}>
+      {path.length > 0 && (
+        <ol className="rflow-path">
+          {path.map((p, i) => {
+            const asked = check.nodes[p.node];
+            return <li key={i}>{'q' in asked && <Marked text={asked.short} />} <span className="rflow-a">{p.answer}{p.add !== 0 && ` (${signed(p.add)})`}</span></li>;
+          })}
+        </ol>
+      )}
+      {'q' in n ? (
+        <>
+          <div className="rflow-q" id={question}><Marked text={n.q} /></div>
+          {n.help && <div className="rflow-help"><Marked text={n.help} /></div>}
+          <div key={path.length} className="rflow-answers flex-wrap" role="group" aria-labelledby={question}>
+            {n.answers.map((a) => (
+              <button
+                key={a.label} type="button" className="btn btn-primary btn-sm rflow-answer"
+                onClick={() => goto(a.next, [...path, { node, answer: a.label, add: a.add ?? 0 }])}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className={cx('rflow-result', `rflow-${n.result}`)} role="status">
+          <Icon name={n.result === 'yes' ? 'crosshairs' : 'ban'} /> <strong>{n.title}.</strong> <Marked text={n.text} />
+          {check.tally && n.result === 'yes' && <div><strong>{check.tally}: {total ? signed(total) : 'none'}</strong></div>}
+        </div>
+      )}
+      {path.length > 0 && (
+        <div className="rflow-tools">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => goto(path[path.length - 1].node, path.slice(0, -1))}><Icon name="undo" /> Back</button>{' '}
+          <button type="button" className="btn btn-secondary btn-sm rflow-restart" onClick={() => goto(check.start, [])}><Icon name="redo" /> Start Again</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
+export function Section(props: {
+  section: RuleSection; items: RuleItem[]; searching: boolean; open: boolean; onToggle: (open: boolean) => void; /** The rule or section just gone to. */ flash?: string;
+}) {
+  const { section: s, items, searching, flash } = props;
+  const { addOns } = useBook();
+  const [drawn, setDrawn] = useState<RuleItem[]>([]);
+  const List = s.kind === 'steps' ? 'ol' : 'div';
+  const Item = s.kind === 'steps' ? 'li' : 'div';
+  const [list, one] = LOOKS[s.kind];
+  return (
+    <details id={spotId(s.id)} hidden={!items.length} className={cx('rsection', flash === s.id && 'rflash')} open={props.open} onToggle={(e) => props.onToggle(e.currentTarget.open)}>
+      <summary className="rsection-head">
+        <Icon name={s.icon} /> <h2>{s.title}</h2><AddOnBadge id={s.addOn} />{searching && <span className="rcount"> ({items.length})</span>}
+      </summary>
+      <div className="rsection-body">
+        {s.intro && <p className="rintro"><Marked text={s.intro} /></p>}
+        {s.draw && <Draw what={s.draw} from={s.items.filter((i) => !i.noDraw && (!i.addOn || addOns.has(i.addOn)))} drawn={drawn} onDraw={setDrawn} />}
+        <List className={list}>
+          {items.map((i) => (
+            <Item
+              key={i.key} id={spotId(i.key)} {...(s.kind === 'steps' ? { value: s.items.indexOf(i) + 1 } : {})}
+              className={cx('ritem', one, searching && 'rmatch', drawn.includes(i) && 'rdrawn', flash === i.key && 'rflash')}
+            >
+              <RuleBody item={i} kind={s.kind} />
+            </Item>
+          ))}
+        </List>
+        <Grid grid={s.grid} />
+        {s.check && <Check check={s.check} />}
+        {s.note && <div className="rnote"><Marked text={s.note} /></div>}
+      </div>
+    </details>
+  );
+}
+
+export interface Explained {
+  key: string;
+  /** Where the words that were clicked are in the page. */
+  at: { left: number; top: number; bottom: number };
+  /** Gets the focus back. */
+  words: HTMLElement;
+}
+
+/** The rule behind an underlined term, in a box next to it. */
+export function Explanation({ shown, onClose, onGo }: { shown: Explained; onClose: () => void; onGo: (key: string) => void }) {
+  const { edition, book, addOns } = useBook();
+  const box = useRef<HTMLDivElement>(null);
+  const { key, at, words } = shown;
+  const hit = findRule(book, key);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const view = document.documentElement;
+    const { offsetWidth: w, offsetHeight: h } = el;
+    const below = at.bottom - scrollY + h + 12 <= view.clientHeight || at.top - scrollY <= h + 12;
+    el.style.left = `${Math.max(8, Math.min(Math.max(8, at.left - 20), scrollX + view.clientWidth - w - 8))}px`;
+    el.style.top = `${below ? at.bottom + 6 : at.top - h - 6}px`;
+    el.querySelector<HTMLElement>('.rpop-close')?.focus({ preventScroll: true });
+  }, [key, at]);
+  useEffect(() => {
+    const outside = (e: Event) => { if (!(e.target as Element).closest('.rpop, .rterm')) onClose(); };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      onClose();
+      words.focus({ preventScroll: true });
+    };
+    document.addEventListener('click', outside);
+    document.addEventListener('keydown', escape);
+    const { innerWidth: width } = window; // phones also resize the window when they hide the address bar
+    const resized = () => { if (innerWidth !== width) onClose(); };
+    addEventListener('resize', resized);
+    return () => {
+      document.removeEventListener('click', outside);
+      document.removeEventListener('keydown', escape);
+      removeEventListener('resize', resized);
+    };
+  }, [onClose, words]);
+  if (!hit) return null;
+  const { section, item } = hit;
+  let body: ReactNode;
+  if (item) {
+    body = (
+      <>
+        <div className="rpop-title"><Marked text={item.name} plain /> {item.cost && <span className="rap-small">{item.cost}</span>}<AddOnBadge id={addOnOf(hit)} /></div>
+        <div className="kt-rpop-body">
+          <Lines item={item} /><Grid grid={item.grid} /><Extra item={item} />
+          <div className="rpop-foot"><span className="greytext">{section.title}</span></div>
+        </div>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <div className="rpop-title">{section.title}<AddOnBadge id={section.addOn} /></div>
+        <ul className="rtext kt-rpop-body">
+          {section.items.filter((i) => !i.addOn || addOns.has(i.addOn)).map((i) => (
+            <li key={i.key}><Marked text={`[${i.name.replace(/[[\]|]|\*\*/g, '')}|${i.key}]`} />{i.cost && <span className="rap-small"> {i.cost}</span>}</li>
+          ))}
+        </ul>
+      </>
+    );
+  }
+  return createPortal(
+    <div key={key} className="rpop kt-rpop" role="dialog" aria-label={item?.name ?? section.title} ref={box}>
+      <button type="button" className="rpop-close" aria-label="Close" onClick={() => { onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
+      {body}
+      <div className="rpop-actions">
+        <a className="rpop-goto" href={routeHref({ edition, page: 'rules', id: key })} onClick={(e) => { if (newTab(e)) return; e.preventDefault(); onGo(key); }}><Icon name="arrow-right" /> Show in the rules</a>
+      </div>
+    </div>,
+    document.body,
+  );
+}

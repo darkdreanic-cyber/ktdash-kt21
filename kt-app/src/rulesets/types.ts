@@ -2,11 +2,99 @@ import type {
   AnyKillTeam, AnyOperative, Edition, Issue, MatchOperative, MatchState, Roster, RosterOperative,
 } from '../core/types.ts';
 
+/** How a section is laid out on the Rules page; the looks are KTDash's (../css/rules.css). */
+export type RuleKind = 'defs' | 'steps' | 'phases' | 'actions' | 'table' | 'tokens';
+
+/** A small table, e.g. the wound rolls. Cells take the same markup as the text. */
+export interface RuleGrid {
+  caption?: string;
+  head: string[];
+  rows: string[][];
+}
+
+/**
+ * One rule: a short summary written for this app, not copied rules text.
+ * Markup in `text`, `intro`, `note` and table cells (see src/core/markup.ts): **bold**, [words|key] links to the rule or
+ * section with that key, [key] does too when the words are the key, and [words|page:dice] links to a page of the app.
+ */
+export interface RuleItem {
+  /** Unique in its edition, also among the section ids: links and addresses (#kt24/rules/<key>) use it. */
+  key: string;
+  name: string;
+  /** One line each. */
+  text?: string[];
+  /** What it costs, on the right of its title bar ("1AP", "1 CP"). */
+  cost?: string;
+  /** Token sections: files in img/tokens/ without .webp. */
+  img?: string[];
+  grid?: RuleGrid;
+  /** Only shown while this add-on (RuleBook.addOns) is on. */
+  addOn?: string;
+  /** What an add-on changes about this rule. */
+  extra?: { addOn: string; text: string[] };
+  /** Never picked by the section's Draw buttons. */
+  noDraw?: true;
+}
+
 export interface RuleSection {
   id: string;
   title: string;
-  /** Short summaries written for this app, not copied rules text. */
-  items: { term: string; text: string }[];
+  /** Font Awesome 5 Free name, e.g. "eye". */
+  icon: string;
+  /** What is in it, in a few words: the tooltip of its link on the home page. */
+  hint: string;
+  kind: RuleKind;
+  intro?: string;
+  note?: string;
+  addOn?: string;
+  /** Starts closed: long lists to look something up in, rather than rules needed all the time. */
+  folded?: true;
+  /** Shows Draw buttons that pick one or two of its rules at random; this is what one is called ("Crit Op"). */
+  draw?: string;
+  check?: RuleCheck;
+  grid?: RuleGrid;
+  items: RuleItem[];
+}
+
+export interface CheckQuestion {
+  /** The question in a few words, for the list of answers given. */
+  short: string;
+  q: string;
+  help?: string;
+  /** `add` counts towards RuleCheck.tally. */
+  answers: { label: string; next: string; add?: number }[];
+}
+
+export interface CheckResult {
+  result: 'yes' | 'no';
+  title: string;
+  text: string;
+}
+
+/** Questions that lead to a verdict, e.g. whether a target can be shot. */
+export interface RuleCheck {
+  start: string;
+  /** Name of the running total shown with a "yes" result, e.g. "Hit roll modifier". */
+  tally?: string;
+  nodes: Record<string, CheckQuestion | CheckResult>;
+}
+
+/** Rules of an expansion that the Rules page can show or hide. */
+export interface RuleAddOn {
+  id: string;
+  /** Next to its checkbox. */
+  label: string;
+  /** Marks its rules in the text; a few letters. */
+  badge: string;
+  hint: string;
+}
+
+/** Everything on an edition's Rules page. */
+export interface RuleBook {
+  sections: RuleSection[];
+  addOns: RuleAddOn[];
+  /** Where it comes from, at the foot of the page (markup). */
+  source: string;
 }
 
 export interface CostLine {
@@ -55,5 +143,5 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   /** Derived VP (e.g. KT24 kill op, primary op bonus) shown read-only. */
   derivedVp?(state: MatchState, side: 0 | 1): Record<string, number>;
   totalVp(state: MatchState, side: 0 | 1): number;
-  rules: RuleSection[];
+  rules: RuleBook;
 }

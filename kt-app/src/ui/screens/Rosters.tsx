@@ -38,25 +38,33 @@ async function deleteRoster(r: Roster): Promise<boolean> {
 
 const saveFile = (r: Roster) => download(`${r.name}.ktroster.json`, r);
 
+/** Adds a roster from a file the person picks. */
+export async function importRoster(edition: Edition, notify: (msg: string) => void): Promise<void> {
+  const [f] = await pickFiles();
+  if (!f) return;
+  try {
+    const r = migrateRoster(JSON.parse(await f.text()) as Roster);
+    await db.rosters.put({ ...r, id: uid('roster'), updatedAt: nowIso() });
+    notify(`Imported ${r.name}${r.edition === edition ? '' : ` (under ${EDITION_LABEL[r.edition]})`}`);
+  } catch (e) {
+    notify(`Couldn't import: ${(e as Error).message}`);
+  }
+}
+
+/** Newest first; undefined while they are being read. */
+export function useRosters(edition: Edition): Roster[] | undefined {
+  return useLiveQuery(() => db.rosters.where('edition').equals(edition).reverse().sortBy('updatedAt'), [edition]);
+}
+
 export function RostersScreen({ edition }: { edition: Edition }) {
-  const rosters = useLiveQuery(() => db.rosters.where('edition').equals(edition).reverse().sortBy('updatedAt'), [edition]);
+  const rosters = useRosters(edition);
   const { teams, loading } = useTeams(edition);
   const syncing = useApp((s) => s.syncing);
   const notify = useApp((s) => s.notify);
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<Roster | null>(null);
   useTitle('My Rosters');
-  const importFile = async () => {
-    const [f] = await pickFiles();
-    if (!f) return;
-    try {
-      const r = migrateRoster(JSON.parse(await f.text()) as Roster);
-      await db.rosters.put({ ...r, id: uid('roster'), updatedAt: nowIso() });
-      notify(`Imported ${r.name}${r.edition === edition ? '' : ` (under ${EDITION_LABEL[r.edition]})`}`);
-    } catch (e) {
-      notify(`Couldn't import: ${(e as Error).message}`);
-    }
-  };
+  const importFile = () => void importRoster(edition, notify);
   const create = () => setCreating(true);
   return (
     <>
@@ -135,7 +143,7 @@ function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; te
   );
 }
 
-function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamRef[]; onClose: () => void }) {
+export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamRef[]; onClose: () => void }) {
   const [name, setName] = useState('');
   const options = [...teams].sort((a, b) => a.team.name.localeCompare(b.team.name)).map((t) => ({ value: `${t.packId}|${t.team.id}`, label: t.team.name }));
   const [picked, setPicked] = useState('');

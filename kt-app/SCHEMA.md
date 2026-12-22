@@ -48,9 +48,25 @@ MatchOperative { uid; side; typeId; name; maxWounds; wounds; incapacitated; acti
 ## Rules engines (`src/rulesets/<edition>/`)
 
 `RulesetAdapter` (see `src/rulesets/types.ts`): stat columns, roster `costs`/`validate`, match
-`startMatch`/`nextPhase`/`applyDamage`/`statusBadges`/`totalVp`, and `rules` (original summaries).
+`startMatch`/`nextPhase`/`applyDamage`/`statusBadges`/`totalVp`, and `rules` (original summaries, see below).
 All functions are pure; `src/store/matchStore.ts` wraps them with undo/redo and persistence.
 
 The dice engine (`src/core/dice.ts`) gives exact KT21/KT24 shooting distributions (re-rolls, Lethal,
 Rending, Severe, Punishing, Accurate, Piercing/AP, MW/Devastating, cover, obscured) and a Monte Carlo
 fight estimate. KT18 maths is in `src/rulesets/kt18/combat.ts`.
+
+## Rules pages (`src/rulesets/<edition>/rules.ts`, `rules/*.ts`)
+
+```ts
+RuleBook    { sections: RuleSection[]; addOns: { id; label; badge; hint }[]; source }
+RuleSection { id; title; icon; hint; kind: defs|steps|phases|actions|table|tokens; intro?; note?; addOn?; folded?; draw?; check?; grid?; items: RuleItem[] }
+RuleItem    { key; name; text?: string[]; cost?; img?: string[]; grid?; addOn?; extra?: { addOn; text }; noDraw? }
+RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answers: { label; next; add? }[] } | result { result: yes|no; title; text }> }
+```
+
+- `key` and section `id` share one namespace per edition; links and addresses (`#kt24/rules/<key>`) use them, so renaming one breaks bookmarks.
+- Explain each rule once and link to it elsewhere. Keep entries short: sections run in columns, so one long entry or table leaves a gap beside it.
+- `folded` sections start closed: long ones to look things up in (killzones, tac ops, campaigns).
+- Markup in the text (`src/core/markup.ts`): `**bold**`, `[words|key]`, `[key]`, `[words|page:dice]`.
+- `addOn` marks what belongs to an expansion: the page has a checkbox for each. `extra` is what an expansion changes about a core rule.
+- `tests/rules.test.ts` checks keys, links, tables, pictures and icons, and that no edition uses another's terms.

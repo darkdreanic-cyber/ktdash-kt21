@@ -32,7 +32,7 @@ function byFaction(teams: TeamRef[], packs: DataPack[]): Group[] {
   return [...groups.values()].filter((g) => g.teams.length);
 }
 
-function useFactions(edition: Edition) {
+export function useFactions(edition: Edition) {
   const { teams, packs, loading } = useTeams(edition);
   const syncing = useApp((s) => s.syncing);
   const onlySamples = teams.length > 0 && teams.every((t) => isSamplePack(t.packId));

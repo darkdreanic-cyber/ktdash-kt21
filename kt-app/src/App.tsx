@@ -10,6 +10,7 @@ import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { Icon, PopupHost, cx } from './ui/components/ui.tsx';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
+import { HomeScreen } from './ui/screens/Home.tsx';
 import { MapsScreen } from './ui/screens/Maps.tsx';
 import { RosterScreen, RostersScreen } from './ui/screens/Rosters.tsx';
 import { DiceScreen, RulesScreen } from './ui/screens/Rules.tsx';
@@ -41,7 +42,7 @@ function Nav({ route }: { route: Route }) {
   const items = NAV.filter((n) => !(HOSTED && n.page === 'maps' && edition === 'kt18'));
   return (
     <nav className="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
-      <a className="navbar-brand" href={HOSTED ? KTDASH.home : routeHref({ edition, page: 'factions' })}>
+      <a className="navbar-brand" href={inKtDash ? KTDASH.home : routeHref({ edition, page: 'home' })}>
         <h1 className="d-inline"><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
       </a>
       <span className="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
@@ -79,16 +80,17 @@ function Nav({ route }: { route: Route }) {
 function Screen({ route }: { route: Route }) {
   const { edition, id, packId } = route;
   switch (route.page) {
+    case 'factions': return <FactionsScreen edition={edition} />;
     case 'faction': return <FactionScreen edition={edition} id={id!} />;
     case 'team': return <TeamScreen edition={edition} id={id!} packId={packId} />;
     case 'rosters': return <RostersScreen edition={edition} />;
     case 'roster': return <RosterScreen edition={edition} id={id!} />;
     case 'dashboard': return <DashboardScreen edition={edition} id={id} />;
     case 'maps': return <MapsScreen edition={edition} />;
-    case 'rules': return <RulesScreen edition={edition} />;
+    case 'rules': return <RulesScreen edition={edition} id={id} />;
     case 'dice': return <DiceScreen edition={edition} />;
-    case 'settings': return <SettingsScreen />;
-    default: return <FactionsScreen edition={edition} />;
+    case 'settings': return <SettingsScreen id={id} />;
+    default: return <HomeScreen edition={edition} />;
   }
 }
 
@@ -96,8 +98,13 @@ function Screen({ route }: { route: Route }) {
 function shown(route: Route): Route {
   if (!HOSTED) return route;
   if (route.edition === 'kt21') return { edition: 'kt21', page: 'dice' };
-  return route.page === 'maps' ? { edition: route.edition, page: 'factions' } : route;
+  return route.page === 'maps' ? { edition: route.edition, page: 'home' } : route;
 }
+
+/** A new page starts afresh. These stay: the dashboard when its address gets the id of the game just started, the others when you go to another spot in them. */
+const STAYS: Page[] = ['dashboard', 'rules', 'settings'];
+/** Pages that need no saved data. */
+const UNSAVED: Page[] = ['home', 'rules', 'dice'];
 
 function Toast() {
   const toast = useApp((s) => s.toast);
@@ -131,7 +138,6 @@ export function App() {
   return (
     <>
       <Nav route={route} />
-      {/* A new page starts afresh; the dashboard stays while its address gets the id of the game just started */}
       {blocked && (
         <p className="p-2 m-0" role="alert">
           <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so the kill teams, rosters and games can't be
@@ -139,7 +145,7 @@ export function App() {
           the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a> work without.
         </p>
       )}
-      {(!blocked || route.page === 'rules' || route.page === 'dice') && <Screen key={route.page === 'dashboard' ? `${route.edition}/dashboard` : routeHref(route)} route={route} />}
+      {(!blocked || UNSAVED.includes(route.page)) && <Screen key={STAYS.includes(route.page) ? `${route.edition}/${route.page}` : routeHref(route)} route={route} />}
       <div className="footer noprint">
         <br />
         <hr />

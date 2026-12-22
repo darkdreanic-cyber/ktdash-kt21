@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { uid } from '../core/ids.ts';
 import { EDITIONS, type Edition } from '../core/types.ts';
 import { HOSTED } from '../site.ts';
-import { parseHash, routeHref, type Route } from './route.ts';
+import { isSpot, parseHash, routeHref, type Route } from './route.ts';
 
 export interface Popup {
   title: string;
@@ -15,6 +15,8 @@ export interface Popup {
 
 interface AppState {
   route: Route;
+  /** Back or Forward led here, to a place on the page that is known: it goes there, not to the spot in the address. */
+  returning: boolean;
   popup: Popup | null;
   toast: string | null;
   /** The bundled kill team data is still being read. */
@@ -48,11 +50,12 @@ function startingRoute(): Route {
     /* storage unavailable */
   }
   const edition = EDITIONS.find((x) => x === saved && !(HOSTED && x === 'kt21'));
-  return { edition: edition ?? 'kt24', page: 'factions' };
+  return { edition: edition ?? 'kt24', page: 'home' };
 }
 
 export const useApp = create<AppState>((set) => ({
   route: startingRoute(),
+  returning: false,
   popup: null,
   toast: null,
   syncing: true,
@@ -75,17 +78,22 @@ export function go(route: Route, replace = false): void {
   }
 }
 
-function show(route: Route): void {
+function show(route: Route, returning = false): void {
   saveEdition(route.edition);
-  useApp.setState({ route, popup: null });
+  useApp.setState({ route, returning, popup: null });
 }
 
 /** Scroll places by history entry, so Back returns to where you were; browsers can't do it while the page still loads its data. */
 const places = new Map<string, number>();
 
+/** Counts up to call off a restoreScroll that is still waiting. */
+let scrolls = 0;
+
 function restoreScroll(y: number): void {
+  const mine = ++scrolls;
   const until = performance.now() + 1500;
   const step = () => {
+    if (mine !== scrolls) return;
     const ready = document.documentElement.scrollHeight >= y + innerHeight;
     if (ready || performance.now() > until) scrollTo({ top: y, behavior: 'instant' });
     else requestAnimationFrame(step);
@@ -97,17 +105,23 @@ function restoreScroll(y: number): void {
 export function startRouting(): void {
   const { route } = useApp.getState();
   let entry = uid();
+  places.set(entry, 0); // no scroll event comes while the page stays at its top
   history.scrollRestoration = 'manual';
   history.replaceState({ entry }, '', routeHref(route));
   saveEdition(route.edition);
   addEventListener('scroll', () => places.set(entry, scrollY), { passive: true });
+  for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, () => { scrolls++; }, { passive: true });
   addEventListener('popstate', () => {
     const next = parseHash(location.hash);
     if (!next) return; // e.g. a link to a spot in the page
     const seen = (history.state as { entry?: string } | null)?.entry;
     entry = seen ?? uid();
     if (!seen) history.replaceState({ entry }, '');
-    show(next);
-    restoreScroll(places.get(entry) ?? 0);
+    const y = places.get(entry); // unknown after a reload
+    if (y === undefined) places.set(entry, 0);
+    show(next, y !== undefined);
+    if (y !== undefined || !isSpot(next)) return restoreScroll(y ?? 0);
+    scrolls++;
+    scrollTo({ top: 0, behavior: 'instant' }); // the page goes to the spot, if it has it
   });
 }

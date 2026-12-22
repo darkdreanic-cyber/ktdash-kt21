@@ -41,7 +41,7 @@ node scripts/site-sw.ts
 
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
-Every page has its own address: `app/index.html#kt18`, `#kt24/team/IMP-KAS`, `#kt24/dice` (see `src/store/route.ts`).
+Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
 
 ### Operative pictures
 
@@ -99,8 +99,8 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | Path | Contents |
 | :-- | :-- |
 | `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
-| `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring, rule summaries) + `CLAUDE.md` |
-| `src/ui/` | React screens, laid out like KTDash's pages: Factions and kill teams, Rosters, Dashboard, Rules, Dice, Maps, Settings |
+| `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring), its Rules page (`rules.ts`, `rules/`) + `CLAUDE.md` |
+| `src/ui/` | React screens, laid out like KTDash's pages: Home, Factions and kill teams, Rosters, Dashboard, Rules, Dice, Maps, Settings |
 | `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts |
 | `tools/kt24_ocr.py` | Turns KT24 EasyCut deck PDFs into draft JSON (Tesseract) |
 | `tests/` | `node:test` suites; fixtures are invented |
@@ -114,6 +114,10 @@ See `SCHEMA.md` for the data model and `CLAUDE.md` for Claude Code conventions.
 | Roster checks | points limit, 20 models, Leader + 3 specialists, unique specialisms, per-model max | 10 EP, one LEADER, duplicate equipment, fire-team count, per-type max | 4 equipment picks (unique), one LEADER, per-type max |
 | Game tracker | battle rounds/phases, CP per round, injury roll → flesh wound / out of action, shaken, readied, broken-test helper | TPs, leader CP, orders, injured, ploys once per TP, primary/Tac Ops/painted (max 20) | TPs, CP by initiative, orders, counteract, injured, kill grade → Kill Op, Crit/Tac Op, primary bonus |
 | Dice calculator (pick attacker, weapon and target, or type the numbers) | hit/wound/save, injury odds | exact shooting odds incl. AP, P, Lethal, Rending, MW, re-rolls, cover; fight estimate | exact shooting odds incl. Accurate, Piercing (Crits), Devastating, Severe, Punishing, Saturate, cover, obscured; fight estimate |
+
+The Rules pages (`src/rulesets/<edition>/rules/`, format in `SCHEMA.md`) are searchable, link every term to its rule, and
+have checks (can this target be shot?), token legends and draws for the missions. `npm test` checks their links, tables and
+pictures (`../img/tokens/kt18/`, `kt24/`). The home page lists their sections by itself.
 
 Rule summaries in the app are short and written for this project. Your rulebooks, FAQs and the latest
 balance dataslate always take precedence; some numbers (e.g. KT18 starting CP) vary by mission pack and

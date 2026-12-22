@@ -23,8 +23,10 @@ version of KTDash limited to the 2021 edition of the game.
   Critical Ops and Sentries missions, killzone terrain and Killzone Register traits, Jungle
   Warfare cards, the Spec Ops campaign, Allied Games (4 players) and optional house rules.
   Click an underlined term to see the rule it refers to.
-- **KT18 & KT24** (`app/`): kill teams, rosters, a game tracker and rules for the 2018 and 2024
-  editions, laid out like KTDash, and a dice calculator for all three: pick the attacker, the weapon and the target. The KT24 data is
+- **KT18 & KT24** (`app/`): a home page, kill teams, rosters and a game tracker for the 2018 and 2024
+  editions, laid out like KTDash, and a dice calculator for all three: pick the attacker, the weapon and the target.
+  Each has its own Rules page like the one above, with the updates and expansions of that edition (Elites, Commanders
+  and Arena for KT18; close quarters for KT24). The KT24 data is
   [KTDash](https://ktdash.app) data by vjosset. Kill Team 2021 stays in the pages above.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
