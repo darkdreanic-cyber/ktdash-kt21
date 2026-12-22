@@ -49,6 +49,7 @@ Every page has its own address: `app/index.html#kt18`, `#kt24/team/IMP-KAS`, `#k
 The pictures are in `../img/portraits/`:
 
 - `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads.
+- `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
 - the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
 
 KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative at another picture.

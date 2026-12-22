@@ -84,7 +84,7 @@ export function SettingsScreen() {
           {HOSTED ? (
             <p className="pt-3">
               The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app">KTDash</a>. The KT18 data comes from the BattleScribe
-              catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads, the other portraits from
+              catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads and its books, the other portraits from
               KTDash. Operatives without a picture of their own show the closest one. To correct a datacard, use its <Icon name="edit" /> button; your corrections are kept on this device.
             </p>
           ) : (

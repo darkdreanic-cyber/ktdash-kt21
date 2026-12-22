@@ -42,7 +42,8 @@ KTDash was created by vjosset (https://github.com/vjosset); this site is built f
 code of the original KTDash, its kill team data and its operative portraits. The KT24 data is his too, from
 https://github.com/vjosset/ktdash-v4-public and https://github.com/vjosset/killteamjson. The KT18 data comes
 from the BSData BattleScribe catalogues (https://github.com/BSData). The photos of painted miniatures
-(`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads. Bundled libraries: AngularJS 1.8.3,
+(`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads; so are the photos and artwork in
+`img/portraits/BOOKS/`, from its Kill Team and Warhammer 40,000 books and downloads. Bundled libraries: AngularJS 1.8.3,
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
 SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1).
 

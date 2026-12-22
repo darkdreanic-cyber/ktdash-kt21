@@ -1,4 +1,5 @@
-// Pictures for the datacards: photos of the painted miniatures from Games Workshop's free Kill Team downloads (MINIS/), and
+// Pictures for the datacards: photos of the painted miniatures from Games Workshop's free Kill Team downloads (MINIS/),
+// photos and artwork from its books (BOOKS/), and
 // vjosset's original KTDash portraits (https://github.com/vjosset/ktdash), the same ones this site's KT21 pages use.
 // portraits.json says which picture goes with which operative; the choices were made by eye.
 // It also puts the KT18 kill teams under KTDash's factions, with the descriptions of the matching KT21 kill teams.
