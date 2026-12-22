@@ -92,7 +92,9 @@ export function SettingsScreen({ id }: { id?: string }) {
               The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app">KTDash</a>. The KT18 data comes from the BattleScribe
               catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads and its books, the other portraits from
               KTDash. Operatives without a picture of their own show the closest one. The paint colours are approximations, based in part on the
-              miniature-paints database of Rick Fleuren. To correct a datacard, use its <Icon name="edit" /> button; your corrections are kept on this device.
+              miniature-paints database of Rick Fleuren. The painting recipes come from White Dwarf, Games Workshop's books and the guides of{' '}
+              <a href="https://www.patreon.com/elminiaturista">Elminiaturista</a> and <a href="https://www.patreon.com/nrmpaint">NRM Paint</a>, and so do the photos
+              of the painted models. To correct a datacard, use its <Icon name="edit" /> button; your corrections are kept on this device.
             </p>
           ) : (
             <>

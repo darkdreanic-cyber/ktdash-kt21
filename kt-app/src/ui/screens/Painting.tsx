@@ -3,16 +3,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import {
-  CUSTOM, SYSTEM_LABEL, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type GameSystem, type Paint, type Preset, type SchemeSource,
+  CUSTOM, SOURCE_KINDS, SYSTEM_LABEL, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type GameSystem, type Paint, type PaintStep, type Preset, type SchemeSource, type SourceKind,
 } from '../../core/paint.ts';
 import type { Edition } from '../../core/types.ts';
 import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
 import { PRESETS } from '../../data/presets/index.ts';
-import { FACTIONS, factionOf, partWord, placeFor, placeName, presetGroups, rangesIn, subfactionOf, type PresetGroup } from '../../data/schemes.ts';
+import { photoOf } from '../../data/presets/photos.ts';
+import { FACTIONS, factionOf, partWord, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { Guide, PaintBrowser, PaintHead, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, Swatch, finds, plain, type Choice } from '../components/Paint.tsx';
+import { ExamplePhoto, Guide, PaintBrowser, PaintHead, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, Swatch, finds, plain, type Choice } from '../components/Paint.tsx';
 import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
@@ -107,6 +108,9 @@ export function PlacePicker(props: {
   );
 }
 
+/** How many schemes a page shows at first. */
+const PAGE = 24;
+
 /** The name you last gave your own subfaction: still there when you come back for another scheme. */
 let lastCustomName = '';
 
@@ -115,7 +119,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
   const { system, factionId, subfactionId: asked } = parseSelector(selected);
   const [customName, setCustomName] = useState(lastCustomName);
   const [preview, setPreview] = useState<Preset | null>(null);
-  useEffect(() => setPreview(null), [selected]); // the browser's Back button
+  useEffect(() => { setPreview(null); setQuery(''); }, [selected]); // another faction, or the browser's Back button
   const faction = factionOf(system, factionId);
   const part = subfactionOf(faction, asked);
   const subfactionId = part?.id ?? (faction && asked === CUSTOM ? CUSTOM : undefined);
@@ -138,11 +142,23 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
       <Button small title={`Save ${p.name} to My Schemes and change it`} onClick={() => load(p, false)}>Customize</Button>
     </>
   );
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState<SourceKind | ''>('');
+  const all = useMemo(() => groups.flatMap((g) => g.presets), [groups]);
+  const kinds = (Object.keys(SOURCE_KINDS) as SourceKind[]).filter((k) => all.some((p) => p.source.kind === k));
+  const wanted = kinds.includes(kind as SourceKind) ? kind : '';
+  const filtering = !!wanted || !!query.trim();
+  const shown = !filtering ? groups : groups
+    .map((g) => ({ ...g, presets: g.presets.filter((p) => (!wanted || p.source.kind === wanted) && (!query.trim() || finds(plain(`${p.name} ${p.source.title}`), query.trim()))) }))
+    .filter((g) => g.presets.length);
   const exact = groups[0]?.kind === 'exact';
-  const other = groups.find((g) => g.kind === 'other');
+  const other = shown.find((g) => g.kind === 'other');
   const [allOf, setAllOf] = useState(''); // the choice whose other schemes are shown too
-  const showOther = !exact || allOf === selected;
-  const card = (g: PresetGroup) => g.presets.map((p) => <PresetCard key={p.id} preset={p} suits={g.kind === 'exact' ? undefined : g.title} actions={actions(p)} onPreview={() => setPreview(p)} />);
+  const showOther = !exact || filtering || allOf === selected;
+  const cards = shown.filter((g) => g !== other || showOther).flatMap((g) => g.presets.map((p) => ({ p, suits: g.kind === 'exact' ? undefined : g.title })));
+  const choice = `${selected}|${wanted}|${query}`;
+  const [more, setMore] = useState({ choice, count: PAGE });
+  const limit = more.choice === choice ? more.count : PAGE;
   return (
     <>
       <PlacePicker
@@ -162,18 +178,36 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
               <Button kind="primary" onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>
             </div>
           )}
+          {all.length > 8 && (
+            <div className="d-flex flex-wrap align-items-center gap-2 px-2 pb-1">
+              <TextInput type="search" label="Search schemes" hideLabel placeholder="Model or scheme" value={query} onChange={setQuery} />
+              {kinds.length > 1 && (
+                <div className="kt-chips" role="group" aria-label="Source of the recipe">
+                  {(['', ...kinds] as const).map((k) => (
+                    <button key={k} type="button" className="kt-chip" aria-pressed={wanted === k} onClick={() => setKind(k)}>{k ? SOURCE_KINDS[k] : 'All'}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <div className="kt-cards">
-            {groups.filter((g) => g !== other).map(card)}
-            {other && showOther && card(other)}
+            {cards.slice(0, limit).map(({ p, suits }) => <PresetCard key={p.id} preset={p} suits={suits} actions={actions(p)} onPreview={() => setPreview(p)} />)}
           </div>
-          {other && !showOther && (
+          {cards.length > limit && (
+            <div className="p-2">
+              <Button onClick={() => setMore({ choice, count: limit + PAGE * 2 })}><Icon name="caret-down" /> Show More</Button>{' '}
+              <span className="small greytext">{limit} of {cards.length} schemes. {faction.subfactions.length > 0 && `Choose a ${partWord(system).toLowerCase()} above to see its own.`}</span>
+            </div>
+          )}
+          {filtering && !shown.length && <Empty>No scheme matches. <button type="button" className="kt-plain text-decoration-underline" onClick={() => { setQuery(''); setKind(''); }}>Show all</button></Empty>}
+          {other && !showOther && cards.length <= limit && (
             <div className="p-2"><Button onClick={() => setAllOf(selected ?? '')}><Icon name="caret-down" /> Show {other.presets.length} Other {faction.name} Scheme{other.presets.length === 1 ? '' : 's'}</Button></div>
           )}
         </>
       )}
       {preview && (
         <Modal title={preview.name} icon="palette" wide sub={<Source source={preview.source} />} onClose={() => setPreview(null)} footer={actions(preview)}>
-          <PaletteBar zones={preview.zones} />
+          <Example presetId={preview.id} name={preview.name}><PaletteBar zones={preview.zones} others /></Example>
           <div className="p-1 pt-2"><Guide zones={preview.zones} /></div>
         </Modal>
       )}
@@ -199,14 +233,30 @@ function FactionList({ edition, system }: { edition: Edition; system: GameSystem
   );
 }
 
-const SOURCE_ICON: Record<SchemeSource['kind'], string> = { 'white-dwarf': 'newspaper', book: 'book', guide: 'paint-brush', standard: 'shield-alt' };
+const SOURCE_ICON: Record<SourceKind, string> = {
+  'white-dwarf': 'newspaper', book: 'book', guide: 'paint-brush', elminiaturista: 'paint-brush', nrm: 'paint-brush', standard: 'shield-alt',
+};
+/** The painters whose guides are schemes here, and where they publish them. */
+const PAINTER: Partial<Record<SourceKind, string>> = { elminiaturista: 'https://www.patreon.com/elminiaturista', nrm: 'https://www.patreon.com/nrmpaint' };
 
 export function Source({ source }: { source: SchemeSource }) {
-  return <span><Icon name={SOURCE_ICON[source.kind]} /> {source.kind === 'standard' ? 'Usual colours of this force, not a recipe from a book' : source.title}</span>;
+  const url = PAINTER[source.kind];
+  return (
+    <span>
+      <Icon name={SOURCE_ICON[source.kind]} />{' '}
+      {url ? <>Painting guide by <a href={url} target="_blank" rel="noreferrer">{source.title}</a></> : source.kind === 'standard' ? 'Usual colours of this force, not a recipe from a book' : source.title}
+    </span>
+  );
+}
+
+/** The photo of a preset's model, if there is one, beside the palette. */
+export function Example({ presetId, name, children }: { presetId?: string; name: string; children: React.ReactNode }) {
+  const photo = photoOf(presetId);
+  return photo ? <div className="kt-example"><ExamplePhoto photo={photo} name={name} />{children}</div> : children;
 }
 
 /** The zones of a scheme, each with its colours. */
-function ZoneList({ zones }: { zones: { name: string; steps: { paintId: string }[] }[] }) {
+function ZoneList({ zones }: { zones: { name: string; steps: Pick<PaintStep, 'paintId' | 'mix'>[] }[] }) {
   return (
     <ul className="kt-zonelist">
       {zones.filter((z) => z.steps.length).map((z, i) => (
@@ -217,9 +267,11 @@ function ZoneList({ zones }: { zones: { name: string; steps: { paintId: string }
 }
 
 function PresetCard({ preset: p, suits, actions, onPreview }: { preset: Preset; suits?: string; actions: React.ReactNode; onPreview: () => void }) {
+  const photo = photoOf(p.id);
   return (
-    <div className="card darkcard">
+    <div className="card darkcard kt-preset">
       <h4 className="orange m-0 p-1 text-break">{p.name}</h4>
+      {photo && <button type="button" className="kt-plain" aria-label={`Painting guide of ${p.name}`} onClick={onPreview}><ExamplePhoto photo={photo} name={p.name} /></button>}
       <PaletteStrip zones={p.zones} />
       <div className="p-1 flex-grow-1"><ZoneList zones={p.zones} /></div>
       {suits && <div className="px-1 small greytext"><Icon name="users" /> {suits}</div>}

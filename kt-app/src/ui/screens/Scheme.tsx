@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../../core/db.ts';
 import {
-  SYSTEM_LABEL, TECHNIQUES, changed, moved, newStep, newZone, suggestTechnique, type ColourScheme, type Paint, type PaintStep, type SchemeZone,
+  SYSTEM_LABEL, TECHNIQUES, changed, moved, newStep, newZone, paintsOf, suggestTechnique, withPaint, type ColourScheme, type Paint, type PaintStep, type SchemeZone,
 } from '../../core/paint.ts';
 import type { Edition } from '../../core/types.ts';
 import { paintById } from '../../data/paints/index.ts';
@@ -11,10 +11,10 @@ import { factionOf, placeName } from '../../data/schemes.ts';
 import { updateScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { Guide, PaintHead, PaintPicker, PaintTags, PaletteBar, SimilarPaints, Swatch } from '../components/Paint.tsx';
+import { Guide, PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch } from '../components/Paint.tsx';
 import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, useDraft } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
-import { SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
+import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
 
 export function SchemeScreen({ edition, id, guide }: { edition: Edition; id: string; guide: boolean }) {
   const scheme = useLiveQuery(async () => (await db.schemes.get(id)) ?? null, [id]);
@@ -33,8 +33,8 @@ type Dialog =
   | { kind: 'details' }
   | { kind: 'zone'; zoneId?: string }
   | { kind: 'add'; zoneId: string; added: string[] }
-  /** `back`: opened from the step dialog, so cancelling returns to it. */
-  | { kind: 'step' | 'change' | 'similar'; zoneId: string; stepId: string; back?: true };
+  /** `at`: which paint of a mix. `back`: opened from the step dialog, so cancelling returns to it. */
+  | { kind: 'step' | 'change' | 'similar'; zoneId: string; stepId: string; at?: number; back?: true };
 
 function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition: Edition; guide: boolean }) {
   const { id, zones } = scheme;
@@ -49,9 +49,11 @@ function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition:
 
   const at = dialog && 'zoneId' in dialog ? zones.find((z) => z.id === dialog.zoneId) : undefined;
   const step = dialog && 'stepId' in dialog ? at?.steps.find((s) => s.id === dialog.stepId) : undefined;
+  const place = dialog && 'at' in dialog ? dialog.at ?? 0 : 0;
+  const current = step && paintById(paintsOf(step)[place] ?? '');
   const swap = (zoneId: string, stepId: string, p: Paint) => {
-    const old = paintById(step?.paintId ?? '');
-    setSteps(zoneId, (all) => changed(all, stepId, (s) => ({ ...s, paintId: p.id })));
+    const old = current;
+    setSteps(zoneId, (all) => changed(all, stepId, (s) => withPaint(s, place, p.id)));
     if (old && old.id !== p.id) notify(`${old.name} is now ${p.name}`);
     setDialog({ kind: 'step', zoneId, stepId });
   };
@@ -74,7 +76,7 @@ function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition:
         <Tabs label="View" value={guide ? 'guide' : 'edit'} onChange={show} options={[{ value: 'edit', label: 'Colour Scheme' }, { value: 'guide', label: 'Painting Guide' }]} />
       </div>
       <div className="p-1">
-        <PaletteBar zones={zones} />
+        {guide ? <Example presetId={scheme.presetId} name={scheme.name}><PaletteBar zones={zones} others /></Example> : <PaletteBar zones={zones} />}
         {scheme.source && <p className="small greytext m-0 pt-1">Started from: <Source source={scheme.source} /></p>}
       </div>
       {guide ? (
@@ -119,16 +121,16 @@ function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition:
         <StepDialog
           step={step} zone={at.name} onClose={close}
           onChange={(fn) => setSteps(at.id, (all) => changed(all, step.id, fn))}
-          onPaint={() => setDialog({ ...dialog, kind: 'change', back: true })} onSimilar={() => setDialog({ ...dialog, kind: 'similar', back: true })}
+          onPaint={(at) => setDialog({ ...dialog, kind: 'change', at, back: true })} onSimilar={(at) => setDialog({ ...dialog, kind: 'similar', at, back: true })}
         />
       )}
       {dialog?.kind === 'change' && at && step && (
-        <PaintPicker title={`Change Paint: ${at.name}`} onClose={cancel} onPick={(p) => swap(at.id, step.id, p)} />
+        <PaintPicker title={`${current ? 'Change Paint' : 'Mix In a Paint'}: ${at.name}`} onClose={cancel} onPick={(p) => swap(at.id, step.id, p)} />
       )}
-      {dialog?.kind === 'similar' && at && step && paintById(step.paintId) && (
+      {dialog?.kind === 'similar' && at && step && current && (
         <Modal title="Find Similar Paint" icon="exchange-alt" onClose={cancel}>
-          <PaintHead paint={paintById(step.paintId)!} />
-          <SimilarPaints paint={paintById(step.paintId)!} onUse={(p) => swap(at.id, step.id, p)} />
+          <PaintHead paint={current} />
+          <SimilarPaints paint={current} onUse={(p) => swap(at.id, step.id, p)} />
         </Modal>
       )}
     </>
@@ -166,9 +168,9 @@ function ZoneCard(props: {
               return (
                 <li key={s.id}>
                   <button type="button" className="kt-plain kt-step" title="Technique, note and paint of this step" onClick={() => props.onOpen('step', s.id)}>
-                    <Swatch hex={p?.hex} />
+                    <StepSwatch step={s} />
                     <span>
-                      <strong>{p?.name ?? 'Unknown paint'}</strong>{' '}{p && <PaintTags paint={p} />}
+                      <StepNames step={s} tags={!s.mix} />
                       {(s.techniques.length > 0 || s.note) && (
                         <span className="small d-block"><span className="orangetext">{s.techniques.join(' + ')}</span>{s.techniques.length > 0 && s.note && ': '}{s.note}</span>
                       )}
@@ -207,16 +209,29 @@ function ZoneCard(props: {
   );
 }
 
-function StepDialog(props: { step: PaintStep; zone: string; onChange: (fn: (s: PaintStep) => PaintStep) => void; onPaint: () => void; onSimilar: () => void; onClose: () => void }) {
+function StepDialog(props: { step: PaintStep; zone: string; onChange: (fn: (s: PaintStep) => PaintStep) => void; onPaint: (at: number) => void; onSimilar: (at: number) => void; onClose: () => void }) {
   const { step: s, onChange } = props;
-  const paint = paintById(s.paintId);
+  const paints = paintsOf(s);
   const note = useDraft(s.note, (text) => onChange((x) => ({ ...x, note: text })));
   return (
     <Modal
       title={props.zone} icon="paint-brush" onClose={props.onClose}
-      footer={<><Button onClick={props.onSimilar} disabled={!paint}><Icon name="exchange-alt" /> Find Similar Paint</Button><Button onClick={props.onPaint}>Change Paint</Button><Button kind="primary" onClick={props.onClose}>Done</Button></>}
+      footer={<><Button onClick={() => props.onPaint(paints.length)}><Icon name="palette" /> Mix In a Paint</Button><Button kind="primary" onClick={props.onClose}>Done</Button></>}
     >
-      {paint && <PaintHead paint={paint} />}
+      {paints.map((id, i) => {
+        const paint = paintById(id);
+        const name = <span className="visually-hidden"> {paint?.name ?? 'unknown paint'}</span>;
+        return (
+          <div key={id} className={i ? 'line-top-light' : undefined}>
+            {paint && <PaintHead paint={paint} />}
+            <div className="px-1 pb-1">
+              <Button small disabled={!paint} onClick={() => props.onSimilar(i)}><Icon name="exchange-alt" /> Find Similar Paint{name}</Button>{' '}
+              <Button small onClick={() => props.onPaint(i)}>Change{name}</Button>
+              {paints.length > 1 && <>{' '}<Button small onClick={() => onChange((x) => withPaint(x, i))}>Leave Out{name}</Button></>}
+            </div>
+          </div>
+        );
+      })}
       <div className="p-1">
         <h6 className="m-0 pb-1">Technique</h6>
         <div className="kt-chips" role="group" aria-label="Technique">

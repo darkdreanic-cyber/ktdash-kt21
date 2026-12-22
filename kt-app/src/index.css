@@ -443,6 +443,75 @@ dialog .kt-search .dropdown-menu {
 button.kt-clear:focus-visible {
 	outline-color: var(--blacktext);
 }
+/* What to use in place of a paint */
+.kt-stands {
+	margin: 0.15rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.kt-stands li {
+	display: flex;
+	gap: 0.3rem;
+	padding-bottom: 1px;
+}
+.kt-stands .kt-swatch {
+	margin-top: 1px;
+	width: 0.95rem;
+	height: 0.95rem;
+}
+/* Example photos: the whole model, whatever the shape of the picture */
+.kt-photo {
+	position: relative;
+	display: block;
+	height: 270px;
+	overflow: hidden;
+	background: #111;
+}
+.kt-photo img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.kt-photo img:first-child {
+	object-fit: cover;
+	filter: blur(18px) brightness(0.55);
+	transform: scale(1.15);
+}
+.kt-photo > span {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	padding: 0 0.35rem;
+	background: rgba(0, 0, 0, 0.65);
+}
+.kt-preset > .kt-plain {
+	display: block;
+	width: 100%;
+}
+.kt-preset {
+	content-visibility: auto;
+	contain-intrinsic-height: auto 560px;
+}
+/* In the guide the photo is beside the palette */
+.kt-example {
+	display: grid;
+	grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+	gap: 0.5rem;
+	align-items: start;
+}
+.kt-example .kt-photo {
+	height: 380px;
+}
+@media screen and (max-width: 767.98px) {
+	.kt-example {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.kt-example .kt-photo {
+		height: 320px;
+	}
+}
 /* Zones and recipes run down columns, so a long one leaves no gap under the short ones beside it */
 .kt-zones, .kt-guide {
 	columns: 8 330px;
@@ -569,5 +638,8 @@ button.kt-clear:focus-visible {
 	.kt-guide .orangetext, .kt-palette .greytext {
 		color: #000 !important;
 		background: none !important;
+	}
+	.greytext a[href] {
+		color: #000;
 	}
 }

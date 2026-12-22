@@ -29,9 +29,9 @@ version of KTDash limited to the 2021 edition of the game.
   and Arena for KT18; close quarters for KT24). The KT24 data is
   [KTDash](https://ktdash.app) data by vjosset. Kill Team 2021 stays in the pages above.
 - **Painting** (`app/index.html#kt21/paint`): colour schemes with step-by-step recipes for Warhammer 40,000 armies and kill teams, many of them
-  from White Dwarf and the painting guides, with their source. Load one, change it, or build your own from seven paint ranges
-  (Citadel Colour, Tone Pro, Pro Acryl, Scalecolor, Metal & Alchemy, Instant Colours, Scalecolor Fantasy & Games) with
-  techniques and notes for each zone, and find the closest paint in another range.
+  from White Dwarf and the guides of Elminiaturista and NRM Paint, with their source and a picture of an example model. Load
+  one, change it, or build your own from 14 paint ranges (among them Citadel Colour, Vallejo, AK, Army Painter, Pro Acryl,
+  Scalecolor and Green Stuff World) with techniques and notes for each zone, and find the closest paint in the other ranges.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section and the colour schemes

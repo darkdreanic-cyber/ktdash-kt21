@@ -103,7 +103,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
     <Tile icon="palette" title="Painting" href={to('paint')} about="Colour schemes with step-by-step recipes for the armies of Warhammer 40,000 and the kill teams. Load one, change it or build your own.">
       <Chips label="Painting">
         <Chip icon="folder-open" title="The colour schemes you saved" href={to('paint', 'saved')}>My Schemes</Chip>
-        <Chip icon="fill-drip" title="Citadel, Tone Pro, Pro Acryl and Scale75 paints, and the closest match of each" href={to('paint', 'paints')}>Paint Library</Chip>
+        <Chip icon="fill-drip" title="Citadel, Vallejo, AK, Army Painter and ten more paint ranges, and the closest match of each" href={to('paint', 'paints')}>Paint Library</Chip>
       </Chips>
     </Tile>
   );

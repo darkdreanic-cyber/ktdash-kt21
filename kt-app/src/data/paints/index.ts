@@ -1,16 +1,26 @@
 // All paint ranges together, and finding a paint by the way recipes write it.
 import { slug } from '../../core/ids.ts';
 import type { Paint, PaintRangeId, PaintType } from '../../core/paint.ts';
+import { AK } from './ak.ts';
+import { ARMY_PAINTER } from './army-painter.ts';
 import { CITADEL } from './citadel.ts';
 import type { PaintRange } from './define.ts';
 import { FANTASY_GAMES } from './fantasy-games.ts';
+import { GREEN_STUFF_WORLD } from './green-stuff-world.ts';
+import { INKS_OILS } from './inks-oils.ts';
 import { INSTANT_COLOURS } from './instant-colours.ts';
 import { METAL_ALCHEMY } from './metal-alchemy.ts';
 import { PRO_ACRYL } from './pro-acryl.ts';
 import { SCALECOLOR } from './scalecolor.ts';
 import { TONE_PRO } from './tone-pro.ts';
+import { VALLEJO_AIR } from './vallejo-air.ts';
+import { VALLEJO_GAME } from './vallejo-game.ts';
+import { VALLEJO_MODEL } from './vallejo-model.ts';
 
-export const RANGES: PaintRange[] = [CITADEL, TONE_PRO, PRO_ACRYL, SCALECOLOR, METAL_ALCHEMY, INSTANT_COLOURS, FANTASY_GAMES];
+export const RANGES: PaintRange[] = [
+  CITADEL, AK, VALLEJO_MODEL, VALLEJO_GAME, VALLEJO_AIR, ARMY_PAINTER, TONE_PRO, PRO_ACRYL, SCALECOLOR, METAL_ALCHEMY, INSTANT_COLOURS, FANTASY_GAMES,
+  GREEN_STUFF_WORLD, INKS_OILS,
+];
 
 export const PAINTS: Paint[] = RANGES.flatMap((r) => r.paints);
 
@@ -48,11 +58,13 @@ const PREFIXES: Record<string, string> = { air: 'air-', dry: 'dry-', spray: 'spr
 
 /**
  * A paint as recipes write it: "Macragge Blue" (Citadel), "Macragge Blue (Air)" (also Dry, Spray, and Old for the paints
- * sold before 2012), "Pro Acryl: Rich Gold" or "Tone Pro: Ultramar Blue 3".
+ * sold before 2012), "Pro Acryl: Rich Gold", "AK: Basalt Grey" or "Vallejo MC: Ice Yellow".
  */
 export function paintNamed(text: string): Paint | undefined {
   const [, rangeName, rest] = text.match(/^(?:([^:]+): )?(.+)$/) ?? [];
   const range = rangeName ? RANGES.find((r) => [r.label, r.short].includes(rangeName)) : CITADEL;
   const [, name, kind] = rest?.match(/^(.+?)(?: \((Air|Dry|Spray|Old|AMP)\))?$/) ?? [];
-  return range && name ? paintById(`${range.id}:${kind ? PREFIXES[kind.toLowerCase()] : ''}${slug(name)}`) : undefined;
+  if (!range || !name) return undefined;
+  // Citadel's ids have the kind in front, those of other ranges behind
+  return paintById(`${range.id}:${slug(rest)}`) ?? paintById(`${range.id}:${kind ? PREFIXES[kind.toLowerCase()] : ''}${slug(name)}`);
 }

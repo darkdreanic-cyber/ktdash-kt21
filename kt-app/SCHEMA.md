@@ -51,9 +51,9 @@ They belong to no edition: `system` says whether a scheme is for a 40k army or a
 
 ```ts
 ColourScheme { id; schemaVersion; name; system: '40k'|'killteam'; factionId?; subfactionId? ('custom' + customName? for your own);
-               zones: SchemeZone[]; presetId?; source?: { kind: 'white-dwarf'|'book'|'guide'|'standard'; title }; createdAt; updatedAt }
+               zones: SchemeZone[]; presetId?; source?: { kind: SourceKind ('white-dwarf', 'book', 'elminiaturista', ...); title }; createdAt; updatedAt }
 SchemeZone   { id; name; steps: PaintStep[] (in painting order); notes }
-PaintStep    { id; paintId; techniques: Technique[]; note }
+PaintStep    { id; paintId; mix?: string[] (paints mixed into it); techniques: Technique[]; note }
 Paint        { id: '<range>:<name>'; name; brand; range; type; hex; metallic?; retired? }
 Preset       { id; name; for: string[] ('40k.space-marines.ultramarines', '40k.necrons'); source; zones (without ids) }
 ```
@@ -63,8 +63,10 @@ Preset       { id; name; for: string[] ('40k.space-marines.ultramarines', '40k.n
 | Paints | `src/data/paints/<range>.ts` | One line per paint, `#1f3d7b Macragge Blue`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
 | Factions, subfactions, kill teams | `src/data/factions-40k.ts`, `src/data/factions-killteam.ts` | Its name in the list. `like` gives a kill team the schemes of a 40k army too |
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
+| Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |
 
 - Saved schemes keep the ids of paints, factions and subfactions: never change one. A paint that is no longer sold gets `retired`, it is not removed.
+- `guides-*.ts` hold the schemes from the painters' own guides (Elminiaturista, NRM Paint). They name the paints the guide names, whoever makes them; the app adds the closest Citadel paint and others (`src/data/paints/alternatives.ts`).
 - `source.title` names the issue or book and the page; `standard` is for the usual colours of an army, without a recipe behind them.
 - `tests/paint.test.ts` checks that every preset names real paints, techniques and factions, and that every faction has a preset.
 

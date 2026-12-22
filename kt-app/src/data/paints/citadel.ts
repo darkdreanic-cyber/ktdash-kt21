@@ -223,6 +223,7 @@ export const CITADEL = defineRange('citadel', 'Games Workshop', 'Citadel Colour'
 #b87064 Guilliman Flesh
 #779571 Gutrippa Flesh
 #26944d Hexwraith Flame
+#fcac17 Imperial Fist
 #c2a24f Ironjawz Yellow
 #eda325 Iyanden Yellow
 #188e54 Karandras Green

@@ -5,7 +5,9 @@ import { nowIso, uid } from './ids.ts';
 
 export const SCHEME_SCHEMA_VERSION = 1;
 
-export type PaintRangeId = 'citadel' | 'tone-pro' | 'pro-acryl' | 'scalecolor' | 'metal-alchemy' | 'instant-colours' | 'fantasy-games';
+export type PaintRangeId =
+  | 'citadel' | 'ak' | 'vallejo-model' | 'vallejo-game' | 'vallejo-air' | 'army-painter' | 'tone-pro' | 'pro-acryl' | 'scalecolor' | 'metal-alchemy'
+  | 'instant-colours' | 'fantasy-games' | 'green-stuff-world' | 'inks-oils';
 
 export type PaintType =
   | 'Base' | 'Layer' | 'Tone' | 'Matte' | 'Metallic' | 'Shade' | 'Glaze' | 'Contrast' | 'Instant' | 'Transparent' | 'Dry' | 'Air' | 'Technical'
@@ -50,6 +52,8 @@ export type StandardZone = keyof typeof ZONES;
 export interface PaintStep {
   id: string;
   paintId: string;
+  /** Other paints mixed into it; the note says how much of each. */
+  mix?: string[];
   techniques: Technique[];
   note: string;
 }
@@ -62,9 +66,15 @@ export interface SchemeZone {
   notes: string;
 }
 
+/** The kinds of recipe, and what the filter calls them. The last two are painters whose guides name their own paints. */
+export const SOURCE_KINDS = {
+  'white-dwarf': 'White Dwarf', book: 'Books', guide: 'Painting Guides', elminiaturista: 'Elminiaturista', nrm: 'NRM Paint', standard: 'Usual Colours',
+} as const;
+export type SourceKind = keyof typeof SOURCE_KINDS;
+
 export interface SchemeSource {
   /** Where the recipe is from; "standard" are the usual colours, not a recipe from a book. */
-  kind: 'white-dwarf' | 'book' | 'guide' | 'standard';
+  kind: SourceKind;
   title: string;
 }
 
@@ -122,8 +132,23 @@ export function parseSelector(key: string | undefined): { system: GameSystem; fa
   return { system: system === '40k' ? '40k' : 'killteam', factionId: factionId || undefined, subfactionId: subfactionId || undefined };
 }
 
-export function newStep(paintId: string, techniques: Technique[] = [], note = ''): PaintStep {
-  return { id: uid('step'), paintId, techniques, note };
+export function newStep(paintId: string, techniques: Technique[] = [], note = '', mix?: string[]): PaintStep {
+  return { id: uid('step'), paintId, ...(mix?.length && { mix }), techniques, note };
+}
+
+/** The paints of a step: the one it is named after, then those mixed in. */
+export function paintsOf(s: Pick<PaintStep, 'paintId' | 'mix'>): string[] {
+  return [s.paintId, ...(s.mix ?? [])];
+}
+
+/** A step with the paint at one place (0 is the one it is named after) changed, added behind the last, or without `paintId` left out. */
+export function withPaint(s: PaintStep, at: number, paintId?: string): PaintStep {
+  const paints = paintsOf(s);
+  paints.splice(at, 1, ...(paintId ? [paintId] : []));
+  const [first, ...mix] = new Set(paints);
+  if (!first) return s;
+  const { mix: _, ...rest } = s;
+  return { ...rest, paintId: first, ...(mix.length > 0 && { mix }) };
 }
 
 export function newZone(name: string): SchemeZone {
@@ -136,7 +161,7 @@ export function newScheme(at: Pick<ColourScheme, 'system' | 'factionId' | 'subfa
   return {
     id: uid('scheme'), schemaVersion: SCHEME_SCHEMA_VERSION, name, ...at,
     zones: preset
-      ? preset.zones.map((z) => ({ ...newZone(z.name), notes: z.notes, steps: z.steps.map((s) => newStep(s.paintId, [...s.techniques], s.note)) }))
+      ? preset.zones.map((z) => ({ ...newZone(z.name), notes: z.notes, steps: z.steps.map((s) => newStep(s.paintId, [...s.techniques], s.note, s.mix && [...s.mix])) }))
       : Object.values(ZONES).map(newZone),
     ...(preset && { presetId: preset.id, source: preset.source }),
     createdAt: now, updatedAt: now,
@@ -167,13 +192,13 @@ export function changed<T extends { id: string }>(list: T[], id: string, fn: (x:
 }
 
 /** Each paint of a scheme once, in order of use, with the zones it is used in. */
-export function palette(zones: { name: string; steps: { paintId: string }[] }[]): { paintId: string; zones: string[] }[] {
+export function palette(zones: { name: string; steps: Pick<PaintStep, 'paintId' | 'mix'>[] }[]): { paintId: string; zones: string[] }[] {
   const uses = new Map<string, string[]>();
   for (const z of zones) {
-    for (const s of z.steps) {
-      const names = uses.get(s.paintId) ?? [];
+    for (const id of z.steps.flatMap(paintsOf)) {
+      const names = uses.get(id) ?? [];
       if (!names.includes(z.name)) names.push(z.name);
-      uses.set(s.paintId, names);
+      uses.set(id, names);
     }
   }
   return [...uses].map(([paintId, names]) => ({ paintId, zones: names }));

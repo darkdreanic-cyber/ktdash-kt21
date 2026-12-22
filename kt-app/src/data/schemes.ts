@@ -1,5 +1,5 @@
 // Colour schemes and the factions they are for: names, and the presets that suit a choice of faction.
-import { CUSTOM, SYSTEM_LABEL, parseSelector, selectorKey, type ColourScheme, type GameSystem, type PaintFaction, type PaintRangeId, type Preset, type Subfaction } from '../core/paint.ts';
+import { CUSTOM, SYSTEM_LABEL, paintsOf, parseSelector, selectorKey, type ColourScheme, type GameSystem, type PaintFaction, type PaintRangeId, type Preset, type Subfaction } from '../core/paint.ts';
 import { FACTIONS_40K } from './factions-40k.ts';
 import { FACTIONS_KILLTEAM } from './factions-killteam.ts';
 import { paintById } from './paints/index.ts';
@@ -29,7 +29,7 @@ export function placeName(s: Pick<ColourScheme, 'system' | 'factionId' | 'subfac
 
 /** The ranges a scheme's paints come from. */
 export function rangesIn(s: Pick<ColourScheme, 'zones'>): PaintRangeId[] {
-  return [...new Set(s.zones.flatMap((z) => z.steps.map((p) => paintById(p.paintId)?.range)).filter((r) => r !== undefined))];
+  return [...new Set(s.zones.flatMap((z) => z.steps.flatMap(paintsOf).map((id) => paintById(id)?.range)).filter((r) => r !== undefined))];
 }
 
 export interface PresetGroup {

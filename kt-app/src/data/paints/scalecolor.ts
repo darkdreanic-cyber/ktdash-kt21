@@ -67,6 +67,17 @@ export const SCALECOLOR = defineRange('scalecolor', 'Scale75', 'Scalecolor', 'Sc
 #ffffff White
 #f6e1c6 White Sands
 ` },
+  { type: 'Air', paints: `
+#8c1a1a Blood Red (Drop & Paint)
+#6f4630 Brown Skin (Drop & Paint)
+#7a7a45 Light Olive (Drop & Paint)
+#a9c23a Lime (Drop & Paint)
+#55622d Moss Green (Drop & Paint)
+#3f2f22 Natural Shade (Drop & Paint)
+#22304a Navy Blue (Drop & Paint)
+#4b5231 Olive Green (Drop & Paint)
+#5a1f2c Wine Red (Drop & Paint)
+` },
   { type: 'Metallic', metallic: true, paints: `
 #9b9f90 Nacre
 ` },

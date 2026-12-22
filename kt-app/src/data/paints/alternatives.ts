@@ -1,0 +1,79 @@
+// Stand-ins for a paint: the closest Citadel paint first, then the closest ones of other makers.
+import { similarPaints, type Paint } from '../../core/paint.ts';
+import { RANGES, paintNamed, rangeOf } from './index.ts';
+
+export interface Alternative {
+  /** One paint, or the ones to mix. */
+  paints: Paint[];
+  /** The parts of a mix, "1:1". */
+  ratio?: string;
+  /** CIEDE2000; missing where a painter named the stand-in. */
+  distance?: number;
+}
+
+/** What NRM Paint uses in place of Vallejo Model Color: `Vallejo paint: Citadel paint, or a mix | parts`. */
+const NRM_LIST = `
+Ivory: Screaming Skull + White Scar | 1:1
+Red Leather: Doombull Brown + Khorne Red | 1:1
+English Uniform: XV-88
+Vermilion: Evil Sunz Scarlet
+Buff: Screaming Skull
+Basalt Grey: Mechanicus Standard Grey
+Intermediate Blue: Dawnstone
+French Mirage Blue: Dawnstone + Incubi Darkness | 2:1
+Amaranth Red: Troll Slayer Orange
+Dark Sea Blue: Incubi Darkness
+Deep Green: Warpstone Glow
+Light Green: Warpstone Glow + Moot Green | 1:1
+Emerald: Sotek Green
+Golden Olive: Elysian Green
+Lemon Yellow: Yriel Yellow
+Yellow Green: Yriel Yellow + Moot Green | 2:1
+Silver Grey: Ulthuan Grey
+Tan Yellow: Karak Stone + Ratskin Flesh | 1:1
+Yellow Ochre: Balor Brown
+Orange Brown: Squig Orange
+Royal Purple: Naggaroth Night
+Purple: Xereus Purple
+Ice Yellow: Dorn Yellow
+Pink: Fulgrim Pink
+Cavalry Brown: Doombull Brown
+Golden Yellow: Averland Sunset + Yriel Yellow + Dorn Yellow | 1:1:1
+Dark Sea Grey: Celestra Grey + Administratum Grey | 1:1
+Gold Brown: Averland Sunset + XV-88 | 2:1
+Olive Green: Skarsnik Green
+Basic Skin Tone: Screaming Skull + White Scar + Kislev Flesh | 1:1:2
+Blue Violet: Xereus Purple + Temple Guard Blue | 1:1
+Camouflage Middle Brown: Dryad Bark + Mournfang Brown | 1:1
+Pale Blue: Ionrach Skin + Incubi Darkness | 4:1
+Dark Sand: Ushabti Bone + Zandri Dust | 1:1
+Lime Green: Moot Green
+Japanese Uniform: Balor Brown
+Camouflage Black Brown: Dryad Bark + Abaddon Black | 3:1`;
+
+export const NRM_STAND_INS = new Map(NRM_LIST.trim().split('\n').map((line): [string, Alternative] => {
+  const [, name, mix, ratio] = line.match(/^(.+?): (.+?)(?: \| (.+))?$/)!;
+  const named = (text: string) => paintNamed(text) ?? (() => { throw new Error(`Unknown paint "${text}"`); })();
+  return [named(`Vallejo MC: ${name}`).id, { paints: mix.split(' + ').map(named), ...(ratio && { ratio }) }];
+}));
+
+const found = new Map<string, Alternative[]>();
+
+/** The closest Citadel paint, or the one a painter named, and the closest of two or three other ranges. */
+export function alternatives(paint: Paint): Alternative[] {
+  const known = found.get(paint.id);
+  if (known) return known;
+  const best = RANGES.filter((r) => r.id !== paint.range).flatMap((r) => similarPaints(paint, r.paints, 1)).filter((m) => m.sameJob)
+    .sort((a, b) => a.distance - b.distance).map((m): Alternative => ({ paints: [m.paint], distance: m.distance }));
+  const isCitadel = (a: Alternative) => a.paints[0].range === 'citadel';
+  const citadel = NRM_STAND_INS.get(paint.id) ?? best.find(isCitadel);
+  const others = best.filter((a) => !isCitadel(a)).slice(0, citadel ? 2 : 3);
+  const list = [...(citadel ? [citadel] : paint.retired && paint.range === 'citadel' ? inOwnRange(paint) : []), ...others];
+  found.set(paint.id, list);
+  return list;
+}
+
+/** For a paint no longer sold: its maker's closest one that is. */
+function inOwnRange(paint: Paint): Alternative[] {
+  return similarPaints(paint, rangeOf(paint.range).paints, 1).map((m) => ({ paints: [m.paint], distance: m.distance }));
+}

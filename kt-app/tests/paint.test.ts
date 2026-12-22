@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { colourFamily, difference, inkOn, lab } from '../src/core/colour.ts';
 import { migrateScheme } from '../src/core/migrations.ts';
-import { TECHNIQUES, ZONES, moved, newScheme, palette, parseSelector, selectorKey, similarPaints, type ColourScheme, type GameSystem } from '../src/core/paint.ts';
+import { TECHNIQUES, ZONES, jobOf, moved, newScheme, newStep, paintsOf, palette, parseSelector, selectorKey, similarPaints, withPaint, type ColourScheme, type GameSystem } from '../src/core/paint.ts';
+import { NRM_STAND_INS, alternatives } from '../src/data/paints/alternatives.ts';
 import { PAINTS, RANGES, hasFinish, paintById, paintNamed } from '../src/data/paints/index.ts';
 import { PRESETS } from '../src/data/presets/index.ts';
+import { photoOf } from '../src/data/presets/photos.ts';
 import { FACTIONS, factionOf, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../src/data/schemes.ts';
 
 const known = (key: string): boolean => {
@@ -33,8 +36,8 @@ test('colour: families and readable text', () => {
   assert.equal(inkOn('#101010'), '#FFF');
 });
 
-test('paints: seven ranges, complete and without repeats', () => {
-  assert.equal(RANGES.length, 7);
+test('paints: fourteen ranges, complete and without repeats', () => {
+  assert.equal(RANGES.length, 14);
   assert.deepEqual(twice(PAINTS.map((p) => p.id)), []);
   for (const p of PAINTS) {
     assert.match(p.hex, /^#[0-9a-f]{6}$/i, p.id);
@@ -51,6 +54,9 @@ test('paints: found by the way recipes write them', () => {
   assert.equal(paintNamed('Macrage Blue'), undefined);
   assert.ok(hasFinish(paintNamed('Retributor Armour')!, 'metallic'));
   assert.equal(paintNamed('Air Caste Thinner (Air)')?.type, 'Technical');
+  assert.equal(paintNamed('AK: White')?.range, 'ak');
+  assert.equal(paintNamed('Vallejo MC: Ice Yellow')?.name, 'Ice Yellow');
+  assert.equal(paintNamed('Army Painter: Rough Iron (Air)')?.range, 'army-painter');
 });
 
 test('similar paints: the closest first, a gold for a gold, none that is no longer sold', () => {
@@ -61,6 +67,30 @@ test('similar paints: the closest first, a gold for a gold, none that is no long
     assert.ok(found.every((m) => !m.paint.retired && m.paint.id !== gold.id));
     assert.ok(found.filter((m) => m.sameJob).every((m, i, all) => i === 0 || all[i - 1].distance <= m.distance));
   }
+});
+
+test('alternatives: a Citadel paint first, then other makers, and NRM\'s own stand-ins', () => {
+  for (const p of PAINTS) {
+    const list = alternatives(p);
+    if (jobOf(p) !== 'effect') assert.ok(list.length >= 2, p.id);
+    if (p.range !== 'citadel' && jobOf(p) !== 'effect') assert.equal(list[0].paints[0].range, 'citadel', p.id);
+    assert.ok(list.every((a) => a.paints.every((x) => x.id !== p.id && !x.retired)), p.id);
+  }
+  assert.deepEqual(alternatives(paintNamed('Vallejo MC: Ivory')!)[0].paints.map((p) => p.name), ['Screaming Skull', 'White Scar']);
+  assert.ok(NRM_STAND_INS.size > 30);
+});
+
+test('mixes: paints are changed, added and left out', () => {
+  const s = newStep('a', ['Layer'], '2:1', ['b']);
+  assert.deepEqual(paintsOf(s), ['a', 'b']);
+  assert.deepEqual(paintsOf(withPaint(s, 1, 'c')), ['a', 'c']);
+  assert.deepEqual(paintsOf(withPaint(s, 2, 'c')), ['a', 'b', 'c']);
+  assert.deepEqual(paintsOf(withPaint(s, 1, 'a')), ['a']);
+  const one = withPaint(s, 0);
+  assert.equal(one.paintId, 'b');
+  assert.ok(!('mix' in one));
+  assert.equal(withPaint(one, 0), one, 'the last paint stays');
+  assert.deepEqual(palette([{ name: 'A', steps: [s] }]).map((p) => p.paintId), ['a', 'b']);
 });
 
 test('factions: ids are unique, "like" leads somewhere', () => {
@@ -99,6 +129,11 @@ test('presets: every faction has at least one, its own first', () => {
   const ids = groups.flatMap((g) => g.presets.map((p) => p.id));
   assert.deepEqual(twice(ids), []);
   assert.deepEqual(presetGroups(PRESETS, '40k'), []);
+});
+
+test('presets: the example photos are there, and none without its preset', () => {
+  const files = readdirSync(new URL('../../img/painting', import.meta.url)).map((f) => f.replace(/\.webp$/, ''));
+  assert.deepEqual(files.sort(), PRESETS.filter((p) => photoOf(p.id)).map((p) => p.id).sort());
 });
 
 test('schemes: a new one has the usual zones, a preset is copied with its notes', () => {

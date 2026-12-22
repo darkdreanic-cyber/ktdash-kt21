@@ -1,8 +1,11 @@
 // Building blocks of the painting pages: swatches, the palette bar, the paint picker, Find Similar Paint and the painting guide.
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { colourFamily, inkOn } from '../../core/colour.ts';
-import { matchWord, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep } from '../../core/paint.ts';
+import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep } from '../../core/paint.ts';
+import { alternatives, type Alternative } from '../../data/paints/alternatives.ts';
 import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
+import type { Photo } from '../../data/presets/photos.ts';
+import { ROOT } from '../../site.ts';
 import { Badge, Button, Checkbox, Icon, Modal, Select, TextInput, cx } from './ui.tsx';
 
 /** Lower case without accents and apostrophes, so "vashya" finds "Vash'ya". */
@@ -33,7 +36,23 @@ export function Swatch({ hex, className }: { hex: string | undefined; className?
   return <span className={cx('kt-swatch', className)} style={{ background: hex ?? 'transparent' }} aria-hidden="true" />;
 }
 
-type Zones = { name: string; steps: { paintId: string }[] }[];
+type StepPaints = Pick<PaintStep, 'paintId' | 'mix'>;
+
+/** The colour of a step's paint, or side by side those of a mix. */
+export function StepSwatch({ step, className }: { step: StepPaints; className?: string }) {
+  const hexes = paintsOf(step).map((id) => paintById(id)?.hex ?? 'transparent');
+  return <Swatch className={className} hex={hexes.length === 1 ? hexes[0] : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`} />;
+}
+
+/** "Mephiston Red + Abaddon Black", each with its range. */
+export function StepNames({ step, tags }: { step: StepPaints; tags?: boolean }) {
+  return paintsOf(step).map((id, i) => {
+    const p = paintById(id);
+    return <Fragment key={id}>{i > 0 && ' + '}<strong>{p?.name ?? 'Unknown paint'}</strong>{' '}{p && (tags ? <PaintTags paint={p} /> : <RangeBadge paint={p} />)}</Fragment>;
+  });
+}
+
+type Zones = { name: string; steps: StepPaints[] }[];
 
 /** Every paint of a scheme as a band of colour. */
 export function PaletteStrip({ zones, height = 36 }: { zones: Zones; height?: number }) {
@@ -45,12 +64,22 @@ export function PaletteStrip({ zones, height = 36 }: { zones: Zones; height?: nu
   );
 }
 
-/** The live preview: each paint with its colour, name, range and the zones it is on. */
-export function PaletteBar({ zones }: { zones: Zones }) {
+/** A stand-in for a paint, or the mix that makes one. */
+function Stand({ paints, ratio, distance }: Alternative) {
+  return (
+    <li title={distance === undefined ? 'The stand-in NRM Paint names' : `${matchWord(distance)} (colour difference ${distance.toFixed(1)})`}>
+      <StepSwatch step={{ paintId: paints[0].id, mix: paints.slice(1).map((p) => p.id) }} className="kt-small" />
+      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`} <RangeBadge paint={paints[0]} /></span>
+    </li>
+  );
+}
+
+/** The live preview: each paint with its colour, name, range and the zones it is on, and `others`: what to use in its place. */
+export function PaletteBar({ zones, others }: { zones: Zones; others?: boolean }) {
   const used = palette(zones);
   if (!used.length) return null;
   return (
-    <div className="kt-palette" role="list" aria-label="Palette" tabIndex={0}>
+    <div className={cx('kt-palette', others && 'kt-others')} role="list" aria-label="Palette" tabIndex={0}>
       {used.map(({ paintId, zones: on }) => {
         const p = paintById(paintId);
         return (
@@ -59,6 +88,7 @@ export function PaletteBar({ zones }: { zones: Zones }) {
             <span>
               <strong>{p?.name ?? 'Unknown paint'}</strong>
               <span>{p && <RangeBadge paint={p} />}<span className="small greytext">{on.join(', ')}</span></span>
+              {others && p && <ul className="kt-stands" aria-label={`In place of ${p.name}`}>{alternatives(p).map((a, i) => <Stand key={i} {...a} />)}</ul>}
             </span>
           </div>
         );
@@ -67,27 +97,38 @@ export function PaletteBar({ zones }: { zones: Zones }) {
   );
 }
 
+/** An example model in these colours. The edges are filled with the picture itself, blurred. */
+export function ExamplePhoto({ photo, name, className }: { photo: Photo; name: string; className?: string }) {
+  const src = `${ROOT}img/painting/${photo.file}.webp`;
+  const [broken, setBroken] = useState(false); // offline, and not seen before
+  if (broken) return null;
+  return (
+    <span className={cx('kt-photo', className)}>
+      <img src={src} alt="" loading="lazy" aria-hidden="true" />
+      <img src={src} alt={`Example model: ${name}`} loading="lazy" onError={() => setBroken(true)} />
+      {photo.credit && <span className="small">{photo.credit}</span>}
+    </span>
+  );
+}
+
 /** The recipe zone by zone, to paint from. */
-export function Guide({ zones }: { zones: { name: string; steps: Pick<PaintStep, 'paintId' | 'techniques' | 'note'>[]; notes: string }[] }) {
+export function Guide({ zones }: { zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[] }) {
   return (
     <div className="kt-guide">
       {zones.filter((z) => z.steps.length || z.notes.trim()).map((z, n) => (
         <section key={n} className="line-top-light">
           <h5 className="m-0 pt-1">{z.name}</h5>
           <ol>
-            {z.steps.map((s, i) => {
-              const p = paintById(s.paintId);
-              return (
-                <li key={i}>
-                  <Swatch hex={p?.hex} />
-                  <div>
-                    {s.techniques.length > 0 && <span className="orangetext">{s.techniques.join(' + ')}: </span>}
-                    <strong>{p?.name ?? 'Unknown paint'}</strong> {p && <RangeBadge paint={p} />}
-                    {s.note && <div className="small">{s.note}</div>}
-                  </div>
-                </li>
-              );
-            })}
+            {z.steps.map((s, i) => (
+              <li key={i}>
+                <StepSwatch step={s} />
+                <div>
+                  {s.techniques.length > 0 && <span className="orangetext">{s.techniques.join(' + ')}: </span>}
+                  <StepNames step={s} />
+                  {s.note && <div className="small">{s.note}</div>}
+                </div>
+              </li>
+            ))}
           </ol>
           {z.notes.trim() && <p className="kt-notes small">{z.notes}</p>}
         </section>

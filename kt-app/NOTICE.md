@@ -1,4 +1,6 @@
-# Paint data
+# Painting pages
+
+## Paints
 
 The paint lists in `src/data/paints/` were put together from:
 
@@ -6,8 +8,15 @@ The paint lists in `src/data/paints/` were put together from:
   Pro Acryl and Scale75 paints, and of Citadel's metallic, gem and retired paints.
 - **The makers' own shops**: which paints are sold and what they are called, and the colours of the other Citadel and Tone Pro paints
   (Games Workshop) and of the Pro Acryl 1-Step and AMP paints and Nova Orange (Monument Hobbies), read from the pictures of the paints in December 2026.
+- **The painters' guides**: the inks, oils, pigments and effects of other makers. Their colours are estimates.
 
 A colour on a screen only comes near a paint. Paint names are trademarks of their makers, who have nothing to do with this app.
+
+## Schemes and photos
+
+- The recipes of **Elminiaturista** (https://www.patreon.com/elminiaturista) and **NRM Paint** (https://www.patreon.com/nrmpaint) are short summaries of their painting guides,
+  in our own words. The photos on them show their painters' models and belong to them.
+- The other recipes name the book or issue they come from. The photos on them come from there, or from the book named under the photo, and belong to Games Workshop.
 
 ## MIT licence of miniature-paints
 

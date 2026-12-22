@@ -46,7 +46,7 @@ Every page has its own address: `app/index.html#kt18` (the edition's home page),
 ### Painting
 
 `#kt24/paint` (the same in every edition, also for KT21) has colour schemes for Warhammer 40,000 armies and kill teams, your own
-schemes, and a library of about 1,000 paints from seven ranges. The factions, paints and preset schemes are plain files in `src/data/`:
+schemes, and a library of about 2,400 paints from 14 ranges. The factions, paints and preset schemes are plain files in `src/data/`:
 [SCHEMA.md](SCHEMA.md) says how to add some. Paint colours are approximations; see [NOTICE.md](NOTICE.md) for where they come from.
 
 ### Operative pictures

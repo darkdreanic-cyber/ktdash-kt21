@@ -5,6 +5,8 @@ import type { Paint, PaintRangeId, PaintType } from '../../core/paint.ts';
 
 export interface PaintGroup {
   type: PaintType;
+  /** When the range holds paints of several makers. */
+  brand?: string;
   metallic?: true;
   /** No longer in the maker's shop. Kept, because older painting guides use them. */
   retired?: true;
@@ -29,7 +31,7 @@ export function defineRange(id: PaintRangeId, brand: string, label: string, shor
     const [, hex, name] = line.trim().match(/^(#[0-9a-f]{6}) (\S.*)$/) ?? [];
     if (!hex) throw new Error(`${label}: can't read the paint "${line.trim()}"`);
     return {
-      id: `${id}:${g.prefix ?? ''}${slug(name)}`, name, brand, range: id, type: g.type, hex,
+      id: `${id}:${g.prefix ?? ''}${slug(name)}`, name, brand: g.brand ?? brand, range: id, type: g.type, hex,
       ...(g.metallic && { metallic: true }), ...(g.retired && { retired: true }),
     };
   }));

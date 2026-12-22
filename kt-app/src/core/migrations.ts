@@ -1,6 +1,6 @@
 // Non-destructive upgrades for stored records. Each record carries `edition` + `schemaVersion`.
 import { nowIso, uid, uniqueIds } from './ids.ts';
-import { SCHEME_SCHEMA_VERSION, TECHNIQUES, type ColourScheme, type PaintStep, type SchemeZone } from './paint.ts';
+import { SCHEME_SCHEMA_VERSION, SOURCE_KINDS, TECHNIQUES, type ColourScheme, type PaintStep, type SchemeZone } from './paint.ts';
 import type { DataPack, MapsPack, MatchState, Roster } from './types.ts';
 import { DATA_SCHEMA_VERSION, EDITIONS, MATCH_SCHEMA_VERSION, ROSTER_SCHEMA_VERSION } from './types.ts';
 
@@ -51,18 +51,20 @@ export function migrateMatch(m: MatchState): MatchState {
 const text = (x: unknown): string => (typeof x === 'string' ? x : '');
 const list = <T>(x: T[] | undefined): Partial<T>[] => (Array.isArray(x) ? x.filter((i) => i && typeof i === 'object') : []);
 
-const SOURCE_KINDS = ['white-dwarf', 'book', 'guide', 'standard'];
-
 /** Also fills in what a scheme file written by hand may lack, and drops what is not what it should be. */
 export function migrateScheme(s: ColourScheme): ColourScheme {
   checkShape(s, 'colour scheme', ['zones'], ['name']);
   if (s.system !== '40k' && s.system !== 'killteam') throw new MigrationError(`Unknown game system: ${String(s.system)}`);
   const out = { ...run(s, SCHEME_SCHEMA_VERSION, schemeSteps, 'Colour scheme') };
   for (const k of ['factionId', 'subfactionId', 'customName', 'presetId'] as const) if (!text(out[k])) delete out[k];
-  if (!SOURCE_KINDS.includes(out.source?.kind as string) || !text(out.source?.title)) delete out.source;
-  const step = (p: Partial<PaintStep>): PaintStep => ({
-    id: text(p.id) || uid('step'), paintId: text(p.paintId), techniques: TECHNIQUES.filter((t) => Array.isArray(p.techniques) && p.techniques.includes(t)), note: text(p.note),
-  });
+  if (!Object.keys(SOURCE_KINDS).includes(out.source?.kind as string) || !text(out.source?.title)) delete out.source;
+  const step = (p: Partial<PaintStep>): PaintStep => {
+    const mix = Array.isArray(p.mix) ? p.mix.filter((m) => text(m)) : [];
+    return {
+      id: text(p.id) || uid('step'), paintId: text(p.paintId), ...(mix.length && { mix }),
+      techniques: TECHNIQUES.filter((t) => Array.isArray(p.techniques) && p.techniques.includes(t)), note: text(p.note),
+    };
+  };
   const zone = (z: Partial<SchemeZone>): SchemeZone => ({
     id: text(z.id) || uid('zone'), name: text(z.name) || 'Zone', steps: uniqueIds(list(z.steps).map(step).filter((p) => p.paintId)), notes: text(z.notes),
   });
