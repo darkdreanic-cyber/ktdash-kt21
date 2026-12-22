@@ -550,6 +550,7 @@
 	// Explanations: a rule term shows the rule it names, in place
 	// ------------------------------------------------------------------
 	var pop = null;
+	var popAt = null; // where the clicked words are in the page
 
 	function closePop() {
 		if (pop) {
@@ -575,6 +576,11 @@
 	}
 
 	function openPop(anchor, key) {
+		// A term inside the box: the next rule takes its place
+		if (!pop || !pop.contains(anchor)) {
+			var r = anchor.getBoundingClientRect();
+			popAt = { left: r.left + window.scrollX, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+		}
 		closePop();
 		pop = document.createElement('div');
 		pop.className = 'rpop';
@@ -582,12 +588,12 @@
 		pop.innerHTML = '<button type="button" class="rpop-close" aria-label="Close">&times;</button>' + ruleHtml(key) +
 			'<div class="rpop-actions"><a href="#' + esc(SECTION_LINKS[key] || key) + '" class="rpop-goto"><i class="fas fa-arrow-right fa-fw"></i> Show in the rules</a></div>';
 		document.body.appendChild(pop);
-		var r = anchor.getBoundingClientRect();
 		var w = pop.offsetWidth;
-		var left = Math.min(Math.max(8, r.left + window.scrollX - 20), window.scrollX + document.documentElement.clientWidth - w - 8);
-		var top = r.bottom + window.scrollY + 6;
-		if (r.bottom + pop.offsetHeight + 12 > window.innerHeight && r.top > pop.offsetHeight + 12) {
-			top = r.top + window.scrollY - pop.offsetHeight - 6;
+		var h = pop.offsetHeight;
+		var left = Math.min(Math.max(8, popAt.left - 20), window.scrollX + document.documentElement.clientWidth - w - 8);
+		var top = popAt.bottom + 6;
+		if (popAt.bottom - window.scrollY + h + 12 > window.innerHeight && popAt.top - window.scrollY > h + 12) {
+			top = popAt.top - h - 6;
 		}
 		pop.style.left = left + 'px';
 		pop.style.top = top + 'px';
