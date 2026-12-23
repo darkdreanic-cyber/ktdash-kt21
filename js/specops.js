@@ -110,8 +110,10 @@
 			.filter(function (s) { return SPECIALISMS[s]; });
 	}
 
-	// Same rule as the Edit Operative dialog: kill team items for this operative's type
+	// The rule of KTOffer.mayTake() in js/app.js: a list of operatives ("fireteamid/opid") decides alone;
+	// without one, the item's own two fields do
 	function forOp(op, e) {
+		if (Array.isArray(e.onlyfor) && e.onlyfor.length > 0) return e.onlyfor.indexOf(op.fireteamid + '/' + op.opid) >= 0;
 		return (e.fireteamid === op.fireteamid && (e.opid === op.opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
 	}
 
@@ -152,6 +154,8 @@
 	function tableLabelFrom(e) {
 		var text = String(e.eqdescription || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
 		var first = text.split('\n')[0].trim();
+		// "Battle Honour - Cryptek" heads its table as "Cryptek"
+		if (/^battle honour\s*-\s*\S/i.test(first)) return first.replace(/^battle honour\s*-\s*/i, '');
 		return /specialist/i.test(first) ? first.replace(/\s*battle honour\s*$/i, '') : '';
 	}
 
@@ -167,7 +171,7 @@
 	}
 
 	// The kill team's own Battle Honours; teams with more than one table (e.g. one per
-	// operative type) number them in tens (201-206, 301-303, 311-313 ...)
+	// operative type) number them in tens (201-203 and 211-213, 301-303, 311-313 ...)
 	function teamTables(roster, op) {
 		var list = bySeq(killteamEqs(roster).filter(function (e) {
 			return isHonour(e) && e.killteamid !== 'ALL' && forOp(op, e);

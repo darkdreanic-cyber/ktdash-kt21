@@ -38,6 +38,78 @@ export function htmlToText(html: string | undefined): string {
     .trim();
 }
 
+/** A table with the line breaks before it: to its end tag, or to the end of the text when it has none. */
+const TABLE = /(?:\s|<br\s*\/?>)*<table\b[\s\S]*?(?:<\/table>|$)/gi;
+const encode = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const isRulesHead = (cells: string[]) => cells.length === 1 && /^special rules$/i.test(cells[0]);
+const textLine = (html: string) => htmlToText(html).replace(/\s+/g, ' ');
+
+/** One row of a weapon table, as printed. */
+interface TableWeapon { A: string; hit: string; D: string; rules: string }
+
+/**
+ * A table of a rules text as lines, and its weapons when it is a weapon table (header Name, A, BS or WS or both, D).
+ * The file's end tags can't be trusted: a row runs to the next <tr>, a cell to the next tag of a table, closed or not.
+ */
+function readTable(html: string): { lines: string[]; weapons?: TableWeapon[] } {
+  const rows = html.split(/<tr\b/i).slice(1)
+    .map((row) => row.split(/<t[hd]\b[^>]*>/i).slice(1).map((cell) => textLine(cell.split(/<\/?t(?:able|body|r|h|d)\b/i)[0])))
+    .filter((cells) => cells.some(Boolean));
+  const plain = (cells: string[]) => cells.filter(Boolean).join(' - ');
+  const [name, attacks, hitLabel, damage, rulesLabel] = rows[0] ?? [];
+  if (name !== 'Name' || attacks !== 'A' || !/^(BS|WS|BS\/WS)$/.test(hitLabel) || damage !== 'D') return { lines: rows.map(plain) };
+
+  const at = rows.findIndex(isRulesHead);
+  const shared = at < 0 ? '' : plain(rows[at + 1] ?? []);
+  const weapons: TableWeapon[] = [];
+  const lines = rows.slice(1).filter((_, i) => at < 0 || (i + 1 !== at && i + 1 !== at + 1)).map((cells) => {
+    if (cells.length < 4) return plain(cells); // the name of a weapon whose profiles follow
+    const [weaponName, A, hit, D, own] = cells;
+    const rules = (rulesLabel === 'SR' && own) || shared;
+    weapons.push({ A, hit, D, rules });
+    return `${weaponName}: A ${A}, ${hitLabel} ${hit}, D ${D}${rules ? `. ${rules}` : ''}`;
+  });
+  return { lines, weapons };
+}
+
+/** The short names of rules that parseKt21Rules (rulesets/kt21/weapons.ts) takes for the long ones too. */
+const LONG_RULE: Record<string, string> = { lim: 'limited', ind: 'indirect', bal: 'balanced' };
+
+function sameRules(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((rules) => new Set(rules.split(',')
+    .map((r) => r.replace(/\s/g, '').replace(/^\*|\*$/g, '').toLowerCase()).filter(Boolean).map((r) => LONG_RULE[r] ?? r)));
+  return x.size === y.size && [...x].every((r) => y.has(r));
+}
+
+/** Whether the tables of an item say what its own weapon says. Names are not compared. */
+function sameWeapon(rows: TableWeapon[], profiles: Raw[]): boolean {
+  const same = (a: string, b: unknown) => a === String(b ?? '').trim();
+  return rows.length === profiles.length && rows.every((r, i) => {
+    const p = profiles[i];
+    return same(r.A, p.A) && same(r.hit, p.BS) && same(r.D, p.D) && sameRules(r.rules, String(p.SR ?? ''));
+  });
+}
+
+/**
+ * A rules text of the file as plain words. A table becomes lines: one per weapon ("Slugga: A 4, BS 5+, D 3/4. Rng [PENT]"),
+ * or one per row, its cells joined with " - ". `weapon` is the item's own weapon, which the page draws below the text:
+ * tables that say the same are left out, tables that differ stay.
+ */
+function rulesText(html: string | undefined, weapon?: Raw): string {
+  const clean = (html ?? '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/<br\/(?=\s*<)/gi, '<br/>') // one lacks its end
+    .replace(/<([A-Z][A-Z' -]*)>/g, '&lt;$1&gt;'); // a keyword such as <MARK OF CHAOS>: the file's HTML is all in small letters
+  const tables = (clean.match(TABLE) ?? []).map(readTable);
+  const drawn = !!weapon && tables.length > 0 && tables.every((t) => t.weapons)
+    && sameWeapon(tables.flatMap((t) => t.weapons!), weapon.profiles ?? []);
+  let i = 0;
+  return htmlToText(clean.replace(TABLE, () => {
+    const { lines } = tables[i++];
+    return drawn ? '<br/>' : `<br/>${lines.map(encode).join('<br/>')}<br/>`;
+  }));
+}
+
 function n(v: unknown): number {
   const m = String(v ?? '').match(/-?\d+/);
   return m ? Number(m[0]) : 0;
@@ -92,11 +164,15 @@ function effect(e: Raw): EquipmentItem['effect'] {
   return { type, target: e.eqvar1 || undefined, change: e.eqvar2 || undefined };
 }
 
+/** The category of the shared items that have Kill Team 2024 rules. */
+const UNLISTED = 'Universal Equipment';
+
 function equipmentItem(e: Raw): EquipmentItem<Kt21WeaponProfile> {
   return {
     id: String(e.eqid),
     name: String(e.eqname),
-    text: htmlToText(e.eqdescription),
+    // The unlisted items keep their tables whatever their weapon says
+    text: rulesText(e.eqdescription, e.eqcategory === UNLISTED ? undefined : e.weapon),
     cost: n(e.eqpts),
     costText: unlessNumber(e.eqpts),
     category: e.eqcategory || 'Equipment',
@@ -108,15 +184,19 @@ function equipmentItem(e: Raw): EquipmentItem<Kt21WeaponProfile> {
 /** For campaigns, not for a single game. */
 const isCampaign = (e: EquipmentItem) => ['Battle Honour', 'Battle Scar', 'Rare Equipment'].includes(e.category!);
 
-/** Whether an operative may take an item: the rule of the old roster editor (initEditOp in js/app.js). */
+/**
+ * Whether an operative may take an item: the rule of the old roster editor (KTOffer.mayTake in js/app.js).
+ * A list of operatives ("fireteamid/opid") decides alone; without one, the item's own two fields do.
+ */
 function mayTake(e: Raw, fireteamid: string, opid: string): boolean {
+  if (e.onlyfor?.length) return e.onlyfor.includes(`${fireteamid}/${opid}`);
   return (e.fireteamid === fireteamid && (e.opid === opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
 }
 
 function ploy(p: Raw, kind: 'strategic' | 'tactical'): Ploy {
   return {
     id: `${kind === 'strategic' ? 'S' : 'T'}-${p.ployid}`, name: String(p.ployname), kind,
-    cp: n(p.CP), cpText: unlessNumber(p.CP), text: htmlToText(p.description),
+    cp: n(p.CP), cpText: unlessNumber(p.CP), text: rulesText(p.description),
   };
 }
 
@@ -144,14 +224,14 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
     const ownItems = ((kt.equipments ?? []) as Raw[]).filter((e) => !e.u);
     // Numbered before the split into two lists, so that an id never depends on it
     const own = uniqueIds(ownItems.map(equipmentItem));
-    const limited = ownItems.some((e) => e.fireteamid || e.opid);
+    const limited = ownItems.some((e) => e.fireteamid || e.opid || e.onlyfor?.length);
     for (const ft of fireteams) {
       for (const op of ft.operatives ?? []) {
         const keywords = String(op.keywords ?? '').split(',').map((k: string) => k.trim()).filter(Boolean);
         const abilities: RuleText[] = [
-          ...(op.abilities ?? []).map((a: Raw) => ({ id: String(a.abilityid), name: String(a.title), kind: 'ability' as const, text: htmlToText(a.description) })),
+          ...(op.abilities ?? []).map((a: Raw) => ({ id: String(a.abilityid), name: String(a.title), kind: 'ability' as const, text: rulesText(a.description) })),
           ...(op.uniqueactions ?? []).map((a: Raw) => ({
-            id: String(a.uniqueactionid ?? a.title), name: String(a.title), kind: 'action' as const, ap: n(a.AP), text: htmlToText(a.description),
+            id: String(a.uniqueactionid ?? a.title), name: String(a.title), kind: 'action' as const, ap: n(a.AP), text: rulesText(a.description),
           })),
         ];
         operatives.push({
@@ -177,7 +257,7 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
     const teamTacOps: TacOp[] = (kt.tacopids ?? [])
       .map((id: string) => tacops[id])
       .filter(Boolean)
-      .map((t: Raw) => ({ id: String(t.tacopid), name: String(t.title), archetype: String(t.archetype), text: htmlToText(t.description) }));
+      .map((t: Raw) => ({ id: String(t.tacopid), name: String(t.title), archetype: String(t.archetype), text: rulesText(t.description) }));
     const archetypes = [...new Set(fireteams.flatMap((f) => String(f.archetype ?? '').split('/').map((s) => s.trim()).filter(Boolean)))];
     teams.push({
       id: `${kt.factionid}-${kt.killteamid}`,
@@ -186,12 +266,12 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
       name: String(kt.killteamname),
       keyword: kt.customkeyword ? String(kt.customkeyword) : undefined,
       archetypes,
-      composition: htmlToText(kt.killteamcomp),
+      composition: rulesText(kt.killteamcomp),
       fireteams: fireteams.map((f) => ({
         id: String(f.fireteamid), name: String(f.fireteamname),
         archetypes: String(f.archetype ?? '').split('/').map((s) => s.trim()).filter(Boolean),
         max: n(f.killteammax) || undefined,
-        composition: htmlToText(f.fireteamcomp) || undefined,
+        composition: rulesText(f.fireteamcomp) || undefined,
       })),
       operatives,
       ploys,
@@ -205,7 +285,7 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
   }
   const archetypeTacOps: TacOp[] = Object.values(tacops)
     .filter((t: Raw) => /^(Infiltration|Recon|Security|Seek (and|&) Destroy)$/i.test(String(t.archetype)))
-    .map((t: Raw) => ({ id: String(t.tacopid), name: String(t.title), archetype: String(t.archetype), text: htmlToText(t.description) }));
+    .map((t: Raw) => ({ id: String(t.tacopid), name: String(t.title), archetype: String(t.archetype), text: rulesText(t.description) }));
   const shared = Object.values((d.universaleq ?? {}) as Record<string, Raw>).map(equipmentItem);
   return {
     id: 'kt21-ktdash', edition: 'kt21', schemaVersion: DATA_SCHEMA_VERSION, title: 'Kill Team 2021 (KTDash)',

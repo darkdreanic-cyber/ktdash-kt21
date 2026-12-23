@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-interface Equipment { eqid: string; eqcategory: string; fireteamid: string; opid: string; isselected?: boolean; u?: string }
+interface Equipment { eqid: string; eqcategory: string; fireteamid: string; opid: string; onlyfor?: string[]; isselected?: boolean; u?: string }
 interface Operative { fireteamid: string; opid: string; eqids: string; userid: string; wepids: string; baseoperative: { weapons: unknown[] } }
 interface Killteam { factionid: string; killteamid: string; equipments: Equipment[]; fireteams: { fireteamid: string; operatives: { opid: string }[] }[] }
 interface Roster { killteam: { equipments: Equipment[] }; operatives: { eqids: string }[] }
@@ -75,7 +75,8 @@ const TWELVE = Object.values(data.universaleq).filter((e) => e.eqcategory === UN
 
 /** The team's equipment this operative may take, by the rule of the dialog before this change. */
 const forOp = (all: Equipment[], ft: string, opid: string) =>
-  all.filter((e) => (e.fireteamid === ft && (e.opid === opid || e.opid === '')) || (e.fireteamid === '' && e.opid === ''));
+  all.filter((e) => e.onlyfor?.length ? e.onlyfor.includes(`${ft}/${opid}`)
+    : (e.fireteamid === ft && (e.opid === opid || e.opid === '')) || (e.fireteamid === '' && e.opid === ''));
 
 // Copied: an array made inside the sandbox is not deep-equal to one made here
 const ids = (list: Equipment[]) => [...list].map((e) => e.eqid);
