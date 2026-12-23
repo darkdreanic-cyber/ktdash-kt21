@@ -3,6 +3,7 @@
 .mt-wrap {
 	display: flex;
 	height: calc(100vh - 64px);
+	height: calc(100dvh - 64px); /* without the part under Safari's toolbar */
 	min-height: 480px;
 	position: relative;
 	overflow: hidden;

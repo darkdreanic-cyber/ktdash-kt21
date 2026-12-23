@@ -113,6 +113,9 @@ body:has(dialog[open]) {
 	color: var(--white);
 	text-decoration: none;
 }
+@media (pointer: coarse) {
+	.kt-editions a { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+}
 .kt-editions a:focus-visible {
 	outline-offset: -3px;
 }
@@ -123,7 +126,7 @@ body:has(dialog[open]) {
 @media (max-width: 400px) {
 	.navbar-brand h1 { font-size: 1.6rem; }
 	.navbar-brand { margin-right: 0.5rem; }
-	.kt-editions a { padding: 0.25rem 0.4rem; }
+	.kt-editions a { padding-left: 0.4rem; padding-right: 0.4rem; }
 }
 
 /* Stat tables with nine stats (KT18) are as tall as the portrait next to them */
@@ -290,6 +293,7 @@ body:has(dialog[open]) {
 	display: flex;
 	flex-direction: column;
 	max-height: calc(100vh - 100px);
+	max-height: calc(100dvh - 100px);
 }
 .kt-rpop-body {
 	min-height: 0;

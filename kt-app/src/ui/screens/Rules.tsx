@@ -183,12 +183,12 @@ export function DiceScreen({ edition }: { edition: Edition }) {
       <TitleBar icon="dice-d6">Dice Calculator</TitleBar>
       <div className="container">
         {HOSTED && edition === 'kt21' && (
-          <p className="pt-2">
+          <p className="pt-2 m-0 mx-auto" style={{ maxWidth: 720 }}>
             Shooting and fighting odds with the KT21 weapon rules. Everything else for Kill Team 2021 is on the KTDash pages:{' '}
             <a href={KTDASH.factions}>Factions</a>, <a href={KTDASH.rosters}>My Rosters</a>, <a href={KTDASH.dashboard}>Dashboard</a> and <a href={KTDASH.rules}>Rules</a>.
           </p>
         )}
-        <div className="pt-2" style={{ maxWidth: 720 }}><Calculator edition={edition} /></div>
+        <div className="pt-2 mx-auto" style={{ maxWidth: 720 }}><Calculator edition={edition} /></div>
       </div>
     </>
   );

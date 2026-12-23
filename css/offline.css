@@ -110,7 +110,7 @@ span[ng-click^="updateOpW"] {
 }
 
 /* Phones and tablets zoom into fields whose text is smaller than 16px */
-@media (max-width: 991px) {
+@media (max-width: 991px), (pointer: coarse) {
 	.form-control-sm, .form-select-sm {
 		font-size: 1rem;
 	}
@@ -138,6 +138,35 @@ span[ng-click^="updateOpW"] {
 @media (pointer: coarse) {
 	.rtoc-link, .kt-chip {
 		padding: 0.35em 0.6em;
+	}
+	/* Fingers need more room than a mouse: tick boxes, footer links and the lists of kill teams */
+	input[type="checkbox"], input[type="radio"] {
+		width: 1.25rem;
+		height: 1.25rem;
+		vertical-align: -0.25em;
+	}
+	.footer a {
+		display: inline-block;
+		padding: 0.4rem 0;
+	}
+	.kt-teamlist {
+		line-height: 2;
+	}
+	.dropdown-item {
+		padding-top: 0.45rem !important; /* over the .p-1 on them */
+		padding-bottom: 0.45rem !important;
+	}
+}
+
+/* The kill teams of each faction, in columns. Imperium's long list sets the height and the others fill
+   four columns, so on a tablet a fifth and sixth would stay empty. */
+.kt-teamlist {
+	column-width: 150px;
+}
+@media (min-width: 768px) and (max-width: 1399.98px) {
+	.kt-teamlist {
+		column-width: auto;
+		column-count: 4;
 	}
 }
 

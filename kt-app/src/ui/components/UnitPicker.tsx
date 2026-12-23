@@ -88,10 +88,12 @@ export function UnitPicker(props: { teams: Teams; unit: Unit; who: string; choic
   const none = teams.loading ? 'Loading...' : options.length ? '(set by hand)' : 'No kill teams loaded';
   return (
     <div className="d-flex gap-2 mb-2">
-      <img
-        src={portraitUrl(unit.op?.portrait, unit.team?.portrait)} alt="" width="100" height="126"
-        style={{ objectFit: 'cover', objectPosition: '50% 0%', border: '1px solid #EEE', visibility: unit.team ? undefined : 'hidden' }}
-      />
+      {unit.team && (
+        <img
+          src={portraitUrl(unit.op?.portrait, unit.team.portrait)} alt="" width="100" height="126"
+          style={{ objectFit: 'cover', objectPosition: '50% 0%', border: '1px solid #EEE' }}
+        />
+      )}
       <div className="flex-grow-1" style={{ minWidth: 0 }}>
         <Select label={`${who}'s Kill Team`} value={unit.key} onChange={(key) => props.onPick(key)} options={[{ value: '', label: none }, ...options]} />
         <Select

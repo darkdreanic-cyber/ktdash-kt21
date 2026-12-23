@@ -215,13 +215,15 @@ function Tracker({ match }: { match: MatchState }) {
         {!match.finished && <Button kind="primary" onClick={() => apply((m) => rs.nextPhase(m))}>{match.turn === 0 ? 'Begin Battle' : <>Next Phase <Icon name="arrow-right" /></>}</Button>}
         <Button onClick={undo} disabled={!past.length} title="Undo"><Icon name="undo-alt" /><span className="visually-hidden">Undo</span></Button>
         <Button onClick={redo} disabled={!future.length} title="Redo"><Icon name="redo-alt" /><span className="visually-hidden">Redo</span></Button>
-        <span className="h6 cinzel m-0">Initiative</span>
-        <div className="btn-group" role="group" aria-label="Initiative">
-          {([0, 1] as const).map((x) => (
-            <button key={x} type="button" aria-pressed={match.initiative === x} className={cx('btn', match.initiative === x ? 'btn-primary' : 'btn-secondary')} onClick={() => setInitiative(x)}>
-              {match.sides[x].name}
-            </button>
-          ))}
+        <div className="d-flex align-items-center gap-2">
+          <span className="h6 cinzel m-0">Initiative</span>
+          <div className="btn-group" role="group" aria-label="Initiative">
+            {([0, 1] as const).map((x) => (
+              <button key={x} type="button" aria-pressed={match.initiative === x} className={cx('btn', match.initiative === x ? 'btn-primary' : 'btn-secondary')} onClick={() => setInitiative(x)}>
+                {match.sides[x].name}
+              </button>
+            ))}
+          </div>
         </div>
         {match.edition === 'kt24' && match.turn >= 2 && !match.finished && match.initiative === null && <Badge tone="warn">Set initiative to gain CP</Badge>}
       </div>

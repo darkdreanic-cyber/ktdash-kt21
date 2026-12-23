@@ -81,7 +81,7 @@ function Factions({ edition }: { edition: Edition }) {
     );
   }
   return (
-    <div className="px-2" style={{ columnWidth: 150 }}>
+    <div className="px-2 kt-teamlist">
       {groups.map(({ faction, teams }) => (
         <div key={faction.id} style={{ breakInside: 'avoid' }} className="line-top-light mt-2">
           <h6><a style={{ textDecoration: 'none' }} href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a></h6>
