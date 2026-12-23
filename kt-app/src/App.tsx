@@ -3,8 +3,10 @@ import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { syncBundledPacks } from './data/packs.ts';
 import { ruleset } from './rulesets/index.ts';
-import { HOSTED, KTDASH, ROOT, mapsOf } from './site.ts';
+import { oldPage } from './rulesets/kt21/oldPages.ts';
+import { HOSTED, KTDASH, ROOT } from './site.ts';
 import { useApp } from './store/appStore.ts';
+import { isHere, pageHref } from './store/links.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
@@ -36,33 +38,21 @@ const NAV: { page: Page; also?: Page[]; label: string; icon: string }[] = [
   { page: 'settings', label: 'Settings', icon: 'cogs' },
 ];
 
-/** On the published site KT21 and the maps are KTDash's, so they are links instead of a second copy. */
-const KT21_PAGES: Partial<Record<Page, string>> = {
-  factions: KTDASH.factions, dashboard: KTDASH.dashboard, rosters: KTDASH.rosters, maps: KTDASH.maps, rules: KTDASH.rules, settings: `${ROOT}settings.html`,
-};
-
-/** The pages this app has for KT21 on the published site: KTDash has nothing like them. */
-const KT21_OWN: Page[] = ['dice', 'paint', 'scheme'];
-
 function Nav({ route }: { route: Route }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [route]);
   const { edition, page } = route;
   const match = useMatch((s) => s.match);
   // The dashboard link goes back to the game you were playing
-  const hrefOf = (p: Page) => routeHref({ edition, page: p, id: p === 'dashboard' && page !== p && match?.edition === edition ? match.id : undefined });
-  const inKtDash = HOSTED && edition === 'kt21';
+  const hrefOf = (p: Page) => pageHref({ edition, page: p, id: p === 'dashboard' && page !== p && match?.edition === edition ? match.id : undefined });
   return (
     <nav className="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
-      <a className="navbar-brand" href={inKtDash ? KTDASH.home : routeHref({ edition, page: 'home' })}>
+      <a className="navbar-brand" href={HOSTED && edition === 'kt21' ? KTDASH.home : routeHref({ edition, page: 'home' })}>
         <h1 className="d-inline"><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
       </a>
       <span className="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
         {EDITIONS.map((e) => (
-          <a
-            key={e} title={EDITION_LABEL[e]} aria-current={e === edition ? 'true' : undefined}
-            href={HOSTED && e === 'kt21' && !inKtDash && !KT21_OWN.includes(page) ? KT21_PAGES[inEdition(route, e).page] ?? KTDASH.home : routeHref(inEdition(route, e))}
-          >
+          <a key={e} title={EDITION_LABEL[e]} aria-current={e === edition ? 'true' : undefined} href={pageHref(inEdition(route, e))}>
             {ruleset(e).short}
           </a>
         ))}
@@ -74,10 +64,9 @@ function Nav({ route }: { route: Route }) {
         <ul className="navbar-nav ms-auto">
           {NAV.map((n) => {
             const active = n.page === page || !!n.also?.includes(page);
-            const elsewhere = HOSTED && n.page === 'maps' ? mapsOf(edition) : inKtDash ? KT21_PAGES[n.page] : undefined;
             return (
               <li key={n.page} className="nav-item">
-                <a className={cx('nav-link', active && 'active')} aria-current={active ? 'page' : undefined} href={elsewhere ?? hrefOf(n.page)} onClick={() => setOpen(false)}>
+                <a className={cx('nav-link', active && 'active')} aria-current={active ? 'page' : undefined} href={hrefOf(n.page)} onClick={() => setOpen(false)}>
                   <Icon name={n.icon} />&nbsp;{n.label}
                 </a>
               </li>
@@ -108,11 +97,9 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
-/** On the published site KT21's other pages, and the maps, are KTDash's. */
+/** On the published site the maps are KTDash's. (KT21's address for them is handed over, see `away` in App.) */
 function shown(route: Route): Route {
-  if (!HOSTED) return route;
-  if (route.edition === 'kt21') return KT21_OWN.includes(route.page) ? route : { edition: 'kt21', page: 'dice' };
-  return route.page === 'maps' ? { edition: route.edition, page: 'home' } : route;
+  return HOSTED && route.edition !== 'kt21' && route.page === 'maps' ? { edition: route.edition, page: 'home' } : route;
 }
 
 /** A new page starts afresh. These stay: the dashboard when its address gets the id of the game just started, the others when you go to another spot, tab or faction in them. */
@@ -142,6 +129,11 @@ export function App() {
   const notify = useApp((s) => s.notify);
   const syncDone = useApp((s) => s.syncDone);
   const blocked = useApp((s) => s.blocked);
+  // A Kill Team 2021 page that hasn't moved into the app, or whose visitor chose the old ones: the old page takes over
+  const away = HOSTED && route.edition === 'kt21' && !isHere(route);
+  useEffect(() => {
+    if (away) location.replace(ROOT + oldPage(route, true)); // no step for Back, which would only lead here again
+  }, [away, route]);
   const painting = ['paint', 'scheme'].includes(route.page);
   // KTDash backs up the KT21 rosters, but the colour schemes are in this app's own backup
   const backup = HOSTED && route.edition === 'kt21'
@@ -173,11 +165,11 @@ export function App() {
       {blocked && (
         <p className="p-2 m-0" role="alert">
           <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so the kill teams, rosters, games and your colour
-          schemes can't be shown. Allow cookies and site data for it, then reload the page. The <a href={routeHref({ edition: route.edition, page: 'rules' })}>rules</a>,
+          schemes can't be shown. Allow cookies and site data for it, then reload the page. The <a href={pageHref({ edition: route.edition, page: 'rules' })}>rules</a>,
           the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a>, and the <a href={routeHref({ edition: route.edition, page: 'paint' })}>painting guides and paints</a> work without.
         </p>
       )}
-      {(!blocked || !needsSaved(route)) && (
+      {away ? <Loading>Loading...</Loading> : (!blocked || !needsSaved(route)) && (
         // Any other address clears an error, also one that keeps the same screen
         <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} />}>
           <Suspense fallback={<Loading>Loading...</Loading>}><Screen key={screenKey(route)} route={route} /></Suspense>

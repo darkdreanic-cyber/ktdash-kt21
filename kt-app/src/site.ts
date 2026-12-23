@@ -22,3 +22,10 @@ export const KTDASH = {
 
 /** The Maps page, showing one edition's maps. */
 export const mapsOf = (edition: string) => `${KTDASH.maps}#${edition}`;
+
+declare global {
+  interface Window {
+    /** ../js/kt21-pages.js, on the published site only: which Kill Team 2021 pages have moved into the app. */
+    KT21Pages?: { isNew(pages: string | undefined): boolean };
+  }
+}

@@ -3,9 +3,15 @@
 // (Nothing here may import src/site.ts: it needs import.meta.env, which node --test does not have.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
-import { parseHash } from '../src/store/route.ts';
+import type { Plugin } from 'vite';
+import { findRule } from '../src/rulesets/book.ts';
+import { addressOf, isHere, oldPage, switchOf } from '../src/rulesets/kt21/oldPages.ts';
+import { KT21_RULES } from '../src/rulesets/kt21/rules.ts';
+import type { RuleBook } from '../src/rulesets/types.ts';
+import { PAGES, inEdition, parseHash, routeHref, type Page, type Route } from '../src/store/route.ts';
+import viteConfig from '../vite.config.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -290,4 +296,204 @@ test('kt21 pages: once the old page is the right one, old=1 and only old=1 leave
     assert.deepEqual(open(from).rewritten, [], from);
     assert.equal(open(from, { shipped: ALL_NEW }).replaced.length, 1, from);
   }
+});
+
+// The app's half: where the app's own links to Kill Team 2021 lead (src/rulesets/kt21/oldPages.ts)
+
+const hosted = (shipped?: Shipped, stored?: string, storage?: Storage) => {
+  const { isNew } = open('app/index.html', { shipped, stored, storage }).pages;
+  return { hosted: true, root: '../', isNew };
+};
+const kt21 = (page: Page, id?: string): Route => ({ edition: 'kt21', page, id });
+const STATES: Shipped[] = [
+  { rules: false, factions: false }, { rules: true, factions: false }, { rules: false, factions: true }, ALL_NEW,
+];
+
+test('kt21 pages in the app: as committed, every pill and menu entry leads where it led before the switch', () => {
+  // Written down by hand from App.tsx as it was before the switch: change a line only when a page moves on purpose
+  const pill: [from: string, to: string][] = [
+    ['', '../index.html'], // also from the maps, which show home there
+    ['factions', '../compendium.html'],
+    ['faction/IMP', '../compendium.html'],
+    ['team/IMP-KAS', '../compendium.html'],
+    ['team/IMP-KAS/my-pack', '../compendium.html'],
+    ['rosters', '../rosters.html'],
+    ['roster/abc', '../rosters.html'],
+    ['dashboard', '../dashboard.html'],
+    ['dashboard/abc', '../dashboard.html'],
+    ['rules', '../rules.html'],
+    ['rules/cover', '../rules.html'],
+    ['settings', '../settings.html'],
+    ['settings/data', '../settings.html'],
+    ['dice', '#kt21/dice'],
+    ['paint', '#kt21/paint'],
+    ['paint/orks.goffs', '#kt21/paint/orks.goffs'],
+    ['paint/saved', '#kt21/paint/saved'],
+    ['scheme/abc', '#kt21/scheme/abc'],
+    ['scheme/abc/guide', '#kt21/scheme/abc/guide'],
+  ];
+  for (const from of ['kt18', 'kt24']) {
+    for (const [address, to] of pill) {
+      assert.equal(addressOf(inEdition(parseHash(`#${from}/${address}`)!, 'kt21'), hosted()), to, `${from}/${address}`);
+    }
+  }
+
+  const menu: Partial<Record<Page, string>> = {
+    factions: '../compendium.html', dashboard: '../dashboard.html', rosters: '../rosters.html', paint: '#kt21/paint',
+    maps: '../maps.html#kt21', rules: '../rules.html', dice: '#kt21/dice', settings: '../settings.html',
+  };
+  for (const [page, to] of Object.entries(menu)) assert.equal(addressOf(kt21(page as Page), hosted()), to, page);
+  assert.equal(addressOf(kt21('dashboard', 'abc'), hosted()), '../dashboard.html', 'the old dashboard takes no game id');
+
+  for (const edition of ['kt18', 'kt24'] as const) {
+    for (const page of Object.keys(menu) as Page[]) {
+      assert.equal(addressOf({ edition, page }, hosted()), page === 'maps' ? `../maps.html#${edition}` : `#${edition}/${page}`);
+    }
+    assert.equal(addressOf({ edition, page: 'dashboard', id: 'abc' }, hosted()), `#${edition}/dashboard/abc`);
+  }
+});
+
+test('kt21 pages in the app: which pages are shown there, for every state of the switch', () => {
+  const own: Page[] = ['dice', 'paint', 'scheme'];
+  const group: Partial<Record<Page, 'rules' | 'factions'>> = { rules: 'rules', factions: 'factions', faction: 'factions', team: 'factions' };
+  for (const page of PAGES) {
+    assert.equal(switchOf(page), group[page], page);
+    for (const shipped of STATES) {
+      for (const stored of [undefined, 'old', 'new']) {
+        const { isNew } = hosted(shipped, stored);
+        const moved = group[page] !== undefined && shipped[group[page]] && stored !== 'old';
+        const note = `${page} ${JSON.stringify(shipped)} ${stored}`;
+        assert.equal(isHere(kt21(page), true, isNew), own.includes(page) || moved, note);
+        assert.equal(isHere(kt21(page), false, isNew), true, note);
+        for (const edition of ['kt18', 'kt24'] as const) {
+          assert.equal(isHere({ edition, page }, true, isNew), page !== 'maps', note);
+          assert.equal(isHere({ edition, page }, false, isNew), true, note);
+        }
+      }
+    }
+  }
+  // Not on the published site: every address stays in the app, whatever is shipped
+  for (const page of PAGES) {
+    const route = kt21(page, 'IMP-KAS');
+    assert.equal(addressOf(route, { hosted: false, root: './', isNew: () => false }), routeHref(route));
+  }
+});
+
+test('kt21 pages in the app: every rule, faction and kill team has the same address in both directions', () => {
+  const { appAddress } = open('index.html').pages;
+  const check = (route: Route, old: string) => {
+    assert.equal(oldPage(route), old);
+    const at = new URL(old, 'https://example.test/');
+    const app = appAddress(at.pathname, at.search, at.hash);
+    assert.equal(app, `app/index.html${routeHref(route)}`);
+    assert.equal(oldPage(parseHash(app.slice(app.indexOf('#')))!), old);
+    assert.equal(addressOf(route, hosted()), `../${old}`);
+    assert.equal(addressOf(route, hosted(ALL_NEW)), routeHref(route));
+    assert.equal(addressOf(route, hosted(ALL_NEW, 'old')), `../${old}`);
+  };
+  const keys = ruleKeys();
+  assert.deepEqual([keys.length, factions.length, teams.length], [181, 10, 55]);
+  for (const key of keys) check(kt21('rules', key), `rules.html#${key}`);
+  for (const { factionid: fa } of factions) check(kt21('faction', fa), `faction.html?fa=${fa}`);
+  for (const { fa, kt } of teams) check(kt21('team', `${fa}-${kt}`), `killteam.html?fa=${fa}&kt=${kt}`);
+  check(kt21('rules'), 'rules.html');
+  check(kt21('factions'), 'compendium.html');
+  // Ids are held decoded, and are encoded again
+  check(kt21('rules', 'a b/c'), 'rules.html#a%20b%2Fc');
+  check(kt21('team', 'I/M-K#S'), 'killteam.html?fa=I%2FM&kt=K%23S');
+});
+
+test('kt21 pages in the app: the old address of the other pages, and of incomplete ones', () => {
+  const cases: [Route, string][] = [
+    [kt21('home'), 'index.html'],
+    [kt21('rosters'), 'rosters.html'],
+    [kt21('roster', 'abc'), 'rosters.html'],
+    [kt21('dashboard'), 'dashboard.html'],
+    [kt21('dashboard', 'abc'), 'dashboard.html'],
+    [kt21('settings'), 'settings.html'],
+    [kt21('settings', 'data'), 'settings.html'],
+    [kt21('faction'), 'compendium.html'],
+    [kt21('team'), 'compendium.html'],
+    [kt21('team', 'IMP'), 'compendium.html'],
+    [kt21('team', '-KAS'), 'compendium.html'],
+    [kt21('team', 'IMP-'), 'compendium.html'],
+    [kt21('team', 'IMP-KAS-2'), 'killteam.html?fa=IMP&kt=KAS-2'],
+    [{ ...kt21('team', 'IMP-KAS'), packId: 'my-pack' }, 'killteam.html?fa=IMP&kt=KAS'],
+  ];
+  for (const [route, old] of cases) assert.equal(oldPage(route), old, JSON.stringify(route));
+});
+
+test('kt21 pages in the app: a link to a part of the Maps page is written as the map tool reads it', () => {
+  for (const edition of ['kt18', 'kt21', 'kt24'] as const) {
+    for (const shipped of STATES) {
+      const to = (id?: string) => addressOf({ edition, page: 'maps', id }, hosted(shipped));
+      assert.equal(to(), `../maps.html#${edition}`);
+      assert.equal(to('random'), `../maps.html#${edition}/random`);
+      assert.equal(to('search=Sentries'), `../maps.html#${edition}/search=Sentries`);
+    }
+  }
+});
+
+test('kt21 pages in the app: whoever is sent to an old page stays there', () => {
+  const stays: [Route, string][] = [
+    [kt21('rules'), 'rules.html?old=1'],
+    [kt21('rules', 'cover'), 'rules.html?old=1#cover'],
+    [kt21('factions'), 'compendium.html?old=1'],
+    [kt21('faction', 'IMP'), 'faction.html?fa=IMP&old=1'],
+    [kt21('team', 'IMP-KAS'), 'killteam.html?fa=IMP&kt=KAS&old=1'],
+    [kt21('team', 'IMP'), 'compendium.html?old=1'],
+  ];
+  for (const [route, address] of stays) {
+    assert.equal(oldPage(route, true), address);
+    for (const shipped of STATES) {
+      for (const stored of [undefined, 'old', 'new']) {
+        for (const storage of ['works', 'blocked', 'refuses'] as const) {
+          assert.deepEqual(open(address, { shipped, stored, storage }).replaced, [], address);
+        }
+      }
+    }
+    // The old page takes old=1 out of its address again
+    assert.deepEqual(open(address).rewritten, [site(oldPage(route))], address);
+  }
+  // These never hand over and don't clean their address, so they get no old=1
+  for (const page of ['home', 'rosters', 'roster', 'dashboard', 'maps', 'settings'] as const) {
+    for (const id of [undefined, 'abc']) assert.equal(oldPage(kt21(page, id), true), oldPage(kt21(page, id)), page);
+  }
+});
+
+test('kt21 pages in the app: the published build loads the script before its styles, the others not at all', () => {
+  const head = (mode: string) => {
+    const { plugins } = viteConfig({ mode, command: 'build' }) as { plugins: unknown[] };
+    const plugin = plugins.flat().find((p) => (p as Plugin).name === 'ktdash') as { transformIndexHtml(html: string): string };
+    return plugin.transformIndexHtml(read('kt-app/index.html'));
+  };
+  const line = '<script src="../js/kt21-pages.js"></script>';
+  const html = head('site');
+  assert.equal(html.split(line).length, 2);
+  assert.ok(html.indexOf(line) < html.indexOf('rel="stylesheet"') && html.indexOf(line) < html.indexOf('type="module"'));
+  assert.ok(!head('production').includes('kt21-pages'));
+  assert.ok(SOURCE.includes('window.KT21Pages ='), 'js/kt21-pages.js is there');
+});
+
+test('kt21 pages in the app: nothing new reads or writes what the old pages saved', () => {
+  const src = new URL('../src/', import.meta.url);
+  const found = readdirSync(src, { recursive: true, encoding: 'utf8' })
+    .map((f) => f.replaceAll('\\', '/'))
+    .filter((f) => /\.tsx?$/.test(f))
+    // Not the file name ktdash21.ts
+    .flatMap((f) => [...readFileSync(new URL(f, src), 'utf8').matchAll(/ktdash21\.(?!ts\b)[\w.]*/g)].map((m) => `${f}: ${m[0]}`));
+  assert.deepEqual(found, ['store/settings.ts: ktdash21.username']); // the player's name, shared with the old pages on purpose
+});
+
+/** Rules of the old page that a book lacks, once its page has moved: links and bookmarks to them would find nothing. */
+const missingKeys = (book: RuleBook, shipped: Shipped) => (shipped.rules ? ruleKeys().filter((key) => !findRule(book, key)) : []);
+
+test('kt21 pages in the app: the Rules page moves only when it has every rule of the old one', () => {
+  assert.deepEqual(missingKeys(KT21_RULES, open('index.html').pages.shipped), []);
+  // The guard works: it misses a section taken out of the book (the first that the old page has too), and only then
+  const first = KT21_RULES.sections.find((section) => ruleKeys().includes(section.id))!;
+  const without = { ...KT21_RULES, sections: KT21_RULES.sections.filter((section) => section !== first) };
+  assert.ok(missingKeys(without, ALL_NEW).includes(first.id));
+  assert.ok(!missingKeys(KT21_RULES, ALL_NEW).includes(first.id));
+  assert.deepEqual(missingKeys(without, { rules: false, factions: true }), []);
 });
