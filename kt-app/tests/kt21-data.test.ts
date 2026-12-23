@@ -535,7 +535,7 @@ const LISTS: Record<string, Record<string, string>> = {
     'RE-RPW': 'COR/FA COR/WAR COR/KH COR/SW',
   },
   'AEL/CW': {
-    CS: 'GD/LDR GD/WAR GD/HGNR GD/WPLT SG/LDR SG/WAR SG/GNR',
+    CS: 'GD/LDR GD/WAR GD/HGNR SG/LDR SG/WAR SG/GNR',
   },
   'AEL/HOTA': {
     WB: 'HOTA/KAS HOTA/KAG HOTA/KDOY HOTA/KELX HOTA/KGNR HOTA/KHGNR HOTA/KSA',
