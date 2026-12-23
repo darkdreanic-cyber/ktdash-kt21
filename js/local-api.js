@@ -91,10 +91,12 @@
 	}
 
 	// Pictures to save on the device ahead of time (js/offline-boot.js): without a kill team those of the Factions pages,
-	// with one those of its operatives
+	// with one those of its operatives, with 'all' every picture there is
 	function picturesOf(fa, kt) {
 		var paths = [];
-		if (fa && kt) {
+		if (fa === 'all') {
+			paths = Object.keys(portraitFiles);
+		} else if (fa && kt) {
 			((ktByKey[fa + '/' + kt] || {}).fireteams || []).forEach(function (ft) {
 				(ft.operatives || []).forEach(function (op) { paths.push(fa + '/' + kt + '/' + ft.fireteamid + '/' + op.opid); });
 			});

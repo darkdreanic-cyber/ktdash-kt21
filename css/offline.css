@@ -383,3 +383,8 @@ span[ng-click^="updateOpW"] {
 		display: none !important;
 	}
 }
+
+/* "Pictures for Offline" on both Settings pages: easy to tap */
+.kt-pictures .btn {
+	min-height: 44px;
+}

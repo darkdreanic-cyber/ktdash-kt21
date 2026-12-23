@@ -870,6 +870,9 @@ const PHOTOS: Record<string, string> = {
   'warsmith-kravek-morne-white-dwarf-526-july-2026-p-124': '',
 };
 
+/** The file of every photo, without .webp. */
+export const photoFiles = (): string[] => Object.keys(PHOTOS);
+
 export function photoOf(presetId: string | undefined): Photo | undefined {
   const credit = presetId === undefined ? undefined : PHOTOS[presetId];
   return credit === undefined ? undefined : { file: presetId!, credit };
