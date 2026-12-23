@@ -55,6 +55,38 @@
 		});
 	}
 
+	// Saves pictures on the device ahead of time, for a place without a connection: those of the Factions pages, and those
+	// of the kill teams this page has shown. The service worker (sw.js) downloads only what it does not have yet.
+	function keepPictures() {
+		if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+		function send(files) {
+			navigator.serviceWorker.ready.then(function (reg) {
+				if (!files.length || !navigator.onLine) return;
+				reg.active.postMessage({
+					type: 'keep-pictures',
+					urls: files.map(function (f) { return new URL(f, location.href).href; })
+				}, [new MessageChannel().port2]);
+			}).catch(function (e) {
+				console.warn('KTDash Offline: pictures not saved ahead', e);
+			});
+		}
+		// Maps and About belong to every edition, and a print page is only printed
+		if (!/\/(maps|about|printcards|printroster)(\.html)?$/.test(location.pathname)) send(KTLocal.picturesOf());
+
+		var sent = 0;
+		var timer = null;
+		function teamsSoon() {
+			clearTimeout(timer);
+			timer = setTimeout(function () {
+				var teams = KTLocal.teamsSeen.slice(sent);
+				sent += teams.length;
+				send([].concat.apply([], teams.map(function (t) { return KTLocal.picturesOf.apply(null, t.split('/')); })));
+			}, 2000);
+		}
+		KTLocal.onTeam = teamsSoon;
+		if (KTLocal.teamsSeen.length) teamsSoon();
+	}
+
 	var booted = false;
 	function boot() {
 		if (booted) return;
@@ -72,6 +104,7 @@
 		}
 		homeScreenHint();
 		scrollToHash();
+		keepPictures();
 	}
 
 	function start() {

@@ -1,14 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
+import { indexPictures, teamPictures } from '../core/pictures.ts';
 import type { AnyKillTeam, DataPack, Edition, EquipmentItem } from '../core/types.ts';
 import { isMainPack, isSamplePack, loadKtdash21, loadTeam, loadTeams, packOfTeam, type TeamRef } from '../data/packs.ts';
 import { ruleset } from '../rulesets/index.ts';
 import { HOSTED } from '../site.ts';
 import { useApp, useEdition } from '../store/appStore.ts';
 import { routeHref } from '../store/route.ts';
+import { keepPictures } from './offline.ts';
 
 export function useTeams(edition: Edition): { teams: TeamRef[]; packs: DataPack[]; loading: boolean } {
   const data = useLiveQuery(() => loadTeams(edition), [edition]);
+  useEffect(() => { if (data) keepPictures(indexPictures(data.packs)); }, [data]);
   return { teams: data?.teams ?? [], packs: data?.packs ?? [], loading: data === undefined };
 }
 
@@ -21,6 +24,7 @@ export function useDiceTeams(edition: Edition): { teams: TeamRef[]; packs: DataP
   useEffect(() => {
     if (borrowed) loadKtdash21().then(setPack, () => setPack(null)); // without the data the numbers can still be typed in
   }, [borrowed]);
+  useEffect(() => { if (borrowed && pack) keepPictures(indexPictures([pack])); }, [borrowed, pack]);
   if (!borrowed) return { ...own, teams: offeredTeams(own.teams), loading: own.loading || (syncing && !own.teams.length) };
   return { teams: pack?.teams.map((team) => ({ packId: pack.id, team })) ?? [], packs: pack ? [pack] : [], loading: pack === undefined };
 }
@@ -31,12 +35,18 @@ export function offeredTeams(teams: TeamRef[]): TeamRef[] {
   return real.length ? real : teams;
 }
 
+/** Saves the pictures of a kill team on screen, so its datacards have them without a connection. */
+export function useKeepTeam(team: AnyKillTeam | undefined): void {
+  useEffect(() => { if (team) keepPictures(teamPictures(team)); }, [team]);
+}
+
 /** Without a pack id: from the pack a link to that kill team means. */
 export function useTeam(edition: Edition, packId: string | undefined, teamId: string | undefined): { team?: AnyKillTeam; pack?: DataPack; loading: boolean } {
   const data = useLiveQuery(
     async () => loadTeam(packId ?? (teamId ? await packOfTeam(edition, teamId) : undefined), teamId),
     [edition, packId, teamId],
   );
+  useKeepTeam(data?.team);
   return { team: data?.team, pack: data?.pack, loading: data === undefined };
 }
 
