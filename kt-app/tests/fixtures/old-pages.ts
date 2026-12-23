@@ -135,6 +135,18 @@ const LAST = ['Vale', 'Okoro', "O'Hara", 'Thrace', 'Zeller', 'Quill', 'Ng'];
 const ODD = ['{{7*7}}', '<b>Bold</b> "Sarge"', 'Zoë Ærø', '  spaced  ', "Kor'vre 5%"];
 const SPECIALISMS = ['', 'Combat', 'Staunch', 'Marksman', 'Scout'];
 
+/**
+ * Six operatives of the frozen store hold the weapons "Fill my team" gave them before WP-36: three Leaders with a pair their
+ * book does not allow, and three Yaegir Warriors with both of their options at once. A saved roster keeps what it holds, so
+ * the frozen store keeps them. [faction, kill team, operative, the weapons the old pages give today, the weapons in the frozen store]
+ */
+export const BEFORE_WP36: [string, string, string, string, string][] = [
+  ['IMP', 'KAS', 'SGT', 'PP,CS', 'PP,PW'],
+  ['CHAOS', 'BLD', 'CHIEF', 'PP,IB', 'PP,PW'],
+  ['CHAOS', 'NC', 'VIS', 'PP,NCB', 'BP,NCB'],
+  ['VOT', 'HKY', 'WAR', 'BR,PK', 'BR,BSG,F,PK'],
+];
+
 /** The store as the browser's text has it, with one record on a line. */
 export const lines = (s: Store): string => `{"app":${JSON.stringify(s.app)},"version":${s.version},\n${(['rosters', 'operatives', 'tacops'] as const)
   .map((list) => `"${list}":[\n${s[list].map((record) => JSON.stringify(record)).join(',\n')}\n]`).join(',\n')}}\n`;
@@ -220,6 +232,16 @@ export async function buildStore(): Promise<Store> {
   const store = stored(b);
   const kasrkin = store.rosters.find((r) => r.killteamid === 'KAS')!;
   delete store.operatives.find((o) => o.rosterid === kasrkin.rosterid && o.seq === 0)!.maxW;
+
+  // The operatives of BEFORE_WP36, as they were saved before the correction. A ready-made team that gives anything else stops here
+  for (const [factionid, killteamid, opid, today, then] of BEFORE_WP36) {
+    const roster = store.rosters.find((r) => r.factionid === factionid && r.killteamid === killteamid)!;
+    const ops = store.operatives.filter((o) => o.rosterid === roster.rosterid && o.opid === opid);
+    if (!ops.length || ops.some((o) => o.wepids !== today)) {
+      throw new Error(`${killteamid} ${opid}: "Fill my team" gives ${ops.map((o) => String(o.wepids)).join(' | ')}, not ${today}. BEFORE_WP36 in tests/fixtures/old-pages.ts no longer fits.`);
+    }
+    for (const o of ops) o.wepids = then;
+  }
   return store;
 }
 
