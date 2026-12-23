@@ -127,6 +127,7 @@ var CORE = [
  "js/names.js",
  "js/fill-team.js",
  "js/offline-boot.js",
+ "js/kt21-pages.js",
  "js/rules.js",
  "js/specops.js",
  "js/utils.js",
