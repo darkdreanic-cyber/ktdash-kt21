@@ -2,6 +2,21 @@
 const APIURL = "api/";
 const APITimeout = 30000;
 
+// Data the page prepared before AngularJS started (KTLocal.preloaded in js/local-api.js).
+// It is held in an object, not in <body> attributes, so that a name containing {{ }} is never compiled.
+// getPreload returns JSON text, as the attributes did, or null when there is none (or it was cleared).
+function getPreload(name) {
+	var p = window.KTLocal && window.KTLocal.preloaded;
+	if (!p || !Object.prototype.hasOwnProperty.call(p, name)) return null;
+	var json = JSON.stringify(p[name]);
+	return json === undefined ? null : json;
+}
+
+function clearPreload(name) {
+	var p = window.KTLocal && window.KTLocal.preloaded;
+	if (p) delete p[name];
+}
+
 var app = angular.module("kt", ['ngSanitize'])
 	// Controller for main app/pages
 	.controller("ktCtrl", function($scope, $rootScope, $http) {
@@ -230,7 +245,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				// Get the current session for this user (session ID stored in cookie)
 				// Start at each page load
 				
-				let preload = document.body.getAttribute("currentuser");
+				let preload = getPreload("currentuser");
 				if (preload) {
 					// Already pre-loaded this user, use that instead of a round-trip to the API
 					//console.log("Got pre-loaded user: " + preload);
@@ -273,7 +288,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				// Start at each page load
 				console.log("initSession()");
 				
-				let preload = document.body.getAttribute("currentuser");
+				let preload = getPreload("currentuser");
 				if (preload) {
 					// Already pre-loaded this user, use that instead of a round-trip to the API
 					$scope.currentuser = JSON.parse($scope.replacePlaceholders(preload));
@@ -1080,13 +1095,13 @@ var app = angular.module("kt", ['ngSanitize'])
 						$scope.MODE = "Rosters";
 					}
 					
-					let preload = document.body.getAttribute("myRosters");
+					let preload = getPreload("myRosters");
 					if (preload) {
 						// Already pre-loaded these rosters, use that instead of a round-trip to the API
 						$scope.myRosters = JSON.parse($scope.replacePlaceholders(preload));
 					
 						// Now clear the preload so we show updated information everytime a change is made
-						document.body.setAttribute("myRosters", "");
+						clearPreload("myRosters");
 						
 						$scope.loading = false;
 					}
@@ -1121,7 +1136,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				let temprid = "";
 				if (!rid) {
 					// No roster id provided, try to pull the roster's JSON from the html (will be an attribute on body)
-					var data = document.body.getAttribute("myRoster");
+					var data = getPreload("myRoster");
 					temprid = (JSON.parse(data)).rosterid;
 				}
 				if (temprid != "") {
@@ -1257,7 +1272,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				$scope.loading = true;
 				$scope.MODE = "Roster";
 				
-				let preload = document.body.getAttribute("myRoster");
+				let preload = getPreload("myRoster");
 				if (preload && preload != "") {
 					// Already pre-loaded this roster, use that instead of a round-trip to the API
 					$scope.myRoster = JSON.parse($scope.replacePlaceholders(preload));
@@ -1274,7 +1289,7 @@ var app = angular.module("kt", ['ngSanitize'])
 					}
 					
 					// Now clear the preload so we don't show operatives more than once when edited
-					document.body.setAttribute("myRoster", "");
+					clearPreload("myRoster");
 					
 					$scope.loading = false;
 				}
@@ -2891,13 +2906,13 @@ var app = angular.module("kt", ['ngSanitize'])
 				$scope.loading = true;
 				$scope.MODE = "Compendium";
 				
-				let preload = document.body.getAttribute("factions");
+				let preload = getPreload("factions");
 				if (preload && preload != "") {
 					// Already pre-loaded the factions
 					$scope.factions = JSON.parse($scope.replacePlaceholders(preload));
 					
 					// Now clear the preload so we don't show operatives more than once when edited
-					document.body.setAttribute("factions", "");
+					clearPreload("factions");
 					
 					$scope.loading = false;
 				}
@@ -2966,8 +2981,8 @@ var app = angular.module("kt", ['ngSanitize'])
 				$scope.loading = true;
 				$scope.MODE = "Compendium";
 				
-				let preloadkt = document.body.getAttribute("killteam");
-				let preloadfa = document.body.getAttribute("faction");
+				let preloadkt = getPreload("killteam");
+				let preloadfa = getPreload("faction");
 				if (preloadkt && preloadfa) {
 					// Already pre-loaded this killteam, use that instead of a round-trip to the API
 					$scope.killteam = JSON.parse($scope.replacePlaceholders(preloadkt));

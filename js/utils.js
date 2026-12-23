@@ -3,8 +3,13 @@ function toast(msg) {
     // Get the snackbar DIV
     var x = document.getElementById("toast");
 	
-	// Set the toast message
-	x.innerHTML = msg.replace("\r\n", "<br />");
+	// Set the toast message as text, one line per line break.
+	// Never as HTML: messages carry roster and operative names, which can come from an imported file.
+	while (x.firstChild) x.removeChild(x.firstChild);
+	String(msg).split(/\r?\n/).forEach(function (line, i) {
+		if (i > 0) x.appendChild(document.createElement("br"));
+		x.appendChild(document.createTextNode(line));
+	});
 
     // Add the "show" class to DIV
     x.className = "show";
