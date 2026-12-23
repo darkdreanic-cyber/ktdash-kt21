@@ -1,7 +1,7 @@
 // Building blocks of the painting pages: swatches, the palette bar, the paint picker, Find Similar Paint and the painting guide.
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { colourFamily, inkOn } from '../../core/colour.ts';
-import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep } from '../../core/paint.ts';
+import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep, type PaintType } from '../../core/paint.ts';
 import { alternatives, type Alternative } from '../../data/paints/alternatives.ts';
 import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
 import type { Photo } from '../../data/presets/photos.ts';
@@ -22,11 +22,23 @@ export function RangeBadge({ paint }: { paint: Paint }) {
   return <Badge title={`${r.label} by ${r.brand}`}>{r.short}</Badge>;
 }
 
+function TypeBadge({ paint }: { paint: Paint }) {
+  return <span className="badge fw-normal me-1 kt-type">{paint.type}{paint.metallic && paint.type !== 'Metallic' ? ' metallic' : ''}</span>;
+}
+
+/** The types that change what you buy or how you use it. A Base, Layer or Matte pot needs no word. */
+const TOLD: ReadonlySet<PaintType> = new Set(['Spray', 'Primer', 'Air', 'Dry', 'Shade', 'Contrast', 'Instant', 'Technical']);
+
+/** The type in the guide, the palette and its stand-ins, which have no room for every one. */
+function KindBadge({ paint }: { paint: Paint }) {
+  return TOLD.has(paint.type) ? <TypeBadge paint={paint} /> : null;
+}
+
 export function PaintTags({ paint }: { paint: Paint }) {
   return (
     <>
       <RangeBadge paint={paint} />
-      <span className="badge fw-normal me-1 kt-type">{paint.type}{paint.metallic && paint.type !== 'Metallic' ? ' metallic' : ''}</span>
+      <TypeBadge paint={paint} />
       {paint.retired && <span className="badge fw-normal me-1 kt-type" title="No longer in the maker's shop: use Find Similar Paint for one that is">Not sold now</span>}
     </>
   );
@@ -51,11 +63,11 @@ export function StepSwatch({ step, className }: { step: StepPaints; className?: 
   return <Swatch className={className} fill={paints.length === 1 ? paintFill(paints[0]) : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`} />;
 }
 
-/** "Mephiston Red + Abaddon Black", each with its range. */
-export function StepNames({ step, tags }: { step: StepPaints; tags?: boolean }) {
+/** "Mephiston Red + Abaddon Black", each with its range; with `kind` also the type where it matters, with `tags` always. */
+export function StepNames({ step, tags, kind }: { step: StepPaints; tags?: boolean; kind?: boolean }) {
   return paintsOf(step).map((id, i) => {
     const p = paintById(id);
-    return <Fragment key={id}>{i > 0 && ' + '}<strong>{p?.name ?? 'Unknown paint'}</strong>{' '}{p && (tags ? <PaintTags paint={p} /> : <RangeBadge paint={p} />)}</Fragment>;
+    return <Fragment key={id}>{i > 0 && ' + '}<strong>{p?.name ?? 'Unknown paint'}</strong>{' '}{p && (tags ? <PaintTags paint={p} /> : <><RangeBadge paint={p} />{kind && <KindBadge paint={p} />}</>)}</Fragment>;
   });
 }
 
@@ -72,11 +84,11 @@ export function PaletteStrip({ zones, height = 36 }: { zones: Zones; height?: nu
 }
 
 /** A stand-in for a paint, or the mix that makes one. */
-function Stand({ paints, ratio, distance }: Alternative) {
+function Stand({ paints, ratio, distance, thin }: Alternative) {
   return (
     <li title={distance === undefined ? 'The stand-in NRM Paint names' : `${matchWord(distance)} (colour difference ${distance.toFixed(1)})`}>
       <StepSwatch step={{ paintId: paints[0].id, mix: paints.slice(1).map((p) => p.id) }} className="kt-small" />
-      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`} <RangeBadge paint={paints[0]} /></span>
+      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`}{thin && ' thinned'} <RangeBadge paint={paints[0]} /><KindBadge paint={paints[0]} /></span>
     </li>
   );
 }
@@ -93,8 +105,8 @@ export function PaletteBar({ zones, others }: { zones: Zones; others?: boolean }
           <div key={paintId} role="listitem" title={on.join(', ')}>
             <span className="kt-hex" style={p && { background: p.tones ? `${paintFill(p, '90deg')} bottom / 100% 45% no-repeat, ${p.hex}` : p.hex, color: inkOn(p.hex) }}>{p?.hex.toUpperCase() ?? '?'}</span>
             <span>
-              <strong>{p?.name ?? 'Unknown paint'}</strong>
-              <span>{p && <RangeBadge paint={p} />}<span className="small greytext">{on.join(', ')}</span></span>
+              <strong>{p?.name ?? 'Unknown paint'}{p?.type === 'Spray' && ' spray can'}</strong>
+              <span>{p && <><RangeBadge paint={p} /><KindBadge paint={p} /></>}<span className="small greytext">{on.join(', ')}</span></span>
               {others && p && <ul className="kt-stands" aria-label={`In place of ${p.name}`}>{alternatives(p).map((a, i) => <Stand key={i} {...a} />)}</ul>}
             </span>
           </div>
@@ -131,7 +143,7 @@ export function Guide({ zones }: { zones: { name: string; steps: Omit<PaintStep,
                 <StepSwatch step={s} />
                 <div>
                   {s.techniques.length > 0 && <span className="orangetext">{s.techniques.join(' + ')}: </span>}
-                  <StepNames step={s} />
+                  <StepNames step={s} kind />
                   {s.note && <div className="small">{s.note}</div>}
                 </div>
               </li>

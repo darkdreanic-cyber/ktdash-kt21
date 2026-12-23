@@ -93,6 +93,26 @@ test('alternatives: white ink gets a white paint, not a tinted wash', () => {
   for (const p of PAINTS.filter((p) => jobOf(p) === 'wash' && p.hex === '#ffffff')) assert.ok(alternatives(p)[0].distance! < 6, p.name);
 });
 
+test('alternatives: a wash stands in for a wash, and an opaque paint only when marked to be thinned', () => {
+  for (const p of PAINTS.filter((x) => jobOf(x) === 'wash')) {
+    const list = alternatives(p);
+    for (const a of list) assert.ok(a.thin === true || a.paints.every((x) => jobOf(x) === 'wash'), `${p.id}: ${a.paints[0].id}`);
+    // Citadel's own shades and one-coat paints that are sold now: the washes of three other makers, nothing to thin
+    if (p.range === 'citadel' && !p.retired) {
+      assert.equal(list.length, 3, p.id);
+      assert.ok(list.every((a) => !a.thin && a.paints.every((x) => x.range !== 'citadel')), p.id);
+    }
+  }
+  assert.ok(alternatives(paintNamed('Nuln Oil')!).every((a) => a.paints[0].name !== 'Stormvermin Fur'));
+  // Another maker's wash in a colour Citadel has no wash for: the Citadel paint, thinned, and only that one
+  const [pink, ...rest] = alternatives(paintById('ak:purple-ink')!);
+  assert.deepEqual([pink.paints[0].name, pink.thin], ['Fulgrim Pink', true]);
+  assert.ok(rest.every((a) => !a.thin));
+  // Nothing that can't be thinned into a wash
+  for (const p of PAINTS) for (const a of alternatives(p)) if (a.thin) assert.ok(!['Dry', 'Spray', 'Primer', 'Technical'].includes(a.paints[0].type), `${p.id}: ${a.paints[0].id}`);
+  for (const p of PAINTS) for (const a of alternatives(p)) if (a.thin) assert.ok(jobOf(p) === 'wash' && p.range !== 'citadel' && a.paints[0].range === 'citadel', p.id);
+});
+
 test('alternatives: a Citadel paint first, then other makers, and NRM\'s own stand-ins', () => {
   for (const p of PAINTS) {
     const list = alternatives(p);
