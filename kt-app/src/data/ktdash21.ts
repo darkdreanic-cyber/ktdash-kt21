@@ -8,7 +8,8 @@
 //   opseq even contradicts it in places. A Tac Op's number ("Security 3") is its place among the team's Tac Ops of that archetype.
 // - captures, bookOrder: about how the file was made.
 // - edition: always kt21. ploytype: the list a ploy is in says it. profileid: nothing refers to it. eqvar3, eqvar4: always empty.
-// Not read yet: Battle Honours (they need a list of their own), and which fire team or operative an item is for (its fireteamid, opid).
+// Equipment goes by its eqcategory: Battle Honours, Battle Scars and Rare Equipment to `campaign` (a team's own to the team, the shared
+// ones once to the pack), the shared "Universal Equipment", which has Kill Team 2024 rules, to `unlisted`, the rest to the team's `equipment`.
 import type {
   DataPack, EquipmentItem, Faction, Kt21Operative, Kt21Stats, Kt21Team, Kt21WeaponProfile, Ploy, RuleText, TacOp, Weapon,
 } from '../core/types.ts';
@@ -104,6 +105,14 @@ function equipmentItem(e: Raw): EquipmentItem<Kt21WeaponProfile> {
   };
 }
 
+/** For campaigns, not for a single game. */
+const isCampaign = (e: EquipmentItem) => ['Battle Honour', 'Battle Scar', 'Rare Equipment'].includes(e.category!);
+
+/** Whether an operative may take an item: the rule of the old roster editor (initEditOp in js/app.js). */
+function mayTake(e: Raw, fireteamid: string, opid: string): boolean {
+  return (e.fireteamid === fireteamid && (e.opid === opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
+}
+
 function ploy(p: Raw, kind: 'strategic' | 'tactical'): Ploy {
   return {
     id: `${kind === 'strategic' ? 'S' : 'T'}-${p.ployid}`, name: String(p.ployname), kind,
@@ -124,7 +133,6 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
     const p = ids.join('/');
     return pictures.has(p) ? `${d.portraitRenames?.[p] ?? p}.jpg` : undefined;
   };
-  const universal: Record<string, Raw> = d.universaleq ?? {};
   const tacops: Record<string, Raw> = d.tacops ?? {};
   const factions: Faction[] = (d.factions ?? []).map((f: Raw) => ({
     id: String(f.factionid), name: String(f.factionname), description: htmlToText(f.description) || undefined, portrait: portrait(f.factionid, f.factionid),
@@ -133,6 +141,10 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
   for (const kt of d.killteams ?? []) {
     const fireteams = (kt.fireteams ?? []) as Raw[];
     const operatives: Kt21Operative[] = [];
+    const ownItems = ((kt.equipments ?? []) as Raw[]).filter((e) => !e.u);
+    // Numbered before the split into two lists, so that an id never depends on it
+    const own = uniqueIds(ownItems.map(equipmentItem));
+    const limited = ownItems.some((e) => e.fireteamid || e.opid);
     for (const ft of fireteams) {
       for (const op of ft.operatives ?? []) {
         const keywords = String(op.keywords ?? '').split(',').map((k: string) => k.trim()).filter(Boolean);
@@ -153,6 +165,7 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
           isLeader: keywords.some((k) => k.toUpperCase() === 'LEADER'),
           fireteamId: fireteams.length > 1 ? String(ft.fireteamid) : undefined,
           specialisms: String(op.specialisms ?? '').split(',').map((s: string) => s.trim()).filter(Boolean),
+          equipmentIds: limited ? own.filter((_, i) => mayTake(ownItems[i], ft.fireteamid, op.opid)).map((e) => e.id) : undefined,
           portrait: portrait(kt.factionid, kt.killteamid, ft.fireteamid, op.opid),
         });
       }
@@ -161,11 +174,6 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
       ...(kt.ploys?.strat ?? []).map((p: Raw) => ploy(p, 'strategic')),
       ...(kt.ploys?.tac ?? []).map((p: Raw) => ploy(p, 'tactical')),
     ];
-    const equipment = uniqueIds<EquipmentItem<Kt21WeaponProfile>>((kt.equipments ?? [])
-      .map((e: Raw) => (e.u ? universal[e.u] : e))
-      .filter((e: Raw | undefined): e is Raw => !!e)
-      .filter((e: Raw) => e.eqcategory !== 'Battle Honour')
-      .map(equipmentItem));
     const teamTacOps: TacOp[] = (kt.tacopids ?? [])
       .map((id: string) => tacops[id])
       .filter(Boolean)
@@ -187,7 +195,8 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
       })),
       operatives,
       ploys,
-      equipment,
+      equipment: own.filter((e) => !isCampaign(e)),
+      campaign: own.filter(isCampaign),
       rules: [],
       description: htmlToText(kt.description) || undefined,
       portrait: portrait(kt.factionid, kt.killteamid, kt.killteamid),
@@ -197,12 +206,10 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
   const archetypeTacOps: TacOp[] = Object.values(tacops)
     .filter((t: Raw) => /^(Infiltration|Recon|Security|Seek (and|&) Destroy)$/i.test(String(t.archetype)))
     .map((t: Raw) => ({ id: String(t.tacopid), name: String(t.title), archetype: String(t.archetype), text: htmlToText(t.description) }));
-  const universalEquipment = Object.values(universal)
-    .filter((e: Raw) => e.eqcategory === 'Equipment' || e.eqcategory === 'Rare Equipment')
-    .map(equipmentItem);
+  const shared = Object.values((d.universaleq ?? {}) as Record<string, Raw>).map(equipmentItem);
   return {
     id: 'kt21-ktdash', edition: 'kt21', schemaVersion: DATA_SCHEMA_VERSION, title: 'Kill Team 2021 (KTDash)',
     source: { kind: 'ktdash', label: String(d.source ?? 'KTDash offline data'), importedAt: new Date().toISOString(), files },
-    factions, teams, universalEquipment, tacOps: archetypeTacOps,
+    factions, teams, universalEquipment: [], campaign: shared.filter(isCampaign), unlisted: shared.filter((e) => !isCampaign(e)), tacOps: archetypeTacOps,
   };
 }
