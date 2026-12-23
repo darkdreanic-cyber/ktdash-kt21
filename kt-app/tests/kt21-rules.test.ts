@@ -105,12 +105,12 @@ for (const old of OLD) {
   });
 }
 
-test('kt21 rules: all 190 links and 70 symbols, and no markup left over', () => {
+test('kt21 rules: all 197 links and 72 symbols, and no markup left over', () => {
   const lines = NEW.flatMap((s) => [s.intro ?? '', s.note ?? '', ...s.items.flatMap(ruleLines)]).map(newLine);
-  assert.equal(lines.flatMap((l) => l.links).length, 190);
+  assert.equal(lines.flatMap((l) => l.links).length, 197);
   const count: Record<string, number> = {};
   for (const s of lines.flatMap((l) => l.symbols)) count[s] = (count[s] ?? 0) + 1;
-  assert.deepEqual(count, { 'triangle 1"': 22, 'circle 2"': 33, 'square 3"': 10, 'pentagon 6"': 5 });
+  assert.deepEqual(count, { 'triangle 1"': 22, 'circle 2"': 35, 'square 3"': 10, 'pentagon 6"': 5 });
   for (const s of NEW) {
     for (const [key, all] of [[s.id, sectionLines(s)], ...s.items.map((i) => [i.key, ruleLines(i)])] as [string, string[]][]) {
       for (const l of all) assert.ok(!plainText(l).includes('{'), `${key}: symbol left over in: ${l}`);
@@ -142,7 +142,7 @@ test('kt21 rules: every way through the line of sight check asks and says the sa
   };
   const [old, now] = [ways(true), ways(false)];
   const answers = (way: Step[]) => way.map((s) => ('answer' in s ? s.answer : s.title)).join(', ');
-  assert.equal(old.length, 15);
+  assert.equal(old.length, 16);
   assert.deepEqual(now.map(answers), old.map(answers), 'line-of-sight check: other ways through it');
   old.forEach((way, i) => assert.deepEqual(now[i], way, `line-of-sight check: ${answers(way)}`));
   assert.equal(NEW.find((s) => s.id === 'line-of-sight')?.check?.tally, undefined);
@@ -159,4 +159,68 @@ test('kt21 rules: the source is the paragraph at the foot of the old page', () =
   assert.equal(now.words, words, 'rules-source');
   assert.deepEqual(now.bold, [...text.matchAll(/<em>(.*?)<\/em>/g)].map((m) => m[1]), 'rules-source');
   assert.equal(now.bold.length, 3);
+});
+
+test('kt21 rules: no way through the line of sight check says "Valid target" without asking about your own operatives', () => {
+  const check = NEW.find((s) => s.id === 'line-of-sight')?.check;
+  assert.ok(check);
+  let valid = 0;
+  const walk = (id: string, asked: string[]): void => {
+    const n = check.nodes[id];
+    if ('result' in n) {
+      if (n.result !== 'yes') return;
+      valid++;
+      assert.ok(asked.includes('friendly No'), asked.join(', '));
+      return;
+    }
+    for (const a of n.answers) walk(a.next, [...asked, `${id} ${a.label}`]);
+  };
+  walk(check.start, []);
+  assert.equal(valid, 9);
+  const friendly = check.nodes.friendly;
+  assert.ok('q' in friendly);
+  assert.ok(friendly.q.includes('[engagement range]'));
+  assert.ok(friendly.q.includes('the shooter included'));
+  const next = friendly.answers.find((a) => a.label === 'Yes')?.next;
+  assert.ok(next);
+  const no = check.nodes[next];
+  assert.ok('result' in no && no.result === 'no');
+  const nodes = readFlows(js).los.nodes;
+  const to = (id: string): string => {
+    const n = nodes[id];
+    return 'answers' in n ? n.answers.map((a) => a[1]).join(' ') : '';
+  };
+  assert.equal(to('visible'), 'friendly r-not-visible');
+  assert.equal(to('friendly'), 'order r-friendly');
+});
+
+test('kt21 rules: the points corrected against the books stay corrected (WP-24)', () => {
+  const lines = (key: string): Line[] => {
+    const i = NEW.flatMap((s) => s.items).find((x) => x.key === key);
+    assert.ok(i, key);
+    return ruleLines(i).map(newLine);
+  };
+  const links = (key: string): string[] => lines(key).flatMap((l) => l.links.map((x) => x.split(' > ')[1]));
+  const words = (key: string): string => lines(key).map((l) => l.words).join(' ');
+  for (const k of ['order-conceal', 'order-engage']) {
+    assert.ok(links(k).includes('cover'), k);
+    assert.ok(!links(k).includes('terrain-light'), k);
+  }
+  assert.doesNotMatch(words('order-engage'), /visible/i);
+  for (const k of ['los-engage', 'los-conceal']) {
+    assert.ok(links(k).includes('engagement-range'), k);
+    assert.doesNotMatch(words(k), /your other operatives/i, k);
+  }
+  assert.ok(words('cover').includes('a point where a cover line crosses'));
+  assert.ok(words('obscured').includes('any point more than 2" from the target and more than 1" from the shooter'));
+  assert.ok(words('terrain-vantage').includes('at least 2" lower') && words('terrain-vantage').includes('shot at'));
+  for (const w of ['hazardous area', 'gantry', 'killzone floor']) assert.ok(words('kz-bheta-decima').includes(w), w);
+  for (const l of NEW.flatMap((s) => [...sectionLines(s), ...s.items.flatMap(ruleLines)])) assert.doesNotMatch(newLine(l).words, /2024-edition|light cover/i);
+  const check = NEW.find((s) => s.id === 'line-of-sight')?.check;
+  assert.ok(check);
+  for (const n of Object.values(check.nodes)) {
+    for (const l of 'q' in n ? [n.short, n.q, n.help ?? ''] : [n.text]) assert.doesNotMatch(newLine(l).words, /centre line|that point|that terrain|another of your/i);
+  }
+  const incover = check.nodes.incover;
+  assert.ok('q' in incover && incover.q.includes('a point where a cover line crosses'));
 });

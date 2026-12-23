@@ -7,18 +7,19 @@ const fireCone = (order: 'engage' | 'conceal', clear: string): Record<string, Ch
   [`cone-${order}`]: {
     short: 'Heavy terrain in the fire cone?',
     q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?',
+    help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target.',
     answers: [{ label: 'No', next: clear }, { label: 'Yes', next: `far-${order}` }],
   },
   [`far-${order}`]: {
-    short: 'Target more than {circle|2"} from it?',
-    q: 'Is the target more than {circle|2"} from a point where the fire cone crosses that terrain?',
-    help: 'Measure from the bases to the terrain\'s centre line.',
+    short: 'Crossed more than {circle|2"} from the target?',
+    q: 'Does the fire cone cross heavy terrain at any point more than {circle|2"} from the target?',
+    help: 'Any point counts, not only the nearest, on every piece of heavy terrain.',
     answers: [{ label: 'No', next: clear }, { label: 'Yes', next: `near-${order}` }],
   },
   [`near-${order}`]: {
-    short: 'Shooter within {triangle|1"} of it?',
-    q: 'Is the shooter within {triangle|1"} of that point?',
-    help: 'Terrain within {triangle|1"} of the shooter doesn\'t obscure.',
+    short: 'All of that within {triangle|1"} of the shooter?',
+    q: 'Is every such point within {triangle|1"} of the shooter?',
+    help: 'Only the parts within {triangle|1"} of the shooter don\'t obscure.',
     answers: [{ label: 'Yes', next: clear }, { label: 'No', next: 'r-obscured' }],
   },
 });
@@ -29,7 +30,14 @@ export const LINE_OF_SIGHT_CHECK: RuleCheck = {
     visible: {
       short: 'Visible?',
       q: 'Can the shooter\'s head see any part of the target\'s model (not its base)?',
-      answers: [{ label: 'Yes', next: 'order' }, { label: 'No', next: 'r-not-visible' }],
+      help: 'The shooter needs an [Engage|order-engage] order and no enemy within its [engagement range], unless a rule says otherwise.',
+      answers: [{ label: 'Yes', next: 'friendly' }, { label: 'No', next: 'r-not-visible' }],
+    },
+    friendly: {
+      short: 'One of yours within {triangle|1"} of it?',
+      q: 'Is any of your operatives, the shooter included, within [engagement range] of the target?',
+      help: 'Within {triangle|1"}, and one of the two can see the other. A rule that lets the shooter shoot while within engagement range says whom it can target.',
+      answers: [{ label: 'No', next: 'order' }, { label: 'Yes', next: 'r-friendly' }],
     },
     order: {
       short: 'Order',
@@ -45,12 +53,18 @@ export const LINE_OF_SIGHT_CHECK: RuleCheck = {
     },
     incover: {
       short: 'Target within {triangle|1"} of cover?',
-      q: 'Is the target within {triangle|1"} of terrain or another operative that a cover line crosses?',
+      q: 'Is the target within {triangle|1"} of a point where a cover line crosses terrain or another operative\'s base?',
+      help: '[Heavy|terrain-heavy] or [light|terrain-light] terrain. Another operative counts only if it is itself in line of sight. A target on a [Vantage Point|terrain-vantage] can\'t use its floor or the parts of it lower than itself.',
       answers: [{ label: 'Yes', next: 'r-cover' }, { label: 'No', next: 'r-target-conceal' }],
     },
     'r-not-visible': { result: 'no', title: 'Not visible', text: 'It can\'t be selected as a target.' },
+    'r-friendly': { result: 'no', title: 'Too close to one of yours', text: 'It can\'t be selected as a target.' },
     'r-obscured': { result: 'no', title: 'Obscured', text: 'It can\'t be selected as a target.' },
-    'r-cover': { result: 'no', title: 'In cover on a Conceal order', text: 'It can\'t be selected as a target.' },
+    'r-cover': {
+      result: 'no',
+      title: 'In cover on a Conceal order',
+      text: 'It can\'t be selected as a target, unless you shoot from a [Vantage Point|terrain-vantage] and its rule applies, or with an [Indirect|rule-indirect] weapon.',
+    },
     'r-target-engage': {
       result: 'yes',
       title: 'Valid target',
