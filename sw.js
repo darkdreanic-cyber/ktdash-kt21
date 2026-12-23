@@ -158,6 +158,18 @@ var CORE = [
  "vendor/fonts/TK3iWkUHHAIjg752HT8Ghe4.woff2"
 ];
 
+// Pictures and maps. A release leaves this cache alone, so a picture replaced under the same name is not fetched again:
+// give it a new name. Raising the number makes every device start over.
+var MEDIA = 'ktdash-media-v1';
+
+var CORE_FILES = new Set(CORE.map(function (u) { return new URL(u, self.registration.scope).href; }));
+
+// A picture or map of this site that is not one of the site files
+function isPicture(href) {
+	var scope = self.registration.scope;
+	return (href.indexOf(scope + 'img/') === 0 || href.indexOf(scope + 'maps/') === 0) && !CORE_FILES.has(href.split('?')[0]);
+}
+
 self.addEventListener('install', function (e) {
 	e.waitUntil(caches.open(CACHE).then(function (c) {
 		// Fetch fresh copies, not ones the browser may still hold from an older version
@@ -169,31 +181,195 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
 	e.waitUntil(caches.keys().then(function (keys) {
-		return Promise.all(keys.filter(function (k) {
-			return k.indexOf('ktdash21-') === 0 && k !== CACHE;
-		}).map(function (k) {
-			return caches.delete(k);
-		}));
-	}).then(function () {
+		var old = keys.filter(function (k) { return k.indexOf('ktdash21-') === 0 && k !== CACHE; });
+		var oldMedia = keys.filter(function (k) { return k.indexOf('ktdash-media-') === 0 && k !== MEDIA; });
+		return Promise.all(old.map(carryOver)).then(function () {
+			return Promise.all(old.concat(oldMedia).map(function (k) { return caches.delete(k); }));
+		});
+	}).catch(function () { /* the next release tries again */ }).then(function () {
 		return self.clients.claim();
 	}));
 });
+
+// Before there was a cache for pictures, the ones a device had kept were among the site files
+function carryOver(name) {
+	return caches.open(name).then(function (from) {
+		return from.keys().then(function (reqs) {
+			// One after the other: a device can hold a hundred MB of maps
+			return reqs.reduce(function (before, req) {
+				return before.then(function () {
+					if (!isPicture(req.url)) return;
+					return from.match(req).then(function (res) { return res && store(req.url, res); });
+				}).catch(function () { /* this one is left out */ });
+			}, Promise.resolve());
+		});
+	}).catch(function () { /* a copy that fails never stops the release */ });
+}
 
 self.addEventListener('fetch', function (e) {
 	var req = e.request;
 	if (req.method !== 'GET') return;
 	var url = new URL(req.url);
 	if (url.origin !== self.location.origin) return;
+	var answer;
+	if (isPicture(url.href)) {
+		answer = picture(req, url.href);
+		e.respondWith(answer);
+		// The worker is kept running until the picture is stored; this ends at once when there is nothing to store
+		e.waitUntil(answer.then(function () { return loading.get(url.href); }, function () { /* no picture */ }));
+		return;
+	}
 	// The server answers a folder address with its index.html; the cache only knows the file
 	var wanted = url.pathname.slice(-1) === '/' ? new URL('index.html', url).href : req;
-	e.respondWith(caches.match(wanted, { ignoreSearch: true }).then(function (hit) {
-		if (hit) return hit;
-		return fetch(req).then(function (res) {
-			if (res && res.ok && (url.pathname.indexOf('/img/') >= 0 || url.pathname.indexOf('/maps/') >= 0)) {
-				var copy = res.clone();
-				caches.open(CACHE).then(function (c) { c.put(req, copy); });
-			}
-			return res;
-		});
-	}));
+	e.respondWith(siteFile(wanted).then(function (hit) { return hit || fetch(req); }));
 });
+
+function siteFile(wanted) {
+	return caches.open(CACHE).then(function (c) {
+		return c.match(wanted, { ignoreSearch: true });
+	}).catch(function () { /* no storage: ask the network */ });
+}
+
+// By its exact address: with ignoreSearch the browser reads the whole cache for every picture
+function keptPicture(href) {
+	return caches.open(MEDIA).then(function (c) { return c.match(href); }).catch(function () { /* no storage */ });
+}
+
+// Says whether it worked, never fails
+function store(href, res) {
+	return caches.open(MEDIA).then(function (c) { return c.put(href, res); }).then(function () { return true; }, function () { return false; });
+}
+
+// Downloads under way: address -> a promise that says whether the picture was stored
+var loading = new Map();
+
+function share(href, stored) {
+	var shared = stored.catch(function () { return false; }).then(function (ok) {
+		loading.delete(href);
+		return ok;
+	});
+	loading.set(href, shared);
+	return shared;
+}
+
+// For a page that shows a picture
+function picture(req, href) {
+	return keptPicture(href).then(function (hit) {
+		if (hit || !loading.has(href)) return hit;
+		return loading.get(href).then(function () { return keptPicture(href); });
+	}).then(function (hit) {
+		if (hit) return hit;
+		var got = fetch(req);
+		share(href, got.then(function (res) {
+			if (!res.ok) return false;
+			var copy = res.clone();
+			return roomLately().then(function (room) { return room && store(href, copy); });
+		}));
+		return got.catch(function (err) {
+			if (href.indexOf(self.registration.scope + 'img/portraits/') !== 0) throw err;
+			return siteFile(new URL('img/noimg.jpg', self.registration.scope).href).then(function (none) {
+				if (none) return none;
+				throw err;
+			});
+		});
+	});
+}
+
+// Whether there is room: false once more than 90% of what the browser allows this site is used. Not a limit on the pictures.
+function askRoom() {
+	var storage = self.navigator && self.navigator.storage;
+	if (!storage || !storage.estimate) return Promise.resolve(true);
+	return storage.estimate().then(function (s) { return !(s.usage > s.quota * 0.9); }).catch(function () { return true; });
+}
+
+var lastRoom = null;
+var lastAsked = 0;
+function roomLately() {
+	if (!lastRoom || Date.now() - lastAsked > 10000) {
+		lastAsked = Date.now();
+		lastRoom = askRoom();
+	}
+	return lastRoom;
+}
+
+// A page sends { type: 'keep-pictures', urls: [full addresses] } with a port. The answers on it are { done, total, failed } after
+// each picture and once more, with finished: true, at the end; when there is nothing to download only that last one.
+self.addEventListener('message', function (e) {
+	if (!e.data || e.data.type !== 'keep-pictures') return;
+	e.waitUntil(keepAll(e.data.urls, e.ports && e.ports[0]));
+});
+
+function keepAll(urls, port) {
+	var wanted = Array.from(new Set((Array.isArray(urls) ? urls : []).filter(function (u) {
+		// A relative address is left out: the worker would read it from its own place, not from the page's
+		try {
+			return typeof u === 'string' && new URL(u).href === u && isPicture(u);
+		} catch (err) {
+			return false;
+		}
+	})));
+	var done = 0;
+	var failed = 0;
+	var room = null;
+	function roomOnce() { return room || (room = askRoom()); }
+	function tell(finished) {
+		var now = { done: done, total: wanted.length, failed: failed };
+		if (finished) now.finished = true;
+		try {
+			port.postMessage(now);
+		} catch (err) { /* no port, or the page is gone: go on */ }
+	}
+	return Promise.all(wanted.map(keptPicture)).then(function (hits) {
+		var missing = wanted.filter(function (_, i) { return !hits[i]; });
+		done = wanted.length - missing.length;
+		return Promise.all(missing.map(function (href) {
+			return keep(href, roomOnce).then(function (ok) {
+				if (ok) done++; else failed++;
+				tell(false);
+			});
+		}));
+	}).then(function () { tell(true); });
+}
+
+// One queue for all jobs: an address waits in it once, and four are downloaded at a time
+var AT_ONCE = 4;
+var queue = [];
+var queued = new Map();
+var running = 0;
+
+function keep(href, hasRoom) {
+	if (!queued.has(href)) {
+		queued.set(href, new Promise(function (resolve) {
+			queue.push(function () {
+				return download(href, hasRoom).catch(function () { return false; }).then(function (ok) {
+					queued.delete(href);
+					resolve(ok);
+				});
+			});
+		}));
+		runQueue();
+	}
+	return queued.get(href);
+}
+
+function runQueue() {
+	while (running < AT_ONCE && queue.length) {
+		running++;
+		queue.shift()().then(function () {
+			running--;
+			runQueue();
+		});
+	}
+}
+
+function download(href, hasRoom) {
+	return hasRoom().then(function (room) {
+		return keptPicture(href).then(function (hit) {
+			if (hit) return true;
+			// A page is downloading it. When that fails (the page was left), try here
+			if (loading.has(href)) return loading.get(href).then(function (ok) { return ok || download(href, hasRoom); });
+			if (!room) return false;
+			return share(href, fetch(href).then(function (res) { return res.ok && store(href, res); }));
+		});
+	});
+}

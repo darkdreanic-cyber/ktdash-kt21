@@ -21,7 +21,7 @@ import { teamKey } from '../components/UnitPicker.tsx';
 import {
   Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, cx, type MenuItem, type TabOption,
 } from '../components/ui.tsx';
-import { equipmentFor, teamHref, useTitle } from '../hooks.ts';
+import { equipmentFor, teamHref, useKeepTeam, useTitle } from '../hooks.ts';
 import { EquipmentList, PloyColumns } from './Factions.tsx';
 
 type Side = 0 | 1;
@@ -181,6 +181,8 @@ function useSides(match: MatchState): SideData[] {
     })),
     [match.id],
   );
+  useKeepTeam(data?.[0]?.team);
+  useKeepTeam(data?.[1]?.team);
   return data ?? [{}, {}];
 }
 

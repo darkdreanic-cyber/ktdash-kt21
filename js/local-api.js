@@ -90,6 +90,30 @@
 		return portraitFiles[path] ? 'img/portraits/' + file + '.jpg' : null;
 	}
 
+	// Pictures to save on the device ahead of time (js/offline-boot.js): without a kill team those of the Factions pages,
+	// with one those of its operatives
+	function picturesOf(fa, kt) {
+		var paths = [];
+		if (fa && kt) {
+			((ktByKey[fa + '/' + kt] || {}).fireteams || []).forEach(function (ft) {
+				(ft.operatives || []).forEach(function (op) { paths.push(fa + '/' + kt + '/' + ft.fireteamid + '/' + op.opid); });
+			});
+		} else {
+			DATA.factions.forEach(function (f) { paths.push(f.factionid + '/' + f.factionid); });
+			DATA.killteams.forEach(function (k) { paths.push(k.factionid + '/' + k.killteamid + '/' + k.killteamid); });
+		}
+		return paths.map(portraitFile).filter(function (file, i, all) { return file && all.indexOf(file) === i; });
+	}
+
+	// The kill teams this page has shown, as 'fa/kt', each once. In memory only
+	var teamsSeen = [];
+	function noteTeam(fa, kt) {
+		var key = fa + '/' + kt;
+		if (teamsSeen.indexOf(key) >= 0) return;
+		teamsSeen.push(key);
+		if (global.KTLocal && global.KTLocal.onTeam) global.KTLocal.onTeam();
+	}
+
 	function factionRow(f) {
 		return {
 			factionid: f.factionid,
@@ -136,6 +160,7 @@
 	function getKillteam(fa, kt) {
 		var k = ktByKey[fa + '/' + kt];
 		if (!k) return null;
+		noteTeam(fa, kt);
 		var out = killteamRow(k);
 		out.fireteams = clone(k.fireteams) || [];
 		out.ploys = clone(k.ploys) || { strat: [], tac: [] };
@@ -149,6 +174,7 @@
 	function rosterKillteam(fa, kt, withFireteams) {
 		var k = ktByKey[fa + '/' + kt];
 		if (!k) return null;
+		noteTeam(fa, kt);
 		var out = killteamRow(k);
 		out.ploys = clone(k.ploys) || { strat: [], tac: [] };
 		out.equipments = killteamEquipments(k);
@@ -1470,6 +1496,9 @@
 		rosterPortraitUrl: rosterPortraitUrl,
 		killteamPortraitUrl: killteamPortraitUrl,
 		factionPortraitUrl: factionPortraitUrl,
+		picturesOf: picturesOf,
+		teamsSeen: teamsSeen,
+		onTeam: null, // called when teamsSeen has a new one
 		getKillteam: getKillteam,
 		factions: function () { return DATA.factions.map(function (f) { return factionWithKillteams(f, EDITION); }); },
 		getRoster: function (rid) { loadDb(); return getRoster(rid, true); },
