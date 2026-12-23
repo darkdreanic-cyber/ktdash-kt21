@@ -39,18 +39,110 @@ function withShipped(shipped?: Shipped): string {
   return text;
 }
 
+type Listener = (event: unknown) => void;
+type Listeners = Map<string, Listener[]>;
+
+function listen(listeners: Listeners) {
+  return (type: string, listener: Listener) => { listeners.set(type, [...listeners.get(type) ?? [], listener]); };
+}
+
+// A page just large enough for the setting and the line on an old page: it has no HTML parser, so innerHTML is a failure.
+interface FakeNode {
+  tag: string; text: string; className: string; hidden: boolean; textContent: string; innerHTML: string;
+  children: FakeNode[]; parentNode: FakeNode | null;
+  readonly nextSibling: FakeNode | null;
+  readonly classList: { toggle(name: string, on: boolean): void };
+  setAttribute(name: string, value: string): void;
+  getAttribute(name: string): string | null;
+  appendChild(child: FakeNode): FakeNode;
+  insertBefore(child: FakeNode, before: FakeNode | null): FakeNode;
+  closest(selector: string): FakeNode | null;
+}
+
+/** The selectors the script uses: [attribute] and tag.class. */
+function matches(node: FakeNode, selector: string): boolean {
+  const attribute = /^\[([\w-]+)\]$/.exec(selector);
+  if (attribute) return node.getAttribute(attribute[1]) !== null;
+  const [tag, name] = selector.split('.');
+  return node.tag === tag && node.className.split(' ').includes(name);
+}
+
+function fakeNode(tag: string, attributes: Record<string, string> = {}, children: FakeNode[] = []): FakeNode {
+  const attrs = new Map(Object.entries(attributes));
+  const node: FakeNode = {
+    tag, text: '', className: attrs.get('class') ?? '', hidden: attrs.has('hidden'), children: [], parentNode: null,
+    get textContent() { return node.text + node.children.map((c) => c.textContent).join(''); },
+    set textContent(text: string) { node.text = text; node.children = []; },
+    set innerHTML(_: string) { throw new Error('the script must not write HTML'); },
+    get nextSibling() { return node.parentNode?.children[node.parentNode.children.indexOf(node) + 1] ?? null; },
+    get classList() {
+      return {
+        toggle(name: string, on: boolean) {
+          const names = node.className.split(' ').filter((n) => n && n !== name);
+          node.className = (on ? [...names, name] : names).join(' ');
+        },
+      };
+    },
+    setAttribute: (name, value) => { attrs.set(name, value); },
+    getAttribute: (name) => attrs.get(name) ?? null,
+    appendChild: (child) => node.insertBefore(child, null),
+    insertBefore(child, before) {
+      child.parentNode = node;
+      node.children.splice(before ? node.children.indexOf(before) : node.children.length, 0, child);
+      return child;
+    },
+    closest: (selector) => (matches(node, selector) ? node : node.parentNode?.closest(selector) ?? null),
+  };
+  for (const child of children) node.appendChild(child);
+  return node;
+}
+
+/** A page with its title and some content; `setting` adds the block of settings.html. The test fires the events itself. */
+function madePage({ setting = false } = {}) {
+  const title = fakeNode('h1', { class: 'orange cinzel' });
+  const newButton = fakeNode('button', { class: 'btn h3', 'data-kt21-pages': 'new' }, [fakeNode('i')]);
+  const oldButton = fakeNode('button', { class: 'btn h3', 'data-kt21-pages': 'old' }, [fakeNode('i')]);
+  const block = fakeNode('div', { id: 'kt21Pages', hidden: '' }, [newButton, oldButton]);
+  const content = fakeNode('div', {}, setting ? [block] : []);
+  const body = fakeNode('body', {}, [title, content]);
+  const all = (node: FakeNode): FakeNode[] => [node, ...node.children.flatMap(all)];
+  const listeners: Listeners = new Map();
+  const windowListeners: Listeners = new Map();
+  const fire = (type: string, target?: FakeNode, keys: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean } = {}) => {
+    const event = { type, target, ctrlKey: false, metaKey: false, shiftKey: false, ...keys, defaultPrevented: false, preventDefault() { event.defaultPrevented = true; } };
+    for (const listener of (type === 'pageshow' ? windowListeners : listeners).get(type) ?? []) listener(event);
+    return event;
+  };
+  return {
+    title, content, body, block, newButton, oldButton, listeners, windowListeners, fire,
+    /** The lines the script added straight into the body. */
+    lines: () => body.children.filter((c) => c !== title && c !== content),
+    links: () => all(body).filter((n) => n.tag === 'a'),
+    document: {
+      addEventListener: listen(listeners),
+      getElementById: (id: string) => all(body).find((n) => n.getAttribute('id') === id) ?? null,
+      querySelector: (selector: string) => all(body).find((n) => matches(n, selector)) ?? null,
+      querySelectorAll: (selector: string) => all(body).filter((n) => matches(n, selector)),
+      createElement: (tag: string) => fakeNode(tag),
+      createTextNode: (text: string) => { const node = fakeNode('#text'); node.text = text; return node; },
+    },
+  };
+}
+type MadePage = ReturnType<typeof madePage>;
+
 /** Opens an address the way a browser would: runs the script and writes down everything it does. */
-function open(address: string, { shipped, stored, storage = 'works' }: { shipped?: Shipped; stored?: string; storage?: Storage } = {}) {
+function open(address: string, { shipped, stored, storage = 'works', made }: { shipped?: Shipped; stored?: string; storage?: Storage; made?: MadePage } = {}) {
   const at = new URL(address, 'https://example.test/');
   const replaced: string[] = [];
   const rewritten: string[] = [];
   const kept = new Map<string, string>(stored === undefined ? [] : [[KEY, stored]]);
   const refuse = () => { throw new Error('storage is blocked'); };
+  const location = {
+    protocol: at.protocol, pathname: at.pathname, search: at.search, hash: at.hash, href: at.href,
+    replace: (to: string) => { replaced.push(new URL(to, at).href); },
+  };
   const page: Record<string, unknown> = {
-    location: {
-      protocol: at.protocol, pathname: at.pathname, search: at.search, hash: at.hash, href: at.href,
-      replace: (to: string) => { replaced.push(new URL(to, at).href); },
-    },
+    location,
     history: {
       state: null,
       replaceState: (_state: unknown, _title: string, to: string) => { rewritten.push(new URL(to, at).href); },
@@ -63,9 +155,10 @@ function open(address: string, { shipped, stored, storage = 'works' }: { shipped
     }),
   });
   page.window = page;
+  if (made) Object.assign(page, { document: made.document, addEventListener: listen(made.windowListeners) });
   vm.createContext(page);
   vm.runInContext(withShipped(shipped), page);
-  return { pages: page.KT21Pages as Pages, replaced, rewritten, kept };
+  return { pages: page.KT21Pages as Pages, location, replaced, rewritten, kept };
 }
 
 const ALL_NEW: Shipped = { rules: true, factions: true };
@@ -496,4 +589,148 @@ test('kt21 pages in the app: the Rules page moves only when it has every rule of
   assert.ok(missingKeys(without, ALL_NEW).includes(first.id));
   assert.ok(!missingKeys(KT21_RULES, ALL_NEW).includes(first.id));
   assert.deepEqual(missingKeys(without, { rules: false, factions: true }), []);
+});
+
+// The part a person can touch: the setting on settings.html and the line on an old page, on a made-up page
+
+/** Opens an address with a made-up page, and lets the page finish loading. */
+function load(address: string, options: Parameters<typeof open>[1] = {}) {
+  const made = madePage({ setting: address.includes('settings') });
+  const opened = open(address, { ...options, made });
+  made.fire('DOMContentLoaded');
+  return { ...opened, made };
+}
+
+/** Which of the two buttons is marked. */
+function marked({ newButton, oldButton }: MadePage): string {
+  const state = (b: FakeNode) => `${b.className} ${b.getAttribute('aria-pressed')}`;
+  const [on, off] = ['btn h3 btn-primary true', 'btn h3 btn-secondary false'];
+  if (state(newButton) === on && state(oldButton) === off) return 'new';
+  if (state(oldButton) === on && state(newButton) === off) return 'old';
+  return `${state(newButton)} / ${state(oldButton)}`;
+}
+
+/** The one line on the page, straight under the title, and its link. */
+function theLine(made: MadePage) {
+  const [line, ...more] = made.lines();
+  assert.ok(line && !more.length, 'one line');
+  assert.equal(made.title.nextSibling, line, 'straight after the title');
+  assert.equal(line.textContent, 'This is the old page. Try the new page');
+  for (const name of ['kt-switch-line', 'small', 'greytext', 'center', 'noprint', 'm-0']) assert.ok(line.className.split(' ').includes(name), name);
+  const [link] = made.links();
+  return { link, href: () => link.getAttribute('href') };
+}
+
+function noControls(made: MadePage, note: string) {
+  assert.deepEqual(made.lines(), [], note);
+  assert.equal(made.block.hidden, true, note);
+  assert.deepEqual([...made.listeners.keys()].filter((type) => type !== 'DOMContentLoaded'), [], note);
+}
+
+test('kt21 pages, controls: none while nothing is shipped', () => {
+  for (const page of OLD_PAGES) {
+    for (const stored of [undefined, 'old', 'new']) {
+      const { made, kept } = load(`${page}?old=1`, { stored });
+      noControls(made, page);
+      assert.deepEqual([made.listeners.size, made.windowListeners.size], [0, 0], page);
+      assert.equal(kept.get(KEY), stored);
+    }
+  }
+});
+
+test('kt21 pages, controls: none on a page opened from disk, or in the app', () => {
+  for (const page of OLD_PAGES) {
+    for (const stored of [undefined, 'old']) {
+      noControls(load(`file:///C:/ktdash/${page}`, { shipped: ALL_NEW, stored }).made, page);
+    }
+  }
+  noControls(load('app/index.html#kt21/rules', { shipped: ALL_NEW }).made, 'app');
+});
+
+test('kt21 pages, controls: one line under the title of an old page whose new one is there', () => {
+  const kept = load('rules.html', { shipped: { rules: true, factions: false }, stored: 'old' });
+  assert.equal(theLine(kept.made).href(), 'app/index.html#kt21/rules');
+  assert.deepEqual(kept.replaced, []);
+
+  const blocked = load('rules.html?old=1#cover', { shipped: { rules: true, factions: false }, storage: 'blocked' });
+  assert.equal(theLine(blocked.made).href(), 'app/index.html#kt21/rules/cover');
+  assert.deepEqual(blocked.replaced, []);
+
+  const factionPages: [string, string][] = [
+    ['compendium.html', 'kt21/factions'], ['faction.html?fa=IMP', 'kt21/faction/IMP'], ['killteam.html?fa=IMP&kt=KAS', 'kt21/team/IMP-KAS'],
+  ];
+  for (const [address, to] of factionPages) {
+    assert.equal(theLine(load(address, { shipped: ALL_NEW, stored: 'old' }).made).href(), `app/index.html#${to}`);
+    assert.deepEqual(load(address, { shipped: { rules: true, factions: false }, stored: 'old' }).made.lines(), [], address);
+  }
+});
+
+test('kt21 pages, controls: the setting shows once a page is shipped, with the choice in force marked', () => {
+  for (const shipped of STATES.slice(1)) {
+    for (const stored of [undefined, 'old', 'new']) {
+      const { made, pages } = load('settings.html', { shipped, stored });
+      assert.equal(made.block.hidden, false);
+      assert.deepEqual(made.lines(), []);
+      assert.equal(marked(made), pages.choice());
+    }
+  }
+});
+
+test('kt21 pages, controls: the setting stores the choice and nothing else, and marks it', () => {
+  const { made, kept } = load('settings.html', { shipped: ALL_NEW });
+  made.fire('click', made.oldButton);
+  assert.deepEqual([...kept], [[KEY, 'old']]);
+  assert.equal(marked(made), 'old');
+  made.fire('click', made.newButton.children[0]); // the icon in the button
+  assert.deepEqual([...kept], [[KEY, 'new']]);
+  assert.equal(marked(made), 'new');
+  made.fire('click', made.content);
+  assert.deepEqual([...kept], [[KEY, 'new']]);
+
+  // Chosen somewhere else, then back to this page from the browser's memory
+  kept.set(KEY, 'old');
+  made.fire('pageshow');
+  assert.equal(marked(made), 'old');
+
+  for (const storage of ['blocked', 'refuses'] as const) {
+    const stuck = load('settings.html', { shipped: ALL_NEW, storage }).made;
+    assert.doesNotThrow(() => stuck.fire('click', stuck.oldButton));
+    assert.equal(marked(stuck), 'new');
+  }
+});
+
+test('kt21 pages, controls: the link leads to the page as it is at that moment, and Back does not bounce', () => {
+  const { made, kept, location, replaced } = load('rules.html', { shipped: ALL_NEW, stored: 'old' });
+  const { link, href } = theLine(made);
+
+  location.hash = '#cover'; // history.replaceState on the old Rules page: no event says so
+  for (const keys of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {
+    const event = made.fire('click', link, keys);
+    assert.equal(event.defaultPrevented, false, 'left to the browser');
+    assert.equal(href(), 'app/index.html#kt21/rules/cover');
+  }
+  location.hash = '#actions';
+  made.fire('auxclick', link); // the middle button: a new tab
+  assert.equal(href(), 'app/index.html#kt21/rules/actions');
+  assert.deepEqual([replaced, [...kept]], [[], [[KEY, 'old']]]);
+
+  location.hash = '#charge';
+  const event = made.fire('click', link);
+  assert.equal(event.defaultPrevented, true);
+  assert.deepEqual([...kept], [[KEY, 'new']]);
+  assert.deepEqual(replaced, [site('app/index.html#kt21/rules/charge')]); // replace, so no step of history is added
+
+  const stuck = load('rules.html?old=1', { shipped: ALL_NEW, storage: 'refuses' });
+  stuck.made.fire('click', theLine(stuck.made).link);
+  assert.deepEqual(stuck.replaced, [site('app/index.html#kt21/rules')]);
+});
+
+test('kt21 pages, controls: settings.html has the setting, hidden until the script shows it', () => {
+  const html = read('settings.html');
+  const display = html.slice(html.indexOf('id="display"'), html.indexOf('id="game-options"'));
+  const block = display.slice(display.indexOf('id="kt21Pages"'));
+  assert.match(block, /^id="kt21Pages" hidden>\s*<h5>Kill Team 2021 Pages<\/h5>/);
+  assert.equal(block.match(/<h5>/g)?.length, 1, 'the last block of the Display settings');
+  assert.deepEqual([...block.matchAll(/<button type="button"[^>]*data-kt21-pages="(\w+)"/g)].map((m) => m[1]), ['new', 'old']);
+  assert.ok(!block.includes('ng-'));
 });

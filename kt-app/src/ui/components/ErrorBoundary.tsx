@@ -1,5 +1,6 @@
 // What shows where something can't be drawn, so one damaged record or a fault in one screen never takes the whole app with it.
 import { Component, type ReactNode } from 'react';
+import { OldPageLink } from './OldPageLink.tsx';
 import { Button, Icon, Menu, TitleBar, type MenuItem } from './ui.tsx';
 
 interface Props {
@@ -31,6 +32,7 @@ export function PageError({ error, rosters, backup, games }: { error: Error; ros
   return (
     <>
       <TitleBar icon="exclamation-triangle">This Page Can't Be Shown</TitleBar>
+      <OldPageLink />
       <div className="kt-page-error" role="alert">
         <p>Something in it could not be read. Nothing was deleted: what you saved is still on this device.</p>
         <p className="d-flex flex-wrap justify-content-center gap-2">
