@@ -98,9 +98,9 @@ export const CORE: RuleSection[] = [
         key: 'order-conceal',
         name: 'Conceal order',
         img: ['conceal-ready'],
-        text: ['Can\'t [Charge|action-charge] and [Shoot|action-shoot].', 'Can\'t be shot in [light cover|terrain-light].'],
+        text: ['Can\'t [Charge|action-charge] or [Shoot|action-shoot].', 'Can\'t be shot in [cover].'],
       },
-      { key: 'order-engage', name: 'Engage order', img: ['engage-ready'], text: ['Can do any action.', 'Visible in [light cover|terrain-light].'] },
+      { key: 'order-engage', name: 'Engage order', img: ['engage-ready'], text: ['Can do any action.', 'Can be shot even in [cover].'] },
     ],
   },
   {
@@ -112,21 +112,29 @@ export const CORE: RuleSection[] = [
     note: 'Step through it above. After "L.O.S. rules for humans" (© 2022 BoldlyRolling); talk your intentions through with your opponent.',
     check: LINE_OF_SIGHT_CHECK,
     items: [
-      { key: 'los-engage', name: 'Enemy on [Engage|order-engage] order', text: ['Can be shot if visible and not [obscured].'] },
-      { key: 'los-conceal', name: 'Enemy on [Conceal|order-conceal] order', text: ['Can be shot if visible, not [obscured] and not [in cover|cover].'] },
+      {
+        key: 'los-engage',
+        name: 'Enemy on [Engage|order-engage] order',
+        text: ['Can be shot if visible, not [obscured], and none of your operatives is within [engagement range] of it.'],
+      },
+      {
+        key: 'los-conceal',
+        name: 'Enemy on [Conceal|order-conceal] order',
+        text: ['Can be shot if visible, not [obscured], not [in cover|cover], and none of your operatives is within [engagement range] of it.'],
+      },
       { key: 'visible', name: 'Visible', text: ['The shooter\'s head can see part of the target\'s model (not its base). Bases and its own model never block the view.'] },
       {
         key: 'cover',
         name: 'In cover',
         text: [
-          'Within {triangle|1"} of terrain or another operative that the cover line crosses (an operative only if it is itself in line of sight).',
+          'Within {triangle|1"} of a point where a cover line crosses terrain or another operative\'s base (an operative only if it is itself in line of sight).',
           'Not while the operatives are within {circle|2"} of each other.',
         ],
       },
       {
         key: 'obscured',
         name: 'Obscured',
-        text: ['Further than {circle|2"} from [heavy terrain|terrain-heavy] that cover line crosses, and shooter not within {triangle|1"} of the terrain.'],
+        text: ['A cover line crosses [heavy terrain|terrain-heavy] at any point more than {circle|2"} from the target and more than {triangle|1"} from the shooter.'],
       },
       {
         key: 'itd-large-operatives',

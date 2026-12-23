@@ -7,11 +7,11 @@ const SHAPES = new Map([
 ]);
 
 /** A shape that stands for `text` (e.g. a distance), which is shown instead where there is no shape of that name. */
-export function Shape({ name, text }: { name: string; text: string }) {
+export function Shape({ name, text, tab }: { name: string; text: string; /** The Tab key stops on it, for its tooltip. */ tab?: boolean }) {
   const shape = SHAPES.get(name);
   if (!shape) return text;
   return (
-    <span className={`rsym rsym-${shape.look}`} role="img" title={text} aria-label={text}>
+    <span className={`rsym rsym-${shape.look}`} role="img" title={`${text} (${name})`} aria-label={text} tabIndex={tab ? 0 : undefined}>
       <svg className="ktsym" viewBox="0 0 24 24">{shape.svg}</svg>
     </span>
   );

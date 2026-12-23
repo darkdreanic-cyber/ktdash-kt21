@@ -16,26 +16,36 @@ import viteConfig from '../vite.config.ts';
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
 const KEY = 'ktdash.kt21-pages';
+const TRIAL_KEY = 'ktdash.kt21-trial';
 const SOURCE = read('js/kt21-pages.js');
 const OLD_PAGES = ['rules.html', 'compendium.html', 'faction.html', 'killteam.html', 'settings.html'];
 
 type Shipped = Record<'rules' | 'factions', boolean>;
 interface Pages {
   KEY: string;
+  TRIAL_KEY: string;
   shipped: Shipped;
+  canTry: Shipped;
   choice(): 'old' | 'new';
   choose(which: string): void;
+  trying(): boolean;
+  tryOut(on: boolean): void;
+  onTrial(page: string | undefined): boolean;
   isNew(page: string | undefined): boolean;
   pageOf(pathname: string): string | undefined;
   appAddress(pathname: string, search: string, hash: string): string;
 }
 type Storage = 'works' | 'blocked' | 'refuses'; // blocked: reading window.localStorage throws; refuses: its methods do
 
-/** The script with other values in `shipped`, as a later package will commit it. */
-function withShipped(shipped?: Shipped): string {
-  if (!shipped) return SOURCE;
-  const text = SOURCE.replace(/shipped = \{[^}]*\}/, `shipped = ${JSON.stringify(shipped)}`);
-  assert.notEqual(text, SOURCE, 'shipped found in js/kt21-pages.js');
+/** The script with other values in `shipped` and `canTry`, as a later package will commit it. */
+function withShipped(shipped?: Shipped, canTry?: Shipped): string {
+  let text = SOURCE;
+  for (const [name, value] of [['shipped', shipped], ['canTry', canTry]] as const) {
+    if (!value) continue;
+    const before = text;
+    text = text.replace(new RegExp(`${name} = \\{[^}]*\\}`), `${name} = ${JSON.stringify(value)}`);
+    assert.notEqual(text, before, `${name} found in js/kt21-pages.js`);
+  }
   return text;
 }
 
@@ -50,6 +60,7 @@ function listen(listeners: Listeners) {
 interface FakeNode {
   tag: string; text: string; className: string; hidden: boolean; textContent: string; innerHTML: string;
   children: FakeNode[]; parentNode: FakeNode | null;
+  taps: Listener[]; // its own click listeners
   readonly nextSibling: FakeNode | null;
   readonly classList: { toggle(name: string, on: boolean): void };
   setAttribute(name: string, value: string): void;
@@ -57,6 +68,7 @@ interface FakeNode {
   appendChild(child: FakeNode): FakeNode;
   insertBefore(child: FakeNode, before: FakeNode | null): FakeNode;
   closest(selector: string): FakeNode | null;
+  addEventListener(type: string, listener: Listener): void;
 }
 
 /** The selectors the script uses: [attribute] and tag.class. */
@@ -70,7 +82,7 @@ function matches(node: FakeNode, selector: string): boolean {
 function fakeNode(tag: string, attributes: Record<string, string> = {}, children: FakeNode[] = []): FakeNode {
   const attrs = new Map(Object.entries(attributes));
   const node: FakeNode = {
-    tag, text: '', className: attrs.get('class') ?? '', hidden: attrs.has('hidden'), children: [], parentNode: null,
+    tag, text: '', className: attrs.get('class') ?? '', hidden: attrs.has('hidden'), children: [], parentNode: null, taps: [],
     get textContent() { return node.text + node.children.map((c) => c.textContent).join(''); },
     set textContent(text: string) { node.text = text; node.children = []; },
     set innerHTML(_: string) { throw new Error('the script must not write HTML'); },
@@ -92,6 +104,10 @@ function fakeNode(tag: string, attributes: Record<string, string> = {}, children
       return child;
     },
     closest: (selector) => (matches(node, selector) ? node : node.parentNode?.closest(selector) ?? null),
+    addEventListener(type, listener) {
+      assert.equal(type, 'click');
+      node.taps.push(listener);
+    },
   };
   for (const child of children) node.appendChild(child);
   return node;
@@ -110,6 +126,7 @@ function madePage({ setting = false } = {}) {
   const windowListeners: Listeners = new Map();
   const fire = (type: string, target?: FakeNode, keys: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean } = {}) => {
     const event = { type, target, ctrlKey: false, metaKey: false, shiftKey: false, ...keys, defaultPrevented: false, preventDefault() { event.defaultPrevented = true; } };
+    if (type === 'click') for (const listener of target?.taps ?? []) listener(event);
     for (const listener of (type === 'pageshow' ? windowListeners : listeners).get(type) ?? []) listener(event);
     return event;
   };
@@ -130,16 +147,27 @@ function madePage({ setting = false } = {}) {
 }
 type MadePage = ReturnType<typeof madePage>;
 
+interface Options {
+  shipped?: Shipped; canTry?: Shipped; storage?: Storage; made?: MadePage;
+  stored?: string; // under KEY
+  trial?: string; // under TRIAL_KEY
+  also?: [key: string, value: string][]; // other keys the browser holds, put in first
+}
+
 /** Opens an address the way a browser would: runs the script and writes down everything it does. */
-function open(address: string, { shipped, stored, storage = 'works', made }: { shipped?: Shipped; stored?: string; storage?: Storage; made?: MadePage } = {}) {
+function open(address: string, { shipped, canTry, stored, trial, also = [], storage = 'works', made }: Options = {}) {
   const at = new URL(address, 'https://example.test/');
   const replaced: string[] = [];
   const rewritten: string[] = [];
-  const kept = new Map<string, string>(stored === undefined ? [] : [[KEY, stored]]);
+  const reloaded: string[] = [];
+  const kept = new Map<string, string>(also);
+  if (stored !== undefined) kept.set(KEY, stored);
+  if (trial !== undefined) kept.set(TRIAL_KEY, trial);
   const refuse = () => { throw new Error('storage is blocked'); };
   const location = {
     protocol: at.protocol, pathname: at.pathname, search: at.search, hash: at.hash, href: at.href,
     replace: (to: string) => { replaced.push(new URL(to, at).href); },
+    reload: () => { reloaded.push(at.href); },
   };
   const page: Record<string, unknown> = {
     location,
@@ -149,19 +177,21 @@ function open(address: string, { shipped, stored, storage = 'works', made }: { s
     },
   };
   Object.defineProperty(page, 'localStorage', {
-    get: storage === 'blocked' ? refuse : () => (storage === 'refuses' ? { getItem: refuse, setItem: refuse } : {
+    get: storage === 'blocked' ? refuse : () => (storage === 'refuses' ? { getItem: refuse, setItem: refuse, removeItem: refuse } : {
       getItem: (k: string) => kept.get(k) ?? null,
       setItem: (k: string, v: string) => { kept.set(k, v); },
+      removeItem: (k: string) => { kept.delete(k); },
     }),
   });
   page.window = page;
   if (made) Object.assign(page, { document: made.document, addEventListener: listen(made.windowListeners) });
   vm.createContext(page);
-  vm.runInContext(withShipped(shipped), page);
-  return { pages: page.KT21Pages as Pages, location, replaced, rewritten, kept };
+  vm.runInContext(withShipped(shipped, canTry), page);
+  return { pages: page.KT21Pages as Pages, location, replaced, rewritten, reloaded, kept };
 }
 
 const ALL_NEW: Shipped = { rules: true, factions: true };
+const OFF: Shipped = { rules: false, factions: false };
 const site = (path: string) => `https://example.test/${path}`;
 
 // The real ids: every faction and kill team of data/kt21.js, every rule and section of js/rules.js
@@ -393,8 +423,8 @@ test('kt21 pages: once the old page is the right one, old=1 and only old=1 leave
 
 // The app's half: where the app's own links to Kill Team 2021 lead (src/rulesets/kt21/oldPages.ts)
 
-const hosted = (shipped?: Shipped, stored?: string, storage?: Storage) => {
-  const { isNew } = open('app/index.html', { shipped, stored, storage }).pages;
+const hosted = (shipped?: Shipped, stored?: string, storage?: Storage, trial?: string, canTry?: Shipped) => {
+  const { isNew } = open('app/index.html', { shipped, stored, storage, trial, canTry }).pages;
   return { hosted: true, root: '../', isNew };
 };
 const kt21 = (page: Page, id?: string): Route => ({ edition: 'kt21', page, id });
@@ -575,20 +605,24 @@ test('kt21 pages in the app: nothing new reads or writes what the old pages save
     .filter((f) => /\.tsx?$/.test(f))
     // Not the file name ktdash21.ts
     .flatMap((f) => [...readFileSync(new URL(f, src), 'utf8').matchAll(/ktdash21\.(?!ts\b)[\w.]*/g)].map((m) => `${f}: ${m[0]}`));
-  assert.deepEqual(found, ['store/settings.ts: ktdash21.username']); // the player's name, shared with the old pages on purpose
+  // The player's name, shared with the old pages on purpose, and the Into the Dark switch of the old Rules page, which is only read
+  assert.deepEqual(found, ['store/settings.ts: ktdash21.username', 'store/settings.ts: ktdash21.rules.itd']);
 });
 
-/** Rules of the old page that a book lacks, once its page has moved: links and bookmarks to them would find nothing. */
-const missingKeys = (book: RuleBook, shipped: Shipped) => (shipped.rules ? ruleKeys().filter((key) => !findRule(book, key)) : []);
+/** Rules of the old page that a book lacks, once its page has moved or can be tried: links and bookmarks to them would find nothing. */
+const missingKeys = (book: RuleBook, shipped: Shipped, canTry = OFF) => (shipped.rules || canTry.rules ? ruleKeys().filter((key) => !findRule(book, key)) : []);
 
-test('kt21 pages in the app: the Rules page moves only when it has every rule of the old one', () => {
-  assert.deepEqual(missingKeys(KT21_RULES, open('index.html').pages.shipped), []);
+test('kt21 pages in the app: the Rules page moves, or is tried, only when it has every rule of the old one', () => {
+  const asIs = open('index.html').pages;
+  assert.ok(asIs.shipped.rules || asIs.canTry.rules, 'the guard looks');
+  assert.deepEqual([...missingKeys(KT21_RULES, asIs.shipped, asIs.canTry)], []); // a copy: the list is made in another vm context
   // The guard works: it misses a section taken out of the book (the first that the old page has too), and only then
   const first = KT21_RULES.sections.find((section) => ruleKeys().includes(section.id))!;
   const without = { ...KT21_RULES, sections: KT21_RULES.sections.filter((section) => section !== first) };
   assert.ok(missingKeys(without, ALL_NEW).includes(first.id));
   assert.ok(!missingKeys(KT21_RULES, ALL_NEW).includes(first.id));
   assert.deepEqual(missingKeys(without, { rules: false, factions: true }), []);
+  assert.ok(missingKeys(without, OFF, { rules: true, factions: false }).includes(first.id));
 });
 
 // The part a person can touch: the setting on settings.html and the line on an old page, on a made-up page
@@ -611,11 +645,11 @@ function marked({ newButton, oldButton }: MadePage): string {
 }
 
 /** The one line on the page, straight under the title, and its link. */
-function theLine(made: MadePage) {
+function theLine(made: MadePage, text = 'This is the old page. Try the new page') {
   const [line, ...more] = made.lines();
   assert.ok(line && !more.length, 'one line');
   assert.equal(made.title.nextSibling, line, 'straight after the title');
-  assert.equal(line.textContent, 'This is the old page. Try the new page');
+  assert.equal(line.textContent, text);
   for (const name of ['kt-switch-line', 'small', 'greytext', 'center', 'noprint', 'm-0']) assert.ok(line.className.split(' ').includes(name), name);
   const [link] = made.links();
   return { link, href: () => link.getAttribute('href') };
@@ -632,7 +666,10 @@ test('kt21 pages, controls: none while nothing is shipped', () => {
     for (const stored of [undefined, 'old', 'new']) {
       const { made, kept } = load(`${page}?old=1`, { stored });
       noControls(made, page);
-      assert.deepEqual([made.listeners.size, made.windowListeners.size], [0, 0], page);
+      // Settings waits for five taps on its title, because a page can be tried on one device (see the trial below)
+      const settings = page === 'settings.html';
+      assert.deepEqual([[...made.listeners.keys()], made.windowListeners.size, made.title.taps.length], settings ? [['DOMContentLoaded'], 0, 1] : [[], 0, 0], page);
+      assert.deepEqual(made.body.children, [made.title, made.content], page);
       assert.equal(kept.get(KEY), stored);
     }
   }
@@ -733,4 +770,265 @@ test('kt21 pages, controls: settings.html has the setting, hidden until the scri
   assert.equal(block.match(/<h5>/g)?.length, 1, 'the last block of the Display settings');
   assert.deepEqual([...block.matchAll(/<button type="button"[^>]*data-kt21-pages="(\w+)"/g)].map((m) => m[1]), ['new', 'old']);
   assert.ok(!block.includes('ng-'));
+});
+
+// Trying a page on one device before it is shipped: `canTry` and TRIAL_KEY in js/kt21-pages.js. Only the first test follows
+// what is committed there; the others bring their own values, so letting another page be tried changes one test.
+
+const TRIED = { shipped: OFF, canTry: { rules: true, factions: false } };
+/** What a device may hold that does not mean "on". */
+const NOT_ON = [undefined, '0', 'true', 'on', '', ' 1', '11'];
+const CHOICES = [undefined, 'old', 'new'];
+
+/** The setting the script built, or nothing; `marked` is the button that shows the state in force. */
+function theTrial(made: MadePage) {
+  const block = made.document.getElementById('kt21Trial');
+  if (!block) return null;
+  const [off, on, ...more] = block.children.filter((c) => c.tag === 'button');
+  assert.ok(off && on && !more.length, 'two buttons');
+  const state = (b: FakeNode) => `${b.className} ${b.getAttribute('aria-pressed')}`;
+  const [yes, no] = ['btn h3 btn-primary true', 'btn h3 btn-secondary false'];
+  const marked = state(off) === yes && state(on) === no ? 'off' : state(on) === yes && state(off) === no ? 'on' : `${state(off)} / ${state(on)}`;
+  return { block, off, on, marked };
+}
+
+function tap(made: MadePage, times: number) {
+  for (let i = 0; i < times; i++) made.fire('click', made.title);
+}
+
+test('kt21 pages, trial: as committed, Rules can be tried, Factions cannot, and no device tries anything unless it asked', () => {
+  assert.match(SOURCE, /canTry = \{ rules: true, factions: false \}/);
+  const { pages, kept } = open('index.html');
+  assert.deepEqual({ ...pages.canTry }, { rules: true, factions: false });
+  assert.equal(pages.TRIAL_KEY, TRIAL_KEY);
+  assert.notEqual(pages.TRIAL_KEY, pages.KEY);
+  assert.equal(pages.trying(), false);
+  for (const page of ['rules', 'factions', undefined, 'settings', 'constructor']) assert.equal(pages.onTrial(page), false, page);
+  assert.equal(kept.size, 0);
+});
+
+test('kt21 pages, trial: a page is on trial only when it can be tried, is not shipped, the device asked, and it is not opened from disk', () => {
+  let cases = 0;
+  for (const shipped of STATES) for (const canTry of STATES) for (const trial of [...NOT_ON, '1']) for (const stored of CHOICES) {
+    for (const storage of ['works', 'blocked', 'refuses'] as const) {
+      for (const from of ['https://example.test/index.html', 'http://127.0.0.1:8348/index.html', 'file:///C:/ktdash/index.html']) {
+        cases++;
+        const { pages } = open(from, { shipped, canTry, trial, stored, storage });
+        const note = JSON.stringify({ shipped, canTry, trial, stored, storage, from });
+        const works = storage === 'works';
+        const disk = from.startsWith('file:');
+        const trying = works && trial === '1';
+        assert.equal(pages.trying(), trying, note);
+        for (const page of ['rules', 'factions'] as const) {
+          const onTrial = !shipped[page] && canTry[page] && trying && !disk;
+          assert.equal(pages.onTrial(page), onTrial, note);
+          assert.equal(pages.isNew(page), (shipped[page] || onTrial) && !(works && stored === 'old') && !disk, note);
+        }
+        for (const other of [undefined, 'settings', 'constructor']) {
+          assert.deepEqual([pages.onTrial(other), pages.isNew(other)], [false, false], note);
+        }
+      }
+    }
+  }
+  assert.equal(cases, 3456);
+});
+
+test('kt21 pages, trial: turning it on stores one key, turning it off removes it, and blocked storage does not throw', () => {
+  const { pages, kept } = open('index.html', TRIED);
+  pages.tryOut(true);
+  assert.deepEqual([...kept], [[TRIAL_KEY, '1']]);
+  assert.deepEqual([pages.trying(), pages.onTrial('rules'), pages.isNew('rules')], [true, true, true]);
+  pages.choose('old');
+  assert.deepEqual([pages.onTrial('rules'), pages.isNew('rules')], [true, false]);
+  pages.tryOut(false);
+  assert.deepEqual([...kept], [[KEY, 'old']]);
+  assert.equal(pages.trying(), false);
+  for (const other of ['1', 1, 'on', undefined, null]) {
+    pages.tryOut(other as unknown as boolean);
+    assert.deepEqual([...kept], [[KEY, 'old']], String(other));
+  }
+  for (const storage of ['blocked', 'refuses'] as const) {
+    const stuck = open('index.html', { ...TRIED, storage }).pages;
+    assert.doesNotThrow(() => { stuck.tryOut(true); stuck.tryOut(false); stuck.tryOut(true); });
+    assert.deepEqual([stuck.trying(), stuck.isNew('rules')], [false, false]);
+  }
+});
+
+test('kt21 pages, trial: with the trial on, the old Rules page hands over once, and the Factions pages stay in both halves', () => {
+  const on = { ...TRIED, trial: '1' };
+  const did = (address: string, options: Parameters<typeof open>[1] = on) => {
+    const { replaced, rewritten } = open(address, options);
+    return [replaced, rewritten];
+  };
+  const there = [[site('app/index.html#kt21/rules/cover')], []];
+  assert.deepEqual(did('rules.html#cover'), there);
+  assert.deepEqual(did('rules.html#cover', { ...on, stored: 'new' }), there);
+  const elsewhere = ['compendium.html', 'faction.html?fa=IMP', 'killteam.html?fa=IMP&kt=KAS', 'settings.html', 'index.html', 'app/index.html#kt21/rules/cover', 'file:///C:/ktdash/rules.html'];
+  for (const address of elsewhere) assert.deepEqual(did(address), [[], []], address);
+
+  assert.deepEqual(did('rules.html?old=1#cover'), [[], []], 'the address keeps old=1, or a reload would leave the old page');
+  assert.deepEqual(did('rules.html#cover', { ...on, stored: 'old' }), [[], []]);
+  assert.deepEqual(did('rules.html?old=1#cover', { ...on, stored: 'old' }), [[], [site('rules.html#cover')]]);
+  for (const trial of NOT_ON) assert.deepEqual(did('rules.html#cover', { ...TRIED, trial }), [[], []], trial);
+  assert.deepEqual(did('rules.html#cover', { ...on, canTry: OFF }), [[], []]);
+
+  // The app's half, and the old pages it sends to
+  const app = hosted(TRIED.shipped, undefined, undefined, '1', TRIED.canTry);
+  const stay: [Route, string][] = [
+    [kt21('factions'), 'compendium.html'], [kt21('faction', 'IMP'), 'faction.html?fa=IMP'], [kt21('team', 'IMP-KAS'), 'killteam.html?fa=IMP&kt=KAS'],
+  ];
+  for (const [route, old] of stay) {
+    assert.equal(isHere(route, true, app.isNew), false, old);
+    assert.equal(addressOf(route, app), `../${old}`);
+    for (const address of [old, oldPage(route, true)]) {
+      const { made, replaced } = load(address, on);
+      assert.deepEqual([made.lines(), replaced], [[], []], address);
+    }
+  }
+});
+
+test('kt21 pages, trial: both halves agree, for every rule, on a device that tries and on one that does not', () => {
+  const keys = ruleKeys();
+  assert.equal(keys.length, 181);
+  for (const stored of CHOICES) {
+    const tries = hosted(TRIED.shipped, stored, undefined, '1', TRIED.canTry);
+    const doesNot = hosted(TRIED.shipped, stored, undefined, undefined, TRIED.canTry);
+    const moved = stored !== 'old';
+    for (const route of [kt21('rules'), ...keys.map((key) => kt21('rules', key))]) {
+      const old = oldPage(route);
+      const note = `${old} ${stored}`;
+      assert.equal(isHere(route, true, tries.isNew), moved, note);
+      assert.equal(addressOf(route, tries), moved ? routeHref(route) : `../${old}`, note);
+      assert.deepEqual(open(old, { ...TRIED, stored, trial: '1' }).replaced, moved ? [site(`app/index.html${routeHref(route)}`)] : [], note);
+      assert.equal(isHere(route, true, doesNot.isNew), false, note);
+      assert.equal(addressOf(route, doesNot), `../${old}`, note);
+      assert.deepEqual(open(old, { ...TRIED, stored }).replaced, [], note);
+    }
+  }
+});
+
+test('kt21 pages, trial: its setting is on no page unless someone asked for it', () => {
+  for (const end of ['', '?old=1', '?try=0', '?try', '?try=11', '?retry=1', '?try=true', '#try=1', '?Try=1']) {
+    for (const stored of CHOICES) {
+      const { made, kept, reloaded } = load(`settings.html${end}`, { ...TRIED, stored });
+      assert.equal(theTrial(made), null, end);
+      assert.equal(made.block.hidden, true, end);
+      assert.equal(made.content.children.length, 1, end);
+      assert.deepEqual([...kept], stored === undefined ? [] : [[KEY, stored]], end);
+      assert.deepEqual(reloaded, [], end);
+    }
+  }
+  const others = ['rules.html?try=1', 'compendium.html?try=1', 'faction.html?fa=IMP&try=1', 'killteam.html?fa=IMP&kt=KAS&try=1', 'index.html?try=1', 'app/index.html?try=1#kt21/settings', 'file:///C:/ktdash/settings.html?try=1'];
+  for (const address of others) {
+    const { made, kept } = load(address, TRIED);
+    assert.equal(made.title.taps.length, 0, address);
+    tap(made, 6);
+    assert.equal(theTrial(made), null, address);
+    assert.equal(kept.size, 0, address);
+  }
+});
+
+test('kt21 pages, trial: try=1 in the address of Settings shows the setting, which says the pages are not finished', () => {
+  for (const address of ['settings.html?try=1', 'settings?try=1', 'settings.html?old=1&try=1', 'ktdash/settings.html?try=1#display']) {
+    const { made, kept, reloaded } = load(address, TRIED);
+    const { block, off, on, marked: state } = theTrial(made)!;
+    assert.equal(made.block.nextSibling, block, address);
+    assert.equal(made.content.children.length, 2, address);
+    assert.equal(block.className, 'col-12 col-md-6 m-0 p-0');
+    assert.deepEqual(block.children.filter((c) => c.tag === 'h5').map((c) => c.textContent), ['Unfinished Pages']);
+    for (const words of ['on this device only', 'not finished', 'Off puts everything back']) assert.ok(block.textContent.includes(words), words);
+    assert.deepEqual([off, on].map((b) => [b.getAttribute('type'), b.getAttribute('data-kt21-trial'), b.textContent]), [['button', 'off', 'Off'], ['button', 'on', 'On']]);
+    assert.equal(state, 'off', address);
+    assert.equal(made.block.hidden, true, address);
+    assert.deepEqual([kept.size, reloaded.length], [0, 0], address);
+  }
+});
+
+test('kt21 pages, trial: five taps on the title of Settings show the setting too, and four do not', () => {
+  const { made, kept, reloaded } = load('settings.html', TRIED);
+  tap(made, 4);
+  assert.equal(theTrial(made), null);
+  made.fire('click', made.content);
+  assert.equal(theTrial(made), null, 'a tap elsewhere is not counted');
+  tap(made, 1);
+  assert.equal(theTrial(made)?.marked, 'off');
+  tap(made, 7);
+  assert.equal(made.content.children.length, 2, 'still one block');
+  assert.deepEqual([kept.size, reloaded.length], [0, 0]);
+});
+
+test('kt21 pages, trial: On and Off store or remove the one key, load the page again, and leave every other key alone', () => {
+  const also: [string, string][] = [
+    ['ktdash21.db', '{"app":"ktdash","version":1,"rosters":[{"rosterid":"r1"}],"operatives":[],"tacops":[]}'], ['ktdash21.settings', '{"display":"card"}'],
+    ['ktdash21.username', 'Someone'], ['kt-app.settings', '{"textSize":"large"}'], ['ktdash.home-screen-hint', '1'],
+  ];
+  const asked = load('settings.html?try=1', { ...TRIED, also });
+  asked.made.fire('click', theTrial(asked.made)!.on.children[0]); // the icon in the button
+  assert.deepEqual([...asked.kept], [...also, [TRIAL_KEY, '1']]);
+  assert.equal(asked.reloaded.length, 1);
+
+  const { made, kept, reloaded } = load('settings.html', { ...TRIED, also, trial: '1' });
+  assert.equal(theTrial(made)?.marked, 'on');
+  assert.equal(made.block.hidden, false);
+  assert.equal(marked(made), 'new');
+  made.fire('click', made.oldButton);
+  assert.deepEqual([...kept], [...also, [TRIAL_KEY, '1'], [KEY, 'old']]);
+  assert.equal(reloaded.length, 0);
+  made.fire('click', theTrial(made)!.off);
+  assert.deepEqual([...kept], [...also, [KEY, 'old']]);
+  assert.equal(reloaded.length, 1);
+
+  const back = load('settings.html', { ...TRIED, also, trial: '1' });
+  back.made.fire('click', theTrial(back.made)!.off);
+  assert.deepEqual([...back.kept], also);
+
+  for (const storage of ['blocked', 'refuses'] as const) {
+    const stuck = load('settings.html?try=1', { ...TRIED, storage });
+    assert.doesNotThrow(() => stuck.made.fire('click', theTrial(stuck.made)!.on));
+    assert.equal(theTrial(stuck.made)?.marked, 'off');
+    assert.equal(stuck.pages.trying(), false);
+  }
+});
+
+test('kt21 pages, trial: while it is on, Settings always shows it and the old Rules page says the new one is not finished', () => {
+  const on = { ...TRIED, trial: '1' };
+  for (const address of ['settings.html', 'settings.html?old=1', 'settings.html?try=0']) {
+    const { made } = load(address, on);
+    assert.equal(theTrial(made)?.marked, 'on', address);
+    assert.equal(made.title.taps.length, 0, address);
+  }
+  const unfinished = 'This is the old page. Try the new page (not finished)';
+  assert.equal(theLine(load('rules.html', { ...on, stored: 'old' }).made, unfinished).href(), 'app/index.html#kt21/rules');
+  const { made, kept, replaced } = load('rules.html?old=1#cover', on);
+  const { link, href } = theLine(made, unfinished);
+  assert.equal(href(), 'app/index.html#kt21/rules/cover');
+  made.fire('click', link);
+  assert.deepEqual([...kept], [[TRIAL_KEY, '1'], [KEY, 'new']]);
+  assert.deepEqual(replaced, [site('app/index.html#kt21/rules/cover')]);
+
+  for (const stored of CHOICES) assert.deepEqual(load('rules.html?old=1', { ...TRIED, stored }).made.lines(), [], 'the trial is off');
+  theLine(load('rules.html?old=1', { ...on, shipped: { rules: true, factions: false } }).made); // shipped: the usual words
+});
+
+test('kt21 pages, trial: with no page left to try nothing is offered, but a trial left on can still be turned off', () => {
+  const rules = { rules: true, factions: false };
+  for (const state of [{ shipped: OFF, canTry: OFF }, { shipped: rules, canTry: rules }, { shipped: ALL_NEW, canTry: ALL_NEW }]) {
+    const note = JSON.stringify(state);
+    const { made } = load('settings.html?try=1', state);
+    assert.equal(made.title.taps.length, 0, note);
+    tap(made, 6);
+    assert.equal(theTrial(made), null, note);
+
+    const left = load('settings.html', { ...state, trial: '1' });
+    assert.equal(theTrial(left.made)?.marked, 'on', note);
+    assert.deepEqual([left.pages.onTrial('rules'), left.pages.onTrial('factions')], [false, false], note);
+    left.made.fire('click', theTrial(left.made)!.off);
+    assert.deepEqual([left.kept.size, left.reloaded.length], [0, 1], note);
+  }
+});
+
+test('kt21 pages, trial: the script names two keys of its own and none that a visitor saved', () => {
+  assert.deepEqual([...SOURCE.matchAll(/['"`](ktdash[^'"`]*)['"`]/g)].map((m) => m[1]).filter((k, i, all) => all.indexOf(k) === i), [KEY, TRIAL_KEY]);
+  for (const word of ['ktdash21', 'kt-app.', 'indexedDB', 'sessionStorage', 'document.cookie', 'innerHTML']) assert.ok(!SOURCE.includes(word), word);
+  assert.deepEqual([...SOURCE.matchAll(/localStorage\.(\w+)/g)].map((m) => m[1]), ['getItem', 'setItem', 'getItem', 'setItem', 'removeItem']);
 });

@@ -8,6 +8,13 @@
  * one. The line on the new page, which leads back here, is kt-app/src/ui/components/OldPageLink.tsx.
  * A page opened from disk gets neither, because the new pages can't be shown from there.
  *
+ * One device can try a page before it is shipped (the trial, kept in localStorage under TRIAL_KEY: '1' or nothing).
+ * A page that `canTry` lists and `shipped` does not is then new for that device, as if it were shipped, and says
+ * that it is not finished. The setting that turns the trial on is built here and is in no page. It shows on
+ * settings.html in three ways: with try=1 in the address, after five taps on the title, and for as long as the
+ * trial is on. To let a page be tried, set its entry in `canTry` to true, and only once the app shows something
+ * for it on the published site.
+ *
  * To put an old page back for everyone: set its entry in `shipped` to false, run
  * node kt-app/scripts/site-sw.ts, and commit both files (this one and sw.js). Visitors get it on
  * their second visit.
@@ -20,7 +27,10 @@
 	'use strict';
 
 	var KEY = 'ktdash.kt21-pages';
+	var TRIAL_KEY = 'ktdash.kt21-trial';
 	var shipped = { rules: false, factions: false };
+	// Built, showing something, and not yet in `shipped`: such a page can be tried on one device (see the header)
+	var canTry = { rules: true, factions: false };
 	// compendium, faction and killteam link to each other, so they move together
 	var PAGES = { rules: 'rules', compendium: 'factions', faction: 'factions', killteam: 'factions' };
 
@@ -39,8 +49,28 @@
 		} catch (e) { /* storage is blocked */ }
 	}
 
+	function trying() {
+		try {
+			return window.localStorage.getItem(TRIAL_KEY) === '1';
+		} catch (e) {
+			return false; // storage is blocked
+		}
+	}
+
+	function tryOut(on) {
+		try {
+			if (on === true) window.localStorage.setItem(TRIAL_KEY, '1');
+			else window.localStorage.removeItem(TRIAL_KEY);
+		} catch (e) { /* storage is blocked */ }
+	}
+
+	// A page that is not shipped, and that this device gets anyway because it asked
+	function onTrial(page) {
+		return shipped[page] !== true && canTry[page] === true && window.location.protocol !== 'file:' && trying();
+	}
+
 	function isNew(page) {
-		return shipped[page] === true && choice() !== 'old' && window.location.protocol !== 'file:';
+		return (shipped[page] === true || onTrial(page)) && choice() !== 'old' && window.location.protocol !== 'file:';
 	}
 
 	// "/rules.html" or "/rules" gives "rules"; the web server answers to both
@@ -84,9 +114,14 @@
 
 	window.KT21Pages = {
 		KEY: KEY,
+		TRIAL_KEY: TRIAL_KEY,
 		shipped: shipped,
+		canTry: canTry,
 		choice: choice,
 		choose: choose,
+		trying: trying,
+		tryOut: tryOut,
+		onTrial: onTrial,
 		isNew: isNew,
 		pageOf: pageOf,
 		appAddress: appAddress
@@ -118,7 +153,7 @@
 			var line = doc.createElement('p');
 			line.className = 'kt-switch-line small greytext center noprint m-0';
 			var link = doc.createElement('a');
-			link.textContent = 'Try the new page';
+			link.textContent = onTrial(pageOf(here.pathname)) ? 'Try the new page (not finished)' : 'Try the new page';
 			link.setAttribute('href', newAddress());
 			link.setAttribute('data-kt21-try', '');
 			line.appendChild(doc.createTextNode('This is the old page. '));
@@ -153,15 +188,77 @@
 				// Back to this page from the browser's memory, the choice may have changed
 				window.addEventListener('pageshow', mark);
 			}
-			var added = shipped[pageOf(here.pathname)] === true && addLine();
+			var mine = pageOf(here.pathname);
+			var added = (shipped[mine] === true || onTrial(mine)) && addLine();
 			if (!setting && !added) return;
 			doc.addEventListener('click', press);
 			doc.addEventListener('auxclick', press);
 		});
 	}
 
-	var moved = Object.keys(shipped).some(function (p) { return shipped[p] === true; });
+	var moved = Object.keys(shipped).some(function (p) { return shipped[p] === true || onTrial(p); });
 	if (window.document && moved && window.location.protocol !== 'file:') offer(window.document);
+
+	// The setting of the trial. It is built here and is in no page, so nobody meets it by accident: it shows on
+	// settings.html to whoever has try=1 in the address or taps the title five times (the Home Screen app has no
+	// address bar), and for as long as the trial is on, so that it can always be turned off.
+	function offerTrial(doc) {
+		var here = window.location;
+		var open = Object.keys(canTry).some(function (p) { return canTry[p] === true && shipped[p] !== true; });
+		if (!open && !trying()) return;
+		var asked = here.search.replace(/^\?/, '').split('&').indexOf('try=1') >= 0;
+
+		function button(which, icon, label) {
+			var b = doc.createElement('button');
+			var on = (which === 'on') === trying();
+			b.setAttribute('type', 'button');
+			b.className = 'btn h3 ' + (on ? 'btn-primary' : 'btn-secondary');
+			b.setAttribute('style', 'width: 120px;');
+			b.setAttribute('aria-pressed', String(on));
+			b.setAttribute('data-kt21-trial', which);
+			var i = doc.createElement('i');
+			i.className = 'pointer fas ' + icon + ' fa-fw';
+			b.appendChild(i);
+			b.appendChild(doc.createElement('br'));
+			b.appendChild(doc.createTextNode(label));
+			return b;
+		}
+
+		function show() {
+			var after = doc.getElementById('kt21Pages');
+			if (!after || doc.getElementById('kt21Trial')) return;
+			var block = doc.createElement('div');
+			block.className = 'col-12 col-md-6 m-0 p-0';
+			block.setAttribute('id', 'kt21Trial');
+			var title = doc.createElement('h5');
+			title.textContent = 'Unfinished Pages';
+			block.appendChild(title);
+			block.appendChild(doc.createTextNode('For testing, on this device only. On opens the new Kill Team 2021 pages that are not finished: they can be wrong or incomplete. Off puts everything back as it was. Your rosters are the same either way.'));
+			block.appendChild(doc.createElement('br'));
+			block.appendChild(button('off', 'fa-times', 'Off'));
+			block.appendChild(doc.createTextNode(' '));
+			block.appendChild(button('on', 'fa-flask', 'On'));
+			block.appendChild(doc.createElement('br'));
+			block.appendChild(doc.createElement('br'));
+			after.parentNode.insertBefore(block, after.nextSibling);
+			doc.addEventListener('click', function (event) {
+				var pressed = event.target.closest('[data-kt21-trial]');
+				if (!pressed) return;
+				tryOut(pressed.getAttribute('data-kt21-trial') === 'on');
+				here.reload(); // the whole page again: the setting above and the buttons follow the new state
+			});
+		}
+
+		doc.addEventListener('DOMContentLoaded', function () {
+			if (trying() || asked) return show();
+			// On the title itself: an iPhone sends no click from a heading to a listener on the document
+			var title = doc.querySelector('h1.orange');
+			var taps = 0;
+			if (title) title.addEventListener('click', function () { if (++taps === 5) show(); });
+		});
+	}
+
+	if (window.document && nameOf(window.location.pathname) === 'settings' && window.location.protocol !== 'file:') offerTrial(window.document);
 
 	var at = window.location;
 	var page = pageOf(at.pathname);
