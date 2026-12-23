@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { EDITION_LABEL, type Edition } from '../../core/types.ts';
 import { ruleset } from '../../rulesets/index.ts';
-import { HOSTED, KTDASH, ROOT } from '../../site.ts';
+import { HOSTED, KTDASH, ROOT, mapsOf } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref, type Page } from '../../store/route.ts';
 import { Icon } from '../components/ui.tsx';
@@ -56,7 +56,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
   useTitle('Home');
   const to = (page: Page) => routeHref({ edition, page });
   const { short } = ruleset(edition);
-  const maps = !HOSTED ? to('maps') : edition === 'kt24' ? KTDASH.mapsKt24 : undefined;
+  const maps = HOSTED ? mapsOf(edition) : to('maps');
   return (
     <>
       <div
@@ -80,10 +80,9 @@ export function HomeScreen({ edition }: { edition: Edition }) {
           <Tile icon="book" title="Rules" href={to('rules')} about="Search the rules, or click an underlined term to see the rule it refers to." />
           <Tile icon="palette" title="Painting" href={to('paint')} about="Colour schemes for every faction, painting guides for single models, and a paint library." />
           <Tile icon="dice-d6" title="Dice Calculator" href={to('dice')} about="Pick the attacker, the weapon and the target, and see the odds." />
-          {maps && <Tile icon="map" title="Maps" href={maps} about="Killzone maps: measure, place range rings and line up your operatives." />}
+          <Tile icon="map" title="Maps" href={maps} about="Killzone maps: measure, place range rings and line up your operatives, or print terrain templates." />
           {HOSTED && <Tile icon="signature" title="Names" href={KTDASH.names} about="Random names for your operatives." />}
           <Tile icon="cogs" title="Settings" href={to('settings')} about="Player name, display and game options, dashboard defaults and backups." />
-          {HOSTED && !maps && <Tile icon="far question-circle" title="About & Help" href={KTDASH.about} about="How to use this app, and where its data comes from." />}
         </div>
       </div>
     </>

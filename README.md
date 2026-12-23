@@ -14,7 +14,7 @@ version of KTDash limited to the 2021 edition of the game.
 - **Spec Ops** (narrative play): Battle Honours (rolled or chosen from the specialism and kill
   team tables), Battle Scars, Casualty and Recovery tests, and an After the Battle step on the
   Dashboard.
-- **Maps**: 220 killzone maps from the Kill Team 2021 books and the Turning Point Tactics and CYRAC map packs. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
+- **Maps**: 631 killzone maps for KT18, KT21 and KT24, from the books and from community map packs, and true-size terrain templates to print. Measure in inches and the ▲ ● ■ ⬠ ranges, place range rings and tokens
   (including your roster's operatives at their base sizes), and roll a random map,
   Critical Ops game or killzone layout (with simple shapes or a killzone's own terrain set).
 - **Rules**: a searchable rules reference (sequence of play, actions, orders, cover, weapon

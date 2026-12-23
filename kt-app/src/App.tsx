@@ -3,7 +3,7 @@ import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { syncBundledPacks } from './data/packs.ts';
 import { ruleset } from './rulesets/index.ts';
-import { HOSTED, KTDASH, ROOT } from './site.ts';
+import { HOSTED, KTDASH, ROOT, mapsOf } from './site.ts';
 import { useApp } from './store/appStore.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
@@ -51,7 +51,6 @@ function Nav({ route }: { route: Route }) {
   // The dashboard link goes back to the game you were playing
   const hrefOf = (p: Page) => routeHref({ edition, page: p, id: p === 'dashboard' && page !== p && match?.edition === edition ? match.id : undefined });
   const inKtDash = HOSTED && edition === 'kt21';
-  const items = NAV.filter((n) => !(HOSTED && n.page === 'maps' && edition === 'kt18'));
   return (
     <nav className="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
       <a className="navbar-brand" href={inKtDash ? KTDASH.home : routeHref({ edition, page: 'home' })}>
@@ -72,9 +71,9 @@ function Nav({ route }: { route: Route }) {
       </button>
       <div className={cx('navbar-collapse collapse', open && 'show')} id="navbarNav">
         <ul className="navbar-nav ms-auto">
-          {items.map((n) => {
+          {NAV.map((n) => {
             const active = n.page === page || !!n.also?.includes(page);
-            const elsewhere = inKtDash ? KT21_PAGES[n.page] : HOSTED && n.page === 'maps' ? KTDASH.maps : undefined;
+            const elsewhere = HOSTED && n.page === 'maps' ? mapsOf(edition) : inKtDash ? KT21_PAGES[n.page] : undefined;
             return (
               <li key={n.page} className="nav-item">
                 <a className={cx('nav-link', active && 'active')} aria-current={active ? 'page' : undefined} href={elsewhere ?? hrefOf(n.page)} onClick={() => setOpen(false)}>

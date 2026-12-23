@@ -15,9 +15,10 @@ export const KTDASH = {
   rosters: '../rosters.html',
   dashboard: '../dashboard.html',
   maps: '../maps.html',
-  /** The Approved Ops layouts. */
-  mapsKt24: '../maps.html#search=CYRAC',
   rules: '../rules.html',
   names: '../name.html',
   about: '../about.html',
 } as const;
+
+/** The Maps page, showing one edition's maps. */
+export const mapsOf = (edition: string) => `${KTDASH.maps}#${edition}`;

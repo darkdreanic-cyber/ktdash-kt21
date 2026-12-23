@@ -499,3 +499,142 @@
 		display: none !important;
 	}
 }
+
+/* Who made a community map or terrain set */
+.mt-credit {
+	padding: 0 8px 3px;
+	font-size: 0.8em;
+	color: var(--greytext);
+}
+
+.mt-credit:empty {
+	display: none;
+}
+
+.mt-credit a,
+.mt-kitcredit a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.mt-kitcredit {
+	margin-top: 4px;
+}
+
+/* Template sheets: shown in place of the board, and all that is printed from this page */
+.mt-sheets {
+	display: none;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 12px;
+	background: #0d0d0d;
+}
+
+.mt-wrap.templates .mt-sheets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	justify-content: center;
+	align-content: flex-start;
+}
+
+.mt-wrap.templates .mt-stage,
+.mt-wrap.templates .mt-title,
+.mt-wrap.templates .mt-credit,
+.mt-wrap.templates .mt-help,
+.mt-wrap.templates .mt-toolbar .mt-group {
+	display: none;
+}
+
+.mt-sheet {
+	display: block;
+	width: min(100%, 480px);
+	height: auto;
+	background: #fff;
+}
+
+.mt-tpl {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 3px 0;
+	border-bottom: 1px solid #333;
+	line-height: 1.15;
+}
+
+.mt-tpl img {
+	width: 46px;
+	height: 36px;
+	object-fit: contain;
+	flex: none;
+	background: #b9beb7;
+	border-radius: 2px;
+}
+
+.mt-tpl span {
+	flex: 1;
+}
+
+.mt-tpl small {
+	color: var(--greytext);
+}
+
+.mt-tpl input {
+	width: 58px;
+	flex: none;
+}
+
+@media print {
+	html,
+	body.mt-body {
+		background: #fff !important;
+		zoom: 1;	/* styles.css halves everything for the cards; templates are true size */
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	body.mt-body > *:not(.mt-wrap),
+	.mt-side,
+	.mt-main > *:not(.mt-sheets) {
+		display: none !important;
+	}
+
+	.mt-wrap {
+		display: block !important;
+		height: auto !important;
+		min-height: 0;
+		overflow: visible;
+	}
+
+	.mt-main {
+		display: block;
+		background: #fff;
+	}
+
+	.mt-wrap .mt-sheets,
+	.mt-wrap.templates .mt-sheets {
+		display: block;
+		padding: 0;
+		overflow: visible;
+		background: #fff;
+	}
+
+	.mt-sheet {
+		width: var(--w);
+		height: var(--h);
+		max-width: none;
+		break-after: page;
+		break-inside: avoid;
+	}
+
+	.mt-sheet:last-child {
+		break-after: auto;
+	}
+}
+
+/* Parts of the page that the edition on show has no use for */
+.mt-side .hidden,
+#navbarNav .hidden {
+	display: none;
+}

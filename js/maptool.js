@@ -1,9 +1,10 @@
 /*
  * KTDash Offline: killzone map tool (maps.html).
  *
- * Shows the killzone maps taken from your own Kill Team 2021 books (see extract_maps.py)
- * and generated killzones, with measuring, range rings and tokens. Tokens, rings and edge
- * adjustments are kept in this browser, per map.
+ * Shows the killzone maps of the three editions' books and of community map packs (see
+ * kt-app/scripts/import/maps), and generated killzones, with measuring, range rings and tokens.
+ * Tokens, rings and edge adjustments are kept in this browser, per map. maps.html#kt18, #kt21
+ * and #kt24 show one edition's maps. The template sheets are in js/templates.js.
  */
 (function (global) {
 	'use strict';
@@ -30,6 +31,12 @@
 	];
 	var ZONE_NAMES = { long: 'Long edges', short: 'Short edges', corners: 'Corners', diagonal: 'Diagonal' };
 	var DENSITY_NAMES = { sparse: 'Light terrain', normal: 'Standard terrain', dense: 'Dense terrain' };
+
+	// The edition on show: '' is all of them (a search from another page)
+	var EDITIONS = ['kt18', 'kt21', 'kt24'];
+	var edition = 'kt21';
+	var packById = {};
+	DATA.packs.forEach(function (p) { packById[p.id] = p; });
 
 	// ------------------------------------------------------------------
 	// Helpers
@@ -120,13 +127,15 @@
 		var m = byId[id];
 		if (!m) return false;
 		var auto = { x: m.board[0], y: m.board[1], w: m.board[2], h: m.board[3] };
-		var pack = DATA.packs.filter(function (p) { return p.id === m.pack; })[0];
+		var pack = packById[m.pack] || {};
 		setMap({
-			keys: pack && pack.keys,
+			keys: pack.keys,
+			edition: pack.edition || 'kt21',
+			credit: pack.credit ? pack : null,
 			id: m.id,
 			kind: 'image',
 			title: m.title,
-			sub: m.packName + ' · page ' + m.page + ' · ' + m.killzone + ' killzone' + (m.note ? ' · ' + m.note : ''),
+			sub: m.packName + (m.page ? ' · page ' + m.page : '') + ' · ' + m.killzone + ' killzone' + (m.note ? ' · ' + m.note : ''),
 			W: m.size[0],
 			H: m.size[1],
 			auto: auto,
@@ -149,8 +158,10 @@
 		setMap({
 			id: genId(o),
 			kind: 'generated',
+			edition: edition || 'kt21',
+			credit: g.kit && g.kit.credit ? g.kit : null,
 			title: 'Generated killzone ' + o.seed,
-			sub: kz + ' · ' + ZONE_NAMES[g.zones] + ' drop zones · ' + g.markers.length + ' objective markers',
+			sub: kz + ' · ' + ZONE_NAMES[g.zones] + (edition === 'kt18' ? ' deployment' : ' drop') + ' zones · ' + g.markers.length + ' objective markers',
 			W: g.W + margin * 2,
 			H: g.H + margin * 2,
 			auto: { x: margin, y: margin, w: g.W, h: g.H },
@@ -162,19 +173,40 @@
 		markActive(null);
 	}
 
+	function lastKey() {
+		return edition === 'kt18' || edition === 'kt24' ? 'last.' + edition : 'last';
+	}
+
+	/* Who made a community map pack or terrain set, as its authors ask to be named */
+	function creditHtml(c) {
+		return '<i class="fas fa-users fa-fw"></i> ' + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">' + esc(c.credit) + '</a>' : esc(c.credit)) +
+			(c.licence === 'CC BY 4.0' ? ' · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>' + (c.pieces ? ', redrawn from its sizes' : ', cropped to the map') : '');
+	}
+
+	/* KT21 measures in shapes; the other editions only in inches */
+	function ringNames() {
+		var shapes = !cur || cur.edition === 'kt21';
+		Array.prototype.forEach.call($('mtRingSize').options, function (o) {
+			o.textContent = 'Ring ' + (shapes && o.getAttribute('data-shape') ? o.getAttribute('data-shape') + ' ' : '') + o.value + '"';
+		});
+	}
+
 	function setMap(map) {
 		cur = map;
 		st = load('state.' + map.id, null) || { tokens: [], rings: [] };
 		selected = null;
 		calib = null;
 		measure = null;
-		store('last', map.kind === 'generated' ? { gen: map.opts } : { id: map.id });
+		store(lastKey(), map.kind === 'generated' ? { gen: map.opts } : { id: map.id });
+		showTemplates(false);
 		// terrain key pages of a community map pack come first, so a long subtitle can't hide them
 		$('mtTitle').innerHTML = '<strong>' + esc(map.title) + '</strong>' +
 			(map.keys || []).map(function (k, i, all) {
 				return ' <a class="mt-key" href="maps/' + esc(k) + '" target="_blank" rel="noopener" title="Terrain rules and features for these maps">' +
 					'<i class="fas fa-key"></i> Terrain key' + (all.length > 1 ? ' ' + (i + 1) : '') + '</a>';
 			}).join('') + ' <span>' + esc(map.sub) + '</span>';
+		$('mtCredit').innerHTML = map.credit ? creditHtml(map.credit) : '';
+		ringNames();
 		$('mtEmpty').style.display = 'none';
 		$('mtCalibrate').classList.remove('active');
 		drawAll();
@@ -343,6 +375,7 @@
 	// Info box (measurements and the selected token)
 	// ------------------------------------------------------------------
 	function symbolsHtml(d) {
+		if (cur.edition !== 'kt21') return '';
 		return SYMS.map(function (s) {
 			return '<span class="mt-sym ' + (d <= s.inches + 1e-6 ? 'in' : 'out') + '" title="' + (d <= s.inches + 1e-6 ? 'Within ' : 'More than ') + s.inches + '&quot;">' + s.html + '</span>';
 		}).join('');
@@ -646,10 +679,29 @@
 	// ------------------------------------------------------------------
 	// Library
 	// ------------------------------------------------------------------
+	function inEdition(m) {
+		var p = packById[m.pack];
+		return !edition || ((p && p.edition) || 'kt21') === edition;
+	}
+
 	function killzones() {
 		var seen = {};
-		DATA.maps.forEach(function (m) { seen[m.killzone] = true; });
+		DATA.maps.filter(inEdition).forEach(function (m) { seen[m.killzone] = true; });
 		return Object.keys(seen);
+	}
+
+	/* The terrain sets offered in this edition; for the generator, without those that are only walls for a board's own grid */
+	function kits(generator) {
+		return Object.keys(KITS).map(function (id) { return KITS[id]; }).filter(function (k) {
+			return (!edition || k.editions.indexOf(edition) >= 0) && !(generator && k.templates);
+		}).sort(function (a, b) {   // this edition's own first
+			return (b.editions[0] === edition) - (a.editions[0] === edition);
+		});
+	}
+
+	/* A set's traits are worded for the edition of its book */
+	function traitsOf(p, kit) {
+		return edition && kit.editions[0] !== edition ? '' : p.traits;
 	}
 
 	function filtered() {
@@ -657,9 +709,10 @@
 		var pack = $('mtPack').value;
 		var q = $('mtSearch').value.trim().toLowerCase();
 		return DATA.maps.filter(function (m) {
+			if (!inEdition(m)) return false;
 			if (kz && m.killzone !== kz) return false;
-			if (pack && m.pack !== pack) return false;
-			if (q && (m.title + ' ' + m.packName).toLowerCase().indexOf(q) < 0) return false;
+			if (pack === 'community' ? !(packById[m.pack] || {}).community : pack && m.pack !== pack) return false;
+			if (q && (m.title + ' ' + m.packName + ' ' + m.killzone).toLowerCase().indexOf(q) < 0) return false;
 			return true;
 		});
 	}
@@ -670,14 +723,19 @@
 			return '<option value="' + esc(k) + '">' + esc(k) + '</option>';
 		}).join('');
 		var pk = $('mtPack');
-		pk.innerHTML = '<option value="">All books and map packs</option>' + DATA.packs.map(function (p) {
-			return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>';
-		}).join('');
+		var packs = DATA.packs.filter(function (p) { return !edition || p.edition === edition; });
+		function options(list) {
+			return list.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+		}
+		var community = packs.filter(function (p) { return p.community; });
+		pk.innerHTML = '<option value="">All books and map packs</option>' +
+			'<optgroup label="Books">' + options(packs.filter(function (p) { return !p.community; })) + '</optgroup>' +
+			(community.length ? '<optgroup label="Community"><option value="community">All community maps</option>' + options(community) + '</optgroup>' : '');
 	}
 
 	function renderList() {
 		var list = filtered();
-		$('mtCount').textContent = DATA.maps.length ? list.length + ' of ' + DATA.maps.length + ' maps' : '';
+		$('mtCount').textContent = DATA.maps.length ? list.length + ' of ' + DATA.maps.filter(inEdition).length + ' maps' : '';
 		var html = '';
 		var lastPack = '';
 		list.forEach(function (m) {
@@ -687,7 +745,7 @@
 			}
 			html += '<a class="mt-item' + (cur && cur.id === m.id ? ' active' : '') + '" href="#" data-id="' + esc(m.id) + '">' +
 				'<img loading="lazy" alt="" src="maps/' + esc(m.thumb) + '">' +
-				'<span><strong>' + esc(m.title) + '</strong><small>' + esc(m.killzone) + ' · p.' + m.page + '</small></span></a>';
+				'<span><strong>' + esc(m.title) + '</strong><small>' + esc(m.killzone) + (m.page ? ' · p.' + m.page : '') + '</small></span></a>';
 		});
 		if (!DATA.maps.length) {
 			html = '<div class="mt-none">No book maps in this copy of the app. Use the Random tab to generate killzones.</div>';
@@ -718,7 +776,7 @@
 		}
 		var m = pick(list);
 		openBookMap(m.id);
-		result('<div class="mt-pick"><strong>' + esc(m.title) + '</strong><br>' + esc(m.packName) + ', page ' + m.page + '</div>');
+		result('<div class="mt-pick"><strong>' + esc(m.title) + '</strong><br>' + esc(m.packName) + (m.page ? ', page ' + m.page : '') + '</div>');
 		closeSideOnSmall();
 	}
 
@@ -754,7 +812,7 @@
 	}
 
 	function legend() {
-		var kit = KITS[$('mtGenKillzone') ? $('mtGenKillzone').value : ''];
+		var kit = KITS[$('mtGenKillzone').value];
 		if (!kit) {
 			$('mtLegend').innerHTML =
 				'<span><i class="mt-sw mt-sw-heavy"></i>Heavy</span>' +
@@ -765,7 +823,7 @@
 		}
 		var seen = {};
 		var rows = kitPieces(kit).filter(function (p) {
-			var k = p.name + '|' + p.traits;
+			var k = p.name + '|' + p.traits + '|' + (kit.editions[0] === 'kt21' ? '' : p.id);
 			if (seen[k]) {
 				seen[k].n++;
 				return false;
@@ -777,8 +835,9 @@
 		$('mtLegend').innerHTML = '<div class="mt-kit"><strong>' + esc(kit.name) + '</strong> terrain set (' + esc(kit.book) + '):' +
 			'<ul>' + rows.map(function (p) {
 				return '<li><img src="maps/' + esc(p.image) + '" alt=""><span><strong>' + esc(p.name) + '</strong>' +
-					(p.legendCount.n > 1 ? ' &times;' + p.legendCount.n : '') + '<br><small>' + esc(p.traits) + '</small></span></li>';
-			}).join('') + '</ul>' + (kit.note || (kit.base && KITS[kit.base].note) ? '<small>' + esc(kit.note || KITS[kit.base].note) + '</small>' : '') + '</div>';
+					(p.legendCount.n > 1 ? ' &times;' + p.legendCount.n : '') + '<br><small>' + esc(traitsOf(p, kit)) + '</small></span></li>';
+			}).join('') + '</ul>' + (kit.note || (kit.base && KITS[kit.base].note) ? '<small>' + esc(kit.note || KITS[kit.base].note) + '</small>' : '') +
+			(kit.credit ? '<div class="mt-kitcredit">' + creditHtml(kit) + '</div>' : '') + '</div>';
 	}
 
 	function kitPieces(kit) {
@@ -1075,7 +1134,7 @@
 					}
 				}
 			});
-			pieces.push({ image: p.image, name: p.name, traits: p.traits, w: p.w, h: p.h, cx: (gx + f.w / 2) * S, cy: (gy + f.h / 2) * S, q: q });
+			pieces.push({ image: p.image, name: p.name, traits: traitsOf(p, kit), w: p.w, h: p.h, cx: (gx + f.w / 2) * S, cy: (gy + f.h / 2) * S, q: q });
 		}
 		// the cell where a feature goes so that its centre is mirrored from another one's
 		function mirrorCell(f, gx, gy, f2) {
@@ -1149,7 +1208,7 @@
 			var cx = z.reduce(function (s, p) { return s + p.x; }, 0) / z.length;
 			var cy = z.reduce(function (s, p) { return s + p.y; }, 0) / z.length;
 			var t = el('text', { x: cx, y: cy, 'font-size': 0.7, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'class': 'mt-gen-label' }, root);
-			t.textContent = (k === 0 ? 'Player A' : 'Player B') + ' drop zone';
+			t.textContent = (k === 0 ? 'Player A' : 'Player B') + (edition === 'kt18' ? ' deployment zone' : ' drop zone');
 		});
 		g.pieces.forEach(function (p) {
 			if (p.image) {
@@ -1160,7 +1219,7 @@
 				}, root);
 				im.setAttributeNS(XLINK, 'xlink:href', 'maps/' + p.image);
 				im.setAttribute('href', 'maps/' + p.image);
-				el('title', {}, im).textContent = p.name + ': ' + p.traits;
+				el('title', {}, im).textContent = p.name + (p.traits ? ': ' + p.traits : '');
 				return;
 			}
 			p.rects.forEach(function (r) {
@@ -1275,15 +1334,7 @@
 		stage = $('mtStage');
 		readout = $('mtReadout');
 
-		fillFilters();
-		renderList();
-		var kzSel = $('mtGenKillzone');
-		kzSel.innerHTML = '<option value="">Any terrain (shapes)</option>' + Object.keys(KITS).map(function (id) {
-			return '<option value="' + esc(id) + '">' + esc(KITS[id].name) + '</option>';
-		}).join('');
-		kzSel.parentNode.classList.toggle('hidden', !Object.keys(KITS).length);
-		kzSel.addEventListener('change', legend);
-		legend();
+		$('mtGenKillzone').addEventListener('change', legend);
 
 		$('mtKillzone').addEventListener('change', renderList);
 		$('mtPack').addEventListener('change', renderList);
@@ -1301,22 +1352,10 @@
 				Array.prototype.forEach.call(document.querySelectorAll('.mt-tab'), function (x) { x.classList.toggle('active', x === b); });
 				$('mtPanelLibrary').classList.toggle('hidden', b.getAttribute('data-tab') !== 'library');
 				$('mtPanelRandom').classList.toggle('hidden', b.getAttribute('data-tab') !== 'random');
+				$('mtPanelTemplates').classList.toggle('hidden', b.getAttribute('data-tab') !== 'templates');
+				showTemplates(b.getAttribute('data-tab') === 'templates');
 			});
 		});
-		// Links from other pages: maps.html#random, #library or #search=words open that part of the panel
-		var hash = global.location.hash.slice(1);
-		if (hash === 'random' || hash === 'library') {
-			document.querySelector('.mt-tab[data-tab="' + hash + '"]').click();
-			$('mtWrap').classList.add('side-open');
-			$('mtSideToggle').setAttribute('aria-expanded', 'true');
-		} else if (hash.indexOf('search=') === 0) {
-			try {
-				$('mtSearch').value = decodeURIComponent(hash.slice(7));
-			} catch (e) { /* malformed address */ }
-			renderList();
-			$('mtWrap').classList.add('side-open');
-			$('mtSideToggle').setAttribute('aria-expanded', 'true');
-		}
 		Array.prototype.forEach.call(document.querySelectorAll('.mt-tool'), function (b) {
 			b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
 		});
@@ -1394,14 +1433,86 @@
 		readout.addEventListener('click', onReadoutClick);
 		readout.addEventListener('input', onReadoutInput);
 
-		var last = load('last', null);
-		if (last && last.id && openBookMap(last.id)) return;
+		fromHash();
+		global.addEventListener('hashchange', fromHash);
+	}
+
+	function openSide() {
+		$('mtWrap').classList.add('side-open');
+		$('mtSideToggle').setAttribute('aria-expanded', 'true');
+	}
+
+	function openTab(name) {
+		document.querySelector('.mt-tab[data-tab="' + name + '"]').click();
+		openSide();
+	}
+
+	/* The address: #kt18, #kt21 or #kt24 for the edition, and after it, or on its own, random, library,
+	   templates or search=words, which open that part of the panel. A search on its own is in all editions. */
+	function fromHash() {
+		var hash = global.location.hash.slice(1);
+		var ed = hash.split('/')[0];
+		if (EDITIONS.indexOf(ed) >= 0) {
+			hash = hash.slice(ed.length + 1);
+		} else {
+			ed = hash.indexOf('search=') === 0 ? '' : 'kt21';
+		}
+		setEdition(ed);
+		if (hash === 'random' || hash === 'library' || hash === 'templates') {
+			openTab(hash);
+		} else if (hash.indexOf('search=') === 0) {
+			try {
+				$('mtSearch').value = decodeURIComponent(hash.slice(7));
+			} catch (e) { /* malformed address */ }
+			renderList();
+			openTab('library');
+		}
+	}
+
+	function setEdition(ed) {
+		edition = ed;
+		$('mtSearch').value = '';
+		Array.prototype.forEach.call(document.querySelectorAll('[data-edition]'), function (a) {
+			if (a.getAttribute('data-edition') === ed) a.setAttribute('aria-current', 'true');
+			else a.removeAttribute('aria-current');
+		});
+		// the menu's other pages, in the edition on show (KT18 and KT24 have theirs in app/)
+		Array.prototype.forEach.call(document.querySelectorAll('#navbarNav [data-page]'), function (a) {
+			if (!a.getAttribute('data-kt21')) a.setAttribute('data-kt21', a.getAttribute('href'));
+			var page = a.getAttribute('data-page');
+			var other = ed === 'kt18' || ed === 'kt24';
+			a.setAttribute('href', !other ? a.getAttribute('data-kt21') : page === 'maps' ? 'maps.html#' + ed : 'app/index.html#' + ed + '/' + page);
+			a.parentNode.classList.toggle('hidden', other && page === 'names');
+		});
+		document.title = 'Maps | KTDash ' + (ed || 'kt21').toUpperCase();
+		$('mtCritOps').classList.toggle('hidden', ed === 'kt18' || ed === 'kt24');
+		$('mtZonesLabel').textContent = ed === 'kt18' ? 'Deployment zones' : 'Drop zones';
+		fillFilters();
+		renderList();
+		result('');
+		var sel = $('mtGenKillzone');
+		sel.innerHTML = '<option value="">Any terrain (shapes)</option>' + kits(true).map(function (k) {
+			return '<option value="' + esc(k.id) + '">' + esc(k.name) + '</option>';
+		}).join('');
+		legend();
+		if (global.KTTemplates) global.KTTemplates.setKits(kits(false), KITS, traitsOf);
+		openLast();
+	}
+
+	/* The map this edition was left on, or its first one */
+	function openLast() {
+		var last = load(lastKey(), null);
+		if (last && last.id && byId[last.id] && inEdition(byId[last.id])) {
+			openBookMap(last.id);
+			return;
+		}
 		if (last && last.gen) {
 			$('mtGenSeed').value = last.gen.seed;
 			$('mtGenDensity').value = last.gen.density;
 			$('mtGenZones').value = last.gen.zones;
 			$('mtGenObjectives').value = last.gen.objectives;
-			if (last.gen.killzone && KITS[last.gen.killzone]) {
+			var kit = KITS[last.gen.killzone];
+			if (kit && kits(true).indexOf(kit) >= 0) {
 				$('mtGenKillzone').value = last.gen.killzone;
 				legend();
 			} else {
@@ -1410,10 +1521,17 @@
 			openGenerated(last.gen);
 			return;
 		}
-		if (DATA.maps.length) {
-			openBookMap(DATA.maps[0].id);
-		} else {
-			openGenerated(genOptions(true));
+		var first = DATA.maps.filter(inEdition)[0];
+		if (first) openBookMap(first.id);
+		else openGenerated(genOptions(true));
+	}
+
+	/* The template sheets take the place of the board while their tab is open */
+	function showTemplates(on) {
+		$('mtWrap').classList.toggle('templates', on);
+		if (on && global.KTTemplates) global.KTTemplates.draw();
+		if (!on && !$('mtPanelTemplates').classList.contains('hidden')) {
+			document.querySelector('.mt-tab[data-tab="library"]').click();
 		}
 	}
 

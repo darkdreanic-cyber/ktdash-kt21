@@ -1,0 +1,5361 @@
+{
+ "note": "Where each map is on its page. rect: left, top, right, bottom as fractions of the page.",
+ "packs": [
+  {
+   "id": "kt18-core",
+   "name": "Core Manual missions",
+   "edition": "kt18",
+   "killzone": "Sector Imperialis",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt18-core.pdf",
+   "width": 3100,
+   "tol": 0.02,
+   "reach": 0.04,
+   "maps": [
+    {
+     "title": "Disrupt Supply Lines",
+     "page": 53,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Ambush",
+     "page": 54,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Feint",
+     "page": 55,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Assassinate",
+     "page": 56,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Sweep and Clear",
+     "page": 57,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Sweep and Clear (3-4 players)",
+     "page": 57,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Take Prisoners",
+     "page": 58,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Take Prisoners (3-4 players)",
+     "page": 58,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Recover Intelligence",
+     "page": 59,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Recover Intelligence (3-4 players)",
+     "page": 59,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Terror Tactics",
+     "page": 60,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Terror Tactics (3-4 players)",
+     "page": 60,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    }
+   ],
+   "pad": 0.02
+  },
+  {
+   "id": "kt18-commanders",
+   "name": "Commanders missions",
+   "edition": "kt18",
+   "killzone": "Sector Imperialis",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt18-commanders.pdf",
+   "width": 3100,
+   "tol": 0.02,
+   "reach": 0.04,
+   "maps": [
+    {
+     "title": "Cut Off the Head",
+     "page": 109,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Authentication Protocols",
+     "page": 110,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Tip of the Spear",
+     "page": 111,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Extraction",
+     "page": 112,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Duel of Honour",
+     "page": 113,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Army of One",
+     "page": 114,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "A Meeting of Fates",
+     "page": 115,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "A Meeting of Fates (3-4 players)",
+     "page": 115,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Comms Down",
+     "page": 116,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Comms Down (3-4 players)",
+     "page": 116,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Hold the Line",
+     "page": 117,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Hold the Line (3-4 players)",
+     "page": 117,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Exemplars of War",
+     "page": 118,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Exemplars of War (3-4 players)",
+     "page": 118,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "All-out Attack",
+     "page": 119,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "All-out Attack (3-4 players)",
+     "page": 119,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Reclamation Raid",
+     "page": 120,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Reclamation Raid (3-4 players)",
+     "page": 120,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    }
+   ],
+   "pad": 0.02
+  },
+  {
+   "id": "kt18-elites",
+   "name": "Elites missions",
+   "edition": "kt18",
+   "killzone": "Sector Imperialis",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt18-elites.pdf",
+   "width": 3100,
+   "tol": 0.02,
+   "reach": 0.04,
+   "maps": [
+    {
+     "title": "Vital Sabotage",
+     "page": 138,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Surrounded",
+     "page": 139,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Rampage",
+     "page": 140,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Escape the Facility",
+     "page": 141,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ]
+    },
+    {
+     "title": "Escalating Conflict",
+     "page": 142,
+     "rect": [
+      0.15,
+      0.7135,
+      0.4886,
+      0.8935
+     ]
+    },
+    {
+     "title": "Escalating Conflict (3-4 players)",
+     "page": 142,
+     "rect": [
+      0.5129,
+      0.7262,
+      0.8507,
+      0.8935
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Crush Their Champions",
+     "page": 143,
+     "rect": [
+      0.15,
+      0.7135,
+      0.4886,
+      0.8935
+     ]
+    },
+    {
+     "title": "Crush Their Champions (3-4 players)",
+     "page": 143,
+     "rect": [
+      0.5129,
+      0.7262,
+      0.8507,
+      0.8935
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Objective Ultima",
+     "page": 144,
+     "rect": [
+      0.15,
+      0.7135,
+      0.4886,
+      0.8935
+     ]
+    },
+    {
+     "title": "Objective Ultima (3-4 players)",
+     "page": 144,
+     "rect": [
+      0.5129,
+      0.7262,
+      0.8507,
+      0.8935
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Shifting Priorities",
+     "page": 145,
+     "rect": [
+      0.15,
+      0.7135,
+      0.4886,
+      0.8935
+     ]
+    },
+    {
+     "title": "Shifting Priorities (3-4 players)",
+     "page": 145,
+     "rect": [
+      0.5129,
+      0.7262,
+      0.8507,
+      0.8935
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    }
+   ],
+   "pad": 0.02
+  },
+  {
+   "id": "kt18-annual",
+   "name": "Annual 2019 missions",
+   "edition": "kt18",
+   "killzone": "Various",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt18-annual.pdf",
+   "width": 3100,
+   "tol": 0.02,
+   "reach": 0.04,
+   "maps": [
+    {
+     "title": "Break Their Will",
+     "page": 25,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Tomb of Saints",
+     "page": 26,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "The Cull",
+     "page": 27,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Marked for Destruction",
+     "page": 28,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Revive the Shrine",
+     "page": 29,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Binary Targets",
+     "page": 30,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Virulent Vectors",
+     "page": 31,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Chosen by Fate",
+     "page": 32,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Cruel Intent",
+     "page": 33,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Mindshackle Abduction",
+     "page": 34,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Da Mega Pyre",
+     "page": 35,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Wrecking Spree",
+     "page": 36,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Light the Beacons",
+     "page": 37,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Infestation",
+     "page": 38,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Uprising",
+     "page": 39,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "The Purging",
+     "page": 40,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Death in the Darkness",
+     "page": 43,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Death in the Darkness (3-4 players)",
+     "page": 43,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Grudge Match",
+     "page": 44,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Grudge Match (3-4 players)",
+     "page": 44,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Strike at the Heart",
+     "page": 45,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Strike at the Heart (3-4 players)",
+     "page": 45,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Best of the Best",
+     "page": 46,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Best of the Best (3-4 players)",
+     "page": 46,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Datawipe",
+     "page": 47,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Datawipe (3-4 players)",
+     "page": 47,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Annihilation Protocols",
+     "page": 48,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Annihilation Protocols (3-4 players)",
+     "page": 48,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Experimental Weapons",
+     "page": 49,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Experimental Weapons (3-4 players)",
+     "page": 49,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Destined One",
+     "page": 50,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Destined One (3-4 players)",
+     "page": 50,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "The Casket",
+     "page": 51,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "The Casket (3-4 players)",
+     "page": 51,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Yield to No One",
+     "page": 52,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Yield to No One (3-4 players)",
+     "page": 52,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "The Lure of Loot",
+     "page": 53,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "The Lure of Loot (3-4 players)",
+     "page": 53,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Trophy Hunters",
+     "page": 54,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Trophy Hunters (3-4 players)",
+     "page": 54,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Secure the Summit",
+     "page": 55,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Secure the Summit (3-4 players)",
+     "page": 55,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Target Priority",
+     "page": 56,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Target Priority (3-4 players)",
+     "page": 56,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Clash of Titans",
+     "page": 57,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Clash of Titans (3-4 players)",
+     "page": 57,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Conquest",
+     "page": 58,
+     "rect": [
+      0.15,
+      0.7277,
+      0.4886,
+      0.908
+     ],
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Conquest (3-4 players)",
+     "page": 58,
+     "rect": [
+      0.5129,
+      0.7397,
+      0.8507,
+      0.9075
+     ],
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ],
+     "killzone": "Sector Fronteris"
+    }
+   ],
+   "pad": 0.02
+  },
+  {
+   "id": "kt18-killzones",
+   "name": "Killzone box missions",
+   "edition": "kt18",
+   "killzone": "Various",
+   "board": [
+    30,
+    22
+   ],
+   "tol": 0.03,
+   "reach": 0.12,
+   "maps": [
+    {
+     "title": "Daring Ambush",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/DaringAmbush.jpg",
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Rescue",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/Rescue.jpg",
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Fearless Foraging",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/FearlessForaging.jpg",
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Fearless Foraging (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/FearlessForaging.jpg",
+     "killzone": "Death World Forest",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Make Your Escape",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/MakeYourEscape.jpg",
+     "killzone": "Death World Forest"
+    },
+    {
+     "title": "Make Your Escape (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/MakeYourEscape.jpg",
+     "killzone": "Death World Forest",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Destroy the Facility",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/DestroytheFacility.jpg",
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Forward Position",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/ForwardPosition.jpg",
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Burning Battlefield",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/BurningBattlefield.jpg",
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Burning Battlefield (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/BurningBattlefield.jpg",
+     "killzone": "Sector Mechanicus",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Stealth Siphon",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/StealthSiphon.jpg",
+     "killzone": "Sector Mechanicus"
+    },
+    {
+     "title": "Stealth Siphon (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/StealthSiphon.jpg",
+     "killzone": "Sector Mechanicus",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Extreme Measures",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/ExtremeMeasures.jpg",
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Stowaway",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/Stowaway.jpg",
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Fire at Will",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/FireatWill.jpg",
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Fire at Will (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/FireatWill.jpg",
+     "killzone": "Sector Munitorum",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Scavenge Supplies",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/ScavengeSupplies.jpg",
+     "killzone": "Sector Munitorum"
+    },
+    {
+     "title": "Scavenge Supplies (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/ScavengeSupplies.jpg",
+     "killzone": "Sector Munitorum",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Behind Enemy Lines",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/BehindEnemyLines.jpg",
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Vanguard",
+     "page": 1,
+     "rect": [
+      0.537,
+      0.482,
+      0.965,
+      0.934
+     ],
+     "file": "cards18/Vanguard.jpg",
+     "killzone": "Wall of Martyrs",
+     "reach": 0.035
+    },
+    {
+     "title": "Seize the Bunker",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/SeizetheBunker.jpg",
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Seize the Bunker (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/SeizetheBunker.jpg",
+     "killzone": "Wall of Martyrs",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Under Bombardment",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/UnderBombardment.jpg",
+     "killzone": "Wall of Martyrs"
+    },
+    {
+     "title": "Under Bombardment (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/UnderBombardment.jpg",
+     "killzone": "Wall of Martyrs",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Defend the Settlement",
+     "page": 1,
+     "rect": [
+      0.07800000000000007,
+      0.444,
+      0.9339999999999999,
+      0.899
+     ],
+     "file": "cards18/DefendtheSettlement-B.jpg",
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Desperate Recovery",
+     "page": 1,
+     "rect": [
+      0.07800000000000007,
+      0.444,
+      0.9339999999999999,
+      0.899
+     ],
+     "file": "cards18/DesperateRecovery-B.jpg",
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Shoot Out",
+     "page": 1,
+     "rect": [
+      0.1399999999999999,
+      0.046,
+      0.8280000000000001,
+      0.42
+     ],
+     "file": "cards18/Shootout-B.jpg",
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Shoot Out (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.08000000000000007,
+      0.47,
+      0.9259999999999999,
+      0.92
+     ],
+     "file": "cards18/Shootout-B.jpg",
+     "killzone": "Sector Fronteris",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Cover from the Storm",
+     "page": 1,
+     "rect": [
+      0.1399999999999999,
+      0.046,
+      0.8280000000000001,
+      0.42
+     ],
+     "file": "cards18/CoverfromtheStorm-B.jpg",
+     "killzone": "Sector Fronteris"
+    },
+    {
+     "title": "Cover from the Storm (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.08000000000000007,
+      0.47,
+      0.9259999999999999,
+      0.92
+     ],
+     "file": "cards18/CoverfromtheStorm-B.jpg",
+     "killzone": "Sector Fronteris",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Defend the Shrine",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/DefendtheShrine.jpg",
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Hall of Statues",
+     "page": 1,
+     "rect": [
+      0.539,
+      0.444,
+      0.967,
+      0.899
+     ],
+     "file": "cards18/HallofStatues.jpg",
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Find the Relic",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/FindtheRelic.jpg",
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Find the Relic (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/FindtheRelic.jpg",
+     "killzone": "Sector Sanctoris",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    },
+    {
+     "title": "Take the High Ground",
+     "page": 1,
+     "rect": [
+      0.57,
+      0.046,
+      0.914,
+      0.42
+     ],
+     "file": "cards18/TaketheHighGround.jpg",
+     "killzone": "Sector Sanctoris"
+    },
+    {
+     "title": "Take the High Ground (3-4 players)",
+     "page": 1,
+     "rect": [
+      0.54,
+      0.47,
+      0.963,
+      0.92
+     ],
+     "file": "cards18/TaketheHighGround.jpg",
+     "killzone": "Sector Sanctoris",
+     "note": "Two game boards, three to four players",
+     "board": [
+      44,
+      30
+     ]
+    }
+   ],
+   "pad": 0.012
+  },
+  {
+   "id": "kt18-arena",
+   "name": "Arena missions",
+   "edition": "kt18",
+   "killzone": "Arena",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt18-arena.pdf",
+   "width": 2000,
+   "tol": 0.04,
+   "reach": 0.09,
+   "maps": [
+    {
+     "title": "Interlopers",
+     "page": 20,
+     "rect": [
+      0.154,
+      0.191,
+      0.818,
+      0.823
+     ],
+     "killzone": "Generatorium"
+    },
+    {
+     "title": "Hold the Terminals",
+     "page": 22,
+     "rect": [
+      0.09,
+      0.176,
+      0.837,
+      0.857
+     ],
+     "killzone": "Generatorium"
+    },
+    {
+     "title": "Claim the Catacombs",
+     "page": 24,
+     "rect": [
+      0.134,
+      0.176,
+      0.857,
+      0.86
+     ],
+     "killzone": "Catacombs"
+    },
+    {
+     "title": "Hidden Vault",
+     "page": 26,
+     "rect": [
+      0.067,
+      0.176,
+      0.83,
+      0.86
+     ],
+     "killzone": "Catacombs"
+    },
+    {
+     "title": "Secure the Delivery Sites",
+     "page": 28,
+     "rect": [
+      0.139,
+      0.191,
+      0.8,
+      0.83
+     ],
+     "killzone": "Armorium Stockpile",
+     "reach": 0.035
+    },
+    {
+     "title": "Desperate Destruction",
+     "page": 30,
+     "rect": [
+      0.09,
+      0.176,
+      0.82,
+      0.868
+     ],
+     "killzone": "Armorium Stockpile"
+    },
+    {
+     "title": "Forgotten Data",
+     "page": 32,
+     "rect": [
+      0.08,
+      0.165,
+      0.83,
+      0.852
+     ],
+     "killzone": "Garrison Vault"
+    },
+    {
+     "title": "Codebreakers",
+     "page": 34,
+     "rect": [
+      0.08,
+      0.176,
+      0.83,
+      0.868
+     ],
+     "killzone": "Garrison Vault"
+    },
+    {
+     "title": "Burning Depths (2 v 2)",
+     "page": 38,
+     "rect": [
+      0.143,
+      0.181,
+      0.802,
+      0.882
+     ],
+     "killzone": "Generatorium",
+     "board": [
+      30,
+      44
+     ],
+     "note": "Battle Brothers: two game boards",
+     "reach": 0.035
+    },
+    {
+     "title": "Forgotten Tunnels (2 v 2)",
+     "page": 40,
+     "rect": [
+      0.148,
+      0.1835,
+      0.806,
+      0.891
+     ],
+     "killzone": "Catacombs",
+     "board": [
+      30,
+      44
+     ],
+     "note": "Battle Brothers: two game boards",
+     "reach": 0.035
+    },
+    {
+     "title": "Stockpile (2 v 2)",
+     "page": 42,
+     "rect": [
+      0.15,
+      0.18,
+      0.81,
+      0.89
+     ],
+     "killzone": "Armorium Stockpile",
+     "board": [
+      30,
+      44
+     ],
+     "note": "Battle Brothers: two game boards",
+     "reach": 0.035
+    },
+    {
+     "title": "Silence the Guards (2 v 2)",
+     "page": 44,
+     "rect": [
+      0.157,
+      0.187,
+      0.818,
+      0.868
+     ],
+     "killzone": "Garrison Vault",
+     "board": [
+      30,
+      44
+     ],
+     "note": "Battle Brothers: two game boards",
+     "reach": 0.035
+    },
+    {
+     "title": "Ultima: Generatorium A",
+     "page": 51,
+     "rect": [
+      0.245,
+      0.06000000000000005,
+      0.965,
+      0.43000000000000005
+     ],
+     "killzone": "Generatorium",
+     "board": [
+      30,
+      22
+     ],
+     "rotatePage": 180
+    },
+    {
+     "title": "Ultima: Generatorium B",
+     "page": 51,
+     "rect": [
+      0.25,
+      0.45999999999999996,
+      0.965,
+      0.83
+     ],
+     "killzone": "Generatorium",
+     "board": [
+      30,
+      22
+     ],
+     "rotatePage": 180
+    },
+    {
+     "title": "Ultima: Catacombs A",
+     "page": 52,
+     "rect": [
+      0.038,
+      0.18,
+      0.701,
+      0.53
+     ],
+     "killzone": "Catacombs",
+     "board": [
+      30,
+      22
+     ],
+     "reach": 0.05
+    },
+    {
+     "title": "Ultima: Catacombs B",
+     "page": 52,
+     "rect": [
+      0.038,
+      0.532,
+      0.701,
+      0.881
+     ],
+     "killzone": "Catacombs",
+     "board": [
+      30,
+      22
+     ],
+     "reach": 0.035
+    },
+    {
+     "title": "Ultima: Armorium Stockpile A",
+     "page": 53,
+     "rect": [
+      0.157,
+      0.055,
+      0.875,
+      0.427
+     ],
+     "killzone": "Armorium Stockpile",
+     "board": [
+      30,
+      22
+     ]
+    },
+    {
+     "title": "Ultima: Armorium Stockpile B",
+     "page": 53,
+     "rect": [
+      0.157,
+      0.457,
+      0.875,
+      0.828
+     ],
+     "killzone": "Armorium Stockpile",
+     "board": [
+      30,
+      22
+     ]
+    },
+    {
+     "title": "Ultima: Garrison Vault A",
+     "page": 54,
+     "rect": [
+      0.12,
+      0.164,
+      0.84,
+      0.514
+     ],
+     "killzone": "Garrison Vault",
+     "board": [
+      30,
+      22
+     ]
+    },
+    {
+     "title": "Ultima: Garrison Vault B",
+     "page": 54,
+     "rect": [
+      0.12,
+      0.552,
+      0.84,
+      0.907
+     ],
+     "killzone": "Garrison Vault",
+     "board": [
+      30,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt18-pariah",
+   "name": "Pariah Nexus missions",
+   "edition": "kt18",
+   "killzone": "Pariah Nexus",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt18-pariah.pdf",
+   "width": 1900,
+   "tol": 0.03,
+   "reach": 0.07,
+   "maps": [
+    {
+     "title": "Killzone: Crypt of Cynosure",
+     "page": 27,
+     "rect": [
+      0.152,
+      0.217,
+      0.91,
+      0.922
+     ],
+     "killzone": "Crypt of Cynosure",
+     "reach": 0.035
+    },
+    {
+     "title": "Killzone: Translocum Chamber",
+     "page": 29,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Translocum Chamber"
+    },
+    {
+     "title": "Objective Ultima",
+     "page": 35,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Crypt of Cynosure"
+    },
+    {
+     "title": "Purge",
+     "page": 37,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Crypt of Cynosure"
+    },
+    {
+     "title": "Secure the Facility",
+     "page": 39,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Crypt of Cynosure"
+    },
+    {
+     "title": "Flush Them Out",
+     "page": 41,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Translocum Chamber"
+    },
+    {
+     "title": "Storm the Redoubt",
+     "page": 43,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Translocum Chamber"
+    },
+    {
+     "title": "Supply Hoard",
+     "page": 45,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Translocum Chamber"
+    },
+    {
+     "title": "Diversion Tactics",
+     "page": 47,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Translocum Chamber"
+    },
+    {
+     "title": "Sabotage",
+     "page": 49,
+     "rect": [
+      0.151,
+      0.153,
+      0.897,
+      0.858
+     ],
+     "killzone": "Crypt of Cynosure"
+    }
+   ]
+  },
+  {
+   "id": "kt18-rogue-trader",
+   "name": "Rogue Trader missions",
+   "edition": "kt18",
+   "killzone": "Rogue Trader",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt18-rogue.pdf",
+   "width": 3000,
+   "tol": 0.05,
+   "reach": 0.12,
+   "maps": [
+    {
+     "title": "Sabotage the Shuttle",
+     "page": 48,
+     "rect": [
+      0.1766,
+      0.6757,
+      0.5186,
+      0.884
+     ],
+     "killzone": "The Truehawk"
+    },
+    {
+     "title": "Abandon Ship",
+     "page": 49,
+     "rect": [
+      0.13,
+      0.64,
+      0.46,
+      0.84
+     ],
+     "killzone": "The Truehawk"
+    },
+    {
+     "title": "Recover and Rescue",
+     "page": 50,
+     "rect": [
+      0.157,
+      0.655,
+      0.48,
+      0.86
+     ],
+     "killzone": "Ministorum Shrine"
+    },
+    {
+     "title": "Defiance or Death",
+     "page": 51,
+     "rect": [
+      0.157,
+      0.655,
+      0.48,
+      0.86
+     ],
+     "killzone": "Ministorum Shrine"
+    },
+    {
+     "title": "Heist",
+     "page": 52,
+     "rect": [
+      0.164,
+      0.772,
+      0.514,
+      0.982
+     ],
+     "killzone": "The Truehawk"
+    },
+    {
+     "title": "Shuttlejackers",
+     "page": 53,
+     "rect": [
+      0.125,
+      0.703,
+      0.468,
+      0.913
+     ],
+     "killzone": "The Truehawk",
+     "reach": 0.035
+    },
+    {
+     "title": "Retrieve the Relic",
+     "page": 54,
+     "rect": [
+      0.164,
+      0.754,
+      0.507,
+      0.965
+     ],
+     "killzone": "Ministorum Shrine"
+    },
+    {
+     "title": "Consecrate with Blood",
+     "page": 55,
+     "rect": [
+      0.129,
+      0.59,
+      0.479,
+      0.795
+     ],
+     "killzone": "Ministorum Shrine"
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao24-volkus",
+   "name": "Approved Ops 2024: Volkus",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-ao24.pdf",
+   "width": 5200,
+   "tol": 0.025,
+   "reach": 0.12,
+   "maps": [
+    {
+     "title": "Volkus Map 1",
+     "page": 3,
+     "rect": [
+      0.0255,
+      0.119,
+      0.325,
+      0.48
+     ]
+    },
+    {
+     "title": "Volkus Map 2",
+     "page": 3,
+     "rect": [
+      0.3505,
+      0.119,
+      0.65,
+      0.48
+     ]
+    },
+    {
+     "title": "Volkus Map 3",
+     "page": 3,
+     "rect": [
+      0.6765,
+      0.119,
+      0.9725,
+      0.48
+     ]
+    },
+    {
+     "title": "Volkus Map 4",
+     "page": 3,
+     "rect": [
+      0.0255,
+      0.549,
+      0.325,
+      0.908
+     ]
+    },
+    {
+     "title": "Volkus Map 5",
+     "page": 3,
+     "rect": [
+      0.3505,
+      0.549,
+      0.65,
+      0.908
+     ]
+    },
+    {
+     "title": "Volkus Map 6",
+     "page": 3,
+     "rect": [
+      0.6765,
+      0.549,
+      0.9725,
+      0.908
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao24-gallowdark",
+   "name": "Approved Ops 2024: Gallowdark",
+   "edition": "kt24",
+   "killzone": "Gallowdark",
+   "board": [
+    27.72,
+    23.9
+   ],
+   "file": "kt24-ao24.pdf",
+   "width": 5200,
+   "tol": 0.025,
+   "reach": 0.12,
+   "maps": [
+    {
+     "title": "Gallowdark Map 1",
+     "page": 4,
+     "rect": [
+      0.0255,
+      0.119,
+      0.325,
+      0.48
+     ]
+    },
+    {
+     "title": "Gallowdark Map 2",
+     "page": 4,
+     "rect": [
+      0.3505,
+      0.119,
+      0.65,
+      0.48
+     ]
+    },
+    {
+     "title": "Gallowdark Map 3",
+     "page": 4,
+     "rect": [
+      0.6765,
+      0.119,
+      0.9725,
+      0.48
+     ]
+    },
+    {
+     "title": "Gallowdark Map 4",
+     "page": 4,
+     "rect": [
+      0.0255,
+      0.549,
+      0.325,
+      0.908
+     ]
+    },
+    {
+     "title": "Gallowdark Map 5",
+     "page": 4,
+     "rect": [
+      0.3505,
+      0.549,
+      0.65,
+      0.908
+     ]
+    },
+    {
+     "title": "Gallowdark Map 6",
+     "page": 4,
+     "rect": [
+      0.6765,
+      0.549,
+      0.9725,
+      0.908
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao24-decima",
+   "name": "Approved Ops 2024: Bheta-Decima",
+   "edition": "kt24",
+   "killzone": "Bheta-Decima",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-ao24.pdf",
+   "width": 5200,
+   "tol": 0.025,
+   "reach": 0.12,
+   "maps": [
+    {
+     "title": "Bheta-Decima Map 1",
+     "page": 1,
+     "rect": [
+      0.0255,
+      0.119,
+      0.325,
+      0.48
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 2",
+     "page": 1,
+     "rect": [
+      0.3505,
+      0.119,
+      0.65,
+      0.48
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 3",
+     "page": 1,
+     "rect": [
+      0.6765,
+      0.119,
+      0.9725,
+      0.48
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 4",
+     "page": 1,
+     "rect": [
+      0.0255,
+      0.549,
+      0.325,
+      0.908
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 5",
+     "page": 1,
+     "rect": [
+      0.3505,
+      0.549,
+      0.65,
+      0.908
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 6",
+     "page": 1,
+     "rect": [
+      0.6765,
+      0.549,
+      0.9725,
+      0.908
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao24-open",
+   "name": "Approved Ops 2024: any killzone",
+   "edition": "kt24",
+   "killzone": "Open",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-ao24.pdf",
+   "width": 5200,
+   "tol": 0.025,
+   "reach": 0.12,
+   "maps": [
+    {
+     "title": "Open Map 1",
+     "page": 2,
+     "rect": [
+      0.0255,
+      0.119,
+      0.325,
+      0.48
+     ]
+    },
+    {
+     "title": "Open Map 2",
+     "page": 2,
+     "rect": [
+      0.3505,
+      0.119,
+      0.65,
+      0.48
+     ]
+    },
+    {
+     "title": "Open Map 3",
+     "page": 2,
+     "rect": [
+      0.6765,
+      0.119,
+      0.9725,
+      0.48
+     ]
+    },
+    {
+     "title": "Open Map 4",
+     "page": 2,
+     "rect": [
+      0.0255,
+      0.549,
+      0.325,
+      0.908
+     ]
+    },
+    {
+     "title": "Open Map 5",
+     "page": 2,
+     "rect": [
+      0.3505,
+      0.549,
+      0.65,
+      0.908
+     ]
+    },
+    {
+     "title": "Open Map 6",
+     "page": 2,
+     "rect": [
+      0.6765,
+      0.549,
+      0.9725,
+      0.908
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao25-volkus",
+   "name": "Approved Ops 2025: Volkus",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt24-ao25.pdf",
+   "width": 1500,
+   "turn": 270,
+   "tol": 0.025,
+   "reach": 0.05,
+   "pad": 0.02,
+   "maps": [
+    {
+     "title": "Volkus Map 1",
+     "page": 54,
+     "rect": [
+      0.066,
+      0.138,
+      0.932,
+      0.977
+     ],
+     "reach": 0.012
+    },
+    {
+     "title": "Volkus Map 2",
+     "page": 55,
+     "rect": [
+      0.066,
+      0.138,
+      0.932,
+      0.977
+     ],
+     "reach": 0.012
+    },
+    {
+     "title": "Volkus Map 3",
+     "page": 56,
+     "rect": [
+      0.066,
+      0.138,
+      0.932,
+      0.977
+     ],
+     "reach": 0.012
+    },
+    {
+     "title": "Volkus Map 4",
+     "page": 57,
+     "rect": [
+      0.066,
+      0.138,
+      0.932,
+      0.977
+     ],
+     "reach": 0.012
+    },
+    {
+     "title": "Volkus Map 5",
+     "page": 58,
+     "rect": [
+      0.066,
+      0.138,
+      0.932,
+      0.977
+     ],
+     "reach": 0.012
+    },
+    {
+     "title": "Volkus Map 6",
+     "page": 59,
+     "rect": [
+      0.066,
+      0.138,
+      0.932,
+      0.977
+     ],
+     "reach": 0.012
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao25-tomb-world",
+   "name": "Approved Ops 2025: Tomb World",
+   "edition": "kt24",
+   "killzone": "Tomb World",
+   "board": [
+    23.9,
+    27.72
+   ],
+   "file": "kt24-ao25.pdf",
+   "width": 1500,
+   "turn": 270,
+   "tol": 0.025,
+   "reach": 0.05,
+   "pad": 0.02,
+   "maps": [
+    {
+     "title": "Tomb World Map 1",
+     "page": 90,
+     "rect": [
+      0.028,
+      0.1625,
+      0.985,
+      0.943
+     ],
+     "fixed": true
+    },
+    {
+     "title": "Tomb World Map 2",
+     "page": 91,
+     "rect": [
+      0.028,
+      0.1625,
+      0.985,
+      0.943
+     ],
+     "fixed": true
+    },
+    {
+     "title": "Tomb World Map 3",
+     "page": 92,
+     "rect": [
+      0.028,
+      0.1625,
+      0.985,
+      0.943
+     ],
+     "fixed": true
+    },
+    {
+     "title": "Tomb World Map 4",
+     "page": 93,
+     "rect": [
+      0.028,
+      0.1625,
+      0.985,
+      0.943
+     ],
+     "fixed": true
+    },
+    {
+     "title": "Tomb World Map 5",
+     "page": 94,
+     "rect": [
+      0.028,
+      0.1625,
+      0.985,
+      0.943
+     ],
+     "fixed": true
+    },
+    {
+     "title": "Tomb World Map 6",
+     "page": 95,
+     "rect": [
+      0.028,
+      0.1625,
+      0.985,
+      0.943
+     ],
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao25-decima",
+   "name": "Approved Ops 2025: Bheta-Decima",
+   "edition": "kt24",
+   "killzone": "Bheta-Decima",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt24-ao25.pdf",
+   "width": 1500,
+   "turn": 270,
+   "tol": 0.025,
+   "reach": 0.05,
+   "pad": 0.02,
+   "maps": [
+    {
+     "title": "Bheta-Decima Map 1",
+     "page": 72,
+     "rect": [
+      0.065,
+      0.133,
+      0.943,
+      0.98
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 2",
+     "page": 73,
+     "rect": [
+      0.065,
+      0.133,
+      0.943,
+      0.98
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 3",
+     "page": 74,
+     "rect": [
+      0.065,
+      0.133,
+      0.943,
+      0.98
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 4",
+     "page": 75,
+     "rect": [
+      0.065,
+      0.133,
+      0.943,
+      0.98
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 5",
+     "page": 76,
+     "rect": [
+      0.065,
+      0.133,
+      0.943,
+      0.98
+     ]
+    },
+    {
+     "title": "Bheta-Decima Map 6",
+     "page": 77,
+     "rect": [
+      0.065,
+      0.133,
+      0.943,
+      0.98
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-ao26-hivesprawl",
+   "name": "Approved Ops 2026: Hivesprawl",
+   "edition": "kt24",
+   "killzone": "Hivesprawl",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-ao26.pdf",
+   "width": 2000,
+   "maps": [
+    {
+     "title": "Hivesprawl Map 1",
+     "page": 10,
+     "rect": [
+      0.182,
+      0.112,
+      0.818,
+      0.47
+     ]
+    },
+    {
+     "title": "Hivesprawl Map 2",
+     "page": 10,
+     "rect": [
+      0.182,
+      0.559,
+      0.818,
+      0.92
+     ]
+    },
+    {
+     "title": "Hivesprawl Map 3",
+     "page": 11,
+     "rect": [
+      0.182,
+      0.112,
+      0.818,
+      0.47
+     ]
+    },
+    {
+     "title": "Hivesprawl Map 4",
+     "page": 11,
+     "rect": [
+      0.182,
+      0.559,
+      0.818,
+      0.92
+     ]
+    },
+    {
+     "title": "Hivesprawl Map 5",
+     "page": 12,
+     "rect": [
+      0.182,
+      0.112,
+      0.818,
+      0.47
+     ]
+    },
+    {
+     "title": "Hivesprawl Map 6",
+     "page": 12,
+     "rect": [
+      0.182,
+      0.559,
+      0.818,
+      0.92
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-core",
+   "name": "Core Book maps",
+   "edition": "kt24",
+   "killzone": "Open",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-core.pdf",
+   "width": 2200,
+   "tol": 0.025,
+   "maps": [
+    {
+     "title": "Preliminary Ops 1",
+     "page": 83,
+     "rect": [
+      0.108,
+      0.341,
+      0.563,
+      0.599
+     ]
+    },
+    {
+     "title": "Preliminary Ops 2",
+     "page": 83,
+     "rect": [
+      0.422,
+      0.645,
+      0.884,
+      0.908
+     ]
+    },
+    {
+     "title": "Preliminary Ops: Gallowdark 1",
+     "page": 84,
+     "rect": [
+      0.249,
+      0.192,
+      0.755,
+      0.527
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Preliminary Ops: Gallowdark 2",
+     "page": 84,
+     "rect": [
+      0.249,
+      0.576,
+      0.755,
+      0.908
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Preliminary Ops: Gallowdark 3",
+     "page": 85,
+     "rect": [
+      0.24,
+      0.192,
+      0.753,
+      0.527
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Preliminary Ops: Gallowdark 4",
+     "page": 85,
+     "rect": [
+      0.24,
+      0.576,
+      0.753,
+      0.908
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Joint Ops: Breach",
+     "page": 93,
+     "rect": [
+      0.193,
+      0.117,
+      0.796,
+      0.453
+     ]
+    },
+    {
+     "title": "Joint Ops: Breach (Gallowdark)",
+     "page": 93,
+     "rect": [
+      0.249,
+      0.54,
+      0.758,
+      0.88
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Joint Ops: Sabotage",
+     "page": 95,
+     "rect": [
+      0.193,
+      0.117,
+      0.796,
+      0.453
+     ]
+    },
+    {
+     "title": "Joint Ops: Sabotage (Gallowdark)",
+     "page": 95,
+     "rect": [
+      0.249,
+      0.54,
+      0.758,
+      0.88
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Joint Ops: Escape",
+     "page": 97,
+     "rect": [
+      0.193,
+      0.117,
+      0.796,
+      0.453
+     ]
+    },
+    {
+     "title": "Joint Ops: Escape (Gallowdark)",
+     "page": 97,
+     "rect": [
+      0.249,
+      0.54,
+      0.758,
+      0.88
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Multiplayer Ops: 3 players, 1",
+     "page": 100,
+     "rect": [
+      0.338,
+      0.266,
+      0.859,
+      0.539
+     ],
+     "board": [
+      44,
+      30
+     ],
+     "note": "Two game boards"
+    },
+    {
+     "title": "Multiplayer Ops: 3 players, 2",
+     "page": 100,
+     "rect": [
+      0.338,
+      0.619,
+      0.859,
+      0.891
+     ],
+     "board": [
+      44,
+      30
+     ],
+     "note": "Two game boards"
+    },
+    {
+     "title": "Multiplayer Ops: 4 players, 1",
+     "page": 101,
+     "rect": [
+      0.14,
+      0.272,
+      0.664,
+      0.545
+     ],
+     "board": [
+      44,
+      30
+     ],
+     "note": "Two game boards",
+     "reach": 0.035
+    },
+    {
+     "title": "Multiplayer Ops: 4 players, 2",
+     "page": 101,
+     "rect": [
+      0.153,
+      0.619,
+      0.706,
+      0.891
+     ],
+     "board": [
+      44,
+      30
+     ],
+     "note": "Two game boards"
+    },
+    {
+     "title": "Gallowdark: 3 players, 1",
+     "page": 102,
+     "rect": [
+      0.204,
+      0.223,
+      0.887,
+      0.524
+     ],
+     "board": [
+      47.8,
+      27.72
+     ],
+     "killzone": "Gallowdark",
+     "note": "Two Gallowdark game boards"
+    },
+    {
+     "title": "Gallowdark: 3 players, 2",
+     "page": 102,
+     "rect": [
+      0.204,
+      0.584,
+      0.887,
+      0.891
+     ],
+     "board": [
+      47.8,
+      27.72
+     ],
+     "killzone": "Gallowdark",
+     "note": "Two Gallowdark game boards"
+    },
+    {
+     "title": "Gallowdark: 4 players, 1",
+     "page": 103,
+     "rect": [
+      0.107,
+      0.23,
+      0.835,
+      0.536
+     ],
+     "board": [
+      47.8,
+      27.72
+     ],
+     "killzone": "Gallowdark",
+     "note": "Two Gallowdark game boards"
+    },
+    {
+     "title": "Gallowdark: 4 players, 2",
+     "page": 103,
+     "rect": [
+      0.107,
+      0.59,
+      0.835,
+      0.896
+     ],
+     "board": [
+      47.8,
+      27.72
+     ],
+     "killzone": "Gallowdark",
+     "note": "Two Gallowdark game boards"
+    }
+   ]
+  },
+  {
+   "id": "kt24-hivestorm",
+   "name": "Hivestorm: Airborne Assault",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt24-hivestorm.pdf",
+   "width": 1800,
+   "maps": [
+    {
+     "title": "1A. Disable Air Defences",
+     "page": 61,
+     "rect": [
+      0.173,
+      0.163,
+      0.827,
+      0.834
+     ]
+    },
+    {
+     "title": "2A. Drop and Engage",
+     "page": 63,
+     "rect": [
+      0.173,
+      0.163,
+      0.827,
+      0.834
+     ]
+    },
+    {
+     "title": "2B. Scrambled Drop",
+     "page": 65,
+     "rect": [
+      0.173,
+      0.163,
+      0.827,
+      0.834
+     ]
+    },
+    {
+     "title": "3A. Hunt from Above",
+     "page": 67,
+     "rect": [
+      0.173,
+      0.163,
+      0.827,
+      0.834
+     ]
+    },
+    {
+     "title": "3B. Airborne Siege",
+     "page": 69,
+     "rect": [
+      0.173,
+      0.163,
+      0.827,
+      0.834
+     ]
+    },
+    {
+     "title": "3C. Secure Extraction Site",
+     "page": 71,
+     "rect": [
+      0.173,
+      0.163,
+      0.827,
+      0.834
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-compound",
+   "name": "Volkus Compound",
+   "edition": "kt24",
+   "killzone": "Volkus Compound",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt24-compound.pdf",
+   "width": 1800,
+   "maps": [
+    {
+     "title": "Compound Map 1",
+     "page": 9,
+     "rect": [
+      0.178,
+      0.203,
+      0.82,
+      0.874
+     ]
+    },
+    {
+     "title": "Compound Map 2",
+     "page": 10,
+     "rect": [
+      0.178,
+      0.203,
+      0.82,
+      0.874
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-tomb-world",
+   "name": "Tomb World mission pack",
+   "edition": "kt24",
+   "killzone": "Tomb World",
+   "board": [
+    27.72,
+    23.9
+   ],
+   "file": "kt24-tomb.pdf",
+   "width": 2400,
+   "maps": [
+    {
+     "title": "Tomb World Map 1",
+     "page": 17,
+     "rect": [
+      0.332,
+      0.14,
+      0.84,
+      0.473
+     ]
+    },
+    {
+     "title": "Tomb World Map 2",
+     "page": 17,
+     "rect": [
+      0.332,
+      0.516,
+      0.84,
+      0.848
+     ]
+    },
+    {
+     "title": "Tomb World Map 3",
+     "page": 18,
+     "rect": [
+      0.156,
+      0.14,
+      0.665,
+      0.473
+     ]
+    },
+    {
+     "title": "Tomb World Map 4",
+     "page": 18,
+     "rect": [
+      0.156,
+      0.516,
+      0.665,
+      0.848
+     ],
+     "note": "Joint Ops only"
+    },
+    {
+     "title": "Tomb World Map 5",
+     "page": 19,
+     "rect": [
+      0.332,
+      0.14,
+      0.84,
+      0.473
+     ],
+     "note": "Joint Ops only"
+    },
+    {
+     "title": "Tomb World Map 6",
+     "page": 19,
+     "rect": [
+      0.332,
+      0.516,
+      0.84,
+      0.848
+     ],
+     "note": "Joint Ops only"
+    }
+   ]
+  },
+  {
+   "id": "kt24-typhon",
+   "name": "Typhon: Tyranid Infestation",
+   "edition": "kt24",
+   "killzone": "Volkus: Tyranid Infestation",
+   "board": [
+    22,
+    30
+   ],
+   "file": "kt24-typhon.pdf",
+   "width": 1800,
+   "maps": [
+    {
+     "title": "Joint Ops: Delve the Xenosprawl",
+     "page": 12,
+     "rect": [
+      0.171,
+      0.158,
+      0.814,
+      0.83
+     ]
+    },
+    {
+     "title": "Joint Ops: Purge Gestation Sites",
+     "page": 14,
+     "rect": [
+      0.171,
+      0.158,
+      0.814,
+      0.83
+     ]
+    },
+    {
+     "title": "Joint Ops: Swarm Response",
+     "page": 16,
+     "rect": [
+      0.171,
+      0.158,
+      0.814,
+      0.83
+     ]
+    },
+    {
+     "title": "Joint Ops: Pierce the Node Core",
+     "page": 18,
+     "rect": [
+      0.171,
+      0.158,
+      0.814,
+      0.83
+     ]
+    },
+    {
+     "title": "Joint Ops: Desperate Sacrifice",
+     "page": 20,
+     "rect": [
+      0.171,
+      0.158,
+      0.814,
+      0.83
+     ]
+    },
+    {
+     "title": "Joint Ops: Encircling Predators",
+     "page": 22,
+     "rect": [
+      0.171,
+      0.158,
+      0.814,
+      0.83
+     ]
+    },
+    {
+     "title": "Adversary Ops Map 1",
+     "page": 25,
+     "rect": [
+      0.178,
+      0.192,
+      0.818,
+      0.851
+     ]
+    },
+    {
+     "title": "Adversary Ops Map 2",
+     "page": 26,
+     "rect": [
+      0.178,
+      0.192,
+      0.818,
+      0.851
+     ]
+    },
+    {
+     "title": "Adversary Ops Map 3",
+     "page": 27,
+     "rect": [
+      0.178,
+      0.192,
+      0.818,
+      0.851
+     ]
+    },
+    {
+     "title": "Adversary Ops Map 4",
+     "page": 28,
+     "rect": [
+      0.178,
+      0.192,
+      0.818,
+      0.851
+     ]
+    },
+    {
+     "title": "Adversary Ops Map 5",
+     "page": 29,
+     "rect": [
+      0.178,
+      0.192,
+      0.818,
+      0.851
+     ]
+    },
+    {
+     "title": "Adversary Ops Map 6",
+     "page": 30,
+     "rect": [
+      0.178,
+      0.192,
+      0.818,
+      0.851
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-shadowhunt",
+   "name": "Shadowhunt: Descent",
+   "edition": "kt24",
+   "killzone": "Descent",
+   "board": [
+    22,
+    15
+   ],
+   "file": "kt24-shadowhunt.pdf",
+   "width": 2000,
+   "tol": 0.03,
+   "maps": [
+    {
+     "title": "Find the Source: upper",
+     "page": 15,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Find the Source: lower",
+     "page": 15,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "The Sarcophagus: upper",
+     "page": 17,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "The Sarcophagus: lower",
+     "page": 17,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Rising Doom: upper",
+     "page": 19,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Rising Doom: lower",
+     "page": 19,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Into the Depths: upper",
+     "page": 23,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Into the Depths: lower",
+     "page": 23,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Unlock the Vault: upper",
+     "page": 25,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Unlock the Vault: lower",
+     "page": 25,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Awakening: upper",
+     "page": 27,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Awakening: lower",
+     "page": 27,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Universal Map 1: upper",
+     "page": 29,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Universal Map 1: lower",
+     "page": 29,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Universal Map 2: upper",
+     "page": 30,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Universal Map 2: lower",
+     "page": 30,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Universal Map 3: upper",
+     "page": 31,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Universal Map 3: lower",
+     "page": 31,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Universal Map 4: upper",
+     "page": 32,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Universal Map 4: lower",
+     "page": 32,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Universal Map 5: upper",
+     "page": 33,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Universal Map 5: lower",
+     "page": 33,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    },
+    {
+     "title": "Universal Map 6: upper",
+     "page": 34,
+     "rect": [
+      0.1745,
+      0.1205,
+      0.826,
+      0.4615
+     ],
+     "note": "Upper killzone, 559 x 381 mm"
+    },
+    {
+     "title": "Universal Map 6: lower",
+     "page": 34,
+     "rect": [
+      0.1475,
+      0.522,
+      0.8535,
+      0.892
+     ],
+     "board": [
+      23.9,
+      16.3
+     ],
+     "drawn": 1.467,
+     "note": "Lower killzone, 607 x 414 mm"
+    }
+   ]
+  },
+  {
+   "id": "kt24-devlan",
+   "name": "Terror on Devlan",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-devlan.pdf",
+   "width": 2000,
+   "tol": 0.03,
+   "reach": 0.09,
+   "maps": [
+    {
+     "title": "The Hunt Begins",
+     "page": 12,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "On the Trail",
+     "page": 14,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "Know Your Foe",
+     "page": 16,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "Lair of the Beast",
+     "page": 18,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "Flushed Out",
+     "page": 20,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "The Hunters Hunted",
+     "page": 22,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "Execution",
+     "page": 24,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "Fire from the Skies",
+     "page": 26,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    },
+    {
+     "title": "Last Stand",
+     "page": 28,
+     "rect": [
+      0.178,
+      0.255,
+      0.836,
+      0.619
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kt24-nemesis",
+   "name": "Nemesis and Titus missions",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    30,
+    22
+   ],
+   "width": 2000,
+   "tol": 0.025,
+   "maps": [
+    {
+     "title": "Ambull: The Hidden Enemy",
+     "page": 5,
+     "rect": [
+      0.178,
+      0.5,
+      0.818,
+      0.865
+     ],
+     "file": "kt24-ambull.pdf"
+    },
+    {
+     "title": "Ambull: Decaying Generatorium",
+     "page": 7,
+     "rect": [
+      0.16,
+      0.5,
+      0.83,
+      0.867
+     ],
+     "file": "kt24-ambull.pdf"
+    },
+    {
+     "title": "Archivist: Betrayal",
+     "page": 4,
+     "rect": [
+      0.223,
+      0.504,
+      0.773,
+      0.865
+     ],
+     "file": "kt24-archivist.pdf",
+     "board": [
+      27.72,
+      23.9
+     ],
+     "killzone": "Tomb World"
+    },
+    {
+     "title": "Archivist: Negotiation",
+     "page": 6,
+     "rect": [
+      0.178,
+      0.5,
+      0.818,
+      0.865
+     ],
+     "file": "kt24-archivist.pdf"
+    },
+    {
+     "title": "Lieutenant Titus: Tyranid Hunt",
+     "page": 6,
+     "rect": [
+      0.2686,
+      0.66,
+      0.728,
+      0.918
+     ],
+     "file": "kt24-titus.pdf"
+    }
+   ]
+  },
+  {
+   "id": "kt24-shrine",
+   "name": "Shrine World Joint Ops (White Dwarf 508)",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    30,
+    22
+   ],
+   "file": "kt24-shrine.pdf",
+   "width": 2000,
+   "tol": 0.03,
+   "reach": 0.09,
+   "maps": [
+    {
+     "title": "Investigate Relic",
+     "page": 3,
+     "rect": [
+      0.21,
+      0.59,
+      0.82,
+      0.905
+     ]
+    },
+    {
+     "title": "Exfiltration Point",
+     "page": 4,
+     "rect": [
+      0.21,
+      0.59,
+      0.82,
+      0.905
+     ]
+    },
+    {
+     "title": "Extraction under Fire",
+     "page": 5,
+     "rect": [
+      0.21,
+      0.59,
+      0.82,
+      0.905
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nekt-decima",
+   "name": "New England Decima",
+   "edition": "kt24",
+   "killzone": "Bheta-Decima",
+   "board": [
+    30,
+    22
+   ],
+   "file": "nekt.pdf",
+   "community": true,
+   "credit": "New England Kill Team: Zach D’Andrea-Ward and Will York; map graphics by KTCards",
+   "link": "https://squad-gamespodcast.podbean.com/e/ep-154-how-new-england-fixed-bheta-decima-in-kill-team-ft-will/",
+   "width": 2200,
+   "pad": 0.02,
+   "maps": [
+    {
+     "title": "New England Decima Map 1",
+     "page": 3,
+     "rect": [
+      0.033,
+      0.179,
+      0.597,
+      0.916
+     ]
+    },
+    {
+     "title": "New England Decima Map 2",
+     "page": 4,
+     "rect": [
+      0.033,
+      0.179,
+      0.597,
+      0.916
+     ]
+    },
+    {
+     "title": "New England Decima Map 3",
+     "page": 5,
+     "rect": [
+      0.033,
+      0.179,
+      0.597,
+      0.916
+     ]
+    },
+    {
+     "title": "New England Decima Map 4",
+     "page": 6,
+     "rect": [
+      0.033,
+      0.179,
+      0.597,
+      0.916
+     ]
+    },
+    {
+     "title": "New England Decima Map 5",
+     "page": 7,
+     "rect": [
+      0.033,
+      0.179,
+      0.597,
+      0.916
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sg-decima",
+   "name": "Squad Ops 2026: Bheta-Decima",
+   "edition": "kt24",
+   "killzone": "Bheta-Decima",
+   "board": [
+    30,
+    22
+   ],
+   "file": "sg-squadops.pdf",
+   "community": true,
+   "credit": "Designed by Squad-Games - www.squad-games.net",
+   "link": "https://www.squad-games.net/downloads",
+   "licence": "CC BY 4.0",
+   "width": 1700,
+   "pad": 0.01,
+   "tol": 0.03,
+   "maps": [
+    {
+     "title": "Squad Ops Map 23",
+     "page": 47,
+     "rect": [
+      0.103,
+      0.124,
+      0.9,
+      0.477
+     ]
+    },
+    {
+     "title": "Squad Ops Map 24",
+     "page": 47,
+     "rect": [
+      0.103,
+      0.548,
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "title": "Squad Ops Map 27 (New England)",
+     "page": 48,
+     "rect": [
+      0.093,
+      0.123,
+      0.908,
+      0.482
+     ]
+    },
+    {
+     "title": "Squad Ops Map 21 (New England)",
+     "page": 48,
+     "rect": [
+      0.093,
+      0.543,
+      0.908,
+      0.904
+     ]
+    },
+    {
+     "title": "Squad Ops Map 28 (New England)",
+     "page": 49,
+     "rect": [
+      0.093,
+      0.123,
+      0.908,
+      0.482
+     ]
+    },
+    {
+     "title": "Squad Ops Map 29 (New England)",
+     "page": 49,
+     "rect": [
+      0.093,
+      0.543,
+      0.908,
+      0.904
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crit-decima",
+   "name": "Can You Roll a Crit: Bheta-Decima",
+   "edition": "kt21",
+   "killzone": "Bheta-Decima",
+   "board": [
+    30,
+    22
+   ],
+   "file": "crit-decima.pdf",
+   "community": true,
+   "credit": "Can You Roll a Crit?",
+   "link": "https://canyourollacrit.com/2023/04/20/kill-team-terrain-guide-and-map-layouts/",
+   "width": 2000,
+   "tol": 0.03,
+   "pad": 0.015,
+   "maps": [
+    {
+     "title": "1. Factorum",
+     "page": 3,
+     "rect": [
+      0.031,
+      0.092,
+      0.702,
+      0.982
+     ]
+    },
+    {
+     "title": "2. Enginarium",
+     "page": 4,
+     "rect": [
+      0.031,
+      0.092,
+      0.702,
+      0.982
+     ]
+    },
+    {
+     "title": "3. Furnace",
+     "page": 5,
+     "rect": [
+      0.031,
+      0.092,
+      0.702,
+      0.982
+     ]
+    },
+    {
+     "title": "4. Generatorium",
+     "page": 6,
+     "rect": [
+      0.031,
+      0.092,
+      0.702,
+      0.982
+     ]
+    },
+    {
+     "title": "5. Forge",
+     "page": 7,
+     "rect": [
+      0.031,
+      0.092,
+      0.702,
+      0.982
+     ]
+    },
+    {
+     "title": "6. Foundry",
+     "page": 8,
+     "rect": [
+      0.031,
+      0.092,
+      0.702,
+      0.982
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crit-wtc",
+   "name": "Can You Roll a Crit: WTC terrain",
+   "edition": "kt21",
+   "killzone": "WTC terrain",
+   "board": [
+    30,
+    22
+   ],
+   "file": "crit-wtc.pdf",
+   "community": true,
+   "credit": "Can You Roll a Crit?",
+   "link": "https://canyourollacrit.com/2023/04/20/kill-team-terrain-guide-and-map-layouts/",
+   "width": 2400,
+   "tol": 0.04,
+   "pad": 0.01,
+   "maps": [
+    {
+     "title": "1. Sector",
+     "page": 5,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "2. Centre",
+     "page": 7,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "3. Flank",
+     "page": 9,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "4. Strait",
+     "page": 10,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "5. Battleground",
+     "page": 12,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "6. Boundary",
+     "page": 14,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "7. Junction",
+     "page": 16,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "8. Approach",
+     "page": 18,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    },
+    {
+     "title": "9. Front Line",
+     "page": 20,
+     "rect": [
+      0.389,
+      0.018,
+      0.956,
+      0.762
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sg-volkus",
+   "name": "Squad-Games: Volkus",
+   "edition": "kt24",
+   "killzone": "Volkus",
+   "board": [
+    30,
+    22
+   ],
+   "file": "sg-volkus.pdf",
+   "community": true,
+   "credit": "Designed by Squad-Games - www.squad-games.net",
+   "link": "https://www.squad-games.net/downloads",
+   "licence": "CC BY 4.0",
+   "width": 2000,
+   "tol": 0.03,
+   "pad": 0.012,
+   "maps": [
+    {
+     "title": "Volkus Map 1",
+     "page": 5,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 2",
+     "page": 6,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 3",
+     "page": 7,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 4",
+     "page": 8,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 5",
+     "page": 9,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 6",
+     "page": 10,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 7",
+     "page": 11,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 8",
+     "page": 12,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 9",
+     "page": 13,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 10",
+     "page": 14,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 11",
+     "page": 15,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Volkus Map 12",
+     "page": 16,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ]
+    },
+    {
+     "title": "Double Volkus 1A",
+     "page": 18,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 1B",
+     "page": 19,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 2A",
+     "page": 20,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 2B",
+     "page": 21,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 3A",
+     "page": 22,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 3B",
+     "page": 23,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 4A",
+     "page": 24,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    },
+    {
+     "title": "Double Volkus 4B",
+     "page": 25,
+     "rect": [
+      0.056,
+      0.234,
+      0.609,
+      0.914
+     ],
+     "note": "Two Volkus terrain sets"
+    }
+   ]
+  },
+  {
+   "id": "sg-volkus-light",
+   "name": "Squad-Games: Volkus Light",
+   "edition": "kt24",
+   "killzone": "Volkus Light",
+   "board": [
+    30,
+    22
+   ],
+   "file": "sg-light.pdf",
+   "community": true,
+   "credit": "Designed by Squad-Games - www.squad-games.net",
+   "link": "https://www.squad-games.net/downloads",
+   "licence": "CC BY 4.0",
+   "width": 2000,
+   "tol": 0.03,
+   "pad": 0.012,
+   "maps": [
+    {
+     "title": "Volkus Light Map 1",
+     "page": 4,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 2",
+     "page": 5,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 3",
+     "page": 6,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 4",
+     "page": 7,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 5",
+     "page": 8,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 6",
+     "page": 9,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 7",
+     "page": 10,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 8",
+     "page": 11,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 9",
+     "page": 12,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 10",
+     "page": 13,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 11",
+     "page": 14,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 12",
+     "page": 15,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 13",
+     "page": 16,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 14",
+     "page": 17,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 15",
+     "page": 18,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 16",
+     "page": 19,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 17",
+     "page": 20,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 18",
+     "page": 21,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 19",
+     "page": 22,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    },
+    {
+     "title": "Volkus Light Map 20",
+     "page": 23,
+     "rect": [
+      0.06,
+      0.237,
+      0.599,
+      0.897
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sg-gallowdark",
+   "name": "Squad-Games: Gallowdark",
+   "edition": "kt24",
+   "killzone": "Gallowdark",
+   "board": [
+    27.72,
+    23.9
+   ],
+   "file": "sg-gallowdark.pdf",
+   "community": true,
+   "credit": "Designed by Squad-Games - www.squad-games.net",
+   "link": "https://www.squad-games.net/downloads",
+   "licence": "CC BY 4.0",
+   "width": 2000,
+   "drawn": 1.233,
+   "pad": 0.012,
+   "tol": 0.03,
+   "maps": [
+    {
+     "title": "Gallowdark Map 1",
+     "page": 6,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 2",
+     "page": 7,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 3",
+     "page": 8,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 4",
+     "page": 9,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 5",
+     "page": 10,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 6",
+     "page": 11,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 7",
+     "page": 12,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark Map 8",
+     "page": 13,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark+ Map 9",
+     "page": 14,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark+ Map 10",
+     "page": 15,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark+ Map 11",
+     "page": 16,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark+ Map 12",
+     "page": 17,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    },
+    {
+     "title": "Gallowdark+ Map 13",
+     "page": 18,
+     "rect": [
+      0.084,
+      0.208,
+      0.602,
+      0.952
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sg-tournament-23",
+   "name": "Squad-Games: Terrain Packet 2023",
+   "edition": "kt21",
+   "killzone": "Tournament terrain",
+   "board": [
+    30,
+    22
+   ],
+   "file": "sg-terrain23.pdf",
+   "community": true,
+   "credit": "Designed by Squad-Games - www.squad-games.net",
+   "link": "https://www.squad-games.net/downloads",
+   "licence": "CC BY 4.0",
+   "width": 3000,
+   "tol": 0.03,
+   "reach": 0.06,
+   "pad": 0.02,
+   "maps": [
+    {
+     "title": "Crit Ops Map 1",
+     "page": 3,
+     "rect": [
+      0.059,
+      0.326,
+      0.469,
+      0.56
+     ]
+    },
+    {
+     "title": "Crit Ops Map 2",
+     "page": 3,
+     "rect": [
+      0.515,
+      0.326,
+      0.928,
+      0.56
+     ]
+    },
+    {
+     "title": "Crit Ops Map 3",
+     "page": 3,
+     "rect": [
+      0.059,
+      0.618,
+      0.469,
+      0.849
+     ]
+    },
+    {
+     "title": "Crit Ops Map 4",
+     "page": 3,
+     "rect": [
+      0.515,
+      0.618,
+      0.928,
+      0.849
+     ]
+    },
+    {
+     "title": "Crit Ops Map 5",
+     "page": 4,
+     "rect": [
+      0.059,
+      0.13,
+      0.472,
+      0.364
+     ]
+    },
+    {
+     "title": "Crit Ops Map 6",
+     "page": 4,
+     "rect": [
+      0.515,
+      0.13,
+      0.93,
+      0.364
+     ]
+    },
+    {
+     "title": "Crit Ops Map 7",
+     "page": 4,
+     "rect": [
+      0.059,
+      0.421,
+      0.472,
+      0.655
+     ]
+    },
+    {
+     "title": "Crit Ops Map 8",
+     "page": 4,
+     "rect": [
+      0.515,
+      0.421,
+      0.93,
+      0.655
+     ]
+    },
+    {
+     "title": "Crit Ops Map 9",
+     "page": 4,
+     "rect": [
+      0.288,
+      0.719,
+      0.704,
+      0.952
+     ]
+    },
+    {
+     "title": "Into the Void+ Map 1",
+     "page": 5,
+     "rect": [
+      0.056,
+      0.324,
+      0.467,
+      0.558
+     ],
+     "killzone": "Into the Void+"
+    },
+    {
+     "title": "Into the Void+ Map 2",
+     "page": 5,
+     "rect": [
+      0.515,
+      0.324,
+      0.93,
+      0.558
+     ],
+     "killzone": "Into the Void+"
+    },
+    {
+     "title": "Into the Void+ Map 3",
+     "page": 5,
+     "rect": [
+      0.056,
+      0.616,
+      0.467,
+      0.849
+     ],
+     "killzone": "Into the Void+"
+    },
+    {
+     "title": "Close Quarters Map 1",
+     "page": 6,
+     "rect": [
+      0.211,
+      0.124,
+      0.792,
+      0.514
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 2",
+     "page": 6,
+     "rect": [
+      0.211,
+      0.562,
+      0.792,
+      0.95
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 3",
+     "page": 7,
+     "rect": [
+      0.211,
+      0.124,
+      0.792,
+      0.514
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 4",
+     "page": 7,
+     "rect": [
+      0.211,
+      0.562,
+      0.792,
+      0.95
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 5",
+     "page": 8,
+     "rect": [
+      0.211,
+      0.124,
+      0.792,
+      0.514
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 6",
+     "page": 8,
+     "rect": [
+      0.211,
+      0.562,
+      0.792,
+      0.95
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 7",
+     "page": 9,
+     "rect": [
+      0.211,
+      0.124,
+      0.792,
+      0.514
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    },
+    {
+     "title": "Close Quarters Map 8",
+     "page": 9,
+     "rect": [
+      0.211,
+      0.562,
+      0.792,
+      0.95
+     ],
+     "killzone": "Gallowdark",
+     "board": [
+      27.72,
+      23.9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sg-tournament-22",
+   "name": "Squad-Games: Terrain Packet 2022",
+   "edition": "kt21",
+   "killzone": "Tournament terrain",
+   "board": [
+    30,
+    22
+   ],
+   "file": "sg-terrain22.pdf",
+   "community": true,
+   "credit": "Designed by Squad-Games - www.squad-games.net",
+   "link": "https://www.squad-games.net/downloads",
+   "licence": "CC BY 4.0",
+   "width": 3000,
+   "tol": 0.03,
+   "reach": 0.06,
+   "pad": 0.02,
+   "maps": [
+    {
+     "title": "Crit Ops 1-3, layout A",
+     "page": 3,
+     "rect": [
+      0.056,
+      0.3,
+      0.467,
+      0.533
+     ]
+    },
+    {
+     "title": "Crit Ops 1-3, layout B",
+     "page": 3,
+     "rect": [
+      0.509,
+      0.3,
+      0.923,
+      0.533
+     ]
+    },
+    {
+     "title": "Crit Ops 1-3, layout C",
+     "page": 3,
+     "rect": [
+      0.056,
+      0.564,
+      0.467,
+      0.798
+     ]
+    },
+    {
+     "title": "Crit Ops 1-3, layout D",
+     "page": 3,
+     "rect": [
+      0.509,
+      0.564,
+      0.923,
+      0.798
+     ]
+    },
+    {
+     "title": "Crit Ops 4-6, layout A",
+     "page": 4,
+     "rect": [
+      0.056,
+      0.3,
+      0.467,
+      0.533
+     ]
+    },
+    {
+     "title": "Crit Ops 4-6, layout B",
+     "page": 4,
+     "rect": [
+      0.509,
+      0.3,
+      0.923,
+      0.533
+     ]
+    },
+    {
+     "title": "Crit Ops 4-6, layout C",
+     "page": 4,
+     "rect": [
+      0.056,
+      0.564,
+      0.467,
+      0.798
+     ]
+    },
+    {
+     "title": "Crit Ops 4-6, layout D",
+     "page": 4,
+     "rect": [
+      0.509,
+      0.564,
+      0.923,
+      0.798
+     ]
+    },
+    {
+     "title": "Crit Ops 7-9, layout A",
+     "page": 5,
+     "rect": [
+      0.056,
+      0.124,
+      0.469,
+      0.357
+     ]
+    },
+    {
+     "title": "Crit Ops 7-9, layout B",
+     "page": 5,
+     "rect": [
+      0.509,
+      0.124,
+      0.93,
+      0.357
+     ]
+    },
+    {
+     "title": "Crit Ops 7-9, layout C",
+     "page": 5,
+     "rect": [
+      0.056,
+      0.39,
+      0.469,
+      0.624
+     ]
+    },
+    {
+     "title": "Crit Ops 7-9, layout D",
+     "page": 5,
+     "rect": [
+      0.509,
+      0.39,
+      0.93,
+      0.624
+     ]
+    },
+    {
+     "title": "Crit Ops 7-9, layout E",
+     "page": 5,
+     "rect": [
+      0.283,
+      0.655,
+      0.704,
+      0.888
+     ]
+    }
+   ]
+  }
+ ]
+}

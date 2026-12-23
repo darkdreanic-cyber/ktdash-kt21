@@ -5,7 +5,7 @@ import { parseMarkup } from '../../core/markup.ts';
 import type { Edition } from '../../core/types.ts';
 import { addOnOf, findRule } from '../../rulesets/book.ts';
 import type { RuleBook, RuleCheck, RuleGrid, RuleItem, RuleSection } from '../../rulesets/types.ts';
-import { HOSTED, KTDASH, ROOT } from '../../site.ts';
+import { HOSTED, ROOT, mapsOf } from '../../site.ts';
 import { routeHref, type Page } from '../../store/route.ts';
 import { Button, Icon, cx } from './ui.tsx';
 
@@ -38,7 +38,7 @@ export function Marked({ text, plain }: { text: string; /** No links, e.g. in a 
   return parseMarkup(text).map((m, i) => {
     if (m.type === 'bold') return <strong key={i}>{m.text}</strong>;
     if (m.type === 'text' || plain) return m.text;
-    if (m.type === 'page') return <a key={i} href={HOSTED && m.page === 'maps' ? KTDASH.mapsKt24 : routeHref({ edition, page: m.page as Page })}>{m.text}</a>;
+    if (m.type === 'page') return <a key={i} href={HOSTED && m.page === 'maps' ? mapsOf(edition) : routeHref({ edition, page: m.page as Page })}>{m.text}</a>;
     return (
       <a
         key={i} className="rterm" href={routeHref({ edition, page: 'rules', id: m.key })} aria-haspopup="dialog"
