@@ -414,7 +414,10 @@ async function boot(name: string, { onLine = true, protocol = 'http:', serviceWo
     sent.push({ at: now, urls: own(m.urls) });
   } };
   const { page, KTLocal } = oldPages({
-    URL, console, addEventListener: noop, angular: any, jQuery: any, MessageChannel: class { port1: Port = { close: noop }; port2 = this.port1; },
+    URL, Response, console, angular: any,
+    addEventListener: (type: string, fn: (e: object) => void) => { (listeners[type] ??= []).push(fn); },
+    Date: class extends Date { static now() { return now; } },
+    jQuery: any, MessageChannel: class { port1: Port = { close: noop }; port2 = this.port1; },
     location: { protocol, hash: '', pathname: `/ktdash-kt21/${name}`, href: `${SITE}${name}?rid=1` },
     navigator: { onLine, userAgent: '', ...(serviceWorker && { serviceWorker: { ready: Promise.resolve({ active }), register: async () => undefined } }) },
     document: {
@@ -561,36 +564,43 @@ test('what a row says', () => {
   assert.equal(say(580, 'idle'), 'All saved');
   assert.equal(say(580, 'idle', false), 'All saved');
   assert.equal(say(132, 'idle', false), '132 of 580 saved. Needs a connection.');
-  assert.equal(say(568, 'failed'), '12 could not be saved. Try again with a better connection.');
+  assert.equal(say(568, 'failed'), '12 could not be saved. Check your connection and the free space on this device, then try again.');
   assert.equal(say(568, 'full'), 'Not enough room on this device.');
   assert.equal(say(0, 'noRoom'), 'Not enough room on this device: about 30 MB needed.');
   assert.equal(say(132, 'stopped'), 'Stopped at 132 of 580.');
 });
 
 /** The old Settings page with its block, a pictures cache, and a worker the test plays itself. */
-async function oldSettings({ onLine = true, estimate = { usage: 0, quota: 1e10 }, kept = [] as string[], ready = true } = {}) {
-  const el = () => ({ hidden: false, disabled: false, textContent: '' });
+async function oldSettings({ onLine = true, estimate = { usage: 0, quota: 1e10 }, kept = [] as string[], ready = true, register = async (): Promise<unknown> => undefined } = {}) {
+  const el = () => ({ hidden: false, disabled: false, textContent: '', live: '', setAttribute(name: string, to: string) { assert.equal(name, 'aria-live'); this.live = to; } });
   const parts = { status: el(), save: el(), remove: el() };
   type Part = keyof typeof parts;
   const box = { hidden: true, querySelector: (q: string) => parts[/^\[data-pictures="(\w+)"\]$/.exec(q)![1] as Part] };
   const store = new Set([`${SITE}maps/1.jpg`, `${SITE}img/painting/x.webp`, ...kept]);
   const jobs: Posted[] = [];
   const asked: string[] = [];
+  /** What the page itself tries to store, and whether the device refuses it. */
+  const device = { full: false, tried: [] as string[] };
   const page = await boot('settings.html', {
     ids: { picturesBox: box },
     extra: {
       confirm: (q: string) => { asked.push(q); return asked.length > 1; }, // the first time: Cancel
-      caches: { has: async () => true, open: async () => ({ keys: async () => [...store].map((url) => ({ url })), delete: async (r: { url: string }) => store.delete(r.url) }) },
+      caches: { has: async () => true, open: async () => ({ 
+        keys: async () => [...store].map((url) => ({ url })),
+        delete: async (r: string | { url: string }) => store.delete(typeof r === 'string' ? r : r.url),
+        put: async (url: string) => { device.tried.push(url); if (device.full) throw new Error('QuotaExceededError'); store.add(url); },
+      }) },
       navigator: {
         onLine, userAgent: '', storage: { estimate: async () => estimate, persist: async () => true },
-        serviceWorker: { register: async () => undefined, ready: ready ? Promise.resolve({ active: { postMessage: (m: { urls: string[] }, ports: Port[]) => jobs.push({ urls: own(m.urls), port: ports[0] }) } }) : new Promise(() => undefined) },
+        serviceWorker: { register, ready: ready ? Promise.resolve({ active: { postMessage: (m: { urls: string[] }, ports: Port[]) => jobs.push({ urls: own(m.urls), port: ports[0] }) } }) : new Promise(() => undefined) },
       },
     },
   });
   await page.start();
+  await page.happens('load');
   const press = (part: 'save' | 'remove') => (parts[part].disabled ? assert.fail(`${part} is disabled`) : page.happens('click', { target: { closest: () => ({ getAttribute: () => part }) } }));
   const tell = async (job: Posted, data: Progress) => { job.port.onmessage?.({ data }); await page.pass(500); };
-  return { ...page, box, parts, store, jobs, asked, press, tell, all: own(page.KTLocal.picturesOf('all')).map((f) => SITE + f) };
+  return { ...page, box, parts, store, jobs, asked, device, press, tell, all: own(page.KTLocal.picturesOf('all')).map((f) => SITE + f) };
 }
 
 test('kt21 Settings: Save All sends every picture, counts what is kept, and offers what is missing again', async () => {
@@ -608,7 +618,7 @@ test('kt21 Settings: Save All sends every picture, counts what is kept, and offe
   assert.equal(p.parts.status.textContent, '132 of 507 saved');
   p.all.slice(0, 495).forEach((u) => p.store.add(u));
   await p.tell(p.jobs[0], { done: 495, total: 507, failed: 12, finished: true });
-  assert.equal(p.parts.status.textContent, '12 could not be saved. Try again with a better connection.');
+  assert.equal(p.parts.status.textContent, '12 could not be saved. Check your connection and the free space on this device, then try again.');
   assert.equal(p.parts.save.textContent, 'Try Again');
   await p.press('save');
   assert.deepEqual(p.jobs[1].urls, p.all);
@@ -625,7 +635,7 @@ test('kt21 Settings: a save that goes quiet is "stopped", and goes on when the w
   p.store.add(p.all[0]);
   await p.pass(29000);
   assert.equal(p.parts.save.disabled, true);
-  await p.pass(2000);
+  await p.pass(5000); // 30 seconds after the picture was seen to arrive
   assert.equal(p.parts.status.textContent, 'Stopped at 1 of 507.');
   assert.equal(p.parts.save.textContent, 'Try Again');
   p.store.add(p.all[1]);
@@ -649,8 +659,7 @@ test('kt21 Settings: no save without room or a connection, and no buttons withou
   const offline = await oldSettings({ onLine: false });
   assert.equal(offline.parts.status.textContent, '0 of 507 saved. Needs a connection.');
   assert.ok(offline.parts.save.disabled && offline.parts.remove.disabled);
-  const none = await oldSettings({ ready: false });
-  await none.pass(6000);
+  const none = await oldSettings({ ready: false, register: async () => { throw new Error('refused'); } });
   assert.equal(none.parts.status.textContent, "Pictures can't be saved in this browser.");
   assert.ok(none.parts.save.hidden && none.parts.remove.hidden);
 });
@@ -663,4 +672,77 @@ test('kt21 Settings: Remove asks first, and leaves maps alone', async () => {
   assert.match(p.asked[0], /of all editions and Painting\? Maps you have opened, rosters, games and schemes stay\.$/);
   assert.deepEqual([...p.store], [`${SITE}maps/1.jpg`]);
   assert.equal(p.parts.status.textContent, '0 of 507 saved');
+});
+
+test('kt21 Settings: a device that refuses to store is told apart from a bad connection, and nothing is downloaded for it again', async () => {
+  const p = await oldSettings(); // the estimate shows plenty of room
+  p.jobs.length = 0;
+  await p.press('save');
+  p.device.full = true;
+  await p.tell(p.jobs[0], { done: 0, total: 507, failed: 507, finished: true });
+  assert.equal(p.parts.status.textContent, 'Not enough room on this device.');
+  await p.press('save');
+  assert.equal(p.jobs.length, 1);
+  assert.equal(p.parts.status.textContent, 'Not enough room on this device.');
+  p.device.full = false;
+  await p.press('save');
+  assert.equal(p.jobs.length, 2);
+  // What was tried is no picture, and it is gone again
+  assert.ok(p.device.tried.length > 0 && p.device.tried.every((u) => u.startsWith(SITE) && !/\/(img|maps)\//.test(u) && !p.store.has(u)));
+});
+
+test('kt21 Settings: the number follows a save this page did not start, also after Remove', async () => {
+  const p = await oldSettings();
+  p.store.add(p.all[0]);
+  await p.pass(4000);
+  assert.equal(p.parts.status.textContent, '1 of 507 saved');
+  await p.pass(20000); // quiet: it stops looking
+  p.store.add(p.all[1]);
+  await p.pass(20000);
+  assert.equal(p.parts.status.textContent, '1 of 507 saved');
+  p.asked.push('cancelled before');
+  await p.press('remove');
+  assert.equal(p.parts.status.textContent, '0 of 507 saved');
+  for (let i = 0; i < 6; i += 1) { p.store.add(p.all[i]); await p.pass(7000); }
+  assert.equal(p.parts.status.textContent, '6 of 507 saved');
+});
+
+test('kt21 Settings: a save that waits behind one of the app is not "stopped" while pictures keep coming', async () => {
+  const p = await oldSettings();
+  await p.pass(20000);
+  await p.press('save');
+  for (let i = 0; i < 4; i += 1) { p.store.add(`${SITE}img/painting/${i}.webp`); await p.pass(25000); }
+  assert.equal(p.parts.status.textContent, '0 of 507 saved');
+  assert.equal(p.parts.save.disabled, true);
+  await p.pass(40000);
+  assert.equal(p.parts.status.textContent, 'Stopped at 0 of 507.');
+});
+
+test('kt21 Settings: "can\'t be saved" only once the worker has failed, not while it is being installed', async () => {
+  const states: (() => void)[] = [];
+  const installing = { state: 'installing', addEventListener: (_: string, fn: () => void) => { states.push(fn); } };
+  const reg: { installing: object | null } = { installing };
+  const p = await oldSettings({ ready: false, register: async () => reg });
+  await p.pass(120000);
+  assert.equal(p.parts.status.textContent, 'Getting ready...');
+  assert.ok(p.parts.save.disabled && !p.parts.save.hidden);
+  installing.state = 'redundant';
+  reg.installing = null;
+  states.forEach((fn) => fn());
+  assert.equal(p.parts.status.textContent, "Pictures can't be saved in this browser.");
+  // A browser that never answers at all
+  const silent = await oldSettings({ ready: false, register: () => new Promise(() => undefined) });
+  await silent.pass(50000);
+  assert.equal(silent.parts.status.textContent, 'Getting ready...');
+  await silent.pass(15000);
+  assert.equal(silent.parts.status.textContent, "Pictures can't be saved in this browser.");
+});
+
+test('kt21 Settings: a screen reader is not read every number during a save', async () => {
+  const p = await oldSettings();
+  assert.equal(p.parts.status.live, 'polite');
+  await p.press('save');
+  assert.equal(p.parts.status.live, 'off');
+  await p.tell(p.jobs.at(-1)!, { done: 0, total: 507, failed: 507, finished: true });
+  assert.equal(p.parts.status.live, 'polite');
 });

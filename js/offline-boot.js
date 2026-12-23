@@ -102,6 +102,7 @@
 	var QUIET = 30000; // no word from the worker for so long: it was stopped
 	var BACK = 5000; // the same, once the page is on screen again
 	var recount = null;
+	var registering = null; // the service worker's registration, see the end of this file
 
 	function picturesForOffline() {
 		var box = document.getElementById('picturesBox');
@@ -121,13 +122,14 @@
 
 		function status() {
 			if (unable) return "Pictures can't be saved in this browser.";
+			if (!worker) return 'Getting ready...';
 			if (kept === null) return '\u2026';
 			var count = kept + ' of ' + urls.length + ' saved';
 			if (phase === 'saving') return count;
 			if (kept >= urls.length) return 'All saved';
 			if (!navigator.onLine) return count + '. Needs a connection.';
 			if (phase === 'stopped') return 'Stopped at ' + kept + ' of ' + urls.length + '.';
-			if (phase === 'failed') return (urls.length - kept) + ' could not be saved. Try again with a better connection.';
+			if (phase === 'failed') return (urls.length - kept) + ' could not be saved. Check your connection and the free space on this device, then try again.';
 			if (phase === 'full') return 'Not enough room on this device.';
 			if (phase === 'noRoom') return 'Not enough room on this device: about ' + need + ' MB needed.';
 			return count;
@@ -137,7 +139,9 @@
 			var now = document.getElementById('picturesBox');
 			function part(name) { return now.querySelector('[data-pictures="' + name + '"]'); }
 			var busy = !worker || kept === null || phase === 'saving' || phase === 'removing' || !navigator.onLine;
-			part('status').textContent = status();
+			// A screen reader is told the result, not every number on the way
+			part('status').setAttribute('aria-live', phase === 'saving' ? 'off' : 'polite');
+			if (part('status').textContent !== status()) part('status').textContent = status();
 			part('save').textContent = /stopped|failed|full|noRoom/.test(phase) ? 'Try Again' : 'Save All';
 			part('save').disabled = busy || kept >= urls.length;
 			part('remove').disabled = busy;
@@ -147,6 +151,8 @@
 		// How many are kept: the names in the cache, read once, against the list
 		var counts = 0;
 		var counted = 0;
+		var entries = 0; // in the whole pictures cache
+		var moved = 0; // when that number was last seen to change: while it does, the worker is alive
 		function count() {
 			var mine = ++counts;
 			return caches.has(PICTURES_CACHE).then(function (there) {
@@ -155,6 +161,8 @@
 				if (mine < counted) return;
 				counted = mine;
 				unable = false;
+				if (reqs.length !== entries) moved = Date.now();
+				entries = reqs.length;
 				var there = new Set(reqs.map(function (r) { return r.url; }));
 				kept = urls.filter(function (u) { return there.has(u); }).length;
 				draw();
@@ -169,22 +177,54 @@
 			if (!soon) soon = setTimeout(function () { soon = null; count().catch(failedToCount); }, 300);
 		}
 
+		// Counts for as long as pictures come in: a save of the app, or of this page before it was loaded again, may still run
+		var following = false;
+		function follow() {
+			moved = Date.now();
+			if (following) return;
+			following = true;
+			(function next() {
+				setTimeout(function () {
+					count().catch(failedToCount).then(function () {
+						following = Date.now() - moved < 12000;
+						if (following) next();
+					});
+				}, 3000);
+			})();
+		}
+
 		// What the browser allows, as sw.js reads it: nothing is stored above 90%
 		function hasRoom(bytes) {
 			if (!navigator.storage || !navigator.storage.estimate) return Promise.resolve(true);
 			return navigator.storage.estimate().then(function (s) { return !(s.usage + bytes > s.quota * 0.9); }).catch(function () { return true; });
 		}
 
+		// Whether the device really stores something the size of a picture: the estimate can show room where there is none
+		function canStore() {
+			var probe = fullAddress('room-test');
+			return caches.open(PICTURES_CACHE).then(function (c) {
+				return c.put(probe, new Response(new Uint8Array(50000))).then(function () {
+					return c.delete(probe).catch(function () { /* the next one replaces it */ });
+				});
+			}).then(function () { return true; }, function () { return false; });
+		}
+
 		function go(to) {
 			phase = to;
 			draw();
 		}
-		function listen(ms) {
+		// Waits `ms`; stopped when neither the worker nor the cache has moved for `quiet`
+		function listen(ms, quiet) {
+			quiet = quiet || ms;
 			clearTimeout(timer);
 			timer = setTimeout(function () {
 				var mine = port;
 				count().catch(failedToCount).then(function () {
-					if (port === mine && phase === 'saving') go(kept >= urls.length ? 'idle' : 'stopped');
+					if (port !== mine || phase !== 'saving') return;
+					// Pictures still come in, those of a save this one waits behind
+					var left = moved + quiet - Date.now();
+					if (kept < urls.length && left > 0) return listen(left, quiet);
+					go(kept >= urls.length ? 'idle' : 'stopped');
 				});
 			}, ms);
 		}
@@ -194,7 +234,7 @@
 			port = null;
 			count().catch(failedToCount).then(function () {
 				if (kept >= urls.length) return go('idle');
-				return hasRoom(0).then(function (room) { go(room ? 'failed' : 'full'); });
+				return hasRoom(0).then(function (room) { return room && canStore(); }).then(function (room) { go(room ? 'failed' : 'full'); });
 			});
 		}
 		function save() {
@@ -202,7 +242,9 @@
 			if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* not granted */ });
 			need = Math.max(5, Math.round((urls.length - kept) * 50000 / 5e6) * 5);
 			hasRoom(need * 1.2e6).then(function (room) {
-				if (!room) return go('noRoom');
+				return room ? canStore().then(function (stores) { return stores ? '' : 'full'; }) : 'noRoom';
+			}).then(function (why) {
+				if (why) return go(why);
 				if (port) port.close();
 				var channel = new MessageChannel();
 				var mine = port = channel.port1;
@@ -232,7 +274,10 @@
 				});
 			}).catch(function (e) {
 				console.warn('KTDash Offline: pictures not removed', e);
-			}).then(count).catch(failedToCount).then(function () { go('idle'); });
+			}).then(count).catch(failedToCount).then(function () {
+				go('idle');
+				follow();
+			});
 		}
 
 		document.addEventListener('click', function (e) {
@@ -251,12 +296,22 @@
 
 		box.hidden = false;
 		draw();
-		var late = setTimeout(failedToCount, 5000);
+		function noWorker() {
+			if (!worker) failedToCount();
+		}
+		// A first visit on a slow connection: being installed takes its time and is no failure
+		function watch(reg) {
+			var next = reg.installing || reg.waiting;
+			if (reg.active) return;
+			if (!next) return noWorker();
+			next.addEventListener('statechange', function () { if (next.state === 'redundant') watch(reg); });
+		}
+		registering.then(watch).catch(noWorker);
 		navigator.serviceWorker.ready.then(function (reg) {
-			clearTimeout(late);
-			unable = false; // also when it answers after all: a first visit on a slow connection
+			unable = false;
 			worker = reg;
 			recount = countSoon;
+			follow();
 			return count();
 		}).catch(failedToCount);
 	}
@@ -301,10 +356,14 @@
 		document.head.appendChild(manifest);
 	}
 	if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-		window.addEventListener('load', function () {
-			navigator.serviceWorker.register('sw.js').catch(function (e) {
-				console.warn('KTDash Offline: service worker not registered', e);
+		registering = new Promise(function (resolve, reject) {
+			window.addEventListener('load', function () {
+				navigator.serviceWorker.register('sw.js').then(resolve, reject);
+				setTimeout(function () { reject(new Error('no answer')); }, 60000);
 			});
+		});
+		registering.catch(function (e) {
+			console.warn('KTDash Offline: service worker not registered', e);
 		});
 	}
 })();

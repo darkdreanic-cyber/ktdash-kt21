@@ -62,6 +62,8 @@ export function showRow(id: string, urls: string[], bytesEach: number): void {
 
 let started = 0;
 let shown = 0;
+let entries = 0; // in the whole pictures cache
+let moved = 0; // when that number was last seen to change: while it does, the worker is alive
 /** How many are kept: the names in the cache, read once, against the lists. */
 async function count(): Promise<void> {
   if (!usePictures.getState().able) return;
@@ -71,6 +73,8 @@ async function count(): Promise<void> {
     const there = new Set((await caches.has(CACHE)) ? (await (await caches.open(CACHE)).keys()).map((r) => r.url) : []);
     if (mine < shown) return; // a later one was faster
     shown = mine;
+    if (there.size !== entries) moved = Date.now();
+    entries = there.size;
     usePictures.setState((s) => ({
       rows: Object.fromEntries(Object.entries(s.rows).map(([id, r]) => [id, { ...r, kept: r.urls.filter((u) => there.has(u)).length }])),
     }));
@@ -84,10 +88,38 @@ function countSoon(): void {
   soon ??= setTimeout(() => { soon = undefined; void count(); }, 300);
 }
 
+let following = false;
+/** Counts for as long as pictures come in: a save of the old page, or of the app before it was loaded again, may still run. */
+async function follow(): Promise<void> {
+  moved = Date.now();
+  if (following) return;
+  following = true;
+  while (Date.now() - moved < 12_000) {
+    await new Promise((r) => { setTimeout(r, 3000); });
+    await count();
+  }
+  following = false;
+}
+
+/** The worker's registration; main.tsx asks for the same one, which the browser answers with one worker. */
+function registered(): Promise<ServiceWorkerRegistration> {
+  return new Promise((resolve, reject) => {
+    const register = () => {
+      navigator.serviceWorker.register(`${ROOT}sw.js`).then(resolve, reject);
+      setTimeout(() => reject(new Error('no answer')), 60_000);
+    };
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register);
+  });
+}
+
 let looked = false;
-/** Looks once whether this browser can keep pictures. A worker that answers late (a first visit on a slow connection) still counts. */
+/** Looks once whether this browser can keep pictures. */
 export function lookForWorker(): void {
-  if (looked) return void count();
+  if (looked) {
+    void count();
+    return void follow();
+  }
   looked = true;
   const unable = () => usePictures.setState({ able: false });
   try {
@@ -95,10 +127,20 @@ export function lookForWorker(): void {
   } catch {
     return unable(); // storage is blocked
   }
-  const late = setTimeout(unable, 5000);
+  let ready = false;
+  const noWorker = () => { if (!ready) unable(); };
+  // A first visit on a slow connection: being installed takes its time and is no failure
+  const watch = (reg: ServiceWorkerRegistration): void => {
+    const next = reg.installing ?? reg.waiting;
+    if (reg.active) return;
+    if (!next) return noWorker();
+    next.addEventListener('statechange', () => { if (next.state === 'redundant') watch(reg); });
+  };
+  registered().then(watch).catch(noWorker);
   navigator.serviceWorker.ready.then(() => {
-    clearTimeout(late);
+    ready = true;
     usePictures.setState({ able: true });
+    void follow();
     return count();
   }).catch(unable);
   document.addEventListener('visibilitychange', () => {
@@ -118,18 +160,36 @@ async function hasRoom(bytes: number): Promise<boolean> {
   }
 }
 
+/** Whether the device really stores something the size of a picture: the estimate can show room where there is none. */
+async function canStore(): Promise<boolean> {
+  const probe = full(`${ROOT}room-test`);
+  try {
+    const cache = await caches.open(CACHE);
+    await cache.put(probe, new Response(new Uint8Array(50_000)));
+    await cache.delete(probe).catch(() => false); // the next one replaces it
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 interface Job { timer?: ReturnType<typeof setTimeout>; close: () => void }
 const jobs = new Map<string, Job>();
 
 const complete = (id: string) => { const r = rowOf(id)!; return r.kept !== null && r.kept >= r.total; };
 
-function listen(id: string, job: Job, ms: number): void {
+/** Waits `ms`; stopped when neither the worker nor the cache has moved for `quiet`. */
+function listen(id: string, job: Job, ms: number, quiet = ms): void {
   clearTimeout(job.timer);
   job.timer = setTimeout(async () => {
     const { timer } = job;
     await count();
     // Not when it has answered, ended or been started anew in the meantime
-    if (jobs.get(id) === job && job.timer === timer && rowOf(id)!.phase === 'saving') change(id, { phase: complete(id) ? 'idle' : 'stopped' });
+    if (jobs.get(id) !== job || job.timer !== timer || rowOf(id)!.phase !== 'saving') return;
+    // Pictures still come in, those of a save this one waits behind
+    const left = moved + quiet - Date.now();
+    if (!complete(id) && left > 0) return listen(id, job, left, quiet);
+    change(id, { phase: complete(id) ? 'idle' : 'stopped' });
   }, ms);
 }
 
@@ -143,7 +203,7 @@ function drop(id: string): void {
 async function end(id: string): Promise<void> {
   drop(id);
   await count();
-  change(id, { phase: complete(id) ? 'idle' : (await hasRoom(0)) ? 'failed' : 'full' });
+  change(id, { phase: complete(id) ? 'idle' : (await hasRoom(0)) && (await canStore()) ? 'failed' : 'full' });
 }
 
 /** Saves every picture of a row. All of them are asked for each time: the worker skips what it has. */
@@ -155,6 +215,7 @@ export async function saveRow(id: string): Promise<void> {
   void navigator.storage?.persist?.().catch(() => false);
   const need = aboutMB(row.total - (row.kept ?? 0), row.bytesEach);
   if (!(await hasRoom(need * 1.2e6))) return change(id, { phase: 'noRoom', need });
+  if (!(await canStore())) return change(id, { phase: 'full' });
   const job: Job = { close: () => undefined };
   jobs.set(id, job);
   job.close = ask(row.urls, (p) => {
@@ -182,4 +243,5 @@ export async function removePictures(): Promise<void> {
   sent.clear(); // the Factions pictures and your own teams are saved again on the next visit
   await count();
   usePictures.setState((s) => ({ removing: false, rows: Object.fromEntries(Object.entries(s.rows).map(([id, r]) => [id, { ...r, phase: 'idle' as const }])) }));
+  void follow();
 }

@@ -31,7 +31,7 @@ export interface PictureRow {
   total: number;
   /** How many of them are on the device; null until they have been counted. */
   kept: number | null;
-  /** stopped: the worker went quiet. failed: some could not be downloaded. full: the browser's allowance ran out. noRoom: not started. */
+  /** stopped: the worker went quiet. failed: some could not be saved. full: the device stores no more. noRoom: not started. */
   phase: 'idle' | 'saving' | 'stopped' | 'failed' | 'full' | 'noRoom';
   /** MB, for noRoom. */
   need: number;
@@ -45,7 +45,7 @@ export function pictureStatus({ total, kept, phase, need }: PictureRow, online: 
   if (!online) return `${count}. Needs a connection.`;
   switch (phase) {
     case 'stopped': return `Stopped at ${kept} of ${total}.`;
-    case 'failed': return `${total - kept} could not be saved. Try again with a better connection.`;
+    case 'failed': return `${total - kept} could not be saved. Check your connection and the free space on this device, then try again.`;
     case 'full': return 'Not enough room on this device.';
     case 'noRoom': return `Not enough room on this device: about ${need} MB needed.`;
     default: return count;
