@@ -67,6 +67,7 @@ Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons')
 
 - Saved schemes keep the ids of paints, factions and subfactions: never change one. A paint that is no longer sold gets `retired`, it is not removed.
 - `guides-*.ts` hold the schemes from the painters' own guides (Elminiaturista, NRM Paint). They name the paints the guide names, whoever makes them; the app adds the closest Citadel paint and others (`src/data/paints/alternatives.ts`).
+- `src/data/presets/models.ts` tells the painting guides of single models (Painting Guides) from the schemes of armies (Factions). Painters' guides are always the former; list the id of any other preset for one model in `MODEL_GUIDES`. `TOPICS` are the parts and effects a guide is found by, from the names of its zones.
 - `source.title` names the issue or book and the page; `standard` is for the usual colours of an army, without a recipe behind them.
 - `tests/paint.test.ts` checks that every preset names real paints, techniques and factions, and that every faction has a preset.
 

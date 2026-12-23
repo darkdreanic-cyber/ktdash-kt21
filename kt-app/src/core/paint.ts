@@ -67,7 +67,7 @@ export interface SchemeZone {
 
 /** The kinds of recipe, and what the filter calls them. The last two are painters whose guides name their own paints. */
 export const SOURCE_KINDS = {
-  'white-dwarf': 'White Dwarf', book: 'Books', guide: 'Painting Guides', elminiaturista: 'Elminiaturista', nrm: 'NRM Paint', standard: 'Usual Colours',
+  'white-dwarf': 'White Dwarf', book: 'Books', guide: 'Citadel Guides', elminiaturista: 'Elminiaturista', nrm: 'NRM Paint', standard: 'Usual Colours',
 } as const;
 export type SourceKind = keyof typeof SOURCE_KINDS;
 
@@ -112,13 +112,15 @@ export interface PaintFaction {
   subfactions: Subfaction[];
 }
 
+export interface PresetZone { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }
+
 export interface Preset {
   id: string;
   name: string;
   /** Selector keys it is for: "space-marines.ultramarines", or "necrons" for the whole faction. */
   for: string[];
   source: SchemeSource;
-  zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[];
+  zones: PresetZone[];
 }
 
 /** Where a scheme belongs: a faction, a part of it, or your own part. */

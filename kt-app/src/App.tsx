@@ -40,8 +40,8 @@ const KT21_PAGES: Partial<Record<Page, string>> = {
   factions: KTDASH.factions, dashboard: KTDASH.dashboard, rosters: KTDASH.rosters, maps: KTDASH.maps, rules: KTDASH.rules, settings: `${ROOT}settings.html`,
 };
 
-/** The same in every edition, so switching edition keeps them open. */
-const PAINTING: Page[] = ['paint', 'scheme'];
+/** The pages this app has for KT21 on the published site: KTDash has nothing like them. */
+const KT21_OWN: Page[] = ['dice', 'paint', 'scheme'];
 
 function Nav({ route }: { route: Route }) {
   const [open, setOpen] = useState(false);
@@ -61,7 +61,7 @@ function Nav({ route }: { route: Route }) {
         {EDITIONS.map((e) => (
           <a
             key={e} title={EDITION_LABEL[e]} aria-current={e === edition ? 'true' : undefined}
-            href={HOSTED && e === 'kt21' && !inKtDash && !PAINTING.includes(page) ? KTDASH.home : routeHref(inEdition(route, e))}
+            href={HOSTED && e === 'kt21' && !inKtDash && !KT21_OWN.includes(page) ? KT21_PAGES[inEdition(route, e).page] ?? KTDASH.home : routeHref(inEdition(route, e))}
           >
             {ruleset(e).short}
           </a>
@@ -108,9 +108,6 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
-/** The pages this app has for KT21 on the published site: KTDash has nothing like them. */
-const KT21_OWN: Page[] = ['dice', 'paint', 'scheme'];
-
 /** On the published site KT21's other pages, and the maps, are KTDash's. */
 function shown(route: Route): Route {
   if (!HOSTED) return route;
@@ -145,7 +142,7 @@ export function App() {
   const notify = useApp((s) => s.notify);
   const syncDone = useApp((s) => s.syncDone);
   const blocked = useApp((s) => s.blocked);
-  const painting = PAINTING.includes(route.page);
+  const painting = ['paint', 'scheme'].includes(route.page);
   // KTDash backs up the KT21 rosters, but the colour schemes are in this app's own backup
   const backup = HOSTED && route.edition === 'kt21'
     ? painting ? routeHref({ edition: 'kt24', page: 'settings', id: 'backup' }) : `${ROOT}settings.html#backup`

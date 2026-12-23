@@ -38,12 +38,33 @@ nav.navbar a, nav.navbar button {
 	overflow: visible;
 }
 
-/* "KT21" tag next to the brand */
-.ktedition {
-	font-size: 40%;
-	vertical-align: super;
-	letter-spacing: 0.05em;
-	color: var(--maincolor);
+/* Edition switch next to the KTDash name */
+.kt-editions {
+	display: inline-flex;
+	vertical-align: middle;
+	border: 1px solid var(--grey);
+	border-radius: 4px;
+	overflow: hidden;
+}
+.kt-editions a {
+	padding: 0.25rem 0.6rem;
+	color: var(--white);
+	text-decoration: none;
+}
+@media (pointer: coarse) {
+	.kt-editions a { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+}
+.kt-editions a:focus-visible {
+	outline-offset: -3px;
+}
+.kt-editions a[aria-current] {
+	background: var(--maincolor);
+	color: var(--blacktext);
+}
+@media (max-width: 400px) {
+	.navbar-brand h1 { font-size: 1.6rem; }
+	.navbar-brand { margin-right: 0.5rem; }
+	.kt-editions a { padding-left: 0.4rem; padding-right: 0.4rem; }
 }
 
 /* Page title bars: the same inset as the nav and the lists (.px-2) on every page */
@@ -139,7 +160,7 @@ span[ng-click^="updateOpW"] {
 	.rtoc-link, .kt-chip {
 		padding: 0.35em 0.6em;
 	}
-	/* Fingers need more room than a mouse: tick boxes, footer links and the lists of kill teams */
+	/* Fingers need more room than a mouse: tick boxes, footer links and menu rows */
 	input[type="checkbox"], input[type="radio"] {
 		width: 1.25rem;
 		height: 1.25rem;
@@ -149,33 +170,50 @@ span[ng-click^="updateOpW"] {
 		display: inline-block;
 		padding: 0.4rem 0;
 	}
-	.kt-teamlist {
-		line-height: 2;
-	}
 	.dropdown-item {
 		padding-top: 0.45rem !important; /* over the .p-1 on them */
 		padding-bottom: 0.45rem !important;
 	}
 }
 
-/* The kill teams of each faction, in columns. Imperium's long list sets the height and the others fill
-   four columns, so on a tablet a fifth and sixth would stay empty. */
-.kt-teamlist {
-	column-width: 150px;
+/* Home page: your rosters, then every section on an orange bar with a line about it, centred */
+.kt-hero-text {
+	max-width: 44rem;
+	margin: 0 auto;
+	padding: 1rem;
+	text-align: center;
+	text-wrap: balance;
 }
-@media (min-width: 768px) and (max-width: 1399.98px) {
-	.kt-teamlist {
-		column-width: auto;
-		column-count: 4;
+.kt-home {
+	text-align: center;
+}
+.kt-home h3 {
+	margin: 0;
+}
+.kt-home .kt-chips {
+	justify-content: center;
+}
+.kt-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+	gap: 0.25rem;
+}
+@media (min-width: 768px) {
+	.kt-tiles {
+		grid-template-columns: repeat(2, 1fr);
 	}
 }
-
-/* Home page: one line about a section, under its title bar */
+@media (min-width: 1200px) {
+	.kt-tiles {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
 .kt-desc {
 	color: var(--greytext);
 	font-size: 0.875em;
 	margin: 0;
-	padding: 0.25rem 0.5rem;
+	padding: 0.5rem 0.75rem 0.75rem;
+	text-wrap: balance;
 }
 
 /* Spec Ops (js/specops.js) */

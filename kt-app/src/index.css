@@ -100,35 +100,6 @@ body:has(dialog[open]) {
 	text-overflow: ellipsis;
 }
 
-/* Edition switch next to the KTDash name */
-.kt-editions {
-	display: inline-flex;
-	vertical-align: middle;
-	border: 1px solid var(--grey);
-	border-radius: 4px;
-	overflow: hidden;
-}
-.kt-editions a {
-	padding: 0.25rem 0.6rem;
-	color: var(--white);
-	text-decoration: none;
-}
-@media (pointer: coarse) {
-	.kt-editions a { padding-top: 0.45rem; padding-bottom: 0.45rem; }
-}
-.kt-editions a:focus-visible {
-	outline-offset: -3px;
-}
-.kt-editions a[aria-current] {
-	background: var(--maincolor);
-	color: var(--blacktext);
-}
-@media (max-width: 400px) {
-	.navbar-brand h1 { font-size: 1.6rem; }
-	.navbar-brand { margin-right: 0.5rem; }
-	.kt-editions a { padding-left: 0.4rem; padding-right: 0.4rem; }
-}
-
 /* Stat tables with nine stats (KT18) are as tall as the portrait next to them */
 .kt-stats9 th {
 	font-size: 1.2rem;
@@ -608,6 +579,34 @@ button.kt-clear:focus-visible {
 		grid-template-columns: repeat(3, minmax(0, 26rem));
 		column-gap: 1.5rem;
 	}
+}
+/* Four tabs in one row on a phone */
+@media (max-width: 430px) {
+	.nav-tabs .nav-link {
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+	}
+}
+/* The subfactions of a faction, each with the colours of its scheme */
+.kt-parts {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr));
+	gap: 0.4rem;
+}
+.kt-parts a {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 0.3rem;
+	padding: 0.4rem 0.5rem;
+	border: 1px solid var(--grey);
+	border-radius: 3px;
+	color: var(--white);
+	text-decoration: none;
+	line-height: 1.25;
+}
+.kt-parts a:hover, .kt-parts a:focus {
+	border-color: var(--maincolor);
 }
 /* Preset cards: the zones with their colours */
 .kt-zonelist {

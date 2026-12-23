@@ -12,6 +12,7 @@ test('addresses: pages, ids and round trips', () => {
     ['#kt24/team/IMP-KAS/my%20pack', { edition: 'kt24', page: 'team', id: 'IMP-KAS', packId: 'my pack' }],
     ['#kt21/dice', { edition: 'kt21', page: 'dice' }],
     ['#kt21/paint/orks.goffs', { edition: 'kt21', page: 'paint', id: 'orks.goffs' }],
+    ['#kt21/paint/guides.orks.goffs', { edition: 'kt21', page: 'paint', id: 'guides.orks.goffs' }],
     ['#kt24/dashboard/match_1', { edition: 'kt24', page: 'dashboard', id: 'match_1' }],
   ];
   const schemes: [string, Route][] = [

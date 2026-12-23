@@ -1,15 +1,15 @@
-// The Painting page: colour schemes by faction, your own schemes, and all paints.
+// The Painting page: colour schemes by faction, painting guides for single models, your own schemes, and all paints.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import {
-  CUSTOM, SOURCE_KINDS, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type Paint, type PaintStep, type Place, type Preset, type SchemeSource, type SourceKind,
+  CUSTOM, SOURCE_KINDS, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type Paint, type PaintStep, type PaintFaction, type Place, type Preset, type SchemeSource, type SourceKind, type Subfaction,
 } from '../../core/paint.ts';
 import type { Edition } from '../../core/types.ts';
 import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
-import { PRESETS } from '../../data/presets/index.ts';
+import { ARMY_SCHEMES, GUIDES, TOPICS, zonesOn, type Topic } from '../../data/presets/models.ts';
 import { photoOf } from '../../data/presets/photos.ts';
-import { FACTIONS, factionOf, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
+import { FACTIONS, factionOf, isUnder, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
@@ -18,7 +18,7 @@ import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInp
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 
-type Tab = 'factions' | 'saved' | 'paints';
+type Tab = 'factions' | 'guides' | 'saved' | 'paints';
 const PART = 'Subfaction / Kill Team';
 
 export const schemeHref = (edition: Edition, id: string, guide = false) => routeHref({ edition, page: 'scheme', id, ...(guide && { view: 'guide' }) });
@@ -38,16 +38,18 @@ export function schemeMenu(s: ColourScheme, edition: Edition) {
 }
 
 export function PaintingScreen({ edition, id }: { edition: Edition; id?: string }) {
-  const tab: Tab = id === 'saved' || id === 'paints' ? id : 'factions';
+  const guides = id?.match(/^guides(?:\.(.+))?$/);
+  const tab: Tab = guides ? 'guides' : id === 'saved' || id === 'paints' ? id : 'factions';
   useTitle('Painting');
   return (
     <>
       <TitleBar icon="palette">Painting</TitleBar>
       <Tabs
         label="Painting" value={tab} onChange={(t) => go({ edition, page: 'paint', id: t === 'factions' ? undefined : t })}
-        options={[{ value: 'factions', label: 'Factions' }, { value: 'saved', label: 'My Schemes' }, { value: 'paints', label: 'Paint Library' }]}
+        options={[{ value: 'factions', label: 'Factions' }, { value: 'guides', label: 'Painting Guides' }, { value: 'saved', label: 'My Schemes' }, { value: 'paints', label: 'Paint Library' }]}
       />
       {tab === 'factions' && <Factions edition={edition} selected={id} />}
+      {guides && <Guides edition={edition} selected={guides[1]} />}
       {tab === 'saved' && <MySchemes edition={edition} />}
       {tab === 'paints' && <Library />}
     </>
@@ -55,7 +57,7 @@ export function PaintingScreen({ edition, id }: { edition: Edition; id?: string 
 }
 
 const presetCount = new Map<string, number>();
-for (const p of PRESETS) {
+for (const p of ARMY_SCHEMES) {
   const under = new Set(p.for.flatMap((k) => k.split('.').map((_, i, all) => all.slice(0, i + 1).join('.'))));
   for (const k of under) presetCount.set(k, (presetCount.get(k) ?? 0) + 1);
 }
@@ -105,19 +107,10 @@ const PAGE = 24;
 /** The name you last gave your own subfaction: still there when you come back for another scheme. */
 let lastCustomName = '';
 
-function Factions({ edition, selected }: { edition: Edition; selected?: string }) {
+/** Saves a scheme and opens it. */
+function useOpen(edition: Edition) {
   const notify = useApp((s) => s.notify);
-  const { factionId, subfactionId: asked } = parseSelector(selected);
-  const [customName, setCustomName] = useState(lastCustomName);
-  const [preview, setPreview] = useState<Preset | null>(null);
-  useEffect(() => { setPreview(null); setQuery(''); }, [selected]); // another faction, or the browser's Back button
-  const faction = factionOf(factionId);
-  const part = subfactionOf(faction, asked);
-  const subfactionId = part?.id ?? (faction && asked === CUSTOM ? CUSTOM : undefined);
-  const groups = useMemo(() => presetGroups(PRESETS, factionId, subfactionId), [factionId, subfactionId]);
-  const place: Place = { factionId: faction?.id, subfactionId, ...(subfactionId === CUSTOM && customName.trim() && { customName: customName.trim() }) };
-  const here = subfactionId === CUSTOM ? customName.trim() || 'your own subfaction' : part?.name ?? faction?.name;
-  const open = async (s: ColourScheme, guide: boolean) => {
+  return async (s: ColourScheme, guide: boolean) => {
     try {
       await db.schemes.put(s);
       go({ edition, page: 'scheme', id: s.id, ...(guide && { view: 'guide' }) });
@@ -125,14 +118,74 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
       notify(`The scheme could not be saved: ${(e as Error).message}`);
     }
   };
-  const load = (p: Preset, guide: boolean) => void open(newScheme(placeFor(p, faction?.id, subfactionId, place.customName), place.customName ?? p.name, p), guide);
-  const scratch = () => void open(newScheme(place, place.customName ?? part?.name ?? faction?.name ?? 'New Scheme'), false);
-  const actions = (p: Preset) => (
+}
+
+function LoadButtons({ name, load }: { name: string; load: (guide: boolean) => void }) {
+  return (
     <>
-      <Button small kind="primary" title={`Save ${p.name} to My Schemes and open its painting guide`} onClick={() => load(p, true)}>Load Scheme</Button>{' '}
-      <Button small title={`Save ${p.name} to My Schemes and change it`} onClick={() => load(p, false)}>Customize</Button>
+      <Button small kind="primary" title={`Save ${name} to My Schemes and open its painting guide`} onClick={() => load(true)}>Load Scheme</Button>{' '}
+      <Button small title={`Save ${name} to My Schemes and change it`} onClick={() => load(false)}>Customize</Button>
     </>
   );
+}
+
+function Preview({ preset: p, topic, actions, onClose }: { preset: Preset; topic?: Topic; actions: React.ReactNode; onClose: () => void }) {
+  const first = topic ? zonesOn(p, topic) : [];
+  return (
+    <Modal title={p.name} icon="palette" wide sub={<Source source={p.source} />} onClose={onClose} footer={actions}>
+      <Example presetId={p.id} name={p.name}><PaletteBar zones={p.zones} others /></Example>
+      <div className="p-1 pt-2"><Guide zones={[...first, ...p.zones.filter((z) => !first.includes(z))]} /></div>
+    </Modal>
+  );
+}
+
+const guidesHref = (edition: Edition, key: string) => routeHref({ edition, page: 'paint', id: key ? `guides.${key}` : 'guides' });
+
+/** The way to the painting guides of the models of a faction or subfaction. */
+function GuidesLink({ edition, place, name }: { edition: Edition; place: string; name: string }) {
+  const n = GUIDES.filter((p) => p.for.some((k) => isUnder(k, place))).length;
+  if (!n) return null;
+  return <div className="p-2"><a className="btn btn-secondary" href={guidesHref(edition, place)}><Icon name="paint-brush" /> {n} Painting Guide{n === 1 ? '' : 's'} for {name} Models</a></div>;
+}
+
+/** The subfactions and the kill teams of a faction, each with the colours of its first scheme. */
+function Parts({ edition, faction }: { edition: Edition; faction: PaintFaction }) {
+  const parts = partsByName(faction);
+  const lists: [string, Subfaction[]][] = [['Subfactions', parts.filter((s) => !s.killTeam)], ['Kill Teams', parts.filter((s) => s.killTeam)]];
+  return lists.filter(([, list]) => list.length).map(([title, list]) => (
+    <section key={title} className="px-2 pb-2">
+      <h4 className="m-0 py-1">{title}</h4>
+      <div className="kt-parts">
+        {list.map((s) => {
+          const key = selectorKey(faction.id, s.id);
+          const scheme = ARMY_SCHEMES.find((p) => p.for.includes(key)) ?? ARMY_SCHEMES.find((p) => s.like?.some((like) => p.for.includes(like)));
+          return (
+            <a key={s.id} href={routeHref({ edition, page: 'paint', id: key })}>
+              <span>{s.name}</span>
+              {scheme ? <PaletteStrip zones={scheme.zones} height={14} /> : <span className="small greytext">{GUIDES.some((p) => p.for.includes(key)) ? 'Painting guide only' : 'No scheme yet'}</span>}
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  ));
+}
+
+function Factions({ edition, selected }: { edition: Edition; selected?: string }) {
+  const { factionId, subfactionId: asked } = parseSelector(selected);
+  const [customName, setCustomName] = useState(lastCustomName);
+  const [preview, setPreview] = useState<Preset | null>(null);
+  useEffect(() => { setPreview(null); setQuery(''); }, [selected]); // another faction, or the browser's Back button
+  const faction = factionOf(factionId);
+  const part = subfactionOf(faction, asked);
+  const subfactionId = part?.id ?? (faction && asked === CUSTOM ? CUSTOM : undefined);
+  const groups = useMemo(() => presetGroups(ARMY_SCHEMES, factionId, subfactionId), [factionId, subfactionId]);
+  const place: Place = { factionId: faction?.id, subfactionId, ...(subfactionId === CUSTOM && customName.trim() && { customName: customName.trim() }) };
+  const here = subfactionId === CUSTOM ? customName.trim() || 'your own subfaction' : part?.name ?? faction?.name;
+  const open = useOpen(edition);
+  const load = (p: Preset, guide: boolean) => void open(newScheme(placeFor(p, faction?.id, subfactionId, place.customName), place.customName ?? p.name, p), guide);
+  const scratch = () => void open(newScheme(place, place.customName ?? part?.name ?? faction?.name ?? 'New Scheme'), false);
+  const actions = (p: Preset) => <LoadButtons name={p.name} load={(guide) => load(p, guide)} />;
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<SourceKind | ''>('');
   const all = useMemo(() => groups.flatMap((g) => g.presets), [groups]);
@@ -143,10 +196,12 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
     .map((g) => ({ ...g, presets: g.presets.filter((p) => (!wanted || p.source.kind === wanted) && (!query.trim() || finds(plain(`${p.name} ${p.source.title}`), query.trim()))) }))
     .filter((g) => g.presets.length);
   const exact = groups[0]?.kind === 'exact';
-  const other = shown.find((g) => g.kind === 'other');
-  const [allOf, setAllOf] = useState(''); // the choice whose other schemes are shown too
-  const showOther = !exact || filtering || allOf === selected;
-  const cards = shown.filter((g) => g !== other || showOther).flatMap((g) => g.presets.map((p) => ({ p, suits: g.kind === 'exact' ? undefined : g.title })));
+  // A faction by itself lists its subfactions, then only the schemes for any of its armies. A subfaction leaves out the others,
+  // unless there is nothing of its own to start from.
+  const overview = !!faction && !subfactionId && faction.subfactions.length > 0 && !filtering;
+  const cards = shown.filter((g) => g.kind !== 'other' || !exact || filtering)
+    .flatMap((g) => g.presets.map((p) => ({ p, suits: g.kind === 'exact' ? undefined : g.title })))
+    .filter(({ p }) => !overview || p.for.includes(faction.id));
   const choice = `${selected}|${wanted}|${query}`;
   const [more, setMore] = useState({ choice, count: PAGE });
   const limit = more.choice === choice ? more.count : PAGE;
@@ -156,11 +211,11 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
         factionId={faction?.id} subfactionId={subfactionId} customName={customName} onCustomName={(name) => setCustomName(lastCustomName = name)}
         onChange={(...to) => go({ edition, page: 'paint', id: selectorKey(...to) }, true)}
       >
-        {exact && <Button onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>}
+        {(exact || overview) && <Button onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>}
       </PlacePicker>
       {!faction ? <FactionList edition={edition} /> : (
         <>
-          {!exact && (
+          {!exact && !overview && (
             <div className="px-2 pb-1">
               <p className="m-0 pb-1">
                 <Icon name="paint-brush" className="orangetext" /> There is no ready-made scheme for {here}{subfactionId === CUSTOM ? '' : ' yet'}. Build one from
@@ -171,8 +226,8 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
           )}
           {all.length > 8 && (
             <div className="d-flex flex-wrap align-items-center gap-2 px-2 pb-1">
-              <TextInput type="search" label="Search schemes" hideLabel placeholder="Model or scheme" value={query} onChange={setQuery} />
-              {kinds.length > 1 && (
+              <TextInput type="search" label="Search schemes" hideLabel placeholder="Search schemes" value={query} onChange={setQuery} />
+              {kinds.length > 1 && !overview && (
                 <div className="kt-chips" role="group" aria-label="Source of the recipe">
                   {(['', ...kinds] as const).map((k) => (
                     <button key={k} type="button" className="kt-chip" aria-pressed={wanted === k} onClick={() => setKind(k)}>{k ? SOURCE_KINDS[k] : 'All'}</button>
@@ -181,29 +236,94 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
               )}
             </div>
           )}
+          {overview && <Parts edition={edition} faction={faction} />}
+          {overview && cards.length > 0 && <h4 className="m-0 px-2 py-1">Colour Schemes for Any {faction.name} Force</h4>}
           <div className="kt-cards">
             {cards.slice(0, limit).map(({ p, suits }) => <PresetCard key={p.id} preset={p} suits={suits} actions={actions(p)} onPreview={() => setPreview(p)} />)}
           </div>
           {cards.length > limit && (
             <div className="p-2">
               <Button onClick={() => setMore({ choice, count: limit + PAGE * 2 })}><Icon name="caret-down" /> Show More</Button>{' '}
-              <span className="small greytext">{limit} of {cards.length} schemes. {faction.subfactions.length > 0 && 'Choose a subfaction or kill team above to see its own.'}</span>
+              <span className="small greytext">{limit} of {cards.length} schemes</span>
             </div>
           )}
           {filtering && !shown.length && <Empty>No scheme matches. <button type="button" className="kt-plain text-decoration-underline" onClick={() => { setQuery(''); setKind(''); }}>Show all</button></Empty>}
-          {other && !showOther && cards.length <= limit && (
-            <div className="p-2"><Button onClick={() => setAllOf(selected ?? '')}><Icon name="caret-down" /> Show {other.presets.length} Other {faction.name} Scheme{other.presets.length === 1 ? '' : 's'}</Button></div>
-          )}
+          {subfactionId && <div className="px-2 pt-1"><a href={routeHref({ edition, page: 'paint', id: faction.id })}><Icon name="arrow-left" /> All {faction.name}</a></div>}
+          {subfactionId !== CUSTOM && <GuidesLink edition={edition} place={selectorKey(faction.id, subfactionId)} name={here!} />}
         </>
       )}
-      {preview && (
-        <Modal title={preview.name} icon="palette" wide sub={<Source source={preview.source} />} onClose={() => setPreview(null)} footer={actions(preview)}>
-          <Example presetId={preview.id} name={preview.name}><PaletteBar zones={preview.zones} others /></Example>
-          <div className="p-1 pt-2"><Guide zones={preview.zones} /></div>
-        </Modal>
-      )}
+      {preview && <Preview preset={preview} actions={actions(preview)} onClose={() => setPreview(null)} />}
     </>
   );
+}
+
+/** The painting guides of single models, by faction and by the part or effect they show. */
+function Guides({ edition, selected }: { edition: Edition; selected?: string }) {
+  const { factionId, subfactionId } = parseSelector(selected);
+  const faction = factionOf(factionId);
+  const part = subfactionOf(faction, subfactionId);
+  const place = selectorKey(faction?.id, part?.id);
+  const [topicId, setTopic] = useState('');
+  const [query, setQuery] = useState('');
+  const [preview, setPreview] = useState<Preset | null>(null);
+  const open = useOpen(edition);
+  const topic = TOPICS.find((t) => t.id === topicId);
+  const inPlace = useMemo(() => (place ? GUIDES.filter((p) => p.for.some((k) => isUnder(k, place))) : GUIDES), [place]);
+  const found = useMemo(() => (query.trim() ? inPlace.filter((p) => finds(guideText(p), query.trim())) : inPlace), [inPlace, query]);
+  const shown = topic ? found.filter((p) => zonesOn(p, topic).length) : found;
+  const choice = `${place}|${topicId}|${query}`;
+  const [more, setMore] = useState({ choice, count: PAGE });
+  const limit = more.choice === choice ? more.count : PAGE;
+  const has = (key: string) => GUIDES.some((p) => p.for.some((k) => isUnder(k, key)));
+  const to = (key: string) => go({ edition, page: 'paint', id: key ? `guides.${key}` : 'guides' }, true);
+  const actions = (p: Preset) => <LoadButtons name={p.name} load={(guide) => void open(newScheme(placeFor(p, faction?.id, part?.id), p.name, p), guide)} />;
+  return (
+    <>
+      <p className="px-2 pt-2 m-0">How single models were painted, step by step. Pick a part or an effect to see only how that was done, on any model.</p>
+      <div className="row m-0 p-1 g-2 kt-fields">
+        <TextInput className="col-12 col-md" type="search" label="Search" placeholder="e.g. power sword, Commissar, NRM" value={query} onChange={setQuery} />
+        <Select
+          className="col-6 col-md" label="Faction" value={faction?.id ?? ''} onChange={to}
+          options={[{ value: '', label: 'All' }, ...FACTIONS.filter((f) => has(f.id)).map((f) => ({ value: f.id, label: f.name, group: f.group }))]}
+        />
+        <Select
+          className="col-6 col-md" label={PART} value={part?.id ?? ''} onChange={(v) => to(selectorKey(faction?.id, v))}
+          options={[{ value: '', label: 'All' }, ...(faction ? partsByName(faction) : []).filter((s) => has(selectorKey(faction!.id, s.id))).map((s) => ({ value: s.id, label: s.name }))]}
+        />
+      </div>
+      <div className="kt-chips px-2 pt-1" role="group" aria-label="Part or effect">
+        <button type="button" className="kt-chip" aria-pressed={!topic} onClick={() => setTopic('')}>Whole Models <span className="small">{found.length}</span></button>
+        {TOPICS.map((t) => {
+          const n = found.filter((p) => zonesOn(p, t).length).length;
+          return (
+            <button key={t.id} type="button" className="kt-chip" aria-pressed={topic === t} disabled={!n && topic !== t} onClick={() => setTopic(t.id)}>
+              <Icon name={t.icon} /> {t.label} <span className="small">{n}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="kt-cards">
+        {shown.slice(0, limit).map((p) => <PresetCard key={p.id} preset={p} topic={topic} actions={actions(p)} onPreview={() => setPreview(p)} />)}
+      </div>
+      {shown.length > limit && (
+        <div className="p-2">
+          <Button onClick={() => setMore({ choice, count: limit + PAGE * 2 })}><Icon name="caret-down" /> Show More</Button>{' '}
+          <span className="small greytext">{limit} of {shown.length} guides</span>
+        </div>
+      )}
+      {!shown.length && <Empty>No guide matches. <button type="button" className="kt-plain text-decoration-underline" onClick={() => { setQuery(''); setTopic(''); to(''); }}>Show all</button></Empty>}
+      {faction && <div className="px-2 pb-2"><a href={routeHref({ edition, page: 'paint', id: place })}><Icon name="palette" /> {part?.name ?? faction.name} colour schemes</a></div>}
+      {preview && <Preview preset={preview} topic={topic} actions={actions(preview)} onClose={() => setPreview(null)} />}
+    </>
+  );
+}
+
+const texts = new Map<string, string>();
+/** What a search looks through: the name, the source, the parts, and the notes. */
+function guideText(p: Preset): string {
+  let text = texts.get(p.id);
+  if (text === undefined) texts.set(p.id, text = plain([p.name, p.source.title, ...p.zones.flatMap((z) => [z.name, z.notes, ...z.steps.map((s) => s.note)])].join(' ')));
+  return text;
 }
 
 function FactionList({ edition }: { edition: Edition }) {
@@ -257,14 +377,16 @@ function ZoneList({ zones }: { zones: { name: string; steps: Pick<PaintStep, 'pa
   );
 }
 
-function PresetCard({ preset: p, suits, actions, onPreview }: { preset: Preset; suits?: string; actions: React.ReactNode; onPreview: () => void }) {
+/** With a topic, only the zones that show it. */
+function PresetCard({ preset: p, suits, topic, actions, onPreview }: { preset: Preset; suits?: string; topic?: Topic; actions: React.ReactNode; onPreview: () => void }) {
   const photo = photoOf(p.id);
+  const zones = topic ? zonesOn(p, topic) : p.zones;
   return (
     <div className="card darkcard kt-preset">
       <h4 className="orange m-0 p-1 text-break">{p.name}</h4>
       {photo && <button type="button" className="kt-plain" aria-label={`Painting guide of ${p.name}`} onClick={onPreview}><ExamplePhoto photo={photo} name={p.name} /></button>}
-      <PaletteStrip zones={p.zones} />
-      <div className="p-1 flex-grow-1"><ZoneList zones={p.zones} /></div>
+      <PaletteStrip zones={zones} />
+      <div className="p-1 flex-grow-1"><ZoneList zones={zones} /></div>
       {suits && <div className="px-1 small greytext"><Icon name="users" /> {suits}</div>}
       <div className="p-1 small greytext"><Source source={p.source} /></div>
       <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>View</Button></div>

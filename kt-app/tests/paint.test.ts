@@ -7,6 +7,7 @@ import { TECHNIQUES, ZONES, jobOf, moved, newScheme, newStep, paintsOf, palette,
 import { NRM_STAND_INS, alternatives } from '../src/data/paints/alternatives.ts';
 import { PAINTS, RANGES, hasFinish, paintById, paintNamed } from '../src/data/paints/index.ts';
 import { PRESETS } from '../src/data/presets/index.ts';
+import { ARMY_SCHEMES, GUIDES, MODEL_GUIDES, TOPICS, zonesOn } from '../src/data/presets/models.ts';
 import { photoOf } from '../src/data/presets/photos.ts';
 import { FACTIONS, factionOf, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../src/data/schemes.ts';
 
@@ -172,6 +173,26 @@ test('presets: every faction has at least one, its own first', () => {
   const titles = (...at: [string, string]) => presetGroups(PRESETS, ...at).map((g) => g.title);
   assert.ok(titles('space-marines', 'titus').includes('Ultramarines'));
   assert.ok(titles('chaos-space-marines', 'cultists-and-traitor-guard').includes('Blooded'));
+});
+
+test('presets: army schemes and model guides are apart, and no army loses its schemes to the guides', () => {
+  assert.equal(ARMY_SCHEMES.length + GUIDES.length, PRESETS.length);
+  for (const id of MODEL_GUIDES) assert.ok(PRESETS.some((p) => p.id === id), id);
+  for (const f of FACTIONS) assert.ok(presetGroups(ARMY_SCHEMES, f.id).length, f.id);
+  // Of the subfactions with any recipe, only these have nothing but painters' guides
+  const parts = new Set(PRESETS.flatMap((p) => p.for).filter((k) => k.includes('.')));
+  assert.deepEqual([...parts].filter((k) => !ARMY_SCHEMES.some((p) => p.for.includes(k))).sort(), [
+    'astra-militarum.warpdivers', 'chaos-space-marines.creations-of-bile', 'death-guard.the-ferrymen', 'space-marines.celestial-lions',
+  ]);
+});
+
+test('guides: found by part and effect', () => {
+  const on = (topic: string) => GUIDES.filter((p) => zonesOn(p, TOPICS.find((t) => t.id === topic)!).length).map((p) => p.name);
+  for (const t of TOPICS) assert.ok(on(t.id).length > 20, t.id);
+  assert.ok(on('power').includes('Commissar with power sword'));
+  assert.deepEqual(zonesOn({ ...GUIDES[0], zones: [
+    { name: 'Thruster glow', steps: GUIDES[0].zones[0].steps, notes: '' }, { name: 'Basing (rocks with fire)', steps: GUIDES[0].zones[0].steps, notes: '' },
+  ] }, TOPICS.find((t) => t.id === 'wear')!), [], '"thruster" is not rust');
 });
 
 test('presets: the example photos are there, and none without its preset', () => {

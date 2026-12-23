@@ -51,9 +51,14 @@
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
 						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
-						KTDash <small class="ktedition">KT21</small>
+						KTDash
 					</h1>
 				</a>
+				<span class="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
+					<a class="navloader" href="app/index.html#kt18" title="Kill Team 2018">KT18</a>
+					<a class="navloader" href="index.html" title="Kill Team 2021" aria-current="true">KT21</a>
+					<a class="navloader" href="app/index.html#kt24" title="Kill Team 2024">KT24</a>
+				</span>
 
 				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
 					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
@@ -68,7 +73,7 @@
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span>&nbsp;Names</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="app/index.html#kt21/paint" title="Colour schemes, painting recipes and paints"><span class="fas fa-palette fa-fw"></span>&nbsp;Painting</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="app/index.html" title="Kill Team 2018 and 2024: teams, rosters, games and rules"><span class="fas fa-layer-group fa-fw"></span>&nbsp;KT18 &amp; KT24</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="app/index.html#kt21/dice"><span class="fas fa-dice-d6 fa-fw"></span>&nbsp;Dice</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span>&nbsp;Settings</a></li>
 					</ul>
 				</div>
@@ -1029,173 +1034,67 @@
 			</h1>
 			<h4 class="m-0 p-0 text-center orangetext">Kill Team 2021 &middot; Works Offline</h4>
 
-			<div class="align-items-center m-0 p-0 mt-2 p-3 row">
-				<div class="col-md-2 col-xl-3">&nbsp;</div>
-				<div class="col-12 col-md-8 col-xl-6">
-					KTDash KT21 is an unofficial app for running your Kill Team 2021 games.
-					Your rosters stay in this browser, and the app keeps working without a connection.
+			<p class="kt-hero-text">
+				KTDash KT21 is an unofficial app for running your Kill Team 2021 games.
+				Your rosters stay in this browser, and the app keeps working without a connection.
+			</p>
+		</div>
+
+		<!-- Your rosters, then every section of the app: the nav label and icon on an orange bar, and a line about it -->
+		<div class="kt-home">
+			<h3 class="orange"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span> My Rosters</a></h3>
+			<div class="px-2">
+				<div ng-repeat="roster in homeRosters | limitTo: 3" class="line-top-light py-1">
+					<a class="navloader" href="roster.html?rid={{ roster.rosterid }}">{{ roster.rostername }}</a>
+					<span class="small greytext">{{ roster.killteamname }}</span>
 				</div>
-				<div class="col-md-2 col-xl-3">&nbsp;</div>
+				<p class="m-0 py-1" ng-if="homeRosters.length == 0">
+					You don't have any rosters yet.
+				</p>
+				<p class="m-0 py-1" ng-if="homeRosters.length > 3">
+					<a class="navloader" href="rosters.html">All {{ homeRosters.length }} rosters</a>
+				</p>
+				<div class="kt-chips py-1">
+					<a class="kt-chip" href="" ng-click="initNewRoster();" title="Build a roster for one of the kill teams"><i class="far fa-plus-square fa-fw"></i> New Roster</a>
+					<a class="kt-chip" href="" ng-click="ui.importRosterFile();" title="Add rosters from a roster file or a backup file"><i class="fas fa-file-import fa-fw"></i> Import Roster File</a>
+				</div>
+			</div>
+			<div class="kt-tiles pt-1">
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span> Dashboard</a></h3>
+					<p class="kt-desc">Play a game: track wounds, orders, activations, Tac Ops, ploys, CP, VP and the Turning Point.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span> Factions</a></h3>
+					<p class="kt-desc">Every kill team, with its operatives, weapons, ploys, equipment and Tac Ops.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span> Rules</a></h3>
+					<p class="kt-desc">Search the rules, or click an underlined term to see the rule it refers to.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="app/index.html#kt21/paint"><span class="fas fa-palette fa-fw"></span> Painting</a></h3>
+					<p class="kt-desc">Colour schemes for every faction, painting guides for single models, and a paint library.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="app/index.html#kt21/dice"><span class="fas fa-dice-d6 fa-fw"></span> Dice Calculator</a></h3>
+					<p class="kt-desc">Pick the attacker, the weapon and the target, and see the odds.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span> Maps</a></h3>
+					<p class="kt-desc">Killzone maps: measure, place range rings and line up your operatives.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="name.html"><span class="fas fa-signature fa-fw"></span> Names</a></h3>
+					<p class="kt-desc">Random names for your operatives.</p>
+				</section>
+				<section>
+					<h3 class="orange"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span> Settings</a></h3>
+					<p class="kt-desc">Player name, display and game options, dashboard defaults and backups.</p>
+				</section>
 			</div>
 		</div>
 
-		<!-- Every section of the app: the nav label and icon on an orange bar, a line about it,
-			 then links to its parts. build.py checks that every Rules section is linked here. -->
-		<div class="m-0 p-0 row">
-			<!-- My Rosters and Dashboard -->
-			<div class="m-0 p-0 col-12 col-md-6 col-xl-4">
-				<h3 class="orange">
-					<a class="nav-link navloader" href="rosters.html">
-						<span class="fas fa-users fa-fw"></span> My Rosters
-					</a>
-				</h3>
-				<p class="kt-desc">Build rosters and add photos of your models, print datacards or a plain list, and run Spec Ops campaigns.</p>
-				<div class="px-2">
-					<div ng-repeat="roster in homeRosters | limitTo: 3" class="line-top-light py-1">
-						<a class="navloader" href="roster.html?rid={{ roster.rosterid }}">{{ roster.rostername }}</a>
-						<span class="small greytext">{{ roster.killteamname }}</span>
-					</div>
-					<p class="m-0 py-1" ng-if="homeRosters.length == 0">
-						You don't have any rosters yet.
-					</p>
-					<p class="m-0 py-1" ng-if="homeRosters.length > 3">
-						<a class="navloader" href="rosters.html">All {{ homeRosters.length }} rosters</a>
-					</p>
-					<div class="kt-chips py-1">
-						<a class="kt-chip" href="" ng-click="initNewRoster();" title="Build a roster for one of the kill teams"><i class="far fa-plus-square fa-fw"></i> New Roster</a>
-						<a class="kt-chip" href="" ng-click="ui.importRosterFile();" title="Add rosters from a roster file or a backup file"><i class="fas fa-file-import fa-fw"></i> Import Roster File</a>
-					</div>
-				</div>
-				<h3 class="orange">
-					<a class="nav-link navloader" href="dashboard.html">
-						<span class="fas fa-dice fa-fw"></span> Dashboard
-					</a>
-				</h3>
-				<p class="kt-desc">Play a game with one of your rosters: track wounds, orders, activations, Tac Ops, ploys, CP, VP and the Turning Point.</p>
-				<h3 class="orange">
-					<a class="nav-link navloader" href="app/index.html#kt21/paint">
-						<span class="fas fa-palette fa-fw"></span> Painting
-					</a>
-				</h3>
-				<p class="kt-desc">Colour schemes with step-by-step recipes for the armies of Warhammer 40,000 and the kill teams. Load one, change it or build your own.</p>
-				<nav class="kt-chips px-2" aria-label="Painting">
-					<a class="kt-chip navloader" href="app/index.html#kt21/paint/saved" title="The colour schemes you saved"><i class="fas fa-folder-open fa-fw"></i> My Schemes</a>
-					<a class="kt-chip navloader" href="app/index.html#kt21/paint/paints" title="Citadel, Vallejo, AK, Army Painter and ten more paint ranges, and the closest match of each"><i class="fas fa-fill-drip fa-fw"></i> Paint Library</a>
-				</nav>
-			</div>
-
-			<!-- Rules: the sections of js/rules.js, with the same order, titles and icons -->
-			<div class="m-0 p-0 col-12 col-md-6 col-xl-4">
-				<h3 class="orange">
-					<a class="nav-link navloader" href="rules.html">
-						<span class="fas fa-book fa-fw"></span> Rules
-					</a>
-				</h3>
-				<p class="kt-desc">Search the rules, or click an underlined term to see the rule it refers to.</p>
-				<nav class="kt-chips px-2" aria-label="Rules sections">
-					<a class="kt-chip navloader" href="rules.html#sequence" title="The 15 steps of a matched play game"><i class="fas fa-list-ol fa-fw"></i> Matched Play Sequence</a>
-					<a class="kt-chip navloader" href="rules.html#turning-points" title="Initiative, Strategy and Firefight phases"><i class="fas fa-sync-alt fa-fw"></i> Turning Points</a>
-					<a class="kt-chip navloader" href="rules.html#distances" title="Triangle, circle, square and pentagon distances, engagement range"><i class="fas fa-ruler fa-fw"></i> Distances</a>
-					<a class="kt-chip navloader" href="rules.html#orders" title="Conceal and Engage orders"><i class="fas fa-flag fa-fw"></i> Orders</a>
-					<a class="kt-chip navloader" href="rules.html#line-of-sight" title="Visible, in cover and obscured, with a step-by-step check"><i class="fas fa-eye fa-fw"></i> Line of Sight &amp; Cover</a>
-					<a class="kt-chip navloader" href="rules.html#wounds" title="Injured operatives, Command Re-roll, objective markers"><i class="fas fa-dice-d6 fa-fw"></i> Injured, Re-rolls &amp; Objectives</a>
-					<a class="kt-chip navloader" href="rules.html#tokens" title="The token sheet and what each token is for"><i class="fas fa-coins fa-fw"></i> Tokens</a>
-					<a class="kt-chip navloader" href="rules.html#actions" title="Every action and its AP cost"><i class="fas fa-running fa-fw"></i> Actions</a>
-					<a class="kt-chip navloader" href="rules.html#special-rules" title="Weapon special rules from APx to Unwieldy"><i class="fas fa-crosshairs fa-fw"></i> Weapon Special Rules</a>
-					<a class="kt-chip navloader" href="rules.html#terrain" title="Heavy, light, traversable, vantage points and other terrain"><i class="fas fa-mountain fa-fw"></i> Terrain</a>
-					<a class="kt-chip navloader" href="rules.html#into-the-dark" title="Changes for the Gallowdark killzone (switches the Into the Dark rules on)"><i class="fas fa-dungeon fa-fw"></i> Into the Dark</a>
-					<a class="kt-chip navloader" href="rules.html#critical-ops" title="Critical Ops card pack: set-up, scouting, scoring and missions"><i class="fas fa-trophy fa-fw"></i> Critical Ops</a>
-					<a class="kt-chip navloader" href="rules.html#sentries" title="White Dwarf 476: a lone intruder against two sentries"><i class="fas fa-user-secret fa-fw"></i> Sentries</a>
-					<a class="kt-chip navloader" href="rules.html#killzone-terrain" title="The terrain of each killzone on the Maps page"><i class="fas fa-industry fa-fw"></i> Killzone Terrain</a>
-					<a class="kt-chip navloader" href="rules.html#killzone-register" title="White Dwarf 478 traits for your own killzones"><i class="fas fa-cubes fa-fw"></i> Killzone Register</a>
-					<a class="kt-chip navloader" href="rules.html#jungle" title="White Dwarf 495 cards, drawn before the game"><i class="fas fa-leaf fa-fw"></i> Jungle Warfare</a>
-					<a class="kt-chip navloader" href="rules.html#spec-ops" title="Campaign checklist: before, during and after a match"><i class="fas fa-medal fa-fw"></i> Spec Ops Campaign</a>
-					<a class="kt-chip navloader" href="rules.html#allied-games" title="Two teams of two with the Annual 2022 multiplayer rules"><i class="fas fa-users fa-fw"></i> Allied Games (4 players)</a>
-					<a class="kt-chip navloader" href="rules.html#house-rules" title="Optional rules from the KT21 House Rules sheet"><i class="fas fa-home fa-fw"></i> House Rules</a>
-				</nav>
-			</div>
-
-			<!-- Maps and Names -->
-			<div class="m-0 p-0 col-12 col-md-6 col-xl-4">
-				<h3 class="orange">
-					<a class="nav-link navloader" href="maps.html">
-						<span class="fas fa-map fa-fw"></span> Maps
-					</a>
-				</h3>
-				<p class="kt-desc">Killzone maps of the books and map packs: measure, place range rings and line up your operatives.</p>
-				<nav class="kt-chips px-2" aria-label="Maps">
-					<a class="kt-chip navloader" href="maps.html#random" title="Random map, random Critical Ops game or a generated killzone layout"><i class="fas fa-dice fa-fw"></i> Random</a>
-					<a class="kt-chip navloader" href="maps.html#search=Turning%20Point%20Tactics" title="Critical Ops maps for each killzone"><i class="fas fa-map fa-fw"></i> Turning Point Tactics</a>
-					<a class="kt-chip navloader" href="maps.html#search=CYRAC" title="Approved Ops 2024 layouts with their terrain keys"><i class="fas fa-map fa-fw"></i> CYRAC Approved Ops</a>
-				</nav>
-				<h3 class="orange">
-					<a class="nav-link navloader" href="name.html">
-						<span class="fas fa-signature fa-fw"></span> Names
-					</a>
-				</h3>
-				<p class="kt-desc">Random names for your operatives.</p>
-				<h3 class="orange">
-					<a class="nav-link navloader" href="app/index.html">
-						<span class="fas fa-layer-group fa-fw"></span> KT18 &amp; KT24
-					</a>
-				</h3>
-				<p class="kt-desc">Rosters, game tracker and rules for the 2018 and 2024 editions, and dice odds for all three.</p>
-				<nav class="kt-chips px-2" aria-label="KT18 and KT24">
-					<a class="kt-chip navloader" href="app/index.html#kt18" title="Kill Team 2018 teams, rosters and games"><i class="fas fa-users fa-fw"></i> Kill Team 2018</a>
-					<a class="kt-chip navloader" href="app/index.html#kt18/rules" title="Kill Team 2018 rules, with Elites, Commanders and Arena"><i class="fas fa-book fa-fw"></i> KT18 Rules</a>
-					<a class="kt-chip navloader" href="app/index.html#kt24" title="Kill Team 2024 teams, rosters and games"><i class="fas fa-users fa-fw"></i> Kill Team 2024</a>
-					<a class="kt-chip navloader" href="app/index.html#kt24/rules" title="Kill Team 2024 rules, with the core rules update log"><i class="fas fa-book fa-fw"></i> KT24 Rules</a>
-					<a class="kt-chip navloader" href="app/index.html#kt21/dice" title="Pick the attacker, the weapon and the target, and see the shooting or fighting odds"><i class="fas fa-dice fa-fw"></i> KT21 Dice Calculator</a>
-				</nav>
-			</div>
-
-			<!-- Settings and About & Help: beside Factions on wide screens, above it on phones -->
-			<div class="m-0 p-0 col-12 col-md-6 col-xl-4 order-xl-last">
-				<h3 class="orange">
-					<a class="nav-link navloader" href="settings.html">
-						<span class="fas fa-cogs fa-fw"></span> Settings
-					</a>
-				</h3>
-				<p class="kt-desc">Player name, display and game options, dashboard defaults and backups.</p>
-				<nav class="kt-chips px-2" aria-label="Settings">
-					<a class="kt-chip navloader" href="settings.html#display" title="Portraits, operative names, numbers and IDs"><i class="fas fa-desktop fa-fw"></i> Display</a>
-					<a class="kt-chip navloader" href="settings.html#game-options" title="Equipment modifiers, Spec Ops and Close Quarters"><i class="fas fa-sliders-h fa-fw"></i> Game Options</a>
-					<a class="kt-chip navloader" href="settings.html#dashboard-defaults" title="Starting VP and CP, auto-increment CP, default operative order"><i class="fas fa-dice fa-fw"></i> Dashboard Defaults</a>
-					<a class="kt-chip navloader" href="settings.html#backup" title="Save a backup file, import rosters, restore a backup"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a>
-				</nav>
-				<h3 class="orange">
-					<a class="nav-link navloader" href="about.html">
-						<span class="far fa-question-circle fa-fw"></span> About &amp; Help
-					</a>
-				</h3>
-				<p class="kt-desc">How to use this app, and where its data comes from.</p>
-				<nav class="kt-chips px-2" aria-label="About and Help">
-					<a class="kt-chip navloader" href="about.html#getting-started" title="From browsing the kill teams to playing a game"><i class="fas fa-play-circle fa-fw"></i> Getting Started</a>
-					<a class="kt-chip navloader" href="about.html#spec-ops" title="Battle Honours, Battle Scars and After the Battle"><i class="fas fa-medal fa-fw"></i> Spec Ops (Narrative Play)</a>
-					<a class="kt-chip navloader" href="about.html#saving" title="In this browser only: keep a backup file"><i class="fas fa-hdd fa-fw"></i> Where Your Rosters Are Saved</a>
-					<a class="kt-chip navloader" href="about.html#game-data" title="Where the kill team data comes from"><i class="fas fa-database fa-fw"></i> Game Data</a>
-					<a class="kt-chip navloader" href="about.html#credits" title="KTDash by vjosset; an unofficial fan tool"><i class="fas fa-info-circle fa-fw"></i> Credits</a>
-				</nav>
-			</div>
-
-			<!-- Factions -->
-			<div class="m-0 p-0 col-12 col-xl-8">
-				<h3 class="orange">
-					<a class="nav-link navloader" href="compendium.html">
-						<span class="fas fa-book-dead fa-fw"></span> Factions
-					</a>
-				</h3>
-				<div class="px-2 kt-teamlist">
-					<div style="break-inside: avoid;" class="line-top-light mt-2" ng-repeat="faction in factions">
-						<h6><a class="navloader" style="text-decoration: none;" href="faction.html?fa={{ faction.factionid }}">{{ faction.factionname }}</a></h6>
-						<div class="m-0 p-0" ng-repeat="killteam in faction.killteams track by $index">
-							&nbsp;&nbsp;<a class="navloader" href="killteam.html?fa={{ faction.factionid }}&kt={{ killteam.killteamid }}">{{ killteam.killteamname }}</a><br/>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
 		<div class="footer noprint">
 			<!-- Footer -->
 			<br/>

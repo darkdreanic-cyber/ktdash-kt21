@@ -39,7 +39,8 @@ export interface PresetGroup {
   presets: Preset[];
 }
 
-const isUnder = (key: string, above: string): boolean => key === above || key.startsWith(`${above}.`);
+/** Is a place this one, or a part of it? */
+export const isUnder = (key: string, above: string): boolean => key === above || key.startsWith(`${above}.`);
 
 /** The kill teams that are like a place, to find their schemes from there too. */
 const LIKED_BY = new Map<string, string[]>();
