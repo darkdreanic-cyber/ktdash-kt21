@@ -176,6 +176,13 @@ span[ng-click^="updateOpW"] {
 	}
 }
 
+/* The line under a title that leads between the old and the new Kill Team 2021 page: its link is 44px high */
+.kt-switch-line a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+}
+
 /* Home page: your rosters, then every section on an orange bar with a line about it, centred */
 .kt-hero-text {
 	max-width: 44rem;

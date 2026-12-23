@@ -9,6 +9,7 @@ import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
+import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
 import {
   Badge, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
@@ -67,6 +68,7 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
   return (
     <>
       <TitleBar icon="book-dead">Factions</TitleBar>
+      <OldPageLink />
       {loading ? <Loading>Loading Factions...</Loading> : (
         <>
           {onlySamples && <Empty>Only an invented sample team is here. <a href={settings}>Load your {EDITION_LABEL[edition]} data file</a> to see every kill team.</Empty>}
@@ -121,6 +123,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
     <>
       <div className="kt-backdrop noprint" style={{ backgroundImage: `url("${portrait}")` }} />
       <TitleBar>{faction.name}</TitleBar>
+      <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={faction.description} /></div>
       <br />
       <h1 className="px-2">Kill Teams</h1>
@@ -153,6 +156,7 @@ function NotFound({ edition, what }: { edition: Edition; what: string }) {
   return (
     <>
       <TitleBar icon="book-dead">Factions</TitleBar>
+      <OldPageLink />
       {!loading && (
         <Empty>
           {teams.length ? <>{what} not found. <a href={routeHref({ edition, page: 'factions' })}>Show all factions</a>.</> : <NotLoaded edition={edition} />}
@@ -187,6 +191,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
     <>
       <div className="kt-backdrop noprint" style={{ backgroundImage: `url("${portrait}")` }} />
       <TitleBar>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
+      <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={team.description} /></div>
       <br />
       {team.needsReview && (
