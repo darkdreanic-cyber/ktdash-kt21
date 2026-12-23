@@ -8,7 +8,7 @@ import { loadTeam, updateRoster } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { notReady } from '../../rulesets/loadout.ts';
 import { kt18BrokenCheck, kt18PlayOn, kt18ResolveInjury, kt18Rounds } from '../../rulesets/kt18/index.ts';
-import { kt24SetInitiative } from '../../rulesets/kt24/game.ts';
+import { kt24CountedGrade, kt24CpWaiting, kt24SetInitiative, kt24SetKillGrade } from '../../rulesets/kt24/game.ts';
 import { ROOT } from '../../site.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
@@ -195,6 +195,7 @@ function Tracker({ match }: { match: MatchState }) {
   const playOn = match.edition === 'kt18' ? kt18PlayOn(match) : undefined;
   const tab = tabs.some((t) => t.value === picked) ? picked : 'ops';
   const column = 'col-4 center';
+  const cpWaiting = match.edition === 'kt24' && kt24CpWaiting(match);
   return (
     <>
       <Tabs<string>
@@ -233,20 +234,20 @@ function Tracker({ match }: { match: MatchState }) {
       </div>
       <div className="d-flex flex-wrap align-items-center gap-2 p-1">
         <span className="h5 cinzel m-0">{match.finished ? 'Battle Over' : match.turn === 0 ? 'Setup' : match.phase}</span>
-        {!match.finished && <Button kind="primary" onClick={() => apply((m) => rs.nextPhase(m))}>{match.turn === 0 ? 'Begin Battle' : <>Next Phase <Icon name="arrow-right" /></>}</Button>}
+        {!match.finished && <Button kind={cpWaiting ? undefined : 'primary'} onClick={() => apply((m) => rs.nextPhase(m))}>{match.turn === 0 ? 'Begin Battle' : <>Next Phase <Icon name="arrow-right" /></>}</Button>}
         <Button onClick={undo} disabled={!past.length} title="Undo"><Icon name="undo-alt" /><span className="visually-hidden">Undo</span></Button>
         <Button onClick={redo} disabled={!future.length} title="Redo"><Icon name="redo-alt" /><span className="visually-hidden">Redo</span></Button>
-        <div className="d-flex align-items-center gap-2">
-          <span className="h6 cinzel m-0">Initiative</span>
+        <div className="d-flex flex-wrap align-items-center gap-2">
+          <span className={cx('h6 cinzel m-0', cpWaiting && 'text-warning')}>{cpWaiting ? 'Set initiative to gain CP' : 'Initiative'}</span>
           <div className="btn-group" role="group" aria-label="Initiative">
             {([0, 1] as const).map((x) => (
-              <button key={x} type="button" aria-pressed={match.initiative === x} className={cx('btn', match.initiative === x ? 'btn-primary' : 'btn-secondary')} onClick={() => setInitiative(x)}>
+              <button key={x} type="button" aria-pressed={match.initiative === x} className={cx('btn', cpWaiting ? 'btn-warning border-dark' : match.initiative === x ? 'btn-primary' : 'btn-secondary')} onClick={() => setInitiative(x)}>
                 {match.sides[x].name}
               </button>
             ))}
           </div>
         </div>
-        {match.edition === 'kt24' && match.turn >= 2 && !match.finished && match.initiative === null && <Badge tone="warn">Set initiative{match.meta?.autoCp !== false && ' to gain CP'}</Badge>}
+        {match.edition === 'kt24' && match.turn >= 2 && !match.finished && match.initiative === null && !cpWaiting && <Badge tone="warn">Set initiative</Badge>}
         {playOn && <span className="small"><Icon name="dice-d6" /> Variable length? Roll a D6 after this phase: play on with {playOn}+, else <button type="button" className="kt-plain text-decoration-underline" onClick={() => apply((m) => log({ ...m, finished: true }, 'Battle ended'))}>end the battle</button>.</span>}
       </div>
       <Score match={match} side={side} team={team} />
@@ -311,6 +312,7 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
   const setVp = (key: string, v: number) => apply((m) => updateSide(m, side, (x) => ({ ...x, vp: { ...x.vp, [key]: v } })));
   const ldOf = (o: MatchOperative) => ((team?.operatives as AnyOperative[] | undefined)?.find((t) => t.id === o.typeId) as Kt18Operative | undefined)?.stats.Ld ?? 0;
   const broken = match.edition === 'kt18' ? kt18BrokenCheck(match, side, ldOf) : undefined;
+  const counted = match.edition === 'kt24' ? kt24CountedGrade(match, side) : 0;
   const [open, setOpen] = useState(false);
   const begun = startingVp(s.vp);
   const points = [...(begun ? [`Start ${begun}`] : []), ...rs.vpCategories.map((c) => `${c.label} ${s.vp[c.key] ?? 0}`), ...(match.edition === 'kt24' && derived ? [`Kill Op ${derived.kill}`] : [])];
@@ -326,10 +328,11 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
         ))}
         {match.edition === 'kt24' && derived && (
           <>
-            <span className="h5 cinzel m-0 text-nowrap">Kill Op {derived.kill} <small style={{ textTransform: 'none' }}>(grade {derived.killGrade})</small></span>
-            {!match.sides[1 - side].startingOperatives && (
-              <span className="h5 cinzel m-0 text-nowrap">Kill Grade <Stepper label="Kill grade" value={s.vp.killManual ?? 0} max={5} onChange={(v) => setVp('killManual', v)} /></span>
-            )}
+            <span className="h5 cinzel m-0 text-nowrap">Kill Op {derived.kill}</span>
+            <span className="h5 cinzel m-0 text-nowrap">
+              Kill Grade <Stepper label="Kill grade" value={derived.killGrade} max={5} onChange={(v) => apply((m) => kt24SetKillGrade(m, side, v))} />
+              {derived.killGrade !== counted && <small style={{ textTransform: 'none' }}> (counted {counted})</small>}
+            </span>
             <Select
               label="Primary op" hideLabel value={s.primaryOp ?? ''}
               onChange={(v) => apply((m) => updateSide(m, side, (x) => ({ ...x, primaryOp: (v || undefined) as typeof x.primaryOp })))}

@@ -286,6 +286,8 @@ export interface MatchOperative {
   order?: Order;
   /** KT24: counteracted this turning point. */
   counteracted?: boolean;
+  /** KT24: its datacard says it is ignored for the opponent's kill op. Missing in games from before this: counted. */
+  killOpIgnored?: boolean;
   /** KT18 state. */
   fleshWounds?: number;
   shaken?: boolean;
@@ -308,7 +310,7 @@ export interface MatchSide {
   /** KT24: equipment selected for the battle. */
   equipmentIds?: string[];
   cp: number;
-  /** VP per category key (see ruleset vpCategories). */
+  /** VP per category key (see ruleset vpCategories). KT24 also keeps `killManual` and `killAdjust` (a correction to the counted kill grade) here. */
   vp: Record<string, number>;
   /** ploy id -> turning point it was last used. */
   ployUsage: Record<string, number>;
@@ -339,7 +341,7 @@ export interface MatchState {
   operatives: MatchOperative[];
   log: LogEntry[];
   finished: boolean;
-  /** Small edition-specific bookkeeping, e.g. which turn CP was last granted, or how many rounds the battle has. */
+  /** Small edition-specific bookkeeping, e.g. which turn CP was last granted and who had initiative then, or how many rounds the battle has. */
   meta?: Record<string, number | string | boolean>;
 }
 

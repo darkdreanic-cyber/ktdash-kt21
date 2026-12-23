@@ -1,6 +1,6 @@
 // KT24 scoring and command point helpers (Approved Ops style missions).
 import type { MatchState } from '../../core/types.ts';
-import { incapacitatedCount, log, updateSide } from '../../core/match.ts';
+import { log, sideOperatives, updateSide } from '../../core/match.ts';
 
 /** Incapacitated enemies needed for kill grades 1-5, by starting number of enemy operatives. */
 export const KILL_GRADE_TABLE: Record<number, [number, number, number, number, number]> = {
@@ -44,24 +44,56 @@ export function kt24CpGain(turn: number, side: 0 | 1, initiative: 0 | 1 | null):
   return side === initiative ? 1 : 2;
 }
 
-/** Set initiative and grant this turning point's CP once. */
+/** This turning point's CP has not been handed out yet: it waits for initiative to be set. */
+export function kt24CpWaiting(state: MatchState): boolean {
+  return state.turn >= 2 && !state.finished && state.meta?.autoCp !== false && Number(state.meta?.cpTurn ?? 0) < state.turn;
+}
+
+/**
+ * Set initiative and grant this turning point's CP once. Changing it afterwards splits that CP again.
+ * `meta.cpInit` is who had initiative when it was granted; games saved before it was kept only move the flag.
+ */
 export function kt24SetInitiative(state: MatchState, side: 0 | 1): MatchState {
   let s: MatchState = { ...state, initiative: side };
-  const granted = Number(state.meta?.cpTurn ?? 0);
-  if (state.turn >= 2 && granted < state.turn && state.meta?.autoCp !== false) {
+  if (kt24CpWaiting(state)) {
     for (const x of [0, 1] as const) s = updateSide(s, x, (sd) => ({ ...sd, cp: sd.cp + kt24CpGain(state.turn, x, side) }));
-    s = { ...s, meta: { ...s.meta, cpTurn: state.turn } };
-    s = log(s, `${s.sides[side].name} has initiative; CP gained (+1 / +2)`);
+    s = { ...s, meta: { ...s.meta, cpTurn: state.turn, cpInit: side } };
+    return log(s, `${s.sides[side].name} has initiative; CP gained (+1 / +2)`);
+  }
+  const before = state.meta?.cpInit;
+  if (state.turn >= 2 && state.meta?.autoCp !== false && state.meta?.cpTurn === state.turn && (before === 0 || before === 1) && before !== side) {
+    // Taken back and granted again in one step, so CP spent in between can't push a side below 0
+    for (const x of [0, 1] as const) {
+      const change = kt24CpGain(state.turn, x, side) - kt24CpGain(state.turn, x, before);
+      s = updateSide(s, x, (sd) => ({ ...sd, cp: Math.max(0, sd.cp + change) }));
+    }
+    s = { ...s, meta: { ...s.meta, cpInit: side } };
+    const spent = state.sides[side].cp < 1 ? '; the CP to give back was already spent' : '';
+    return log(s, `Initiative corrected: CP re-split. ${s.sides[side].name} has initiative (+1 / +2)${spent}`);
   }
   return s;
 }
 
+/** Kill grade from the enemies incapacitated, without those their datacard leaves out; set by hand when the enemy isn't tracked. */
+export function kt24CountedGrade(state: MatchState, side: 0 | 1): number {
+  const enemy = (1 - side) as 0 | 1;
+  const start = state.sides[enemy].startingOperatives;
+  if (!start) return state.sides[side].vp.killManual ?? 0;
+  return killGrade(start, sideOperatives(state, enemy).filter((o) => o.incapacitated && !o.killOpIgnored).length);
+}
+
+const clampGrade = (g: number) => Math.min(5, Math.max(0, g));
+
+/** Kill grades with the players' own correction (`vp.killAdjust`). */
 export function kt24KillGrades(state: MatchState): [number, number] {
-  const g = (side: 0 | 1) => {
-    const enemy = (1 - side) as 0 | 1;
-    const start = state.sides[enemy].startingOperatives;
-    if (!start) return state.sides[side].vp.killManual ?? 0;
-    return killGrade(start, incapacitatedCount(state, enemy));
-  };
+  const g = (side: 0 | 1) => clampGrade(kt24CountedGrade(state, side) + (state.sides[side].vp.killAdjust ?? 0));
   return [g(0), g(1)];
+}
+
+/** Correct a kill grade by hand: kept as the difference from the count, so later kills still add to it. */
+export function kt24SetKillGrade(state: MatchState, side: 0 | 1, grade: number): MatchState {
+  const tracked = state.sides[(1 - side) as 0 | 1].startingOperatives > 0;
+  const g = clampGrade(grade);
+  const change: Record<string, number> = tracked ? { killAdjust: g - kt24CountedGrade(state, side) } : { killManual: g };
+  return updateSide(state, side, (x) => ({ ...x, vp: { ...x.vp, ...change } }));
 }
