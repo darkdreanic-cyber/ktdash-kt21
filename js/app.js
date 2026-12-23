@@ -371,7 +371,8 @@ var KTStats = (function() {
 	// changeWounds()
 	// Adds to (or takes from) the current Wounds of an operative that went through deriveOp()
 	function changeWounds(op, inc) {
-		op.curW = Math.max(0, Math.min(parseInt(op.W), op.curW + inc));
+		let max = parseInt(op.W); // NaN: no Wounds characteristic ("-"), so no maximum
+		op.curW = Math.max(0, isNaN(max) ? op.curW + inc : Math.min(max, op.curW + inc));
 	}
 
 	// canBeInjured()

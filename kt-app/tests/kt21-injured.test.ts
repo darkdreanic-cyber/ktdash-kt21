@@ -378,17 +378,26 @@ test('kt21 +Wounds: changing equipment neither kills nor revives', () => {
   assert.equal(dashboard(store).wounds, '0/16');
 });
 
-test('kt21 wounds: an added operative and an operative without a Wounds characteristic', () => {
+test('kt21 wounds: an added operative is undamaged', () => {
   const store = oldStore('INTS', { ...SERGEANT, eqids: UNYIELDING, curW: 15 });
   dashboard(store).tap(-1);
   api(store)('POST', 'rosteroperative.php', { ...saved(store).operatives[0], rosteropid: undefined });
   const [first, added] = saved(store).operatives;
   assert.deepEqual([first.curW, first.maxW], [15, 16]);
   assert.deepEqual([added.curW, added.maxW], [15, 15], 'a new operative is undamaged, whatever the page sends');
+});
 
-  const token = DATA.killteams.flatMap((k) => k.fireteams.flatMap((f) => f.operatives.filter((o) => o.W === '-').map((o) => [k.killteamid, o.opid, f.fireteamid] as const)))[0];
-  const { op, roster } = card(token[0], token[1], [], token[2]);
-  op.curW = 0;
-  stats.deriveOp(op, roster, DASH);
-  assert.deepEqual([op.W, op.curW, op.isinjured, op.maxW], ['-', 0, 0, undefined]);
+test('kt21 wounds: an operative without a Wounds characteristic counts up from 0, and that is saved', () => {
+  const tokens = DATA.killteams.flatMap((k) => k.fireteams.flatMap((f) => f.operatives.filter((o) => o.W === '-').map((o) => ({ factionid: k.factionid, killteamid: k.killteamid, fireteamid: f.fireteamid, opid: o.opid }))));
+  assert.equal(tokens.map((t) => t.killteamid).sort().join(), 'BBRO,ESS,VG');
+  for (const { killteamid, ...token } of tokens) {
+    const store = oldStore(killteamid, { ...token, wepids: '', curW: 0 });
+    const state = () => { const { op } = dashboard(store); return [op.W, op.curW, op.isinjured, op.maxW]; };
+    assert.deepEqual(state(), ['-', 0, 0, undefined], killteamid);
+    assert.equal(dashboard(store).tap(1).wounds, '1/-');
+    assert.deepEqual(state(), ['-', 1, 0, undefined], `${killteamid}: saved`);
+    assert.equal(dashboard(store).tap(1).wounds, '2/-');
+    assert.equal(dashboard(store).tap(-1).tap(-1).tap(-1).wounds, '0/-');
+    assert.deepEqual(state(), ['-', 0, 0, undefined], `${killteamid}: not below 0`);
+  }
 });
