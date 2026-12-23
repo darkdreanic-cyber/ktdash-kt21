@@ -1,4 +1,4 @@
-import { cpSync, createReadStream, existsSync, statSync } from 'node:fs';
+import { cpSync, createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -34,7 +34,9 @@ function ktdash(site: boolean): Plugin {
         ...(site ? ['<script src="../js/kt21-pages.js"></script>'] : []),
         ...STYLES.map((f) => `<link rel="stylesheet" href="${root}${f}" />`),
       ];
-      return html.replace('<!-- ktdash -->', head.join('\n    '));
+      // What a visitor reads where the app cannot start, with links to KTDash's own pages: only the published build has those
+      const cannotStart = site ? readFileSync(join(import.meta.dirname, 'cannot-start.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n\s*/, '').trimEnd() : '';
+      return html.replace('<!-- ktdash -->', head.join('\n    ')).replace(/\n\s*<!-- cannot-start -->/, () => (cannotStart ? `\n    ${cannotStart}` : ''));
     },
     configureServer: (server) => {
       server.middlewares.use((req, res, next) => {

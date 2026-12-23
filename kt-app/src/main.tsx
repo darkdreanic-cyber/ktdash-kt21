@@ -6,6 +6,13 @@ import './index.css';
 import { HOSTED } from './site.ts';
 import { startRouting, useApp } from './store/appStore.ts';
 
+declare global {
+  interface Window {
+    /** Set at the end of this file. Read by the published page's own script, which is not part of the app. */
+    KTAppStarted?: boolean;
+  }
+}
+
 // The published build shares KTDash's service worker, which keeps the whole site working offline.
 if (HOSTED && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -24,3 +31,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// The last statement: the page's own script (cannot-start.html) shows a sentence when the app's script ended before this
+window.KTAppStarted = true;

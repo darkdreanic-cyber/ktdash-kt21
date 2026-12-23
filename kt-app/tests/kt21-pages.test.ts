@@ -32,6 +32,7 @@ interface Pages {
   tryOut(on: boolean): void;
   onTrial(page: string | undefined): boolean;
   isNew(page: string | undefined): boolean;
+  canRunApp(): boolean;
   pageOf(pathname: string): string | undefined;
   appAddress(pathname: string, search: string, hash: string): string;
 }
@@ -152,10 +153,23 @@ interface Options {
   stored?: string; // under KEY
   trial?: string; // under TRIAL_KEY
   also?: [key: string, value: string][]; // other keys the browser holds, put in first
+  lacks?: string[]; // entries of NEEDS in the script that this browser does not have; none: it can run the app
+}
+
+/** What the app needs of a browser (NEEDS in js/kt21-pages.js), but for the entries in `lacks`. */
+function browser(lacks: string[] = []): Record<string, unknown> {
+  const has = (name: string) => !lacks.includes(name);
+  return {
+    ...(has('BroadcastChannel') ? { BroadcastChannel: function BroadcastChannel() {} } : {}),
+    ...(has('structuredClone') ? { structuredClone: (value: unknown) => value } : {}),
+    // The context has its own Array, with at(): an older one stands in front of it
+    ...(has('Array.prototype.at') ? {} : { Array: { prototype: {} } }),
+    ...(has('HTMLDialogElement.prototype.showModal') ? { HTMLDialogElement: class { showModal() {} } } : {}),
+  };
 }
 
 /** Opens an address the way a browser would: runs the script and writes down everything it does. */
-function open(address: string, { shipped, canTry, stored, trial, also = [], storage = 'works', made }: Options = {}) {
+function open(address: string, { shipped, canTry, stored, trial, also = [], storage = 'works', made, lacks }: Options = {}) {
   const at = new URL(address, 'https://example.test/');
   const replaced: string[] = [];
   const rewritten: string[] = [];
@@ -170,6 +184,7 @@ function open(address: string, { shipped, canTry, stored, trial, also = [], stor
     reload: () => { reloaded.push(at.href); },
   };
   const page: Record<string, unknown> = {
+    ...browser(lacks),
     location,
     history: {
       state: null,
@@ -1056,6 +1071,110 @@ test('kt21 pages, trial: with no page left to try nothing is offered, but a tria
     left.made.fire('click', theTrial(left.made)!.off);
     assert.deepEqual([left.kept.size, left.reloaded.length], [0, 1], note);
   }
+});
+
+// A browser that cannot run the app (WP-37): for it no page is new. These bring their own state.
+
+/** NEEDS as the script holds it. */
+function needs(): string[] {
+  const list = /\n\tvar NEEDS = (\[[^\]]*\]);\n/.exec(SOURCE);
+  assert.ok(list, 'NEEDS found in js/kt21-pages.js');
+  return [...(vm.runInNewContext(list[1]) as string[])]; // a copy: the list is made in another vm context
+}
+/** Each need missing by itself, and all of them together. */
+const tooOld = (): string[][] => [...needs().map((need) => [need]), needs()];
+const SOME_ON: Shipped = { rules: true, factions: false };
+
+test('kt21 pages, old browser: it can run the app only when it has everything the app needs', () => {
+  assert.deepEqual(needs(), ['BroadcastChannel', 'structuredClone', 'Array.prototype.at', 'HTMLDialogElement.prototype.showModal']);
+  for (const address of ['index.html', 'rules.html#cover', 'settings.html', 'app/index.html#kt21/rules', 'file:///C:/ktdash/rules.html']) {
+    for (const storage of ['works', 'blocked', 'refuses'] as const) {
+      assert.equal(open(address, { storage }).pages.canRunApp(), true, address);
+      for (const lacks of tooOld()) assert.equal(open(address, { storage, lacks }).pages.canRunApp(), false, `${address} without ${lacks}`);
+    }
+  }
+  assert.equal(tooOld().length, 5);
+  // Something of that name that is not a function does not count, and a missing step on the way does not throw
+  const run = (more: Record<string, unknown>) => {
+    const page: Record<string, unknown> = { ...browser(), location: new URL('https://example.test/index.html'), ...more };
+    page.window = page;
+    vm.createContext(page);
+    vm.runInContext(SOURCE, page);
+    return (page.KT21Pages as Pages).canRunApp();
+  };
+  assert.equal(run({}), true);
+  for (const more of [{ BroadcastChannel: {} }, { structuredClone: 'yes' }, { HTMLDialogElement: {} }, { HTMLDialogElement: undefined }, { HTMLDialogElement: class {} }, { Array: {} }, { Array: null }]) {
+    assert.equal(run(more), false, Object.keys(more)[0]);
+  }
+});
+
+test('kt21 pages, old browser: no old page hands over, whatever is shipped, tried or stored, and nothing is stored', () => {
+  const addresses = ['rules.html', 'rules.html#cover', 'rules', 'compendium.html', 'faction.html?fa=IMP', 'killteam.html?fa=IMP&kt=KAS', 'a/b/rules.html#cover'];
+  let cases = 0;
+  for (const lacks of tooOld()) {
+    for (const state of [{ shipped: ALL_NEW }, { shipped: SOME_ON }, { shipped: OFF, canTry: ALL_NEW, trial: '1' }, { shipped: SOME_ON, canTry: ALL_NEW, trial: '1' }]) {
+      for (const stored of CHOICES) {
+        for (const storage of ['works', 'blocked', 'refuses'] as const) {
+          const device = { ...state, stored, storage, lacks };
+          const held = [...(stored === undefined ? [] : [[KEY, stored]]), ...(state.trial === undefined ? [] : [[TRIAL_KEY, state.trial]])];
+          for (const address of addresses) {
+            cases++;
+            const note = `${address} without ${lacks} ${stored} ${storage}`;
+            const { pages, replaced, rewritten, kept } = open(address, device);
+            assert.deepEqual([replaced, rewritten], [[], []], note);
+            assert.deepEqual([pages.isNew('rules'), pages.isNew('factions'), pages.onTrial('rules'), pages.onTrial('factions')], [false, false, false, false], note);
+            assert.deepEqual([...kept], held, note);
+            // Sent there with old=1: it is the page they get anyway, so the address is put back, as for a device that chose Old
+            const [path, hash = ''] = address.split('#');
+            const sent = open(`${path}${path.includes('?') ? '&' : '?'}old=1${hash && `#${hash}`}`, device);
+            assert.deepEqual([sent.replaced, sent.rewritten], [[], [site(address)]], note);
+            assert.deepEqual([...sent.kept], held, note);
+          }
+        }
+      }
+    }
+  }
+  assert.equal(cases, 5 * 4 * 3 * 3 * 7);
+  // The same browser with everything it needs is handed over: the cases above test the browser and not the state
+  assert.deepEqual(open('rules.html#cover', { shipped: SOME_ON }).replaced, [site('app/index.html#kt21/rules/cover')]);
+  assert.deepEqual(open('rules.html#cover', { shipped: OFF, canTry: ALL_NEW, trial: '1' }).replaced, [site('app/index.html#kt21/rules/cover')]);
+  // In the app's half nothing is new either, should the app start there after all: every link leads to an old page
+  for (const lacks of tooOld()) {
+    const app = { hosted: true, root: '../', isNew: open('app/index.html', { shipped: ALL_NEW, lacks }).pages.isNew };
+    for (const route of [kt21('rules'), kt21('rules', 'cover'), kt21('factions'), kt21('team', 'IMP-KAS')]) {
+      assert.equal(isHere(route, true, app.isNew), false, route.page);
+      assert.equal(addressOf(route, app), `../${oldPage(route)}`, route.page);
+    }
+  }
+});
+
+test('kt21 pages, old browser: no line on an old page, and neither setting on Settings, however it is asked for', () => {
+  for (const lacks of tooOld()) {
+    for (const state of [{ shipped: ALL_NEW }, { shipped: SOME_ON, canTry: ALL_NEW }, { shipped: OFF, canTry: ALL_NEW }]) {
+      for (const trial of [undefined, '1']) {
+        for (const stored of CHOICES) {
+          for (const page of [...OLD_PAGES, 'rules.html?old=1#cover', 'settings.html?try=1']) {
+            const note = `${page} without ${lacks} ${trial} ${stored}`;
+            const { made, kept, reloaded } = load(page, { ...state, trial, stored, lacks });
+            noControls(made, note);
+            assert.equal(made.windowListeners.size, 0, note);
+            // Not after six taps on the title either: the script did not listen
+            assert.equal(made.title.taps.length, 0, note);
+            tap(made, 6);
+            assert.equal(theTrial(made), null, note);
+            assert.deepEqual(made.body.children, [made.title, made.content], note);
+            // What the device held stays as it was, a trial left on included: it does nothing there
+            assert.deepEqual([...kept], [...(stored === undefined ? [] : [[KEY, stored]]), ...(trial === undefined ? [] : [[TRIAL_KEY, trial]])], note);
+            assert.deepEqual(reloaded, [], note);
+          }
+        }
+      }
+    }
+  }
+  // The same pages in a browser that can run the app do get them
+  assert.equal(load('settings.html', { shipped: SOME_ON }).made.block.hidden, false);
+  assert.ok(theTrial(load('settings.html?try=1', { shipped: OFF, canTry: ALL_NEW }).made));
+  theLine(load('rules.html?old=1', { shipped: SOME_ON }).made);
 });
 
 test('kt21 pages, trial: the script names two keys of its own and none that a visitor saved', () => {
