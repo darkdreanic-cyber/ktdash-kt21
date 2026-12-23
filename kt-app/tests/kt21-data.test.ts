@@ -400,13 +400,15 @@ test('kt21: all 186 equipment effects can be read', () => {
 
 test('kt21: each operative knows which equipment of its team it may take', () => {
   // The rule of the old roster editor: $scope.initEditOp in js/app.js, forOp() in js/specops.js
-  const forOp = (op: Raw, e: Raw) => (e.fireteamid === op.fireteamid && (e.opid === op.opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
+  // An item with a list of operatives is for those, whatever its two fields say (KTOffer.mayTake in js/app.js)
+  const forOp = (op: Raw, e: Raw) => e.onlyfor?.length ? e.onlyfor.includes(`${op.fireteamid}/${op.opid}`)
+    : (e.fireteamid === op.fireteamid && (e.opid === op.opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
   const limited: string[] = [];
   let operatives = 0;
   (data.killteams as Raw[]).forEach((k, i) => {
     const own = ownItems(k);
     const all = ids(own.map((e) => e.eqid));
-    const has = own.some((e) => e.fireteamid || e.opid);
+    const has = own.some((e) => e.fireteamid || e.opid || e.onlyfor?.length);
     if (has) limited.push(k.killteamname);
     const ops = k.fireteams.flatMap((f: Raw) => f.operatives.map((o: Raw) => ({ fireteamid: f.fireteamid, opid: o.opid })));
     ops.forEach((op: Raw, n: number) => {
@@ -415,9 +417,9 @@ test('kt21: each operative knows which equipment of its team it may take', () =>
       assert.deepEqual(o.equipmentIds, has ? all.filter((_, j) => forOp(op, own[j])) : undefined, `${k.killteamname}: ${o.name}`);
     });
   });
-  assert.equal(limited.length, 40);
-  assert.equal(operatives, 451);
-  assert.ok(shared.every((e) => !e.fireteamid && !e.opid), 'a shared item with a limit needs a place to say so');
+  assert.equal(limited.length, 45);
+  assert.equal(operatives, 497);
+  assert.ok(shared.every((e) => !e.fireteamid && !e.opid && !('onlyfor' in e)), 'a shared item with a limit needs a place to say so');
   // One team with one fire team, where the pack does not name the fire team of an operative, and one with several
   const mayTake = (team: string, op: string) => {
     const x = teams.find((y) => y.name === team)!;
@@ -425,7 +427,10 @@ test('kt21: each operative knows which equipment of its team it may take', () =>
     return x.equipment.filter((e) => e.weapon && o.equipmentIds!.includes(e.id)).map((e) => e.name);
   };
   assert.ok(!mayTake('Warp Coven', 'Tzaangor Fighter').some((e) => /Discipline/.test(e)));
-  assert.deepEqual(mayTake('Chaos Daemons', 'Bloodletter Fighter'), ['Ritual Dagger', 'Scorched Skull']);
+  assert.deepEqual(mayTake('Chaos Daemons', 'Bloodletter Fighter'), ['Scorched Skull']);
+  assert.deepEqual(mayTake('Chaos Daemons', 'Pink Horror Fighter'), ['Ritual Dagger']);
+  assert.deepEqual(mayTake('Warp Coven', 'Rubric Marine Warrior'), ['Gargoyle Bayonet']);
+  assert.deepEqual(mayTake('Warp Coven', 'Tzaangor Fighter'), []);
 });
 
 // ---------- equipment that says who it is for ----------
@@ -471,18 +476,132 @@ test('kt21: 55 items carry the limit their own words state', () => {
   assert.equal(n, 55);
 });
 
-/** Items that say who they are for and carry no limit, by the reason why. The file holds one fire team or one operative per item. */
+/**
+ * 46 items for several operatives, or for whoever can have a weapon, and the operatives they name in `onlyfor`:
+ * item, then each fire team/operative. Checked in the books; Refractor Field of Hunter Clade follows the datacard, not
+ * the file's keywords.
+ */
+const LISTS: Record<string, Record<string, string>> = {
+  'IMP/ECC': {
+    RS: 'BS/SUP REP/SUP',
+  },
+  'IMP/ESS': {
+    CA: 'ESS/VMST ESS/VM',
+  },
+  'IMP/AES': {
+    'RE-ER': 'AES/PE AES/CAST AES/CHI AES/LSH AES/MAL AES/VIG AES/VOX',
+  },
+  'IMP/FW': {
+    UVF: 'SKR/ALP SKR/TRP SKR/GNR SKV/ALP SKV/TRP SKV/GNR',
+  },
+  'IMP/HC': {
+    CU: 'HC/SKRD HC/SKVD',
+    OG: 'HC/SIRP HC/SIRA',
+    RF: 'HC/SKRA HC/SKVA HC/SIRP HC/SIIP',
+    ULVF: 'HC/SKRA HC/SKVA HC/SKRM HC/SKRD HC/SKRG HC/SKRS HC/SKVST HC/SKVD HC/SKVG HC/SKVS',
+    'RE-ADE': 'HC/SKRD HC/SKVD',
+    'RE-OSA': 'HC/SKRS HC/SKVS',
+  },
+  'IMP/INB': {
+    SLUGS: 'INB/SGT INB/ARM INB/GRN INB/SRV INB/VJ',
+  },
+  'IMP/KAS': {
+    FG: 'KAS/SGT KAS/MED KAS/REC KAS/TRP KAS/VOX',
+    LRS: 'KAS/SGT KAS/MED KAS/REC KAS/SS KAS/TRP KAS/VOX',
+    'RE-EL': 'KAS/SGT KAS/MED KAS/REC KAS/TRP KAS/VOX',
+  },
+  'IMP/PHO': {
+    GL: 'PHO/RVRSGT PHO/RVRWAR',
+    GC: 'PHO/RVRSGT PHO/RVRWAR',
+    'RE-AB': 'PHO/INCSGT PHO/RVRSGT PHO/INCMRK PHO/INCML PHO/INCWAR PHO/RVRWAR',
+    'RE-EGS': 'PHO/INFSGT PHO/INFCOM PHO/INFHEL PHO/INFSAB PHO/INFVET PHO/INFVOX PHO/INFWAR',
+    'RE-REAPR': 'PHO/RVRSGT PHO/RVRWAR',
+  },
+  'IMP/SM': {
+    SG: 'INC/SGT INC/WAR INF/SGT INF/WAR RVR/SGT RVR/WAR SCT/SGT SCT/SNPSGT SCT/WAR SCT/SNP SCT/HGNR',
+  },
+  'ORK/GSK': {
+    EA: 'BOY/FTR BOY/GNR CK/FTR SPE/SPN SPE/BUR SPE/LOO',
+    BP: 'BOY/BN CK/NOB',
+  },
+  'AEL/BOK': {
+    WP: 'BOK/DAX BOK/DAW',
+    'RE-SOTDS': 'BOK/SSX BOK/SSW',
+  },
+  'AEL/COM': {
+    PGL: 'KBL/SYB WYCH/HEK',
+  },
+  'AEL/COR': {
+    'RE-RPW': 'COR/FA COR/WAR COR/KH COR/SW',
+  },
+  'AEL/CW': {
+    CS: 'GD/LDR GD/WAR GD/HGNR GD/WPLT SG/LDR SG/WAR SG/GNR',
+  },
+  'AEL/HOTA': {
+    WB: 'HOTA/KAS HOTA/KAG HOTA/KDOY HOTA/KELX HOTA/KGNR HOTA/KHGNR HOTA/KSA',
+  },
+  'TAU/HC': {
+    HR: 'FW/SU PF/SU SBS/SV',
+  },
+  'TAU/PF': {
+    'RE-ACC': 'PF/MB3 PF/MV31 PF/MV33 PF/MV1 PF/MV4 PF/MV7',
+  },
+  'CHAOS/BLD': {
+    'RE-DO': 'BLD/CHIEF BLD/COMMS',
+  },
+  'CHAOS/CULT': {
+    'RE-AS': 'CULT/DEMA CULT/MW',
+    'RE-AC': 'CULT/DEMA CULT/BLBL CULT/ICON CULT/MW',
+  },
+  'CHAOS/DAEM': {
+    RD: 'PH/IR PH/FTR PH/IB PH/HB BH/BLUE',
+    TOF: 'PH/IR PH/FTR PH/IB PH/HB BH/BLUE',
+  },
+  'CHAOS/LEG': {
+    'RE-GOV': 'LEG/WAR LEG/GNR LEG/HGNR LEG/IB',
+    'RE-RBP': 'LEG/CHO LEG/AC LEG/WAR LEG/IB LEG/ANO LEG/BUT LEG/BA LEG/STL',
+  },
+  'CHAOS/WC': {
+    GB: 'WC/GNR WC/IB WC/WAR',
+    GH: 'WC/TZC WC/TZFTR WC/TZHB WC/TZIB',
+  },
+  'NEC/HIER': {
+    HB: 'HIER/ID HIER/IG',
+    ASP: 'HIER/ID HIER/IG',
+    PS: 'HIER/CHRON HIER/PSYCH HIER/TECH',
+    'RE-RB': 'HIER/CHRON HIER/PSYCH HIER/TECH HIER/APP',
+    'RE-TT': 'HIER/CHRON HIER/PSYCH HIER/TECH',
+    'RE-TO': 'HIER/CHRON HIER/PSYCH HIER/TECH',
+  },
+  'NEC/TW': {
+    SW: 'IMM/LDR DM/LDR',
+  },
+};
+
+test('kt21: the 46 lists of operatives are the ones in this file', () => {
+  const listed = (data.killteams as Raw[]).flatMap((k) => ownItems(k).filter((e) => 'onlyfor' in e).map((e) => ({ k, e, team: `${k.factionid}/${k.killteamid}` })));
+  const wanted = Object.entries(LISTS).flatMap(([team, items]) => Object.keys(items).map((id) => `${team} ${id}`));
+  assert.equal(wanted.length, 46);
+  assert.deepEqual(listed.map(({ team, e }) => `${team} ${e.eqid}`).sort(), wanted.sort());
+  for (const { k, e, team } of listed) {
+    const who = `${team} ${e.eqid}`;
+    assert.deepEqual(e.onlyfor, LISTS[team][e.eqid].split(' '), who);
+    const all = k.fireteams.flatMap((f: Raw) => f.operatives.map((o: Raw) => `${f.fireteamid}/${o.opid}`)) as string[];
+    // Each is an operative of the team, once, in the team's order
+    assert.deepEqual(e.onlyfor, all.filter((x) => e.onlyfor.includes(x)), `${who}: operatives and order`);
+    assert.ok(e.onlyfor.length > 0 && e.onlyfor.length < all.length, `${who}: some, not all`);
+    // A page kept from before the lists then offers it to everyone, and never hides it from someone entitled
+    assert.equal(`${e.fireteamid}/${e.opid}`, '/', `${who}: no other limit`);
+    // Not on a Battle Honour: forOp() in js/specops.js reads the two fields only
+    assert.ok(['Equipment', 'Rare Equipment'].includes(e.eqcategory), `${who}: ${e.eqcategory}`);
+  }
+  assert.ok(shared.every((e) => !('onlyfor' in e)), 'a shared item is for every team');
+});
+
+/** Items that say who they are for and carry no limit, by the reason why. */
 const NO_LIMIT: Record<string, Record<string, string>> = {
-  'for several operatives': {
-    'IMP/ECC': 'RS', 'IMP/ESS': 'CA', 'IMP/FW': 'UVF', 'IMP/HC': 'CU OG RF ULVF RE-ADE RE-OSA', 'IMP/PHO': 'GL GC RE-AB RE-EGS RE-REAPR', 'IMP/SM': 'SG',
-    'ORK/GSK': 'BP', 'AEL/BOK': 'WP RE-SOTDS', 'AEL/COM': 'PGL', 'AEL/CW': 'CS', 'TAU/HC': 'HR', 'TAU/PF': 'RE-ACC', 'CHAOS/BLD': 'RE-DO',
-    'CHAOS/CULT': 'RE-AS RE-AC', 'CHAOS/DAEM': 'RD TOF', 'CHAOS/WC': 'GB GH', 'NEC/HIER': 'HB ASP PS RE-RB RE-TT RE-TO', 'NEC/TW': 'SW',
-  },
-  'for whoever has a weapon': {
-    'IMP/AES': 'RE-ER', 'IMP/INB': 'SLUGS', 'IMP/KAS': 'FG LRS RE-EL', 'AEL/COR': 'RE-RPW', 'AEL/HOTA': 'WB', 'TAU/FSKB': 'PS TS', 'CHAOS/LEG': 'RE-GOV RE-RBP', 'VOT/HKY': 'SS',
-  },
-  'for a 5+ Save': { 'ORK/GSK': 'EA' },
-  'for the whole team': { 'HBR/SHV': 'IOFTM' },
+  'for whoever has a weapon that other equipment hands to anyone': { 'TAU/FSKB': 'PS TS', 'VOT/HKY': 'SS' }, // Kroot Pistol, Bolt Shotgun
+  'for a keyword every operative of the team has': { 'HBR/SHV': 'IOFTM' },
   'for all but one operative, or all without another item': { 'IMP/INQ': 'FG KG SG SMK RE-TG', 'IMP/SCT': 'CAM', 'CHAOS/NC': 'FS GT', 'VOT/HKY': 'FBS' },
   'a Battle Honour for one kind of operative': {
     'CHAOS/WC': 'BH-WARD BH-UW BH-AU BH-AM BH-MUT BH-SAV', 'NEC/HIER': 'BH-CRY-CON BH-CRY-ING BH-CRY-COLL BH-HIER-END BH-HIER-REV BH-HIER-UNR',
@@ -490,14 +609,14 @@ const NO_LIMIT: Record<string, Record<string, string>> = {
 };
 /** How the file words it, and how many items without a limit still do. */
 const SAYS_WHO: [(text: string) => boolean, number][] = [
-  [(x) => /^[^.]{0,220}?\bonly\b( \([^)]*\))?\./i.test(x) && !/^(Each time|For the)/.test(x), 50],
+  [(x) => /^[^.]{0,220}?\bonly\b( \([^)]*\))?\./i.test(x) && !/^(Each time|For the)/.test(x), 4],
   [(x) => /^(Not available for|Excludes) /.test(x) || /\(excluding [A-Z]{3,}/.test(x.slice(0, 80)), 9],
   [(x) => /^(Rubric Marine|Tzaangor|Sorcerer) Specialist|^- (Cryptek|Hierotek)/.test(x), 12],
   [(x) => /\bthe [A-Z]{3,}[A-Z' -]* operative is equipped with/.test(x), 0],
 ];
 
 test('kt21: an item that says who it is for has a limit, or a reason why not', () => {
-  const open = (data.killteams as Raw[]).flatMap((k) => ownItems(k).filter((e) => !e.fireteamid && !e.opid).map((e) => ({
+  const open = (data.killteams as Raw[]).flatMap((k) => ownItems(k).filter((e) => !e.fireteamid && !e.opid && !e.onlyfor?.length).map((e) => ({
     key: `${k.factionid}/${k.killteamid} ${e.eqid}`,
     text: e.eqdescription.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(Rare Equipment|Battle Honour)\s*/, '') as string,
   })));
@@ -561,7 +680,7 @@ const FIELDS: Record<string, { rows: Raw[]; read: string[]; leftOut: string[] }>
     ability: { rows: ops.flatMap((o) => o.abilities), read: ['abilityid', 'title', 'description'], leftOut: [] },
     action: { rows: ops.flatMap((o) => o.uniqueactions), read: ['uniqueactionid', 'title', 'description', 'AP'], leftOut: [] },
     ploy: { rows: kts.flatMap(oldPloys), read: ['ployid', 'ployname', 'CP', 'description'], leftOut: ['ploytype'] },
-    equipment: { rows: equipment, read: ['eqid', 'eqname', 'eqdescription', 'eqpts', 'eqtype', 'eqvar1', 'eqvar2', 'eqcategory', 'fireteamid', 'opid', 'weapon'], leftOut: ['eqseq', 'eqvar3', 'eqvar4'] },
+    equipment: { rows: equipment, read: ['eqid', 'eqname', 'eqdescription', 'eqpts', 'eqtype', 'eqvar1', 'eqvar2', 'eqcategory', 'fireteamid', 'opid', 'onlyfor', 'weapon'], leftOut: ['eqseq', 'eqvar3', 'eqvar4'] },
     tacop: { rows: Object.values(data.tacops), read: ['tacopid', 'archetype', 'title', 'description'], leftOut: ['tacopseq', 'edition'] },
   };
 })();
@@ -582,7 +701,8 @@ test('kt21: every field of data/kt21.js is read, or left out on purpose', () => 
 test('kt21: the one item that names an operative nobody has', () => {
   const nobody = data.killteams.flatMap((k: Raw) => {
     const own = new Set(oldOps(k).map((o) => `${o.fireteamid}/${o.opid}`));
-    return k.equipments.filter((e: Raw) => e.opid && !own.has(`${e.fireteamid}/${e.opid}`)).map((e: Raw) => `${k.killteamname}: ${e.eqname} (${e.fireteamid}/${e.opid})`);
+    return k.equipments.flatMap((e: Raw) => [...(e.opid ? [`${e.fireteamid}/${e.opid}`] : []), ...(e.onlyfor ?? [])]
+      .filter((who) => !own.has(who)).map((who) => `${k.killteamname}: ${e.eqname} (${who})`));
   });
   assert.deepEqual(nobody, ['Thousand Sons (Outdated): Mythic Scroll* (RUB/SR)']);
 });

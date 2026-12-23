@@ -9,6 +9,7 @@ import vm from 'node:vm';
 interface Equipment { eqid: string; isselected?: boolean }
 interface Operative { opname: string; opid: string; eqids: string; equipments: Equipment[]; baseoperative: { weapons: unknown[] } }
 interface Roster { operatives: Operative[] }
+interface Limit { fireteamid: string; opid: string; onlyfor?: string[] }
 interface Scope {
   tempeditop: { opname: string; equipments: Equipment[] };
   initEditOp(op: Operative, roster: Roster): void;
@@ -48,7 +49,8 @@ function page(killteam: string, ops: [string, string][]) {
   controller!(scope, {}, { get: () => ({ then: () => ({ catch: noop }) }) }); // the session is never answered
   const roster = (win.KTLocal as { getRoster(rid: string): Roster }).getRoster('R');
   assert.ok([...roster.operatives].every((o) => o.baseoperative.weapons.length), 'every operative exists in the kill team');
-  return { scope, roster, op: roster.operatives[0] };
+  const { mayTake } = win.KTOffer as { mayTake(eq: Limit, op: { fireteamid: string; opid: string }): boolean };
+  return { scope, roster, op: roster.operatives[0], mayTake };
 }
 
 /** How the dialog lists one item: undefined when it is not offered, else whether it is ticked. */
@@ -59,11 +61,13 @@ function listed({ scope, roster }: ReturnType<typeof page>, op: Operative, id: s
   return found[0]?.isselected;
 }
 
-// The last one had its limit in the file from the start
+// The third had its limit in the file from the start; the last two name several operatives (onlyfor)
 for (const [what, killteam, id, other, own] of [
   ['the Cuttin\' Nozzle', 'ORK/GSK', 'CN', 'BOY/GRE', 'SPE/BUR'],
   ['a Rare Equipment item', 'IMP/KAS', 'RE-DIAG', 'KAS/SGT', 'KAS/MED'],
   ['an item limited before', 'IMP/KAS', 'FG-GNR', 'KAS/TRP', 'KAS/GNR'],
+  ['an item with a list of operatives', 'CHAOS/DAEM', 'RD', 'BL/FTR', 'PH/FTR'],
+  ['a Rare Equipment item with a list', 'IMP/HC', 'RE-OSA', 'HC/SKRG', 'HC/SKRS'],
 ] as const) {
   test(`${what} is offered to the operative it is for, and to no other`, () => {
     const p = page(killteam, [[other, ''], [own, '']]);
@@ -87,3 +91,26 @@ for (const [what, killteam, id, other, own] of [
     assert.equal(listed(p, p.op, id), undefined, 'and not offered again');
   });
 }
+
+test('an item with a list is offered to every operative in it, and not to a neighbour in the same fire team', () => {
+  const daemons = page('CHAOS/DAEM', [['PH/FTR', ''], ['BH/BLUE', ''], ['BL/FTR', ''], ['BH/BRIM', '']]);
+  for (const id of ['RD', 'TOF']) {
+    assert.deepEqual([...daemons.roster.operatives].map((op) => listed(daemons, op, id)), [false, false, undefined, undefined], id);
+  }
+  // The file's keywords do not call the Vanguard Alpha a leader; his datacard does
+  const clade = page('IMP/HC', [['HC/SKVA', ''], ['HC/SKRM', '']]);
+  assert.deepEqual([...clade.roster.operatives].map((op) => listed(clade, op, 'RF')), [false, undefined]);
+});
+
+test('KTOffer.mayTake: a list decides alone; without one, or with an empty one, the two fields do', () => {
+  const { mayTake } = page('CHAOS/DAEM', [['PH/FTR', '']]);
+  const op = (who: string) => ({ fireteamid: who.split('/')[0], opid: who.split('/')[1] });
+  const takers = (eq: Limit) => ['A/X', 'A/Y', 'B/X'].filter((who) => mayTake(eq, op(who)));
+  for (const list of [{}, { onlyfor: [] }]) {
+    assert.deepEqual(takers({ fireteamid: '', opid: '', ...list }), ['A/X', 'A/Y', 'B/X']);
+    assert.deepEqual(takers({ fireteamid: 'A', opid: '', ...list }), ['A/X', 'A/Y']);
+    assert.deepEqual(takers({ fireteamid: 'A', opid: 'Y', ...list }), ['A/Y']);
+  }
+  assert.deepEqual(takers({ fireteamid: '', opid: '', onlyfor: ['A/Y', 'B/X'] }), ['A/Y', 'B/X']);
+  assert.deepEqual(takers({ fireteamid: 'A', opid: '', onlyfor: ['B/X'] }), ['B/X']);
+});

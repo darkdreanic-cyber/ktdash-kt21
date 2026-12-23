@@ -509,8 +509,10 @@ var KTOffer = (function() {
 	}
 
 	// mayTake()
-	// Who an item is for: everyone, one fire team, or one operative of a fire team
+	// Who an item is for: everyone, one fire team, one operative of a fire team, or the operatives in its list
 	function mayTake(eq, op) {
+		// A list of operatives ("fireteamid/opid") decides alone; without one, the item's own two fields do
+		if (Array.isArray(eq.onlyfor) && eq.onlyfor.length > 0) return eq.onlyfor.indexOf(op.fireteamid + '/' + op.opid) >= 0;
 		return (eq.fireteamid == op.fireteamid && (eq.opid == op.opid || eq.opid == '')) || (eq.fireteamid == '' && eq.opid == '');
 	}
 

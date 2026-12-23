@@ -184,8 +184,12 @@ function equipmentItem(e: Raw): EquipmentItem<Kt21WeaponProfile> {
 /** For campaigns, not for a single game. */
 const isCampaign = (e: EquipmentItem) => ['Battle Honour', 'Battle Scar', 'Rare Equipment'].includes(e.category!);
 
-/** Whether an operative may take an item: the rule of the old roster editor (initEditOp in js/app.js). */
+/**
+ * Whether an operative may take an item: the rule of the old roster editor (KTOffer.mayTake in js/app.js).
+ * A list of operatives ("fireteamid/opid") decides alone; without one, the item's own two fields do.
+ */
 function mayTake(e: Raw, fireteamid: string, opid: string): boolean {
+  if (e.onlyfor?.length) return e.onlyfor.includes(`${fireteamid}/${opid}`);
   return (e.fireteamid === fireteamid && (e.opid === opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
 }
 
@@ -220,7 +224,7 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
     const ownItems = ((kt.equipments ?? []) as Raw[]).filter((e) => !e.u);
     // Numbered before the split into two lists, so that an id never depends on it
     const own = uniqueIds(ownItems.map(equipmentItem));
-    const limited = ownItems.some((e) => e.fireteamid || e.opid);
+    const limited = ownItems.some((e) => e.fireteamid || e.opid || e.onlyfor?.length);
     for (const ft of fireteams) {
       for (const op of ft.operatives ?? []) {
         const keywords = String(op.keywords ?? '').split(',').map((k: string) => k.trim()).filter(Boolean);
