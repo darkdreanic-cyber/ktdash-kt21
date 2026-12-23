@@ -1182,8 +1182,13 @@
 	// ------------------------------------------------------------------
 	// Page preloads (what the PHP pages embedded as <body> attributes)
 	// ------------------------------------------------------------------
+	// Kept in an object, never in the page: AngularJS compiles every attribute of <body>,
+	// so a roster, operative or player name containing {{ }} would run as code there.
+	// js/app.js reads and clears these through KTLocal.preloaded.
+	var preloaded = Object.create(null);
+
 	function setAttr(name, value) {
-		document.body.setAttribute(name, JSON.stringify(value));
+		preloaded[name] = value;
 	}
 
 	function safeId(v) {
@@ -1451,6 +1456,7 @@
 		installJQuery: installJQuery,
 		installAngular: installAngular,
 		preload: preload,
+		preloaded: preloaded,
 		opPortraitUrl: opPortraitUrl,
 		opDefaultPortraitUrl: opDefaultPortraitUrl,
 		rosterPortraitUrl: rosterPortraitUrl,
