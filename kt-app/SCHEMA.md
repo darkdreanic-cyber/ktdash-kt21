@@ -54,13 +54,13 @@ ColourScheme { id; schemaVersion (2); name; factionId?; subfactionId? ('custom' 
                zones: SchemeZone[]; presetId?; source?: { kind: SourceKind ('white-dwarf', 'book', 'elminiaturista', ...); title }; createdAt; updatedAt }
 SchemeZone   { id; name; steps: PaintStep[] (in painting order); notes }
 PaintStep    { id; paintId; mix?: string[] (paints mixed into it); techniques: Technique[]; note }
-Paint        { id: '<range>:<name>'; name; brand; range; type; hex; metallic?; retired? }
+Paint        { id: '<range>:<name>'; name; brand; range; type; hex; tones?: [light, dark] (shades and one-coat paints, drawn as a gradient); metallic?; retired? }
 Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons'); source; zones (without ids) }
 ```
 
 | What | File | To add one |
 | :-- | :-- | :-- |
-| Paints | `src/data/paints/<range>.ts` | One line per paint, `#2d437c Macragge Blue`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
+| Paints | `src/data/paints/<range>.ts` | One line per paint, `#2d437c Macragge Blue`, or with a light and a dark tone `#48342b #bd9a82>#241917 Agrax Earthshade`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
 | Factions, subfactions, kill teams | `src/data/factions.ts` | Its name in the list; kill teams come last, each with the other places whose schemes suit it too. The app sorts them by name |
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
 | Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |

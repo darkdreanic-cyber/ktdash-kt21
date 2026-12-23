@@ -8,8 +8,13 @@ The paint lists in `src/data/paints/` were put together from:
   Pro Acryl and Scale75 paints, and of Citadel's metallic, gem and retired paints.
 - **The makers' own shops**: which paints are sold and what they are called, and the colours of the other Citadel and Tone Pro paints
   (Games Workshop) and of the Pro Acryl 1-Step and AMP paints and Nova Orange (Monument Hobbies), read from the pictures of the paints in December 2026.
+- **Stahly's swatches** (Tale of Painters, https://taleofpainters.com/paint-swatches/, sold at https://www.patreon.com/stahlytaleofpainters/shop):
+  most colours were measured from his photographs of painted swatches; this app holds only the measured
+  numbers, none of his pictures. Two Thin Coats, P3, Ionic, the TTCombat washes, Speedpaint, Xpress Color, Quick Gen and Deep Shade come from him alone.
+  His dark tones are lightened a little and all are slightly less strong, as measured paint asks for; Citadel's pots, dry and Contrast paints and
+  part of Quick Gen are halfway between his colour and the older one. Shades and one-coat paints also have the light and the dark tone of his swatch.
 - **Corrections, December 2026**: all ranges were compared with the makers' current charts and pictures, other databases and painted samples.
-  Citadel follows Games Workshop's 2026 chart, except where measured paint is closer to the old colour. In the other ranges a colour was
+  Citadel followed Games Workshop's 2026 chart, except where measured paint is closer to the old colour. In the other ranges a colour was
   replaced where the maker and another source agreed against it; a few single paints were set by hand from the maker's pictures. Used for this:
   - **Paint Commons** (https://github.com/paintcommons/catalog, CC0): its readings of Games Workshop's 2026 chart, for most Citadel paints still sold;
     others are averaged into some Pro Acryl and Vallejo Air colours.
@@ -17,7 +22,7 @@ The paint lists in `src/data/paints/` were put together from:
   - **Hobby Desk**: paint data from hobby-desk-data by Alex Parlett (https://github.com/alexparlett/hobby-desk-data), licensed under CC BY 4.0
     (https://creativecommons.org/licenses/by/4.0/). Adapted: averaged into some AK, Army Painter and Scale75 colours; two Green Stuff World colours are unchanged.
   - **Oldhammer forum** (https://forum.oldhammer.org): paints measured with a spectrophotometer. They tested the other sources and give six old Citadel paints their colour.
-  - **Tale of Painters** by Stahly (https://taleofpainters.com/paint-swatches/): the free swatches and review photos, only to test the others.
+  - **Tale of Painters** by Stahly (https://taleofpainters.com/paint-swatches/): the free swatches and review photos, to test the others before his full swatches came in.
 - **The painters' guides**: the inks, oils, pigments and effects of other makers. Their colours are estimates.
 
 A colour on a screen only comes near a paint. Paint names are trademarks of their makers, who have nothing to do with this app.

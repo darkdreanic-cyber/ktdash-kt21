@@ -1,93 +1,94 @@
 // Pro Acryl by Monument Hobbies: the standard, 1-Step (Contrast-like), Signature Series and AMP Colors paints of its shop
 // (December 2026). Colours from the open miniature-paints database (MIT) with corrections (see NOTICE.md); 1-Step, AMP and Nova Orange are
 // newer than that and were read from the maker's bottle pictures, so they are approximate.
+// Since then most colours were measured from Stahly's swatches (see NOTICE.md); the rest is as above.
 import { defineRange } from './define.ts';
 
 export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl', 'Pro Acryl', [
   { type: 'Matte', paints: `
-#e7e9e4 Bold Titanium White
-#18191b Coal Black
-#a90f0f Bold Pyrrole Red
-#16864e Green
-#0855a3 Blue
-#e9d035 Golden Yellow
-#e56b20 Orange
-#783132 Burnt Red
-#4e3c39 Mahogany
-#7f4f7e Purple
-#a14d6f Magenta
-#248ccb Sky Blue
-#638ac1 Faded Ultramarine
-#184366 Dark Grey Blue
-#bbc0ac Bright Warm Grey
-#464c4c Dark Warm Grey
-#be9953 Golden Brown
-#5e4433 Light Umber
-#423431 Dark Umber
-#51604b Camo Green
-#03535a Jade
-#e7e8c8 Bright Ivory
-#d5d0b3 Ivory
-#c39f85 Tan Flesh
-#142038 Dark Blue
-#1d2347 Dark Purple
-#3c4036 Dark Camo Green
-#9c473b Burnt Orange
-#d09c4a Yellow Ochre
-#88b423 Bright Yellow Green
-#353130 Black Brown
-#c6b49d Olive Flesh
-#8d5345 Shadow Flesh
-#fad8d5 Pale Pink
-#2a3235 Dark Neutral Grey
-#abaea7 Bright Neutral Grey
-#13a2b3 Turquoise
-#7fa2c0 Grey Blue
-#30353c Blue Black
-#333c36 Black Green
-#d8f4e8 Bright Pale Green
-#6d2f23 Burnt Sienna
-#fdf1b1 Pale Yellow
-#ac9e6b Khaki
-#5f481b Dark Golden Brown
-#c8b5d5 Faded Plum
-#879245 Yellow Green
-#9aa37f Faded Green
-#3ba08c Bright Jade
-#674137 Dark Flesh
-#733739 Burgundy
-#8e5384 Plum
-#f2a0ad Pink
-#f6c847 Warm Yellow
-#f6c67c Warm Flesh
-#54544a Warm Grey
-#5e5e5e Neutral Grey
+#eef0ef Bold Titanium White
+#242426 Coal Black
+#e82f2f Bold Pyrrole Red
+#23864a Green
+#306bc6 Blue
+#f8c236 Golden Yellow
+#f96f34 Orange
+#8b3529 Burnt Red
+#604945 Mahogany
+#8e4f8f Purple
+#c55683 Magenta
+#2b97e8 Sky Blue
+#8a97e9 Faded Ultramarine
+#394f6a Dark Grey Blue
+#afb4a6 Bright Warm Grey
+#4e4f51 Dark Warm Grey
+#e9a663 Golden Brown
+#785a4a Light Umber
+#5e4a45 Dark Umber
+#5d6c4b Camo Green
+#236e6e Jade
+#eadfcb Bright Ivory
+#ddc9b7 Ivory
+#d59180 Tan Flesh
+#363c4e Dark Blue
+#453759 Dark Purple
+#545945 Dark Camo Green
+#9e4e3f Burnt Orange
+#f2ac55 Yellow Ochre
+#96b532 Bright Yellow Green
+#504846 Black Brown
+#d3bca8 Olive Flesh
+#9e5b55 Shadow Flesh
+#fac7c9 Pale Pink
+#48494d Dark Neutral Grey
+#aeacaf Bright Neutral Grey
+#29b1cc Turquoise
+#679ec3 Grey Blue
+#434d57 Blue Black
+#39483f Black Green
+#7debbc Bright Pale Green
+#793e31 Burnt Sienna
+#e4d5a1 Pale Yellow
+#b4a47b Khaki
+#694f38 Dark Golden Brown
+#9772a3 Faded Plum
+#7f8840 Yellow Green
+#9bab93 Faded Green
+#23a197 Bright Jade
+#73433e Dark Flesh
+#834049 Burgundy
+#a354a0 Plum
+#f29eb8 Pink
+#f9ab30 Warm Yellow
+#e7bb94 Warm Flesh
+#65686d Warm Grey
+#5f636d Neutral Grey
 ` },
   { type: 'Metallic', metallic: true, paints: `
-#9a9e9d Silver
-#9c8d64 Light Bronze
-#925b38 Copper
-#b47a30 Rich Gold
-#9e9b8a White Gold
-#25292c Dark Silver
-#bc9866 Bright Gold
-#5e4935 Bronze
+#c6cfd5 Silver
+#c9ae86 Light Bronze
+#9b512e Copper
+#c4772b Rich Gold
+#c6baaa White Gold
+#4c4f54 Dark Silver
+#daac71 Bright Gold
+#624732 Bronze
 ` },
   { type: 'Transparent', paints: `
-#09125d Transparent Blue
-#90111c Transparent Red
-#194631 Transparent Green
-#e6b802 Transparent Yellow
-#a22207 Transparent Orange
-#16172b Transparent Purple
-#372525 Transparent Brown
-#1d1e22 Transparent Black
-#f5f5f5 Transparent White
+#2d4590 #2f5aad>#0b0d2a Transparent Blue
+#ca2924 #d32b2f>#a42517 Transparent Red
+#3d7e6d #249b82>#0e292a Transparent Green
+#e6c32e #e7c831>#dca925 Transparent Yellow
+#e95433 #f8713c>#c93824 Transparent Orange
+#2c142c #743c87>#0b0305 Transparent Purple
+#713c37 #be724f>#432a28 Transparent Brown
+#171515 #7e7a78>#110f10 Transparent Black
+#889fb4 #b6cde1>#6b7d8f Transparent White
 ` },
   { type: 'Shade', paints: `
-#080505 Black Wash
-#2c170e Brown Wash
-#734238 Flesh Wash
+#3c3734 #999390>#2f2a28 Black Wash
+#4d3831 #b5a19a>#412d27 Brown Wash
+#7f4234 #d99e8e>#71382b Flesh Wash
 ` },
   { type: 'Contrast', paints: `
 #1f367f 1-Step Blue
@@ -128,83 +129,83 @@ export const PRO_ACRYL = defineRange('pro-acryl', 'Monument Hobbies', 'Pro Acryl
 #7a9759 1-Step Faded Green
 ` },
   { type: 'Matte', paints: `
-#2c4855 Dark Jade
-#262a3f Payne's Grey
-#3b3053 Royal Purple
-#c4e8ed White Blue
-#a68e86 Beige Red
-#6a7546 Dark Yellow Green
-#b7b4a6 Dark Ivory
-#e0b16f Dark Warm Flesh
-#703e2f Warm Brown
-#80303f Dark Magenta
-#3b2229 Dark Plum
-#715d60 Red Grey
-#09202e Dark Sea Ben
-#3b2313 Petroleum Brown
-#2e1b1b Dark Burgundy
-#296155 Green Oxide
-#8f5d4c Advanced Flesh Tone
-#f1d0a1 Heavy Warm White
-#3e1714 Dark Crimson
-#194245 Dark Emerald
-#e6e6e6 Heavy Titanium White
-#4b4945 Brown Grey
-#8d857e Bone
-#403120 Dark Green Brown
-#5b4028 Dark Orange Brown
-#8e5c27 Orange Brown
-#7e603e Caramel Brown
-#dda55b Bright Yellow Ochre
-#fff7cc Bright Pale Yellow
-#e53941 Orange Red
-#c32c5b Dark Hot Pink
-#12a361 Bright Green
-#167d94 Dark Turquoise
-#3d5eab Ultramarine
-#f9d967 Bismuth Yellow
-#863531 Red Oxide
-#804c31 Orange Oxide
-#131212 Satin Black
-#4e3e28 Drab Brown
-#f79b7d Bright Shadow Flesh
-#f4702a Nova Orange
+#2a4850 Dark Jade
+#393b46 Payne's Grey
+#603675 Royal Purple
+#cdf8f9 White Blue
+#b48785 Beige Red
+#6f7543 Dark Yellow Green
+#c4bcb0 Dark Ivory
+#e09768 Dark Warm Flesh
+#6b473d Warm Brown
+#822d49 Dark Magenta
+#52323d Dark Plum
+#73676b Red Grey
+#304045 Dark Sea Ben
+#402b18 Petroleum Brown
+#55363a Dark Burgundy
+#226f5f Green Oxide
+#955c46 Advanced Flesh Tone
+#f4d7b5 Heavy Warm White
+#57291d Dark Crimson
+#205755 Dark Emerald
+#f0f5f6 Heavy Titanium White
+#56524b Brown Grey
+#a89697 Bone
+#685540 Dark Green Brown
+#9a6b3e Dark Orange Brown
+#bd7b3f Orange Brown
+#a07b5a Caramel Brown
+#e8bc67 Bright Yellow Ochre
+#f5ebc2 Bright Pale Yellow
+#e23616 Orange Red
+#d33462 Dark Hot Pink
+#22a557 Bright Green
+#2786a6 Dark Turquoise
+#4b59de Ultramarine
+#fdf033 Bismuth Yellow
+#a33429 Red Oxide
+#a75e42 Orange Oxide
+#19191b Satin Black
+#6a5f4b Drab Brown
+#db8068 Bright Shadow Flesh
+#f97947 Nova Orange
 ` },
   { type: 'Metallic', metallic: true, paints: `
-#3f311f Dark Bronze
-#463d2f Magnesium
+#68493b Dark Bronze
+#4e4b3e Magnesium
 ` },
   { type: 'Matte', prefix: 'amp-', paints: `
-#646566 Cool Grey
-#492221 Black Red
-#202028 Dark Navy Blue
-#7f5d45 Beige Grey
-#cb7a21 Orange Yellow
-#ca9471 Peach Flesh
-#75847f Bright Green Blue
-#303036 Slate Grey
-#c43020 Red Orange
-#633425 Burnt Umber
-#715037 Green Brown
-#6e5e53 Bright Brown Grey
-#4b443b Grey Green
+#868992 Cool Grey
+#732f2b Black Red
+#373e5b Dark Navy Blue
+#9e8574 Beige Grey
+#fc982e Orange Yellow
+#e3a786 Peach Flesh
+#9bb0b5 Bright Green Blue
+#505e6e Slate Grey
+#ef5217 Red Orange
+#814a3a Burnt Umber
+#896f50 Green Brown
+#91867f Bright Brown Grey
+#817b6f Grey Green
 ` },
   { type: 'Metallic', metallic: true, prefix: 'amp-', paints: `
-#4b4b4c Steel
+#9699a0 Steel
 ` },
   { type: 'Shade', prefix: 'amp-', paints: `
-#661f22 Magenta Wash
-#2b211e Petroleum Brown Wash
-#2c2522 Brown Grey Wash
-#202122 Payne's Grey Wash
+#b82d6f #ec9cd2>#ae2a5d Magenta Wash
+#543d23 #d4bd8a>#433020 Petroleum Brown Wash
+#3a342d #bdb6a8>#26211d Brown Grey Wash
+#40435d #c7ccd9>#31334c Payne's Grey Wash
 ` },
   { type: 'Fluorescent', paints: `
-#ef3a37 Fluorescent Red
-#f04d26 Fluorescent Orange
-#f2dd26 Fluorescent Yellow
-#3fb549 Fluorescent Green
-#a32388 Fluorescent Purple
-#ee387c Fluorescent Pink
+#f9262c Fluorescent Red
+#ff6f44 Fluorescent Orange
+#dcf481 Fluorescent Yellow
+#62f34e Fluorescent Green
+#d01e9e Fluorescent Purple
+#ff4892 Fluorescent Pink
 ` },
   { type: 'Primer', paints: `
 #18191b Primer Black

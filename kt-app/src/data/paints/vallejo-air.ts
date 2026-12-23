@@ -1,4 +1,5 @@
 // Vallejo for the airbrush: Model Air, Game Air and Metal Color. Colours from the open miniature-paints database (MIT) with corrections (see NOTICE.md).
+// Game Air paints follow the Game Color pot, measured from Stahly's swatches.
 import { defineRange } from './define.ts';
 
 export const VALLEJO_AIR = defineRange('vallejo-air', 'Vallejo', 'Vallejo Air', 'Vallejo Air', [
@@ -225,57 +226,57 @@ export const VALLEJO_AIR = defineRange('vallejo-air', 'Vallejo', 'Vallejo Air', 
 #434542 Yellow Olive
 #e7a221 Yellow RLM04` },
   { type: 'Air', paints: `
-#1b3e54 Abyssal Turquoise
-#7161a8 Alien Purple
-#324d2c Angel Green
-#c85b54 Athena Skin
-#926641 Barbarian Skin
-#6f6d61 Neutral Grey (Game Air)
-#933d46 Succubus Skin (Game Air)
-#7c5222 Beasty Brown
-#d5d900 Bile Green
-#000000 Black (Game Air)
-#d41c1c Bloody Red
-#bea374 Bone White
-#b16921 Bronze Brown
-#8b7732 Camouflage Green
-#422a26 Charred Brown
-#c3aa4d Dead Flesh
-#ffffff Dead White
-#996732 Desert Yellow
-#775730 Earth
-#4399b2 Electric Blue
-#ca8854 Elf Skin Tone
-#83c192 Ghost Green
-#d67419 Gold Yellow
-#864326 Grunge Brown
-#262a47 Imperial Blue
-#007155 Jade Green
-#8d5e2a Leather Brown
-#b78bbc Lustful Purple
-#0069aa Magic Blue
-#2d1e33 Midnight Purple
-#eeb800 Moon Yellow
-#202430 Night Blue
-#551c22 Nocturnal Red
-#eb5b1e Orange Fire
-#cba37f Pale Flesh
-#a35c1e Parasite Brown
-#e58a6b Rosy Flesh
-#302337 Royal Purple
-#761e1d Scarlet Red
-#4f8436 Scorpy Green
-#1f4d43 Scurvy Green
-#535d69 Sombre Grey
-#c778a5 Squid Pink
-#9c9384 Stonewall Grey
-#f6a300 Sun Yellow
-#73c9ec Sunrise Blue
-#e8d457 Toxic Yellow
-#016160 Turquoise
-#383967 Ultramarine Blue
-#841e4d Warlord Purple
-#c3d1d1 Wolf Grey` },
+#243e4a Abyssal Turquoise
+#7163b0 Alien Purple
+#3d6239 Angel Green
+#dc796d Athena Skin
+#a9836c Barbarian Skin
+#818586 Neutral Grey (Game Air)
+#9e5f5e Succubus Skin (Game Air)
+#825327 Beasty Brown
+#ebf56e Bile Green
+#1a191a Black (Game Air)
+#db3728 Bloody Red
+#c5b398 Bone White
+#d88c41 Bronze Brown
+#9e8c3f Camouflage Green
+#4c382f Charred Brown
+#c6b576 Dead Flesh
+#e6e6e5 Dead White
+#ab8647 Desert Yellow
+#7d613c Earth
+#2d9ec7 Electric Blue
+#e9a779 Elf Skin Tone
+#86c7ab Ghost Green
+#fa9130 Gold Yellow
+#9f553f Grunge Brown
+#2e446a Imperial Blue
+#23886f Jade Green
+#9c6c37 Leather Brown
+#a587c7 Lustful Purple
+#2d77bd Magic Blue
+#30232d Midnight Purple
+#f4bb35 Moon Yellow
+#2e2738 Night Blue
+#603334 Nocturnal Red
+#f7642f Orange Fire
+#edb9a5 Pale Flesh
+#b46339 Parasite Brown
+#f59785 Rosy Flesh
+#433760 Royal Purple
+#812f32 Scarlet Red
+#67a83c Scorpy Green
+#225f56 Scurvy Green
+#5b6a7c Sombre Grey
+#d77dbd Squid Pink
+#9d9d9d Stonewall Grey
+#f4a72b Sun Yellow
+#7fc8f8 Sunrise Blue
+#f2d97f Toxic Yellow
+#26768a Turquoise
+#3e508a Ultramarine Blue
+#9d345d Warlord Purple
+#bdcfda Wolf Grey` },
   { type: 'Primer', paints: `
 #141414 Black Primer
 #0c0c0c Gloss Black Primer

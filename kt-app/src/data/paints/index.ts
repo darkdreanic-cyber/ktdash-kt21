@@ -9,17 +9,21 @@ import { FANTASY_GAMES } from './fantasy-games.ts';
 import { GREEN_STUFF_WORLD } from './green-stuff-world.ts';
 import { INKS_OILS } from './inks-oils.ts';
 import { INSTANT_COLOURS } from './instant-colours.ts';
+import { IONIC } from './ionic.ts';
 import { METAL_ALCHEMY } from './metal-alchemy.ts';
+import { P3 } from './p3.ts';
 import { PRO_ACRYL } from './pro-acryl.ts';
 import { SCALECOLOR } from './scalecolor.ts';
 import { TONE_PRO } from './tone-pro.ts';
+import { TTCOMBAT } from './ttcombat.ts';
+import { TWO_THIN_COATS } from './two-thin-coats.ts';
 import { VALLEJO_AIR } from './vallejo-air.ts';
 import { VALLEJO_GAME } from './vallejo-game.ts';
 import { VALLEJO_MODEL } from './vallejo-model.ts';
 
 export const RANGES: PaintRange[] = [
   CITADEL, AK, VALLEJO_MODEL, VALLEJO_GAME, VALLEJO_AIR, ARMY_PAINTER, TONE_PRO, PRO_ACRYL, SCALECOLOR, METAL_ALCHEMY, INSTANT_COLOURS, FANTASY_GAMES,
-  GREEN_STUFF_WORLD, INKS_OILS,
+  GREEN_STUFF_WORLD, TWO_THIN_COATS, P3, IONIC, TTCOMBAT, INKS_OILS,
 ];
 
 export const PAINTS: Paint[] = RANGES.flatMap((r) => r.paints);

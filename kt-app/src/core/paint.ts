@@ -7,7 +7,7 @@ export const SCHEME_SCHEMA_VERSION = 2;
 
 export type PaintRangeId =
   | 'citadel' | 'ak' | 'vallejo-model' | 'vallejo-game' | 'vallejo-air' | 'army-painter' | 'tone-pro' | 'pro-acryl' | 'scalecolor' | 'metal-alchemy'
-  | 'instant-colours' | 'fantasy-games' | 'green-stuff-world' | 'inks-oils';
+  | 'instant-colours' | 'fantasy-games' | 'green-stuff-world' | 'inks-oils' | 'two-thin-coats' | 'p3' | 'ionic' | 'ttcombat';
 
 export type PaintType =
   | 'Base' | 'Layer' | 'Tone' | 'Matte' | 'Metallic' | 'Shade' | 'Glaze' | 'Contrast' | 'Instant' | 'Transparent' | 'Dry' | 'Air' | 'Technical'
@@ -21,6 +21,8 @@ export interface Paint {
   range: PaintRangeId;
   type: PaintType;
   hex: string;
+  /** Of a shade or one-coat paint: how light it is on raised areas and how dark where it gathers. */
+  tones?: [light: string, dark: string];
   metallic?: true;
   /** No longer in the maker's shop. */
   retired?: true;

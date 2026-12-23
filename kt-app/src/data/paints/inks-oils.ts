@@ -16,7 +16,7 @@ export const INKS_OILS = defineRange('inks-oils', 'Several makers', 'Inks, Oils 
   { type: 'Transparent', brand: 'Schmincke', paints: `
 #c4007a Schmincke Aero Color Magenta
 #00899b Schmincke Aero Color Turquoise` },
-  { type: 'Contrast', brand: 'Ionic', paints: `
+  { type: 'Contrast', brand: 'AMMO by Mig and Big Child Creatives', paints: `
 #dc1f19 Ionic Red` },
   { type: 'Fluorescent', brand: 'AK Interactive', paints: `
 #2f6bff AK Blue Fluor Enamel

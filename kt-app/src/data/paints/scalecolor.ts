@@ -1,72 +1,73 @@
 // Scalecolor by Scale75: matte acrylics. Colours from the open miniature-paints database (MIT) with corrections (see NOTICE.md), names as in
 // the maker's shop (December 2026).
 // Drop & Paint: the maker's colour card of 2024.
+// Since then most colours were measured from Stahly's swatches (see NOTICE.md); the rest is as above.
 import { defineRange } from './define.ts';
 
 export const SCALECOLOR = defineRange('scalecolor', 'Scale75', 'Scalecolor', 'Scalecolor', [
   { type: 'Matte', paints: `
-#292a2f Abyssal Blue
-#128a9b Adriatic Blue
-#56424b African Shadow
-#be331e Aldebaran Red
-#c11e21 Antares Red
-#42424c Anthracite Grey
-#7c6833 Arabic Shadow
-#9fb3bc Arctic Blue
-#45503a Ardenes Green
-#b37c5f Basic Flesh
-#6c8997 Bering Blue
-#c6c1a9 Birch
-#111011 Black
-#004834 Black Forest Green
-#422a2a Black Leather
-#912727 Blood Red
-#00563e Boreal Green
-#594f51 Brown Grey
-#4d2c1d Brown Leather
-#164765 Cantabric Blue
-#75b6b0 Caribbean Blue
-#2c404d Caspian Blue
-#383b4a Deep Blue
-#701b20 Deep Red
-#583d22 Dubai Brown
-#363636 Eclipse Grey
-#c9d161 Fall Green
-#576255 Field Grey
-#aa336b Fuchsia
-#6e5a3f Gobi Brown
-#edc89c Golden Skin
-#4a515b Graphene Grey
-#8b8c87 Graphite
-#673d3f Indian Shadow
-#008721 Irati Green
-#b28f4d Iroko
-#a3563c Kalahari Orange
-#e2b890 Light Skin
-#af6631 Mars Orange
-#2b5a96 Mediterranean Blue
-#d2ceb5 Mojave White
-#253b6d Navy Blue
-#a06337 Orange Leather
-#f1d9cf Pale Skin
-#3e3737 Petroleum Grey
-#d1928d Pink Flesh
-#8b8683 Rainy Grey
-#5f3634 Red Leather
-#aa852d Sahara Yellow
-#b89086 Sandalwood
-#7d853a Sherwood Green
-#2496c8 Sky Blue
-#eccb00 Sol Yellow
-#7fb953 Spring Green
-#622e54 Sunset Purple
-#e5c76f Tenere Yellow
-#3138a0 Tesla Blue
-#b09f81 Thar Brown
-#604673 Violet Blue
-#7d6450 Walnut
-#ffffff White
-#f6e1c6 White Sands
+#3c3c42 Abyssal Blue
+#2691a8 Adriatic Blue
+#58404c African Shadow
+#e5422d Aldebaran Red
+#d43625 Antares Red
+#485a67 Anthracite Grey
+#8e6943 Arabic Shadow
+#bac0d8 Arctic Blue
+#595f45 Ardenes Green
+#ca8f74 Basic Flesh
+#5b849b Bering Blue
+#d2c0a2 Birch
+#282626 Black
+#2a4e44 Black Forest Green
+#48343c Black Leather
+#9e3430 Blood Red
+#20615b Boreal Green
+#6e6362 Brown Grey
+#6b4435 Brown Leather
+#334b69 Cantabric Blue
+#50aeae Caribbean Blue
+#415e70 Caspian Blue
+#393645 Deep Blue
+#7b312e Deep Red
+#6e5039 Dubai Brown
+#3f3a3f Eclipse Grey
+#c7c572 Fall Green
+#647061 Field Grey
+#c44059 Fuchsia
+#625742 Gobi Brown
+#fbb27a Golden Skin
+#464a50 Graphene Grey
+#818082 Graphite
+#7d474a Indian Shadow
+#23a041 Irati Green
+#a28959 Iroko
+#ab432b Kalahari Orange
+#f0b684 Light Skin
+#dc6832 Mars Orange
+#2d6eba Mediterranean Blue
+#ddccb4 Mojave White
+#252b4b Navy Blue
+#9f6341 Orange Leather
+#e3c3b1 Pale Skin
+#3e3b3b Petroleum Grey
+#d6826e Pink Flesh
+#8e8181 Rainy Grey
+#583f44 Red Leather
+#d3a248 Sahara Yellow
+#b18a83 Sandalwood
+#82873f Sherwood Green
+#3c95d8 Sky Blue
+#f6d05b Sol Yellow
+#73d16a Spring Green
+#6d3760 Sunset Purple
+#f9db90 Tenere Yellow
+#314ba7 Tesla Blue
+#c0a785 Thar Brown
+#564173 Violet Blue
+#7b6259 Walnut
+#f6f5f6 White
+#eee4d5 White Sands
 ` },
   { type: 'Air', paints: `
 #d41135 Blood Red (Drop & Paint)
@@ -80,6 +81,6 @@ export const SCALECOLOR = defineRange('scalecolor', 'Scale75', 'Scalecolor', 'Sc
 #80224e Wine Red (Drop & Paint)
 ` },
   { type: 'Metallic', metallic: true, paints: `
-#9b9f90 Nacre
+#cec3b8 Nacre
 ` },
 ]);

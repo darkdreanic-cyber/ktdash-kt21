@@ -1,203 +1,204 @@
 // Vallejo Model Color. Colours from the open miniature-paints database (MIT, see NOTICE.md).
+// Since then most colours were measured from Stahly's swatches (see NOTICE.md); the rest is as above.
 import { defineRange } from './define.ts';
 
 export const VALLEJO_MODEL = defineRange('vallejo-model', 'Vallejo', 'Vallejo Model Color', 'Vallejo MC', [
   { type: 'Matte', paints: `
-#d14e30 Amaranth Red
-#0270af Andrea Blue
-#5b6b9e Azure
-#5c5a5d Basalt Grey
-#e9ac8d Basic Skin Tone
-#dfbe6f Beige
-#816041 Beige Brown
-#b06e4b Beige Red
-#231d1d Black
-#2a342b Black Green
-#302722 Black Grey
-#552f2c Black Red
-#392a31 Black Violet
-#372c4c Blue
-#007a89 Blue Green
-#808686 Blue Grey Pale
-#59467e Blue Violet
-#e05921 Bright Orange
-#313a29 Bronze Green
-#9c6560 Brown Rose
-#906145 Brown Sand
-#d7af4d Buff
-#763c3a Burnt Red
-#513b2e Burnt Umber
-#403436 Camouflage Black Brown
-#313129 Camouflage Black Green
+#d55226 Amaranth Red
+#2c9aed Andrea Blue
+#617fbb Azure
+#565c5f Basalt Grey
+#f3ad8a Basic Skin Tone
+#e6bc86 Beige
+#885840 Beige Brown
+#ba7760 Beige Red
+#1c1c1c Black
+#2c4f44 Black Green
+#3f4042 Black Grey
+#673832 Black Red
+#32262d Black Violet
+#2b3688 Blue
+#24a6b3 Blue Green
+#7d8b92 Blue Grey Pale
+#735bb0 Blue Violet
+#fb5521 Bright Orange
+#515b55 Bronze Green
+#ab6a6b Brown Rose
+#986c54 Brown Sand
+#d4b177 Buff
+#793d34 Burnt Red
+#6d5041 Burnt Umber
+#4c3b34 Camouflage Black Brown
+#40423c Camouflage Black Green
 #5c6a35 Camouflage Bright Green
-#263025 Camouflage Dark Green
-#513e20 Camouflage Middle Brown
-#3c3d2f Camouflage Olive Green
-#4d3e1f Canvas
-#97211f Carmine Red
-#84443a Cavalry Brown
-#603f36 Chestnut Brown
-#58443d Chocolate Brown
-#f6f6f8 Cold White
-#25242a Continental Blue
-#a16f4e Cork Brown
-#e3d1c3 Cream White
-#273461 Dark Blue
-#424345 Dark Blue Grey
+#435246 Camouflage Dark Green
+#736151 Camouflage Middle Brown
+#555844 Camouflage Olive Green
+#71654e Canvas
+#a42620 Carmine Red
+#8d4339 Cavalry Brown
+#7c574b Chestnut Brown
+#624c3e Chocolate Brown
+#e4e7e8 Cold White
+#212029 Continental Blue
+#a2745c Cork Brown
+#e0cfbc Cream White
+#3f4fb2 Dark Blue
+#555a5e Dark Blue Grey
 #6d8589 Dark Blue Pale
 #76563d Dark Brown
-#d3933b Dark Flesh
-#312f32 Dark Grey
-#372741 Dark Prussian Blue
-#452733 Dark Purple
-#692f24 Dark Red
-#805252 Dark Rose
-#3b2625 Dark Rust
-#cba868 Dark Sand
-#262c38 Dark Sea Blue
-#4b4545 Dark Sea Green
-#6c6b69 Dark Sea Grey
-#b52a27 Dark Vermilion
-#90873a Dark Yellow
-#aba390 Deck Tan
-#1b4b33 Deep Green
-#4d95c5 Deep Sky Blue
-#f1c701 Deep Yellow
-#ab8556 Desert Brown
-#b6854a Desert Yellow
-#00624b Emerald
-#6f532b English Uniform
-#282a14 Extra Dark Green
-#475436 Fern Green
-#4d5256 Field Blue
-#3f4873 Flat Blue
-#703f38 Flat Brown
-#69442a Flat Earth
-#e09959 Flat Flesh
-#374b2f Flat Green
-#a12b29 Flat Red
-#f6ba36 Flat Yellow
+#c98d55 Dark Flesh
+#454b50 Dark Grey
+#171a43 Dark Prussian Blue
+#452239 Dark Purple
+#7b3a2c Dark Red
+#936367 Dark Rose
+#4e3c3a Dark Rust
+#d1ad79 Dark Sand
+#22353a Dark Sea Blue
+#455557 Dark Sea Green
+#707475 Dark Sea Grey
+#d13222 Dark Vermilion
+#9b8c40 Dark Yellow
+#bdbba7 Deck Tan
+#226d50 Deep Green
+#38b4ef Deep Sky Blue
+#f9c13f Deep Yellow
+#bc8b66 Desert Brown
+#b88b57 Desert Yellow
+#23867b Emerald
+#7c5c30 English Uniform
+#414841 Extra Dark Green
+#456847 Fern Green
+#53646c Field Blue
+#415da9 Flat Blue
+#674032 Flat Brown
+#81582d Flat Earth
+#d28e5f Flat Flesh
+#3c6838 Flat Green
+#bb2c1f Flat Red
+#fab338 Flat Yellow
 #5f6772 French Mirage Blue
-#796950 German Beige
-#58523c German Fieldgrey
-#2e2e2c German Grey
-#ba6254 German Orange
-#544a3e German Tank Crew
-#434d42 German Uniform
-#ceb65e German Yellow
+#9a896e German Beige
+#676656 German Fieldgrey
+#3a4147 German Grey
+#d8776a German Orange
+#585b52 German Tank Crew
+#4f665c German Uniform
+#d2b96f German Yellow
 #f5f3f4 Gloss White
-#241e1e Glossy Black
-#bf873c Gold Brown
+#030303 Glossy Black
+#c89045 Gold Brown
 #808145 Golden Olive
-#f8a734 Golden Yellow
-#816d32 Green Brown
-#65624f Green Grey
-#b5b6ae Green Grey (971)
-#a17f35 Green Ochre
-#7a9165 Green Sky
-#6e653c Green Yellow
-#596d85 Grey Blue
-#5b4923 Grey Brown
-#41403e Grey Green
-#4c5840 Gunship Green
-#5c383c Hull Red
-#eecf72 Ice Yellow
-#25212f Infantry Blue
+#f9ae4e Golden Yellow
+#896f3f Green Brown
+#787967 Green Grey
+#b3bbae Light Green Grey [green-grey-971]
+#b1854e Green Ochre
+#7eab85 Green Sky
+#6b6634 Green Yellow
+#6e89a6 Grey Blue
+#866c47 Grey Brown
+#505452 Grey Green
+#476855 Gunship Green
+#683f39 Hull Red
+#f9dd8d Ice Yellow
+#282a48 Infantry Blue
 #646d76 Intermediate Blue
-#506544 Intermediate Green
-#b49360 Iraqi Sand
-#ebe2d1 Ivory
-#9f7f2a Japanese Uniform
-#6f5f3b Khaki
-#7e6338 Khaki Grey
-#7f6f6f Lavender Grey
-#594335 Leather Brown
-#e4d202 Lemon Yellow
-#a25b31 Light Brown
-#f3d4b8 Light Flesh
+#417e52 Intermediate Green
+#b69069 Iraqi Sand
+#d6ceb5 Ivory
+#a07b30 Japanese Uniform
+#8f7d5d Khaki
+#8d693a Khaki Grey
+#75676c Lavender Grey
+#6b5444 Leather Brown
+#f8e54e Lemon Yellow
+#b26b45 Light Brown
+#eac1ad Light Flesh
 #007943 Light Green
-#86958e Light Green Blue
-#919294 Light Grey
-#7c745d Light Mud
-#ee7228 Light Orange
+#a3c4ba Light Green Blue
+#919aa1 Light Grey
+#8d876f Light Mud
+#f77726 Light Orange
 #a1b1b1 Light Sea Grey
-#006989 Light Turquoise
-#a893bc Light Violet
-#f8d347 Light Yellow
-#7f9435 Lime Green
-#696363 London Grey
-#393f25 Luftwaffe Green
-#44404e Luftwaffe Uniform
-#903153 Magenta
-#79504a Mahogany Brown
-#16416c Medium Blue
-#5b483a Medium Brown
-#b07940 Medium Fleshtone
-#867259 Medium Grey
-#779d92 Medium Grey Blue
-#414e32 Medium Olive
-#7d7b7c Medium Sea Grey
-#937f42 Middle Stone
-#434434 Military Green
-#937626 Military Yellow
-#9d714a Mustard Brown
+#2795be Light Turquoise
+#b696d0 Light Violet
+#f9d562 Light Yellow
+#7e941e Lime Green
+#575f64 London Grey
+#424f36 Luftwaffe Green
+#485364 Luftwaffe Uniform
+#b72f66 Magenta
+#834b3f Mahogany Brown
+#2a6ca1 Medium Blue
+#77573c Medium Brown
+#ba7f4b Medium Fleshtone
+#978672 Medium Grey
+#8dc1bd Medium Grey Blue
+#486535 Medium Olive
+#7b7b7b Medium Sea Grey
+#957b3c Middle Stone
+#4b4e36 Military Green
+#987331 Military Yellow
+#9f6f3f Mustard Brown
 #eaa432 Natural Wood Grain
-#61615f Neutral Grey
-#8a633c New Wood
-#aa793e Ochre Brown
-#f5ece7 Off-White
-#bc6d70 Old Rose
-#3f3126 Olive Brown
-#526138 Olive Green
-#40422d Olive Grey
-#ad623a Orange Brown
-#ac8035 Orange Ochre
+#646d76 Neutral Grey
+#9a633d New Wood
+#d48b33 Ochre Brown
+#d1d1c6 Off-White
+#d57c86 Old Rose
+#594841 Olive Brown
+#5e8135 Olive Green
+#565a45 Olive Grey
+#ba6436 Orange Brown
+#b28244 Orange Ochre
 #dc4319 Orange Red
-#3e3a53 Oxford Blue
-#90a3a9 Pale Blue
-#9f8375 Pale Brown
-#a7b6b3 Pale Grey Blue
-#e3c28f Pale Sand
-#21624a Park Green Flat
-#607a93 Pastel Blue
-#939870 Pastel Green
-#b04f7c Pink
-#3c405d Prussian Blue
-#533152 Purple
-#792825 Red
-#95543e Red Leather
-#474a35 Refractive Green
-#1a427d Royal Blue
-#4d2740 Royal Purple
-#585336 Russian Uniform
-#8c645c Saddle Brown
-#e28f7f Salmon Rose
-#eabf56 Sand Yellow
-#c23d2e Scarlet
-#d8cdc9 Silver Grey
-#74b8cf Sky Blue
-#aaabad Sky Grey
-#456341 Splinter Green
-#8c7c63 Stone Grey
-#ed9646 Sunny Skin Tone
-#c02b49 Sunset Red
-#997457 Tan Earth
+#343262 Oxford Blue
+#aac3c2 Pale Blue
+#8a6955 Pale Brown
+#b8c7cd Pale Grey Blue
+#dfc6a5 Pale Sand
+#22926b Park Green Flat
+#678cac Pastel Blue
+#a0a68c Pastel Green
+#de69af Pink
+#274c74 Prussian Blue
+#754384 Purple
+#8a2a20 Red
+#a24f36 Red Leather
+#5c5a47 Refractive Green
+#334bb3 Royal Blue
+#623169 Royal Purple
+#6d6c52 Russian Uniform
+#8c554a Saddle Brown
+#fa9e8f Salmon Rose
+#dfae67 Sand Yellow
+#cf3e20 Scarlet
+#ccc6bb Silver Grey
+#83d1fc Sky Blue
+#a7aeb4 Sky Grey
+#3c8c63 Splinter Green
+#a79d7f Stone Grey
+#e99566 Sunny Skin Tone
+#c1345a Sunset Red
+#a17965 Tan Earth
 #c19b6e Tan Yellow
-#0c425a Turquoise
-#494b36 US Dark Green
-#826545 US Field Drab
-#59513c US Olive Drab
+#256b86 Turquoise
+#565f48 US Dark Green
+#81664b US Field Drab
+#5b5031 US Olive Drab
 #2d559d Ultramarine
-#4b5230 Uniform Green
-#c42a28 Vermilion
-#3c2c49 Violet
-#5a5957 Violet Grey
-#64353f Violet Red
-#ffffff White
-#e3e2e0 White Grey
-#dede26 Yellow Green
-#deaa47 Yellow Ochre
-#383b32 Yellow Olive` },
+#486f32 Uniform Green
+#e7312e Vermilion
+#433370 Violet
+#5f6263 Violet Grey
+#6b2140 Violet Red
+#f7f9f8 White
+#cecece White Grey
+#e0f654 Yellow Green
+#e4a84f Yellow Ochre
+#515645 Yellow Olive` },
   { type: 'Shade', paints: `
 #2b2b2b Black Wash (Model Wash)
 #3f2d22 Dark Brown Wash` },
@@ -208,22 +209,22 @@ export const VALLEJO_MODEL = defineRange('vallejo-model', 'Vallejo', 'Vallejo Mo
 #e86016 Orange Fluorescent
 #efe641 Yellow Fluorescent` },
   { type: 'Metallic', metallic: true, paints: `
-#643b1d Brass
-#533c1d Bronze
-#803427 Copper
-#996728 Gold
-#352a2e Gunmetal
-#282834 Gunmetal Blue
-#535258 Natural Steel
-#484246 Oily Steel
-#55371d Old Gold
-#939290 Silver` },
+#a27a20 Brass
+#614f19 Bronze
+#a7461f Copper
+#a48633 Gold
+#505558 Gunmetal
+#1f4556 Gunmetal Blue
+#7a7e83 Natural Steel
+#656b6a Oily Steel
+#7e6527 Old Gold
+#bdc4cb Silver` },
   { type: 'Transparent', paints: `
 #383838 Black Glaze
 #4e403d Brown Glaze
-#cc4527 Clear Orange
-#674641 Mahogany Ink
-#5c4847 Smoke Ink
+#f54816 #f84a16>#e64115 Clear Orange
+#744239 #a05a49>#291d1c Mahogany Ink
+#654536 #905e41>#29201f Smoke Ink
 #d59335 Tan Glaze
 #323d5d Transparent Blue
 #007943 Transparent Green
@@ -232,4 +233,13 @@ export const VALLEJO_MODEL = defineRange('vallejo-model', 'Vallejo', 'Vallejo Mo
 #f7a501 Transparent Yellow
 #99d0ca Verdigris Glaze
 #f4f4f6 White Glaze` },
+  { type: 'Matte', paints: `
+#7fa474 Bright Green
+#aa8b6e Desert Tan
+#e76762 Faded Red
+#37e5ef Light Blue Green
+#26b3ab Light Emerald
+#fba6d7 Light Pink
+#97765c Old Wood
+#649685 Pacific Green` },
 ]);

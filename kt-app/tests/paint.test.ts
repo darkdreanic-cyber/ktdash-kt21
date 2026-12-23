@@ -37,14 +37,24 @@ test('colour: families and readable text', () => {
   assert.equal(inkOn('#101010'), '#FFF');
 });
 
-test('paints: fourteen ranges, complete and without repeats', () => {
-  assert.equal(RANGES.length, 14);
+test('paints: eighteen ranges, complete and without repeats', () => {
+  assert.equal(RANGES.length, 18);
   assert.deepEqual(twice(PAINTS.map((p) => p.id)), []);
   for (const p of PAINTS) {
     assert.match(p.hex, /^#[0-9a-f]{6}$/i, p.id);
     assert.ok(p.name && p.brand && p.type, p.id);
+    const [light, dark] = (p.tones ?? [p.hex, p.hex]).map((h) => lab(h)[0]);
+    const main = lab(p.hex)[0];
+    assert.ok(light >= main && main >= dark, `${p.id}: from light to dark`);
   }
-  for (const r of RANGES) assert.ok(r.paints.length > 20 && r.paints.every((p) => p.range === r.id), r.id);
+  for (const r of RANGES) assert.ok(r.paints.length >= 12 && r.paints.every((p) => p.range === r.id), r.id);
+});
+
+test('paints: shades and one-coat paints have a light and a dark tone', () => {
+  for (const name of ['Agrax Earthshade', 'Blood Angels Red', 'Army Painter: Fire Drake (Speedpaint)', 'Vallejo GC: Velvet Red (Xpress)']) assert.ok(paintNamed(name)?.tones, name);
+  assert.equal(paintNamed('Macragge Blue')?.tones, undefined);
+  assert.equal(paintNamed('Instant: Zucchini Skin'), undefined); // renamed, but keeps the id saved schemes use
+  assert.equal(PAINTS.find((p) => p.name === 'Zucchini Skin')?.id, 'instant-colours:zucchini-green');
 });
 
 test('paints: found by the way recipes write them', () => {

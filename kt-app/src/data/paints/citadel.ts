@@ -5,438 +5,439 @@
 // Yellow are swapped; here they are the right way round. Metallics (but for Warplock and Castellax Bronze), gems and paints no longer
 // sold come from the open miniature-paints database, six old ones from measurements.
 // "Classic" are the paints sold before 2012, under the names older painting guides use.
+// Since then most colours were measured from Stahly's swatches (see NOTICE.md); the rest is as above.
 import { defineRange } from './define.ts';
 
 export const CITADEL = defineRange('citadel', 'Games Workshop', 'Citadel Colour', 'Citadel', [
   { type: 'Base', paints: `
-#111111 Abaddon Black
-#de8f30 Averland Sunset
-#3e2230 Barak-Nar Burgundy
-#935e58 Bugman's Glow
-#13598d Caledor Sky
-#2e4241 Caliban Green
-#3a4235 Castellan Green
-#442825 Catachan Fleshtone
-#8fa3a4 Celestra Grey
-#c3c7ca Corax White
-#13181e Corvus Black
-#655f81 Daemonette Hide
-#757657 Death Guard Green
-#42453c Death Korps Drab
-#54523b Deathworld Forest
-#362e2c Dryad Bark
-#6a2a3a Gal Vorbak Red
-#a1a5a8 Grey Seer
-#ae8e41 Hobgrot Hide
-#1f333c Incubi Darkness
-#98a385 Ionrach Skin
-#c36a3e Jokaero Orange
-#2a3d5b Kantor Blue
-#68262a Khorne Red
-#1a4647 Lupercal Green
-#2d437c Macragge Blue
-#4c565f Mechanicus Standard Grey
-#831b1c Mephiston Red
-#b29a6c Morghast Bone
-#532e1e Mournfang Brown
-#2c2340 Naggaroth Night
-#282f41 Night Lords Blue
-#013a31 Nocturne Green
-#8f9a58 Orruk Flesh
-#4f486a Phoenician Purple
-#a3928a Rakarth Flesh
-#a16549 Ratskin Flesh
-#362c2a Rhinox Hide
-#652536 Screamer Pink
-#684f3b Steel Legion Drab
-#274150 Stegadon Scale Green
-#465572 The Fang
-#473835 Thondia Brown
-#006786 Thousand Sons Blue
-#3f5548 Waaagh! Flesh
-#d0c7b6 Wraithbone
-#8b6443 XV-88
-#9f8564 Zandri Dust
+#1a1919 Abaddon Black
+#d28b38 Averland Sunset
+#422834 Barak-Nar Burgundy
+#93625c Bugman's Glow
+#235a99 Caledor Sky
+#2b403d Caliban Green
+#3f4436 Castellan Green
+#48302c Catachan Fleshtone
+#93a3a5 Celestra Grey
+#bec2c6 Corax White
+#1c2025 Corvus Black
+#605977 Daemonette Hide
+#727355 Death Guard Green
+#40413a Death Korps Drab
+#59563d Deathworld Forest
+#3f3634 Dryad Bark
+#5f2b35 Gal Vorbak Red
+#a0a4a6 Grey Seer
+#a6874a Hobgrot Hide
+#21343b Incubi Darkness
+#9ea287 Ionrach Skin
+#c26a44 Jokaero Orange
+#27354e Kantor Blue
+#6f2e31 Khorne Red
+#214446 Lupercal Green
+#31437b Macragge Blue
+#4e5760 Mechanicus Standard Grey
+#942e2a Mephiston Red
+#b89f7a Morghast Bone
+#5d3a2a Mournfang Brown
+#2d2540 Naggaroth Night
+#22293a Night Lords Blue
+#1c342f Nocturne Green
+#8a9659 Orruk Flesh
+#493f61 Phoenician Purple
+#9d8c83 Rakarth Flesh
+#ad6648 Ratskin Flesh
+#312524 Rhinox Hide
+#6a2c3d Screamer Pink
+#6f5846 Steel Legion Drab
+#2b414e Stegadon Scale Green
+#44526e The Fang
+#453732 Thondia Brown
+#1a6184 Thousand Sons Blue
+#41574a Waaagh! Flesh
+#cec5b4 Wraithbone
+#886446 XV-88
+#a08566 Zandri Dust
 ` },
   { type: 'Base', metallic: true, paints: `
-#a77353 Balthasar Gold
-#b0bdc6 Grey Knights Steel
-#b2a79f Iron Hands Steel
-#706e6b Iron Warriors
-#969696 Leadbelcher
-#edc169 Retributor Armour
-#8d806f Runelord Brass
-#d18a5e Screaming Bell
-#62544f Warplock Bronze
+#885344 Balthasar Gold
+#8fa3b2 Grey Knights Steel
+#8d8d8c Iron Hands Steel
+#504e4d Iron Warriors
+#787776 Leadbelcher
+#c2833a Retributor Armour
+#a3836f Runelord Brass
+#94442a Screaming Bell
+#261717 Warplock Bronze
 ` },
   { type: 'Layer', paints: `
-#93979a Administratum Grey
-#007886 Ahriman Blue
-#384f83 Alaitoc Blue
-#1b5086 Altdorf Guard Blue
-#00b6b9 Baharroth Blue
-#9e722b Balor Brown
-#756858 Baneblade Brown
-#674748 Bloodreaver Flesh
-#aacde0 Blue Horror
-#bc7555 Cadian Fleshtone
-#4779aa Calgar Blue
-#35484f Dark Reaper
-#717574 Dawnstone
-#a86838 Deathclaw Brown
-#a492c6 Dechala Lilac
-#aab8a1 Deepkin Flesh
-#5f2519 Doombull Brown
-#f7df7b Dorn Yellow
-#707138 Elysian Green
-#d76998 Emperor's Children
-#484c4f Eshin Grey
-#c12529 Evil Sunz Scarlet
-#7ca4be Fenrisian Grey
-#f88840 Fire Dragon Bright
-#f8c02f Flash Gitz Yellow
-#d5bc93 Flayed One Flesh
-#eca9c8 Fulgrim Pink
-#89d0c0 Gauss Blaster Green
-#8157a3 Genestealer Purple
-#725b55 Gorthor Brown
-#4784ba Hoeth Blue
-#086258 Kabalite Green
-#a871a8 Kakophoni Purple
-#9a8c72 Karak Stone
-#cca473 Kislev Flesh
-#83574c Knight-Questor Flesh
-#bfbd80 Krieg Khaki
-#556b54 Loren Forest
-#37a2ce Lothern Blue
-#f78f6a Lugganath Orange
-#599938 Moot Green
-#879476 Nurgling Green
-#aaa472 Ogryn Camo
-#ddd9d6 Pallid Wych Flesh
-#fcd52f Phalanx Yellow
-#c44b5a Pink Horror
-#6485a8 Russ Grey
-#e2d2b8 Screaming Skull
-#688d57 Skarsnik Green
-#44413c Skavenblight Dinge
-#a15428 Skrag Brown
-#8f839b Slaanesh Grey
-#315e5b Sons of Horus Green
-#276270 Sotek Green
-#c55a50 Squig Orange
-#6c655f Stormvermin Fur
-#7c8b6e Straken Green
-#21a784 Sybarite Green
-#bb9662 Tallarn Sand
-#b46a1f Tau Light Ochre
-#006ead Teclis Blue
-#008e9c Temple Guard Blue
-#405b6c Thunderhawk Blue
-#f46e39 Troll Slayer Orange
-#973c37 Tuskgor Fur
-#c4c9c5 Ulthuan Grey
-#d49663 Ungor Flesh
-#bfab88 Ushabti Bone
-#3f5549 Vulkan Green
-#42713d Warboss Green
-#6a6786 Warpfiend Grey
-#006930 Warpstone Glow
-#a4183d Wazdakka Red
-#ffffff White Scar
-#db4e3a Wild Rider Red
-#602227 Word Bearers Red
-#3b2053 Xereus Purple
-#fbb12e Yriel Yellow
-#ae7929 Zamesi Desert
+#909497 Administratum Grey
+#197588 Ahriman Blue
+#335281 Alaitoc Blue
+#2e508a Altdorf Guard Blue
+#31b7c4 Baharroth Blue
+#a0702f Balor Brown
+#7b6b5d Baneblade Brown
+#644443 Bloodreaver Flesh
+#a0c2d9 Blue Horror
+#b6765d Cadian Fleshtone
+#5179b9 Calgar Blue
+#394951 Dark Reaper
+#6b7074 Dawnstone
+#ab653e Deathclaw Brown
+#aa97d0 Dechala Lilac
+#b1bba8 Deepkin Flesh
+#5c281f Doombull Brown
+#f5dd85 Dorn Yellow
+#73733c Elysian Green
+#e06b9d Emperor's Children
+#45484c Eshin Grey
+#c23332 Evil Sunz Scarlet
+#7193ac Fenrisian Grey
+#f47c39 Fire Dragon Bright
+#f6bd2a Flash Gitz Yellow
+#d3bb98 Flayed One Flesh
+#edacd4 Fulgrim Pink
+#87d3bf Gauss Blaster Green
+#8059a0 Genestealer Purple
+#6f554e Gorthor Brown
+#3a77b2 Hoeth Blue
+#175e55 Kabalite Green
+#a373a7 Kakophoni Purple
+#9a8972 Karak Stone
+#ca9c73 Kislev Flesh
+#80584f Knight-Questor Flesh
+#b6b37f Krieg Khaki
+#54644d Loren Forest
+#449fca Lothern Blue
+#f6916c Lugganath Orange
+#619c3c Moot Green
+#88916c Nurgling Green
+#a69c67 Ogryn Camo
+#d8d0cb Pallid Wych Flesh
+#fad435 Phalanx Yellow
+#c3515e Pink Horror
+#5f7b99 Russ Grey
+#dbcaaf Screaming Skull
+#71935b Skarsnik Green
+#464544 Skavenblight Dinge
+#9d522f Skrag Brown
+#8e839c Slaanesh Grey
+#3a5f60 Sons of Horus Green
+#266475 Sotek Green
+#c15d53 Squig Orange
+#68645f Stormvermin Fur
+#778161 Straken Green
+#309f7e Sybarite Green
+#8d7457 Tallarn Sand
+#bd7639 Tau Light Ochre
+#1f77b7 Teclis Blue
+#1894aa Temple Guard Blue
+#405a6a Thunderhawk Blue
+#ed612f Troll Slayer Orange
+#99473e Tuskgor Fur
+#c4cac9 Ulthuan Grey
+#d8975e Ungor Flesh
+#c0ab87 Ushabti Bone
+#394a3f Vulkan Green
+#4c7546 Warboss Green
+#6d6782 Warpfiend Grey
+#176c37 Warpstone Glow
+#ac3546 Wazdakka Red
+#f5f6f7 White Scar
+#de4d3d Wild Rider Red
+#6f2c2c Word Bearers Red
+#442c56 Xereus Purple
+#f7aa2a Yriel Yellow
+#b1803d Zamesi Desert
 ` },
   { type: 'Layer', metallic: true, paints: `
-#ffc451 Auric Armour Gold
-#a65d2c Brass Scorpion
-#c3b2ac Canoptek Alloy
-#846758 Castellax Bronze
-#ce8d51 Fulgurite Copper
-#c96b18 Gehenna's Gold
-#ba885f Hashut Copper
-#899092 Ironbreaker
-#e1ba7f Liberator Gold
-#c2c8cc Runefang Steel
-#f4cb7a Skullcrusher Brass
-#dadddf Stormhost Silver
-#bb9f84 Sycorax Bronze
+#c08c38 Auric Armour Gold
+#a96446 Brass Scorpion
+#c3ae9d Canoptek Alloy
+#654635 Castellax Bronze
+#c77c47 Fulgurite Copper
+#a25a20 Gehenna's Gold
+#b06b3f Hashut Copper
+#96979a Ironbreaker
+#b18d5e Liberator Gold
+#a1a6ac Runefang Steel
+#c58640 Skullcrusher Brass
+#b0b5ba Stormhost Silver
+#ab7e6c Sycorax Bronze
 ` },
   { type: 'Layer', retired: true, paints: `
-#f9a976 Bestigor Flesh
+#e7935d Bestigor Flesh
 ` },
   { type: 'Shade', paints: `
-#5b3e2b Agrax Earthshade
-#6b5e2c Athonian Camoshade
-#5b4b47 Berserker Bloodshade
-#36753b Biel-Tan Green
-#743847 Carroburg Crimson
-#c38c29 Casandora Yellow
-#376262 Coelia Greenshade
-#3d4f56 Drakenhof Nightshade
-#5a3869 Druchii Violet
-#8f552f Fuegan Orange
-#818c71 Kroak Green
-#baa576 Mortarion Grime
-#48403b Nuln Oil
-#4a7c67 Poxwalker
-#76472f Reikland Fleshshade
-#9c5d34 Seraphim Sepia
-#807c7a Soulblight Grey
-#664a45 Targor Rageshade
-#3f67a9 Tyran Blue
+#48342b #bd9a82>#241917 Agrax Earthshade
+#5e4d2c #ccc196>#55442e Athonian Camoshade
+#613630 #cdaaa3>#5d3732 Berserker Bloodshade
+#3d7741 #abd9b1>#346538 Biel-Tan Green
+#4f222b #cb93a3>#452429 Carroburg Crimson
+#e57b1a #f8cb75>#dd6f27 Casandora Yellow
+#305150 #a2c8c8>#2a4342 Coelia Greenshade
+#323d46 #9db0bd>#272c33 Drakenhof Nightshade
+#603962 #ceb1d4>#553555 Druchii Violet
+#dd5927 #fabd99>#d4532b Fuegan Orange
+#6b724c #ced7b5>#555a3b Kroak Green
+#ba9868 #ede1ca>#a57e4c Mortarion Grime
+#625956 #c8c3c0>#4d4341 Nuln Oil
+#396350 #a7cfc0>#305141 Poxwalker
+#975c44 #e8c2ac>#844936 Reikland Fleshshade
+#b26d3f #eecdaa>#a15933 Seraphim Sepia
+#847e7d #d5d3d2>#746f6f Soulblight Grey
+#5e4746 #d0b8bb>#3f2c2a Targor Rageshade
+#3b5fb7 #abcbef>#324eac Tyran Blue
 ` },
   { type: 'Shade', retired: true, paints: `
-#5b3e2b Agrax Earthshade Gloss
-#856a67 Cryptek Armourshade Gloss
-#48403b Nuln Oil Gloss
-#76472f Reikland Fleshshade Gloss
+#816051 #dbc1b3>#6a4a3c Agrax Earthshade Gloss
+#382720 #9f7461>#191311 Cryptek Armourshade Gloss
+#6c5f5b #c9c0bd>#584b46 Nuln Oil Gloss
+#9d5d47 #eec3ae>#854430 Reikland Fleshshade Gloss
 ` },
   { type: 'Contrast', paints: `
-#227a6a Aeldari Emerald
-#5db0a6 Aethermatic Blue
-#907243 Aggaros Dunes
-#006a83 Akhelian Green
-#969c9a Apothecary White
-#075085 Asurmen Blue
-#ad242e Baal Red
-#e6bf25 Bad Moon Yellow
-#4e4b44 Basilicanum Grey
-#282828 Black Legion
-#171717 Black Templar
-#910608 Blood Angels Red
-#6f9690 Briar Queen Chill
-#293172 Celestium Blue
-#5d7054 Creed Camo
-#503022 Cygor Brown
-#00352c Dark Angels Green
-#9f6347 Darkoath Flesh
-#bd1a4a Doomfire Magenta
-#b0a2af Dreadful Visage
-#6a191f Flesh Tearers Red
-#008abb Frostheart
-#8e6554 Fyreslayer Flesh
-#35281f Garaghak's Sewer
-#7a3a14 Gore-Grunta Fur
-#69868d Gryph-Charger Grey
-#c34e28 Gryph-Hound Orange
-#b1724f Guilliman Flesh
-#779571 Gutrippa Flesh
-#4cb76b Hexwraith Flame
-#fcac17 Imperial Fist
-#d9b026 Ironjawz Yellow
-#eda325 Iyanden Yellow
-#008742 Karandras Green
-#18828f Kroxigor Scales
-#001f3b Leviadon Blue
-#2f1e40 Leviathan Purple
-#442e76 Luxion Purple
-#d94d29 Magmadroth Flame
-#986e94 Magos Purple
-#819734 Mantis Warriors Green
-#646635 Militarum Green
-#ba782f Nazdreg Yellow
-#48777d Nighthaunt Gloom
-#18532d Ork Flesh
-#b6a555 Plaguebearer Flesh
-#83b7c4 Pylar Glacier
-#584839 Ratling Grime
-#3f255a Shyish Purple
-#4d2434 Sigvald Burgundy
-#a07a47 Skeleton Horde
-#8e5a24 Snakebite Leather
-#5f7279 Space Wolves Grey
-#0c4a69 Stormfiend
-#309748 Striking Scorpion Green
-#1a6b9b Talassar Blue
-#006c67 Terradon Turquoise
-#273b5e Ultramarines Blue
-#780030 Volupus Pink
-#00713d Warp Lightning
-#403229 Wyldwood
+#238a71 #2dcdaa>#10302b Aeldari Emerald
+#6ac7bf #abefec>#239a8b Aethermatic Blue
+#a0804b #cfb579>#3e2c1f Aggaros Dunes
+#186e84 #2795af>#0d1417 Akhelian Green
+#a1a8a6 #ccd2d3>#606565 Apothecary White
+#1c65a3 #289fdb>#242c61 Asurmen Blue
+#c42a2d #e83230>#a92723 Baal Red
+#f2c424 #fed225>#fcb120 Bad Moon Yellow
+#615d5b #9d999d>#1e1b1c Basilicanum Grey
+#363535 #524f4e>#181617 Black Legion
+#2e3131 #616d6d>#010001 Black Templar
+#a61d19 #e1322b>#4e1418 Blood Angels Red
+#77a4a1 #a9d1d0>#588a8c Briar Queen Chill
+#363e8d #4c65cb>#211c48 Celestium Blue
+#5f7656 #799d6a>#2e322c Creed Camo
+#46322b #554644>#010000 Cygor Brown
+#193f38 #325e4f>#04090b Dark Angels Green
+#af7457 #dcb293>#69372b Darkoath Flesh
+#c92244 #e72a53>#9f251f Doomfire Magenta
+#b5a8b2 #d7d6d9>#6a555e Dreadful Visage
+#812228 #c7313a>#26080b Flesh Tearers Red
+#1a90bd #31c2e1>#264e75 Frostheart
+#a06953 #cf8c6e>#452a25 Fyreslayer Flesh
+#48362b #7e5a44>#100a08 Garaghak's Sewer
+#854224 #b9623e>#331f1b Gore-Grunta Fur
+#79959a #afc8ca>#3c4a4c Gryph-Charger Grey
+#cd4e24 #ed6a2c>#722018 Gryph-Hound Orange
+#b67657 #daa185>#5e3429 Guilliman Flesh
+#879c69 #bec886>#566637 Gutrippa Flesh
+#60d17d #adfbbf>#259436 Hexwraith Flame
+#fcb11c #fdbf22>#fb981b Imperial Fist
+#e4ba31 #f0cb3e>#e29129 Ironjawz Yellow
+#f1a626 #f9bf30>#da561f Iyanden Yellow
+#1d9842 #4dd95f>#1d4d2c Karandras Green
+#1f8a95 #29b6be>#163a3f Kroxigor Scales
+#1a2a42 #3a455f>#06060a Leviadon Blue
+#301e3d #46295a>#0a030a Leviathan Purple
+#58398e #8b5ccb>#2d1a44 Luxion Purple
+#e74620 #fb4418>#dd2a14 Magmadroth Flame
+#a8789c #d6b1cc>#733756 Magos Purple
+#899f38 #b8c641>#435b32 Mantis Warriors Green
+#696d41 #8a935d>#313229 Militarum Green
+#be7634 #db9133>#6c3121 Nazdreg Yellow
+#538086 #7cacb0>#3f575f Nighthaunt Gloom
+#236437 #3a9a50>#112319 Ork Flesh
+#beaa5d #e1d696>#745531 Plaguebearer Flesh
+#a5ced9 #d7ebf1>#4dbbdc Pylar Glacier
+#5d5145 #8b8376>#0a0808 Ratling Grime
+#4e3767 #735990>#000000 Shyish Purple
+#5b2332 #8a2a4d>#120304 Sigvald Burgundy
+#b68f5b #e5ca9d>#7b4b2a Skeleton Horde
+#96622d #cb9046>#271d18 Snakebite Leather
+#72858f #b3c6d1>#444b58 Space Wolves Grey
+#1b4f6c #29769d>#0a1a2f Stormfiend
+#48a63a #92d832>#22702c Striking Scorpion Green
+#2b95d9 #2ebaec>#2b3585 Talassar Blue
+#186b69 #2e9394>#131b1d Terradon Turquoise
+#33476b #4d6d9a>#1b1d29 Ultramarines Blue
+#831f3f #b84b76>#150304 Volupus Pink
+#168240 #29b854>#11341c Warp Lightning
+#45342d #6f5248>#110c0b Wyldwood
 ` },
   { type: 'Dry', prefix: 'dry-', paints: `
-#ac312a Astorath Red
-#6f746d Dawnstone
-#ebbe83 Eldar Flesh
-#a2b8cf Etherium Blue
-#935232 Golgfag Brown
-#fff35f Hexos Palesun
-#4e7db1 Hoeth Blue
-#1090c1 Imrik Blue
-#dfdeca Longbeard Grey
-#b69fcd Lucius Lilac
-#488e36 Niblet Green
-#849b63 Nurgling Green
-#ffffff Praxeti White
-#f36e2d Ryza Rust
-#59bfcd Skink Blue
-#6084a8 Stormfang
-#524b3b Sylvaneth Bark
-#cabaa1 Terminatus Stone
-#cdc586 Tyrant Skull
-#bfbd80 Underhive Ash
-#d7d3d2 Wrack White
+#b63127 Astorath Red
+#696f6f Dawnstone
+#e2b68c Eldar Flesh
+#a3bed6 Etherium Blue
+#8f5132 Golgfag Brown
+#f9e679 Hexos Palesun
+#3f73ad Hoeth Blue
+#2287c2 Imrik Blue
+#b5b3bc Longbeard Grey
+#b49ed3 Lucius Lilac
+#478a2c Niblet Green
+#84935f Nurgling Green
+#f8f9f9 Praxeti White
+#ed5e24 Ryza Rust
+#50bccf Skink Blue
+#6480a2 Stormfang
+#635347 Sylvaneth Bark
+#d6c7b2 Terminatus Stone
+#cbbc8a Tyrant Skull
+#bcba7e Underhive Ash
+#dcdad6 Wrack White
 ` },
   { type: 'Dry', metallic: true, prefix: 'dry-', paints: `
-#e1ba7f Golden Griffon
-#dadddf Necron Compound
+#c2a174 Golden Griffon
+#a2abb3 Necron Compound
 ` },
   { type: 'Dry', retired: true, prefix: 'dry-', paints: `
-#f3abca Changeling Pink
-#4b90cf Chronus Blue
-#7fc1a5 Hellion Green
-#f69c82 Kindleflame
-#8f839b Slaanesh Grey
-#405b6c Thunderhawk Blue
-#7e3331 Verminlord Hide
+#e9a5ce Changeling Pink
+#5a89c7 Chronus Blue
+#82c8ae Hellion Green
+#f99a79 Kindleflame
+#8e839c Slaanesh Grey
+#405a6a Thunderhawk Blue
+#723531 Verminlord Hide
 ` },
   { type: 'Dry', metallic: true, retired: true, prefix: 'dry-', paints: `
-#d6ac57 Sigmarite
+#a98237 Sigmarite
 ` },
   { type: 'Technical', paints: `
-#a39276 Agrellan Badland
-#a39276 Agrellan Earth
+#694f41 Agrellan Badland
+#7d6659 Agrellan Earth
 #f3f3f3 Ardcoat Gloss Varnish
-#e3d374 Armageddon Dust
-#7b8081 Astrogranite
-#600106 Blood For The Blood God
+#725f3d Armageddon Dust
+#4b5259 Astrogranite
+#9c2620 Blood For The Blood God
 #f3f3f3 Contrast Medium
 #f3f3f3 Lahmian Medium
-#b86554 Martian Ironcrust
-#b86554 Martian Ironearth
-#72b39b Nihilakh Oxide
+#783f38 Martian Ironcrust
+#7a3f38 Martian Ironearth
+#5bbaa3 Nihilakh Oxide
 #9a8b26 Nurgle's Rot
-#142758 Soulstone Blue
-#8a2a1e Spiritstone Red
-#6c4816 Stirland Mud
+#2e7aca Soulstone Blue
+#e53220 Spiritstone Red
+#392f2f Stirland Mud
 #f3f3f3 Stormshield Satin Varnish
-#5aae3c Tesseract Glow
-#373b24 Typhus Corrosion
+#a1dc47 Tesseract Glow
+#664c42 Typhus Corrosion
 #ffffff Valhallan Blizzard
-#23513d Waystone Green
+#238c54 Waystone Green
 ` },
   { type: 'Technical', prefix: 'air-', paints: `
 #ffffff Air Caste Thinner
 ` },
   { type: 'Technical', retired: true, paints: `
-#e8d36f Armageddon Dunes
-#7b8081 Astrogranite Debris
-#171314 Mordant Earth
-#70490d Stirland Battlemire
+#705d3b Armageddon Dunes
+#404548 Astrogranite Debris
+#030303 Mordant Earth
+#3e312f Stirland Battlemire
 ` },
   { type: 'Air', prefix: 'air-', paints: `
-#111111 Abaddon Black
-#93979a Administratum Grey
-#f67e88 Angron Red Clear
-#de8f30 Averland Sunset
-#756858 Baneblade Brown
-#2e4241 Caliban Green
-#73b1e1 Calth Blue Clear
-#3a4235 Castellan Green
-#13181e Corvus Black
-#717574 Dawnstone
-#54523b Deathworld Forest
-#8f78af Eidolon Purple Clear
-#777a43 Elysian Green
-#c12529 Evil Sunz Scarlet
-#7ca4be Fenrisian Grey
-#f8c02f Flash Gitz Yellow
-#2a3d5b Kantor Blue
-#68262a Khorne Red
-#cca473 Kislev Flesh
-#37a2ce Lothern Blue
-#2d437c Macragge Blue
-#4c565f Mechanicus Standard Grey
-#831b1c Mephiston Red
-#599938 Moot Green
-#6b9271 Mortarion Green Clear
-#532e1e Mournfang Brown
-#282f41 Night Lords Blue
-#aaa472 Ogryn Camo
-#fcd52f Phalanx Yellow
-#4f486a Phoenician Purple
-#6485a8 Russ Grey
-#008e9c Temple Guard Blue
-#465572 The Fang
-#f46e39 Troll Slayer Orange
-#c9ba9d Typhon Ash
-#c4c9c5 Ulthuan Grey
-#bfab88 Ushabti Bone
-#ffffff White Scar
-#9f8564 Zandri Dust
+#1a1919 Abaddon Black
+#909497 Administratum Grey
+#e74d49 #f18483>#bf2816 Angron Red Clear
+#d28b38 Averland Sunset
+#7b6b5d Baneblade Brown
+#2b403d Caliban Green
+#348cc6 #5cc6e8>#263778 Calth Blue Clear
+#3f4436 Castellan Green
+#1c2025 Corvus Black
+#6b7074 Dawnstone
+#59563d Deathworld Forest
+#8f61ac #be9fd8>#270a35 Eidolon Purple Clear
+#777741 Elysian Green
+#c23332 Evil Sunz Scarlet
+#7193ac Fenrisian Grey
+#f6bd2a Flash Gitz Yellow
+#27354e Kantor Blue
+#6f2e31 Khorne Red
+#ca9c73 Kislev Flesh
+#449fca Lothern Blue
+#31437b Macragge Blue
+#4e5760 Mechanicus Standard Grey
+#942e2a Mephiston Red
+#619c3c Moot Green
+#539960 #a1dab0>#103616 Mortarion Green Clear
+#5d3a2a Mournfang Brown
+#22293a Night Lords Blue
+#a69c67 Ogryn Camo
+#fad435 Phalanx Yellow
+#493f61 Phoenician Purple
+#5f7b99 Russ Grey
+#1894aa Temple Guard Blue
+#44526e The Fang
+#ed612f Troll Slayer Orange
+#d7c6a9 Typhon Ash
+#c4cac9 Ulthuan Grey
+#c0ab87 Ushabti Bone
+#f5f6f7 White Scar
+#a08566 Zandri Dust
 ` },
   { type: 'Air', metallic: true, prefix: 'air-', paints: `
-#a77353 Balthasar Gold
-#b0bdc6 Grey Knights Steel
-#969696 Leadbelcher
-#c2c8cc Runefang Steel
-#e88f47 Thallax Gold
+#885344 Balthasar Gold
+#8fa3b2 Grey Knights Steel
+#787776 Leadbelcher
+#a1a6ac Runefang Steel
+#9d5a21 Thallax Gold
 ` },
   { type: 'Air', retired: true, prefix: 'air-', paints: `
-#9e722b Balor Brown
-#13598d Caledor Sky
-#4779aa Calgar Blue
-#4f356c Chemos Purple
-#42453c Death Korps Drab
-#a86838 Deathclaw Brown
-#1c1c1b Deathshroud Clear
-#362e2c Dryad Bark
-#6a2a3a Gal Vorbak Red
-#8157a3 Genestealer Purple
-#a871a8 Kakophoni Purple
-#9a8c72 Karak Stone
-#1a4647 Lupercal Green
-#013a31 Nocturne Green
-#ed8022 Pyroclast Orange Clear
-#ffe32f Sigismund Yellow Clear
-#315e5b Sons of Horus Green
-#684f3b Steel Legion Drab
-#7c8b6e Straken Green
-#21a784 Sybarite Green
-#bb9662 Tallarn Sand
-#b46a1f Tau Light Ochre
-#c8b79d Terminatus Stone
-#973c37 Tuskgor Fur
-#3f5549 Vulkan Green
-#42713d Warboss Green
-#602227 Word Bearers Red
-#8b6443 XV-88
+#a0702f Balor Brown
+#235a99 Caledor Sky
+#5179b9 Calgar Blue
+#4a2f66 Chemos Purple
+#40413a Death Korps Drab
+#ab653e Deathclaw Brown
+#57514e #cccdca>#39322f Deathshroud Clear
+#3f3634 Dryad Bark
+#5f2b35 Gal Vorbak Red
+#8059a0 Genestealer Purple
+#a373a7 Kakophoni Purple
+#9a8972 Karak Stone
+#214446 Lupercal Green
+#1c342f Nocturne Green
+#ee9252 #f0c397>#df4516 Pyroclast Orange Clear
+#eab54d #eace87>#d86917 Sigismund Yellow Clear
+#3a5f60 Sons of Horus Green
+#6f5846 Steel Legion Drab
+#778161 Straken Green
+#309f7e Sybarite Green
+#8d7457 Tallarn Sand
+#bd7639 Tau Light Ochre
+#d5c6b0 Terminatus Stone
+#99473e Tuskgor Fur
+#394a3f Vulkan Green
+#4c7546 Warboss Green
+#6f2c2c Word Bearers Red
+#886446 XV-88
 ` },
   { type: 'Air', metallic: true, retired: true, prefix: 'air-', paints: `
-#846758 Castellax Bronze
-#b2a79f Iron Hands Steel
-#899092 Ironbreaker
-#eac58f Relictor Gold
-#ce8d51 Valdor Gold
+#654635 Castellax Bronze
+#8c8c8b Iron Hands Steel
+#96979a Ironbreaker
+#bf9b5e Relictor Gold
+#9d806b Valdor Gold
 ` },
   { type: 'Spray', prefix: 'spray-', paints: `
 #000000 Chaos Black
-#757657 Death Guard Green
-#a1a5a8 Grey Seer
-#2d437c Macragge Blue
-#4c565f Mechanicus Standard Grey
-#831b1c Mephiston Red
-#ffffff White Scar
-#d0c7b6 Wraithbone
-#9f8564 Zandri Dust
+#727355 Death Guard Green
+#a0a4a6 Grey Seer
+#31437b Macragge Blue
+#4e5760 Mechanicus Standard Grey
+#942e2a Mephiston Red
+#f5f6f7 White Scar
+#cec5b4 Wraithbone
+#a08566 Zandri Dust
 ` },
   { type: 'Spray', metallic: true, prefix: 'spray-', paints: `
-#868686 Leadbelcher
-#edc169 Retributor Armour
+#787776 Leadbelcher
+#c2833a Retributor Armour
 ` },
   { type: 'Spray', retired: true, prefix: 'spray-', paints: `
-#c3c7ca Corax White
+#bec2c6 Corax White
 #fafafa Munitorum Varnish
 ` },
   { type: 'Glaze', retired: true, paints: `
-#f37355 Bloodletter
-#2f9ad6 Guilliman Blue
-#fff56b Lamenters Yellow
-#6dc066 Waywatcher Green
+#f56f56 #f97f6c>#e64639 Bloodletter
+#57a6df #86bfee>#3261c4 Guilliman Blue
+#ffe551 #ffe551>#f4bb23 Lamenters Yellow
+#9cd68b #d0f0bc>#84ca58 Waywatcher Green
 ` },
   { type: 'Classic', retired: true, prefix: 'old-', paints: `
 #4a4c58 Adeptus Battlegrey
@@ -529,16 +530,18 @@ export const CITADEL = defineRange('citadel', 'Games Workshop', 'Citadel Colour'
 #473f39 Tin Bitz
 ` },
   { type: 'Shade', retired: true, prefix: 'old-', paints: `
-#273e51 Asurmen Blue Wash
-#630808 Baal Red Wash
-#000000 Badab Black Wash
+#2c3c4e #95b3c7>#29313f Asurmen Blue Wash
+#85303c #e6a4b3>#7c3538 Baal Red Wash
+#3c3634 #aba4a2>#2f2a2a Badab Black Wash
 #000000 Black Ink
 #108473 Dark Green Ink
-#393121 Devlan Mud Wash
-#843910 Gryphonne Sepia Wash
-#842994 Leviathan Purple Wash
+#392922 #a99a86>#312520 Devlan Mud Wash
+#925735 #d8b38e>#874e31 Gryphonne Sepia Wash
+#4a2b51 #a779b4>#3d2542 Leviathan Purple Wash
 #de007b Magenta Ink
-#ce8c42 Ogryn Flesh Wash
+#643328 #c99a8c>#5b3027 Ogryn Flesh Wash
 #842994 Purple Ink
 ` },
+  { type: 'Shade', retired: true, prefix: 'old-', paints: `
+#2f5a34 #a6cba7>#305133 Thraka Green Wash` },
 ]);

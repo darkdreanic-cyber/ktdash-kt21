@@ -30,8 +30,8 @@ version of KTDash limited to the 2021 edition of the game.
   [KTDash](https://ktdash.app) data by vjosset. Kill Team 2021 stays in the pages above.
 - **Painting** (`app/index.html#kt21/paint`): colour schemes with step-by-step recipes for Warhammer 40,000 armies and kill teams, many of them
   from White Dwarf and the guides of Elminiaturista and NRM Paint, with their source and a picture of an example model. Load
-  one, change it, or build your own from 14 paint ranges (among them Citadel Colour, Vallejo, AK, Army Painter, Pro Acryl,
-  Scalecolor and Green Stuff World) with techniques and notes for each zone, and find the closest paint in the other ranges.
+  one, change it, or build your own from 18 paint ranges (among them Citadel Colour, Vallejo, AK, Army Painter, Pro Acryl,
+  Scalecolor, Two Thin Coats, P3 and Ionic) with techniques and notes for each zone, and find the closest paint in the other ranges.
 - Kill team data updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section and the colour schemes
@@ -51,8 +51,8 @@ from the BSData BattleScribe catalogues (https://github.com/BSData). The photos 
 (`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads; so are the photos and artwork in
 `img/portraits/BOOKS/`, from its Kill Team and Warhammer 40,000 books and downloads. Bundled libraries: AngularJS 1.8.3,
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
-SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). The paint colours come from the makers'
-charts and the databases miniature-paints by Rick Fleuren (MIT), Paint Commons (CC0), Paintdex (MIT) and Hobby Desk
+SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). Most paint colours are measured from the
+swatches of Stahly (https://taleofpainters.com/paint-swatches/); the others come from the makers' charts and the databases miniature-paints by Rick Fleuren (MIT), Paint Commons (CC0), Paintdex (MIT) and Hobby Desk
 by Alex Parlett (CC BY 4.0, adapted); see `kt-app/NOTICE.md`.
 
 Kill Team and Warhammer 40,000 are trademarks of Games Workshop. This is an unofficial fan

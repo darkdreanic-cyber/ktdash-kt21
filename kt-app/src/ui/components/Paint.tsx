@@ -32,16 +32,23 @@ export function PaintTags({ paint }: { paint: Paint }) {
   );
 }
 
-export function Swatch({ hex, className }: { hex: string | undefined; className?: string }) {
-  return <span className={cx('kt-swatch', className)} style={{ background: hex ?? 'transparent' }} aria-hidden="true" />;
+/** A paint's colour as a CSS background: shades and one-coat paints run from their light tone to the dark one. */
+export function paintFill(p: Paint | undefined, direction = '135deg'): string {
+  if (!p) return 'transparent';
+  return p.tones ? `linear-gradient(${direction}, ${p.tones[0]} 10%, ${p.hex}, ${p.tones[1]} 90%)` : p.hex;
+}
+
+export function Swatch({ fill, className }: { fill: string; className?: string }) {
+  return <span className={cx('kt-swatch', className)} style={{ background: fill }} aria-hidden="true" />;
 }
 
 type StepPaints = Pick<PaintStep, 'paintId' | 'mix'>;
 
 /** The colour of a step's paint, or side by side those of a mix. */
 export function StepSwatch({ step, className }: { step: StepPaints; className?: string }) {
-  const hexes = paintsOf(step).map((id) => paintById(id)?.hex ?? 'transparent');
-  return <Swatch className={className} hex={hexes.length === 1 ? hexes[0] : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`} />;
+  const paints = paintsOf(step).map(paintById);
+  const hexes = paints.map((p) => p?.hex ?? 'transparent');
+  return <Swatch className={className} fill={paints.length === 1 ? paintFill(paints[0]) : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`} />;
 }
 
 /** "Mephiston Red + Abaddon Black", each with its range. */
@@ -59,7 +66,7 @@ export function PaletteStrip({ zones, height = 36 }: { zones: Zones; height?: nu
   const paints = palette(zones).map((p) => paintById(p.paintId)).filter((p) => p !== undefined);
   return (
     <div className="kt-strip" style={{ height }} role="img" aria-label={paints.length ? `Colours: ${paints.map((p) => p.name).join(', ')}` : 'No colours yet'}>
-      {paints.map((p) => <span key={p.id} style={{ background: p.hex }} title={p.name} />)}
+      {paints.map((p) => <span key={p.id} style={{ background: paintFill(p, 'to bottom') }} title={p.name} />)}
     </div>
   );
 }
@@ -84,7 +91,7 @@ export function PaletteBar({ zones, others }: { zones: Zones; others?: boolean }
         const p = paintById(paintId);
         return (
           <div key={paintId} role="listitem" title={on.join(', ')}>
-            <span className="kt-hex" style={p && { background: p.hex, color: inkOn(p.hex) }}>{p?.hex.toUpperCase() ?? '?'}</span>
+            <span className="kt-hex" style={p && { background: p.tones ? `${paintFill(p, '90deg')} bottom / 100% 45% no-repeat, ${p.hex}` : p.hex, color: inkOn(p.hex) }}>{p?.hex.toUpperCase() ?? '?'}</span>
             <span>
               <strong>{p?.name ?? 'Unknown paint'}</strong>
               <span>{p && <RangeBadge paint={p} />}<span className="small greytext">{on.join(', ')}</span></span>
@@ -289,7 +296,7 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
       <div className="kt-paints p-1">
         {found.slice(0, limit).map((p) => (
           <button key={p.id} type="button" className={cx('kt-plain kt-paint', picked.includes(p.id) && 'kt-picked')} title={`${verb} ${p.name}`} onClick={() => onPick(p)}>
-            <Swatch hex={p.hex} />
+            <Swatch fill={paintFill(p)} />
             <span><strong>{p.name}</strong><br /><PaintTags paint={p} /></span>
           </button>
         ))}
@@ -309,7 +316,7 @@ export function PaintPicker(props: { title: string; onPick: (p: Paint) => void; 
       footer={added && (
         <>
           <span className="flex-grow-1 d-flex flex-wrap align-items-center gap-1" role="status">
-            {added.length ? <>Added: {added.map((id, i) => <Swatch key={i} hex={paintById(id)?.hex} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
+            {added.length ? <>Added: {added.map((id, i) => <Swatch key={i} fill={paintFill(paintById(id))} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
           </span>
           <Button kind="primary" onClick={props.onClose}>Done</Button>
         </>
@@ -333,7 +340,7 @@ export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Pain
       <div className="p-1">
         {matches.map(({ paint: p, distance, sameJob }) => (
           <div key={p.id} className="line-top-light d-flex align-items-center gap-2 py-1">
-            <span className="kt-pair" role="img" aria-label={`${paint.name} beside ${p.name}`}><span style={{ background: paint.hex }} /><span style={{ background: p.hex }} /></span>
+            <span className="kt-pair" role="img" aria-label={`${paint.name} beside ${p.name}`}><span style={{ background: paintFill(paint, 'to bottom') }} /><span style={{ background: paintFill(p, 'to bottom') }} /></span>
             <div className="flex-grow-1">
               <strong>{p.name}</strong><br /><PaintTags paint={p} />
               <span className="small" title={`Colour difference ${distance.toFixed(1)} (CIEDE2000): under 2.5 looks the same, over 12 clearly different`}>
@@ -353,7 +360,7 @@ export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Pain
 export function PaintHead({ paint, children }: { paint: Paint; children?: ReactNode }) {
   return (
     <div className="d-flex align-items-center gap-2 p-1">
-      <Swatch hex={paint.hex} className="kt-large" />
+      <Swatch fill={paintFill(paint)} className="kt-large" />
       <div><strong>{paint.name}</strong> <span className="small greytext">{paint.hex.toUpperCase()}</span><br /><PaintTags paint={paint} />{children}</div>
     </div>
   );

@@ -12,7 +12,7 @@ export interface PaintGroup {
   retired?: true;
   /** Put before the id when the range has the same name in several types, e.g. "air-". */
   prefix?: string;
-  /** One paint per line: `#1f3d7b Macragge Blue` */
+  /** One paint per line: `#1f3d7b Macragge Blue`, or with its light and dark tone `#48342b #bd9a82>#241917 Agrax Earthshade`. A corrected name keeps its id: `#7e8246 Zucchini Skin [zucchini-green]` */
   paints: string;
 }
 
@@ -28,11 +28,11 @@ export interface PaintRange {
 
 export function defineRange(id: PaintRangeId, brand: string, label: string, short: string, groups: PaintGroup[]): PaintRange {
   const paints = groups.flatMap((g) => g.paints.trim().split('\n').map((line): Paint => {
-    const [, hex, name] = line.trim().match(/^(#[0-9a-f]{6}) (\S.*)$/) ?? [];
+    const [, hex, light, dark, name, was] = line.trim().match(/^(#[0-9a-f]{6}) (?:(#[0-9a-f]{6})>(#[0-9a-f]{6}) )?([^#\s].*?)(?: \[([a-z0-9-]+)\])?$/) ?? [];
     if (!hex) throw new Error(`${label}: can't read the paint "${line.trim()}"`);
     return {
-      id: `${id}:${g.prefix ?? ''}${slug(name)}`, name, brand: g.brand ?? brand, range: id, type: g.type, hex,
-      ...(g.metallic && { metallic: true }), ...(g.retired && { retired: true }),
+      id: `${id}:${g.prefix ?? ''}${was ?? slug(name)}`, name, brand: g.brand ?? brand, range: id, type: g.type, hex,
+      ...(light && dark && { tones: [light, dark] as [string, string] }), ...(g.metallic && { metallic: true }), ...(g.retired && { retired: true }),
     };
   }));
   return { id, label, short, brand, paints };
