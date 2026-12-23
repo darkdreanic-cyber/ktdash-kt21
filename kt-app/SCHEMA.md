@@ -153,6 +153,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | localStorage | `ktdash.backup.kt-app`, `ktdash.backup.kt21` | Date of the last backup, for the reminder | `src/ui/components/Keep.tsx`, `../js/local-api.js` |
 | localStorage | `ktdash.home-screen-hint` | The Home Screen hint was closed | `src/ui/components/Keep.tsx`, `../js/offline-boot.js` |
 | localStorage | `ktdash.kt21-pages` | `old` when this device keeps to the old KT21 pages, else `new` or nothing | `../js/kt21-pages.js` |
+| localStorage | `ktdash.kt21-trial` | `1` while this device tries the new KT21 pages that are not finished, else nothing | `../js/kt21-pages.js` |
 | localStorage | `ktdash21.db` | KT21 rosters, their operatives and Tac Ops: `{ app, version: 1, rosters, operatives, tacops }`. A roster's `ployids` are its Strategic Ploys in play; an operative's `curW` and `maxW` together give the wounds lost | `../js/local-api.js`, `../js/app.js` |
 | localStorage | `ktdash21.username` | The player's name, shared by both codebases | `../js/local-api.js`, `src/store/settings.ts` |
 | localStorage | `ktdash21.settings`, `ktdash21.dashboardrosterid`, `ktdash21.dashboardopponentrosterid` | KT21 settings; the Dashboard's two rosters | `../js/app.js` |

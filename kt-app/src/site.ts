@@ -26,6 +26,11 @@ export const mapsOf = (edition: string) => `${KTDASH.maps}#${edition}`;
 declare global {
   interface Window {
     /** ../js/kt21-pages.js, on the published site only: which Kill Team 2021 pages have moved into the app. */
-    KT21Pages?: { isNew(pages: string | undefined): boolean; choose(which: 'old' | 'new'): void };
+    KT21Pages?: {
+      isNew(pages: string | undefined): boolean;
+      choose(which: 'old' | 'new'): void;
+      /** Not shipped, but tried on this device. Optional: a phone can hold the new app and the old script for one page load. */
+      onTrial?(pages: string | undefined): boolean;
+    };
   }
 }

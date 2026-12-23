@@ -11,9 +11,10 @@ export function OldPageLink() {
   const route = useApp((s) => s.route);
   if (!HOSTED || route.edition !== 'kt21' || !switchOf(route.page) || !isHere(route)) return null;
   const address = ROOT + oldPage(route, true);
+  const trial = window.KT21Pages?.onTrial?.(switchOf(route.page)) ?? false;
   return (
     <p className="kt-switch-line small greytext center noprint m-0">
-      This page is new.{' '}
+      {trial ? 'This page is not finished. You are trying it on this device.' : 'This page is new.'}{' '}
       <a
         href={address}
         onClick={(e) => {
