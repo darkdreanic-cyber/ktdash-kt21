@@ -2,8 +2,8 @@ import type { Issue, Kt21Operative, Kt21Team, Roster } from '../../core/types.ts
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
 import { DISPLAY_SETTINGS } from '../../core/settings.ts';
-import { startingWeaponIds } from '../../core/roster.ts';
-import type { RulesetAdapter } from '../types.ts';
+import type { CostLine, RulesetAdapter } from '../types.ts';
+import { kt21Counts, kt21Fill, kt21Starter, kt21Weighted, usualWeaponIds } from './fill.ts';
 import { formatMove } from './gauges.ts';
 import { KT21_RULES } from './rules.ts';
 
@@ -43,6 +43,21 @@ export function fireteamsRequired(team: Kt21Team): number | undefined {
   return NUMBER_WORDS[w] ?? Number(w);
 }
 
+/** The "X of X" lines: one for a kill team with one fire team, one per fire team in use otherwise. */
+function operativeLines(roster: Pick<Roster, 'operatives'>, team: Kt21Team): CostLine[] {
+  const all = { key: 'ops', label: 'Operatives', value: roster.operatives.length };
+  if (!kt21Starter(team)) return [all];
+  const counts = kt21Counts(roster, team);
+  if ((team.fireteams?.length ?? 0) <= 1) {
+    const [{ value, limit }] = counts;
+    return kt21Weighted(team) ? [{ ...all, key: 'models' }, { key: 'ops', label: 'Selections', value, limit }] : [{ ...all, value, limit }];
+  }
+  const used = counts.filter((c) => c.value);
+  // Nothing taken yet: no fire team is chosen, so no size is claimed
+  if (!used.length) return [all];
+  return used.map((c) => ({ key: `ft-${c.id}`, label: c.name, value: c.value, limit: c.limit }));
+}
+
 export const kt21: RulesetAdapter<Kt21Team> = {
   edition: 'kt21',
   label: 'Kill Team 2021',
@@ -66,14 +81,13 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   settings: DISPLAY_SETTINGS, // KTDash's own pages have all of this edition's (../settings.html)
   defaultRosterSettings: () => ({}),
   newRosterOperative(type) {
-    return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
+    return { uid: uid('op'), typeId: type.id, weaponIds: usualWeaponIds(type), equipmentIds: [] };
   },
-  // Rosters of this edition are made on KTDash's own pages (../js/fill-team.js)
-  fillTeam: () => [],
+  fillTeam: (roster, team) => kt21Fill(roster, team, kt21.newRosterOperative),
   costs(roster, team) {
     return [
       { key: 'ep', label: 'Equipment points', value: kt21Ep(roster, team), limit: KT21_EP_LIMIT },
-      { key: 'ops', label: 'Operatives', value: roster.operatives.length },
+      ...operativeLines(roster, team),
     ];
   },
   validate(roster, team) {
