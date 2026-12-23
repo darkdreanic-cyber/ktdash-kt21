@@ -6,19 +6,21 @@ All types live in `src/core/types.ts` (colour schemes: `src/core/paint.ts`). Eve
 
 ```ts
 DataPack { id; edition: 'kt18'|'kt21'|'kt24'; schemaVersion; title; source: SourceInfo;
-           factions: Faction[]; teams: AnyKillTeam[]; universalEquipment?; tacOps? }
+           factions: Faction[]; teams: AnyKillTeam[]; universalEquipment?; tacOps?; campaign?, unlisted? (KT21, see below);
+           weaponRules? ({ name; text }[]; "_" in a name stands for the number) }
 KillTeam  { id; edition; factionId; name; keyword?; archetypes?; composition?; fireteams?;
            operatives: OperativeType[]; ploys: Ploy[]; equipment: EquipmentItem[]; rules: RuleText[];
-           tacOps?; needsReview? }
+           tacOps?; campaign? (KT21, see below); description?; portrait?; needsReview? }
 OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilities: RuleText[];
-           cost? (KT18 pts); max?; isLeader?; fireteamId?; specialisms?; baseSize?; equipmentIds?; needsReview?; notes?;
+           cost? (KT18 pts); max?; isLeader?; fireteamId?; specialisms?; baseSize?; portrait?; needsReview?; notes?;
+           equipmentIds? (the team's items it may take: KT18 wargear, KT21 equipment and campaign; undefined = any);
            options? (KT24: Chapter Tactics, marks, upgrades; may add wounds) }
 ```
 
 | Edition | Stats `S` | Weapon profile `P` |
 | :-- | :-- | :-- |
 | KT18 | `M WS BS S T W A Ld Sv inv?` | `range (null=melee) type S AP D abilities?` |
-| KT21 | `M mShape mCount APL GA DF SV W` | `A hit D DC SR[] crit[]?` |
+| KT21 | `M mShape mCount APL GA DF SV W blank[]?` | `A hit D DC SR[] crit[]? blank[]? hitText?` |
 | KT24 | `APL move save wounds` | `atk hit dmg crit wr[]` |
 
 `public/data/index.json` (`../data/index.json` on the published site) lists packs (`PackIndexEntry`); the app syncs them into IndexedDB on start
@@ -27,23 +29,44 @@ downloaded). Files are checked in `src/core/migrations.ts` before they are store
 importers give repeats a `-2`, `-3` suffix (`uniqueIds`) and the first keeps its id. User datacard edits are stored separately as
 `OperativeOverride` (`packId/teamId/operativeId`) so re-importing never loses them.
 
+### Only in KT21
+
+`src/data/ktdash21.ts` makes the KT21 pack from `../data/kt21.js`; `tests/kt21-data.test.ts` compares it with the old pages for all 55 teams.
+On the published site it is made when needed and never stored. These fields are all optional, and only KT21 has them:
+
+| Field | Holds |
+| :-- | :-- |
+| `KillTeam.campaign`, `DataPack.campaign` | Battle Honours, Battle Scars and Rare Equipment, for Spec Ops: a team's own, and once those that every team shares. Not in `equipment` |
+| `DataPack.unlisted` | The twelve "Universal Equipment" items, whose rules are Kill Team 2024's. No team is offered them; they are kept so that a saved roster that has one can be read |
+| `Ploy.cpText`, `EquipmentItem.costText` | The cost as printed when it is not a plain number: `1/2`, `0+`, `2/3` |
+| `EquipmentItem.effect` `{ type; target?; change? }` | What KTDash's file says the item does, unparsed. `type` is `Ability`, `Action`, `Weapon`, `WepMod` or `OpMod` (three items have `Weapon,Action`); for `WepMod` and `OpMod` `target` names the weapons or the stat and `change` what happens to it |
+| `Weapon.kind` | `equipment` or `psychic`: weapons with a symbol of their own. Their `type` is `ranged` |
+| `FireTeam.composition` | Who is in it, as text |
+| `blank` (stats and weapon profile), `hitText` | Which numbers are printed as `-` (they are 0 here, but not every 0 is a dash), and a to-hit printed as `*` |
+
 ## Rosters (Dexie `rosters`)
 
 ```ts
 Roster { id; edition; schemaVersion; name; packId; teamId; operatives: RosterOperative[];
-         equipmentIds (KT24 team picks); settings { pointsLimit? (KT18) }; notes? }
-RosterOperative { uid; typeId; name?; weaponIds; equipmentIds (KT21 EP / KT18 wargear / KT24 chosen options); specialism?; level? }
+         equipmentIds (KT24 team picks); settings { pointsLimit? (KT18) }; notes?; createdAt; updatedAt }
+RosterOperative { uid; typeId; name?; weaponIds; equipmentIds (KT21 EP / KT18 wargear / KT24 chosen options); specialism?; level?; notes? }
 ```
 
 ## Matches (Dexie `matches`)
 
 ```ts
-MatchState { id; edition; schemaVersion; title; turn (0 = setup); phase; initiative: 0|1|null;
+MatchState { id; edition; schemaVersion; title; createdAt; updatedAt; turn (0 = setup); phase; initiative: 0|1|null;
              sides: [MatchSide, MatchSide]; operatives: MatchOperative[]; log; finished; meta? }
-MatchSide  { name; rosterId?; packId?; teamId?; teamName?; cp; vp: Record<key, number>; ployUsage; broken?; primaryOp?; startingOperatives }
+MatchSide  { name; rosterId?; packId?; teamId?; teamName?; equipmentIds? (KT24, chosen for the battle); cp; vp: Record<key, number>; ployUsage; broken?; primaryOp?; startingOperatives }
 MatchOperative { uid; side; typeId; name; maxWounds; wounds; incapacitated; activated;
-                 order? (KT21/24); counteracted? (KT24); fleshWounds?/shaken?/readied? (KT18) }
+                 order? (KT21/24); counteracted?/killOpIgnored? (KT24); fleshWounds?/shaken?/readied?/specialism? (KT18);
+                 weaponIds?; equipmentIds?; notes? }
 ```
+
+- `killOpIgnored`: the datacard says the operative doesn't count for the opponent's Kill Op (Expendable). Missing in older games: counted.
+- `vp` also holds, in KT24, `killAdjust` (the players' correction to the counted kill grade) and `killManual` (the grade when no operatives are tracked).
+- `meta` is small bookkeeping. `autoCp` (KT18, KT24) and `rounds` (KT18) keep the settings the game was started with. In KT24 `cpTurn` is the turning point CP was last
+  given for, `cpInit` who had initiative then, and `cpShort` the CP that player had already spent, for when initiative is corrected.
 
 ## Colour schemes (Dexie `schemes`, since database version 2; version 3 dropped `system`)
 
@@ -74,7 +97,7 @@ Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons')
 ## Rules engines (`src/rulesets/<edition>/`)
 
 `RulesetAdapter` (see `src/rulesets/types.ts`): stat columns, roster `costs`/`validate`, match
-`startMatch`/`nextPhase`/`applyDamage`/`statusBadges`/`totalVp`, and `rules` (original summaries, see below).
+`startMatch`/`nextPhase`/`applyDamage`/`statusBadges`/`totalVp`, and `rules` (the Rules page, see below).
 All functions are pure; `src/store/matchStore.ts` wraps them with undo/redo and persistence.
 
 The dice engine (`src/core/dice.ts`) gives exact KT21/KT24 shooting distributions (re-rolls, Lethal,
@@ -95,7 +118,49 @@ RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answe
 - `folded` sections start closed: long ones to look things up in (killzones, tac ops, campaigns).
 - Markup in the text (`src/core/markup.ts`): `**bold**`, `[words|key]`, `[key]`, `[words|page:dice]`, `{triangle|1"}`.
   - `{name|words}` is a named symbol: the page draws it (`ui/components/Shapes.tsx` has `triangle`, `circle`, `square` and `pentagon`; another name shows its words), with the words as its tooltip. Search and plain text use the words, so give it what it stands for, such as the inches. It can't go inside bold or a link's words.
-  - A page link may name a part of the page: `[words|page:maps/random]`, `[words|page:maps/search=Sentries]`. Only the published site's map tool uses it (`random`, `library`, `templates`, `search=words`, written unencoded); other links ignore it.
+  - A page link may name a part of the page: `[words|page:maps/random]`, `[words|page:maps/search=Sentries]`. On the published site the map tool reads it (`random`, `library`, `templates`, `search=words`, written unencoded). On any other page it becomes the id in the address, as in `[words|page:paint/orks]`; no rule uses that yet.
 - `distances` sections are one line of short entries, a name and its value; the entry with the key `engagement-range` gets a line of its own.
 - `addOn` marks what belongs to an expansion: the page has a checkbox for each. `extra` is what an expansion changes about a core rule.
 - `tests/rules.test.ts` checks keys, links, tables, pictures and icons, and that no edition uses another's terms.
+- KT21's `rules/*.ts`, all but `rules/line-of-sight-check.ts`, are written by `scripts/import/kt21-rules.ts` from KTDash's Rules page (`../js/rules.js`): see `src/rulesets/kt21/CLAUDE.md` before you change a word.
+
+## Maps (Dexie `maps`; standalone build only)
+
+```ts
+MapsPack { id; schemaVersion; source; maps: MapEntry[] }
+MapEntry { id; pack; packName; title; killzone; boardInches: [w, h]; image?; thumb?; note?; editions: Edition[] }
+```
+
+On the published site the Maps page is KTDash's and reads `../data/maps.js`: `window.KT21MAPS = { packs, maps, terrain }`.
+
+```ts
+packs             { id; name; killzone; edition; keys?; community?; credit?; link?; licence? }[]
+maps              { id; pack; packName; book?; page?; n; title; killzone; boardInches; note?; image; thumb; size; board }[]
+terrain           { cell; killzones }
+terrain.killzones { id; name; book; editions; pieces; note?; community?; credit?; licence?; ... }[]
+```
+
+## What is saved in the browser
+
+Nothing leaves the device. Changing a name or a shape below loses someone's rosters, unless a migration or a converter reads the old one.
+
+| Where | Name | Holds | Code |
+| :-- | :-- | :-- | :-- |
+| IndexedDB `kt-app` (Dexie, version 3) | `packs`, `maps`, `rosters`, `matches`, `overrides`, `schemes`; `settings` is unused, kept for old databases | KT18 and KT24 packs, rosters, games and datacard edits; colour schemes | `src/core/db.ts` |
+| localStorage | `kt-app.settings` | Settings per edition | `src/store/settings.ts` |
+| localStorage | `kt-app.rules.<edition>.<add-on id>` | Which expansions the Rules page shows | `src/store/settings.ts` |
+| localStorage | `kt-app.edition` | The edition last opened, KT18 or KT24 | `src/store/appStore.ts` |
+| localStorage | `ktdash.backup.kt-app`, `ktdash.backup.kt21` | Date of the last backup, for the reminder | `src/ui/components/Keep.tsx`, `../js/local-api.js` |
+| localStorage | `ktdash.home-screen-hint` | The Home Screen hint was closed | `src/ui/components/Keep.tsx`, `../js/offline-boot.js` |
+| localStorage | `ktdash.kt21-pages` | `old` when this device keeps to the old KT21 pages, else `new` or nothing | `../js/kt21-pages.js` |
+| localStorage | `ktdash21.db` | KT21 rosters, their operatives and Tac Ops: `{ app, version: 1, rosters, operatives, tacops }`. A roster's `ployids` are its Strategic Ploys in play; an operative's `curW` and `maxW` together give the wounds lost | `../js/local-api.js`, `../js/app.js` |
+| localStorage | `ktdash21.username` | The player's name, shared by both codebases | `../js/local-api.js`, `src/store/settings.ts` |
+| localStorage | `ktdash21.settings`, `ktdash21.dashboardrosterid`, `ktdash21.dashboardopponentrosterid` | KT21 settings; the Dashboard's two rosters | `../js/app.js` |
+| localStorage | `ktdash21.maptool.*`, `ktdash21.rules.itd` | The map tool; the Into the Dark switch of the old Rules page | `../js/maptool.js`, `../js/rules.js` |
+| localStorage | `ktdash21.myteams` | Rosters of a very early version: read once, converted and removed. Keep the converter | `importV1Teams` in `../js/app.js` |
+| IndexedDB `ktdash21` | `portraits` | Photos added to KT21 rosters and operatives | `../js/local-api.js` |
+
+Not in the table, because losing it costs nothing: the offline copy of the site (`ktdash21-…` in the browser's cache storage) and `sessiontype` in sessionStorage (`../js/utils.js`).
+
+There are two backup files and neither contains the other: KT18, KT24 and painting (`exportBackup` in `src/data/packs.ts`, `kind: 'kt-app-backup'`), and KT21
+(`../js/local-api.js`, on the old Settings page).

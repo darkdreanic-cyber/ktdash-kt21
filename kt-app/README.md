@@ -1,17 +1,18 @@
-# KT App
+# kt-app
 
-An offline Kill Team companion for **Kill Team 2018, 2021 and 2024**: browse datacards, build and validate
-rosters, track games (CP, VP, wounds, orders, injuries), look up rules and killzone maps, and run exact dice odds.
+The source of the app part of [KTDash](../README.md): datacards, rosters, a game tracker (CP, VP, wounds, orders,
+injuries) and rules for **Kill Team 2018 and 2024**, exact dice odds for all three editions, and Painting.
+**Kill Team 2021** moves in from KTDash's own pages one page at a time.
 Each edition has its own rules engine, so mechanics never mix.
 
-Stack: Vite · React 19 · TypeScript · Capacitor (Android) · Dexie (IndexedDB) · Zustand.
+Stack: Vite · React 19 · TypeScript · Dexie (IndexedDB) · Zustand.
 
 ## Quick start
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # rules engines, dice maths, importers (node:test, no extra deps)
+npm run check        # type check, and tests of rules engines, dice maths, importers and KTDash's scripts (node:test, no extra deps)
 npm run build        # static build in dist/ (works offline, any browser)
 npm run build:site   # the KT18 & KT24 section of the KTDash site, in ../app (see below)
 ```
@@ -26,17 +27,17 @@ restart the dev server or rebuild, and choose **Settings → Reload Bundled Data
 `npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to KTDash's offline
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
-- **Kill Team 2021 and maps link to KTDash**, which has newer KT21 data, its own rosters and better map tools.
-  Only the KT21 dice calculator, which reads the kill teams from the site's own `data/kt21.js`, and the painting pages are kept.
+- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `../js/kt21-pages.js` says which have moved;
+  `src/store/links.ts` sends every link to the right one. The KT21 dice calculator is the app's and reads the kill teams from
+  the site's own `data/kt21.js`.
 - **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
   `public/` is not copied.
 - Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css` holds only what they lack.
 
-To update the published KT24 data, import it there and refresh the offline list:
+To update the published KT24 data, import it there. The offline list follows when the site is published (see [../CLAUDE.md](../CLAUDE.md)):
 
 ```bash
 npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosset's two repositories, see below
-node scripts/site-sw.ts
 ```
 
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
@@ -60,10 +61,28 @@ The pictures are in `../img/portraits/`:
 
 KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative at another picture.
 
+### Maps and terrain
+
+The Maps page is KTDash's (`../maps.html`, `../js/maptool.js`): 631 maps in 63 packs and 21 terrain sets, listed in `../data/maps.js`, with
+their pictures in `../maps/`. The tools in `scripts/import/maps/` add to it (Python, `pdftoppm` and ImageMagick's `magick`):
+
+```bash
+python -I scripts/import/maps/extract_maps.py --src <folder with the sources> --out <maps folder> --work <scratch folder> --qa <folder for check sheets>
+python scripts/import/maps/build_terrain.py --maps <maps folder> --site ..
+```
+
+- `packs.json` says where each map is on its page, for 34 of the packs. The sources (PDFs and pictures, under the names used there) are
+  not in the repository: collect them again before you run this. `terrain.py` describes the terrain sets.
+- The other 29 packs, Kill Team 2021's from the books and those of Turning Point Tactics and CYRAC (`tpt-…`, `cyrac-…`), exist only in
+  `../data/maps.js`. `build_terrain.py` keeps them and sets the credit of the last two. Don't delete that file to start afresh.
+- Look at the check sheets: an outline that misses the board gives a map at the wrong scale.
+- A community pack keeps its maker's `credit`, `link` and `licence`: the Maps page shows them.
+- `../css/styles.css` halves everything when printing, for the operative cards. What must print at true size resets `zoom`, as `../css/maptool.css` does.
+
 ## Importing your data
 
-Data packs are generated from files you own and written to `public/data/` (git-ignored, because datacard
-and rules text belong to Games Workshop).
+For a private standalone build, data packs are generated from files you own and written to `public/data/` (git-ignored). The
+published site's packs are written with `--out ../data` and committed (see "The published site").
 
 ```bash
 # Kill Team 2018 — BattleScribe (BSData) catalogues
@@ -90,7 +109,10 @@ listed as **Name not read** with their full text.
 
 You can also load a pack file directly in the app: **Settings → Import Data Packs**.
 
-## Android (Capacitor)
+## Android (Capacitor, parked)
+
+Phones use the published site, added to the Home Screen; this wraps the standalone build instead, without KTDash's own pages. It is
+parked until October 2027.
 
 ```bash
 npx cap add android      # first time only
@@ -108,7 +130,10 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring), its Rules page (`rules.ts`, `rules/`) + `CLAUDE.md` |
 | `src/ui/` | React screens, laid out like KTDash's pages: Home, Factions and kill teams, Rosters, Dashboard, Painting, Rules, Dice, Maps, Settings |
 | `src/data/` | Data packs and samples; paints, factions and preset colour schemes of the painting pages |
-| `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts |
+| `src/store/` | Zustand stores: page addresses and links, the game in play with undo, settings, colour schemes |
+| `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts; `kt21-rules.ts` copies the KT21 rules from `../js/rules.js` |
+| `scripts/import/maps/` | Cuts killzone maps out of PDFs and builds the terrain sets (Python) |
+| `scripts/site-sw.ts`, `scripts/check-links.ts` | The offline list in `../sw.js`; the check for missing files |
 | `tools/kt24_ocr.py` | Turns KT24 EasyCut deck PDFs into draft JSON (Tesseract) |
 | `tests/` | `node:test` suites; fixtures are invented |
 
@@ -126,6 +151,6 @@ The Rules pages (`src/rulesets/<edition>/rules/`, format in `SCHEMA.md`) are sea
 have checks (can this target be shot?), token legends and draws for the missions. `npm test` checks their links, tables and
 pictures (`../img/tokens/kt18/`, `kt24/`). The home page lists their sections by itself.
 
-Rule summaries in the app are short and written for this project. Your rulebooks, FAQs and the latest
+Rule summaries in the app are short and written for this project; those of KT21 are the ones of KTDash's Rules page, word for word. Your rulebooks, FAQs and the latest
 balance dataslate always take precedence; some numbers (e.g. KT18 starting CP) vary by mission pack and
 can be adjusted with the steppers during a game.

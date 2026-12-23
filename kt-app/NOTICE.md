@@ -1,4 +1,6 @@
-# Painting pages
+# Credits and sources
+
+Paints and painting first, then the maps. The site's other credits are in [../README.md](../README.md).
 
 ## Paints
 
@@ -32,6 +34,21 @@ A colour on a screen only comes near a paint. Paint names are trademarks of thei
 - The recipes of **Elminiaturista** (https://www.patreon.com/elminiaturista) and **NRM Paint** (https://www.patreon.com/nrmpaint) are short summaries of their painting guides,
   in our own words. The photos on them show their painters' models and belong to them.
 - The other recipes name the book or issue they come from. The photos on them come from there, or from the book named under the photo, and belong to Games Workshop.
+
+## Community maps
+
+The Maps page names the maker under each of these maps.
+
+- **Squad-Games** (https://www.squad-games.net/downloads): 6 packs, 92 maps, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  "Designed by Squad-Games - www.squad-games.net". Adapted: each map is cropped to the board, and the terrain templates are redrawn from the sizes on its sheets.
+- **Turning Point Tactics**: 5 packs, 46 maps.
+- **Can You Roll a Crit?** (CYRAC, https://canyourollacrit.com): 7 packs, 45 maps.
+- **New England Kill Team** (Zach D'Andrea-Ward and Will York; map graphics by KTCards): 1 pack, 5 maps.
+
+Each pack's credit, link and licence are in `../data/maps.js`. For 9 of these 19 packs they come from `scripts/import/maps/packs.json`; the credit of the
+others (Turning Point Tactics, and the five `cyrac-` packs) is set in `scripts/import/maps/build_terrain.py`, without a link.
+
+Three of the terrain sets (`squad-games`, `nekt-decima`, `crit-decima`) are made from these makers' maps or sheets too, and carry the same credit.
 
 ## MIT licence of miniature-paints
 

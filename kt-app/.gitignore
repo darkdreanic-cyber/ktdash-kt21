@@ -5,8 +5,8 @@ ios/
 *.tsbuildinfo
 .DS_Store
 
-# Game data imported from your own files. It stays on your machine and out of git,
-# because datacard and rules text belong to Games Workshop.
+# Packs and maps for a private standalone build, imported from your own files. They stay on your machine.
+# The published site's packs are in ../data/ and are committed.
 public/data/*.json
 !public/data/index.example.json
 public/maps/
