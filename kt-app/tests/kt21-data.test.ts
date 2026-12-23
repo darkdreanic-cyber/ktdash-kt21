@@ -250,8 +250,8 @@ test('kt21: each operative knows which equipment of its team it may take', () =>
       assert.deepEqual(o.equipmentIds, has ? all.filter((_, j) => forOp(op, own[j])) : undefined, `${k.killteamname}: ${o.name}`);
     });
   });
-  assert.equal(limited.length, 28);
-  assert.equal(operatives, 309);
+  assert.equal(limited.length, 40);
+  assert.equal(operatives, 451);
   assert.ok(shared.every((e) => !e.fireteamid && !e.opid), 'a shared item with a limit needs a place to say so');
   // One team with one fire team, where the pack does not name the fire team of an operative, and one with several
   const mayTake = (team: string, op: string) => {
@@ -261,6 +261,84 @@ test('kt21: each operative knows which equipment of its team it may take', () =>
   };
   assert.ok(!mayTake('Warp Coven', 'Tzaangor Fighter').some((e) => /Discipline/.test(e)));
   assert.deepEqual(mayTake('Chaos Daemons', 'Bloodletter Fighter'), ['Ritual Dagger', 'Scorched Skull']);
+});
+
+// ---------- equipment that says who it is for ----------
+
+/** 55 items that state one fire team or one operative, and the limit they carry for it: item, fire team/operative. */
+const LIMITS: Record<string, string> = {
+  'IMP/INB': 'RE-RC INB/SGT, RE-NC INB/SGT, RE-EEC INB/GNR',
+  'IMP/INQ': 'ABS INQ/, RF INQ/, SS INQ/, MCAP INQ/, PK INQ/, RE-DL INQ/, RE-TSW INQ/',
+  'IMP/KAS': 'RE-PAE KAS/DEMO, RE-TVN KAS/VOX, RE-DIAG KAS/MED, RE-KS KAS/REC',
+  'IMP/NOV': 'RE-BI NOV/PRE, RE-STC NOV/REL', // not the Dialogus: the file gives her the Preceptor's keyword, the book does not
+  'IMP/PHO': 'RE-ATA PHO/INFCOM',
+  'IMP/SM': 'AGL INT/, GRP RVR/, GC RVR/, HM INC/WAR, HG INF/WAR, SHG RVR/',
+  'IMP/TOE': 'MC CG/, POG SOS/, TFG CG/, VFP SOS/',
+  'ORK/GSK': 'CN SPE/BUR, KFF SPE/SPN',
+  'AEL/COR': 'RE-SPST COR/SW, RE-RWS COR/WS',
+  'TAU/FSKB': 'RB FSKB/KB, RE-KB FSKB/KB',
+  'TAU/HC': 'TL SBS/',
+  'TAU/PF': 'RE-HB PF/SU',
+  'CHAOS/BLD': 'RE-AB BLD/BRG, RE-CR BLD/CHIEF, RE-BF BLD/GNR',
+  'CHAOS/CULT': 'TW CULT/DEV, CG CULT/DEV, RE-MF CULT/ICON',
+  'CHAOS/FELL': 'RE-DT FELL/SHA',
+  'CHAOS/WC': 'RE-WFM WC/SOR, RE-FH WC/SOR',
+  'TYR/WB': 'RE-SBI WB/IB',
+  'NEC/HIER': 'PO HIER/DM',
+  'HBR/SHV': 'NAR SHV/WAR, SOTA SHV/WAR',
+  'TYR/BC': 'HWB NH/HGNR, MTR AH/FTR',
+  'CHAOS/CSM': 'BF CSM/, BFHB CSM/, GT CSM/, MR CSM/, SUS CSM/', // the book opens the other four to Chaos Cultists
+};
+
+test('kt21: 55 items carry the limit their own words state', () => {
+  let n = 0;
+  for (const [team, limits] of Object.entries(LIMITS)) {
+    const k = data.killteams.find((x: Raw) => `${x.factionid}/${x.killteamid}` === team) as Raw;
+    for (const [id, limit] of limits.split(', ').map((x) => x.split(' '))) {
+      const found = ownItems(k).filter((e) => e.eqid === id);
+      assert.deepEqual(found.map((e) => `${e.fireteamid}/${e.opid}`), [limit], `${team} ${id}`);
+      const [ft, op] = limit.split('/');
+      const fireteam = k.fireteams.find((f: Raw) => f.fireteamid === ft);
+      assert.ok(fireteam && (!op || fireteam.operatives.some((o: Raw) => o.opid === op)), `${team} has ${limit}`);
+      n++;
+    }
+  }
+  assert.equal(n, 55);
+});
+
+/** Items that say who they are for and carry no limit, by the reason why. The file holds one fire team or one operative per item. */
+const NO_LIMIT: Record<string, Record<string, string>> = {
+  'for several operatives': {
+    'IMP/ECC': 'RS', 'IMP/ESS': 'CA', 'IMP/FW': 'UVF', 'IMP/HC': 'CU OG RF ULVF RE-ADE RE-OSA', 'IMP/PHO': 'GL GC RE-AB RE-EGS RE-REAPR', 'IMP/SM': 'SG',
+    'ORK/GSK': 'BP', 'AEL/BOK': 'WP RE-SOTDS', 'AEL/COM': 'PGL', 'AEL/CW': 'CS', 'TAU/HC': 'HR', 'TAU/PF': 'RE-ACC', 'CHAOS/BLD': 'RE-DO',
+    'CHAOS/CULT': 'RE-AS RE-AC', 'CHAOS/DAEM': 'RD TOF', 'CHAOS/WC': 'GB GH', 'NEC/HIER': 'HB ASP PS RE-RB RE-TT RE-TO', 'NEC/TW': 'SW',
+  },
+  'for whoever has a weapon': {
+    'IMP/AES': 'RE-ER', 'IMP/INB': 'SLUGS', 'IMP/KAS': 'FG LRS RE-EL', 'AEL/COR': 'RE-RPW', 'AEL/HOTA': 'WB', 'TAU/FSKB': 'PS TS', 'CHAOS/LEG': 'RE-GOV RE-RBP', 'VOT/HKY': 'SS',
+  },
+  'for a 5+ Save': { 'ORK/GSK': 'EA' },
+  'for the whole team': { 'HBR/SHV': 'IOFTM' },
+  'for all but one operative, or all without another item': { 'IMP/INQ': 'FG KG SG SMK RE-TG', 'IMP/SCT': 'CAM', 'CHAOS/NC': 'FS GT', 'VOT/HKY': 'FBS' },
+  'a Battle Honour for one kind of operative': {
+    'CHAOS/WC': 'BH-WARD BH-UW BH-AU BH-AM BH-MUT BH-SAV', 'NEC/HIER': 'BH-CRY-CON BH-CRY-ING BH-CRY-COLL BH-HIER-END BH-HIER-REV BH-HIER-UNR',
+  },
+};
+/** How the file words it, and how many items without a limit still do. */
+const SAYS_WHO: [(text: string) => boolean, number][] = [
+  [(x) => /^[^.]{0,220}?\bonly\b( \([^)]*\))?\./i.test(x) && !/^(Each time|For the)/.test(x), 50],
+  [(x) => /^(Not available for|Excludes) /.test(x) || /\(excluding [A-Z]{3,}/.test(x.slice(0, 80)), 9],
+  [(x) => /^(Rubric Marine|Tzaangor|Sorcerer) Specialist|^- (Cryptek|Hierotek)/.test(x), 12],
+  [(x) => /\bthe [A-Z]{3,}[A-Z' -]* operative is equipped with/.test(x), 0],
+];
+
+test('kt21: an item that says who it is for has a limit, or a reason why not', () => {
+  const open = (data.killteams as Raw[]).flatMap((k) => ownItems(k).filter((e) => !e.fireteamid && !e.opid).map((e) => ({
+    key: `${k.factionid}/${k.killteamid} ${e.eqid}`,
+    text: e.eqdescription.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(Rare Equipment|Battle Honour)\s*/, '') as string,
+  })));
+  const known = Object.values(NO_LIMIT).flatMap((why) => Object.entries(why).flatMap(([team, list]) => list.split(' ').map((id) => `${team} ${id}`)));
+  assert.deepEqual(open.filter((e) => SAYS_WHO.some(([says]) => says(e.text))).map((e) => e.key).sort(), known.sort());
+  assert.deepEqual(SAYS_WHO.map(([says]) => open.filter((e) => says(e.text)).length), SAYS_WHO.map(([, n]) => n));
 });
 
 // As in "rules: no edition uses the terms of another" (rules.test.ts), which reads the Rules pages only
