@@ -105,6 +105,24 @@ export function loadKtdash21(): Promise<DataPack> {
   return ktdash21;
 }
 
+/**
+ * Whether an edition's kill teams are KTDash's own, read from its data file and kept in memory only: Kill Team 2021 on the
+ * published site, which stores no KT21 pack. (`hosted` is a parameter for the tests.)
+ */
+export function isBorrowed(edition: Edition, hosted: boolean = HOSTED): boolean {
+  return hosted && edition === 'kt21';
+}
+
+/** The borrowed pack's kill teams, in the shape loadTeams gives. Datacard edits are left out: none can be made here, and those in a backup from another build stay stored, untouched. */
+export function teamsOf(pack: DataPack): { packs: DataPack[]; teams: TeamRef[] } {
+  return { packs: [pack], teams: pack.teams.map((team) => ({ packId: pack.id, team })) };
+}
+
+/** One kill team of the borrowed pack, in the shape loadTeam gives. No team for an id it does not have. */
+export function teamIn(pack: DataPack, teamId: string | undefined): { pack: DataPack; team?: AnyKillTeam } {
+  return { pack, team: pack.teams.find((t) => t.id === teamId) };
+}
+
 /** The packs that come with the app or its importers: links to their kill teams leave the pack out. */
 const MAIN_PACKS = ['kt18-battlescribe', 'kt21-ktdash', 'kt24-ktdash'];
 

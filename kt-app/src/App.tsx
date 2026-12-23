@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
-import { syncBundledPacks } from './data/packs.ts';
+import { isBorrowed, syncBundledPacks } from './data/packs.ts';
 import { ruleset } from './rulesets/index.ts';
 import { oldPage } from './rulesets/kt21/oldPages.ts';
 import { HOSTED, KTDASH, ROOT } from './site.ts';
@@ -106,7 +106,12 @@ function shown(route: Route): Route {
 const STAYS: Page[] = ['dashboard', 'rules', 'settings', 'paint'];
 /** Pages that need no saved data. */
 const UNSAVED: Page[] = ['home', 'rules', 'dice', 'paint'];
-const needsSaved = (r: Route): boolean => !UNSAVED.includes(r.page) || (r.page === 'paint' && r.id === 'saved');
+/** The kill team pages. A borrowed edition reads them from KTDash's file, so there they need no saved data either. */
+const TEAM_PAGES: Page[] = ['factions', 'faction', 'team'];
+const needsSaved = (r: Route): boolean => {
+  if (isBorrowed(r.edition) && TEAM_PAGES.includes(r.page)) return false;
+  return !UNSAVED.includes(r.page) || (r.page === 'paint' && r.id === 'saved');
+};
 
 function screenKey(r: Route): string {
   if (r.page === 'scheme') return `scheme/${r.id}`; // its editor and its guide are one page
@@ -134,6 +139,7 @@ export function App() {
   useEffect(() => {
     if (away) location.replace(ROOT + oldPage(route, true)); // no step for Back, which would only lead here again
   }, [away, route]);
+  const teamsWork = isBorrowed(route.edition) && isHere({ edition: route.edition, page: 'factions' });
   const painting = ['paint', 'scheme'].includes(route.page);
   // KTDash backs up the KT21 rosters, but the colour schemes are in this app's own backup
   const backup = HOSTED && route.edition === 'kt21'
@@ -164,8 +170,9 @@ export function App() {
       <Nav route={route} />
       {blocked && (
         <p className="p-2 m-0" role="alert">
-          <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so the kill teams, rosters, games and your colour
-          schemes can't be shown. Allow cookies and site data for it, then reload the page. The <a href={pageHref({ edition: route.edition, page: 'rules' })}>rules</a>,
+          <Icon name="exclamation-triangle" className="text-warning" /> This browser blocks saved data for this site, so {!teamsWork && 'the kill teams, '}rosters, games and your colour
+          schemes can't be shown. Allow cookies and site data for it, then reload the page. The{' '}
+          {teamsWork && <><a href={routeHref({ edition: route.edition, page: 'factions' })}>kill teams</a>, the </>}<a href={pageHref({ edition: route.edition, page: 'rules' })}>rules</a>,
           the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a>, and the <a href={routeHref({ edition: route.edition, page: 'paint' })}>painting guides and paints</a> work without.
         </p>
       )}
