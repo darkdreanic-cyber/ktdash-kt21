@@ -3,7 +3,7 @@ import { useState } from 'react';
 import {
   EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type Weapon,
 } from '../../core/types.ts';
-import { isSamplePack, type TeamRef } from '../../data/packs.ts';
+import { isBorrowed, isSamplePack, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
@@ -38,7 +38,7 @@ export function useFactions(edition: Edition) {
   const { teams, packs, loading } = useTeams(edition);
   const syncing = useApp((s) => s.syncing);
   const onlySamples = teams.length > 0 && teams.every((t) => isSamplePack(t.packId));
-  return { groups: byFaction(teams, packs), packs, onlySamples, loading: loading || (syncing && (onlySamples || !teams.length)) };
+  return { groups: byFaction(teams, packs), packs, onlySamples, loading: loading || (!isBorrowed(edition) && syncing && (onlySamples || !teams.length)) };
 }
 
 export function SourceLink({ source }: { source: SourceInfo }) {
@@ -116,7 +116,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
   const group = groups.find((g) => g.faction.id === id);
   useTitle(group?.faction.name);
   if (loading) return <Loading>Loading Faction...</Loading>;
-  if (!group) return <NotFound edition={edition} what="Faction" />;
+  if (!group) return <NotFound edition={edition} what="Faction" unread={isBorrowed(edition) && !packs.length} />;
   const { faction, teams } = group;
   const portrait = portraitUrl(faction.portrait, teams[0].team.portrait);
   return (
@@ -146,12 +146,14 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
 
 function NotLoaded({ edition }: { edition: Edition }) {
   const settings = routeHref({ edition, page: 'settings' });
+  if (isBorrowed(edition)) return <>The kill team data could not be loaded. Check your connection, then reload the page.</>;
   return HOSTED
     ? <>The kill team data could not be loaded. Check your connection, then use Reload Data in <a href={settings}>Settings</a>.</>
     : <>No kill teams for this edition yet. <a href={settings}>Import your data</a>.</>;
 }
 
-function NotFound({ edition, what }: { edition: Edition; what: string }) {
+/** `unread`: the screen that leads here could not read a borrowed edition's file. It is read again here, and when that works "not found" would be wrong. */
+function NotFound({ edition, what, unread }: { edition: Edition; what: string; unread: boolean }) {
   const { teams, loading } = useTeams(edition);
   return (
     <>
@@ -159,7 +161,7 @@ function NotFound({ edition, what }: { edition: Edition; what: string }) {
       <OldPageLink />
       {!loading && (
         <Empty>
-          {teams.length ? <>{what} not found. <a href={routeHref({ edition, page: 'factions' })}>Show all factions</a>.</> : <NotLoaded edition={edition} />}
+          {teams.length && !unread ? <>{what} not found. <a href={routeHref({ edition, page: 'factions' })}>Show all factions</a>.</> : <NotLoaded edition={edition} />}
         </Empty>
       )}
     </>
@@ -173,9 +175,10 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const syncing = useApp((s) => s.syncing);
   const [picked, setTab] = useState<TeamTab>('operatives');
   const [editing, setEditing] = useState<AnyOperative | null>(null);
+  const edits = !isBorrowed(edition);
   useTitle(team?.name);
-  if (loading || (!team && syncing)) return <Loading>Loading Kill Team...</Loading>;
-  if (!team || !pack) return <NotFound edition={edition} what="Kill team" />;
+  if (loading || (!team && syncing && edits)) return <Loading>Loading Kill Team...</Loading>;
+  if (!team || !pack) return <NotFound edition={edition} what="Kill team" unread={isBorrowed(edition) && !pack} />;
   const equipment = equipmentFor(team, pack);
   const rs = ruleset(edition);
   const size = rs.costs({ operatives: [], equipmentIds: [], settings: rs.defaultRosterSettings() }, team).find((c) => c.key === 'ops');
@@ -208,7 +211,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           )}
           <OpGrid>
             {(team.operatives as AnyOperative[]).map((op) => (
-              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} heading={<CompendiumHeading op={op} onEdit={() => setEditing(op)} />} />
+              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} heading={<CompendiumHeading op={op} onEdit={edits ? () => setEditing(op) : undefined} />} />
             ))}
           </OpGrid>
         </>
@@ -217,8 +220,8 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
       {tab === 'equipment' && <EquipmentList edition={edition} items={equipment} pack={pack} />}
       {tab === 'rules' && <Columns>{team.rules.map((r) => <RuleEntry key={r.id} name={r.name} text={r.text} />)}</Columns>}
       {tab === 'tacops' && <Columns>{(team.tacOps ?? []).map((t) => <RuleEntry key={t.id} name={t.name} right={<em>{t.archetype}</em>} text={t.text} />)}</Columns>}
-      <p className="small greytext p-2 m-0">Source: <SourceLink source={pack.source} /> · imported {pack.source.importedAt.slice(0, 10)}</p>
-      {editing && <OperativeEditor edition={edition} packId={pack.id} teamId={team.id} op={editing} onClose={() => setEditing(null)} />}
+      <p className="small greytext p-2 m-0">Source: <SourceLink source={pack.source} />{edits && <> · imported {pack.source.importedAt.slice(0, 10)}</>}</p>
+      {edits && editing && <OperativeEditor edition={edition} packId={pack.id} teamId={team.id} op={editing} onClose={() => setEditing(null)} />}
     </>
   );
 }
@@ -232,13 +235,13 @@ export function Composition({ team }: { team: AnyKillTeam }) {
   );
 }
 
-function CompendiumHeading({ op, onEdit }: { op: AnyOperative; onEdit: () => void }) {
+function CompendiumHeading({ op, onEdit }: { op: AnyOperative; onEdit?: () => void }) {
   const facts = [op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
   return (
     <>
       <h2 className="m-0">
-        {op.name}{' '}
-        <button type="button" className="kt-plain kt-tap" aria-label={`Edit datacard ${op.name}`} title="Edit datacard" onClick={onEdit}><span className="h6"><Icon name="edit" /></span></button>
+        {op.name}{onEdit && ' '}
+        {onEdit && <button type="button" className="kt-plain kt-tap" aria-label={`Edit datacard ${op.name}`} title="Edit datacard" onClick={onEdit}><span className="h6"><Icon name="edit" /></span></button>}
       </h2>
       {(facts || op.needsReview) && <div className="small">{facts} {op.needsReview && <Badge tone="warn" title="Read from card images by OCR">Check vs card</Badge>}</div>}
     </>

@@ -1,32 +1,45 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { indexPictures, teamPictures } from '../core/pictures.ts';
 import type { AnyKillTeam, DataPack, Edition, EquipmentItem } from '../core/types.ts';
-import { isMainPack, isSamplePack, loadKtdash21, loadTeam, loadTeams, packOfTeam, type TeamRef } from '../data/packs.ts';
+import {
+  isBorrowed, isMainPack, isSamplePack, loadKtdash21, loadTeam, loadTeams, packOfTeam, teamIn, teamsOf, type TeamRef,
+} from '../data/packs.ts';
 import { ruleset } from '../rulesets/index.ts';
-import { HOSTED } from '../site.ts';
 import { useApp, useEdition } from '../store/appStore.ts';
 import { routeHref } from '../store/route.ts';
 import { keepPictures } from './offline.ts';
 
+/** KTDash's own Kill Team 2021 pack, in memory: undefined while it is read, null when it could not be. Asked for only when `wanted`. */
+function useBorrowedPack(wanted: boolean): DataPack | null | undefined {
+  const [pack, setPack] = useState<DataPack | null>();
+  useEffect(() => {
+    if (!wanted) return undefined;
+    let left = false;
+    // The failure is caught too: one that nobody catches tells the visitor that a change may not be saved (main.tsx)
+    loadKtdash21().then((p) => { if (!left) setPack(p); }, () => { if (!left) setPack(null); });
+    return () => { left = true; };
+  }, [wanted]);
+  return wanted ? pack : undefined;
+}
+
+/** An edition's kill teams: from the database, or for a borrowed edition from KTDash's file, with nothing asked of the database. */
 export function useTeams(edition: Edition): { teams: TeamRef[]; packs: DataPack[]; loading: boolean } {
-  const data = useLiveQuery(() => loadTeams(edition), [edition]);
+  const borrowed = isBorrowed(edition);
+  const stored = useLiveQuery(() => (borrowed ? undefined : loadTeams(edition)), [edition]);
+  const pack = useBorrowedPack(borrowed);
+  const lent = useMemo(() => pack && teamsOf(pack), [pack]);
+  const data = borrowed ? lent : stored;
   useEffect(() => { if (data) keepPictures(indexPictures(data.packs)); }, [data]);
   return { teams: data?.teams ?? [], packs: data?.packs ?? [], loading: data === undefined };
 }
 
-/** Kill teams for the dice calculator: also KT21 on the published site, where this app has no other use for them. */
+/** Kill teams for the dice calculator. */
 export function useDiceTeams(edition: Edition): { teams: TeamRef[]; packs: DataPack[]; loading: boolean } {
   const own = useTeams(edition);
   const syncing = useApp((s) => s.syncing);
-  const borrowed = HOSTED && edition === 'kt21';
-  const [pack, setPack] = useState<DataPack | null>();
-  useEffect(() => {
-    if (borrowed) loadKtdash21().then(setPack, () => setPack(null)); // without the data the numbers can still be typed in
-  }, [borrowed]);
-  useEffect(() => { if (borrowed && pack) keepPictures(indexPictures([pack])); }, [borrowed, pack]);
-  if (!borrowed) return { ...own, teams: offeredTeams(own.teams), loading: own.loading || (syncing && !own.teams.length) };
-  return { teams: pack?.teams.map((team) => ({ packId: pack.id, team })) ?? [], packs: pack ? [pack] : [], loading: pack === undefined };
+  if (isBorrowed(edition)) return own; // it waits for no pack of the database; without the data the numbers can still be typed in
+  return { ...own, teams: offeredTeams(own.teams), loading: own.loading || (syncing && !own.teams.length) };
 }
 
 /** Teams to offer: the invented samples step aside once real data is loaded (rosters built from them still work). */
@@ -42,10 +55,15 @@ export function useKeepTeam(team: AnyKillTeam | undefined): void {
 
 /** Without a pack id: from the pack a link to that kill team means. */
 export function useTeam(edition: Edition, packId: string | undefined, teamId: string | undefined): { team?: AnyKillTeam; pack?: DataPack; loading: boolean } {
-  const data = useLiveQuery(
-    async () => loadTeam(packId ?? (teamId ? await packOfTeam(edition, teamId) : undefined), teamId),
+  const borrowed = isBorrowed(edition);
+  const stored = useLiveQuery(
+    async () => (borrowed ? undefined : loadTeam(packId ?? (teamId ? await packOfTeam(edition, teamId) : undefined), teamId)),
     [edition, packId, teamId],
   );
+  const borrowedPack = useBorrowedPack(borrowed);
+  // There is one borrowed pack: a pack id in the address is not looked at
+  const lent = useMemo(() => borrowedPack && teamIn(borrowedPack, teamId), [borrowedPack, teamId]);
+  const data = borrowed ? lent : stored;
   useKeepTeam(data?.team);
   return { team: data?.team, pack: data?.pack, loading: data === undefined };
 }
