@@ -499,12 +499,19 @@ var KTStats = (function() {
 
 // KTOffer: which equipment is put on offer. The "Universal Equipment" items in data/kt21.js carry Kill Team 2024
 // rules, so one is listed only where it is already selected: a roster that has one keeps it and can take it off.
-// Nothing in here needs AngularJS or the page: kt-app/tests/kt21-offered.test.ts runs it.
+// The same goes for an item an operative has although it is meant for others (mayTake).
+// Nothing in here needs AngularJS or the page: kt-app/tests/kt21-offered.test.ts and kt21-limits.test.ts run it.
 var KTOffer = (function() {
 	// offered()
 	// has: the operative (or roster) this list is for already has the equipment
 	function offered(eq, has) {
 		return eq.eqcategory !== 'Universal Equipment' || has;
+	}
+
+	// mayTake()
+	// Who an item is for: everyone, one fire team, or one operative of a fire team
+	function mayTake(eq, op) {
+		return (eq.fireteamid == op.fireteamid && (eq.opid == op.opid || eq.opid == '')) || (eq.fireteamid == '' && eq.opid == '');
 	}
 
 	// trimRoster()
@@ -516,7 +523,7 @@ var KTOffer = (function() {
 		roster.killteam.equipments = roster.killteam.equipments.filter((eq) => offered(eq, had.includes(eq.eqid)));
 	}
 
-	return { offered: offered, trimRoster: trimRoster };
+	return { offered: offered, mayTake: mayTake, trimRoster: trimRoster };
 })();
 
 var app = angular.module("kt", ['ngSanitize'])
@@ -2614,14 +2621,10 @@ var app = angular.module("kt", ['ngSanitize'])
 				$scope.tempeditop.equipments = [];
 				for (let eqnum = 0; eqnum < roster.killteam.equipments.length; eqnum++) {
 					let eq = JSON.parse(JSON.stringify(roster.killteam.equipments[eqnum]));
-					if ((eq.fireteamid == op.fireteamid && (eq.opid == op.opid || eq.opid == '')) || (eq.fireteamid == '' && eq.opid == '')) {
-						eq.isselected = ("," + op.eqids + ",").indexOf("," + eq.eqid + ",") >= 0;
-						if (KTOffer.offered(eq, eq.isselected)) {
-							$scope.tempeditop.equipments.push(eq);
-						}
-						if (eq.eqtype == 'Weapon') {
-							//console.log("Found equipment weapon: " + eq.weapon.wepname);
-						}
+					eq.isselected = ("," + op.eqids + ",").indexOf("," + eq.eqid + ",") >= 0;
+					// What the operative already has is always listed: saveEditOp() keeps only what is in this list
+					if (eq.isselected || (KTOffer.mayTake(eq, op) && KTOffer.offered(eq, eq.isselected))) {
+						$scope.tempeditop.equipments.push(eq);
 					}
 				}
 				
