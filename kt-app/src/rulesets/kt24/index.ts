@@ -6,7 +6,7 @@ import type { RulesetAdapter } from '../types.ts';
 import { missingFrom, readStarter } from '../starters.ts';
 import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
 import { KT24_STARTERS } from './starters.ts';
-import { KT24_START_CP, killOpVp, kt24KillGrades, primaryBonus } from './game.ts';
+import { KT24_START_CP, killOpVp, kt24CpWaiting, kt24KillGrades, primaryBonus } from './game.ts';
 import { KT24_RULES } from './rules.ts';
 import { kt24Shown } from './shown.ts';
 
@@ -43,6 +43,11 @@ function typeOf(team: Kt24Team, typeId: string): Kt24Operative | undefined {
 
 export function isLeader(t: Kt24Operative | undefined): boolean {
   return !!t && (t.isLeader || t.keywords.some((k) => k.toUpperCase() === 'LEADER'));
+}
+
+/** Expendable and the like: left out of the opponent's kill op, both when incapacitated and in the starting number. */
+export function ignoredForKillOp(t: Kt24Operative | undefined): boolean {
+  return !!t?.abilities.some((a) => /ignored for your opponent.s kill/i.test(a.text));
 }
 
 function derived(state: MatchState, side: 0 | 1): Record<string, number> {
@@ -143,6 +148,7 @@ export const kt24: RulesetAdapter<Kt24Team> = {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
         maxWounds: w, wounds: w, incapacitated: false, activated: false, counteracted: false, order: 'conceal' as const,
         weaponIds: ro.weaponIds, equipmentIds: ro.equipmentIds,
+        ...(ignoredForKillOp(t) && { killOpIgnored: true }),
       };
     });
   },
@@ -150,13 +156,17 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     let s = state;
     for (const side of [0, 1] as const) {
       s = updateSide(s, side, (x) => ({
-        ...x, cp: settings.startCp, vp: { ...x.vp, ...(settings.startVp && { start: settings.startVp }) }, teamName: teams[side]?.name ?? x.teamName, startingOperatives: sideOperatives(state, side).length,
+        ...x, cp: settings.startCp, vp: { ...x.vp, ...(settings.startVp && { start: settings.startVp }) }, teamName: teams[side]?.name ?? x.teamName,
+        startingOperatives: sideOperatives(state, side).filter((o) => !o.killOpIgnored).length,
       }));
     }
     return { ...s, meta: { ...s.meta, cpTurn: 0, autoCp: settings.autoCp } };
   },
   nextPhase(state) {
-    return advancePhase(state, PHASES, kt24.maxTurns, (s) => {
+    const last = state.phase === PHASES[PHASES.length - 1];
+    // Never stopped here: the Dashboard asks for initiative, and the log keeps what was missed
+    const from = last && kt24CpWaiting(state) ? log(state, 'No initiative set this turning point: its CP was not added') : state;
+    return advancePhase(from, PHASES, kt24.maxTurns, (s) => {
       if (s.meta?.autoCp === false) return s.turn === 1 ? s : log({ ...s, initiative: null }, 'Roll off for initiative');
       if (s.turn === 1) {
         let out = s;

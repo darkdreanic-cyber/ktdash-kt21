@@ -21,6 +21,16 @@ test('attack results sum to 1 and respect hit/crit bands', () => {
   close(lethal.get('1,0,0') ?? 0, 2 / 6);
 });
 
+test('Lethal never turns a failed roll into a critical', () => {
+  const one = (hit: number, critOn: number) => attackResults({ attacks: 1, hit, critOn, normalDmg: 3, critDmg: 4 });
+  close(one(6, 5).get('0,1,0') ?? 0, 1 / 6);
+  close(one(6, 5).get('0,0,1') ?? 0, 5 / 6);
+  close(one(4, 4).get('0,1,0') ?? 0, 3 / 6);
+  close(one(7, 5).get('0,1,0') ?? 0, 1 / 6); // a 6 is always a critical
+  // Injured: 4 attacks, Hit 5+ made 6+, Lethal 5+, 3/4 damage against Save 3+
+  close(resolveShooting({ attacks: 4, hit: 6, critOn: 5, normalDmg: 3, critDmg: 4 }, { dice: 3, save: 3 }).expected, 0.912, 1e-3);
+});
+
 test('single attack with no defence dice', () => {
   const r = resolveShooting({ attacks: 1, hit: 4, normalDmg: 3, critDmg: 4 }, { dice: 0, save: 4 });
   close(r.expected, (2 / 6) * 3 + (1 / 6) * 4);

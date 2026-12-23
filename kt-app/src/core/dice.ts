@@ -130,10 +130,11 @@ export interface DefenceDiceSpec {
 
 type Cls = 0 | 1 | 2; // fail, normal, crit
 
+/** A 6 is always a critical and a 1 always fails. A lower `critOn` only turns successes into criticals, never a failed roll. */
 function faceClass(face: number, hit: number, critOn: number): Cls {
-  if (face >= critOn) return 2;
-  if (face !== 1 && face >= hit) return 1;
-  return 0;
+  if (face === 6) return 2;
+  if (face === 1 || face < hit) return 0;
+  return face >= critOn ? 2 : 1;
 }
 
 function classProbs(hit: number, critOn: number): [number, number, number] {

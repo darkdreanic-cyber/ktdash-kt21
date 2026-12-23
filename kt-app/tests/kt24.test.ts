@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { killGrade, killOpVp, kt24CpGain, kt24SetInitiative, primaryBonus } from '../src/rulesets/kt24/game.ts';
-import { kt24 } from '../src/rulesets/kt24/index.ts';
+import { killGrade, killOpVp, kt24CpGain, kt24CpWaiting, kt24SetInitiative, kt24SetKillGrade, primaryBonus } from '../src/rulesets/kt24/game.ts';
+import { ignoredForKillOp, kt24 } from '../src/rulesets/kt24/index.ts';
 import { kt24Fighter, kt24ShotSpecs, parseKt24Rules } from '../src/rulesets/kt24/weapons.ts';
 import { startingLoadout, teamSize } from '../src/rulesets/kt24/composition.ts';
 import { openWeaponKinds } from '../src/rulesets/loadout.ts';
 import { SAMPLE_KT24 } from '../src/data/samples.ts';
 import { newMatch } from '../src/core/match.ts';
-import type { Kt24Team, Roster } from '../src/core/types.ts';
+import { settingsFrom } from '../src/core/settings.ts';
+import type { Kt24Team, MatchState, Roster } from '../src/core/types.ts';
 
 function roster(ops: Roster['operatives'], equipmentIds: string[] = []): Roster {
   return { id: 'r', edition: 'kt24', schemaVersion: 1, name: 'r', packId: 'p', teamId: SAMPLE_KT24.id, operatives: ops, equipmentIds, settings: {}, createdAt: '', updatedAt: '' };
@@ -91,14 +92,81 @@ test('match flow: CP, initiative, kill op and primary', () => {
   m = kt24SetInitiative(m, 1);
   assert.equal(m.sides[1].cp, 4);
   assert.equal(m.sides[0].cp, 5);
-  m = kt24SetInitiative(m, 0); // changing initiative again doesn't grant CP twice
-  assert.equal(m.sides[0].cp, 5);
+  m = kt24SetInitiative(m, 0); // changing initiative splits the same CP again
+  assert.equal(m.sides[0].cp, 4);
+  assert.equal(m.sides[1].cp, 5);
   for (const uid of ['1-b', '1-c', '1-d']) m = kt24.applyDamage(m, uid, 99);
   assert.equal(kt24.derivedVp!(m, 0).killGrade, 3);
   m = { ...m, sides: [{ ...m.sides[0], vp: { crit: 4, tac: 3 }, primaryOp: 'crit' }, m.sides[1]] };
   assert.equal(kt24.totalVp(m, 0), 4 + 3 + 3);
   m = { ...m, finished: true };
   assert.equal(kt24.totalVp(m, 0), 4 + 3 + 4 + 2);
+});
+
+const cps = (m: MatchState) => m.sides.map((s) => s.cp);
+const steps = (m: MatchState, n: number) => Array.from({ length: n }).reduce<MatchState>((s) => kt24.nextPhase(s), m);
+/** Turning point 2, Strategy phase, 3 CP each. */
+const secondTurn = (autoCp = true) => {
+  const m = kt24.startMatch(newMatch('kt24', 't', kt24.phases), [undefined, undefined], { ...settingsFrom(kt24.settings), autoCp });
+  return steps(m, 3);
+};
+
+test('a wrong initiative tap is corrected: the CP is split again', () => {
+  let m = secondTurn();
+  assert.deepEqual(cps(m), [3, 3]);
+  m = kt24SetInitiative(m, 0);
+  assert.deepEqual(cps(m), [4, 5]);
+  m = kt24SetInitiative(m, 1);
+  assert.deepEqual(cps(m), [5, 4]);
+  assert.equal(m.initiative, 1);
+  assert.match(m.log.at(-1)!.msg, /^Initiative corrected: CP re-split/);
+  const lines = m.log.length;
+  m = kt24SetInitiative(m, 1); // the same side again changes nothing
+  assert.deepEqual(cps(m), [5, 4]);
+  assert.equal(m.log.length, lines);
+  assert.deepEqual(cps(kt24SetInitiative(m, 0)), [4, 5]);
+  // The next turning point grants its own CP, whoever had initiative before
+  m = kt24SetInitiative(steps(m, 2), 0);
+  assert.deepEqual(cps(m), [6, 6]);
+});
+
+test('a re-split after CP was spent never goes below 0', () => {
+  const m = kt24SetInitiative(secondTurn(), 0);
+  const spent: MatchState = { ...m, sides: [m.sides[0], { ...m.sides[1], cp: 0 }] };
+  const fixed = kt24SetInitiative(spent, 1);
+  assert.deepEqual(cps(fixed), [5, 0]);
+  assert.match(fixed.log.at(-1)!.msg, /already spent$/);
+});
+
+test('without automatic CP, and in a game from before the correction, only the flag moves', () => {
+  let m = secondTurn(false);
+  const before = cps(m);
+  assert.equal(kt24CpWaiting(m), false);
+  m = kt24SetInitiative(kt24SetInitiative(m, 0), 1);
+  assert.deepEqual(cps(m), before);
+  const granted = kt24SetInitiative(secondTurn(), 0);
+  const { cpInit: _, ...meta } = granted.meta!;
+  const old = kt24SetInitiative({ ...granted, meta }, 1);
+  assert.equal(old.initiative, 1);
+  assert.deepEqual(cps(old), [4, 5]);
+});
+
+test('Next Phase without initiative: the CP waits for the rest of the turning point', () => {
+  let m = secondTurn();
+  assert.equal(kt24CpWaiting(m), true);
+  m = kt24.nextPhase(m);
+  assert.equal(m.phase, 'Firefight');
+  assert.equal(kt24CpWaiting(m), true);
+  assert.deepEqual(cps(kt24SetInitiative(m, 1)), [5, 4]);
+  assert.equal(kt24CpWaiting(kt24SetInitiative(m, 1)), false);
+  const missed = (x: MatchState) => x.log.filter((l) => /CP was not added/.test(l.msg)).map((l) => l.turn);
+  assert.deepEqual(missed(m), []);
+  m = kt24.nextPhase(m);
+  assert.equal(m.turn, 3);
+  assert.deepEqual(missed(m), [2]); // gone, and the log says so
+  assert.equal(kt24CpWaiting(m), true);
+  assert.deepEqual(cps(kt24SetInitiative(m, 0)), [4, 5]);
+  assert.deepEqual(missed(steps(kt24SetInitiative(m, 0), 2)), [2]);
 });
 
 test('Seek leaves the cover save alone; Saturate removes it', () => {
@@ -120,6 +188,62 @@ const named = (team: string, type: string) => {
   const t = REAL.find((x) => x.name === team)!;
   return { team: t, type: t.operatives.find((o) => o.name === type)! };
 };
+
+/** Side 1 is the ready-made Kommandos team: 11 operatives with the Bomb Squig. */
+const againstKommandos = () => {
+  const team = REAL.find((t) => t.name === 'Kommandos')!;
+  const r = roster([]);
+  const ops = kt24.matchOperatives({ ...r, operatives: kt24.fillTeam!(r, team) }, team, 1);
+  const m = kt24.startMatch({ ...newMatch('kt24', 't', kt24.phases), operatives: ops }, [undefined, team]);
+  const kill = (s: MatchState, uids: string[]) => uids.reduce((a, uid) => kt24.applyDamage(a, uid, 99), s);
+  return { m, kill, squigs: ops.filter((o) => /Bomb Squig/.test(o.name)).map((o) => o.uid), others: ops.filter((o) => !/Bomb Squig/.test(o.name)).map((o) => o.uid) };
+};
+const grade = (m: MatchState, side: 0 | 1 = 0) => kt24.derivedVp!(m, side).killGrade;
+
+test('operatives ignored for the kill op: neither their death nor their number counts', () => {
+  const { m, kill, squigs, others } = againstKommandos();
+  assert.equal(m.operatives.length, 11);
+  assert.equal(squigs.length, 1);
+  assert.equal(m.sides[1].startingOperatives, 10);
+  for (let n = 0; n <= others.length; n++) {
+    const down = kill(m, others.slice(0, n));
+    assert.equal(grade(down), killGrade(10, n));
+    assert.equal(grade(kill(down, squigs)), killGrade(10, n), `${n} and the squig`);
+  }
+  assert.equal(grade(kill(m, others.slice(0, 6))), 3);
+  // In the pack: 14 operative types of 8 kill teams, found by their own cards
+  const found = REAL.flatMap((t) => t.operatives.filter(ignoredForKillOp).map(() => t.name));
+  assert.equal(found.length, 14);
+  assert.equal(new Set(found).size, 8);
+});
+
+test('a game from before this keeps counting every operative', () => {
+  const { m, kill, squigs, others } = againstKommandos();
+  const old: MatchState = {
+    ...m, operatives: m.operatives.map(({ killOpIgnored: _, ...o }) => o),
+    sides: [m.sides[0], { ...m.sides[1], startingOperatives: 11 }],
+  };
+  assert.equal(grade(old), 0);
+  assert.equal(grade(kill(old, [...squigs, others[0]])), killGrade(11, 2));
+});
+
+test('a kill grade can be corrected by hand and stays 0 to 5', () => {
+  const { m, kill, others } = againstKommandos();
+  let x = kt24SetKillGrade(kill(m, others.slice(0, 6)), 0, 4);
+  assert.equal(x.sides[0].vp.killAdjust, 1);
+  assert.equal(grade(x), 4);
+  assert.equal(kt24.totalVp(x, 0), 4);
+  x = kill(x, others); // the count goes on: 5 + 1
+  assert.equal(grade(x), 5);
+  assert.equal(grade(kt24SetKillGrade(x, 0, 4)), 4); // one tap down from what is shown
+  assert.equal(grade(kt24SetKillGrade(x, 0, 9)), 5);
+  assert.equal(grade(kt24SetKillGrade(x, 0, -3)), 0);
+  assert.equal(grade({ ...m, sides: [{ ...m.sides[0], vp: { killAdjust: -2 } }, m.sides[1]] }), 0);
+  // The enemy isn't tracked: set by hand, as before
+  const alone = kt24SetKillGrade(m, 1, 2);
+  assert.deepEqual(alone.sides[1].vp, { killManual: 2 });
+  assert.equal(grade(alone, 1), 2);
+});
 
 test('team sizes from the composition text', () => {
   const size = (name: string) => teamSize(REAL.find((t) => t.name === name)!);
