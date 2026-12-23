@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { killGrade, killOpVp, kt24CpGain, kt24SetInitiative, primaryBonus } from '../src/rulesets/kt24/game.ts';
 import { kt24 } from '../src/rulesets/kt24/index.ts';
 import { kt24Fighter, kt24ShotSpecs, parseKt24Rules } from '../src/rulesets/kt24/weapons.ts';
+import { startingLoadout, teamSize } from '../src/rulesets/kt24/composition.ts';
+import { openWeaponKinds } from '../src/rulesets/loadout.ts';
 import { SAMPLE_KT24 } from '../src/data/samples.ts';
 import { newMatch } from '../src/core/match.ts';
-import type { Roster } from '../src/core/types.ts';
+import type { Kt24Team, Roster } from '../src/core/types.ts';
 
 function roster(ops: Roster['operatives'], equipmentIds: string[] = []): Roster {
   return { id: 'r', edition: 'kt24', schemaVersion: 1, name: 'r', packId: 'p', teamId: SAMPLE_KT24.id, operatives: ops, equipmentIds, settings: {}, createdAt: '', updatedAt: '' };
@@ -110,4 +113,39 @@ test('fights use the weapon rules too', () => {
   assert.equal(f.accurate, 1);
   assert.equal(f.devastating, 1);
   assert.ok(f.rending && f.brutal);
+});
+
+const REAL = (JSON.parse(readFileSync(new URL('../../data/kt24-ktdash.json', import.meta.url), 'utf8')) as { teams: Kt24Team[] }).teams;
+const named = (team: string, type: string) => {
+  const t = REAL.find((x) => x.name === team)!;
+  return { team: t, type: t.operatives.find((o) => o.name === type)! };
+};
+
+test('team sizes from the composition text', () => {
+  const size = (name: string) => teamSize(REAL.find((t) => t.name === name)!);
+  assert.deepEqual(size('Angels of Death'), { count: 6, exact: true });
+  assert.deepEqual(size('Hunter Clade'), { count: 10, exact: true });
+  assert.equal(size('Kommandos')?.count, 10);
+  assert.equal(size('Kommandos')?.weighted, true); // the Bomb Squig and the Grot are half a selection each
+  assert.equal(size('Nemesis Operatives'), undefined);
+  for (const t of REAL) if (t.factionId !== 'SPEC') assert.ok((teamSize(t)?.count ?? 0) >= 5 && teamSize(t)!.count <= 14, t.name);
+});
+
+test('new operatives start with the first weapons their kill team offers', () => {
+  const start = (team: string, type: string) => {
+    const x = named(team, type);
+    const ids = startingLoadout(x.type, x.team);
+    return x.type.weapons.filter((w) => ids.includes(w.id)).map((w) => w.name);
+  };
+  assert.deepEqual(start('Hunter Clade', 'Skitarii Ranger Gunner'), ['Arc Rifle', 'Gun Butt']); // one of three guns
+  assert.deepEqual(start('Scout Squad', 'Scout Sniper'), ['Bolt Pistol', 'Sniper Rifle', 'Fists']); // no choice: all of them
+  assert.deepEqual(start('Hunter Clade', 'Sicarian Infiltrator Princeps'), ['Flechette Blaster', 'Power Weapon']); // one of each
+  for (const t of REAL) for (const o of t.operatives) assert.ok(!o.weapons.length || startingLoadout(o, t).length, `${t.name}: ${o.name}`);
+});
+
+test('weapons still to choose: not what an operative usually lacks', () => {
+  const warrior = named('Warp Coven', 'Tzaangor Warrior');
+  assert.deepEqual(openWeaponKinds('kt24', warrior.team, warrior.type, { weaponIds: startingLoadout(warrior.type, warrior.team) }), []);
+  const gunner = named('Hunter Clade', 'Skitarii Ranger Gunner');
+  assert.deepEqual(openWeaponKinds('kt24', gunner.team, gunner.type, { weaponIds: gunner.type.weapons.filter((w) => w.type === 'melee').map((w) => w.id) }), ['ranged']);
 });

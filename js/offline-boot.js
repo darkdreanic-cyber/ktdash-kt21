@@ -37,6 +37,24 @@
 		}
 	}
 
+	// Safari on an iPhone or iPad can delete saved rosters; the Home Screen app is safe (kt-app/src/ui/components/Keep.tsx has the same)
+	function homeScreenHint() {
+		var hint = document.getElementById('homeScreenHint');
+		var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+		if (!hint || !ios || navigator.standalone) return;
+		try {
+			if (localStorage.getItem('ktdash.home-screen-hint')) return;
+		} catch (e) { /* private mode */ }
+		hint.hidden = false;
+		document.getElementById('homeScreenHintHide').addEventListener('click', function (e) {
+			e.preventDefault();
+			hint.hidden = true;
+			try {
+				localStorage.setItem('ktdash.home-screen-hint', '1');
+			} catch (err) { /* private mode */ }
+		});
+	}
+
 	var booted = false;
 	function boot() {
 		if (booted) return;
@@ -48,9 +66,11 @@
 		if (window.KTSpecOps && scope && typeof scope.commitRosterOp === 'function') {
 			window.KTSpecOps.attach(scope);
 		}
+		if (window.KTFill && scope) window.KTFill.attach(scope);
 		if (document.body.getAttribute('data-autoprint') === '1') {
 			autoPrint();
 		}
+		homeScreenHint();
 		scrollToHash();
 	}
 

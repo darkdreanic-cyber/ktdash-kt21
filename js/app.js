@@ -1443,7 +1443,8 @@ var app = angular.module("kt", ['ngSanitize'])
 					"faction": null,
 					"killteam": null,
 					"portraitcopyok": 0,
-					"keyword": ""
+					"keyword": "",
+					"fill": true
 				};
 				
 				// Show the modal
@@ -1460,9 +1461,8 @@ var app = angular.module("kt", ['ngSanitize'])
 					return;
 				}
 				if ($scope.newroster.rostername.trim() == "") {
-					// No roster name specified
-					toast("Please enter a roster name");
-					return;
+					// Not named: use the kill team's name
+					$scope.newroster.rostername = $scope.newroster.killteam.killteamname;
 				}
 				
 				// Create a new roster for the specified faction and killteam
@@ -1486,7 +1486,12 @@ var app = angular.module("kt", ['ngSanitize'])
 					success: function(data) {
 						toast("Roster " + roster.rostername + " saved!");
 						
+						// Asks the browser not to clear it when space runs low
+						if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+						
 						//te("roster", "create", "", data.rosterid);
+						
+						if ($scope.newroster.fill) $scope.fill.create(data);
 						
 						// Send the user to their new roster
 						window.location.href = "roster.html?rid=" + data.rosterid;
@@ -2215,32 +2220,6 @@ var app = angular.module("kt", ['ngSanitize'])
 				}
 			}
 		
-			// initAddOp()
-			// Pops-up the "Add Operative" modal
-			$scope.initAddOp = function(roster) {
-				// Prepare the dialog to add an operative to the selected team
-				if ($scope.addop == null || $scope.roster != $scope.addop.roster) {
-					// Only reset the operative if this is for a different team than last time use added an operative
-					$scope.addop = {
-						"faction": roster.faction,
-						"factionid": roster.factionid,
-						"killteam": roster.killteam,
-						"killteamid": roster.killteamid,
-						"roster": roster,
-						"fireteam": roster.killteam.fireteams[0],
-						"fireteamid": roster.killteam.fireteams[0].fireteamid,
-						"operative": roster.killteam.fireteams[0].operatives[0],
-						"opid": roster.killteam.fireteams[0].operatives[0].opid,
-						"opname": ""
-					};
-				}
-					
-				$scope.generateOpName($scope.addop.factionid, $scope.addop.killteamid, $scope.addop.fireteamid, $scope.addop.opid, $scope.addop, 'opname');
-
-				// Show the modal
-				$('#addoptorostermodal').modal("show");
-			}
-			
 			// commitRosterOp()
 			// Commits the specified roster to the DB/API.
 			$scope.commitRosterOp = function(operative) {
@@ -2267,114 +2246,6 @@ var app = angular.module("kt", ['ngSanitize'])
 				});
 			}
 		
-			// Add the selected operative
-			$scope.addOperative = function() {
-				// Validate the input
-				if ($scope.addop.operative == null) {
-					// No operative selected
-					toast("Please select an operative");
-					return;
-				}
-				
-				// Validate the input
-				if ($scope.addop.opname == null || $scope.addop.opname.trim() == "") {
-					// No name entered
-					toast("Please enter a name for this operative");
-					return;
-				}
-				
-				// Copy the selected operative from the form
-				let newop = {
-					"userid": $scope.currentuser.userid,
-					"rosterid": $scope.myRoster.rosterid,
-					"factionid": $scope.addop.operative.factionid,
-					"killteamid": $scope.addop.operative.killteamid,
-					"fireteamid": $scope.addop.operative.fireteamid,
-					"opid": $scope.addop.operative.opid,
-					"opname": $scope.addop.opname,
-					"wepids": "",
-					"eqids": "",
-					"curW": $scope.addop.W,
-					"notes": ""
-				};
-				
-				// Parse the weapons
-				newop.wepids = "";
-				for (let i = 0; i < $scope.addop.operative.weapons.length; i++) {
-					if ($scope.addop.operative.weapons[i].isselected) {
-						if (newop.wepids.length > 0) {
-							// Put a comma between weapons
-							newop.wepids += ",";
-						}
-						newop.wepids += $scope.addop.operative.weapons[i].wepid;
-					}
-				}
-				
-				// Validate the input
-				if (newop.wepids == "" && $scope.addop.operative.weapons.length > 0) {
-					// No weapons selected
-					toast("Please select weapons for this operative");
-					return;
-				}
-				
-				// Parse the equipment
-				newop.eqids = "";
-				if ($scope.addop.operative.equipments) {
-					for (let i = 0; i < $scope.addop.operative.equipments.length; i++) {
-						if ($scope.addop.equipments.weapons[i].isselected) {
-							if (newop.eqids.length > 0) {
-								// Put a comma between equipments
-								newop.eqids += ",";
-							}
-							newop.eqids += $scope.addop.operative.equipments[i].eqids;
-						}
-					}
-				}
-				
-				// Commit this new operative to the API/DB
-				$.ajax({
-					type: "POST",
-					url: APIURL + "rosteroperative.php",
-					timeout: APITimeout,
-					async: false,
-					datatype: 'json',
-					data: JSON.stringify(newop),
-					success: function(data) {
-						// All good, refresh this team
-						$scope.initRoster(newop.rosterid);
-						
-						//te("roster", "addop", "", $scope.myRoster.rosterid, data.rosteropid);
-				
-						// Close the modal
-						$('#addoptorostermodal').modal("hide");
-						
-						// Tell the user their operative has been added
-						toast("Operative " + $scope.addop.opname + " added to team!");
-					},
-					error: function(error) {
-						// Failed to save roster
-						toast("Could not add operative to roster: " + error);
-					}
-				});
-			}
-			
-			// Generate a name for an operative
-			$scope.getaddopname = function() {
-				var url = APIURL + "name.php?factionid=" + $scope.addop.operative.factionid + "&killteamid=" + $scope.addop.operative.killteamid + "&fireteamid=" + $scope.addop.operative.fireteamid + "&opid=" + $scope.addop.operative.opid;
-				$.ajax({
-					type: "GET",
-					url: url,
-					timeout: APITimeout,
-					async: true,
-					dataType: 'text',
-					success: function(data) {
-						$scope.addop.opname = data.replace(/[\n\r]/g, '');
-						
-						$scope.$apply();
-					}
-				});
-			}
-
 			// getShortOpTypeName()
 			// Returns a short version of the specified operative type name, removing redundant information (e.g. "Voidscarred")
 			$scope.getShortOpTypeName = function(optypename) {

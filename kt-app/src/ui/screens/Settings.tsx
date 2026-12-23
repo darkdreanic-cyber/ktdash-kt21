@@ -2,14 +2,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
 import { db } from '../../core/db.ts';
-import { nowIso } from '../../core/ids.ts';
 import { EDITION_LABEL } from '../../core/types.ts';
-import { exportBackup, importPackFile, restoreBackup, syncBundledPacks } from '../../data/packs.ts';
+import { importPackFile, restoreBackup, syncBundledPacks } from '../../data/packs.ts';
 import { HOSTED, ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
+import { saveBackup } from '../components/Keep.tsx';
 import { Badge, Button, Icon, TitleBar, pickFiles } from '../components/ui.tsx';
-import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 import { SourceLink } from './Factions.tsx';
 
@@ -54,7 +53,7 @@ export function SettingsScreen({ id }: { id?: string }) {
           <p>
             Your rosters, games, datacard edits and colour schemes are saved in this browser only. Clearing the browser's site data removes them, so keep a
             backup file somewhere safe. A backup file also moves them to another device or browser.
-            {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>.</>}
+            {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>. On an iPhone or iPad, <a href={`${ROOT}about.html#home-screen`}>add KTDash to your Home Screen</a>, or Safari can delete them.</>}
           </p>
           <div className="offline-box">
             <span className="offline-stat"><strong>{counts?.rosters ?? '…'}</strong> rosters</span>
@@ -62,7 +61,7 @@ export function SettingsScreen({ id }: { id?: string }) {
             <span className="offline-stat"><strong>{counts?.edits ?? '…'}</strong> datacard edits</span>
             <span className="offline-stat"><strong>{counts?.schemes ?? '…'}</strong> colour schemes</span>
           </div>
-          <Button kind="primary" className="btn-wide" onClick={async () => download(`kt-app-backup-${nowIso().slice(0, 10)}.json`, await exportBackup())}><Icon name="save" /> Save Backup File</Button>{' '}
+          <Button kind="primary" className="btn-wide" onClick={saveBackup}><Icon name="save" /> Save Backup File</Button>{' '}
           <Button className="btn-wide" onClick={restore}><Icon name="undo-alt" /> Restore Backup</Button>
         </div>
         <br />

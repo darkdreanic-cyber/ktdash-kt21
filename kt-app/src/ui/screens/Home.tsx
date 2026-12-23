@@ -76,7 +76,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
         {!blocked && <MyRosters edition={edition} />}
         <div className="kt-tiles pt-1">
           <Tile icon="dice" title="Dashboard" href={to('dashboard')} about={DASHBOARD[edition]} />
-          <Tile icon="book-dead" title="Factions" href={to('factions')} about="Every kill team, with its operatives, weapons, ploys and equipment." />
+          <Tile icon="book-dead" title="Factions" href={to('factions')} about={`Every kill team, with its operatives, weapons${edition === 'kt18' ? ' and wargear' : ', ploys and equipment'}.`} />
           <Tile icon="book" title="Rules" href={to('rules')} about="Search the rules, or click an underlined term to see the rule it refers to." />
           <Tile icon="palette" title="Painting" href={to('paint')} about="Colour schemes for every faction, painting guides for single models, and a paint library." />
           <Tile icon="dice-d6" title="Dice Calculator" href={to('dice')} about="Pick the attacker, the weapon and the target, and see the odds." />

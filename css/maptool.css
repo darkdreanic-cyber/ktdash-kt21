@@ -481,7 +481,7 @@
 	}
 
 	/* The labels are hidden but still name the buttons for screen readers */
-	.mt-btn span {
+	.mt-btn:not(.mt-tool) span {
 		position: absolute;
 		width: 1px;
 		height: 1px;

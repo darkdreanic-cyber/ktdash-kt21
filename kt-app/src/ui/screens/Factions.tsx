@@ -4,6 +4,7 @@ import {
   EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type Weapon,
 } from '../../core/types.ts';
 import { isSamplePack, type TeamRef } from '../../data/packs.ts';
+import { ruleset } from '../../rulesets/index.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
@@ -130,7 +131,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
               <CardImage src={portraitUrl(team.portrait, faction.portrait)} />
               <h2 className="card-title orange text-center"><a href={teamHref(team, packId)}>{team.name}</a>{team.needsReview && <> <Unchecked /></>}</h2>
               {team.description && <p className="card-text p-2 m-0 kt-rules">{team.description}</p>}
-              <div className="p-2 mt-auto small">{team.operatives.length} operatives{team.archetypes?.length ? ` · ${team.archetypes.join(', ')}` : ''}</div>
+              <div className="p-2 mt-auto small">{team.operatives.length} kinds of operative{team.archetypes?.length ? ` · ${team.archetypes.join(', ')}` : ''}</div>
             </div>
           </div>
         ))}
@@ -172,6 +173,8 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   if (loading || (!team && syncing)) return <Loading>Loading Kill Team...</Loading>;
   if (!team || !pack) return <NotFound edition={edition} what="Kill team" />;
   const equipment = equipmentFor(team, pack);
+  const rs = ruleset(edition);
+  const size = rs.costs({ operatives: [], equipmentIds: [], settings: rs.defaultRosterSettings() }, team).find((c) => c.key === 'ops');
   const faction = pack.factions.find((f) => f.id === team.factionId);
   const tabs: TabOption<TeamTab>[] = [{ value: 'operatives', label: 'Operatives' }];
   if (team.ploys.length) tabs.push({ value: 'ploys', label: 'Ploys' });
@@ -195,6 +198,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           {team.composition && (
             <h1 className="px-2 py-1 m-0">
               <PopupButton title="Kill Team Composition" body={<Composition team={team} />}>Kill Team Composition <sup className="h5"><Icon name="far question-circle" /></sup></PopupButton>
+              {size?.limit && <span className="d-block small oswald fs-6">{size.limit} {size.label.toLowerCase()} in a team</span>}
             </h1>
           )}
           <OpGrid>

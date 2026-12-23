@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import type { Edition } from '../../core/types.ts';
 import { addOnOf, findRule, matches, titled } from '../../rulesets/book.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import type { RuleSection } from '../../rulesets/types.ts';
 import { HOSTED, KTDASH } from '../../site.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
@@ -11,6 +12,8 @@ import { BookContext, Explanation, Marked, Section, newTab, spotId, type Explain
 import { Button, Checkbox, Icon, TitleBar } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 
+/** On a phone only the guide starts open: the closed sections are the list of contents. */
+const startsClosed = (s: RuleSection) => !!s.folded || (s.id !== 'first-game' && matchMedia('(max-width: 767.98px)').matches);
 const without = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set].filter((x) => x !== id));
 
 /** What was searched for, closed and shown at each step of the browser's history, to find it that way when going Back to it. */
@@ -51,7 +54,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
   const [before] = useState(() => (useApp.getState().returning ? left.get(entry()) : undefined));
   const [q, setQ] = useState(before?.q ?? '');
   const [addOns, setAddOn, setAddOns] = useAddOns(edition, before?.addOns);
-  const [closed, setClosed] = useState<ReadonlySet<string>>(() => before?.closed ?? new Set(book.sections.filter((s) => s.folded).map((s) => s.id)));
+  const [closed, setClosed] = useState<ReadonlySet<string>>(() => before?.closed ?? new Set(book.sections.filter(startsClosed).map((s) => s.id)));
   const [folded, setFolded] = useState<ReadonlySet<string>>(before?.folded ?? new Set()); // closed in the search results
   const [explained, setExplained] = useState<Explained | null>(null);
   const [spot, setSpot] = useState<{ key: string } | null>(null);
@@ -155,7 +158,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
               <Icon name={s.icon} /> {s.title}
             </a>
           ))}
-          <a className="rtoc-link" href={routeHref({ edition, page: 'dice' })}><Icon name="dice-d6" /> Dice Calculator</a>
+          <a className="rtoc-link rtoc-page" href={routeHref({ edition, page: 'dice' })}><Icon name="dice-d6" /> Dice Calculator</a>
         </nav>
         <p className="small greytext rules-help noprint">
           Click an underlined term to see the rule it refers to without leaving your place.

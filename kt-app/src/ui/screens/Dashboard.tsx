@@ -3,9 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { log, newMatch, updateOperative, updateSide } from '../../core/match.ts';
-import type { AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, MatchOperative, MatchState, Roster } from '../../core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, MatchOperative, MatchState, RosterOperative, Roster } from '../../core/types.ts';
 import { loadTeam, updateRoster } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { notReady } from '../../rulesets/loadout.ts';
 import { kt18BrokenCheck, kt18ResolveInjury } from '../../rulesets/kt18/index.ts';
 import { kt24SetInitiative } from '../../rulesets/kt24/game.ts';
 import { ROOT } from '../../site.ts';
@@ -72,6 +73,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
     go({ edition, page: 'dashboard', id: m.id });
     notify(`Game started. Set up, then use Begin Battle to start ${rs.turnLabel.toLowerCase()} 1.`);
   };
+  const chosen = [a, b].flatMap((id, i) => (id && !(i && a === b) ? rosters.filter((r) => r.id === id) : []));
   const list = rosters.map((r) => ({ value: r.id, label: r.name }));
   const remove = async (m: MatchState) => {
     if (!confirm(`Delete the game "${m.title}"? This can't be undone.`)) return;
@@ -95,6 +97,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
             <Select className="pb-2" label="Opponent's Roster" value={b} onChange={setB} options={[{ value: '', label: '(not tracked)' }, ...list]} />
           </div>
         </div>
+        {chosen.map((r) => <RosterCheck key={r.id} roster={r} />)}
         <Button kind="primary" onClick={begin}><Icon name="dice" /> Start Game</Button>
         <br /><br />
         <h2 className="line-top-light pt-2">Saved Games</h2>
@@ -117,6 +120,20 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
         </div>
       </div>
     </>
+  );
+}
+
+/** What is still missing in a roster about to be played; the game can start all the same. */
+function RosterCheck({ roster }: { roster: Roster }) {
+  const team = useLiveQuery(async () => (await loadTeam(roster.packId, roster.teamId)).team, [roster.packId, roster.teamId]);
+  const missing = team ? notReady(roster, team) : [];
+  if (!missing.length) return null;
+  return (
+    <div className="pb-2">
+      <Icon name="exclamation-triangle" className="text-warning" /> <strong>{roster.name}</strong> isn't ready:
+      {' '}<a href={routeHref({ edition: roster.edition, page: 'roster', id: roster.id })}>edit the roster</a>
+      <ul className="m-0">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+    </div>
   );
 }
 
@@ -289,27 +306,34 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
   const setVp = (key: string, v: number) => apply((m) => updateSide(m, side, (x) => ({ ...x, vp: { ...x.vp, [key]: v } })));
   const ldOf = (o: MatchOperative) => ((team?.operatives as AnyOperative[] | undefined)?.find((t) => t.id === o.typeId) as Kt18Operative | undefined)?.stats.Ld ?? 0;
   const broken = match.edition === 'kt18' ? kt18BrokenCheck(match, side, ldOf) : undefined;
+  const [open, setOpen] = useState(false);
+  const points = [...rs.vpCategories.map((c) => `${c.label} ${s.vp[c.key] ?? 0}`), ...(match.edition === 'kt24' && derived ? [`Kill Op ${derived.kill}`] : [])];
   return (
-    <div className="d-flex flex-wrap align-items-center gap-3 p-1">
-      {rs.vpCategories.map((c) => (
-        <span key={c.key} className="h5 cinzel m-0 text-nowrap">{c.label} <Stepper label={c.label} value={s.vp[c.key] ?? 0} max={c.max ?? 99} onChange={(v) => setVp(c.key, v)} /></span>
-      ))}
-      {match.edition === 'kt24' && derived && (
-        <>
-          <span className="h5 cinzel m-0 text-nowrap">Kill Op {derived.kill} <small style={{ textTransform: 'none' }}>(grade {derived.killGrade})</small></span>
-          {!match.sides[1 - side].startingOperatives && (
-            <span className="h5 cinzel m-0 text-nowrap">Kill Grade <Stepper label="Kill grade" value={s.vp.killManual ?? 0} max={5} onChange={(v) => setVp('killManual', v)} /></span>
-          )}
-          <Select
-            label="Primary op" hideLabel value={s.primaryOp ?? ''}
-            onChange={(v) => apply((m) => updateSide(m, side, (x) => ({ ...x, primaryOp: (v || undefined) as typeof x.primaryOp })))}
-            options={[{ value: '', label: 'Primary op: secret' }, { value: 'crit', label: 'Primary: Crit Op' }, { value: 'tac', label: 'Primary: Tac Op' }, { value: 'kill', label: 'Primary: Kill Op' }]}
-          />
-          {s.primaryOp && <Badge>{match.finished ? `+${derived.primary} VP` : `+${derived.primary} VP at the end`}</Badge>}
-        </>
-      )}
+    <>
+      <button type="button" className="kt-plain kt-score-open p-1" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="h5 cinzel m-0"><Icon name={open ? 'chevron-down' : 'chevron-right'} /> Score</span> <span>{points.join(' · ')}</span>
+      </button>
+      <div className={cx('kt-score flex-wrap align-items-center gap-3 p-1', open && 'kt-open')}>
+        {rs.vpCategories.map((c) => (
+          <span key={c.key} className="h5 cinzel m-0 text-nowrap">{c.label} <Stepper label={c.label} value={s.vp[c.key] ?? 0} max={c.max ?? 99} onChange={(v) => setVp(c.key, v)} /></span>
+        ))}
+        {match.edition === 'kt24' && derived && (
+          <>
+            <span className="h5 cinzel m-0 text-nowrap">Kill Op {derived.kill} <small style={{ textTransform: 'none' }}>(grade {derived.killGrade})</small></span>
+            {!match.sides[1 - side].startingOperatives && (
+              <span className="h5 cinzel m-0 text-nowrap">Kill Grade <Stepper label="Kill grade" value={s.vp.killManual ?? 0} max={5} onChange={(v) => setVp('killManual', v)} /></span>
+            )}
+            <Select
+              label="Primary op" hideLabel value={s.primaryOp ?? ''}
+              onChange={(v) => apply((m) => updateSide(m, side, (x) => ({ ...x, primaryOp: (v || undefined) as typeof x.primaryOp })))}
+              options={[{ value: '', label: 'Primary op: secret' }, { value: 'crit', label: 'Primary: Crit Op' }, { value: 'tac', label: 'Primary: Tac Op' }, { value: 'kill', label: 'Primary: Kill Op' }]}
+            />
+            {s.primaryOp && <Badge>{match.finished ? `+${derived.primary} VP` : `+${derived.primary} VP at the end`}</Badge>}
+          </>
+        )}
+      </div>
       {broken && (broken.kind !== 'none' || s.broken) && (
-        <span>
+        <div className="p-1">
           <Icon name="exclamation-triangle" className={broken.kind === 'auto' || s.broken ? 'text-danger' : 'text-warning'} />{' '}
           {s.broken
             ? 'This kill team is broken.'
@@ -317,9 +341,9 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
             ? 'Every model is flesh-wounded, shaken or out of action: the kill team is broken.'
             : `Broken test: ${broken.affected}/${broken.total} models affected. Roll 2D6; above ${broken.target} means broken.`}{' '}
           <label className="pointer"><input type="checkbox" checked={!!s.broken} onChange={(e) => { const v = e.target.checked; apply((m) => updateSide(m, side, (x) => ({ ...x, broken: v }))); }} /> Broken</label>
-        </span>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -346,7 +370,7 @@ function Ploys({ match, side, team }: { match: MatchState; side: Side; team: Any
   );
 }
 
-function TrackedOp(props: { match: MatchState; op: MatchOperative; taken: Pick<MatchOperative, 'weaponIds' | 'equipmentIds'>; team?: AnyKillTeam; pack?: DataPack; folded: boolean; onFold: () => void }) {
+function TrackedOp(props: { match: MatchState; op: MatchOperative; taken: Pick<MatchOperative, 'weaponIds' | 'equipmentIds'> & Pick<RosterOperative, 'specialism'>; team?: AnyKillTeam; pack?: DataPack; folded: boolean; onFold: () => void }) {
   const { match, op, team, pack, folded } = props;
   const apply = useMatch((s) => s.apply);
   const rs = ruleset(match.edition);
@@ -357,25 +381,36 @@ function TrackedOp(props: { match: MatchState; op: MatchOperative; taken: Pick<M
   const badges = rs.statusBadges(op, type);
   const down = op.incapacitated;
   const hurt = badges.some((b) => /Injur|flesh/i.test(b));
-  const order = op.order === 'engage' ? 'Engage' : 'Conceal';
   const heading = (
-    <div className="d-flex align-items-start gap-2">
-      <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
-        <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> {op.name}</button>
-      </h2>
-      {hurt && !down && <span className="h2 m-0" title="Injured"><Icon name="heartbeat" /></span>}
-      {down ? <span className="h2 m-0 greytext" title={badges[0]}><Icon name="skull" /></span> : (
-        <input
-          type="checkbox" className="mt-2 pointer" style={{ width: 22, height: 22, flexShrink: 0 }} checked={op.activated} aria-label={`${op.name} activated`} title="Activated"
-          onChange={() => set((o) => ({ ...o, activated: !o.activated }))}
-        />
+    <>
+      <div className="d-flex align-items-start gap-2">
+        <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
+          <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> {op.name}</button>
+        </h2>
+        {hurt && !down && <span className="h2 m-0" title="Injured"><Icon name="heartbeat" /></span>}
+        {down && <span className="h2 m-0 greytext" title={badges[0]}><Icon name="skull" /></span>}
+      </div>
+      {!down && (
+        <div className="d-flex justify-content-between align-items-center gap-2 pt-1">
+          <label className="pointer d-flex align-items-center gap-2 py-1">
+            <input
+              type="checkbox" className="pointer" style={{ width: 22, height: 22, flexShrink: 0 }} checked={op.activated} aria-label={`${op.name}: ${edition === 'kt18' ? 'acted' : 'activated'}`}
+              onChange={() => set((o) => ({ ...o, activated: !o.activated }))}
+            />
+            {edition === 'kt18' ? 'Acted' : 'Activated'}
+          </label>
+          {op.order && (
+            <div className="btn-group" role="group" aria-label={`${op.name}: order`}>
+              {(['engage', 'conceal'] as const).map((x) => (
+                <button key={x} type="button" aria-pressed={op.order === x} className={cx('btn btn-sm', op.order === x ? 'btn-primary' : 'btn-secondary')} onClick={() => { if (op.order !== x) set((o) => ({ ...o, order: x })); }}>
+                  <img style={{ height: '1.1em' }} alt="" src={`${ROOT}img/icons/${x === 'engage' ? 'Engage' : 'Conceal'}White.png`} /> {x === 'engage' ? 'Engage' : 'Conceal'}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       )}
-      {op.order && !down && (
-        <button type="button" className="kt-plain kt-tap" aria-label={`${op.name}: ${order} order. Change`} title={order} onClick={() => set((o) => ({ ...o, order: o.order === 'engage' ? 'conceal' : 'engage' }))}>
-          <img style={{ height: '2rem' }} alt="" src={`${ROOT}img/icons/${order}${op.activated ? 'White' : 'Orange'}.png`} />
-        </button>
-      )}
-    </div>
+    </>
   );
   const wounds = (
     <span className="d-flex justify-content-between align-items-center" style={{ touchAction: 'manipulation' }}>
@@ -411,7 +446,6 @@ function TrackedOp(props: { match: MatchState; op: MatchOperative; taken: Pick<M
       {badges.map((b) => <Badge key={b} tone={/Injur|Out|Incap|Shaken/.test(b) ? 'bad' : 'warn'}>{b}</Badge>)}
     </div>
   );
-  const ready = down ? badges[0] : edition === 'kt18' ? (op.activated ? 'Acted' : 'To act') : op.activated ? 'Activated' : 'Ready';
   if (!type) {
     return (
       <article className="card darkcard h-100 p-1">
@@ -424,7 +458,7 @@ function TrackedOp(props: { match: MatchState; op: MatchOperative; taken: Pick<M
     <OpCard
       edition={edition} op={type} team={team!} pack={pack} framed collapsed={folded} heading={heading} wounds={wounds} status={status}
       selectedWeapons={props.taken.weaponIds} selectedOptions={props.taken.equipmentIds}
-      sub={<div className="d-flex justify-content-between small"><span>{type.name}</span><span>{ready}</span></div>}
+      sub={<div className="d-flex justify-content-between small"><span>{[op.name !== type.name && type.name, props.taken.specialism].filter(Boolean).join(' · ')}</span>{down && <span>{badges[0]}</span>}</div>}
     />
   );
 }

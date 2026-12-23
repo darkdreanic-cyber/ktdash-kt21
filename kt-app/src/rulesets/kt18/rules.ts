@@ -2,11 +2,12 @@
 import type { RuleBook } from '../types.ts';
 import { BATTLE } from './rules/battle.ts';
 import { COMBAT } from './rules/combat.ts';
+import { FIRST_GAME } from './rules/first-game.ts';
 import { MISSIONS } from './rules/missions.ts';
 import { TEAM } from './rules/team.ts';
 
 export const KT18_RULES: RuleBook = {
-  sections: [...BATTLE, ...COMBAT, ...TEAM, ...MISSIONS],
+  sections: [FIRST_GAME, ...BATTLE, ...COMBAT, ...TEAM, ...MISSIONS],
   addOns: [
     { id: 'elites', label: 'Elites rules', badge: 'Elites', hint: 'Show the rules of Kill Team: Elites' },
     { id: 'commanders', label: 'Commanders rules', badge: 'Cmd', hint: 'Show the rules of Kill Team: Commanders' },

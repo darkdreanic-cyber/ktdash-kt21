@@ -2,6 +2,8 @@ import type { Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster
 import { advancePhase, log, sideOperatives, sumVp, updateOperative, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
 import type { RulesetAdapter } from '../types.ts';
+import { startingWeaponIds } from '../../core/roster.ts';
+import { KT18_SPECIALISTS, kt18Fill } from './fill.ts';
 import { KT18_RULES, KT18_SPECIALISMS } from './rules.ts';
 
 export const KT18_POINTS_PRESETS = [
@@ -10,7 +12,7 @@ export const KT18_POINTS_PRESETS = [
   { label: 'Commanders (200)', value: 200 },
 ];
 export const KT18_MAX_MODELS = 20;
-export const KT18_MAX_SPECIALISTS = 4; // Leader + 3
+export { KT18_SPECIALISTS as KT18_MAX_SPECIALISTS };
 export const KT18_CP_PER_ROUND = 1;
 const PHASES = ['Initiative', 'Movement', 'Psychic', 'Shooting', 'Fight', 'Morale'];
 const VP_KEYS = ['mission', 'bonus'];
@@ -28,7 +30,7 @@ export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]):
   return pts;
 }
 
-export function kt18Points(roster: Roster, team: Kt18Team): number {
+export function kt18Points(roster: Pick<Roster, 'operatives'>, team: Kt18Team): number {
   return roster.operatives.reduce((a, ro) => a + kt18ModelCost(team, ro), 0);
 }
 
@@ -38,6 +40,12 @@ const COMMANDER_SPECIALISMS = ['Ferocity', 'Fortitude', 'Leadership', 'Logistics
 export function isCommander(t: Kt18Operative | undefined): boolean {
   if (!t) return false;
   return t.keywords.some((k) => k.toUpperCase() === 'COMMANDER') || (!!t.specialisms?.length && t.specialisms.every((s) => COMMANDER_SPECIALISMS.includes(s)));
+}
+
+/** What a model can be: its specialisms, and Leader, which the catalogue leaves out. */
+export function kt18Choices(t: Kt18Operative): string[] {
+  const own = t.specialisms?.length ? t.specialisms : KT18_SPECIALISMS;
+  return isCommander(t) || own.includes('Leader') ? own : ['Leader', ...own];
 }
 
 export type BrokenCheck = { kind: 'auto' | 'test' | 'none'; target?: number; affected: number; total: number };
@@ -88,8 +96,12 @@ export const kt18: RulesetAdapter<Kt18Team> = {
   },
   defaultRosterSettings: () => ({ pointsLimit: 100 }),
   newRosterOperative(type) {
-    return { uid: uid('op'), typeId: type.id, weaponIds: type.weapons.filter((w) => w.isDefault).map((w) => w.id), equipmentIds: [] };
+    return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
   },
+  fillTeam(roster, team) {
+    return kt18Fill(team, roster.operatives, roster.settings.pointsLimit ?? 100, KT18_MAX_MODELS, (ro) => kt18ModelCost(team, ro));
+  },
+  typeLimit: (type) => type.max,
   costs(roster, team) {
     return [
       { key: 'points', label: 'Points', value: kt18Points(roster, team), limit: roster.settings.pointsLimit ?? 100 },
@@ -97,7 +109,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
       {
         key: 'specialists', label: 'Specialists',
         value: roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId))).length,
-        limit: KT18_MAX_SPECIALISTS,
+        limit: KT18_SPECIALISTS,
       },
     ];
   },
@@ -111,7 +123,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (leaders.length === 0) issues.push({ level: 'error', code: 'leader', message: 'Pick one model as the Leader.' });
     if (leaders.length > 1) issues.push({ level: 'error', code: 'leader', message: 'Only one Leader is allowed.' });
     const specs = roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId)));
-    if (specs.length > KT18_MAX_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
+    if (specs.length > KT18_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
     const seen = new Map<string, number>();
     for (const o of specs) seen.set(o.specialism!, (seen.get(o.specialism!) ?? 0) + 1);
     for (const [s, n] of seen) if (n > 1) issues.push({ level: 'error', code: 'specialism-dup', message: `${s} is taken ${n} times; each specialism once.` });
@@ -126,7 +138,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (commanders.length > 0 && limit < 200) issues.push({ level: 'warn', code: 'commander', message: 'Commanders are normally used in Commanders games (200 points).' });
     for (const o of roster.operatives) {
       const t = typeOf(team, o.typeId);
-      if (o.specialism && t?.specialisms?.length && !t.specialisms.includes(o.specialism))
+      if (o.specialism && o.specialism !== 'Leader' && t?.specialisms?.length && !t.specialisms.includes(o.specialism))
         issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally take ${o.specialism}.` });
     }
     return issues;

@@ -1,8 +1,10 @@
 import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
-import { startingWeaponIds } from '../../core/roster.ts';
 import type { RulesetAdapter } from '../types.ts';
+import { missingFrom, readStarter } from '../starters.ts';
+import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
+import { KT24_STARTERS } from './starters.ts';
 import { KT24_START_CP, killOpVp, kt24KillGrades, primaryBonus } from './game.ts';
 import { KT24_RULES } from './rules.ts';
 
@@ -49,13 +51,30 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     return String(s[key as keyof typeof s]);
   },
   defaultRosterSettings: () => ({}),
-  newRosterOperative(type) {
-    return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
+  newRosterOperative(type, team) {
+    return { uid: uid('op'), typeId: type.id, weaponIds: startingLoadout(type, team), equipmentIds: [] };
   },
-  costs(roster) {
+  fillTeam(roster, team) {
+    const text = KT24_STARTERS[team.name];
+    if (!text) return [];
+    const have = roster.operatives.map((o) => typeOf(team, o.typeId));
+    const led = have.some(isLeader);
+    const missing = missingFrom(readStarter(text, team.operatives), have).filter((s) => !(led && isLeader(s.type)));
+    const size = teamSize(team)?.count ?? Infinity;
+    const added: Kt24Operative[] = [];
+    return missing.flatMap(({ type, weaponIds }) => {
+      if (selections([...have, ...added, type], team) > size) return [];
+      added.push(type);
+      return [{ ...kt24.newRosterOperative(type, team), ...(weaponIds && { weaponIds }) }];
+    });
+  },
+  typeLimit: (type, team) => type.max ?? typeLimit(type, team),
+  costs(roster, team) {
+    const size = teamSize(team);
     return [
+      ...(size?.weighted ? [{ key: 'models', label: 'Operatives', value: roster.operatives.length }] : []),
+      { key: 'ops', label: size?.weighted ? 'Selections' : 'Operatives', value: selections(roster.operatives.map((o) => typeOf(team, o.typeId)), team), ...(size && { limit: size.count }) },
       { key: 'equipment', label: 'Equipment', value: roster.equipmentIds.length, limit: KT24_EQUIPMENT_LIMIT },
-      { key: 'ops', label: 'Operatives', value: roster.operatives.length },
     ];
   },
   validate(roster, team) {
@@ -63,14 +82,26 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     if (roster.equipmentIds.length > KT24_EQUIPMENT_LIMIT) issues.push({ level: 'error', code: 'equipment', message: `At most ${KT24_EQUIPMENT_LIMIT} equipment selections.` });
     if (new Set(roster.equipmentIds).size !== roster.equipmentIds.length) issues.push({ level: 'error', code: 'equipment-dup', message: 'Each equipment option can be selected once.' });
     const leaders = roster.operatives.filter((o) => isLeader(typeOf(team, o.typeId)));
-    if (leaders.length > 1) issues.push({ level: 'error', code: 'leader', message: 'Only one LEADER operative is allowed.' });
+    // Brood Brothers: a Primus, Magus or Patriarch takes over from the Commander
+    const second = /loses the Leader keyword/i.test(team.composition ?? '') ? 1 : 0;
+    if (leaders.length > 1 + second) issues.push({ level: 'error', code: 'leader', message: 'Only one LEADER operative is allowed.' });
     if (leaders.length === 0 && team.operatives.some(isLeader)) issues.push({ level: 'warn', code: 'leader', message: 'No LEADER operative selected.' });
+    const size = teamSize(team);
+    const n = selections(roster.operatives.map((o) => typeOf(team, o.typeId)), team);
+    if (size && n && n !== size.count) {
+      issues.push(size.exact
+        ? { level: 'warn', code: 'size', message: `${n} of ${size.count} ${size.weighted ? 'selections used' : 'operatives chosen'}.` }
+        : { level: 'info', code: 'size', message: `${n} operatives chosen. This kill team usually has ${size.count}: see its composition.` });
+    }
     const counts = new Map<string, number>();
     for (const o of roster.operatives) counts.set(o.typeId, (counts.get(o.typeId) ?? 0) + 1);
     for (const [id, n] of counts) {
       const t = typeOf(team, id);
       if (!t) issues.push({ level: 'error', code: 'unknown', message: `Unknown operative type ${id}.` });
-      else if (t.max && n > t.max) issues.push({ level: 'error', code: 'max', message: `${t.name}: ${n} taken, max ${t.max}.` });
+      else {
+        const max = t.max ?? typeLimit(t, team);
+        if (max && n > max) issues.push({ level: t.max ? 'error' : 'warn', code: 'max', message: `${t.name}: ${n} taken, max ${max}.` });
+      }
     }
     if (team.needsReview) issues.push({ level: 'info', code: 'review', message: 'This kill team was read from card images; check stats against your cards.' });
     return issues;

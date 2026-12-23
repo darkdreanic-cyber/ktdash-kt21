@@ -23,6 +23,21 @@
 
 	var SECTIONS = [
 		{
+			// A shorter telling of the sections below it: they have the exceptions
+			id: 'first-game', title: 'Your First Game', icon: 'fa-flag-checkered', kind: 'defs',
+			note: 'For a first game you can leave out Tac Ops, equipment and scouting. All of it, in order: [Matched Play Sequence|sequence].',
+			items: [
+				{ key: 'first-goal', name: 'The goal', text: ['Have the most **victory points** after four [Turning Points|turning-points].', 'You score by doing what the mission asks, mostly holding [objective markers|objective-control], and your Tac Ops.'] },
+				{ key: 'first-turn', name: 'A Turning Point', text: ['**1.** Ready all operatives and roll for [initiative|phase-initiative].', '**2.** Both gain 1 CP, then use [Strategic Ploys|phase-strategy].', '**3.** Take turns [activating|phase-firefight] one operative until all have gone.'] },
+				{ key: 'first-activation', name: 'Your operative\'s turn', text: ['Choose its order, then spend its APL on different [actions].', '[Move|action-move] (1AP): up to its Move.', '[Dash|action-dash] (1AP): up to {square}.', '[Charge|action-charge] (1AP): Move +{circle} into an enemy, on Engage.', '[Shoot|action-shoot] (1AP): on Engage, no enemy within {tri}.', '[Fight|action-fight] (1AP): an enemy within {tri}.', '[Fall Back|action-fall-back] (2AP): away from an enemy.'] },
+				{ key: 'first-order', name: 'Engage or Conceal?', text: ['[Engage|order-engage] to shoot or charge. It can be shot back at, even in cover.', '[Conceal|order-conceal] to move up or hide. It can\'t be shot in cover, but can\'t shoot or charge.'] },
+				{ key: 'first-target', name: 'Can I shoot them?', text: ['**1.** Can the shooter\'s head [see|visible] any part of the model? If not, no.', '**2.** Is one of yours within {tri} of it? Then no.', '**3.** Is there heavy terrain in between, near neither of you ([obscured])? Then no.', '**4.** Is it on Conceal **and** in [cover]? Then no.', 'Otherwise yes. Not sure? [Step through the check|line-of-sight].'] },
+				{ key: 'first-shoot', name: 'Shooting', text: ['**1.** Roll the weapon\'s A in dice. Its BS or more is a hit, a 6 is a critical hit.', '**2.** The defender rolls its DF in dice against its SV. In cover, one is a save without rolling.', '**3.** Each save cancels a hit; a critical hit takes a critical save or two normal ones.', '**4.** Hits that are left do damage: the first number of D, or the second for a critical hit.'] },
+				{ key: 'first-fight', name: 'Fighting', text: ['**1.** Both roll their melee weapon\'s A in dice against its WS.', '**2.** Attacker first, take turns using one hit: **strike** for damage, or **parry** one of theirs.', '**3.** Go on until all are used or one of the two is out.'] },
+				{ key: 'first-forget', name: 'Easy to forget', text: ['Ploys cost CP, and you get CP every Turning Point: use them.', '[Command Re-roll|command-reroll]: 1 CP to re-roll one dice.', 'Below half its wounds an operative is [injured]: slower and a worse shot.', 'All of yours done, some of theirs not? You can [Overwatch|action-overwatch].'] }
+			]
+		},
+		{
 			id: 'sequence', title: 'Matched Play Sequence', icon: 'fa-list-ol', kind: 'steps',
 			items: [
 				{ key: 'step-mission', name: 'Determine mission' },
@@ -664,8 +679,15 @@
 			var hideSec = (sec.classList.contains('ritd-only') && !itdOn()) || (words.length > 0 && shown === 0);
 			sec.classList.toggle('rhidden', hideSec);
 			sec.querySelector('.rcount').textContent = words.length ? ' (' + shown + ')' : '';
+			// Searching opens the sections with results; afterwards they are as they were
+			if (words.length && sec._was === undefined) {
+				sec._was = sec.open;
+			}
 			if (words.length && shown) {
 				sec.open = true;
+			} else if (!words.length && sec._was !== undefined) {
+				sec.open = sec._was;
+				sec._was = undefined;
 			}
 			if (!hideSec) {
 				total += shown;
@@ -683,6 +705,10 @@
 			return;
 		}
 		root.innerHTML = SECTIONS.map(renderSection).join('');
+		// On a phone only the guide starts open: the closed sections are the list of contents
+		if (window.matchMedia('(max-width: 767.98px)').matches) {
+			Array.prototype.forEach.call(root.querySelectorAll('.rsection'), function (d) { d.open = d.id === 'first-game'; });
+		}
 		Array.prototype.forEach.call(root.querySelectorAll('.rflow'), renderFlow);
 		// copies built without the token pictures just show the token names
 		Array.prototype.forEach.call(root.querySelectorAll('.rtoken-img'), function (img) {

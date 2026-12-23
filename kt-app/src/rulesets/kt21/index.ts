@@ -28,7 +28,7 @@ export function isLeader(t: Kt21Operative | undefined): boolean {
   return !!t && (t.isLeader || t.keywords.some((k) => k.toUpperCase() === 'LEADER'));
 }
 
-export function kt21Ep(roster: Roster, team: Kt21Team): number {
+export function kt21Ep(roster: Pick<Roster, 'operatives'>, team: Kt21Team): number {
   let ep = 0;
   for (const o of roster.operatives) for (const id of o.equipmentIds) ep += team.equipment.find((e) => e.id === id)?.cost ?? 0;
   return ep;
@@ -65,6 +65,8 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   newRosterOperative(type) {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
   },
+  // Rosters of this edition are made on KTDash's own pages (../js/fill-team.js)
+  fillTeam: () => [],
   costs(roster, team) {
     return [
       { key: 'ep', label: 'Equipment points', value: kt21Ep(roster, team), limit: KT21_EP_LIMIT },

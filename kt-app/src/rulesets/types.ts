@@ -127,8 +127,13 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   statColumns: { key: string; label: string }[];
   formatStat(op: T['operatives'][number], key: string): string;
   defaultRosterSettings(): Roster['settings'];
-  newRosterOperative(type: T['operatives'][number]): RosterOperative;
-  costs(roster: Roster, team: T): CostLine[];
+  /** `team` lets it start with the weapons the team's composition text offers. */
+  newRosterOperative(type: T['operatives'][number], team?: T): RosterOperative;
+  /** What to add to a roster for a legal, varied team that is ready to play; nothing where there is none to offer or no room. */
+  fillTeam(roster: Pick<Roster, 'settings' | 'operatives'>, team: T): RosterOperative[];
+  /** How many of an operative the team may have, if its text or data says. */
+  typeLimit?(type: T['operatives'][number], team: T): number | undefined;
+  costs(roster: Pick<Roster, 'operatives' | 'equipmentIds' | 'settings'>, team: T): CostLine[];
   validate(roster: Roster, team: T): Issue[];
   /** Build match operatives for one side. */
   matchOperatives(roster: Roster, team: T, side: 0 | 1): MatchOperative[];

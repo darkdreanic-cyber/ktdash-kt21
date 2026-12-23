@@ -40,6 +40,7 @@
 		<script src="js/utils.js"></script>
 		<script src="js/app.js"></script>
 		<script src="js/specops.js"></script>
+		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
 
 		<title>Dashboard | KTDash KT21</title>
@@ -268,8 +269,21 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
-				<h4 class="oswald">Roster Name</h4>
-				<input type="text" id="newrostername" class="form-control oswald" ng-model="newroster.rostername" />
+				<h5 class="oswald mt-2 mb-1">Faction</h5>
+				<select class="form-select oswald" ng-model="newroster.faction">
+					<option ng-repeat="faction in factions" ng-value="faction">
+						{{ faction.factionname }}
+					</option>
+				</select>
+				
+				<h5 class="oswald mt-2 mb-1">Kill Team</h5>
+				<select class="form-select oswald" ng-model="newroster.killteam">
+					<option ng-repeat="killteam in newroster.faction.killteams" ng-value="killteam">
+						{{ killteam.killteamname }}
+					</option>
+				</select>
+				<h5 class="oswald mt-2 mb-1">Roster Name</h5>
+				<input type="text" id="newrostername" class="form-control oswald" ng-model="newroster.rostername" placeholder="{{ newroster.killteam.killteamname || 'Same as the kill team' }}" />
 				<div ng-if="newroster.rostername.toLowerCase().includes('angle')">
 					<em>Did you mean "Angel"?</em>
 				</div>
@@ -279,20 +293,11 @@
 				<div ng-if="newroster.rostername.toLowerCase().includes('kinbrand')">
 					<em>Did you mean "Kinband"?</em>
 				</div>
-				
-				<h4 class="oswald">Faction</h4>
-				<select class="form-control oswald" ng-model="newroster.faction">
-					<option ng-repeat="faction in factions" ng-value="faction">
-						{{ faction.factionname }}
-					</option>
-				</select>
-				
-				<h4 class="oswald">Kill Team</h4>
-				<select class="form-control oswald" ng-model="newroster.killteam">
-					<option ng-repeat="killteam in newroster.faction.killteams" ng-value="killteam">
-						{{ killteam.killteamname }}
-					</option>
-				</select>
+				<div class="p-1 mt-2" ng-if="fill.ready(newroster.faction, newroster.killteam).length">
+					<label class="pointer"><input type="checkbox" ng-model="newroster.fill" /> <strong>Fill my team</strong>: {{ fill.ready(newroster.faction, newroster.killteam).length }} operatives, ready to play</label>
+					<p class="small m-0 pt-1" ng-if="newroster.fill">{{ fill.names(fill.ready(newroster.faction, newroster.killteam)) }}. You can swap any of them later.</p>
+					<p class="small m-0 pt-1" ng-if="!newroster.fill">Starts empty, for you to add operatives one by one.</p>
+				</div>
 			</div>
 			<div class="modal-footer dark p-1">
 				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -382,154 +387,6 @@
 	</div>
 </div>
 
-
-<div class="modal fade" id="addoptorostermodal" tabindex="-1" role="dialog" aria-labelledby="addoptorostermodallabel" aria-hidden="true">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content dark">
-			<div class="modal-header orange">
-				<h5 class="modal-title" id="addoptorostermodallabel"><i class="pointer far fa-plus-square fa-fw"></i> Add Operative to {{ addop.roster.rostername }}</h5>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-			</div>
-			<div class="modal-body dark p-1">
-				<h6 ng-if="addop.killteam.fireteams.length > 1">Fire Team</h6>
-				<select class="form-control oswald" ng-model="addop.fireteam" ng-if="addop.killteam.fireteams.length > 1" ng-change="addop.operative = addop.fireteam.operatives[0];generateOpName(addop.operative.factionid, addop.operative.killteamid, addop.operative.fireteamid, addop.operative.opid, addop, 'opname');">
-					<option ng-repeat="fireteam in addop.killteam.fireteams" ng-value="fireteam">
-						{{ fireteam.fireteamname }}
-					</option>
-				</select>
-				
-				<h6>Operative</h6>
-				<select class="form-control oswald" ng-model="addop.operative" ng-change="generateOpName(addop.operative.factionid, addop.operative.killteamid, addop.operative.fireteamid, addop.operative.opid, addop, 'opname');">
-					<option ng-repeat="operative in addop.fireteam.operatives" ng-value="operative">
-						{{ operative.opname }}
-					</option>
-				</select>
-				
-				<h6 class="d-inline">Operative Name</h6>
-				<span class="oswald float-end" ng-if="settings['useoptypeasname'] == 'n'">
-					<a ng-click="generateOpName(addop.operative.factionid, addop.operative.killteamid, addop.operative.fireteamid, addop.operative.opid, addop, 'opname');" ng-if="addop.operative != null">Generate Name</a>
-				</span><br/>
-				<input type="text" id="newopname" class="form-control oswald" ng-model="addop.opname" />
-				<br/>
-				
-				
-				<div ng-if="addop.operative != null">
-					<h3 ng-if="addop.operative.edition == 'kt21'">
-						<table width="100%" class="text-center">
-							<tr class="orange">
-								<th width="16%">M</th>
-								<th width="16%">APL</th>
-								<th width="16%">GA</th>
-								<th width="16%">DF</th>
-								<th width="16%">SV</th>
-								<th width="16%">W</th>
-							</tr>
-							<tr>
-								<td ng-bind-html="addop.operative.M"></td>
-								<td>{{ addop.operative.APL }}</td>
-								<td>{{ addop.operative.GA }}</td>
-								<td>{{ addop.operative.DF }}</td>
-								<td>&nbsp;{{ addop.operative.SV }}</td>
-								<td>{{ addop.operative.W }}</td>
-							</tr>
-						</table>
-					</h3>
-					<h3 ng-if="addop.operative.edition == 'kt24'">
-						<table width="100%" class="text-center">
-							<tr class="orange">
-								<th width="25%">APL</th>
-								<th width="25%">MOV</th>
-								<th width="25%">SAV</th>
-								<th width="25%">WND</th>
-							</tr>
-							<tr>
-								<td>{{ addop.operative.APL }}</td>
-								<td ng-bind-html="addop.operative.M"></td>
-								<td>&nbsp;{{ addop.operative.SV }}</td>
-								<td>{{ addop.operative.W }}</td>
-							</tr>
-						</table>
-					</h3>
-					
-					
-					<table ng-if="addop.operative.weapons.length > 0" class="m-1" style="width: 100%">
-						<tr class="h6 cinzel line-top-light">
-							<th class="">
-								Weapons
-							</th>
-							<th class="text-center">
-								{{ addop.operative.edition == 'kt21' ? '&nbsp;&nbsp;A&nbsp;&nbsp;' : 'ATK' }}
-							</th>
-							<th class="text-center">
-								{{ addop.operative.edition == 'kt21' ? '&nbsp;&nbsp;BS&nbsp;&nbsp;' : 'HIT' }}
-							</th>
-							<th class="text-center">
-								{{ addop.operative.edition == 'kt21' ? '&nbsp;&nbsp;D&nbsp;&nbsp;' : 'DMG' }}
-							</th>
-						</tr>
-						<tbody ng-repeat="weapon in addop.operative.weapons" class="oswald">
-							
-							<tr ng-if="weapon.profiles.length < 2">
-								<td>
-									<input id="chkwep_{{ weapon.wepid }}" type="checkbox" value="{{ weapon.wepid }}" ng-model="weapon.isselected" />						
-									<label for="chkwep_{{ weapon.wepid }}">
-										<img ng-src="img/icons/weptype{{ weapon.weptype }}.png" width="13" />
-										{{ weapon.wepname }}
-									</label>
-									<em class="dottedline" ng-if="weapon.profiles[0].SR != ''" ng-bind-html=" '(' + weapon.profiles[0].SR + ')'"></em>
-								</td>
-								<td class="text-center h5">
-									&nbsp;&nbsp;{{ weapon.profiles[0].A }}&nbsp;&nbsp;
-								</td>
-								<td class="text-center h5">
-									&nbsp;&nbsp;&nbsp;{{ weapon.profiles[0].BS }}&nbsp;&nbsp;
-								</td>
-								<td class="text-center h5">
-									&nbsp;&nbsp;{{ weapon.profiles[0].D }}&nbsp;&nbsp;
-								</td>
-							</tr>
-							
-							
-							<tr ng-if="weapon.profiles.length > 1">
-								<td colspan="4">
-									<input id="chkwep_{{ weapon.wepid }}" type="checkbox" value="{{ weapon.weaponid }}" ng-model="weapon.isselected" />	
-									<label for="chkwep_{{ weapon.wepid }}">
-										<img ng-src="img/icons/weptype{{ weapon.weptype }}.png" width="13" />
-										{{ weapon.wepname }}
-									</label>
-								</td>
-							</tr>
-							<tr ng-if="weapon.profiles.length > 1" ng-repeat="profile in weapon.profiles">
-								<td>
-									&nbsp;&nbsp;&nbsp;&nbsp;
-									- {{ profile.name }}
-									<em class="dottedline" ng-if="profile.SR != ''" ng-bind-html=" '(' + profile.SR + ')'"></em>
-								</td>
-								<td class="text-center h5">
-									&nbsp;&nbsp;{{ profile.A }}&nbsp;&nbsp;
-								</td>
-								<td class="text-center h5">
-									&nbsp;&nbsp;&nbsp;{{ profile.BS }}&nbsp;&nbsp;
-								</td>
-								<td class="text-center h5">
-									&nbsp;&nbsp;{{ profile.D }}&nbsp;&nbsp;
-								</td>
-							</tr>
-							
-							
-							<tr class="h6 nowrap" ng-repeat="profile in weapon.profiles">
-							</tr>
-						</tbody>
-					</table>
-				</div>
-			</div>
-			<div class="modal-footer dark p-1">
-				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-				<button type="button" class="btn btn-primary" ng-click="addOperative();">Add to Team</button>
-			</div>
-		</div>
-	</div>
-</div>
 
 
 <div class="modal fade" id="editopmodal" tabindex="-1" role="dialog" aria-labelledby="editopmodallabel" aria-hidden="true">
@@ -1502,17 +1359,20 @@
 				<i ng-if="MODE == 'MyRoster' && operative.userid == currentuser.userid" ng-click="initEditOp(operative, myRoster);" class="pointer fas fa-edit fa-fw"></i>
 			</sup>
 			<h2 class="pointer mb-0 d-inline" ng-class="{orangetext: !operative.activated, greytext: opIsDead(operative) }">
-				<img style="height: 1em;" class="float-end" alt="Engage - Activated" title="Engage - Activated" ng-click="setOperativeOrder(operative, 'conceal');" src="img/icons/EngageWhite.png" ng-if="operative.oporder == 'engage' && operative.activated && !opIsDead(operative)" />
-				<img style="height: 1em;" class="float-end" alt="Engage - Ready" title="Engage - Ready" ng-click="setOperativeOrder(operative, 'conceal');" src="img/icons/EngageOrange.png" ng-if="operative.oporder == 'engage' && !operative.activated && !opIsDead(operative)" />
-				<img style="height: 1em;" class="float-end" alt="Conceal - Activated" title="Conceal - Activated" ng-click="setOperativeOrder(operative, 'engage');" src="img/icons/ConcealWhite.png" ng-if="(operative.oporder == 'conceal' || !operative.oporder) && operative.activated && !opIsDead(operative)" />
-				<img style="height: 1em;" class="float-end" alt="Conceal - Ready" title="Conceal - Ready" ng-click="setOperativeOrder(operative, 'engage');" src="img/icons/ConcealOrange.png" ng-if="(operative.oporder == 'conceal' || !operative.oporder) && !operative.activated && !opIsDead(operative)" />
 				
 				<i class="fas fa-skull fa-fw float-end" alt="Incapacitated" title="Incapacitated" ng-if="opIsDead(operative)"></i>
 				<i class="fas fa-heartbeat fa-fw float-end" alt="Injured" title="Injured" ng-if="operative.isinjured && !opIsDead(operative)"></i>
-				<span class="float-end" ng-if="MODE == 'Dashboard'" ng-show="!opIsDead(operative)">
-					<input type="checkbox" class="m-2" style="vertical-align: middle; -ms-transform: scale(1.25); -moz-transform: scale(1.25); -webkit-transform: scale(1.25); -o-transform: scale(1.25);" id="chkactivated_{{ operative.rosteropid }}" ng-disabled="currentuser.userid != operative.userid" parse-int ng-true-value="1" ng-false-value="0" ng-model="operative.activated" ng-change="commitRosterOp(operative)" />
-				</span>
 			</h2>
+		</div>
+		
+		<div class="d-flex justify-content-between align-items-center gap-2 px-1" ng-if="MODE == 'Dashboard' && !opIsDead(operative)">
+			<label class="pointer d-flex align-items-center gap-2 py-1">
+				<input type="checkbox" class="pointer kt-check" id="chkactivated_{{ operative.rosteropid }}" ng-disabled="currentuser.userid != operative.userid" parse-int ng-true-value="1" ng-false-value="0" ng-model="operative.activated" ng-change="commitRosterOp(operative)" /> Activated
+			</label>
+			<div class="btn-group" role="group" aria-label="{{ operative.opname }}: order">
+				<button type="button" class="btn btn-sm" ng-class="operative.oporder == 'engage' ? 'btn-primary' : 'btn-secondary'" aria-pressed="{{ operative.oporder == 'engage' }}" ng-click="setOperativeOrder(operative, 'engage');"><img style="height: 1.1em;" alt="" src="img/icons/EngageWhite.png" /> Engage</button>
+				<button type="button" class="btn btn-sm" ng-class="operative.oporder == 'engage' ? 'btn-secondary' : 'btn-primary'" aria-pressed="{{ operative.oporder != 'engage' }}" ng-click="setOperativeOrder(operative, 'conceal');"><img style="height: 1.1em;" alt="" src="img/icons/ConcealWhite.png" /> Conceal</button>
+			</div>
 		</div>
 		
 		
@@ -1524,10 +1384,6 @@
 					<span ng-if="settings['opnamefirst'] == 'y'">{{ getShortOpTypeName(operative.optype) }}</span>
 				</div>
 				
-				<div ng-if="MODE == 'Dashboard'" class="col-6 small p-0 text-end" ng-show="!opIsDead(operative)">
-					<span ng-if="operative.activated">Activated</span>
-					<span ng-if="!operative.activated">Ready</span>
-				</div>
 			</div>
 			
 			
@@ -1749,6 +1605,7 @@
 							<td width="55%">
 								<h6>
 									Weapons
+									<a href="" class="small ms-2 kt-tap" ng-if="MODE != 'Print' && (operative.allweapons || fill.hides(operative))" ng-click="fill.showAll(operative);">{{ operative.allweapons ? 'Show chosen' : 'Show all' }}</a>
 								</h6>
 							</td>
 							<td class="text-center" width="10%">
@@ -1764,10 +1621,11 @@
 					</thead>
 					
 					
-					<tbody ng-repeat="weapon in operative.weapons">
+					<tbody ng-repeat="weapon in operative.allweapons || operative.weapons" ng-class="{'kt-nottaken': !fill.has(operative, weapon)}">
 						
 						<tr ng-if="weapon.profiles.length < 2">
 							<td>
+								<input type="checkbox" class="me-1" ng-if="operative.allweapons && MODE == 'MyRoster'" ng-checked="fill.has(operative, weapon)" ng-click="fill.toggle(operative, weapon);" aria-label="{{ weapon.wepname }}" />
 								<img ng-src="{{ MODE == 'Print' ? 'img/icons/weptype' + weapon.weptype + '_Black.png' : 'img/icons/weptype' + weapon.weptype + '.png'}}" width="13" height="13" alt="{{ weapon.weptype }}" title="{{ weapon.weptype }}" />
 								
 								{{ weapon.wepname }}
@@ -1787,6 +1645,7 @@
 						
 						<tr ng-if="weapon.profiles.length > 1">
 							<td colspan="4">
+								<input type="checkbox" class="me-1" ng-if="operative.allweapons && MODE == 'MyRoster'" ng-checked="fill.has(operative, weapon)" ng-click="fill.toggle(operative, weapon);" aria-label="{{ weapon.wepname }}" />
 								<img ng-src="{{ MODE == 'Print' ? 'img/icons/weptype' + weapon.weptype + '_Black.png' : 'img/icons/weptype' + weapon.weptype + '.png'}}" width="13" height="13" alt="{{ weapon.weptype }}" title="{{ weapon.weptype }}" />							
 								
 								{{ weapon.wepname }}
@@ -2040,8 +1899,9 @@
 							<div class="row p-0 m-0">
 								
 								<h3 class="text-center line-top-light">
-									Active Tac Ops
+									Your Tac Ops
 								</h3>
+								<p class="text-center m-0" ng-if="fill.none(dashboardroster.tacops)">Tick the three you play with.</p>
 								<div ng-repeat="tacop in dashboardroster.tacops track by $index" class="col-12 col-lg-6 col-xl-4" ng-if="tacop.active" ng-true-value="1" ng-false-value="0">
 									<div class="line-top-light">
 										<h5 class="d-inline">
@@ -2061,7 +1921,7 @@
 							<div class="row p-0 m-0">
 								
 								<h3 class="text-center line-top-light">
-									Inactive Tac Ops
+									Other Tac Ops
 								</h3>
 								<div ng-repeat="tacop in dashboardroster.tacops track by $index" class="col-12 col-lg-6 col-xl-4" ng-if="!tacop.active">
 									
@@ -2241,17 +2101,20 @@
 				<i ng-if="MODE == 'MyRoster' && operative.userid == currentuser.userid" ng-click="initEditOp(operative, myRoster);" class="pointer fas fa-edit fa-fw"></i>
 			</sup>
 			<h2 class="pointer mb-0 d-inline" ng-class="{orangetext: !operative.activated, greytext: opIsDead(operative) }">
-				<img style="height: 1em;" class="float-end" alt="Engage - Activated" title="Engage - Activated" ng-click="setOperativeOrder(operative, 'conceal');" src="img/icons/EngageWhite.png" ng-if="operative.oporder == 'engage' && operative.activated && !opIsDead(operative)" />
-				<img style="height: 1em;" class="float-end" alt="Engage - Ready" title="Engage - Ready" ng-click="setOperativeOrder(operative, 'conceal');" src="img/icons/EngageOrange.png" ng-if="operative.oporder == 'engage' && !operative.activated && !opIsDead(operative)" />
-				<img style="height: 1em;" class="float-end" alt="Conceal - Activated" title="Conceal - Activated" ng-click="setOperativeOrder(operative, 'engage');" src="img/icons/ConcealWhite.png" ng-if="(operative.oporder == 'conceal' || !operative.oporder) && operative.activated && !opIsDead(operative)" />
-				<img style="height: 1em;" class="float-end" alt="Conceal - Ready" title="Conceal - Ready" ng-click="setOperativeOrder(operative, 'engage');" src="img/icons/ConcealOrange.png" ng-if="(operative.oporder == 'conceal' || !operative.oporder) && !operative.activated && !opIsDead(operative)" />
 				
 				<i class="fas fa-skull fa-fw float-end" alt="Incapacitated" title="Incapacitated" ng-if="opIsDead(operative)"></i>
 				<i class="fas fa-heartbeat fa-fw float-end" alt="Injured" title="Injured" ng-if="operative.isinjured && !opIsDead(operative)"></i>
-				<span class="float-end" ng-if="MODE == 'Dashboard'" ng-show="!opIsDead(operative)">
-					<input type="checkbox" class="m-2" style="vertical-align: middle; -ms-transform: scale(1.25); -moz-transform: scale(1.25); -webkit-transform: scale(1.25); -o-transform: scale(1.25);" id="chkactivated_{{ operative.rosteropid }}" ng-disabled="currentuser.userid != operative.userid" parse-int ng-true-value="1" ng-false-value="0" ng-model="operative.activated" ng-change="commitRosterOp(operative)" />
-				</span>
 			</h2>
+		</div>
+		
+		<div class="d-flex justify-content-between align-items-center gap-2 px-1" ng-if="MODE == 'Dashboard' && !opIsDead(operative)">
+			<label class="pointer d-flex align-items-center gap-2 py-1">
+				<input type="checkbox" class="pointer kt-check" id="chkactivated_{{ operative.rosteropid }}" ng-disabled="currentuser.userid != operative.userid" parse-int ng-true-value="1" ng-false-value="0" ng-model="operative.activated" ng-change="commitRosterOp(operative)" /> Activated
+			</label>
+			<div class="btn-group" role="group" aria-label="{{ operative.opname }}: order">
+				<button type="button" class="btn btn-sm" ng-class="operative.oporder == 'engage' ? 'btn-primary' : 'btn-secondary'" aria-pressed="{{ operative.oporder == 'engage' }}" ng-click="setOperativeOrder(operative, 'engage');"><img style="height: 1.1em;" alt="" src="img/icons/EngageWhite.png" /> Engage</button>
+				<button type="button" class="btn btn-sm" ng-class="operative.oporder == 'engage' ? 'btn-secondary' : 'btn-primary'" aria-pressed="{{ operative.oporder != 'engage' }}" ng-click="setOperativeOrder(operative, 'conceal');"><img style="height: 1.1em;" alt="" src="img/icons/ConcealWhite.png" /> Conceal</button>
+			</div>
 		</div>
 		
 		
@@ -2263,10 +2126,6 @@
 					<span ng-if="settings['opnamefirst'] == 'y'">{{ getShortOpTypeName(operative.optype) }}</span>
 				</div>
 				
-				<div ng-if="MODE == 'Dashboard'" class="col-6 small p-0 text-end" ng-show="!opIsDead(operative)">
-					<span ng-if="operative.activated">Activated</span>
-					<span ng-if="!operative.activated">Ready</span>
-				</div>
 			</div>
 			
 			
@@ -2488,6 +2347,7 @@
 							<td width="55%">
 								<h6>
 									Weapons
+									<a href="" class="small ms-2 kt-tap" ng-if="MODE != 'Print' && (operative.allweapons || fill.hides(operative))" ng-click="fill.showAll(operative);">{{ operative.allweapons ? 'Show chosen' : 'Show all' }}</a>
 								</h6>
 							</td>
 							<td class="text-center" width="10%">
@@ -2503,10 +2363,11 @@
 					</thead>
 					
 					
-					<tbody ng-repeat="weapon in operative.weapons">
+					<tbody ng-repeat="weapon in operative.allweapons || operative.weapons" ng-class="{'kt-nottaken': !fill.has(operative, weapon)}">
 						
 						<tr ng-if="weapon.profiles.length < 2">
 							<td>
+								<input type="checkbox" class="me-1" ng-if="operative.allweapons && MODE == 'MyRoster'" ng-checked="fill.has(operative, weapon)" ng-click="fill.toggle(operative, weapon);" aria-label="{{ weapon.wepname }}" />
 								<img ng-src="{{ MODE == 'Print' ? 'img/icons/weptype' + weapon.weptype + '_Black.png' : 'img/icons/weptype' + weapon.weptype + '.png'}}" width="13" height="13" alt="{{ weapon.weptype }}" title="{{ weapon.weptype }}" />
 								
 								{{ weapon.wepname }}
@@ -2526,6 +2387,7 @@
 						
 						<tr ng-if="weapon.profiles.length > 1">
 							<td colspan="4">
+								<input type="checkbox" class="me-1" ng-if="operative.allweapons && MODE == 'MyRoster'" ng-checked="fill.has(operative, weapon)" ng-click="fill.toggle(operative, weapon);" aria-label="{{ weapon.wepname }}" />
 								<img ng-src="{{ MODE == 'Print' ? 'img/icons/weptype' + weapon.weptype + '_Black.png' : 'img/icons/weptype' + weapon.weptype + '.png'}}" width="13" height="13" alt="{{ weapon.weptype }}" title="{{ weapon.weptype }}" />							
 								
 								{{ weapon.wepname }}

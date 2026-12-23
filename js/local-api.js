@@ -242,10 +242,13 @@
 		var k = ktByKey[r.factionid + '/' + r.killteamid];
 		var f = factionById[r.factionid];
 		var names = [];
+		var ops = [];
 		opsOfRoster(r.rosterid).forEach(function (o) {
 			var base = opByKey[o.factionid + '/' + o.killteamid + '/' + o.fireteamid + '/' + o.opid];
 			var n = base ? base.opname : o.opid;
 			if (names.indexOf(n) < 0) names.push(n);
+			var ft = ftByKey[o.factionid + '/' + o.killteamid + '/' + o.fireteamid];
+			ops.push({ opid: o.opid, optype: n, fireteamid: o.fireteamid, fireteamname: ft ? ft.fireteamname : o.fireteamid });
 		});
 		return {
 			userid: r.userid,
@@ -273,6 +276,7 @@
 			killteamcustomkeyword: k ? k.customkeyword : '',
 			killteamdescription: k ? k.description : '',
 			oplist: names.join(', '),
+			ops: ops,
 			viewcount: 0,
 			importcount: 0,
 			reqpts: r.reqpts,
@@ -1455,6 +1459,11 @@
 		getKillteam: getKillteam,
 		factions: function () { return DATA.factions.map(function (f) { return factionWithKillteams(f, EDITION); }); },
 		getRoster: function (rid) { loadDb(); return getRoster(rid, true); },
+		addOperatives: function (rid, list) {
+			loadDb();
+			list.forEach(function (o) { apiRosterOperative('POST', {}, JSON.stringify(o)); });
+		},
+		removeOperative: function (roid) { loadDb(); return apiRosterOperative('DELETE', { roid: roid }); },
 		listRosters: function () { loadDb(); return rostersOfUser().map(rosterView); },
 		userName: userName,
 		setUserName: function (n) { global.localStorage.setItem(NAME_KEY, str(n).trim().substring(0, 40)); },
@@ -1551,11 +1560,24 @@
 	}
 
 	var ui = {
+		// Days since the last backup file, -1 without one
+		backupAge: function () {
+			var last = null;
+			try {
+				last = localStorage.getItem('ktdash.backup.kt21');
+			} catch (e) { /* private mode */ }
+			return last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : -1;
+		},
 		importRosterFile: function () { return importFromFile(false); },
 		restoreBackup: function () { return importFromFile(true); },
 		downloadBackup: function () {
 			return api.downloadBackup().then(function (d) {
+				try {
+					localStorage.setItem('ktdash.backup.kt21', new Date().toISOString());
+				} catch (e) { /* private mode */ }
 				notify('Backup saved: ' + d.rosters.length + ' roster(s)');
+				var scope = global.angular && global.angular.element(document.body).scope();
+				if (scope) scope.$applyAsync(); // shows the new backup date
 			}, function (e) {
 				notify('Could not make the backup: ' + ((e && e.message) || e));
 			});

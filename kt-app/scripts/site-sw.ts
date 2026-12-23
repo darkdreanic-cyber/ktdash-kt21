@@ -19,6 +19,12 @@ const app = readdirSync(join(root, 'app'), { recursive: true, withFileTypes: tru
 const packs = readdirSync(join(root, 'data')).filter((f) => f.endsWith('.json')).map((f) => `data/${f}`).sort();
 const others = (JSON.parse(list[1]) as string[]).filter((f) => !f.startsWith('app/') && !/^data\/.*\.json$/.test(f));
 const core = [...app, ...packs, ...others];
+// The list of KT21 files is kept by hand: stop when a page uses a script or style that isn't in it, as it would be missing offline
+for (const page of readdirSync(root).filter((f) => f.endsWith('.html'))) {
+  for (const [, file] of readFileSync(join(root, page), 'utf8').matchAll(/(?:src|href)="\/?((?:js|css)\/[^"?#{]+)/g)) {
+    if (!core.some((f) => f.replace(/^\.?\//, '') === file)) throw new Error(`${page} uses ${file}, which is not in the CORE list of sw.js`);
+  }
+}
 const next = sw.replace(LIST, () => `var CORE = [\n${core.map((f) => ` ${JSON.stringify(f)}`).join(',\n')}\n];`);
 
 const hash = createHash('sha256').update(next.replace(NAME, ''));

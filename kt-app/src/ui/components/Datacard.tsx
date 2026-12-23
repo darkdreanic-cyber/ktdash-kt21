@@ -98,13 +98,21 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
   };
 }
 
-/** `onToggle` puts a checkbox before every weapon, as in KTDash's operative editor. */
+/**
+ * `onToggle` puts a checkbox before every weapon, as in KTDash's operative editor. With `folds`, only the weapons taken show
+ * until "Show all" is pressed.
+ */
 export function WeaponTable(props: {
-  edition: Edition; weapons: Weapon<unknown>[]; op?: AnyOperative; pack?: DataPack; selected?: string[]; onToggle?: (id: string) => void;
+  edition: Edition; weapons: Weapon<unknown>[]; op?: AnyOperative; pack?: DataPack; selected?: string[]; onToggle?: (id: string) => void; folds?: boolean;
 }) {
   const { edition, op, pack } = props;
-  const shown = props.selected && !props.onToggle ? props.weapons.filter((w) => props.selected?.includes(w.id)) : props.weapons;
-  if (!shown.length) return null;
+  const [all, setAll] = useState(false);
+  const taken = (w: Weapon<unknown>) => !props.selected || props.selected.includes(w.id);
+  const folds = props.folds && !props.weapons.every(taken);
+  const open = !props.folds || all;
+  const shown = open && (props.folds || props.onToggle) ? props.weapons : props.weapons.filter(taken);
+  const choose = open ? props.onToggle : undefined;
+  if (!props.weapons.length || (!shown.length && !folds)) return null;
   const heads = HEADINGS[edition];
   const label = (w: Weapon<unknown>) => (
     <>
@@ -112,20 +120,27 @@ export function WeaponTable(props: {
       {!!w.cost && ` (${w.cost} pts)`}
     </>
   );
-  const first = (w: Weapon<unknown>) => (props.onToggle ? (
-    <label className="pointer"><input type="checkbox" checked={props.selected?.includes(w.id)} onChange={() => props.onToggle?.(w.id)} /> {label(w)}</label>
+  const first = (w: Weapon<unknown>) => (choose ? (
+    <label className="pointer"><input type="checkbox" checked={props.selected?.includes(w.id)} onChange={() => choose(w.id)} /> {label(w)}</label>
   ) : label(w));
   const cells = (l: Omit<Line, 'name'>) => l.cells.map((c, i) => <td key={i} className="text-center h5 text-nowrap">{c}</td>);
   return (
     <table className="line-top-light w-100">
       <thead>
         <tr>
-          <th scope="col"><h6>Weapons</h6></th>
+          <th scope="col">
+            <h6>
+              Weapons
+              {(folds || all) && (
+                <button type="button" className="kt-plain kt-tap ms-2 small text-decoration-underline" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show chosen' : 'Show all'}</button>
+              )}
+            </h6>
+          </th>
           {heads.map((h) => <th key={h} scope="col" className="text-center" style={{ width: edition === 'kt18' ? '11%' : '14%' }}><h6>{h}</h6></th>)}
         </tr>
       </thead>
       {shown.map((w) => (
-        <tbody key={w.id}>
+        <tbody key={w.id} className={open && props.folds && !taken(w) ? 'kt-nottaken' : undefined}>
           {w.profiles.length === 1 ? (() => {
             const l = line(edition, w.profiles[0], w.name, op, pack);
             return <tr><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
@@ -168,6 +183,8 @@ export interface OpCardProps {
   /** Weapons and options taken; left out, the card lists all of them. */
   selectedWeapons?: string[];
   selectedOptions?: string[];
+  /** Lets the weapons be picked on the card, once all of them are shown. */
+  onWeapon?: (id: string) => void;
   /** Replaces the plain name at the top. */
   heading?: ReactNode;
   /** A line under the heading. */
@@ -201,7 +218,7 @@ export function OpCard(props: OpCardProps) {
               <div className="col p-0"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
             </div>
             {props.status}
-            <div className="pt-1"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} /></div>
+            <div className="pt-1"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} folds={!!props.selectedWeapons} onToggle={props.onWeapon} /></div>
             <NameGrid title="Abilities" rules={own.filter((a) => a.kind !== 'action')} />
             <NameGrid title="Unique Actions" rules={own.filter((a) => a.kind === 'action')} />
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />

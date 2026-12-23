@@ -29,6 +29,12 @@ body:not(.rules-itd) .ritd-only {
 .rules-help {
 	margin-bottom: 0.75em;
 }
+/* On a phone the closed sections are the list of contents */
+@media (max-width: 767.98px) {
+	.rules-toc .rtoc-link:not(.rtoc-page) {
+		display: none;
+	}
+}
 
 /* Sections */
 .rsection {

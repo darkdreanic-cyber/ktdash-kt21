@@ -4,14 +4,18 @@ import { useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
-import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Issue, Kt18Team, Roster, RosterOperative, RuleText, Weapon } from '../../core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Issue, Kt18Operative, Kt18Team, Kt24Operative, Roster, RosterOperative, RuleText, Weapon } from '../../core/types.ts';
 import { EDITION_LABEL, ROSTER_SCHEMA_VERSION } from '../../core/types.ts';
 import { updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
-import { KT18_POINTS_PRESETS, KT18_SPECIALISMS, kt18ModelCost } from '../../rulesets/kt18/index.ts';
-import { KT24_EQUIPMENT_LIMIT } from '../../rulesets/kt24/index.ts';
+import type { CostLine } from '../../rulesets/types.ts';
+import { openWeaponKinds } from '../../rulesets/loadout.ts';
+import { KT18_POINTS_PRESETS, kt18Choices, kt18ModelCost } from '../../rulesets/kt18/index.ts';
+import { isSpecialTeam } from '../../rulesets/kt24/composition.ts';
+import { KT24_EQUIPMENT_LIMIT, isLeader } from '../../rulesets/kt24/index.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
+import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
 import { CardNotes, OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
 import {
   Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, pickFiles, portraitUrl,
@@ -56,6 +60,9 @@ export function useRosters(edition: Edition): Roster[] | undefined {
   return useLiveQuery(() => db.rosters.where('edition').equals(edition).reverse().sortBy('updatedAt'), [edition]);
 }
 
+/** "9 of 10 operatives" */
+const costText = (c: CostLine): string => `${c.value}${c.limit ? ` of ${c.limit}` : ''} ${c.label.toLowerCase()}`;
+
 export function RostersScreen({ edition }: { edition: Edition }) {
   const rosters = useRosters(edition);
   const { teams, loading } = useTeams(edition);
@@ -78,12 +85,14 @@ export function RostersScreen({ edition }: { edition: Edition }) {
       >
         My Rosters
       </TitleBar>
+      <HomeScreenHint />
       {!rosters ? <Loading>Loading Rosters...</Loading> : (
         <div className="p-2">
           {rosters.length ? (
             <>
               <Button kind="primary" onClick={create} disabled={!teams.length}><Icon name="far plus-square" /> New Roster</Button>{' '}
               <Button onClick={importFile}><Icon name="file-import" /> Import Roster File</Button>
+              <BackupReminder />
             </>
           ) : (
             <>
@@ -110,6 +119,7 @@ export function RostersScreen({ edition }: { edition: Edition }) {
 function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; team?: AnyKillTeam; loading: boolean; onRename: () => void }) {
   const rs = ruleset(r.edition);
   const errors = team ? rs.validate(r, team).filter((i) => i.level === 'error').length : 0;
+  const costs = team ? rs.costs(r, team) : [];
   const href = routeHref({ edition: r.edition, page: 'roster', id: r.id });
   const names = r.operatives.map((o) => o.name || (team?.operatives as AnyOperative[] | undefined)?.find((t) => t.id === o.typeId)?.name || 'Operative');
   const menu: MenuItem[] = [
@@ -130,9 +140,9 @@ function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; te
         </div>
         <div className="p-1">{team ? <a href={teamHref(team, r.packId)}>{team.name}</a> : loading ? '…' : 'Kill team not loaded'}</div>
         <div className="p-1">
-          <Badge>{r.operatives.length} operative{r.operatives.length === 1 ? '' : 's'}</Badge>
-          {team && rs.costs(r, team).filter((c) => c.limit).map((c) => (
-            <Badge key={c.key} tone={c.value > (c.limit ?? Infinity) ? 'bad' : undefined}>{c.label}: {c.value}/{c.limit}</Badge>
+          {!team && <Badge>{r.operatives.length} operative{r.operatives.length === 1 ? '' : 's'}</Badge>}
+          {costs.map((c) => (
+            <Badge key={c.key} tone={c.value > (c.limit ?? Infinity) ? 'bad' : undefined}>{costText(c)}</Badge>
           ))}
           {errors > 0 && <Badge tone="bad">{errors} problem{errors > 1 ? 's' : ''}</Badge>}
         </div>
@@ -145,19 +155,29 @@ function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; te
 
 export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams: TeamRef[]; onClose: () => void }) {
   const [name, setName] = useState('');
-  const options = [...teams].sort((a, b) => a.team.name.localeCompare(b.team.name)).map((t) => ({ value: `${t.packId}|${t.team.id}`, label: t.team.name }));
-  const [picked, setPicked] = useState('');
-  const key = picked || (options[0]?.value ?? ''); // the teams may still be loading when this opens
+  const options = [...teams].sort((a, b) => a.team.name.localeCompare(b.team.name))
+    .map((t) => ({ value: `${t.packId}|${t.team.id}`, label: t.team.name, ...(edition === 'kt24' && isSpecialTeam(t.team) && { group: 'Missions & Co-op' }) }));
+  const [key, setKey] = useState('');
+  const [fill, setFill] = useState(true);
+  const rs = ruleset(edition);
+  const [settings, setSettings] = useState(rs.defaultRosterSettings);
+  const [packId, teamId] = key.split('|');
+  const t = teams.find((x) => x.packId === packId && x.team.id === teamId)?.team;
+  const ready = useMemo(() => (t ? rs.fillTeam({ settings, operatives: [] }, t) : []), [rs, settings, t]);
+  const names = new Map<string, number>();
+  for (const ro of ready) {
+    const type = (t?.operatives as AnyOperative[] | undefined)?.find((o) => o.id === ro.typeId)?.name ?? '';
+    names.set(type, (names.get(type) ?? 0) + 1);
+  }
   const create = async () => {
-    const [packId, teamId] = key.split('|');
-    const t = teams.find((x) => x.packId === packId && x.team.id === teamId)?.team;
     if (!t) return;
     const now = nowIso();
     const r: Roster = {
       id: uid('roster'), edition, schemaVersion: ROSTER_SCHEMA_VERSION, name: name || t.name, packId, teamId,
-      operatives: [], equipmentIds: [], settings: ruleset(edition).defaultRosterSettings(), createdAt: now, updatedAt: now,
+      operatives: fill ? ready : [], equipmentIds: [], settings, createdAt: now, updatedAt: now,
     };
     await db.rosters.put(r);
+    void navigator.storage?.persist?.().catch(() => false); // asks the browser not to clear it when space runs low
     onClose();
     openRoster(r);
   };
@@ -166,8 +186,17 @@ export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams
       title="New Roster" icon="far plus-square" onClose={onClose}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={create} disabled={!key}>Create</Button></>}
     >
-      <Select className="p-1" label="Kill Team" value={key} onChange={setPicked} options={options} />
-      <TextInput className="p-1" label="Roster Name" value={name} onChange={setName} placeholder={options.find((o) => o.value === key)?.label} />
+      <Select className="p-1" label="Kill Team" value={key} onChange={setKey} options={[{ value: '', label: 'Choose a kill team' }, ...options]} />
+      <TextInput className="p-1" label="Roster Name" value={name} onChange={setName} placeholder={options.find((o) => o.value === key)?.label ?? 'Same as the kill team'} />
+      {edition === 'kt18' && (
+        <Select className="p-1" label="Points" value={settings.pointsLimit ?? 100} options={KT18_POINTS_PRESETS} onChange={(pointsLimit) => setSettings({ ...settings, pointsLimit })} />
+      )}
+      {ready.length > 0 && (
+        <div className="p-1">
+          <Checkbox checked={fill} onChange={setFill}><strong>Fill my team</strong>: {ready.length} operatives, ready to play</Checkbox>
+          <p className="small m-0 pt-1">{fill ? `${[...names].map(([n, x]) => (x > 1 ? `${x} ${n}` : n)).join(', ')}. You can swap any of them later.` : 'Starts empty, for you to add operatives one by one.'}</p>
+        </div>
+      )}
     </Modal>
   );
 }
@@ -227,13 +256,15 @@ function RosterView({ roster }: { roster: Roster }) {
     return next;
   });
   const add = () => setAdding(true);
+  const rest = rs.fillTeam(roster, team);
+  const fill = () => void updateOps((ops) => [...ops, ...rs.fillTeam({ ...roster, operatives: ops }, team)]);
   const deploy = routeHref({ edition: edition, page: 'dashboard', id: roster.id });
   const issues = rs.validate(roster, team);
   return (
     <>
       <TitleBar
         menu={[
-          { icon: 'far plus-square', label: 'Add Operative', onClick: add },
+          { icon: 'far plus-square', label: 'Operatives', onClick: add },
           { icon: 'edit', label: 'Edit Name', onClick: () => setRenaming(true) },
           { icon: 'dice', label: 'Deploy', href: deploy },
           { icon: 'share-square', label: 'Save Roster File', onClick: () => saveFile(roster) },
@@ -242,7 +273,7 @@ function RosterView({ roster }: { roster: Roster }) {
         ]}
         sub={(
           <>
-            <a href={teamHref(team, roster.packId)}>{team.name}</a> ({rs.costs(roster, team).map((c) => `${c.label}: ${c.value}${c.limit ? `/${c.limit}` : ''}`).join(', ')})
+            <a href={teamHref(team, roster.packId)}>{team.name}</a>{'  '}{rs.costs(roster, team).map((c) => <span key={c.key} className="text-nowrap me-2">{costText(c)}</span>)}
           </>
         )}
       >
@@ -253,8 +284,9 @@ function RosterView({ roster }: { roster: Roster }) {
           </button>
         )}
       </TitleBar>
-      <div className="p-1 d-flex flex-wrap gap-1 align-items-center">
-        <Button kind="primary" onClick={add}><Icon name="far plus-square" /> Add Operative</Button>
+      <div className="p-1 d-flex flex-wrap gap-1 align-items-center justify-content-center">
+        <Button kind="primary" onClick={add}><Icon name="users" /> {roster.operatives.length ? 'Change Operatives' : 'Add Operatives'}</Button>
+        {rest.length > 0 && <Button onClick={fill}><Icon name="magic" /> {roster.operatives.length ? `Fill the Rest (${rest.length})` : 'Fill My Team'}</Button>}
         <a className="btn btn-secondary" href={deploy}><Icon name="dice" /> Deploy</a>
         {edition === 'kt18' && (
           <Select
@@ -263,19 +295,23 @@ function RosterView({ roster }: { roster: Roster }) {
           />
         )}
       </div>
-      {issues.length > 0 && (
+      {issues.length > 0 && roster.operatives.length > 0 && (
         <ul className="list-unstyled px-2 m-0">
           {issues.map((i, n) => <li key={n}><Icon name={ISSUE_ICONS[i.level]} className={i.level === 'error' ? 'text-danger' : i.level === 'warn' ? 'text-warning' : undefined} /> {i.message}</li>)}
         </ul>
       )}
       {!roster.operatives.length && (
-        <Empty>This roster has no operatives yet: <button type="button" className="kt-plain text-decoration-underline" onClick={add}>add one now</button>.</Empty>
+        <Empty>
+          This roster has no operatives yet: {rest.length > 0 && <><button type="button" className="kt-plain text-decoration-underline" onClick={fill}>start with a ready-made team</button> or{' '}</>}
+          <button type="button" className="kt-plain text-decoration-underline" onClick={add}>choose your own</button>.
+        </Empty>
       )}
       <OpGrid>
         {roster.operatives.map((ro, n) => (
           <RosterOpCard
             key={ro.uid} ro={ro} team={team} pack={pack} edition={edition}
             onEdit={() => setEditing(ro.uid)}
+            onWeapon={(w) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, weaponIds: toggled(o.weaponIds, w) } : o)))}
             onNotes={(notes) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, notes } : o)))}
             menu={[
               { icon: 'edit', label: 'Edit Operative', onClick: () => setEditing(ro.uid) },
@@ -292,9 +328,9 @@ function RosterView({ roster }: { roster: Roster }) {
       )}
       <div className="p-2">
         <h3>Notes</h3>
-        <DraftTextarea label="Roster notes" rows={4} value={roster.notes ?? ''} onChange={(notes) => update(() => ({ notes }))} placeholder="Tac ops, plans, painting notes…" />
+        <DraftTextarea label="Roster notes" rows={4} value={roster.notes ?? ''} onChange={(notes) => update(() => ({ notes }))} placeholder={`${edition === 'kt18' ? 'Tactics' : 'Tac ops'}, plans, painting notes…`} />
       </div>
-      {adding && <AddOperative team={team} pack={pack} roster={roster} onClose={() => setAdding(false)} onAdd={(type) => updateOps((ops) => [...ops, rs.newRosterOperative(type)])} />}
+      {adding && <AddOperative team={team} pack={pack} roster={roster} onClose={() => setAdding(false)} onFill={rest.length ? fill : undefined} onAdd={(type) => updateOps((ops) => [...ops, rs.newRosterOperative(type, team)])} onRemove={(type) => updateOps((ops) => withoutOne(ops, type.id))} />}
       {renaming && <RenameRoster roster={roster} onClose={() => setRenaming(false)} />}
       {edited && (
         <EditOperative
@@ -306,7 +342,7 @@ function RosterView({ roster }: { roster: Roster }) {
   );
 }
 
-function RosterOpCard(props: { ro: RosterOperative; team: AnyKillTeam; pack?: DataPack; edition: Edition; menu: MenuItem[]; onEdit: () => void; onNotes: (v: string) => void }) {
+function RosterOpCard(props: { ro: RosterOperative; team: AnyKillTeam; pack?: DataPack; edition: Edition; menu: MenuItem[]; onEdit: () => void; onWeapon: (id: string) => void; onNotes: (v: string) => void }) {
   const { ro, team, pack, edition } = props;
   const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
   if (!type) {
@@ -318,11 +354,10 @@ function RosterOpCard(props: { ro: RosterOperative; team: AnyKillTeam; pack?: Da
     );
   }
   const name = ro.name || type.name;
-  const weapons = type.weapons as Weapon<unknown>[];
-  const open = (['ranged', 'melee'] as const).filter((t) => weapons.some((w) => w.type === t) && !weapons.some((w) => w.type === t && ro.weaponIds.includes(w.id)));
+  const open = openWeaponKinds(edition, team, type, ro);
   return (
     <OpCard
-      edition={edition} op={type} team={team} pack={pack} framed selectedWeapons={ro.weaponIds} selectedOptions={ro.equipmentIds}
+      edition={edition} op={type} team={team} pack={pack} framed selectedWeapons={ro.weaponIds} selectedOptions={ro.equipmentIds} onWeapon={props.onWeapon}
       heading={(
         <div className="d-flex">
           <h2 className="m-0 flex-grow-1 text-break">
@@ -334,7 +369,7 @@ function RosterOpCard(props: { ro: RosterOperative; team: AnyKillTeam; pack?: Da
       )}
       sub={(
         <div className="d-flex justify-content-between">
-          <span>{type.name}</span>
+          <span>{ro.name && type.name}</span>
           {edition === 'kt18' && <span>{ro.specialism && <em>{ro.specialism} · </em>}{kt18ModelCost(team as Kt18Team, ro)} pts</span>}
         </div>
       )}
@@ -347,6 +382,13 @@ function RosterOpCard(props: { ro: RosterOperative; team: AnyKillTeam; pack?: Da
       <CardNotes filled={!!ro.notes}><DraftTextarea label={`Notes on ${name}`} rows={3} value={ro.notes ?? ''} onChange={props.onNotes} /></CardNotes>
     </OpCard>
   );
+}
+
+/** Without the last operative of a type, one that was given a name or notes only if there is no other. */
+function withoutOne(ops: RosterOperative[], typeId: string): RosterOperative[] {
+  const own = ops.filter((o) => o.typeId === typeId);
+  const gone = own.filter((o) => !o.name && !o.notes).at(-1) ?? own.at(-1);
+  return ops.filter((o) => o !== gone);
 }
 
 function toggled(ids: string[], id: string): string[] {
@@ -386,7 +428,7 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
         <div className="d-flex gap-2 align-items-end pt-2">
           <Select
             label="Specialism" className="flex-grow-1" value={ro.specialism ?? ''} onChange={(v) => setRo({ ...ro, specialism: v || undefined })}
-            options={[{ value: '', label: 'None' }, ...(type.specialisms?.length ? type.specialisms : KT18_SPECIALISMS).map((s) => ({ value: s, label: s }))]}
+            options={[{ value: '', label: 'None' }, ...kt18Choices(type as Kt18Operative).map((s) => ({ value: s, label: s }))]}
           />
           <span className="h4 cinzel">{kt18ModelCost(team as Kt18Team, ro)} pts</span>
         </div>
@@ -409,7 +451,10 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
   );
 }
 
-function AddOperative({ team, pack, roster, onClose, onAdd }: { team: AnyKillTeam; pack?: DataPack; roster: Roster; onClose: () => void; onAdd: (t: AnyOperative) => void }) {
+function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: {
+  team: AnyKillTeam; pack?: DataPack; roster: Roster; onClose: () => void; onAdd: (t: AnyOperative) => void; onRemove: (t: AnyOperative) => void; onFill?: () => void;
+}) {
+  const rs = ruleset(roster.edition);
   const [q, setQ] = useState('');
   const [reading, setReading] = useState<AnyOperative | null>(null);
   const counts = useMemo(() => {
@@ -418,13 +463,19 @@ function AddOperative({ team, pack, roster, onClose, onAdd }: { team: AnyKillTea
     return m;
   }, [roster.operatives]);
   const list = (team.operatives as AnyOperative[]).filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const costs = rs.costs(roster, team).filter((c) => c.key !== 'equipment');
   const fireteamName = (id?: string) => team.fireteams?.find((f) => f.id === id)?.name;
   return (
-    <Modal title="Add Operative" icon="far plus-square" sub={`${roster.name}: ${roster.operatives.length} operatives`} onClose={onClose} footer={<Button onClick={onClose}>Done</Button>}>
+    <Modal
+      title="Operatives" icon="users" sub={<span role="status">{costs.map(costText).join(', ')}</span>} onClose={onClose}
+      footer={<>{onFill && <Button onClick={onFill}><Icon name="magic" /> {roster.operatives.length ? 'Fill the Rest' : 'Fill My Team'}</Button>}<Button kind="primary" onClick={onClose}>Done</Button></>}
+    >
       <TextInput className="pb-1" type="search" label="Search operatives" hideLabel value={q} onChange={setQ} placeholder="Search" />
+      {team.composition && <details className="pb-1"><summary className="pointer">Who you can take</summary><Composition team={team} /></details>}
       {list.map((o) => {
         const n = counts.get(o.id) ?? 0;
-        const facts = [fireteamName(o.fireteamId), roster.edition === 'kt18' && `${o.cost ?? 0} pts`, `${n} taken${o.max ? `, max ${o.max}` : ''}`].filter(Boolean).join(' · ');
+        const max = rs.typeLimit?.(o, team);
+        const facts = [roster.edition === 'kt24' && isLeader(o as Kt24Operative) && 'Leader', fireteamName(o.fireteamId), roster.edition === 'kt18' && `${o.cost ?? 0} pts`].filter(Boolean).join(' · ');
         return (
           <div key={o.id} className="line-top-light d-flex align-items-center gap-2 py-1">
             <img src={portraitUrl(o.portrait, team.portrait)} alt="" loading="lazy" width="48" height="48" style={{ objectFit: 'cover', objectPosition: '50% 0%' }} />
@@ -432,7 +483,11 @@ function AddOperative({ team, pack, roster, onClose, onAdd }: { team: AnyKillTea
               <span className="h6 cinzel d-block m-0">{o.name}</span>
               <span className="small">{facts}</span>
             </button>
-            <Button small kind={o.max && n >= o.max ? 'secondary' : 'primary'} onClick={() => onAdd(o)}><Icon name="plus" /><span className="visually-hidden">Add {o.name}</span></Button>
+            <div className="kt-stepper">
+              <Button disabled={!n} onClick={() => onRemove(o)}><Icon name="minus" /><span className="visually-hidden">Remove {o.name}</span></Button>
+              <output className={max && n > max ? 'text-danger' : undefined}>{n}{max ? ` of ${max}` : ''}</output>
+              <Button kind={max && n >= max ? 'secondary' : 'primary'} onClick={() => onAdd(o)}><Icon name="plus" /><span className="visually-hidden">Add {o.name}</span></Button>
+            </div>
           </div>
         );
       })}

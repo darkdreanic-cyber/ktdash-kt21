@@ -335,6 +335,34 @@ span[ng-click^="updateOpW"] {
 	min-width: 0;
 }
 
+/* Weapons a card lists under "Show all" that the operative doesn't have */
+.kt-nottaken td {
+	opacity: 0.6;
+}
+
+/* Activated, on the dashboard's cards */
+.kt-check {
+	width: 22px;
+	height: 22px;
+	flex-shrink: 0;
+}
+
+/* - 2 + in the Operatives list */
+.kt-stepper {
+	display: flex;
+	align-items: center;
+	flex: none;
+}
+.kt-stepper .btn {
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+}
+.kt-stepper output {
+	min-width: 2.2rem;
+	text-align: center;
+}
+
 /* Plain-text print page */
 .printplain h2 {
 	margin-bottom: 0.25rem;

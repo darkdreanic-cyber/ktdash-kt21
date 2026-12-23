@@ -646,3 +646,43 @@ button.kt-clear:focus-visible {
 		color: #000;
 	}
 }
+
+/* The score of a game folds away on phones, so the operatives are in sight */
+.kt-score {
+	display: flex;
+}
+button.kt-score-open {
+	display: none;
+	width: 100%;
+}
+@media (max-width: 767.98px) {
+	.kt-score:not(.kt-open) {
+		display: none;
+	}
+	button.kt-score-open {
+		display: block;
+	}
+}
+
+/* Weapons a card lists under "Show all" that the operative doesn't have. */
+.kt-nottaken td {
+  opacity: .6;
+}
+
+/* − 2 of 4 + */
+.kt-stepper {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.kt-stepper .btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+
+.kt-stepper output {
+  min-width: 3.4rem;
+  text-align: center;
+}
