@@ -1,101 +1,18 @@
+// The KT21 Rules page: one file per group of sections in rules/, written by scripts/import/kt21-rules.ts.
 import type { RuleBook } from '../types.ts';
+import { ACTIONS } from './rules/actions.ts';
+import { CORE } from './rules/core.ts';
+import { EXTRAS } from './rules/extras.ts';
+import { FIRST_GAME } from './rules/first-game.ts';
+import { KILLZONES } from './rules/killzones.ts';
+import { MISSIONS } from './rules/missions.ts';
+import { TERRAIN } from './rules/terrain.ts';
 
-// Short summaries written for this app. Check your own Core Book and balance dataslates for exact wording.
 export const KT21_RULES: RuleBook = {
-  addOns: [],
-  source: 'Short summaries written for this app. Your Core Book, FAQs and balance dataslates take precedence.',
-  sections: [
-  {
-    id: 'roster',
-    title: 'Kill team selection',
-    icon: 'users',
-    hint: 'Fire teams, leader and equipment points',
-    kind: 'defs',
-    items: [
-      { key: 'bespoke-and-compendium-teams', name: 'Bespoke and compendium teams', text: ['Bespoke teams list their operatives directly. Compendium teams are built from one or more fire teams; the kill team\'s composition text says how many.'] },
-      { key: 'leader', name: 'Leader', text: ['Matched play teams normally include one LEADER operative; doing so adds 2 CP to the starting pool.'] },
-      { key: 'equipment', name: 'Equipment', text: ['Up to 10 equipment points (EP) per battle. An operative can\'t take the same item twice. Rare equipment is limited further in Spec Ops.'] },
-    ],
-  },
-  {
-    id: 'sequence',
-    title: 'Turning point',
-    icon: 'sync-alt',
-    hint: 'Initiative, Strategy and Firefight phases',
-    kind: 'defs',
-    items: [
-      { key: 'initiative-phase', name: 'Initiative phase', text: ['Ready every operative, then roll off. On a tie, the player who didn\'t have initiative last turning point takes it.'] },
-      { key: 'strategy-phase', name: 'Strategy phase', text: ['Each player gains 1 CP. Starting with the player with initiative, alternate using strategic ploys until both pass.'] },
-      { key: 'firefight-phase', name: 'Firefight phase', text: ['Alternate activating ready operatives (group activation lets some teams activate several at once). Each activation spends APL on actions.'] },
-      { key: 'battle-length', name: 'Battle length', text: ['Four turning points.'] },
-    ],
-  },
-  {
-    id: 'orders',
-    title: 'Orders and actions',
-    icon: 'flag',
-    hint: 'Engage and Conceal, movement and shapes',
-    kind: 'defs',
-    items: [
-      { key: 'engage', name: 'Engage', text: ['The operative can act freely and is a valid target when visible.'] },
-      { key: 'conceal', name: 'Conceal', text: ['The operative can\'t Shoot or Charge (unless a rule says otherwise) and isn\'t a valid target while in cover.'] },
-      { key: 'movement', name: 'Movement', text: ['Normal Move up to M; Dash moves ■ (3"); Charge moves M plus ● and must end within engagement range ▲ of an enemy; Fall Back costs 2 AP.'] },
-      { key: 'shapes', name: 'Shapes', text: ['▲ 1", ● 2", ■ 3", ⬟ 6".'] },
-    ],
-  },
-  {
-    id: 'shooting',
-    title: 'Shooting and fighting',
-    icon: 'crosshairs',
-    hint: 'Attack and defence dice, obscured, fights, injured',
-    kind: 'defs',
-    items: [
-      { key: 'attack-dice', name: 'Attack dice', text: ['Roll A dice; each result at or above BS is a normal hit, a 6 is a critical hit, a 1 always fails.'] },
-      { key: 'defence-dice', name: 'Defence dice', text: ['The target rolls DF dice; at or above SV is a normal save, a 6 is a critical save. In cover, one die is retained as a normal save without rolling.'] },
-      { key: 'saves-vs-hits', name: 'Saves vs hits', text: ['A normal save cancels a normal hit; a critical save cancels any hit; two normal saves cancel a critical hit. Remaining hits deal normal/critical damage.'] },
-      { key: 'obscured', name: 'Obscured', text: ['Heavy terrain that a cover line crosses, more than ● from the target and with the shooter not within ▲ of it. An obscured operative can\'t be selected as a target.'] },
-      { key: 'fight', name: 'Fight', text: ['Both roll attack dice. Starting with the attacker, alternate resolving one success: strike to deal damage or parry to cancel an enemy success (critical parries can cancel anything).'] },
-      { key: 'injured', name: 'Injured', text: ['Below half starting wounds, an operative moves ● (2") less and its BS/WS worsen by 1.'] },
-    ],
-  },
-  {
-    id: 'weapon-rules',
-    title: 'Weapon special rules',
-    icon: 'fire',
-    hint: 'Weapon special rules from APx to Unwieldy',
-    kind: 'table',
-    items: [
-      { key: 'apx', name: 'APx', text: ['The target rolls x fewer defence dice.'] },
-      { key: 'px', name: 'Px', text: ['If any critical hit is retained, the weapon gains APx.'] },
-      { key: 'lethal-x', name: 'Lethal x+', text: ['Critical hits on x or better.'] },
-      { key: 'rending', name: 'Rending', text: ['If any critical hit is retained, one normal hit becomes critical.'] },
-      { key: 'mwx', name: 'MWx', text: ['Each retained critical hit also inflicts x mortal wounds.'] },
-      { key: 'balanced-ceaseless-relentless', name: 'Balanced / Ceaseless / Relentless', text: ['Re-roll one attack die / re-roll attack dice showing 1 / re-roll any attack dice.'] },
-      { key: 'brutal', name: 'Brutal', text: ['The opponent can only parry with critical successes.'] },
-      { key: 'stun', name: 'Stun', text: ['Critical hits reduce the target\'s APL (shooting and fighting work differently).'] },
-      { key: 'heavy', name: 'Heavy', text: ['Can\'t be used in an activation in which the operative moved (other than limited exceptions).'] },
-      { key: 'hot', name: 'Hot', text: ['Attack dice results of 1 hurt the shooter.'] },
-      { key: 'indirect-no-cover', name: 'Indirect / No Cover', text: ['Targets are not treated as in cover / can\'t retain cover saves.'] },
-      { key: 'limited', name: 'Limited', text: ['Usable once per battle.'] },
-      { key: 'silent', name: 'Silent', text: ['Can shoot while on a Conceal order.'] },
-      { key: 'blast-x-torrent-x', name: 'Blast x / Torrent x', text: ['Also attack other operatives within x of the target (Torrent chains from each target).'] },
-      { key: 'splash-x-reap-x', name: 'Splash x / Reap x', text: ['Critical hits/strikes inflict x mortal wounds on other operatives nearby.'] },
-      { key: 'fusillade', name: 'Fusillade', text: ['Split the attack dice between targets close together.'] },
-      { key: 'unwieldy', name: 'Unwieldy', text: ['Costs an extra AP to shoot.'] },
-    ],
-  },
-  {
-    id: 'scoring',
-    title: 'Matched play scoring',
-    icon: 'trophy',
-    hint: 'Primary, Tac Ops, painted and ploys',
-    kind: 'defs',
-    items: [
-      { key: 'primary', name: 'Primary', text: ['Mission objectives, up to 12 VP.'] },
-      { key: 'tac-ops', name: 'Tac Ops', text: ['Three Tac Ops chosen from your archetype (one may be a faction Tac Op), up to 2 VP each.'] },
-      { key: 'painted', name: 'Painted', text: ['2 VP if every operative on the roster is painted to a battle-ready standard. 20 VP maximum.'] },
-      { key: 'ploys', name: 'Ploys', text: ['Each ploy can be used once per turning point, except Command Re-roll.'] },
-    ],
-  },
-  ],
+  sections: [...FIRST_GAME, ...CORE, ...ACTIONS, ...TERRAIN, ...MISSIONS, ...KILLZONES, ...EXTRAS],
+  addOns: [{ id: 'itd', label: 'Into the Dark rules', badge: 'ITD', hint: 'Show the Into the Dark (Gallowdark) rules' }],
+  source: 'From **The Kill Team \'21 Reference** (v1.1) and its **Into the Dark add-on** (v1.2), summaries of the Kill Team 2021 rules, updated with the '
+    + 'Core Rules update 2.1 and the Q2 2024 Balance Dataslate; the community Critical Ops, Spec Ops quick reference, Allied Games and house rules sheets; '
+    + 'the terrain keys of the Turning Point Tactics and CYRAC map packs; **L.O.S. rules for humans** (BoldlyRolling); and White Dwarf 476 (Sentries), '
+    + '478 (Killzone Register) and 495 (Jungle Warfare). You need the official rules to play.',
 };
