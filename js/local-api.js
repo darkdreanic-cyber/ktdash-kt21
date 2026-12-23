@@ -326,6 +326,7 @@
 			basesize: base.basesize,
 			specialisms: base.specialisms,
 			curW: o.curW,
+			maxW: o.maxW,
 			activated: o.activated,
 			oporder: o.oporder,
 			hidden: o.hidden,
@@ -471,8 +472,10 @@
 		};
 	}
 
+	// maxW: the maximum Wounds that curW was counted against (+Wounds equipment included). Rosters saved by
+	// older versions of the site do not have it, and it stays away until js/app.js has worked it out.
 	function newOpRecord(src) {
-		return {
+		var rec = {
 			userid: USERID,
 			rosterid: str(src.rosterid),
 			rosteropid: str(src.rosteropid),
@@ -495,6 +498,8 @@
 			isinjured: int(src.isinjured),
 			rested: int(src.rested)
 		};
+		if (int(src.maxW) > 0) rec.maxW = int(src.maxW);
+		return rec;
 	}
 
 	var ROSTER_UPDATE_FIELDS = {
@@ -503,7 +508,7 @@
 	};
 
 	var OP_UPDATE_FIELDS = {
-		opname: str, wepids: str, eqids: str, curW: int, notes: str, activated: int, hidden: int, xp: int,
+		opname: str, wepids: str, eqids: str, curW: int, maxW: int, notes: str, activated: int, hidden: int, xp: int,
 		oporder: str, specialism: str, isinjured: int, rested: int, seq: int
 	};
 
@@ -875,6 +880,7 @@
 			var base = opByKey[o.factionid + '/' + o.killteamid + '/' + o.fireteamid + '/' + o.opid];
 			if (base) {
 				o.curW = /^\s*\d+\s*$/.test(str(base.W)) ? int(base.W) : 0;
+				o.maxW = o.curW;
 			}
 			db.operatives.push(o);
 			indexDb();
@@ -902,7 +908,7 @@
 		var order = q.order || 'engage';
 		opsOfRoster(r.rosterid).forEach(function (o) {
 			var base = opByKey[o.factionid + '/' + o.killteamid + '/' + o.fireteamid + '/' + o.opid];
-			o.curW = base ? int(base.W) : o.curW;
+			if (base) o.curW = o.maxW = int(base.W);
 			o.oporder = order;
 			o.activated = 0;
 			o.isinjured = 0;
