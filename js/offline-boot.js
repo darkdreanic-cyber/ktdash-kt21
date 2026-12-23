@@ -70,8 +70,8 @@
 				console.warn('KTDash Offline: pictures not saved ahead', e);
 			});
 		}
-		// Maps and About belong to every edition, and a print page is only printed
-		if (!/\/(maps|about|printcards|printroster)(\.html)?$/.test(location.pathname)) send(KTLocal.picturesOf());
+		// Maps, About and Names (name.html) belong to every edition, and a print page is only printed
+		if (!/\/(maps|about|name|printcards|printroster)(\.html)?$/.test(location.pathname)) send(KTLocal.picturesOf());
 
 		var sent = 0;
 		var timer = null;

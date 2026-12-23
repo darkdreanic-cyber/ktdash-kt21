@@ -438,7 +438,7 @@ test('kt21: a Kill Team 2021 page asks for the 65 Factions pictures; shared and 
     assert.equal(p.sent[0].urls.length, 65);
     assert.ok(p.sent[0].urls.every((u) => u.startsWith(`${SITE}img/portraits/`)));
   }
-  for (const name of ['maps.html', 'about.html', 'about', 'printcards.html', 'printroster.html']) {
+  for (const name of ['maps.html', 'about.html', 'about', 'name.html', 'printcards.html', 'printroster.html']) {
     const p = await boot(name);
     await p.start();
     await p.pass(5000);
