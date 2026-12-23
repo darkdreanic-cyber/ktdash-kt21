@@ -85,7 +85,7 @@ fight estimate. KT18 maths is in `src/rulesets/kt18/combat.ts`.
 
 ```ts
 RuleBook    { sections: RuleSection[]; addOns: { id; label; badge; hint }[]; source }
-RuleSection { id; title; icon; hint; kind: defs|steps|phases|actions|table|tokens; intro?; note?; addOn?; folded?; draw?; check?; grid?; items: RuleItem[] }
+RuleSection { id; title; icon; hint; kind: defs|steps|phases|actions|table|tokens|distances; intro?; note?; addOn?; folded?; draw?; check?; grid?; items: RuleItem[] }
 RuleItem    { key; name; text?: string[]; cost?; img?: string[]; grid?; addOn?; extra?: { addOn; text }; noDraw? }
 RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answers: { label; next; add? }[] } | result { result: yes|no; title; text }> }
 ```
@@ -93,6 +93,9 @@ RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answe
 - `key` and section `id` share one namespace per edition; links and addresses (`#kt24/rules/<key>`) use them, so renaming one breaks bookmarks.
 - Explain each rule once and link to it elsewhere. Keep entries short: sections run in columns, so one long entry or table leaves a gap beside it.
 - `folded` sections start closed: long ones to look things up in (killzones, tac ops, campaigns).
-- Markup in the text (`src/core/markup.ts`): `**bold**`, `[words|key]`, `[key]`, `[words|page:dice]`.
+- Markup in the text (`src/core/markup.ts`): `**bold**`, `[words|key]`, `[key]`, `[words|page:dice]`, `{triangle|1"}`.
+  - `{name|words}` is a named symbol: the page draws it (`ui/components/Shapes.tsx` has `triangle`, `circle`, `square` and `pentagon`; another name shows its words), with the words as its tooltip. Search and plain text use the words, so give it what it stands for, such as the inches. It can't go inside bold or a link's words.
+  - A page link may name a part of the page: `[words|page:maps/random]`, `[words|page:maps/search=Sentries]`. Only the published site's map tool uses it (`random`, `library`, `templates`, `search=words`, written unencoded); other links ignore it.
+- `distances` sections are one line of short entries, a name and its value; the entry with the key `engagement-range` gets a line of its own.
 - `addOn` marks what belongs to an expansion: the page has a checkbox for each. `extra` is what an expansion changes about a core rule.
 - `tests/rules.test.ts` checks keys, links, tables, pictures and icons, and that no edition uses another's terms.

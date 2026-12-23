@@ -8,7 +8,7 @@ const KTDASH = resolve(import.meta.dirname, '..');
 const SHARED = [
   'css/bootstrap.min.css', 'css/styles.css', 'css/offline.css', 'css/rules.css',
   'vendor/fontawesome', 'vendor/fonts', 'img/icons', 'img/portraits', 'img/painting', 'img/noimg.jpg', 'img/homesplash_5.jpg',
-  'img/tokens/kt18', 'img/tokens/kt24',
+  'img/tokens',
 ];
 const STYLES = [
   'css/bootstrap.min.css', 'vendor/fontawesome/css/all.min.css', 'vendor/fonts/fonts.css', 'css/styles.css', 'css/offline.css', 'css/rules.css',

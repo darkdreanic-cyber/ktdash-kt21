@@ -286,6 +286,15 @@ body:has(dialog[open]) {
 		color: #ea7a4f;
 	}
 }
+/* css/rules.css sets the engagement range apart by its id; the app's ids start with rule- */
+#rule-engagement-range {
+	flex-basis: 100%;
+	font-size: 0.9em;
+}
+#rule-engagement-range .rdist-value {
+	font-weight: 400;
+	font-style: italic;
+}
 .rsection-head h2 {
 	display: inline;
 	margin: 0;
