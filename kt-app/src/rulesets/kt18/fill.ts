@@ -2,7 +2,7 @@
 import type { Kt18Operative, Kt18Team, RosterOperative } from '../../core/types.ts';
 import { uid } from '../../core/ids.ts';
 import { startingWeaponIds } from '../../core/roster.ts';
-import { missingFrom, readStarter, type Starter } from '../starters.ts';
+import { missingFrom, readStarter, withPackNames, type Starter } from '../starters.ts';
 import { KT18_STARTERS } from './starters.ts';
 
 /** A Leader and three others. */
@@ -14,7 +14,14 @@ type CostOf = (ro: RosterOperative) => number;
 export function kt18Fill(team: Kt18Team, had: RosterOperative[], limit: number, maxModels: number, costOf: CostOf): RosterOperative[] {
   const text = KT18_STARTERS[team.name];
   if (!text) return [];
-  const [all, fillers] = text.split('|').map((t) => readStarter(t, team.operatives));
+  let read: Starter<Kt18Operative>[][];
+  try {
+    const cards = team.operatives.map(withPackNames);
+    read = text.split('|').map((t) => readStarter(t, cards));
+  } catch {
+    return []; // the cards no longer fit the text: no ready-made team to offer, but the page still opens
+  }
+  const [all, fillers] = read;
   const core = missingFrom(all, had.map((o) => team.operatives.find((t) => t.id === o.typeId))).map((s) => () => model(s));
   const more = fillers.map((s) => () => model(s));
   const count = (typeId: string) => out.filter((o) => o.typeId === typeId).length;

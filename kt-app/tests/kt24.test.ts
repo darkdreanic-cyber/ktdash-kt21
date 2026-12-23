@@ -138,6 +138,25 @@ test('a re-split after CP was spent never goes below 0', () => {
   assert.match(fixed.log.at(-1)!.msg, /already spent$/);
 });
 
+test('correcting initiative twice hands out no free CP when the CP to give back was spent', () => {
+  const withCp = (m: MatchState, a: number, b: number): MatchState => ({ ...m, sides: [{ ...m.sides[0], cp: a }, { ...m.sides[1], cp: b }] });
+  let m = withCp(kt24SetInitiative(secondTurn(), 0), 4, 0);
+  for (let i = 0; i < 3; i++) {
+    m = kt24SetInitiative(m, 1);
+    assert.deepEqual(cps(m), [5, 0]);
+    m = kt24SetInitiative(m, 0);
+    assert.deepEqual(cps(m), [4, 0]);
+  }
+  // CP gained in between is kept
+  m = kt24SetInitiative(withCp(kt24SetInitiative(m, 1), 5, 2), 0);
+  assert.deepEqual(cps(m), [4, 2]);
+  // What could not be given back is not carried into the next turning point
+  m = kt24SetInitiative(withCp(m, 4, 0), 1);
+  m = withCp(steps(m, 2), 3, 3);
+  m = kt24SetInitiative(kt24SetInitiative(m, 1), 0);
+  assert.deepEqual(cps(m), [4, 5]);
+});
+
 test('without automatic CP, and in a game from before the correction, only the flag moves', () => {
   let m = secondTurn(false);
   const before = cps(m);

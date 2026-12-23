@@ -16,9 +16,10 @@ import { routeHref } from '../../store/route.ts';
 import { usePlayerName, useSettings } from '../../store/settings.ts';
 import { Calculator } from '../components/Calculator.tsx';
 import { OpCard, OpGrid, cardNames } from '../components/Datacard.tsx';
+import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { teamKey } from '../components/UnitPicker.tsx';
 import {
-  Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, cx, type TabOption,
+  Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, cx, type MenuItem, type TabOption,
 } from '../components/ui.tsx';
 import { equipmentFor, teamHref, useTitle } from '../hooks.ts';
 import { EquipmentList, PloyColumns } from './Factions.tsx';
@@ -100,29 +101,53 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
             <Select className="pb-2" label="Opponent's Roster" value={b} onChange={setB} options={[{ value: '', label: '(not tracked)' }, ...list]} />
           </div>
         </div>
-        {chosen.map((r) => <RosterCheck key={r.id} roster={r} />)}
+        {chosen.map((r) => (
+          <ErrorBoundary
+            key={r.id} resetKey={r}
+            fallback={() => (
+              <div className="pb-2">
+                <Icon name="exclamation-triangle" className="text-warning" /> <strong>{r.name}</strong> can't be checked: part of it is damaged.
+                {' '}<a href={routeHref({ edition, page: 'roster', id: r.id })}>Open the roster</a>
+              </div>
+            )}
+          >
+            <RosterCheck roster={r} />
+          </ErrorBoundary>
+        ))}
         <Button kind="primary" onClick={begin}><Icon name="dice" /> Start Game</Button>
         <br /><br />
         <h2 className="line-top-light pt-2">Saved Games</h2>
         {!matches.length && <p>No saved games for this edition.</p>}
         <div className="row">
-          {matches.map((m) => (
-            <div key={m.id} className="col-12 col-md-6 p-1">
-              <div className="card darkcard h-100">
-                <div className="orange d-flex p-1">
-                  <h4 className="m-0 flex-grow-1 text-break"><a href={routeHref({ edition, page: 'dashboard', id: m.id })}>{m.title}</a></h4>
-                  <Menu label={`More for ${m.title}`} items={[{ icon: 'trash-alt', label: 'Delete Game', onClick: () => void remove(m) }]} />
-                </div>
-                <div className="p-1">{m.sides[0].name} {rs.totalVp(m, 0)} - {rs.totalVp(m, 1)} {m.sides[1].name}</div>
-                <div className="small p-1">
-                  {m.finished ? 'Finished' : m.turn === 0 ? 'Setup' : `${rs.turnLabel} ${m.turn} · ${m.phase}`} · {new Date(m.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
-                </div>
+          {matches.map((m) => {
+            const menu = [{ icon: 'trash-alt', label: 'Delete Game', onClick: () => void remove(m) }];
+            return (
+              <div key={m.id} className="col-12 col-md-6 p-1">
+                <ErrorBoundary resetKey={m} fallback={() => <BrokenCard name={m.title} what="game" menu={menu} />}>
+                  <SavedGame match={m} menu={menu} />
+                </ErrorBoundary>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </>
+  );
+}
+
+function SavedGame({ match: m, menu }: { match: MatchState; menu: MenuItem[] }) {
+  const rs = ruleset(m.edition);
+  return (
+    <div className="card darkcard h-100">
+      <div className="orange d-flex p-1">
+        <h4 className="m-0 flex-grow-1 text-break"><a href={routeHref({ edition: m.edition, page: 'dashboard', id: m.id })}>{m.title}</a></h4>
+        <Menu label={`More for ${m.title}`} items={menu} />
+      </div>
+      <div className="p-1">{m.sides[0].name} {rs.totalVp(m, 0)} - {rs.totalVp(m, 1)} {m.sides[1].name}</div>
+      <div className="small p-1">
+        {m.finished ? 'Finished' : m.turn === 0 ? 'Setup' : `${rs.turnLabel} ${m.turn} · ${m.phase}`} · {new Date(m.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+      </div>
+    </div>
   );
 }
 
@@ -162,7 +187,7 @@ function useSides(match: MatchState): SideData[] {
 type TrackerTab = 'ops' | 'ploys' | 'equipment' | 'tacops' | 'notes';
 
 function Tracker({ match }: { match: MatchState }) {
-  const { apply, undo, redo, past, future, close } = useMatch();
+  const { apply, undo, redo, past, future, close, unsaved, retry } = useMatch();
   const sides = useSides(match);
   const rs = ruleset(match.edition);
   const [side, setSide] = useState<Side>(0);
@@ -258,10 +283,12 @@ function Tracker({ match }: { match: MatchState }) {
           {!ops.length && <Empty>Operatives aren't tracked for this side.</Empty>}
           <OpGrid>
             {ops.map((o, n) => (
-              <TrackedOp
-                key={o.uid} index={n} match={match} op={o} taken={live?.operatives.find((r) => `${o.side}-${r.uid}` === o.uid) ?? o} team={team} pack={pack} folded={folded.has(o.uid)}
-                onFold={() => setFolded((f) => { const next = new Set(f); if (!next.delete(o.uid)) next.add(o.uid); return next; })}
-              />
+              <ErrorBoundary key={o.uid} resetKey={o} fallback={() => <BrokenCard name={o.name} what="operative" />}>
+                <TrackedOp
+                  index={n} match={match} op={o} taken={live?.operatives.find((r) => `${o.side}-${r.uid}` === o.uid) ?? o} team={team} pack={pack} folded={folded.has(o.uid)}
+                  onFold={() => setFolded((f) => { const next = new Set(f); if (!next.delete(o.uid)) next.add(o.uid); return next; })}
+                />
+              </ErrorBoundary>
             ))}
           </OpGrid>
         </>
@@ -285,6 +312,12 @@ function Tracker({ match }: { match: MatchState }) {
       {dialog === 'dice' && <Modal title="Dice Calculator" icon="dice-d6" onClose={() => setDialog(null)}><Calculator edition={match.edition} start={[keyOf(side), keyOf((1 - side) as Side)]} /></Modal>}
       {dialog === 'name' && (
         <PlayerName name={s.name} onClose={() => setDialog(null)} onSave={(name) => { if (name !== s.name) apply((m) => updateSide(m, side, (x) => ({ ...x, name }))); }} />
+      )}
+      {unsaved && (
+        <div className="kt-unsaved" role="alert">
+          <span><Icon name="exclamation-triangle" className="text-warning" /> This game is not being saved. Keep this page open: every change tries again.</span>
+          <Button onClick={retry}>Try Again</Button>
+        </div>
       )}
     </>
   );

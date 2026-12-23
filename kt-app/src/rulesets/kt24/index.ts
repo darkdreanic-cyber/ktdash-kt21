@@ -3,7 +3,7 @@ import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, starti
 import { uid } from '../../core/ids.ts';
 import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
-import { missingFrom, readStarter } from '../starters.ts';
+import { missingFrom, readStarter, withPackNames, type Starter } from '../starters.ts';
 import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
 import { KT24_STARTERS } from './starters.ts';
 import { KT24_START_CP, killOpVp, kt24CpWaiting, kt24KillGrades, primaryBonus } from './game.ts';
@@ -87,12 +87,20 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   newRosterOperative(type, team) {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingLoadout(type, team), equipmentIds: [] };
   },
-  fillTeam(roster, team) {
-    const text = KT24_STARTERS[team.name];
+  fillTeam(roster, edited) {
+    const text = KT24_STARTERS[edited.name];
     if (!text) return [];
+    let team: Kt24Team;
+    let starter: Starter<Kt24Operative>[];
+    try {
+      team = { ...edited, operatives: edited.operatives.map(withPackNames) };
+      starter = readStarter(text, team.operatives);
+    } catch {
+      return []; // the cards no longer fit the text: no ready-made team to offer, but the page still opens
+    }
     const have = roster.operatives.map((o) => typeOf(team, o.typeId));
     const led = have.some(isLeader);
-    const missing = missingFrom(readStarter(text, team.operatives), have).filter((s) => !(led && isLeader(s.type)));
+    const missing = missingFrom(starter, have).filter((s) => !(led && isLeader(s.type)));
     const size = teamSize(team)?.count ?? Infinity;
     const added: Kt24Operative[] = [];
     return missing.flatMap(({ type, weaponIds }) => {
