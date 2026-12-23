@@ -14,6 +14,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit && tsc -p tsconfig.scripts.json",
     "test": "node --test \"tests/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test",
+    "check:sw": "node scripts/site-sw.ts --check",
     "import": "node scripts/import/run.ts",
     "import:kt24-ocr": "python tools/kt24_ocr.py data-raw/kt24-ocr",
     "cap:sync": "npm run build && cap sync",

@@ -1,0 +1,64 @@
+# Runs on every push and pull request. A push to main is live within a minute, so this is what says a change is safe.
+name: check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kt-app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: KTDash's scripts and data files parse
+        run: |
+          for f in ../js/*.js ../sw.js ../data/kt21.js ../data/maps.js; do
+            case "$f" in *.min.js) continue ;; esac
+            echo "$f"
+            node --check "$f"
+          done
+
+      - name: No page or offline list points at a missing file
+        run: node scripts/check-links.ts
+
+      - name: No file over 5 MB, no tree over 600 MB
+        run: |
+          git -C .. ls-tree -r -l HEAD | awk '
+            $4 > 5 * 1048576 { print "Over 5 MB: " $0; bad = 1 }
+            { total += $4 }
+            END {
+              printf "Tree: %d files, %.1f MB\n", NR, total / 1048576
+              if (total > 600 * 1048576) { print "The tree is over 600 MB"; bad = 1 }
+              exit bad
+            }'
+
+      # Work package branches hold source only, so their sw.js and app/ are out of date on purpose
+      - name: sw.js is up to date
+        if: github.ref == 'refs/heads/main'
+        run: npm run check:sw
+
+      # Not proven yet to come out byte for byte the same on Linux, so it reports and doesn't fail
+      - name: app/ is the build of this source (report only)
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          npx vite build --mode site --outDir "$RUNNER_TEMP/app"
+          diff -r "$RUNNER_TEMP/app" ../app
