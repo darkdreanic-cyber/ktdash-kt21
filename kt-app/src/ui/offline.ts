@@ -161,7 +161,8 @@ export async function saveRow(id: string): Promise<void> {
     if (jobs.get(id) !== job) return;
     if (p.finished) return void end(id);
     if (rowOf(id)!.phase === 'stopped') change(id, { phase: 'saving' }); // it was only slow
-    listen(id, job, QUIET);
+    // The worker lives: that goes for a second save too, which waits in its queue behind this one
+    for (const [other, its] of jobs) if (rowOf(other)?.phase === 'saving') listen(other, its, QUIET);
     countSoon();
   }, () => void end(id));
   listen(id, job, QUIET);
