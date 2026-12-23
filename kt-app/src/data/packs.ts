@@ -3,7 +3,7 @@ import { exportSettings, restoreSettings } from '../store/settings.ts';
 import { convertKtdash21, parseKt21Data } from './ktdash21.ts';
 import { db, type OperativeOverride } from '../core/db.ts';
 import { nowIso } from '../core/ids.ts';
-import { migrateMaps, migrateMatch, migratePack, migrateRoster, migrateScheme } from '../core/migrations.ts';
+import { migrateMaps, migrateMatch, migrateOverride, migratePack, migrateRoster, migrateScheme, refuseNewer } from '../core/migrations.ts';
 import type { ColourScheme } from '../core/paint.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, MapsPack, MatchState, PackIndexEntry, Roster } from '../core/types.ts';
 import type { PackNamed } from '../rulesets/starters.ts';
@@ -200,21 +200,60 @@ export async function exportBackup(): Promise<Backup> {
   };
 }
 
-/** Restore everything or, if any record is bad, nothing. */
+/** How many left-out records the message names: it is a toast, read in a few seconds. */
+const LEFT_OUT_NAMED = 3;
+
+/**
+ * Restore what a backup file holds. A record that can be repaired is repaired (core/migrations.ts). One that cannot is left out and named
+ * in the message, and the rest is stored. Nothing at all is stored when the file is cut off or of another kind, or when a record in it was
+ * saved by a newer version of the app. The settings are written last, when everything else is stored.
+ */
 export async function restoreBackup(file: File): Promise<string> {
-  const b = JSON.parse(await file.text()) as Backup;
-  if (b?.kind !== 'kt-app-backup') throw new Error('Not a KT App backup file');
-  const rosters = (b.rosters ?? []).map(migrateRoster);
-  const matches = (b.matches ?? []).map(migrateMatch);
-  const overrides = (b.overrides ?? []).filter((o) => o?.id && o.operative);
-  const schemes = (b.schemes ?? []).map(migrateScheme);
+  let b: Partial<Record<keyof Backup | 'app', unknown>> | null;
+  try {
+    b = JSON.parse(await file.text());
+  } catch {
+    throw new Error('This file cannot be read: it is cut off, or it is not a backup file.');
+  }
+  if (b?.app === 'ktdash-offline-kt21') throw new Error('This is a Kill Team 2021 backup. Restore it on the Kill Team 2021 Settings page.');
+  if (b?.kind !== 'kt-app-backup') throw new Error('This is not a KTDash backup file.');
+  // Before anything else: half of a newer backup would mislead, and a newer record may not pass the checks of this version at all
+  for (const [kind, list] of [['Roster', b.rosters], ['Match', b.matches], ['Colour scheme', b.schemes]] as const) {
+    if (Array.isArray(list)) for (const x of list) refuseNewer(kind, x);
+  }
+  const leftOut: string[] = [];
+  /** The records of one list that can be stored. `label` gives the name a record goes by, if it has one. */
+  const read = <T extends { id: string }>(list: unknown, what: string, check: (x: T) => T, label: (x: Record<string, unknown>) => unknown): T[] => {
+    if (list === undefined || list === null) return []; // a backup from before there were any
+    if (!Array.isArray(list)) {
+      leftOut.push(`every ${what}`);
+      return [];
+    }
+    return list.flatMap((x: T, i) => {
+      try {
+        const record = check(x);
+        if (!record.id) throw new Error('no id');
+        return [record];
+      } catch {
+        const name = x && typeof x === 'object' ? label(x as Record<string, unknown>) : undefined;
+        leftOut.push(typeof name === 'string' && name ? `${what} "${name}"` : `${what} ${i + 1}`);
+        return [];
+      }
+    });
+  };
+  const rosters = read<Roster>(b.rosters, 'roster', migrateRoster, (x) => x.name);
+  const matches = read<MatchState>(b.matches, 'game', migrateMatch, (x) => x.title);
+  const overrides = read<OperativeOverride>(b.overrides, 'datacard edit', migrateOverride, (x) => (x.operative as { name?: unknown } | null)?.name);
+  const schemes = read<ColourScheme>(b.schemes, 'colour scheme', migrateScheme, (x) => x.name);
   await db.transaction('rw', db.rosters, db.matches, db.overrides, db.schemes, async () => {
     await db.rosters.bulkPut(rosters);
     await db.matches.bulkPut(matches);
     await db.overrides.bulkPut(overrides);
     await db.schemes.bulkPut(schemes);
   });
-  restoreSettings(b.settings);
+  restoreSettings(b.settings as Backup['settings']);
   const kt21 = HOSTED && [...rosters, ...matches].some((r) => r.edition === 'kt21') ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
-  return `Restored ${rosters.length} rosters, ${matches.length} games, ${overrides.length} datacard edits and ${schemes.length} colour schemes${kt21}`;
+  const more = leftOut.length > LEFT_OUT_NAMED ? ` and ${leftOut.length - LEFT_OUT_NAMED} more` : '';
+  const damaged = leftOut.length ? `. Left out, because damaged: ${leftOut.slice(0, LEFT_OUT_NAMED).join(', ')}${more}` : '';
+  return `Restored ${rosters.length} rosters, ${matches.length} games, ${overrides.length} datacard edits and ${schemes.length} colour schemes${kt21}${damaged}`;
 }
