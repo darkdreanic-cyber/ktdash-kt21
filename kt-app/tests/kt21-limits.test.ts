@@ -102,6 +102,30 @@ test('an item with a list is offered to every operative in it, and not to a neig
   assert.deepEqual([...clade.roster.operatives].map((op) => listed(clade, op, 'RF')), [false, undefined]);
 });
 
+test('a Battle Honour for one kind of operative is offered to that kind only', () => {
+  const coven = page('CHAOS/WC', [['WC/TZFTR', ''], ['WC/WAR', ''], ['WC/SOR', '']]);
+  const circle = page('NEC/HIER', [['HIER/DM', ''], ['HIER/TECH', '']]);
+  const offered = (p: ReturnType<typeof page>, ids: string) =>
+    [...p.roster.operatives].map((op) => ids.split(' ').filter((id) => listed(p, op, id) === false).join(' '));
+  assert.deepEqual(offered(coven, 'BH-BN BH-WARD BH-UW BH-AU BH-AM BH-MUT BH-SAV'), ['BH-AM BH-MUT BH-SAV', 'BH-WARD BH-UW BH-AU', 'BH-BN']);
+  assert.deepEqual(offered(circle, 'BH-CRY-CON BH-HIER-END'), ['BH-HIER-END', 'BH-CRY-CON BH-HIER-END']);
+});
+
+test('a Battle Honour that is no longer the operative\'s survives an edit until it is unticked', () => {
+  const p = page('CHAOS/WC', [['WC/TZFTR', 'BH-WARD']]);
+  assert.deepEqual([...p.op.equipments].map((e) => e.eqid), ['BH-WARD'], 'the card shows it');
+  assert.equal(listed(p, p.op, 'BH-WARD'), true);
+  p.scope.tempeditop.opname = 'After';
+  p.scope.saveEditOp();
+  assert.deepEqual([p.op.opname, p.op.eqids], ['After', 'BH-WARD']);
+
+  assert.equal(listed(p, p.op, 'BH-WARD'), true);
+  p.scope.tempeditop.equipments.find((e) => e.eqid === 'BH-WARD')!.isselected = false;
+  p.scope.saveEditOp();
+  assert.equal(p.op.eqids, '');
+  assert.equal(listed(p, p.op, 'BH-WARD'), undefined, 'and not offered again');
+});
+
 test('KTOffer.mayTake: a list decides alone; without one, or with an empty one, the two fields do', () => {
   const { mayTake } = page('CHAOS/DAEM', [['PH/FTR', '']]);
   const op = (who: string) => ({ fireteamid: who.split('/')[0], opid: who.split('/')[1] });

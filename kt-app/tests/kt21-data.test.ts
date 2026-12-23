@@ -578,24 +578,68 @@ const LISTS: Record<string, Record<string, string>> = {
   },
 };
 
+/** A team's own items that have a list of operatives. */
+const withList = () => (data.killteams as Raw[])
+  .flatMap((k) => ownItems(k).filter((e) => 'onlyfor' in e).map((e) => ({ k, e, team: `${k.factionid}/${k.killteamid}` })));
+
+function checkList(k: Raw, e: Raw, wanted: string) {
+  const who = `${k.factionid}/${k.killteamid} ${e.eqid}`;
+  assert.deepEqual(e.onlyfor, wanted.split(' '), who);
+  const all = k.fireteams.flatMap((f: Raw) => f.operatives.map((o: Raw) => `${f.fireteamid}/${o.opid}`)) as string[];
+  // Each is an operative of the team, once, in the team's order
+  assert.deepEqual(e.onlyfor, all.filter((x) => e.onlyfor.includes(x)), `${who}: operatives and order`);
+  assert.ok(e.onlyfor.length > 0 && e.onlyfor.length < all.length, `${who}: some, not all`);
+  // A page kept from before the lists then offers it to everyone, and never hides it from someone entitled
+  assert.equal(`${e.fireteamid}/${e.opid}`, '/', `${who}: no other limit`);
+}
+
 test('kt21: the 46 lists of operatives are the ones in this file', () => {
-  const listed = (data.killteams as Raw[]).flatMap((k) => ownItems(k).filter((e) => 'onlyfor' in e).map((e) => ({ k, e, team: `${k.factionid}/${k.killteamid}` })));
+  const listed = withList().filter(({ e }) => e.eqcategory !== 'Battle Honour'); // those are in the next test
   const wanted = Object.entries(LISTS).flatMap(([team, items]) => Object.keys(items).map((id) => `${team} ${id}`));
   assert.equal(wanted.length, 46);
   assert.deepEqual(listed.map(({ team, e }) => `${team} ${e.eqid}`).sort(), wanted.sort());
   for (const { k, e, team } of listed) {
-    const who = `${team} ${e.eqid}`;
-    assert.deepEqual(e.onlyfor, LISTS[team][e.eqid].split(' '), who);
-    const all = k.fireteams.flatMap((f: Raw) => f.operatives.map((o: Raw) => `${f.fireteamid}/${o.opid}`)) as string[];
-    // Each is an operative of the team, once, in the team's order
-    assert.deepEqual(e.onlyfor, all.filter((x) => e.onlyfor.includes(x)), `${who}: operatives and order`);
-    assert.ok(e.onlyfor.length > 0 && e.onlyfor.length < all.length, `${who}: some, not all`);
-    // A page kept from before the lists then offers it to everyone, and never hides it from someone entitled
-    assert.equal(`${e.fireteamid}/${e.opid}`, '/', `${who}: no other limit`);
-    // Not on a Battle Honour: forOp() in js/specops.js reads the two fields only
-    assert.ok(['Equipment', 'Rare Equipment'].includes(e.eqcategory), `${who}: ${e.eqcategory}`);
+    checkList(k, e, LISTS[team][e.eqid]);
+    // So no Battle Scar either
+    assert.ok(['Equipment', 'Rare Equipment'].includes(e.eqcategory), `${team} ${e.eqid}: ${e.eqcategory}`);
   }
   assert.ok(shared.every((e) => !('onlyfor' in e)), 'a shared item is for every team');
+});
+
+/** The Battle Honours for one kind of operative, by the tables of the books (named in kt21-specops.test.ts). */
+const HONOUR_LISTS: Record<string, Record<string, string>> = {
+  'CHAOS/WC': {
+    'BH-WARD': 'WC/GNR WC/IB WC/WAR',
+    'BH-UW': 'WC/GNR WC/IB WC/WAR',
+    'BH-AU': 'WC/GNR WC/IB WC/WAR',
+    'BH-AM': 'WC/TZC WC/TZFTR WC/TZHB WC/TZIB',
+    'BH-MUT': 'WC/TZC WC/TZFTR WC/TZHB WC/TZIB',
+    'BH-SAV': 'WC/TZC WC/TZFTR WC/TZHB WC/TZIB',
+  },
+  'NEC/HIER': {
+    'BH-CRY-CON': 'HIER/CHRON HIER/PSYCH HIER/TECH',
+    'BH-CRY-ING': 'HIER/CHRON HIER/PSYCH HIER/TECH',
+    'BH-CRY-COLL': 'HIER/CHRON HIER/PSYCH HIER/TECH',
+  },
+};
+
+test('kt21: the nine Battle Honour lists are the ones in this file', () => {
+  const listed = withList().filter(({ e }) => e.eqcategory === 'Battle Honour');
+  const wanted = Object.entries(HONOUR_LISTS).flatMap(([team, items]) => Object.keys(items).map((id) => `${team} ${id}`));
+  assert.equal(wanted.length, 9);
+  assert.deepEqual(listed.map(({ team, e }) => `${team} ${e.eqid}`).sort(), wanted.sort());
+  for (const { k, e, team } of listed) checkList(k, e, HONOUR_LISTS[team][e.eqid]);
+
+  const honours = (team: string, ...eqids: string[]) => eqids.map((id) => {
+    const [e, ...more] = ownItems((data.killteams as Raw[]).find((k) => `${k.factionid}/${k.killteamid}` === team)!).filter((x) => x.eqid === id);
+    assert.equal(more.length, 0, id);
+    return [`${e.fireteamid}/${e.opid}`, 'onlyfor' in e, e.eqseq];
+  });
+  // The Sorcerer's three had their limit in the two fields from the start
+  assert.deepEqual(honours('CHAOS/WC', 'BH-BN', 'BH-ST', 'BH-RA'), [['WC/SOR', false, 301], ['WC/SOR', false, 302], ['WC/SOR', false, 303]]);
+  // The Hierotek table is for every operative of the team; its own ten of eqseq makes it a table of its own (teamTables in js/specops.js)
+  assert.deepEqual(honours('NEC/HIER', 'BH-HIER-END', 'BH-HIER-REV', 'BH-HIER-UNR'), [['/', false, 211], ['/', false, 212], ['/', false, 213]]);
+  assert.deepEqual(honours('NEC/HIER', 'BH-CRY-CON', 'BH-CRY-ING', 'BH-CRY-COLL'), [['/', true, 201], ['/', true, 202], ['/', true, 203]]);
 });
 
 /** Items that say who they are for and carry no limit, by the reason why. */
@@ -603,15 +647,13 @@ const NO_LIMIT: Record<string, Record<string, string>> = {
   'for whoever has a weapon that other equipment hands to anyone': { 'TAU/FSKB': 'PS TS', 'VOT/HKY': 'SS' }, // Kroot Pistol, Bolt Shotgun
   'for a keyword every operative of the team has': { 'HBR/SHV': 'IOFTM' },
   'for all but one operative, or all without another item': { 'IMP/INQ': 'FG KG SG SMK RE-TG', 'IMP/SCT': 'CAM', 'CHAOS/NC': 'FS GT', 'VOT/HKY': 'FBS' },
-  'a Battle Honour for one kind of operative': {
-    'CHAOS/WC': 'BH-WARD BH-UW BH-AU BH-AM BH-MUT BH-SAV', 'NEC/HIER': 'BH-CRY-CON BH-CRY-ING BH-CRY-COLL BH-HIER-END BH-HIER-REV BH-HIER-UNR',
-  },
+  'no limit by the book: every HIEROTEK CIRCLE operative may take it (SVA 64, A23 75)': { 'NEC/HIER': 'BH-HIER-END BH-HIER-REV BH-HIER-UNR' },
 };
 /** How the file words it, and how many items without a limit still do. */
 const SAYS_WHO: [(text: string) => boolean, number][] = [
   [(x) => /^[^.]{0,220}?\bonly\b( \([^)]*\))?\./i.test(x) && !/^(Each time|For the)/.test(x), 4],
   [(x) => /^(Not available for|Excludes) /.test(x) || /\(excluding [A-Z]{3,}/.test(x.slice(0, 80)), 9],
-  [(x) => /^(Rubric Marine|Tzaangor|Sorcerer) Specialist|^- (Cryptek|Hierotek)/.test(x), 12],
+  [(x) => /^(Rubric Marine|Tzaangor|Sorcerer) Specialist|^- (Cryptek|Hierotek)/.test(x), 3],
   [(x) => /\bthe [A-Z]{3,}[A-Z' -]* operative is equipped with/.test(x), 0],
 ];
 
