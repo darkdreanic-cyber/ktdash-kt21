@@ -1,18 +1,21 @@
 // KTDash's Settings page, laid out like the one of its KT21 pages (../settings.html), with the settings that fit each edition's rules.
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { db } from '../../core/db.ts';
+import { aboutMB, allPictures, PAINTING_BYTES, pictureStatus, PORTRAIT_BYTES } from '../../core/pictures.ts';
 import type { AnySetting, SettingGroup, Settings } from '../../core/settings.ts';
-import { EDITION_LABEL, type Edition } from '../../core/types.ts';
+import { EDITION_LABEL, type DataPack, type Edition } from '../../core/types.ts';
 import { importPackFile, restoreBackup, syncBundledPacks } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { HOSTED, ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
+import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
 import { Badge, Button, Checkbox, Icon, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
+import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
 import { SourceLink } from './Factions.tsx';
 
 const GROUPS: { id: SettingGroup; title: string; spot: string; note?: string }[] = [
@@ -113,6 +116,72 @@ function EditionSettings({ edition }: { edition: Edition }) {
   });
 }
 
+const watchConnection = (changed: () => void) => {
+  window.addEventListener('online', changed);
+  window.addEventListener('offline', changed);
+  return () => { window.removeEventListener('online', changed); window.removeEventListener('offline', changed); };
+};
+
+/** One list of pictures: its size, how many are on the device, and the button that saves them. */
+function PictureRow({ id, title, urls, bytesEach }: { id: string; title: string; urls: string[]; bytesEach: number }) {
+  const able = usePictures((s) => s.able);
+  const removing = usePictures((s) => s.removing);
+  const row = usePictures((s) => s.rows[id]);
+  const online = useSyncExternalStore(watchConnection, () => navigator.onLine);
+  useEffect(() => showRow(id, urls, bytesEach), [id, urls, bytesEach]);
+  const again = !!row && row.phase !== 'idle' && row.phase !== 'saving';
+  return (
+    <div className="pb-3">
+      <h5>{title}: {urls.length} pictures, about {aboutMB(urls.length, bytesEach)} MB</h5>
+      <div aria-live={row?.phase === 'saving' ? 'off' : 'polite'}>{!able ? 'Getting ready...' : row ? pictureStatus(row, online) : '…'}</div>
+      <Button
+        kind="primary" className="btn-wide" onClick={() => saveRow(id)}
+        disabled={!able || removing || !online || !row || row.kept === null || row.kept >= row.total || row.phase === 'saving'}
+      >
+        {again ? 'Try Again' : 'Save All'}
+      </Button>
+    </div>
+  );
+}
+
+/** The pictures that are not saved by themselves. The published site's service worker keeps them, so only that build has this. */
+function PicturesForOffline({ edition, packs }: { edition: Edition; packs: DataPack[] | undefined }) {
+  const able = usePictures((s) => s.able);
+  const busy = usePictures((s) => s.removing || Object.values(s.rows).some((r) => r.phase === 'saving'));
+  const online = useSyncExternalStore(watchConnection, () => navigator.onLine);
+  const [photos, setPhotos] = useState<string[]>();
+  useEffect(() => {
+    lookForWorker();
+    // Not at the top of this file: the list is long, and everyone loads this file first
+    import('../../data/presets/photos.ts').then((m) => setPhotos(m.photoFiles().map(paintingAddress))).catch((e: unknown) => console.warn('No list of the Painting photos', e));
+  }, []);
+  const portraits = useMemo(() => allPictures((packs ?? []).filter((p) => p.edition === edition)).map(portraitAddress), [packs, edition]);
+  const remove = () => {
+    if (confirm('Remove every picture saved for offline, of all editions and Painting? Maps you have opened, rosters, games and schemes stay.')) void removePictures();
+  };
+  return (
+    <>
+      <h2 className="line-top-light pt-2" id="pictures">Pictures for Offline</h2>
+      <div className="m-2 kt-pictures">
+        <p>
+          The Factions pictures and those of your own teams are saved by themselves. Here you save the rest, for when there is no connection.
+        </p>
+        {able === false ? <p>Pictures can't be saved in this browser.</p> : (
+          <>
+            {portraits.length > 0 && <PictureRow key={edition} id={edition} title={`Every picture of ${EDITION_LABEL[edition]}`} urls={portraits} bytesEach={PORTRAIT_BYTES} />}
+            {photos && <PictureRow id="painting" title="Every Painting photo" urls={photos} bytesEach={PAINTING_BYTES} />}
+            <Button className="btn-wide" onClick={remove} disabled={!able || busy || !online}>Remove Saved Pictures</Button>
+          </>
+        )}
+        <p className="small pt-2">
+          <a href={`${pageHref({ edition: 'kt21', page: 'settings' })}#pictures`}>Kill Team 2021 pictures are saved on its own Settings page</a>
+        </p>
+      </div>
+      <br />
+    </>
+  );
+}
+
 export function SettingsScreen({ edition, id }: { edition: Edition; id?: string }) {
   const notify = useApp((s) => s.notify);
   const stored = useLiveQuery(() => db.packs.toArray(), []);
@@ -168,6 +237,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
           <Button className="btn-wide" onClick={restore}><Icon name="undo-alt" /> Restore Backup</Button>
         </div>
         <br />
+        {HOSTED && <PicturesForOffline edition={edition} packs={stored} />}
         <h2 className="line-top-light pt-2" id="data">Game Data</h2>
         <div className="m-2">
           {packs.map((p) => {

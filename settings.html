@@ -1134,6 +1134,26 @@
 				<br/><br/>
 			</div>
 
+			<!-- js/offline-boot.js shows this where pictures can be saved, and does the rest -->
+			<div id="picturesBox" hidden>
+				<h2 class="line-top-light" id="pictures">Pictures for Offline</h2>
+				<div class="m-2 kt-pictures">
+					<p class="oswald">
+						The Factions pictures and those of your own teams are saved by themselves.
+						Here you save the rest, for when there is no connection.
+					</p>
+					<h5>Every picture of Kill Team 2021: 507 pictures, about 25 MB</h5>
+					<div data-pictures="status" aria-live="polite">Getting ready...</div>
+					<button type="button" class="btn btn-primary btn-wide" data-pictures="save" disabled>Save All</button>
+					<button type="button" class="btn btn-secondary btn-wide" data-pictures="remove" disabled>Remove Saved Pictures</button>
+					<p class="pt-3">
+						Painting photos and Kill Team 2024: <a href="app/index.html#kt24/settings/pictures">save them here</a>.
+						Kill Team 2018: <a href="app/index.html#kt18/settings/pictures">here</a>.
+					</p>
+					<br/>
+				</div>
+			</div>
+
 			<h2 class="line-top-light" id="game-data">Game Data</h2>
 			<div class="m-2">
 				Kill Team 2021 edition: {{ dataInfo.factions }} factions and {{ dataInfo.killteams }} kill teams.

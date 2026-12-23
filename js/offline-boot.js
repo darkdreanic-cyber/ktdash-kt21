@@ -55,17 +55,26 @@
 		});
 	}
 
+	// Whether this page can have the service worker keep pictures
+	function canKeep() {
+		return 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+	}
+
+	// Full addresses: the worker would read a relative one from its own place
+	function fullAddress(file) {
+		return new URL(file, location.href).href;
+	}
+
 	// Saves pictures on the device ahead of time, for a place without a connection: those of the Factions pages, and those
 	// of the kill teams this page has shown. The service worker (sw.js) downloads only what it does not have yet.
 	function keepPictures() {
-		if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+		if (!canKeep()) return;
 		function send(files) {
 			navigator.serviceWorker.ready.then(function (reg) {
 				if (!files.length || !navigator.onLine) return;
-				reg.active.postMessage({
-					type: 'keep-pictures',
-					urls: files.map(function (f) { return new URL(f, location.href).href; })
-				}, [new MessageChannel().port2]);
+				var channel = new MessageChannel();
+				channel.port1.onmessage = function (e) { if (e.data.finished && recount) recount(); };
+				reg.active.postMessage({ type: 'keep-pictures', urls: files.map(fullAddress) }, [channel.port2]);
 			}).catch(function (e) {
 				console.warn('KTDash Offline: pictures not saved ahead', e);
 			});
@@ -87,6 +96,226 @@
 		if (KTLocal.teamsSeen.length) teamsSoon();
 	}
 
+	// "Pictures for Offline" on the Settings page: saves every Kill Team 2021 picture, says how many are there, and removes them.
+	// kt-app/src/ui/offline.ts and kt-app/src/core/pictures.ts are the same for the app.
+	var PICTURES_CACHE = 'ktdash-media-v1'; // MEDIA in sw.js
+	var QUIET = 30000; // no word from the worker for so long: it was stopped
+	var BACK = 5000; // the same, once the page is on screen again
+	var recount = null;
+	var registering = null; // the service worker's registration, see the end of this file
+
+	function picturesForOffline() {
+		var box = document.getElementById('picturesBox');
+		if (!box || !canKeep()) return;
+		try {
+			if (!window.caches) return;
+		} catch (e) { return; /* storage is blocked */ }
+
+		var urls = KTLocal.picturesOf('all').map(fullAddress);
+		var worker = null; // its registration: a release can put another worker in charge
+		var unable = false;
+		var kept = null;
+		var phase = 'idle'; // saving, stopped, failed, full, noRoom, removing
+		var need = 0;
+		var port = null;
+		var timer = null;
+
+		function status() {
+			if (unable) return "Pictures can't be saved in this browser.";
+			if (!worker) return 'Getting ready...';
+			if (kept === null) return '\u2026';
+			var count = kept + ' of ' + urls.length + ' saved';
+			if (phase === 'saving') return count;
+			if (kept >= urls.length) return 'All saved';
+			if (!navigator.onLine) return count + '. Needs a connection.';
+			if (phase === 'stopped') return 'Stopped at ' + kept + ' of ' + urls.length + '.';
+			if (phase === 'failed') return (urls.length - kept) + ' could not be saved. Check your connection and the free space on this device, then try again.';
+			if (phase === 'full') return 'Not enough room on this device.';
+			if (phase === 'noRoom') return 'Not enough room on this device: about ' + need + ' MB needed.';
+			return count;
+		}
+		function draw() {
+			// Looked up each time: AngularJS may have drawn the page again
+			var now = document.getElementById('picturesBox');
+			function part(name) { return now.querySelector('[data-pictures="' + name + '"]'); }
+			var busy = !worker || kept === null || phase === 'saving' || phase === 'removing' || !navigator.onLine;
+			// A screen reader is told the result, not every number on the way
+			part('status').setAttribute('aria-live', phase === 'saving' ? 'off' : 'polite');
+			if (part('status').textContent !== status()) part('status').textContent = status();
+			part('save').textContent = /stopped|failed|full|noRoom/.test(phase) ? 'Try Again' : 'Save All';
+			part('save').disabled = busy || kept >= urls.length;
+			part('remove').disabled = busy;
+			part('save').hidden = part('remove').hidden = unable;
+		}
+
+		// How many are kept: the names in the cache, read once, against the list
+		var counts = 0;
+		var counted = 0;
+		var entries = 0; // in the whole pictures cache
+		var moved = 0; // when that number was last seen to change: while it does, the worker is alive
+		function count() {
+			var mine = ++counts;
+			return caches.has(PICTURES_CACHE).then(function (there) {
+				return there ? caches.open(PICTURES_CACHE).then(function (c) { return c.keys(); }) : [];
+			}).then(function (reqs) {
+				if (mine < counted) return;
+				counted = mine;
+				unable = false;
+				if (reqs.length !== entries) moved = Date.now();
+				entries = reqs.length;
+				var there = new Set(reqs.map(function (r) { return r.url; }));
+				kept = urls.filter(function (u) { return there.has(u); }).length;
+				draw();
+			});
+		}
+		function failedToCount() {
+			unable = true;
+			draw();
+		}
+		var soon = null;
+		function countSoon() {
+			if (!soon) soon = setTimeout(function () { soon = null; count().catch(failedToCount); }, 300);
+		}
+
+		// Counts for as long as pictures come in: a save of the app, or of this page before it was loaded again, may still run
+		var following = false;
+		function follow() {
+			moved = Date.now();
+			if (following) return;
+			following = true;
+			(function next() {
+				setTimeout(function () {
+					count().catch(failedToCount).then(function () {
+						following = Date.now() - moved < 12000;
+						if (following) next();
+					});
+				}, 3000);
+			})();
+		}
+
+		// What the browser allows, as sw.js reads it: nothing is stored above 90%
+		function hasRoom(bytes) {
+			if (!navigator.storage || !navigator.storage.estimate) return Promise.resolve(true);
+			return navigator.storage.estimate().then(function (s) { return !(s.usage + bytes > s.quota * 0.9); }).catch(function () { return true; });
+		}
+
+		// Whether the device really stores something the size of a picture: the estimate can show room where there is none
+		function canStore() {
+			var probe = fullAddress('room-test');
+			return caches.open(PICTURES_CACHE).then(function (c) {
+				return c.put(probe, new Response(new Uint8Array(50000))).then(function () {
+					return c.delete(probe).catch(function () { /* the next one replaces it */ });
+				});
+			}).then(function () { return true; }, function () { return false; });
+		}
+
+		function go(to) {
+			phase = to;
+			draw();
+		}
+		// Waits `ms`; stopped when neither the worker nor the cache has moved for `quiet`
+		function listen(ms, quiet) {
+			quiet = quiet || ms;
+			clearTimeout(timer);
+			timer = setTimeout(function () {
+				var mine = port;
+				count().catch(failedToCount).then(function () {
+					if (port !== mine || phase !== 'saving') return;
+					// Pictures still come in, those of a save this one waits behind
+					var left = moved + quiet - Date.now();
+					if (kept < urls.length && left > 0) return listen(left, quiet);
+					go(kept >= urls.length ? 'idle' : 'stopped');
+				});
+			}, ms);
+		}
+		function end() {
+			clearTimeout(timer);
+			if (port) port.close();
+			port = null;
+			count().catch(failedToCount).then(function () {
+				if (kept >= urls.length) return go('idle');
+				return hasRoom(0).then(function (room) { return room && canStore(); }).then(function (room) { go(room ? 'failed' : 'full'); });
+			});
+		}
+		function save() {
+			go('saving');
+			if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* not granted */ });
+			need = Math.max(5, Math.round((urls.length - kept) * 50000 / 5e6) * 5);
+			hasRoom(need * 1.2e6).then(function (room) {
+				return room ? canStore().then(function (stores) { return stores ? '' : 'full'; }) : 'noRoom';
+			}).then(function (why) {
+				if (why) return go(why);
+				if (port) port.close();
+				var channel = new MessageChannel();
+				var mine = port = channel.port1;
+				mine.onmessage = function (e) {
+					if (port !== mine) return;
+					if (e.data.finished) return end();
+					if (phase === 'stopped') go('saving'); // it was only slow
+					listen(QUIET);
+					countSoon();
+				};
+				worker.active.postMessage({ type: 'keep-pictures', urls: urls }, [channel.port2]);
+				listen(QUIET);
+			}).catch(end);
+		}
+
+		function remove() {
+			if (!window.confirm('Remove every picture saved for offline, of all editions and Painting? Maps you have opened, rosters, games and schemes stay.')) return;
+			var ours = [fullAddress('img/portraits/'), fullAddress('img/painting/')];
+			if (port) port.close(); // of a save that had stopped
+			port = null;
+			go('removing');
+			caches.open(PICTURES_CACHE).then(function (c) {
+				return c.keys().then(function (reqs) {
+					return Promise.all(reqs.filter(function (r) {
+						return ours.some(function (o) { return r.url.indexOf(o) === 0; });
+					}).map(function (r) { return c.delete(r); }));
+				});
+			}).catch(function (e) {
+				console.warn('KTDash Offline: pictures not removed', e);
+			}).then(count).catch(failedToCount).then(function () {
+				go('idle');
+				follow();
+			});
+		}
+
+		document.addEventListener('click', function (e) {
+			var button = e.target.closest && e.target.closest('[data-pictures]');
+			var what = button && button.getAttribute('data-pictures');
+			if (what === 'save') save();
+			else if (what === 'remove') remove();
+		});
+		document.addEventListener('visibilitychange', function () {
+			if (document.visibilityState !== 'visible' || !worker) return;
+			if (phase === 'saving' && port) listen(BACK);
+			countSoon();
+		});
+		window.addEventListener('online', draw);
+		window.addEventListener('offline', draw);
+
+		box.hidden = false;
+		draw();
+		function noWorker() {
+			if (!worker) failedToCount();
+		}
+		// A first visit on a slow connection: being installed takes its time and is no failure
+		function watch(reg) {
+			var next = reg.installing || reg.waiting;
+			if (reg.active) return;
+			if (!next) return noWorker();
+			next.addEventListener('statechange', function () { if (next.state === 'redundant') watch(reg); });
+		}
+		registering.then(watch).catch(noWorker);
+		navigator.serviceWorker.ready.then(function (reg) {
+			unable = false;
+			worker = reg;
+			recount = countSoon;
+			follow();
+			return count();
+		}).catch(failedToCount);
+	}
+
 	var booted = false;
 	function boot() {
 		if (booted) return;
@@ -103,6 +332,7 @@
 			autoPrint();
 		}
 		homeScreenHint();
+		picturesForOffline(); // before the scroll: it may go there
 		scrollToHash();
 		keepPictures();
 	}
@@ -126,10 +356,14 @@
 		document.head.appendChild(manifest);
 	}
 	if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-		window.addEventListener('load', function () {
-			navigator.serviceWorker.register('sw.js').catch(function (e) {
-				console.warn('KTDash Offline: service worker not registered', e);
+		registering = new Promise(function (resolve, reject) {
+			window.addEventListener('load', function () {
+				navigator.serviceWorker.register('sw.js').then(resolve, reject);
+				setTimeout(function () { reject(new Error('no answer')); }, 60000);
 			});
+		});
+		registering.catch(function (e) {
+			console.warn('KTDash Offline: service worker not registered', e);
 		});
 	}
 })();
