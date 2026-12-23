@@ -497,6 +497,28 @@ var KTStats = (function() {
 	return { deriveOp, changeWounds, canBeInjured, injuredMove, injuredHit };
 })();
 
+// KTOffer: which equipment is put on offer. The "Universal Equipment" items in data/kt21.js carry Kill Team 2024
+// rules, so one is listed only where it is already selected: a roster that has one keeps it and can take it off.
+// Nothing in here needs AngularJS or the page: kt-app/tests/kt21-offered.test.ts runs it.
+var KTOffer = (function() {
+	// offered()
+	// has: the operative (or roster) this list is for already has the equipment
+	function offered(eq, has) {
+		return eq.eqcategory !== 'Universal Equipment' || has;
+	}
+
+	// trimRoster()
+	// For a list of a whole team's equipment (print pages, the Dashboard's Opponent tab): what any of its
+	// operatives has stays in it
+	function trimRoster(roster) {
+		if (!roster.killteam || !roster.killteam.equipments) return;
+		let had = roster.operatives.flatMap((op) => String(op.eqids || '').split(','));
+		roster.killteam.equipments = roster.killteam.equipments.filter((eq) => offered(eq, had.includes(eq.eqid)));
+	}
+
+	return { offered: offered, trimRoster: trimRoster };
+})();
+
 var app = angular.module("kt", ['ngSanitize'])
 	// Controller for main app/pages
 	.controller("ktCtrl", function($scope, $rootScope, $http) {
@@ -1415,6 +1437,9 @@ var app = angular.module("kt", ['ngSanitize'])
 
 				// Now we can initRoster
 				$scope.initRoster(rid, skipte, s);
+
+				// "Print Equipment" lists the team's equipment (the print pages always preload the roster)
+				KTOffer.trimRoster($scope.myRoster);
 
 				// Now summarize long abilities and unique actions
 				$scope.myRoster.longabilities = [];
@@ -2591,7 +2616,9 @@ var app = angular.module("kt", ['ngSanitize'])
 					let eq = JSON.parse(JSON.stringify(roster.killteam.equipments[eqnum]));
 					if ((eq.fireteamid == op.fireteamid && (eq.opid == op.opid || eq.opid == '')) || (eq.fireteamid == '' && eq.opid == '')) {
 						eq.isselected = ("," + op.eqids + ",").indexOf("," + eq.eqid + ",") >= 0;
-						$scope.tempeditop.equipments.push(eq);
+						if (KTOffer.offered(eq, eq.isselected)) {
+							$scope.tempeditop.equipments.push(eq);
+						}
 						if (eq.eqtype == 'Weapon') {
 							//console.log("Found equipment weapon: " + eq.weapon.wepname);
 						}
@@ -2892,7 +2919,8 @@ var app = angular.module("kt", ['ngSanitize'])
 							}
 						}
 					}
-					
+					$scope.opeq.equipments = $scope.opeq.equipments.filter((eq) => KTOffer.offered(eq, eq.isselected));
+
 					// Show the modal
 					$('#editopeqmodal').modal("show");
 				}
@@ -3205,6 +3233,7 @@ var app = angular.module("kt", ['ngSanitize'])
 						// Got the opposing roster
 						data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 						$scope.applyEqMods(data);
+						KTOffer.trimRoster(data);
 						$scope.dashboardopponentroster = data;
 						toast("Opponent roster " + data.rostername + " set");
 						setInterval($scope.refreshDashOpponent, 1000);
@@ -3228,6 +3257,7 @@ var app = angular.module("kt", ['ngSanitize'])
 							// Got the opposing roster
 							data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 							$scope.applyEqMods(data);
+							KTOffer.trimRoster(data);
 							$scope.dashboardopponentroster = data;
 							$scope.refreshingDashOpponent = false;
 						}
