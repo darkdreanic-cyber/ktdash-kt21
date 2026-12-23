@@ -1,7 +1,16 @@
 // KTDash's own Kill Team 2021 data file (data/kt21.js, `window.KT21DATA = {...}`) as a data pack: for the importer, and for the
 // dice calculator on the published site, where KT21 stays on KTDash's pages.
+//
+// Left out on purpose (tests/kt21-data.test.ts fails when the file has a field that is neither read nor listed here):
+// - basesize: 32 for all 553 operatives, from a Kroot Hound to a Custodian Guard: a filler, not a fact.
+// - lore of operatives and fire teams (their `description`): no page of KTDash shows it. That of kill teams and factions is read.
+// - opseq, wepseq, eqseq, tacopseq and the seq of factions and fire teams: the pages use the order of the lists, and so does this.
+//   opseq even contradicts it in places. A Tac Op's number ("Security 3") is its place among the team's Tac Ops of that archetype.
+// - captures, bookOrder: about how the file was made.
+// - edition: always kt21. ploytype: the list a ploy is in says it. profileid: nothing refers to it. eqvar3, eqvar4: always empty.
+// Not read yet: Battle Honours (they need a list of their own), and which fire team or operative an item is for (its fireteamid, opid).
 import type {
-  DataPack, EquipmentItem, Faction, Kt21Operative, Kt21Team, Kt21WeaponProfile, Ploy, RuleText, TacOp, Weapon,
+  DataPack, EquipmentItem, Faction, Kt21Operative, Kt21Stats, Kt21Team, Kt21WeaponProfile, Ploy, RuleText, TacOp, Weapon,
 } from '../core/types.ts';
 import { DATA_SCHEMA_VERSION } from '../core/types.ts';
 import { uniqueIds } from '../core/ids.ts';
@@ -33,19 +42,53 @@ function n(v: unknown): number {
   return m ? Number(m[0]) : 0;
 }
 
+const isDash = (v: unknown) => String(v ?? '').trim() === '-';
+
+/** The text of a cost that a number can't hold, e.g. "2/3" or "0+". */
+function unlessNumber(v: unknown): string | undefined {
+  const s = String(v ?? '').trim();
+  return s && !/^\d+$/.test(s) ? s : undefined;
+}
+
+const STATS = ['M', 'APL', 'GA', 'DF', 'SV', 'W'] as const;
+
+function stats(op: Raw): Kt21Stats {
+  const mv = parseMove(String(op.M ?? ''));
+  const blank = STATS.filter((k) => isDash(op[k]));
+  return {
+    M: mv.inches, mShape: mv.shape, mCount: mv.count, APL: n(op.APL), GA: n(op.GA), DF: n(op.DF), SV: n(op.SV), W: n(op.W),
+    ...(blank.length ? { blank } : {}),
+  };
+}
+
 function profile(p: Raw): Kt21WeaponProfile {
   const [d, dc] = String(p.D ?? '0/0').split('/');
-  return { name: p.name || undefined, A: n(p.A), hit: n(p.BS), D: n(d), DC: n(dc || d), SR: splitRules(String(p.SR ?? '')) };
+  const blank = ([['A', p.A], ['hit', p.BS], ['D', p.D]] as const).filter(([, v]) => isDash(v)).map(([k]) => k);
+  const bs = String(p.BS ?? '').trim();
+  return {
+    name: p.name || undefined, A: n(p.A), hit: n(p.BS), D: n(d), DC: n(dc || d), SR: splitRules(String(p.SR ?? '')),
+    ...(blank.length ? { blank } : {}),
+    ...(bs && !isDash(bs) && !/\d/.test(bs) ? { hitText: bs } : {}),
+  };
 }
+
+const KINDS: Record<string, Weapon<unknown>['kind']> = { E: 'equipment', P: 'psychic' };
 
 function weapon(w: Raw): Weapon<Kt21WeaponProfile> {
   return {
     id: String(w.wepid),
     name: String(w.wepname),
     type: w.weptype === 'M' ? 'melee' : 'ranged',
+    kind: KINDS[w.weptype],
     profiles: (w.profiles ?? []).map(profile),
     isDefault: w.isdefault === 1 || w.isdefault === '1' || w.isselected === true,
   };
+}
+
+function effect(e: Raw): EquipmentItem['effect'] {
+  if (!e.eqtype) return undefined;
+  const type = String(e.eqtype) === 'Abiity' ? 'Ability' : String(e.eqtype); // misspelt once in the file
+  return { type, target: e.eqvar1 || undefined, change: e.eqvar2 || undefined };
 }
 
 function equipmentItem(e: Raw): EquipmentItem<Kt21WeaponProfile> {
@@ -54,8 +97,17 @@ function equipmentItem(e: Raw): EquipmentItem<Kt21WeaponProfile> {
     name: String(e.eqname),
     text: htmlToText(e.eqdescription),
     cost: n(e.eqpts),
+    costText: unlessNumber(e.eqpts),
     category: e.eqcategory || 'Equipment',
     weapon: e.weapon ? weapon(e.weapon) : undefined,
+    effect: effect(e),
+  };
+}
+
+function ploy(p: Raw, kind: 'strategic' | 'tactical'): Ploy {
+  return {
+    id: `${kind === 'strategic' ? 'S' : 'T'}-${p.ployid}`, name: String(p.ployname), kind,
+    cp: n(p.CP), cpText: unlessNumber(p.CP), text: htmlToText(p.description),
   };
 }
 
@@ -83,7 +135,6 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
     const operatives: Kt21Operative[] = [];
     for (const ft of fireteams) {
       for (const op of ft.operatives ?? []) {
-        const mv = parseMove(String(op.M ?? ''));
         const keywords = String(op.keywords ?? '').split(',').map((k: string) => k.trim()).filter(Boolean);
         const abilities: RuleText[] = [
           ...(op.abilities ?? []).map((a: Raw) => ({ id: String(a.abilityid), name: String(a.title), kind: 'ability' as const, text: htmlToText(a.description) })),
@@ -94,7 +145,7 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
         operatives.push({
           id: `${ft.fireteamid}-${op.opid}`,
           name: String(op.opname),
-          stats: { M: mv.inches, mShape: mv.shape, mCount: mv.count, APL: n(op.APL), GA: n(op.GA), DF: n(op.DF), SV: n(op.SV), W: n(op.W) },
+          stats: stats(op),
           keywords,
           weapons: uniqueIds((op.weapons ?? []).map(weapon)),
           abilities: uniqueIds(abilities),
@@ -102,14 +153,13 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
           isLeader: keywords.some((k) => k.toUpperCase() === 'LEADER'),
           fireteamId: fireteams.length > 1 ? String(ft.fireteamid) : undefined,
           specialisms: String(op.specialisms ?? '').split(',').map((s: string) => s.trim()).filter(Boolean),
-          baseSize: n(op.basesize) || undefined,
           portrait: portrait(kt.factionid, kt.killteamid, ft.fireteamid, op.opid),
         });
       }
     }
     const ploys: Ploy[] = [
-      ...(kt.ploys?.strat ?? []).map((p: Raw) => ({ id: `S-${p.ployid}`, name: String(p.ployname), kind: 'strategic' as const, cp: n(p.CP), text: htmlToText(p.description) })),
-      ...(kt.ploys?.tac ?? []).map((p: Raw) => ({ id: `T-${p.ployid}`, name: String(p.ployname), kind: 'tactical' as const, cp: n(p.CP), text: htmlToText(p.description) })),
+      ...(kt.ploys?.strat ?? []).map((p: Raw) => ploy(p, 'strategic')),
+      ...(kt.ploys?.tac ?? []).map((p: Raw) => ploy(p, 'tactical')),
     ];
     const equipment = uniqueIds<EquipmentItem<Kt21WeaponProfile>>((kt.equipments ?? [])
       .map((e: Raw) => (e.u ? universal[e.u] : e))
@@ -133,6 +183,7 @@ export function convertKtdash21(d: Raw, files: string[] = []): DataPack {
         id: String(f.fireteamid), name: String(f.fireteamname),
         archetypes: String(f.archetype ?? '').split('/').map((s) => s.trim()).filter(Boolean),
         max: n(f.killteammax) || undefined,
+        composition: htmlToText(f.fireteamcomp) || undefined,
       })),
       operatives,
       ploys,
