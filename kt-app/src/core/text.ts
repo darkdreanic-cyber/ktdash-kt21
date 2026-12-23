@@ -1,4 +1,4 @@
-// XML/HTML entities to characters.
+// Small helpers for text: XML/HTML entities to characters, and the bold marks of rules texts.
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 export function decodeEntities(s: string): string {
@@ -9,4 +9,25 @@ export function decodeEntities(s: string): string {
     }
     return ENTITIES[e.toLowerCase()] ?? m;
   });
+}
+
+/** A piece of a text: plain words, or words to draw bold. */
+export interface TextPart { text: string; bold?: true }
+
+const BOLD = /\*\*(?!\s)([^\n]+?)(?<!\s)\*\*/g;
+
+/**
+ * A text cut at its bold words: `**words**`, the pair on one line and no space just inside it. A `**` without a partner on
+ * its line stays as it is written. A text without a pair comes back whole, as one piece.
+ */
+export function boldParts(text: string): TextPart[] {
+  const out: TextPart[] = [];
+  let at = 0;
+  for (const m of text.matchAll(BOLD)) {
+    if (m.index > at) out.push({ text: text.slice(at, m.index) });
+    out.push({ text: m[1], bold: true });
+    at = m.index + m[0].length;
+  }
+  if (at < text.length || !out.length) out.push({ text: text.slice(at) });
+  return out;
 }

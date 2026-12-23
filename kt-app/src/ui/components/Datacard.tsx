@@ -9,7 +9,7 @@ import { glyphify } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
-import { Icon, OpPortrait, PopupButton, cx, portraitUrl } from './ui.tsx';
+import { Icon, OpPortrait, PopupButton, cx, portraitUrl, richText } from './ui.tsx';
 
 /** Headings as KTDash shortens them, so they fit next to the portrait. */
 const SHORT: Record<string, string> = { move: 'MOV', save: 'SAV', wounds: 'WND' };
@@ -60,7 +60,7 @@ function WeaponRules({ title, rules, op, pack }: { title: string; rules: string[
         body={body.map(({ rule, text }) => (
           <div key={rule} className="p-1">
             <h6 className="m-0">{rule}</h6>
-            <div className="kt-rules">{text ? glyphify(text) : <span className="small greytext">See your rulebook.</span>}</div>
+            <div className="kt-rules">{text ? richText(text) : <span className="small greytext">See your rulebook.</span>}</div>
           </div>
         ))}
       >

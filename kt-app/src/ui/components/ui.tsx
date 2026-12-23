@@ -1,5 +1,6 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { boldParts } from '../../core/text.ts';
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
@@ -337,9 +338,19 @@ export function Checkbox(props: { checked: boolean; onChange: (v: boolean) => vo
   );
 }
 
-/** Render rules text, turning KT21 [CIRCLE]-style tokens into glyphs and keeping line breaks. */
+/**
+ * The words of a rules text: KT21's [CIRCLE]-style tokens as glyphs, and the words between a pair of `**` in bold (boldParts in
+ * core/text.ts). A text without such a pair comes back as the string it was, so it is drawn exactly as before.
+ */
+export function richText(text: string): ReactNode {
+  const parts = boldParts(glyphify(text));
+  if (!parts.some((p) => p.bold)) return parts[0].text;
+  return parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : p.text));
+}
+
+/** Render rules text: glyphs, bold words, and its line breaks kept. */
 export function RulesText({ text }: { text: string }) {
-  return <p className="kt-rules p-1 m-0">{glyphify(text)}</p>;
+  return <p className="kt-rules p-1 m-0">{richText(text)}</p>;
 }
 
 /** KTDash's ploy and equipment entries: a line above, the name left, its cost or type right, the text below. */
