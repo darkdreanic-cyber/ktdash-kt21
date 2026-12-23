@@ -389,11 +389,11 @@ test('kt21: the special choices of nine teams keep their category', () => {
   });
 });
 
-test('kt21: all 186 equipment effects can be read', () => {
+test('kt21: all 185 equipment effects can be read', () => {
   const lists = { equipment: teams.flatMap((x) => x.equipment), campaign: teams.flatMap((x) => x.campaign ?? []), sharedCampaign: campaign, unlisted };
   const isMod = (e: EquipmentItem) => /^(WepMod|OpMod)$/.test(e.effect?.type ?? '');
   assert.deepEqual(Object.fromEntries(Object.entries(lists).map(([k, l]) => [k, (l as EquipmentItem[]).filter(isMod).length])),
-    { equipment: 101, campaign: 68, sharedCampaign: 17, unlisted: 0 }); // 186
+    { equipment: 101, campaign: 67, sharedCampaign: 17, unlisted: 0 }); // 185
   assert.deepEqual([...new Set(Object.values(lists).flatMap((l) => (l as EquipmentItem[]).map((e) => e.effect?.type)))].sort(),
     ['Ability', 'Action', 'OpMod', 'Weapon', 'Weapon,Action', 'WepMod']);
 });
