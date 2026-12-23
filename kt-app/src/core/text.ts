@@ -14,7 +14,8 @@ export function decodeEntities(s: string): string {
 /** A piece of a text: plain words, or words to draw bold. */
 export interface TextPart { text: string; bold?: true }
 
-const BOLD = /\*\*(?!\s)([^\n]+?)(?<!\s)\*\*/g;
+// "No space just inside" is checked by ending the words on \S. No lookbehind: Safari before 16.4 refuses a script that has one.
+const BOLD = /\*\*(?!\s)([^\n]*?\S)\*\*/g;
 
 /**
  * A text cut at its bold words: `**words**`, the pair on one line and no space just inside it. A `**` without a partner on
