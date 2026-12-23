@@ -1,6 +1,7 @@
 import type {
   AnyKillTeam, AnyOperative, Edition, Issue, MatchOperative, MatchState, Roster, RosterOperative,
 } from '../core/types.ts';
+import type { AnySetting, Settings } from '../core/settings.ts';
 
 /** How a section is laid out on the Rules page; the looks are KTDash's (../css/rules.css). */
 export type RuleKind = 'defs' | 'steps' | 'phases' | 'actions' | 'table' | 'tokens';
@@ -137,14 +138,18 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   validate(roster: Roster, team: T): Issue[];
   /** Build match operatives for one side. */
   matchOperatives(roster: Roster, team: T, side: 0 | 1): MatchOperative[];
-  /** Initial CP etc. once both sides are set. */
-  startMatch(state: MatchState, teams: [T | undefined, T | undefined]): MatchState;
+  /** What the Settings page offers for this edition, in its order. */
+  settings: AnySetting[];
+  /** A datacard with what the settings and its wounds change about it. */
+  shownAs?(type: T['operatives'][number], settings: Settings, injured: boolean): T['operatives'][number];
+  /** Initial CP etc. once both sides are set. Without settings, they are as they start. */
+  startMatch(state: MatchState, teams: [T | undefined, T | undefined], settings?: Settings): MatchState;
   /** Advance to the next phase (and next turn when the last phase ends). */
   nextPhase(state: MatchState): MatchState;
   /** Apply damage (negative heals) and edition consequences (flesh wounds, injured...). */
   applyDamage(state: MatchState, uid: string, amount: number): MatchState;
   /** Badges such as "Injured" or "2 flesh wounds" for the tracker. */
-  statusBadges(op: MatchOperative, type: AnyOperative | undefined): string[];
+  statusBadges(op: MatchOperative, type: AnyOperative | undefined, settings?: Settings): string[];
   /** Derived VP (e.g. KT24 kill op, primary op bonus) shown read-only. */
   derivedVp?(state: MatchState, side: 0 | 1): Record<string, number>;
   totalVp(state: MatchState, side: 0 | 1): number;

@@ -1,4 +1,5 @@
 // Loading data packs (bundled with the app by the importer, or picked from a file) into IndexedDB.
+import { exportSettings, restoreSettings } from '../store/settings.ts';
 import { convertKtdash21, parseKt21Data } from './ktdash21.ts';
 import { db, type OperativeOverride } from '../core/db.ts';
 import { nowIso } from '../core/ids.ts';
@@ -137,13 +138,15 @@ export interface Backup {
   overrides: OperativeOverride[];
   /** Missing in backups made before there were colour schemes. */
   schemes?: ColourScheme[];
+  /** Missing in backups made before there were settings. */
+  settings?: ReturnType<typeof exportSettings>;
 }
 
 export async function exportBackup(): Promise<Backup> {
   return {
     kind: 'kt-app-backup', version: 1, exportedAt: nowIso(),
     rosters: await db.rosters.toArray(), matches: await db.matches.toArray(), overrides: await db.overrides.toArray(),
-    schemes: await db.schemes.toArray(),
+    schemes: await db.schemes.toArray(), settings: exportSettings(),
   };
 }
 
@@ -161,6 +164,7 @@ export async function restoreBackup(file: File): Promise<string> {
     await db.overrides.bulkPut(overrides);
     await db.schemes.bulkPut(schemes);
   });
+  restoreSettings(b.settings);
   const kt21 = HOSTED && [...rosters, ...matches].some((r) => r.edition === 'kt21') ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
   return `Restored ${rosters.length} rosters, ${matches.length} games, ${overrides.length} datacard edits and ${schemes.length} colour schemes${kt21}`;
 }

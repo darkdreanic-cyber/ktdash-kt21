@@ -103,7 +103,7 @@ function Screen({ route }: { route: Route }) {
     case 'paint': return <PaintingScreen edition={edition} id={id} />;
     case 'scheme': return <SchemeScreen edition={edition} id={id!} guide={route.view === 'guide'} />;
     case 'dice': return <DiceScreen edition={edition} />;
-    case 'settings': return <SettingsScreen id={id} />;
+    case 'settings': return <SettingsScreen edition={edition} id={id} />;
     default: return <HomeScreen edition={edition} />;
   }
 }

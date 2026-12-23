@@ -86,6 +86,9 @@ export function advancePhase(
   return onNewTurn(log(next, `Turn ${next.turn} started`));
 }
 
+/** Victory points a side began with (Settings). */
+export const startingVp = (vp: Record<string, number>): number => vp.start ?? 0;
+
 export function sumVp(vp: Record<string, number>, keys: string[]): number {
   return keys.reduce((a, k) => a + (vp[k] ?? 0), 0);
 }

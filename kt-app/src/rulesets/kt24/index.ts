@@ -1,15 +1,41 @@
 import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
-import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
+import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, startingVp, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
+import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { missingFrom, readStarter } from '../starters.ts';
 import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
 import { KT24_STARTERS } from './starters.ts';
 import { KT24_START_CP, killOpVp, kt24KillGrades, primaryBonus } from './game.ts';
 import { KT24_RULES } from './rules.ts';
+import { kt24Shown } from './shown.ts';
 
 export const KT24_EQUIPMENT_LIMIT = 4;
 const PHASES = ['Strategy', 'Firefight'];
+
+const SETTINGS: AnySetting[] = [
+  ...DISPLAY_SETTINGS,
+  {
+    key: 'injuries', group: 'game', title: 'Auto-Apply Injuries', initial: false, options: yesNo('Enable', 'Disable', ['magic', 'bars']),
+    about: 'On the Dashboard, shows an injured operative with 2" less Move and its Hit 1 worse. It doesn\'t know the rules that ignore injuries.',
+  },
+  {
+    key: 'closeQuarters', group: 'game', title: 'Close Quarters', initial: false, options: yesNo('Enable', 'Disable'),
+    about: 'Gallowdark and Tomb World: adds Lethal 5+ to weapons with Blast x, Torrent x or a Devastating with a distance.',
+  },
+  {
+    key: 'startVp', group: 'dashboard', title: 'Starting VP', initial: 0, options: upTo(6),
+    about: 'Victory Points both players start a game with. The rules start at 0; more is a head start you agree on.',
+  },
+  {
+    key: 'startCp', group: 'dashboard', title: 'Starting CP', initial: KT24_START_CP, options: upTo(6),
+    about: `Command Points both players start a game with. The rules start at ${KT24_START_CP}, before the first Strategy phase adds 1.`,
+  },
+  {
+    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: yesNo('Yes', 'No'),
+    about: 'Adds 1 CP every turning point; from the second, 2 for the player without initiative.',
+  },
+];
 
 function typeOf(team: Kt24Team, typeId: string): Kt24Operative | undefined {
   return team.operatives.find((o) => o.id === typeId);
@@ -50,6 +76,8 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     if (key === 'save') return s.save ? `${s.save}+` : '-';
     return String(s[key as keyof typeof s]);
   },
+  settings: SETTINGS,
+  shownAs: (type, settings, injured) => kt24Shown(type, settings.closeQuarters, injured && settings.injuries),
   defaultRosterSettings: () => ({}),
   newRosterOperative(type, team) {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingLoadout(type, team), equipmentIds: [] };
@@ -118,17 +146,18 @@ export const kt24: RulesetAdapter<Kt24Team> = {
       };
     });
   },
-  startMatch(state, teams) {
+  startMatch(state, teams, settings = settingsFrom(SETTINGS)) {
     let s = state;
     for (const side of [0, 1] as const) {
       s = updateSide(s, side, (x) => ({
-        ...x, cp: KT24_START_CP, teamName: teams[side]?.name ?? x.teamName, startingOperatives: sideOperatives(state, side).length,
+        ...x, cp: settings.startCp, vp: { ...x.vp, ...(settings.startVp && { start: settings.startVp }) }, teamName: teams[side]?.name ?? x.teamName, startingOperatives: sideOperatives(state, side).length,
       }));
     }
-    return { ...s, meta: { ...s.meta, cpTurn: 0 } };
+    return { ...s, meta: { ...s.meta, cpTurn: 0, autoCp: settings.autoCp } };
   },
   nextPhase(state) {
     return advancePhase(state, PHASES, kt24.maxTurns, (s) => {
+      if (s.meta?.autoCp === false) return s.turn === 1 ? s : log({ ...s, initiative: null }, 'Roll off for initiative');
       if (s.turn === 1) {
         let out = s;
         for (const side of [0, 1] as const) out = updateSide(out, side, (x) => ({ ...x, cp: x.cp + 1 }));
@@ -138,10 +167,10 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     });
   },
   applyDamage: applyWounds,
-  statusBadges(op) {
+  statusBadges(op, _type, settings) {
     if (op.incapacitated) return ['Incapacitated'];
     const b: string[] = [];
-    if (belowHalfWounds(op.wounds, op.maxWounds)) b.push('Injured: -2" Move, HIT +1');
+    if (belowHalfWounds(op.wounds, op.maxWounds)) b.push(settings?.injuries ? 'Injured: Move and Hit changed' : 'Injured: -2" Move, HIT +1');
     if (op.counteracted) b.push('Counteracted');
     return b;
   },
@@ -149,7 +178,7 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   totalVp(state, side) {
     const vp = state.sides[side].vp;
     const d = derived(state, side);
-    return Math.min(6, vp.crit ?? 0) + Math.min(6, vp.tac ?? 0) + d.kill + (state.finished ? d.primary : 0);
+    return startingVp(vp) + Math.min(6, vp.crit ?? 0) + Math.min(6, vp.tac ?? 0) + d.kill + (state.finished ? d.primary : 0);
   },
   rules: KT24_RULES,
 };

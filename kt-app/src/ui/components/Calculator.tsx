@@ -6,6 +6,8 @@ import { invulnerableSave, kt18Attack, kt18Attacker, pOutOfActionFor } from '../
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
 import { kt21Fighter, kt21ShotSpecs, parseKt21Rules, splitRules } from '../../rulesets/kt21/weapons.ts';
 import { kt24Fighter, kt24ShotSpecs, parseKt24Rules } from '../../rulesets/kt24/weapons.ts';
+import { condensed } from '../../rulesets/kt24/shown.ts';
+import { useSettings } from '../../store/settings.ts';
 import { useDiceTeams } from '../hooks.ts';
 import { EQUIPMENT, UnitPicker, WeaponSelect, isTarget, useUnit, weaponLines, type Unit, type WeaponLine } from './UnitPicker.tsx';
 import { Badge, Checkbox, Icon, Stepper, TextInput } from './ui.tsx';
@@ -55,13 +57,13 @@ function Unarmed({ op, melee }: { op: string; melee?: boolean }) {
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /** KT21 and KT24 weapons in the words this calculator uses. */
-function attackOf(edition: 'kt21' | 'kt24', profile: Kt21WeaponProfile | Kt24WeaponProfile) {
+function attackOf(edition: 'kt21' | 'kt24', profile: Kt21WeaponProfile | Kt24WeaponProfile, closeQuarters: boolean) {
   if (edition === 'kt21') {
     const p = profile as Kt21WeaponProfile;
     return { atk: p.A, hit: p.hit, nd: p.D, cd: p.DC, rules: [...p.SR, ...(p.crit ?? [])].join(', ') };
   }
   const p = profile as Kt24WeaponProfile;
-  return { atk: p.atk, hit: p.hit, nd: p.dmg, cd: p.crit, rules: p.wr.join(', ') };
+  return { atk: p.atk, hit: p.hit, nd: p.dmg, cd: p.crit, rules: (closeQuarters ? condensed(p.wr) : p.wr).join(', ') };
 }
 
 function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt24' }) {
@@ -82,6 +84,7 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
   const [cover, setCover] = useState(false);
   const [obscured, setObscured] = useState(false);
   const [injured, setInjured] = useState(false);
+  const { closeQuarters } = useSettings(edition);
   const [melee, setMelee] = useState(false);
   const [defAtk, setDefAtk] = useState(4);
   const [defHit, setDefHit] = useState(3);
@@ -95,14 +98,14 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
   const chooseWeapon = (l: WeaponLine<Profile> | undefined) => {
     setWeapon(l?.id ?? '');
     if (!l) return;
-    const a = attackOf(edition, l.profile);
+    const a = attackOf(edition, l.profile, closeQuarters);
     setAtk(clamp(a.atk, 1, 12)); setHit(clamp(a.hit, 2, 6)); setNd(a.nd); setCd(a.cd); setRules(a.rules);
     setMelee(l.melee);
   };
   const chooseReply = (l: WeaponLine<Profile> | undefined) => {
     setReply(l?.id ?? '');
     if (!l) return;
-    const a = attackOf(edition, l.profile);
+    const a = attackOf(edition, l.profile, closeQuarters);
     setDefAtk(clamp(a.atk, 1, 12)); setDefHit(clamp(a.hit, 2, 6)); setDefNd(a.nd); setDefCd(a.cd); setDefRules(a.rules);
   };
   const chooseAttacker = (key: string, opId?: string) => {

@@ -1,6 +1,7 @@
 import type { Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster } from '../../core/types.ts';
-import { advancePhase, log, sideOperatives, sumVp, updateOperative, updateSide } from '../../core/match.ts';
+import { advancePhase, log, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
+import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { startingWeaponIds } from '../../core/roster.ts';
 import { KT18_SPECIALISTS, kt18Fill } from './fill.ts';
@@ -14,8 +15,44 @@ export const KT18_POINTS_PRESETS = [
 export const KT18_MAX_MODELS = 20;
 export { KT18_SPECIALISTS as KT18_MAX_SPECIALISTS };
 export const KT18_CP_PER_ROUND = 1;
+/** The last round of a battle of variable length. */
+export const KT18_VARIABLE = 6;
 const PHASES = ['Initiative', 'Movement', 'Psychic', 'Shooting', 'Fight', 'Morale'];
 const VP_KEYS = ['mission', 'bonus'];
+
+const SETTINGS: AnySetting[] = [
+  ...DISPLAY_SETTINGS,
+  {
+    key: 'pointsLimit', group: 'game', title: 'Points Limit', initial: 100, options: KT18_POINTS_PRESETS,
+    about: 'What a new roster starts with. Each roster can still have its own.',
+  },
+  {
+    key: 'rounds', group: 'game', title: 'Battle Length', initial: KT18_VARIABLE,
+    options: [{ value: 4, label: '4 battle rounds' }, { value: 5, label: '5 battle rounds' }, { value: KT18_VARIABLE, label: 'Variable, 4 to 6' }],
+    about: 'As your mission says. With a variable length, the Dashboard reminds you to roll after rounds 4 and 5.',
+  },
+  {
+    key: 'startVp', group: 'dashboard', title: 'Starting VP', initial: 0, options: upTo(6),
+    about: 'Victory Points both players start a game with. The rules start at 0; more is a head start you agree on.',
+  },
+  {
+    key: 'startCp', group: 'dashboard', title: 'Starting CP', initial: 0, options: upTo(6),
+    about: 'Command Points both players start a game with. The rules start at 0, before the first battle round adds some.',
+  },
+  {
+    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: yesNo('Yes', 'No'),
+    about: 'Adds 1 CP every battle round, and 1 more while your Leader is in action and not shaken.',
+  },
+];
+
+/** The last battle round of a game. */
+export const kt18Rounds = (state: MatchState): number => Number(state.meta?.rounds ?? KT18_VARIABLE);
+
+/** What a D6 has to show for the battle to go on after this round, if its length is variable. */
+export function kt18PlayOn(state: MatchState): number | undefined {
+  if (state.finished || kt18Rounds(state) !== KT18_VARIABLE || state.phase !== PHASES.at(-1)) return undefined;
+  return { 4: 3, 5: 4 }[state.turn];
+}
 
 function typeOf(team: Kt18Team, typeId: string): Kt18Operative | undefined {
   return team.operatives.find((o) => o.id === typeId);
@@ -79,7 +116,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
   label: 'Kill Team 2018',
   short: 'KT18',
   turnLabel: 'Battle round',
-  maxTurns: 7,
+  maxTurns: KT18_VARIABLE,
   phases: PHASES,
   vpCategories: [
     { key: 'mission', label: 'Mission VP' },
@@ -94,6 +131,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (key === 'WS' || key === 'BS' || key === 'Sv') return v ? `${v}+` : '-';
     return String(v);
   },
+  settings: SETTINGS,
   defaultRosterSettings: () => ({ pointsLimit: 100 }),
   newRosterOperative(type) {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
@@ -150,22 +188,31 @@ export const kt18: RulesetAdapter<Kt18Team> = {
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Model',
         maxWounds: w, wounds: w, incapacitated: false, activated: false, fleshWounds: 0, shaken: false, readied: false,
-        weaponIds: ro.weaponIds, equipmentIds: ro.equipmentIds,
+        weaponIds: ro.weaponIds, equipmentIds: ro.equipmentIds, specialism: ro.specialism,
       };
     });
   },
-  startMatch(state, teams) {
+  startMatch(state, teams, settings = settingsFrom(SETTINGS)) {
     let s = state;
     for (const side of [0, 1] as const) {
-      s = updateSide(s, side, (x) => ({ ...x, cp: 0, startingOperatives: sideOperatives(state, side).length, teamName: teams[side]?.name ?? x.teamName }));
+      s = updateSide(s, side, (x) => ({
+        ...x, cp: settings.startCp, vp: { ...x.vp, ...(settings.startVp && { start: settings.startVp }) },
+        startingOperatives: sideOperatives(state, side).length, teamName: teams[side]?.name ?? x.teamName,
+      }));
     }
-    return s;
+    return { ...s, meta: { ...s.meta, autoCp: settings.autoCp, rounds: settings.rounds } };
   },
   nextPhase(state) {
-    const next = advancePhase(state, PHASES, kt18.maxTurns, (s) => {
+    const next = advancePhase(state, PHASES, kt18Rounds(state), (s) => {
+      if (s.meta?.autoCp === false) return s;
       let out = s;
-      for (const side of [0, 1] as const) out = updateSide(out, side, (x) => ({ ...x, cp: x.cp + KT18_CP_PER_ROUND }));
-      return log(out, `Both players gain ${KT18_CP_PER_ROUND} CP`);
+      const gains = ([0, 1] as const).map((side) => {
+        const led = sideOperatives(s, side).some((o) => o.specialism === 'Leader' && !o.incapacitated && !o.shaken);
+        const gain = KT18_CP_PER_ROUND + (led ? 1 : 0); // Resourceful
+        out = updateSide(out, side, (x) => ({ ...x, cp: x.cp + gain }));
+        return gain;
+      });
+      return log(out, gains[0] === gains[1] ? `Both players gain ${gains[0]} CP` : gains.map((g, i) => `${s.sides[i].name} gains ${g} CP`).join(', '));
     });
     // Models act once in every phase, not once per battle round.
     return next === state || next.finished ? next : { ...next, operatives: next.operatives.map((o) => ({ ...o, activated: false })) };
@@ -188,7 +235,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     return b;
   },
   totalVp(state, side) {
-    return sumVp(state.sides[side].vp, VP_KEYS);
+    return startingVp(state.sides[side].vp) + sumVp(state.sides[side].vp, VP_KEYS);
   },
   rules: KT18_RULES,
 };

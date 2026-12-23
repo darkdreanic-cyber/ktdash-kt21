@@ -1,18 +1,119 @@
-// KTDash's Settings page: backup and game data. KTDash's own display settings are for its KT21 pages.
+// KTDash's Settings page, laid out like the one of its KT21 pages (../settings.html), with the settings that fit each edition's rules.
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { db } from '../../core/db.ts';
-import { EDITION_LABEL } from '../../core/types.ts';
+import type { AnySetting, SettingGroup, Settings } from '../../core/settings.ts';
+import { EDITION_LABEL, type Edition } from '../../core/types.ts';
 import { importPackFile, restoreBackup, syncBundledPacks } from '../../data/packs.ts';
+import { ruleset } from '../../rulesets/index.ts';
 import { HOSTED, ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
+import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
-import { Badge, Button, Icon, TitleBar, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Checkbox, Icon, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { SourceLink } from './Factions.tsx';
 
-export function SettingsScreen({ id }: { id?: string }) {
+const GROUPS: { id: SettingGroup; title: string; spot: string; note?: string }[] = [
+  { id: 'display', title: 'Display', spot: 'display' },
+  { id: 'game', title: 'Game Options', spot: 'game-options' },
+  { id: 'dashboard', title: 'Dashboard Defaults', spot: 'dashboard-defaults', note: 'For the games you start from now on.' },
+];
+
+function Player() {
+  const saved = usePlayerName();
+  const notify = useApp((s) => s.notify);
+  const [name, setName] = useState(saved);
+  useEffect(() => setName(saved), [saved]);
+  return (
+    <>
+      <h2 className="pt-2" id="player">Player</h2>
+      <form className="m-2 pb-3" onSubmit={(e) => { e.preventDefault(); setPlayerName(name); notify('Player name saved.'); }}>
+        <h5><label htmlFor="player-name">Player Name</label></h5>
+        Your name in new games. It is the same in every edition.
+        <div className="input-group mt-1" style={{ maxWidth: 360 }}>
+          <input id="player-name" type="text" className="form-control" maxLength={40} value={name} placeholder="Player 1" onChange={(e) => setName(e.target.value)} />
+          <button type="submit" className="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </>
+  );
+}
+
+function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting; settings: Settings }) {
+  const options = def.options as { value: string | number | boolean; label: string; icon?: string }[];
+  const value = settings[def.key];
+  const id = `setting-${def.key}`;
+  if (options.some((o) => o.icon)) {
+    return (
+      <div className="col-12 col-md-6 p-0 pe-md-3 pb-4" role="group" aria-labelledby={id}>
+        <h5 id={id}>{def.title}</h5>
+        {def.about}
+        <div className="d-flex gap-1 pt-1">
+          {options.map((o) => (
+            <button key={String(o.value)} type="button" aria-pressed={o.value === value} className={cx('btn kt-setting', o.value === value ? 'btn-primary' : 'btn-secondary')} onClick={() => setSetting(edition, def.key, o.value)}>
+              <Icon name={o.icon!} /><br />{o.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
+      <div className="d-flex align-items-center gap-3 pb-1">
+        <h5 className="m-0"><label htmlFor={id}>{def.title}</label></h5>
+        <select id={id} className="form-select w-auto" value={String(value)} onChange={(e) => setSetting(edition, def.key, options.find((o) => String(o.value) === e.target.value)?.value)}>
+          {options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
+        </select>
+      </div>
+      {def.about}
+    </div>
+  );
+}
+
+/** The expansions of the Rules page, which has the same checkboxes. */
+function Expansions({ edition }: { edition: Edition }) {
+  const { addOns } = ruleset(edition).rules;
+  const [on, setOn] = useState(() => new Set(addOns.map((a) => a.id).filter((a) => addOnShown(edition, a))));
+  if (!addOns.length) return null;
+  const set = (id: string, show: boolean) => {
+    showAddOn(edition, id, show);
+    setOn((x) => new Set(show ? [...x, id] : [...x].filter((y) => y !== id)));
+  };
+  return (
+    <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
+      <h5>Expansions</h5>
+      Which add-ons the Rules page shows.
+      <div className="d-flex flex-wrap gap-3 pt-1">
+        {addOns.map((a) => <Checkbox key={a.id} checked={on.has(a.id)} onChange={(v) => set(a.id, v)}>{a.label}</Checkbox>)}
+      </div>
+    </div>
+  );
+}
+
+function EditionSettings({ edition }: { edition: Edition }) {
+  const settings = useSettings(edition);
+  // The random names come from KTDash, so only the published site has them
+  const defs = ruleset(edition).settings.filter((d) => HOSTED || d.key !== 'randomNames');
+  return GROUPS.map((g) => {
+    const own = defs.filter((d) => d.group === g.id);
+    if (!own.length) return null;
+    return (
+      <section key={g.id} id={g.spot}>
+        <h2 className="line-top-light pt-2">{g.title}</h2>
+        {g.note && <p className="mx-2 mb-2 greytext">{g.note}</p>}
+        <div className="row m-2">
+          {own.map((d) => <Setting key={d.key} edition={edition} def={d} settings={settings} />)}
+          {g.id === 'game' && <Expansions edition={edition} />}
+        </div>
+      </section>
+    );
+  });
+}
+
+export function SettingsScreen({ edition, id }: { edition: Edition; id?: string }) {
   const notify = useApp((s) => s.notify);
   const stored = useLiveQuery(() => db.packs.toArray(), []);
   const packs = stored ?? [];
@@ -48,10 +149,12 @@ export function SettingsScreen({ id }: { id?: string }) {
     <>
       <TitleBar icon="cogs">Settings</TitleBar>
       <div className="container">
-        <h2 className="pt-2" id="backup">Backup &amp; Restore</h2>
+        <Player />
+        <EditionSettings edition={edition} />
+        <h2 className="line-top-light pt-2" id="backup">Backup &amp; Restore</h2>
         <div className="m-2">
           <p>
-            Your rosters, games, datacard edits and colour schemes are saved in this browser only. Clearing the browser's site data removes them, so keep a
+            Your rosters, games, datacard edits, colour schemes and settings are saved in this browser only. Clearing the browser's site data removes them, so keep a
             backup file somewhere safe. A backup file also moves them to another device or browser.
             {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>. On an iPhone or iPad, <a href={`${ROOT}about.html#home-screen`}>add KTDash to your Home Screen</a>, or Safari can delete them.</>}
           </p>

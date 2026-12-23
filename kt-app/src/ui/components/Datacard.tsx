@@ -3,9 +3,11 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import type {
   AnyKillTeam, AnyOperative, DataPack, Edition, Kt18WeaponProfile, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
 } from '../../core/types.ts';
+import type { Settings } from '../../core/settings.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
+import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
 import { Icon, OpPortrait, PopupButton, cx, portraitUrl } from './ui.tsx';
 
@@ -189,6 +191,8 @@ export interface OpCardProps {
   heading?: ReactNode;
   /** A line under the heading. */
   sub?: ReactNode;
+  /** Below half its wounds: the settings may show that in its stats. */
+  injured?: boolean;
   /** Replaces the wounds number, for example by one with −/+. */
   wounds?: ReactNode;
   framed?: boolean;
@@ -201,7 +205,10 @@ export interface OpCardProps {
 }
 
 export function OpCard(props: OpCardProps) {
-  const { op, edition, team, pack } = props;
+  const { edition, team, pack } = props;
+  const settings = useSettings(edition);
+  // Only for operatives in play: the faction pages show the datacards as they are
+  const op = props.selectedWeapons ? (ruleset(edition).shownAs?.(props.op as never, settings, !!props.injured) as AnyOperative | undefined) ?? props.op : props.op;
   const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
   const wargear = props.selectedOptions ? equipmentFor(team, pack).filter((e) => props.selectedOptions?.includes(e.id)) : [];
   const own = op.abilities.filter((a) => a.kind !== 'rule');
@@ -214,7 +221,7 @@ export function OpCard(props: OpCardProps) {
             {props.sub && <div className="p-1">{props.sub}</div>}
             {op.notes && <p className="small m-0 p-1"><Icon name="exclamation-triangle" /> {op.notes}</p>}
             <div className="row m-0 p-0">
-              <div className="kt-portrait-col m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>
+              {settings.portraits && <div className="kt-portrait-col m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>}
               <div className="col p-0"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
             </div>
             {props.status}
@@ -232,6 +239,12 @@ export function OpCard(props: OpCardProps) {
       {!props.collapsed && <div className="card-footer m-0 p-1"><em className="small text-uppercase">{op.keywords.join(', ')}</em></div>}
     </article>
   );
+}
+
+/** The title of an operative's card and the line below it, as set for the edition. */
+export function cardNames(settings: Settings, index: number, type: string, name?: string): { title: string; below?: string } {
+  const [title, below] = name && name !== type ? (settings.typeFirst ? [type, name] : [name, type]) : [type];
+  return { title: settings.numbers ? `${index + 1}. ${title}` : title, below };
 }
 
 /** The grid KTDash lays its operative cards out in. */

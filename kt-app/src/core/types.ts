@@ -291,6 +291,8 @@ export interface MatchOperative {
   shaken?: boolean;
   readied?: boolean;
   notes?: string;
+  /** KT18: its Leader brings CP. Missing in games from before this. */
+  specialism?: string;
   /** Weapons and options (or wargear) taken, for the datacard. Games from before this show all of them. */
   weaponIds?: string[];
   equipmentIds?: string[];
@@ -337,7 +339,7 @@ export interface MatchState {
   operatives: MatchOperative[];
   log: LogEntry[];
   finished: boolean;
-  /** Small edition-specific bookkeeping, e.g. which turn CP was last granted. */
+  /** Small edition-specific bookkeeping, e.g. which turn CP was last granted, or how many rounds the battle has. */
   meta?: Record<string, number | string | boolean>;
 }
 

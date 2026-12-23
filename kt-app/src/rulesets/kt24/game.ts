@@ -48,7 +48,7 @@ export function kt24CpGain(turn: number, side: 0 | 1, initiative: 0 | 1 | null):
 export function kt24SetInitiative(state: MatchState, side: 0 | 1): MatchState {
   let s: MatchState = { ...state, initiative: side };
   const granted = Number(state.meta?.cpTurn ?? 0);
-  if (state.turn >= 2 && granted < state.turn) {
+  if (state.turn >= 2 && granted < state.turn && state.meta?.autoCp !== false) {
     for (const x of [0, 1] as const) s = updateSide(s, x, (sd) => ({ ...sd, cp: sd.cp + kt24CpGain(state.turn, x, side) }));
     s = { ...s, meta: { ...s.meta, cpTurn: state.turn } };
     s = log(s, `${s.sides[side].name} has initiative; CP gained (+1 / +2)`);

@@ -1,0 +1,88 @@
+// The choices made on the Settings page, kept in this browser per edition.
+import { create } from 'zustand';
+import { settingsFrom, type SettingKey, type Settings } from '../core/settings.ts';
+import { EDITIONS, type Edition } from '../core/types.ts';
+import { ruleset } from '../rulesets/index.ts';
+
+type Saved = Partial<Record<Edition, Partial<Record<SettingKey, unknown>>>>;
+
+const KEY = 'kt-app.settings';
+const NAME = 'ktdash21.username'; // the KT21 pages use it too (../js/local-api.js), so a name is set once
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function write(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable: until the page is left */
+  }
+}
+
+function cleaned(x: unknown): Saved {
+  const all = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+  return Object.fromEntries(EDITIONS.filter((e) => all[e] && typeof all[e] === 'object').map((e) => [e, all[e]]));
+}
+function stored(): Saved {
+  try {
+    return cleaned(JSON.parse(read(KEY) ?? '{}'));
+  } catch {
+    return {};
+  }
+}
+
+interface SettingsStore {
+  saved: Saved;
+  playerName: string;
+}
+const useStore = create<SettingsStore>(() => ({ saved: stored(), playerName: read(NAME)?.trim() ?? '' }));
+
+// Changed in another tab. The tests, which run without a page, have no such event.
+const page = globalThis as { addEventListener?: (type: 'storage', on: (e: { key: string | null }) => void) => void };
+page.addEventListener?.('storage', ({ key }) => {
+  if (key === KEY || key === null) useStore.setState({ saved: stored() });
+  if (key === NAME || key === null) useStore.setState({ playerName: read(NAME)?.trim() ?? '' });
+});
+
+export function useSettings(edition: Edition): Settings {
+  const saved = useStore((s) => s.saved[edition]);
+  return settingsFrom(ruleset(edition).settings, saved);
+}
+
+export function setSetting(edition: Edition, key: SettingKey, value: unknown): void {
+  const saved = stored(); // another tab may have changed others
+  saved[edition] = { ...saved[edition], [key]: value };
+  write(KEY, JSON.stringify(saved));
+  useStore.setState({ saved });
+}
+
+export const usePlayerName = (): string => useStore((s) => s.playerName);
+
+export function setPlayerName(name: string): void {
+  const playerName = name.trim().slice(0, 40);
+  write(NAME, playerName);
+  useStore.setState({ playerName });
+}
+
+/** For the backup file. */
+export const exportSettings = () => ({ editions: stored(), playerName: useStore.getState().playerName });
+
+export function restoreSettings(x: { editions?: unknown; playerName?: unknown } | undefined): void {
+  if (!x) return; // a backup from before there were settings
+  const saved = { ...stored(), ...cleaned(x.editions) };
+  write(KEY, JSON.stringify(saved));
+  useStore.setState({ saved });
+  if (typeof x.playerName === 'string' && x.playerName) setPlayerName(x.playerName);
+}
+
+// ---------- expansions on the Rules page ----------
+
+const addOnKey = (edition: Edition, id: string) => `kt-app.rules.${edition}.${id}`;
+/** Shown until switched off. */
+export const addOnShown = (edition: Edition, id: string): boolean => read(addOnKey(edition, id)) !== '0';
+export const showAddOn = (edition: Edition, id: string, show: boolean): void => write(addOnKey(edition, id), show ? '1' : '0');

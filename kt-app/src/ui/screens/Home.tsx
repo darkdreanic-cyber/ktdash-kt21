@@ -82,7 +82,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
           <Tile icon="dice-d6" title="Dice Calculator" href={to('dice')} about="Pick the attacker, the weapon and the target, and see the odds." />
           {maps && <Tile icon="map" title="Maps" href={maps} about="Killzone maps: measure, place range rings and line up your operatives." />}
           {HOSTED && <Tile icon="signature" title="Names" href={KTDASH.names} about="Random names for your operatives." />}
-          <Tile icon="cogs" title="Settings" href={to('settings')} about="Backups of your rosters, games and colour schemes, and the kill team data." />
+          <Tile icon="cogs" title="Settings" href={to('settings')} about="Player name, display and game options, dashboard defaults and backups." />
           {HOSTED && !maps && <Tile icon="far question-circle" title="About & Help" href={KTDASH.about} about="How to use this app, and where its data comes from." />}
         </div>
       </div>

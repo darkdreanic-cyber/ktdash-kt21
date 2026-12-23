@@ -1,6 +1,7 @@
 import type { Issue, Kt21Operative, Kt21Team, Roster } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
+import { DISPLAY_SETTINGS } from '../../core/settings.ts';
 import { startingWeaponIds } from '../../core/roster.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { formatMove } from './gauges.ts';
@@ -61,6 +62,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
     if (key === 'SV') return `${s.SV}+`;
     return String((s as unknown as Record<string, number>)[key] ?? '-');
   },
+  settings: DISPLAY_SETTINGS, // KTDash's own pages have all of this edition's (../settings.html)
   defaultRosterSettings: () => ({}),
   newRosterOperative(type) {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };

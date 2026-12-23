@@ -129,6 +129,11 @@ body:has(dialog[open]) {
 	z-index: 20;
 }
 
+/* A choice on the Settings page: the icon above its name */
+.kt-setting {
+	width: 130px;
+}
+
 /* A team's picture behind its page */
 .kt-backdrop {
 	position: fixed;

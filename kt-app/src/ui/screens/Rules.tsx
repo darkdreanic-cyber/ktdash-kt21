@@ -7,6 +7,7 @@ import type { RuleSection } from '../../rulesets/types.ts';
 import { HOSTED, KTDASH } from '../../site.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
+import { addOnShown, showAddOn } from '../../store/settings.ts';
 import { Calculator } from '../components/Calculator.tsx';
 import { BookContext, Explanation, Marked, Section, newTab, spotId, type Explained } from '../components/RuleBook.tsx';
 import { Button, Checkbox, Icon, TitleBar } from '../components/ui.tsx';
@@ -23,27 +24,14 @@ const entry = () => (history.state as { entry?: string } | null)?.entry ?? '';
 /** The expansions whose rules are shown: all, until some are switched off. */
 function useAddOns(edition: Edition, before?: ReadonlySet<string>) {
   const { addOns } = ruleset(edition).rules;
-  const storageKey = (id: string) => `kt-app.rules.${edition}.${id}`;
   const [on, setOn] = useState<ReadonlySet<string>>(() => {
     if (before) return before;
-    const off = (id: string) => {
-      try {
-        return localStorage.getItem(storageKey(id)) === '0';
-      } catch {
-        return false; // storage unavailable
-      }
-    };
-    return new Set(addOns.map((a) => a.id).filter((id) => !off(id)));
+    return new Set(addOns.map((a) => a.id).filter((id) => addOnShown(edition, id)));
   });
   /** A link to a rule of an expansion shows it for now; only the user's own choice is kept. */
   const set = (id: string, show: boolean, keep = true) => {
     setOn((x) => (show ? new Set([...x, id]) : without(x, id)));
-    if (!keep) return;
-    try {
-      localStorage.setItem(storageKey(id), show ? '1' : '0');
-    } catch {
-      /* storage unavailable: until the page is left */
-    }
+    if (keep) showAddOn(edition, id, show);
   };
   return [on, set, setOn] as const;
 }
