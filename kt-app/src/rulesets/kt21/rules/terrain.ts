@@ -14,7 +14,14 @@ export const TERRAIN: RuleSection[] = [
       { key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle|2"} to move through.'] },
       { key: 'terrain-insignificant', name: 'Insignificant', text: ['No effects.'] },
       { key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
-      { key: 'terrain-vantage', name: 'Vantage Point', text: ['Enemy operatives in [light cover|terrain-light] are treated as having an [Engage|order-engage] order.'] },
+      {
+        key: 'terrain-vantage',
+        name: 'Vantage Point',
+        text: [
+          'When you shoot from it, an enemy on [Conceal|order-conceal] counts as on [Engage|order-engage] if it is at least {circle|2"} lower and its [cover] comes only from [light terrain|terrain-light] or other operatives.',
+          'When you are shot at on it, its floor and the parts of it lower than you neither give cover nor obscure.',
+        ],
+      },
       { key: 'terrain-climb', name: 'Climb', text: ['Within {triangle|1"} of climbable part of terrain. Round vertical distance UP to nearest {circle|2"}.'] },
       {
         key: 'terrain-scalable',

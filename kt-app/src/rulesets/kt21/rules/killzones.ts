@@ -44,14 +44,17 @@ export const KILLZONES: RuleSection[] = [
         key: 'kz-bheta-decima',
         name: 'Bheta-Decima',
         text: [
-          'Restricted line of sight: the target is not visible. Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle|2"} of it.',
+          'Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle|2"} of a hazardous area.',
+          'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
+          'Vantage Point to Vantage Point: neither applies.',
+          'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle|2"} of it.',
         ],
       },
       {
         key: 'kz-cyrac',
-        name: 'CYRAC layouts',
+        name: 'Gaps under terrain',
         text: [
-          '2024-edition terrain notes: windows can be seen but not moved through; gaps under walls, pipes and tanks block visibility; Moroch steps cost 1" and can\'t be stood on.',
+          'Terrain raised a little off the floor, such as pipes: where it should give [cover], the small gap under it counts as part of it. Agree on it before the battle.',
         ],
       },
     ],

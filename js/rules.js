@@ -4,7 +4,8 @@
  * the Core Rules update 2.1 and the Q2 2024 Balance Dataslate (Errata and FAQs folder), the
  * community sheets for Critical Ops, Spec Ops, Allied Games and house rules, the terrain keys of
  * the Turning Point Tactics and CYRAC map packs, "L.O.S. rules for humans" (BoldlyRolling), and
- * White Dwarf 476 (Sentries), 478 (Killzone Register) and 495 (Jungle Warfare).
+ * White Dwarf 476 (Sentries), 478 (Killzone Register) and 495 (Jungle Warfare). Where the sheet was
+ * wrong, the line of sight check and the rules it leans on follow the Core Rules and update 2.1.
  *
  * Text markup: {tri} {circle} {square} {pent} are the range symbols, **bold** is bold, and
  * [text|key] (or [key] when the text is the key) links to the rule with that key: clicking it
@@ -80,19 +81,19 @@
 		{
 			id: 'orders', title: 'Orders', icon: 'fa-flag', kind: 'orders',
 			items: [
-				{ key: 'order-conceal', name: 'Conceal order', icon: 'conceal', text: ["Can't [Charge|action-charge] and [Shoot|action-shoot].", "Can't be shot in [light cover|terrain-light]."] },
-				{ key: 'order-engage', name: 'Engage order', icon: 'engage', text: ['Can do any action.', 'Visible in [light cover|terrain-light].'] }
+				{ key: 'order-conceal', name: 'Conceal order', icon: 'conceal', text: ["Can't [Charge|action-charge] or [Shoot|action-shoot].", "Can't be shot in [cover]."] },
+				{ key: 'order-engage', name: 'Engage order', icon: 'engage', text: ['Can do any action.', 'Can be shot even in [cover].'] }
 			]
 		},
 		{
 			id: 'line-of-sight', title: 'Line of Sight & Cover', icon: 'fa-eye', kind: 'defs', flow: 'los',
 			note: 'Step through it above. After "L.O.S. rules for humans" (\u00a9 2022 BoldlyRolling); talk your intentions through with your opponent.',
 			items: [
-				{ key: 'los-engage', name: 'Enemy on [Engage|order-engage] order', text: ['Can be shot if visible and not [obscured].'] },
-				{ key: 'los-conceal', name: 'Enemy on [Conceal|order-conceal] order', text: ['Can be shot if visible, not [obscured] and not [in cover|cover].'] },
+				{ key: 'los-engage', name: 'Enemy on [Engage|order-engage] order', text: ['Can be shot if visible, not [obscured], and none of your operatives is within [engagement range] of it.'] },
+				{ key: 'los-conceal', name: 'Enemy on [Conceal|order-conceal] order', text: ['Can be shot if visible, not [obscured], not [in cover|cover], and none of your operatives is within [engagement range] of it.'] },
 				{ key: 'visible', name: 'Visible', text: ['The shooter\'s head can see part of the target\'s model (not its base). Bases and its own model never block the view.'] },
-				{ key: 'cover', name: 'In cover', text: ['Within {tri} of terrain or another operative that the cover line crosses (an operative only if it is itself in line of sight).', 'Not while the operatives are within {circle} of each other.'] },
-				{ key: 'obscured', name: 'Obscured', text: ['Further than {circle} from [heavy terrain|terrain-heavy] that cover line crosses, and shooter not within {tri} of the terrain.'] },
+				{ key: 'cover', name: 'In cover', text: ['Within {tri} of a point where a cover line crosses terrain or another operative\'s base (an operative only if it is itself in line of sight).', 'Not while the operatives are within {circle} of each other.'] },
+				{ key: 'obscured', name: 'Obscured', text: ['A cover line crosses [heavy terrain|terrain-heavy] at any point more than {circle} from the target and more than {tri} from the shooter.'] },
 				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice when shooting crosses operatives on [Engage|order-engage] order with a Wounds characteristic of 6 or more, unless in base contact.'] }
 			]
 		},
@@ -183,7 +184,7 @@
 				{ key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle} to move through.'] },
 				{ key: 'terrain-insignificant', name: 'Insignificant', text: ['No effects.'] },
 				{ key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
-				{ key: 'terrain-vantage', name: 'Vantage Point', text: ['Enemy operatives in [light cover|terrain-light] are treated as having an [Engage|order-engage] order.'] },
+				{ key: 'terrain-vantage', name: 'Vantage Point', text: ['When you shoot from it, an enemy on [Conceal|order-conceal] counts as on [Engage|order-engage] if it is at least {circle} lower and its [cover] comes only from [light terrain|terrain-light] or other operatives.', 'When you are shot at on it, its floor and the parts of it lower than you neither give cover nor obscure.'] },
 				{ key: 'terrain-climb', name: 'Climb', text: ['Within {tri} of climbable part of terrain. Round vertical distance UP to nearest {circle}.'] },
 				{ key: 'terrain-scalable', name: 'Scalable', text: ['Terrain over 2{circle} tall: a last climbing increment under {circle} is ignored instead of rounded up.'] },
 				{ key: 'terrain-drop', name: 'Drop', text: ['Within {tri} of the edge, landing no more than 3{circle} lower. Round vertical distance DOWN to nearest {circle}; can [Dash|action-dash] during it.'] },
@@ -243,8 +244,8 @@
 				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.'] },
 				{ key: 'kz-nachmund', name: 'Nachmund', text: ['Furnace [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]; regulator heavy, platform a vantage point with [Light|terrain-light] railings; crane, reservoirs, smog stacks heavy; pipes and vents light, [traversable|terrain-traversable].', 'Exhaust vents: smoke {circle} from their centre, unlimited height, hides what is beyond; inside it an operative is in [cover]. Close Vent (1AP, within {tri}, not within [engagement range]) stops it.'] },
 				{ key: 'kz-moroch', name: 'Moroch', text: ['All [Heavy|terrain-heavy] but handrails and the antenna console ([Insignificant|terrain-insignificant]); roofs and platforms are [Vantage Points|terrain-vantage]; hab-bunker doors can be moved through. Landing pad is Low: climbing on or dropping off counts as {circle}.'] },
-				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight: the target is not visible. Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.'] },
-				{ key: 'kz-cyrac', name: 'CYRAC layouts', text: ['2024-edition terrain notes: windows can be seen but not moved through; gaps under walls, pipes and tanks block visibility; Moroch steps cost 1" and can\'t be stood on.'] }
+				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.', 'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.', 'Vantage Point to Vantage Point: neither applies.', 'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.'] },
+				{ key: 'kz-cyrac', name: 'Gaps under terrain', text: ['Terrain raised a little off the floor, such as pipes: where it should give [cover], the small gap under it counts as part of it. Agree on it before the battle.'] }
 			]
 		},
 		{
@@ -318,7 +319,7 @@
 		});
 	});
 	// links that name a section rather than one rule
-	var SECTION_LINKS = { orders: 'orders', actions: 'actions' };
+	var SECTION_LINKS = { orders: 'orders', actions: 'actions', 'turning-points': 'turning-points', 'line-of-sight': 'line-of-sight' };
 
 	function esc(s) {
 		return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -454,17 +455,19 @@
 		los: {
 			start: 'visible',
 			nodes: {
-				visible: { short: 'Visible?', q: 'Can the shooter\'s head see any part of the target\'s model (not its base)?', answers: [['Yes', 'order'], ['No', 'r-not-visible']] },
+				visible: { short: 'Visible?', q: 'Can the shooter\'s head see any part of the target\'s model (not its base)?', help: 'The shooter needs an [Engage|order-engage] order and no enemy within its [engagement range], unless a rule says otherwise.', answers: [['Yes', 'friendly'], ['No', 'r-not-visible']] },
+				friendly: { short: 'One of yours within {tri} of it?', q: 'Is any of your operatives, the shooter included, within [engagement range] of the target?', help: 'Within {tri}, and one of the two can see the other. A rule that lets the shooter shoot while within engagement range says whom it can target.', answers: [['No', 'order'], ['Yes', 'r-friendly']] },
 				order: { short: 'Order', q: 'What [order|orders] does the target have?', answers: [['Engage', 'cone', 'engage'], ['Conceal', 'cone', 'conceal']] },
-				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', answers: [['No', 'clear'], ['Yes', 'far']] },
-				far: { short: 'Target more than {circle} from it?', q: 'Is the target more than {circle} from a point where the fire cone crosses that terrain?', help: 'Measure from the bases to the terrain\'s centre line.', answers: [['No', 'clear'], ['Yes', 'near']] },
-				near: { short: 'Shooter within {tri} of it?', q: 'Is the shooter within {tri} of that point?', help: 'Terrain within {tri} of the shooter doesn\'t obscure.', answers: [['Yes', 'clear'], ['No', 'r-obscured']] },
+				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target.', answers: [['No', 'clear'], ['Yes', 'far']] },
+				far: { short: 'Crossed more than {circle} from the target?', q: 'Does the fire cone cross heavy terrain at any point more than {circle} from the target?', help: 'Any point counts, not only the nearest, on every piece of heavy terrain.', answers: [['No', 'clear'], ['Yes', 'near']] },
+				near: { short: 'All of that within {tri} of the shooter?', q: 'Is every such point within {tri} of the shooter?', help: 'Only the parts within {tri} of the shooter don\'t obscure.', answers: [['Yes', 'clear'], ['No', 'r-obscured']] },
 				clear: { auto: function (order) { return order === 'engage' ? 'r-target' : 'apart'; } },
 				apart: { short: 'More than {circle} apart?', q: 'Not [obscured]. Are the shooter and the target more than {circle} apart?', answers: [['No', 'r-target'], ['Yes', 'incover']] },
-				incover: { short: 'Target within {tri} of cover?', q: 'Is the target within {tri} of terrain or another operative that a cover line crosses?', answers: [['Yes', 'r-cover'], ['No', 'r-target']] },
+				incover: { short: 'Target within {tri} of cover?', q: 'Is the target within {tri} of a point where a cover line crosses terrain or another operative\'s base?', help: '[Heavy|terrain-heavy] or [light|terrain-light] terrain. Another operative counts only if it is itself in line of sight. A target on a [Vantage Point|terrain-vantage] can\'t use its floor or the parts of it lower than itself.', answers: [['Yes', 'r-cover'], ['No', 'r-target']] },
 				'r-not-visible': { result: 'no', title: 'Not visible', text: 'It can\'t be selected as a target.' },
+				'r-friendly': { result: 'no', title: 'Too close to one of yours', text: 'It can\'t be selected as a target.' },
 				'r-obscured': { result: 'no', title: 'Obscured', text: 'It can\'t be selected as a target.' },
-				'r-cover': { result: 'no', title: 'In cover on a Conceal order', text: 'It can\'t be selected as a target.' },
+				'r-cover': { result: 'no', title: 'In cover on a Conceal order', text: 'It can\'t be selected as a target, unless you shoot from a [Vantage Point|terrain-vantage] and its rule applies, or with an [Indirect|rule-indirect] weapon.' },
 				'r-target': { result: 'yes', title: 'Valid target', text: function (order) {
 					return 'It can be shot.' + (order === 'engage' ? ' If it is in [cover], one defence dice is retained as a normal save without rolling.' : '');
 				} }
