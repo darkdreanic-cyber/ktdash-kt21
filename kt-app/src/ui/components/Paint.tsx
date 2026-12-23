@@ -29,9 +29,9 @@ function TypeBadge({ paint }: { paint: Paint }) {
 /** The types that change what you buy or how you use it. A Base, Layer or Matte pot needs no word. */
 const TOLD: ReadonlySet<PaintType> = new Set(['Spray', 'Primer', 'Air', 'Dry', 'Shade', 'Contrast', 'Instant', 'Technical']);
 
-/** The type in the guide, the palette and its stand-ins, which have no room for every one. */
+/** The type in the guide, the palette and its stand-ins, which have no room for every one. Not when the range's badge already says it. */
 function KindBadge({ paint }: { paint: Paint }) {
-  return TOLD.has(paint.type) ? <TypeBadge paint={paint} /> : null;
+  return TOLD.has(paint.type) && paint.type !== rangeOf(paint.range).short ? <TypeBadge paint={paint} /> : null;
 }
 
 export function PaintTags({ paint }: { paint: Paint }) {
@@ -84,11 +84,12 @@ export function PaletteStrip({ zones, height = 36 }: { zones: Zones; height?: nu
 }
 
 /** A stand-in for a paint, or the mix that makes one. */
-function Stand({ paints, ratio, distance, thin }: Alternative) {
+function Stand({ paints, ratio, distance, why, thin }: Alternative) {
   return (
-    <li title={distance === undefined ? 'The stand-in NRM Paint names' : `${matchWord(distance)} (colour difference ${distance.toFixed(1)})`}>
+    <li title={why ?? (distance === undefined ? 'The stand-in NRM Paint names' : `${matchWord(distance)} (colour difference ${distance.toFixed(1)})`)}>
       <StepSwatch step={{ paintId: paints[0].id, mix: paints.slice(1).map((p) => p.id) }} className="kt-small" />
-      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`}{thin && ' thinned'} <RangeBadge paint={paints[0]} /><KindBadge paint={paints[0]} /></span>
+      {/* An Air paint is thin already */}
+      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`}{thin && paints[0].type !== 'Air' && ' thinned'} <RangeBadge paint={paints[0]} /><KindBadge paint={paints[0]} /></span>
     </li>
   );
 }
@@ -107,7 +108,7 @@ export function PaletteBar({ zones, others }: { zones: Zones; others?: boolean }
             <span>
               <strong>{p?.name ?? 'Unknown paint'}{p?.type === 'Spray' && ' spray can'}</strong>
               <span>{p && <><RangeBadge paint={p} /><KindBadge paint={p} /></>}<span className="small greytext">{on.join(', ')}</span></span>
-              {others && p && <ul className="kt-stands" aria-label={`In place of ${p.name}`}>{alternatives(p).map((a, i) => <Stand key={i} {...a} />)}</ul>}
+              {others && p && alternatives(p).length > 0 && <ul className="kt-stands" aria-label={`In place of ${p.name}`}>{alternatives(p).map((a, i) => <Stand key={i} {...a} />)}</ul>}
             </span>
           </div>
         );

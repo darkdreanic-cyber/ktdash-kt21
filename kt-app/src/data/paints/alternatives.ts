@@ -1,14 +1,43 @@
 // Stand-ins for a paint: the closest Citadel paint first, then the closest ones of other makers. A Citadel paint gets other makers' only.
 import { jobOf, similarPaints, type Paint, type PaintType } from '../../core/paint.ts';
-import { RANGES, paintNamed, rangeOf } from './index.ts';
+import { RANGES, paintById, paintNamed, rangeOf } from './index.ts';
+
+const listed = (id: string): Paint => paintById(id) ?? (() => { throw new Error(`Unknown paint "${id}"`); })();
+
+/** What each maker sells as its black wash, as Nuln Oil is Citadel's. Their colours are stored as brown-greys, so colour alone matches them to browns. */
+export const BLACK_WASHES: Paint[] = [
+  'vallejo-model:black-wash-model-wash', 'vallejo-game:black-wash', 'army-painter:dark-tone', 'army-painter:dark-tone-warpaints', 'pro-acryl:black-wash',
+  'green-stuff-world:atramentum-black-wash-ink', 'two-thin-coats:oblivion-black-wash', 'ttcombat:black-wash', 'citadel:old-badab-black-wash',
+].map(listed);
+
+/** One-coat blacks, as Black Templar is Citadel's. */
+export const ONE_COAT_BLACKS: Paint[] = ['ak:black-quick-gen', 'army-painter:grim-black-speedpaint'].map(listed);
+
+const NULN_OIL = listed('citadel:nuln-oil');
+const BLACK_TEMPLAR = listed('citadel:black-templar');
+/** Black washes by name: their other makers' stand-ins are black washes too. */
+const LIKE_NULN_OIL = [...BLACK_WASHES, NULN_OIL, listed('citadel:nuln-oil-gloss')];
+
+const namedFor = (why: string) => (paint: Paint): Alternative => ({ paints: [paint], why });
+const blackWash = namedFor('Both are their maker\'s black wash');
+const oneCoatBlack = namedFor('Both are their maker\'s one-coat black');
+const texture = namedFor('The texture paint Citadel sells in its place');
+
+/** For a Citadel texture paint no longer sold: the one sold in its place. Citadel has no other black crackle paint. */
+const TEXTURES = new Map(([
+  ['citadel:astrogranite-debris', 'citadel:astrogranite'], ['citadel:stirland-battlemire', 'citadel:stirland-mud'],
+  ['citadel:armageddon-dunes', 'citadel:armageddon-dust'], ['citadel:mordant-earth'],
+] as [string, string?][]).map(([old, now]): [string, Alternative[]] => [listed(old).id, now ? [texture(listed(now))] : []]));
 
 export interface Alternative {
   /** One paint, or the ones to mix. */
   paints: Paint[];
   /** The parts of a mix, "1:1". */
   ratio?: string;
-  /** CIEDE2000; missing where a painter named the stand-in. */
+  /** CIEDE2000; missing where the stand-in is named, by a painter or for the reason in `why`, not picked by colour. */
   distance?: number;
+  /** Why it was named, in a short sentence. */
+  why?: string;
   /** An opaque paint in place of a wash: it only does that job thinned. */
   thin?: true;
 }
@@ -69,8 +98,12 @@ export function alternatives(paint: Paint): Alternative[] {
     .sort((a, b) => a.distance - b.distance).map((m): Alternative => ({ paints: [m.paint], distance: m.distance }));
   const isCitadel = (a: Alternative) => a.paints[0].range === 'citadel';
   // Not for Citadel's own washes: `best` has no Citadel paint for them, and an opaque pot of their colour is no stand-in when the other makers have washes
-  const citadel = NRM_STAND_INS.get(paint.id) ?? (paint.range === 'citadel' ? undefined : thinned(paint, best.find(isCitadel)));
-  const others = best.filter((a) => !isCitadel(a)).slice(0, citadel ? 2 : 3);
+  const citadel = NRM_STAND_INS.get(paint.id) ?? (paint.range === 'citadel' ? undefined
+    : BLACK_WASHES.includes(paint) ? blackWash(NULN_OIL) : ONE_COAT_BLACKS.includes(paint) ? oneCoatBlack(BLACK_TEMPLAR) : thinned(paint, best.find(isCitadel)));
+  const count = citadel ? 2 : 3;
+  const others = LIKE_NULN_OIL.includes(paint)
+    ? similarPaints(paint, BLACK_WASHES.filter((p) => p.range !== paint.range), count).map((m) => blackWash(m.paint))
+    : best.filter((a) => !isCitadel(a)).slice(0, count);
   const list = [...(citadel ? [citadel] : paint.retired && paint.range === 'citadel' ? inOwnRange(paint) : []), ...others];
   found.set(paint.id, list);
   return list;
@@ -86,7 +119,9 @@ function thinned(paint: Paint, wash?: Alternative): Alternative | undefined {
   return match && match.distance < 6 ? { paints: [match.paint], distance: match.distance, thin: true } : wash;
 }
 
-/** For a paint no longer sold: its maker's closest one that is. */
+/** For a paint no longer sold: its maker's closest one that is, or the one named for it. */
 function inOwnRange(paint: Paint): Alternative[] {
+  const named = TEXTURES.get(paint.id) ?? (BLACK_WASHES.includes(paint) ? [blackWash(NULN_OIL)] : undefined);
+  if (named) return named;
   return similarPaints(paint, rangeOf(paint.range).paints, 1).map((m) => ({ paints: [m.paint], distance: m.distance }));
 }

@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import { colourFamily, difference, inkOn, lab } from '../src/core/colour.ts';
 import { migrateScheme } from '../src/core/migrations.ts';
 import { TECHNIQUES, ZONES, jobOf, moved, newScheme, newStep, paintsOf, palette, parseSelector, selectorKey, similarPaints, withPaint, type ColourScheme } from '../src/core/paint.ts';
-import { NRM_STAND_INS, alternatives } from '../src/data/paints/alternatives.ts';
+import { BLACK_WASHES, NRM_STAND_INS, ONE_COAT_BLACKS, alternatives } from '../src/data/paints/alternatives.ts';
 import { PAINTS, RANGES, hasFinish, paintById, paintNamed } from '../src/data/paints/index.ts';
 import { PRESETS } from '../src/data/presets/index.ts';
 import { ARMY_SCHEMES, GUIDES, MODEL_GUIDES, TOPICS, zonesOn } from '../src/data/presets/models.ts';
@@ -122,6 +122,59 @@ test('alternatives: a Citadel paint first, then other makers, and NRM\'s own sta
   }
   assert.deepEqual(alternatives(paintNamed('Vallejo MC: Ivory')!)[0].paints.map((p) => p.name), ['Screaming Skull', 'White Scar']);
   assert.ok(NRM_STAND_INS.size > 30);
+});
+
+/** The ids of the stand-ins for a paint: Citadel's, or those of other makers. */
+const standIns = (id: string, from: 'citadel' | 'others') =>
+  alternatives(paintById(id)!).filter((a) => (a.paints[0].range === 'citadel') === (from === 'citadel')).map((a) => a.paints[0].id);
+
+test('alternatives: a black wash gets Nuln Oil first, a one-coat black gets Black Templar', () => {
+  for (const [to, ids] of [
+    ['citadel:nuln-oil', BLACK_WASHES.map((p) => p.id)],
+    ['citadel:black-templar', ONE_COAT_BLACKS.map((p) => p.id)],
+  ] as const) {
+    for (const id of ids) {
+      const [first] = alternatives(paintById(id)!);
+      assert.deepEqual([first.paints.map((p) => p.id), first.thin], [[to], undefined], id);
+    }
+  }
+  assert.equal(BLACK_WASHES.length, 9);
+  assert.equal(ONE_COAT_BLACKS.length, 2);
+  assert.ok([...BLACK_WASHES, ...ONE_COAT_BLACKS].every((p) => jobOf(p) === 'wash'));
+});
+
+test('alternatives: the other makers\' stand-ins for a black wash are the closest black washes still sold', () => {
+  for (const p of [...BLACK_WASHES, paintById('citadel:nuln-oil')!, paintById('citadel:nuln-oil-gloss')!]) {
+    const near = (x: typeof p) => difference(lab(p.hex), lab(x.hex));
+    const closest = BLACK_WASHES.filter((x) => !x.retired && x.range !== p.range && x.range !== 'citadel').sort((a, b) => near(a) - near(b));
+    const found = standIns(p.id, 'others');
+    assert.deepEqual(found, closest.slice(0, p.range === 'citadel' ? 3 : 2).map((x) => x.id), p.id);
+    assert.deepEqual(twice(found.map((id) => paintById(id)!.range)), [], p.id);
+  }
+});
+
+const TEXTURES = [
+  ['citadel:astrogranite-debris', ['citadel:astrogranite']],
+  ['citadel:stirland-battlemire', ['citadel:stirland-mud']],
+  ['citadel:armageddon-dunes', ['citadel:armageddon-dust']],
+  ['citadel:mordant-earth', []],
+] as const;
+
+test('alternatives: a texture paint no longer sold gets the one sold in its place, or nothing', () => {
+  for (const [id, to] of TEXTURES) {
+    assert.deepEqual(standIns(id, 'citadel'), to, id);
+    assert.deepEqual(standIns(id, 'others'), [], id);
+  }
+});
+
+test('alternatives: a stand-in from a table says why, and gives no colour difference', () => {
+  const told = [
+    ...BLACK_WASHES.flatMap((p) => alternatives(p)),
+    ...ONE_COAT_BLACKS.map((p) => alternatives(p)[0]),
+    ...['citadel:nuln-oil', 'citadel:nuln-oil-gloss'].flatMap((id) => alternatives(paintById(id)!).filter((a) => a.paints[0].range !== 'citadel')),
+    ...TEXTURES.flatMap(([id]) => alternatives(paintById(id)!)),
+  ];
+  for (const a of told) assert.ok(a.why && a.distance === undefined && !a.thin, a.paints[0].id);
 });
 
 test('mixes: paints are changed, added and left out', () => {
