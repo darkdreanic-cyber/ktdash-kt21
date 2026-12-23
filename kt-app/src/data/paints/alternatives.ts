@@ -1,5 +1,5 @@
 // Stand-ins for a paint: the closest Citadel paint first, then the closest ones of other makers. A Citadel paint gets other makers' only.
-import { jobOf, similarPaints, type Paint } from '../../core/paint.ts';
+import { jobOf, similarPaints, type Paint, type PaintType } from '../../core/paint.ts';
 import { RANGES, paintNamed, rangeOf } from './index.ts';
 
 export interface Alternative {
@@ -76,11 +76,13 @@ export function alternatives(paint: Paint): Alternative[] {
   return list;
 }
 
+/** No stand-in for a wash, even thinned: a Dry paint is a thick paste, the others are no paint to brush into a recess. */
+const NO_WASH: ReadonlySet<PaintType> = new Set(['Dry', 'Spray', 'Primer', 'Technical']);
+
 /** For another maker's wash. Citadel has no wash in some colours, white for one: then a paint of that colour, to be thinned, is the better stand-in. */
 function thinned(paint: Paint, wash?: Alternative): Alternative | undefined {
   if (jobOf(paint) !== 'wash' || (wash?.distance ?? 99) < 12) return wash;
-  // Not a Dry paint, a thick paste that makes a poor wash, nor a spray can, which can't be thinned
-  const [match] = similarPaints(paint, rangeOf('citadel').paints.filter((p) => jobOf(p) === 'paint' && p.type !== 'Dry' && p.type !== 'Spray'), 1);
+  const [match] = similarPaints(paint, rangeOf('citadel').paints.filter((p) => jobOf(p) === 'paint' && !NO_WASH.has(p.type)), 1);
   return match && match.distance < 6 ? { paints: [match.paint], distance: match.distance, thin: true } : wash;
 }
 

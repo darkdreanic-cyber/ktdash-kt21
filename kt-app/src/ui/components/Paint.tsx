@@ -29,7 +29,7 @@ function TypeBadge({ paint }: { paint: Paint }) {
 /** The types that change what you buy or how you use it. A Base, Layer or Matte pot needs no word. */
 const TOLD: ReadonlySet<PaintType> = new Set(['Spray', 'Primer', 'Air', 'Dry', 'Shade', 'Contrast', 'Instant', 'Technical']);
 
-/** The type in the guide and the palette, which have no room for every one. */
+/** The type in the guide, the palette and its stand-ins, which have no room for every one. */
 function KindBadge({ paint }: { paint: Paint }) {
   return TOLD.has(paint.type) ? <TypeBadge paint={paint} /> : null;
 }
@@ -88,7 +88,7 @@ function Stand({ paints, ratio, distance, thin }: Alternative) {
   return (
     <li title={distance === undefined ? 'The stand-in NRM Paint names' : `${matchWord(distance)} (colour difference ${distance.toFixed(1)})`}>
       <StepSwatch step={{ paintId: paints[0].id, mix: paints.slice(1).map((p) => p.id) }} className="kt-small" />
-      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`}{thin && ' thinned'} <RangeBadge paint={paints[0]} /></span>
+      <span>{paints.map((p) => p.name).join(' + ')}{ratio && ` ${ratio}`}{thin && ' thinned'} <RangeBadge paint={paints[0]} /><KindBadge paint={paints[0]} /></span>
     </li>
   );
 }
