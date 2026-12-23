@@ -58,6 +58,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   ],
   formatStat(op, key) {
     const s = op.stats;
+    if (s.blank?.some((k) => k === key)) return '-';
     if (key === 'M') return s.mCount ? formatMove(s.mCount, s.mShape) : `${s.M}"`;
     if (key === 'SV') return `${s.SV}+`;
     return String((s as unknown as Record<string, number>)[key] ?? '-');

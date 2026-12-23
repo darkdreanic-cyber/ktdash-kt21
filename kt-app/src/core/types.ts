@@ -41,6 +41,8 @@ export interface Ploy {
   name: string;
   kind: PloyKind;
   cp: number;
+  /** The cost as printed, when it is not a plain number, e.g. "1/2" or "0+". */
+  cpText?: string;
   text: string;
   needsReview?: boolean;
 }
@@ -57,8 +59,12 @@ export interface EquipmentItem<P = unknown> {
   text: string;
   /** KT21: equipment points. KT18: points. KT24: unused (fixed 4 selections). */
   cost?: number;
+  /** KT21: the cost as printed, when it is not a plain number, e.g. "2/3"; the text says when it costs which. */
+  costText?: string;
   category?: string;
   weapon?: Weapon<P>;
+  /** KT21: what KTDash's file says the item does, unparsed. Type "WepMod" or "OpMod": `target` names the weapons or the stat, `change` what happens to it. */
+  effect?: { type: string; target?: string; change?: string };
   needsReview?: boolean;
 }
 
@@ -95,6 +101,8 @@ export interface Kt21Stats {
   mShape: MoveShape;
   mCount: number;
   APL: number; GA: number; DF: number; SV: number; W: number;
+  /** Stats printed as "-". Their number is 0, but not every 0 is a dash. */
+  blank?: ('M' | 'APL' | 'GA' | 'DF' | 'SV' | 'W')[];
 }
 
 export interface Kt24Stats {
@@ -122,6 +130,10 @@ export interface Kt21WeaponProfile {
   hit: number;
   D: number;
   DC: number;
+  /** Numbers printed as "-" (D stands for both damages). They are 0 here. */
+  blank?: ('A' | 'hit' | 'D')[];
+  /** BS or WS as printed, when it is not a number: "*", explained by a rule on the card. */
+  hitText?: string;
   /** Special rules, e.g. ["AP1", "Lethal 5+", "Rng ⬟"]. */
   SR: string[];
   /** Critical hit rules, e.g. ["MW2", "P1", "Rending"]. */
@@ -142,6 +154,8 @@ export interface Weapon<P> {
   id: string;
   name: string;
   type: 'ranged' | 'melee';
+  /** KT21: weapons printed with a symbol of their own. Their `type` is "ranged". */
+  kind?: 'equipment' | 'psychic';
   profiles: P[];
   /** KT18 points cost of the wargear. */
   cost?: number;
@@ -179,6 +193,8 @@ export interface FireTeam {
   archetypes?: string[];
   /** How many times this fire team may be picked. */
   max?: number;
+  /** Who is in it, as text from the source. */
+  composition?: string;
 }
 
 export interface KillTeamBase<E extends Edition, S, P> {
