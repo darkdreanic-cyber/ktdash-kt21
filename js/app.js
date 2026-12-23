@@ -17,6 +17,429 @@ function clearPreload(name) {
 	if (p) delete p[name];
 }
 
+// KTStats: what a card shows for an operative, worked out from its datacard every time.
+// The shown Movement, hit rolls and Wounds are never edited in place, so they cannot drift from the datacard.
+// Nothing in here needs AngularJS or the page: kt-app/tests/kt21-injured.test.ts runs it.
+var KTStats = (function() {
+	// deriveOp()
+	// Works out the stats, weapons and Wounds of the specified operative (one of the specified roster's operatives).
+	// options:
+	//	mods			Apply the operative's equipment to its stats (setting "applyeqmods")
+	//	dashboard		In a game: an operative below half its Wounds is injured
+	//	closeQuarters	Add the close quarters rules (setting "closequarters")
+	//	circle			The [CIRCLE] symbol as it is written in the operative's Movement
+	function deriveOp(op, roster, options) {
+		if (options.mods || options.dashboard) {
+			// Strategic Ploys in play are listed with the abilities, and are not on the datacard
+			let ploys = op.abilities.filter((ab) => ab.title.startsWith("[SP] "));
+			resetOperativeToBase(op);
+			op.abilities = op.abilities.concat(ploys);
+			resetEquipmentWeapons(op, roster);
+		}
+		if (options.mods) {
+			applyEquipment(op, roster, options);
+		} else {
+			// Keep the weapons in the datacard's order, as they were loaded
+			let order = op.baseoperative.weapons.map((wep) => wep.wepid);
+			op.weapons.sort((a, b) => order.indexOf(a.wepid) - order.indexOf(b.wepid));
+		}
+		if (options.closeQuarters) {
+			applyCloseQuarters(op);
+		}
+		settleWounds(op);
+		if (options.dashboard) {
+			op.isinjured = op.curW < parseInt(op.W) / 2 && canBeInjured(op, roster) ? 1 : 0;
+			if (op.isinjured) {
+				applyInjury(op, options.circle);
+			}
+		}
+		if (op.allweapons) {
+			// "Show all" is on: the weapons the operative has are listed there as well
+			op.allweapons = op.allweapons.map((wep) => op.weapons.find((own) => own.wepid === wep.wepid && own.weptype === wep.weptype) || wep);
+		}
+	}
+
+	// resetOperativeToBase()
+	// Puts the operative's stats, abilities, actions and weapons back to its datacard
+	function resetOperativeToBase(op) {
+		op.M   = op.baseoperative.M;
+		op.APL = op.baseoperative.APL;
+		op.GA  = op.baseoperative.GA;
+		op.DF  = op.baseoperative.DF;
+		op.SV  = op.baseoperative.SV;
+		op.W   = op.baseoperative.W;
+		
+		// Reset this operative's Abilities and Unique Actions
+		op.abilities = JSON.parse(JSON.stringify(op.baseoperative.abilities));
+		op.uniqueactions = JSON.parse(JSON.stringify(op.baseoperative.uniqueactions));
+		
+		// Reset this operative's weapons to their base definitions
+		//console.log("   Resetting weapons");
+		op.weapons = [];
+		let wepids = op.wepids.split(",");
+		for (let opwepidnum = 0; opwepidnum < wepids.length; opwepidnum++) {
+			let wepid = wepids[opwepidnum];
+			
+			// Find this weapon in the base operative's weapons
+			for (let baseopwepnum = 0; baseopwepnum < op.baseoperative.weapons.length; baseopwepnum++) {
+				let baseopwep = op.baseoperative.weapons[baseopwepnum];
+				if (baseopwep.wepid == wepid) {
+					// Found the weapon, reset its stats
+					////console.log("      Resetting weapon to base stats");
+					let opwep = JSON.parse(JSON.stringify(baseopwep));
+					op.weapons.push(opwep);
+				}
+			}
+		}
+	}
+
+	// resetEquipmentWeapons()
+	// Takes the weapons that come with the operative's equipment from the kill team's equipment list again
+	function resetEquipmentWeapons(op, roster) {
+		let all = (roster && roster.killteam && roster.killteam.equipments) || [];
+		for (let i = 0; i < op.equipments.length; i++) {
+			let eq = op.equipments[i];
+			let base = eq.weapon && all.find((e) => e.weapon && e.eqid === eq.eqid && e.fireteamid === eq.fireteamid && e.opid === eq.opid);
+			if (base) {
+				if (base === eq) {
+					// Never change the list itself
+					eq = op.equipments[i] = Object.assign({}, eq);
+				}
+				eq.weapon = JSON.parse(JSON.stringify(base.weapon));
+			}
+		}
+	}
+
+	// applyEquipment()
+	// Applies the operative's equipment to its stats and weapons
+	function applyEquipment(op, roster, options) {
+		// Roster-level equipments (kt24) apply to this operative too if this is the dashboard
+		let rostereqs = roster.edition == 'kt24' && options.dashboard ? roster.rostereqs.filter((eq) => eq.selected) : [];
+		let isWeapon = (eq) => eq.eqtype == "Weapon";
+		let isOther = (eq) => eq.eqtype != "Weapon";
+
+		// Weapons first: this ensures that WepMods get applied to Weapon equipments
+		[].concat(op.equipments.filter(isWeapon), rostereqs.filter(isWeapon), op.equipments.filter(isOther), rostereqs.filter(isOther))
+			.forEach((eq) => applyEqToOp(op, eq, options.circle));
+	}
+
+	// applyEqToOp()
+	// Applies one equipment to the operative
+	function applyEqToOp(op, eq, circle) {
+		//console.log("      Applying equipment " + eq.eqid + " to " + op.opname + ":\r\n " + JSON.stringify(eq));
+		/*
+		if (eq.eqtype.toLowerCase().includes("ability")) {
+			let ab = {
+				title: eq.eqname,
+				description: eq.eqdescription
+			};
+			op.abilities.push(ab);
+			//eq.autoapplied = true;
+		}
+		
+		if (eq.eqtype.toLowerCase().includes("action")) {
+			// Parse the AP cost of this unique action
+			let ap = 1;
+			if (eq.eqdescription.includes("0 AP")) {
+				ap = 0;
+			}
+			if (eq.eqdescription.includes("1 AP")) {
+				ap = 1;
+			}
+			if (eq.eqdescription.includes("2 AP")) {
+				ap = 2;
+			}
+			let ua = {
+				title: eq.eqname,
+				description: eq.eqdescription,
+				AP: ap
+			};
+			op.uniqueactions.push(ua);
+			//eq.autoapplied = true;
+		}
+		*/
+
+		if (op.edition == 'kt24' && eq.eqtype.toLowerCase().includes("weapon")) {
+			//console.log("Giving eq wep " +  eq.eqname + " to op " + op.opname);
+			// Make a deep-copy clone of the equipment weapon - This ensures that modifications to the weapon only apply to a single op (e.g. injured)
+			op.weapons.push(JSON.parse(JSON.stringify(eq.weapon)));
+		}
+
+		if (eq.opid == op.opid || eq.opid == '' || ("," + eq.opid + ",").includes("," + op.opid + ",")) {
+			if (eq.eqtype.toLowerCase().includes("wepmod")) {
+				let wepstomod = [];
+				if (eq.eqvar1.startsWith("weptype:")) {
+					// Mod applies to a specific weapon type
+					let weptype = eq.eqvar1.replace("weptype:", "");
+					
+					// Find the weapon that has this type that this operative is equipped with
+					for (let opwepnum = 0; opwepnum < op.weapons.length; opwepnum++) {
+						let opwep = op.weapons[opwepnum];
+						if (opwep.weptype == weptype) {
+							// This is the one
+							wepstomod.push(opwep);
+						}
+					}
+				} else if (eq.eqvar1.startsWith("wepid:")) {
+					// Mod applies to a specific weapon id
+					let wepid = eq.eqvar1.replace("wepid:", "");
+					
+					// Find the weapon that has this ID that this operative is equipped with
+					for (let opwepnum = 0; opwepnum < op.weapons.length; opwepnum++) {
+						let opwep = op.weapons[opwepnum];
+						if (("," + wepid + ",").includes("," + opwep.wepid + ",")) {
+							// This is the one
+							wepstomod.push(opwep);
+						}
+					}
+				} else if (eq.eqvar1.startsWith("wepname:")) {
+					// Mod applies to a specific weapon name
+					let wepname = eq.eqvar1.replace("wepname:", "");
+					
+					// Find the weapons that has this name that this operative is equipped with
+					for (let opwepnum = 0; opwepnum < op.weapons.length; opwepnum++) {
+						let opwep = op.weapons[opwepnum];
+						if (opwep.wepname.toLowerCase().includes(wepname.toLowerCase())) {
+							// This is the one
+							wepstomod.push(opwep);
+						}
+					}
+				}
+				
+				if (wepstomod.length > 0) {
+					// We found the weapons to modify, now apply the mod to those weapons
+					for (let weptomodnum = 0; weptomodnum < wepstomod.length; weptomodnum++) {
+						let weptomod = wepstomod[weptomodnum];
+						//eq.autoapplied = true;
+						let mods = eq.eqvar2.split("|");
+						for (let modnum = 0; modnum < mods.length; modnum++) {
+							let mod = mods[modnum];
+							let modstat = mod.split(":")[0];
+							let modval = mod.split(":")[1];
+							switch(modstat) {
+								case "A":
+									// Udpate Attacks
+									for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
+										weptomod.profiles[pnum].A = parseInt(weptomod.profiles[pnum].A) + parseInt(modval);
+									}
+									break;
+								case "SR":
+									// New special rule - Loop through the weapon's profiles and add this special rule to them
+									for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
+										if (weptomod.profiles[pnum].SR != '') {
+											weptomod.profiles[pnum].SR += ", "
+										}
+										weptomod.profiles[pnum].SR += modval;
+									}
+									break;
+								case "D":
+									// Upgrade damage - Loop through the weapon's profiles and update their damage
+									for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
+										let origD = weptomod.profiles[pnum].D;
+										let orignormalD = parseInt(origD.split("/")[0]);
+										let origcriticalD = parseInt(origD.split("/")[1]);
+										
+										let modnormalD = parseInt(modval.split("/")[0]);
+										let modcriticalD = parseInt(modval.split("/")[1]);
+										
+										let newD = (orignormalD + modnormalD) + "/" + (origcriticalD + modcriticalD);
+										
+										weptomod.profiles[pnum].D = newD;
+									}
+									break;
+								case "BS":
+									// Upgrade BS - Loop through the weapon's profiles and upgrade their BS
+									for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
+										let origBS = weptomod.profiles[pnum].BS;
+										if (modval.startsWith("-")) {
+											// Improve (reduce) BS for this weapon
+											let newBS = (parseInt(origBS.replace("+", "")) - parseInt(modval.replace("-", ""))) + "+";
+											weptomod.profiles[pnum].BS = newBS;
+										} else if (modval.startsWith("+")) {
+											// Impair (increase) BS for this weapon
+											let newBS = (parseInt(origBS.replace("+", "")) + parseInt(modval.replace("+", ""))) + "+";
+											weptomod.profiles[pnum].BS = newBS;
+										} else {
+											// Replace BS for this weapon
+											weptomod.profiles[pnum].BS = modval;
+										}
+									}
+								default:
+									break;
+							}
+						}
+					}
+				}
+			}
+			
+			if (eq.eqtype.toLowerCase().includes("opmod")) {
+				// Pick the characteristic to mod
+				let eqvar1s = eq.eqvar1.split(",");
+				let eqvar2s = eq.eqvar2.split(",");
+				let eqvar3s = eq.eqvar3.split(",");
+				let eqvar4s = eq.eqvar4.split(",");
+
+				for (let eqvaridx = 0; eqvaridx < eqvar1s.length; eqvaridx++) {
+					switch (eqvar1s[eqvaridx]) {
+						case "M":
+							if (eqvar2s[eqvaridx].startsWith("+") || eqvar2s[eqvaridx].startsWith("-")) {
+								if (!isNaN(op.M.replace('"', ''))) {
+									// M is in inches (kt24), we can do math
+									op.M = (parseInt(op.M.replace('"', '')) + parseInt(eqvar2s[eqvaridx])) + '"';
+								} else {
+									// M is in symbols (Kt21), we can't do math
+									op.M += eqvar2s[eqvaridx];
+								}
+								//eq.autoapplied = true;
+							}
+							else if (eqvar2s[eqvaridx] == "-" + circle) {
+								op.M = op.M.replace("2" + circle, "2" + circle + "*"); // Can't go below 2 [CIRCLE]
+								op.M = op.M.replace("3" + circle, "2" + circle);
+								op.M = op.M.replace("4" + circle, "3" + circle);
+								op.M = op.M.replace("5" + circle, "4" + circle);
+							}
+							break;
+						case "W":
+							if (eqvar2s[eqvaridx].startsWith("+")) {
+								// Only the maximum: settleWounds() sees to the current Wounds
+								op.W = parseInt(op.W) + parseInt(eqvar2s[eqvaridx]);
+								//eq.autoapplied = true;
+							}
+							break;
+						case "APL":
+							break;
+						case "SV":
+							//console.log("            SV");
+							if (eqvar2s[eqvaridx] != "") {
+								if (eqvar2s[eqvaridx].startsWith("+") || eqvar2s[eqvaridx].startsWith("-")) {
+									let SV = parseInt(op.SV.replace("+", ""));
+									op.SV = SV + parseInt(eqvar2s[eqvaridx]) + "+";
+								}
+								else {
+									op.SV = eqvar2s[eqvaridx];
+								}
+							}
+							break;
+						case "DF":
+							break;
+						case "GA":
+							break;
+					}
+				}
+			}
+		}
+	}
+
+	// applyCloseQuarters()
+	// Adds Lethal 5+ to weapons with Blast X, Splash X and/or Torrent X
+	function applyCloseQuarters(op) {
+		allWeapons(op).forEach((wep) => wep.profiles.forEach((profile) => {
+			let SR = profile.SR.toLowerCase();
+			if (SR.indexOf("lethal") < 0 && (SR.indexOf("tor") > -1 || SR.indexOf("splash") > -1 || SR.indexOf("blast") > -1)) {
+				profile.SR += ", Lethal 5+ (CQ)";
+			}
+		}));
+	}
+
+	// allWeapons()
+	// Returns the operative's own weapons and those that come with its equipment
+	function allWeapons(op) {
+		return op.weapons.concat(op.equipments.filter((eq) => eq.weapon).map((eq) => eq.weapon));
+	}
+
+	// settleWounds()
+	// The maximum can change under the current Wounds (+Wounds equipment is added or removed, or its setting is changed).
+	// op.maxW is the maximum that op.curW was counted against, and is saved with it: together they tell how many Wounds were lost.
+	function settleWounds(op) {
+		let max = parseInt(op.W);
+		if (isNaN(max)) {
+			// No Wounds characteristic
+			return;
+		}
+		let cur = parseInt(op.curW) || 0;
+		let known = parseInt(op.maxW) > 0;
+		let lost = Math.max(0, (known ? parseInt(op.maxW) : max) - cur);
+		if (!known && cur == parseInt(op.baseoperative.W)) {
+			// Saved before maxW was: the datacard's Wounds meant "undamaged", with or without +Wounds equipment
+			lost = 0;
+		}
+		// Equipment neither revives nor incapacitates an operative
+		op.curW = cur <= 0 ? 0 : Math.max(1, max - lost);
+		op.maxW = max;
+	}
+
+	// changeWounds()
+	// Adds to (or takes from) the current Wounds of an operative that went through deriveOp()
+	function changeWounds(op, inc) {
+		let max = parseInt(op.W); // NaN: no Wounds characteristic ("-"), so no maximum
+		op.curW = Math.max(0, isNaN(max) ? op.curW + inc : Math.min(max, op.curW + inc));
+	}
+
+	// canBeInjured()
+	// Returns a boolean indicating whether the specified operative can be injured (NOT DeathGuard, Talons/Custodes, Stalwart, etc.)
+	function canBeInjured(op, roster) {
+		let canNotBeInjured = 
+			(op.factionid == 'CHAOS' && op.killteamid == 'DG') // Deathguard Disgustingly Resilient
+			||
+			(op.factionid == 'IMP' && op.killteamid == 'TOE' && op.fireteamid == 'CG') // Talons of the Emperor The Emperor's Chosen
+			||
+			((',' + op.eqids + ',').includes(',BH-STA-STA,')) // Battle Honour "Stalwart"
+			||
+			(op.factionid == 'CHAOS' && op.killteamid == 'DAEM' && op.fireteamid == 'PB') // Plaguebearers Disgustingly Resilient
+			||
+			(op.killteamid == 'KOM' && (',' + op.eqids + ',').includes(',RE-FB,')) // Kommandos Fungal Brew
+			||
+			(op.killteamid == 'CULT' && (',' + op.eqids + ',').includes(',BH-TR,')) // Chaos Cult Tainted Resilience
+			||
+			(op.killteamid == 'FELL' && (',' + op.eqids + ',').includes(',RE-GM,')) // Fellgor Ravagers Goremark
+			;
+		
+		// Check roster equipments (kt24)
+		if (roster && roster.rosterid == op.rosterid && roster.killteamid == 'PM24' && roster.rostereqs.filter((eq) => eq.selected == 1 && eq.eqid == 'PB').length > 0) {
+			// This is a plague marine roster with the "Plague Bells" equipment, they cannot be injured
+			canNotBeInjured = true;
+		}
+		
+		return !canNotBeInjured;
+	}
+
+	// applyInjury()
+	// Subtracts [CIRCLE] from the operative's Movement and worsens the BS/WS of its weapons by 1
+	function applyInjury(op, circle) {
+		op.M = injuredMove(op.M, circle);
+
+		// Pathfinder Assault Grenadiers ignore modifiers to their BS/WS
+		if (op.factionid == 'TAU' && op.killteamid == 'PF' && op.fireteamid == 'PF' && op.opid == 'AG') {
+			return;
+		}
+		allWeapons(op).forEach((wep) => {
+			// Ranged, melee and equipment weapons (E: grenades); psychic attacks (P) are not affected
+			if (wep.weptype != "P") {
+				wep.profiles.forEach((profile) => { profile.BS = injuredHit(profile.BS); });
+			}
+		});
+	}
+
+	// injuredMove()
+	// 3[CIRCLE] becomes 2[CIRCLE]; it can't go below 2[CIRCLE], which gets a * instead
+	function injuredMove(move, circle) {
+		let num = parseInt(move);
+		if (isNaN(num) || !move.startsWith(num + circle)) {
+			return move;
+		}
+		let rest = move.substring((num + circle).length);
+		return num > 2 ? (num - 1) + circle + rest : num + circle + "*" + rest.replace(/^\*/, "");
+	}
+
+	// injuredHit()
+	// 3+ becomes 4+; 6+ stays 6+
+	function injuredHit(hit) {
+		return /^[1-5]\+$/.test(hit) ? (parseInt(hit) + 1) + "+" : hit;
+	}
+
+	return { deriveOp, changeWounds, canBeInjured, injuredMove, injuredHit };
+})();
+
 var app = angular.module("kt", ['ngSanitize'])
 	// Controller for main app/pages
 	.controller("ktCtrl", function($scope, $rootScope, $http) {
@@ -671,295 +1094,25 @@ var app = angular.module("kt", ['ngSanitize'])
 			}
 			
 			// applyEqMods()
-			// Applies equipment mods to the operatives in the specified roster
+			// Works out the shown stats of the operatives in the specified roster: equipment mods, close quarters rules and,
+			// on the dashboard, injuries (see KTStats)
 			$scope.applyEqMods = function (roster) {
-				if (roster != null && $scope.settings.applyeqmods == 'y') {
+				if (roster != null) {
 					for (let opnum = 0; opnum < roster.operatives.length; opnum++) {
-						let op = roster.operatives[opnum];
-						$scope.resetOperativeToBase(op);
-						
-						// Operative is reset, along with its weapons
-						// Apply all "weapon" mods first - Doing this in this order ensures that WepMods get applied to Weapon equipments
-						for (eqnum = 0; eqnum < op.equipments.length; eqnum++) {
-							let eq = op.equipments[eqnum];
-							if (eq.eqtype == "Weapon") {
-								$scope.applyEqToOp(op, eq);
-							}
-						}
-
-						// Apply roster-level weapon equipments (kt24) to this operative too if this is the dashboard
-						if (roster.edition == 'kt24' && $scope.MODE == "Dashboard") {
-							for (eqnum = 0; eqnum < roster.rostereqs.length; eqnum++) {
-								let eq = roster.rostereqs[eqnum];
-								if (eq.eqtype == "Weapon" && eq.selected) {
-									$scope.applyEqToOp(op, eq);
-								}
-							}
-						}
-
-						// Apply all other equipments now
-						for (eqnum = 0; eqnum < op.equipments.length; eqnum++) {
-							let eq = op.equipments[eqnum];
-							if (eq.eqtype != "Weapon") {
-								$scope.applyEqToOp(op, eq);
-							}
-						}
-
-						// Apply roster-level non-weapon equipments (kt24) to this operative too if this is the dashboard
-						if (roster.edition == 'kt24' && $scope.MODE == "Dashboard") {
-							for (eqnum = 0; eqnum < roster.rostereqs.length; eqnum++) {
-								let eq = roster.rostereqs[eqnum];
-								if (eq.eqtype != "Weapon" && eq.selected) {
-									$scope.applyEqToOp(op, eq);
-								}
-							}
-						}
-					}
-				}
-				
-				// Close quarters special rules
-				if ($scope.settings["closequarters"] == "y") {
-					//console.log("CloseQuarters");
-					// Add the Lethal 5+ to Blast X, Splash X and/or Torrent X
-					if (roster != null) {
-						for (let opnum = 0; opnum < roster.operatives.length; opnum++) {
-							let op = roster.operatives[opnum];
-							
-							// Do weapons first
-							for (let wepnum = 0; wepnum < op.weapons.length; wepnum++) {
-								let wep = op.weapons[wepnum];
-								for (let pronum = 0; pronum < wep.profiles.length; pronum++) {
-									let SR = wep.profiles[pronum].SR.toLowerCase();
-									if (SR.indexOf("lethal") < 0  && (SR.indexOf("tor") > -1 || SR.indexOf("splash") > -1 || SR.indexOf("blast") > -1)) {
-										wep.profiles[pronum].SR += ", Lethal 5+ (CQ)";
-									}
-								}
-							}
-							
-							// Now do equipments
-							for (let eqnum = 0; eqnum < op.equipments.length; eqnum++) {
-								let eq = op.equipments[eqnum];
-								if (eq.weapon) {
-									let wep = eq.weapon;
-									for (let pronum = 0; pronum < wep.profiles.length; pronum++) {
-										let SR = wep.profiles[pronum].SR.toLowerCase();
-										if (SR.indexOf("lethal") < 0  && (SR.indexOf("tor") > -1 || SR.indexOf("splash") > -1 || SR.indexOf("blast") > -1)) {
-											wep.profiles[pronum].SR += ", Lethal 5+ (CQ)";
-										}
-									}
-								}
-							}
-						}
+						$scope.deriveOp(roster.operatives[opnum], roster);
 					}
 				}
 			}
 
-			$scope.applyEqToOp = function(op, eq) {
-				//console.log("      Applying equipment " + eq.eqid + " to " + op.opname + ":\r\n " + JSON.stringify(eq));
-				/*
-				if (eq.eqtype.toLowerCase().includes("ability")) {
-					let ab = {
-						title: eq.eqname,
-						description: eq.eqdescription
-					};
-					op.abilities.push(ab);
-					//eq.autoapplied = true;
-				}
-				
-				if (eq.eqtype.toLowerCase().includes("action")) {
-					// Parse the AP cost of this unique action
-					let ap = 1;
-					if (eq.eqdescription.includes("0 AP")) {
-						ap = 0;
-					}
-					if (eq.eqdescription.includes("1 AP")) {
-						ap = 1;
-					}
-					if (eq.eqdescription.includes("2 AP")) {
-						ap = 2;
-					}
-					let ua = {
-						title: eq.eqname,
-						description: eq.eqdescription,
-						AP: ap
-					};
-					op.uniqueactions.push(ua);
-					//eq.autoapplied = true;
-				}
-				*/
-
-				if (op.edition == 'kt24' && eq.eqtype.toLowerCase().includes("weapon")) {
-					//console.log("Giving eq wep " +  eq.eqname + " to op " + op.opname);
-					// Make a deep-copy clone of the equipment weapon - This ensures that modifications to the weapon only apply to a single op (e.g. injured)
-					op.weapons.push(JSON.parse(JSON.stringify(eq.weapon)));
-				}
-
-				if (eq.opid == op.opid || eq.opid == '' || ("," + eq.opid + ",").includes("," + op.opid + ",")) {
-					if (eq.eqtype.toLowerCase().includes("wepmod")) {
-						let wepstomod = [];
-						if (eq.eqvar1.startsWith("weptype:")) {
-							// Mod applies to a specific weapon type
-							let weptype = eq.eqvar1.replace("weptype:", "");
-							
-							// Find the weapon that has this type that this operative is equipped with
-							for (let opwepnum = 0; opwepnum < op.weapons.length; opwepnum++) {
-								let opwep = op.weapons[opwepnum];
-								if (opwep.weptype == weptype) {
-									// This is the one
-									wepstomod.push(opwep);
-								}
-							}
-						} else if (eq.eqvar1.startsWith("wepid:")) {
-							// Mod applies to a specific weapon id
-							let wepid = eq.eqvar1.replace("wepid:", "");
-							
-							// Find the weapon that has this ID that this operative is equipped with
-							for (let opwepnum = 0; opwepnum < op.weapons.length; opwepnum++) {
-								let opwep = op.weapons[opwepnum];
-								if (("," + wepid + ",").includes("," + opwep.wepid + ",")) {
-									// This is the one
-									wepstomod.push(opwep);
-								}
-							}
-						} else if (eq.eqvar1.startsWith("wepname:")) {
-							// Mod applies to a specific weapon name
-							let wepname = eq.eqvar1.replace("wepname:", "");
-							
-							// Find the weapons that has this name that this operative is equipped with
-							for (let opwepnum = 0; opwepnum < op.weapons.length; opwepnum++) {
-								let opwep = op.weapons[opwepnum];
-								if (opwep.wepname.toLowerCase().includes(wepname.toLowerCase())) {
-									// This is the one
-									wepstomod.push(opwep);
-								}
-							}
-						}
-						
-						if (wepstomod.length > 0) {
-							// We found the weapons to modify, now apply the mod to those weapons
-							for (let weptomodnum = 0; weptomodnum < wepstomod.length; weptomodnum++) {
-								let weptomod = wepstomod[weptomodnum];
-								//eq.autoapplied = true;
-								let mods = eq.eqvar2.split("|");
-								for (let modnum = 0; modnum < mods.length; modnum++) {
-									let mod = mods[modnum];
-									let modstat = mod.split(":")[0];
-									let modval = mod.split(":")[1];
-									switch(modstat) {
-										case "A":
-											// Udpate Attacks
-											for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
-												weptomod.profiles[pnum].A = parseInt(weptomod.profiles[pnum].A) + parseInt(modval);
-											}
-											break;
-										case "SR":
-											// New special rule - Loop through the weapon's profiles and add this special rule to them
-											for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
-												if (weptomod.profiles[pnum].SR != '') {
-													weptomod.profiles[pnum].SR += ", "
-												}
-												weptomod.profiles[pnum].SR += modval;
-											}
-											break;
-										case "D":
-											// Upgrade damage - Loop through the weapon's profiles and update their damage
-											for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
-												let origD = weptomod.profiles[pnum].D;
-												let orignormalD = parseInt(origD.split("/")[0]);
-												let origcriticalD = parseInt(origD.split("/")[1]);
-												
-												let modnormalD = parseInt(modval.split("/")[0]);
-												let modcriticalD = parseInt(modval.split("/")[1]);
-												
-												let newD = (orignormalD + modnormalD) + "/" + (origcriticalD + modcriticalD);
-												
-												weptomod.profiles[pnum].D = newD;
-											}
-											break;
-										case "BS":
-											// Upgrade BS - Loop through the weapon's profiles and upgrade their BS
-											for (let pnum = 0; pnum < weptomod.profiles.length; pnum++) {
-												let origBS = weptomod.profiles[pnum].BS;
-												if (modval.startsWith("-")) {
-													// Improve (reduce) BS for this weapon
-													let newBS = (parseInt(origBS.replace("+", "")) - parseInt(modval.replace("-", ""))) + "+";
-													weptomod.profiles[pnum].BS = newBS;
-												} else if (modval.startsWith("+")) {
-													// Impair (increase) BS for this weapon
-													let newBS = (parseInt(origBS.replace("+", "")) + parseInt(modval.replace("+", ""))) + "+";
-													weptomod.profiles[pnum].BS = newBS;
-												} else {
-													// Replace BS for this weapon
-													weptomod.profiles[pnum].BS = modval;
-												}
-											}
-										default:
-											break;
-									}
-								}
-							}
-						}
-					}
-					
-					if (eq.eqtype.toLowerCase().includes("opmod")) {
-						// Pick the characteristic to mod
-						let eqvar1s = eq.eqvar1.split(",");
-						let eqvar2s = eq.eqvar2.split(",");
-						let eqvar3s = eq.eqvar3.split(",");
-						let eqvar4s = eq.eqvar4.split(",");
-
-						for (let eqvaridx = 0; eqvaridx < eqvar1s.length; eqvaridx++) {
-							switch (eqvar1s[eqvaridx]) {
-								case "M":
-									if (eqvar2s[eqvaridx].startsWith("+") || eqvar2s[eqvaridx].startsWith("-")) {
-										if (!isNaN(op.M.replace('"', ''))) {
-											// M is in inches (kt24), we can do math
-											op.M = (parseInt(op.M.replace('"', '')) + parseInt(eqvar2s[eqvaridx])) + '"';
-										} else {
-											// M is in symbols (Kt21), we can't do math
-											op.M += eqvar2s[eqvaridx];
-										}
-										//eq.autoapplied = true;
-									}
-									else if (eqvar2s[eqvaridx] == "-" + $scope.PlaceHolders["[CIRCLE]"]) {
-										op.M = op.M.replace("2" + $scope.PlaceHolders["[CIRCLE]"], "2" + $scope.PlaceHolders["[CIRCLE]"] + "*"); // Can't go below 2 [CIRCLE]
-										op.M = op.M.replace("3" + $scope.PlaceHolders["[CIRCLE]"], "2" + $scope.PlaceHolders["[CIRCLE]"]);
-										op.M = op.M.replace("4" + $scope.PlaceHolders["[CIRCLE]"], "3" + $scope.PlaceHolders["[CIRCLE]"]);
-										op.M = op.M.replace("5" + $scope.PlaceHolders["[CIRCLE]"], "4" + $scope.PlaceHolders["[CIRCLE]"]);
-									}
-									break;
-								case "W":
-									if (eqvar2s[eqvaridx].startsWith("+")) {
-										if (op.curW == parseInt(op.W)) {
-											// Also increase current Wounds
-											op.curW += parseInt(eqvar2s[eqvaridx])
-										}
-										op.W = parseInt(op.W) + parseInt(eqvar2s[eqvaridx]);
-										//eq.autoapplied = true;
-									}
-									break;
-								case "APL":
-									break;
-								case "SV":
-									//console.log("            SV");
-									if (eqvar2s[eqvaridx] != "") {
-										if (eqvar2s[eqvaridx].startsWith("+") || eqvar2s[eqvaridx].startsWith("-")) {
-											let SV = parseInt(op.SV.replace("+", ""));
-											op.SV = SV + parseInt(eqvar2s[eqvaridx]) + "+";
-										}
-										else {
-											op.SV = eqvar2s[eqvaridx];
-										}
-									}
-									break;
-								case "DF":
-									break;
-								case "GA":
-									break;
-							}
-						}
-					}
-				}
+			// deriveOp()
+			// Works out the shown stats of one operative of the specified roster
+			$scope.deriveOp = function(op, roster) {
+				KTStats.deriveOp(op, roster, {
+					mods: $scope.settings.applyeqmods == 'y',
+					dashboard: $scope.MODE == "Dashboard",
+					closeQuarters: $scope.settings["closequarters"] == "y",
+					circle: $scope.PlaceHolders["[CIRCLE]"]
+				});
 			}
 			
 			// importV1Teams()
@@ -2051,132 +2204,18 @@ var app = angular.module("kt", ['ngSanitize'])
 					roster = $scope.dashboardroster;
 				}
 
-				let canNotBeInjured = 
-					(op.factionid == 'CHAOS' && op.killteamid == 'DG') // Deathguard Disgustingly Resilient
-					||
-					(op.factionid == 'IMP' && op.killteamid == 'TOE' && op.fireteamid == 'CG') // Talons of the Emperor The Emperor's Chosen
-					||
-					((',' + op.eqids + ',').includes(',BH-STA-STA,')) // Battle Honour "Stalwart"
-					;
-				
-				// Check roster equipments (kt24)
-				if (roster && roster.rosterid == op.rosterid && roster.killteamid == 'PM24' && roster.rostereqs.filter((eq) => eq.selected == 1 && eq.eqid == 'PB').length > 0) {
-					// This is a plague marine roster with the "Plague Bells" equipment, they cannot be injured
-					canNotBeInjured = true;
-				}
-				
-				return !canNotBeInjured;
+				return KTStats.canBeInjured(op, roster);
 			}
 			
 			// updateOpW()
 			// Increment or decrement the specified operative's wounds
 			$scope.updateOpW = function(op, inc) {
 				//te("dashboard", "W", "inc", op.rosterid, op.rosteropid, inc);
-				op.curW = op.curW + inc;
-				if (op.curW < 0) {
-					op.curW = 0;
-				}
-				if (op.curW > parseInt(op.W)) {
-					op.curW = parseInt(op.W);
-				}
+				KTStats.changeWounds(op, inc);
 				
-				let wasinjured = op.isinjured;
-				if (wasinjured == null) {
-					wasinjured = 0;
-				}
-				
-				let opcanbeinjured = $scope.opCanBeInjured(op);
-				
-				if (op.curW < parseInt(op.W) / 2 && wasinjured == 0 && opcanbeinjured) {
-					// Operative is now injured, wasn't injured before (Excludes DeathGuard operatives - Disgustingly Resilient)
-					op.isinjured = 1;
-					
-					// Increase the BS/WS on the operative's weapons (lower BS/WS is better)
-					// This does NOT apply to Pathfinder Assault Grenadiers
-					if (!(op.factionid == 'TAU' && op.killteamid == 'PF' && op.fireteamid == 'PF' && op.opid == 'AG')					) {
-						for (let i = 0; i < op.weapons.length; i++) {
-							let wep = op.weapons[i];
-							if (wep.weptype == "M" || wep.weptype == "R") {
-								// Only ranged and melee weapons; psychic attacks are not affected
-								for (let j = 0; j < wep.profiles.length; j++) {
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "6");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "5");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "4");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "3");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("1", "2");
-								}
-							}
-						}
-										
-						for (let i = 0; i < op.equipments.length; i++) {
-							let eq = op.equipments[i];
-							if (eq.eqtype == 'Weapon' && eq.weapon != null) {
-								let wep = eq.weapon;
-								if (wep.weptype == "M" || wep.weptype == "R") {
-									// Only ranged and melee weapons; psychic attacks are not affected
-									for (let j = 0; j < wep.profiles.length; j++) {
-										wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "6");
-										wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "5");
-										wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "4");
-										wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "3");
-										wep.profiles[j].BS = wep.profiles[j].BS.replace("1", "2");
-									}
-								}
-							}
-						}
-					}
-					
-					// Reduce the M on the operative
-					op.M = op.M.replace("2" + $scope.PlaceHolders["[CIRCLE]"], "2" + $scope.PlaceHolders["[CIRCLE]"] + "*"); // Can't go below 2 [CIRCLE]
-					op.M = op.M.replace("3" + $scope.PlaceHolders["[CIRCLE]"], "2" + $scope.PlaceHolders["[CIRCLE]"]);
-					op.M = op.M.replace("4" + $scope.PlaceHolders["[CIRCLE]"], "3" + $scope.PlaceHolders["[CIRCLE]"]);
-					op.M = op.M.replace("5" + $scope.PlaceHolders["[CIRCLE]"], "4" + $scope.PlaceHolders["[CIRCLE]"]);
-					
-				} else if (op.curW >= parseInt(op.W) / 2 && wasinjured == 1) {
-					// Operative is no longer injured, was injured before
-					op.isinjured = 0;
-					
-					// Reduce the BS/WS on the operative's weapons (lower BS/WS is better)
-					// This does NOT apply to Pathfinder Assault Grenadiers
-					if (!(op.factionid == 'TAU' && op.killteamid == 'PF' && op.fireteamid == 'PF' && op.opid == 'AG')) {
-						for (let i = 0; i < op.weapons.length; i++) {
-							let wep = op.weapons[i];
-							if (wep.weptype == "M" || wep.weptype == "R") {
-								for (let j = 0; j < wep.profiles.length; j++) {
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "1");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "2");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "3");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "4");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("6", "5");
-								}
-							}
-						}
-										
-						for (let i = 0; i < op.equipments.length; i++) {
-							let eq = op.equipments[i];
-							if (eq.eqtype == 'Weapon' && eq.weapon != null) {
-								let wep = eq.weapon;
-								if (wep.weptype == "M" || wep.weptype == "R") {
-									for (let j = 0; j < wep.profiles.length; j++) {
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "1");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "2");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "3");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "4");
-									wep.profiles[j].BS = wep.profiles[j].BS.replace("6", "5");
-									}
-								}
-							}
-						}
-					}
-					
-					// Increase the M on the operative
-					op.M = op.M.replace("5" + $scope.PlaceHolders["[CIRCLE]"], "6" + $scope.PlaceHolders["[CIRCLE]"]);
-					op.M = op.M.replace("4" + $scope.PlaceHolders["[CIRCLE]"], "5" + $scope.PlaceHolders["[CIRCLE]"]);
-					op.M = op.M.replace("3" + $scope.PlaceHolders["[CIRCLE]"], "4" + $scope.PlaceHolders["[CIRCLE]"]);
-					op.M = op.M.replace("2" + $scope.PlaceHolders["[CIRCLE]"] + "*", "MAKEMETWO"); // Can't go below 2 [CIRCLE]
-					op.M = op.M.replace("2" + $scope.PlaceHolders["[CIRCLE]"], "3" + $scope.PlaceHolders["[CIRCLE]"]);
-					op.M = op.M.replace("MAKEMETWO", "2" + $scope.PlaceHolders["[CIRCLE]"]);
-				}
+				// The operative may now be injured, or no longer be
+				let roster = [$scope.dashboardroster, $scope.dashboardopponentroster].find((r) => r != null && r.operatives.includes(op));
+				$scope.deriveOp(op, roster || $scope.dashboardroster);
 				
 				// Commit to DB
 				$scope.commitRosterOp(op);
@@ -2553,12 +2592,12 @@ var app = angular.module("kt", ['ngSanitize'])
 				// Set the selected specialism
 				$scope.optoedit.specialism = $scope.tempeditop.specialism;
 				
-				// Save all changes
-				//te("roster", "editop", "", $scope.optoedit.rosterid, $scope.optoedit.rosteropid);
-				$scope.commitRosterOp($scope.optoedit);
-				
 				// Auto-apply equipment mods
 				$scope.applyEqMods($scope.optoeditroster);
+				
+				// Save all changes, with the Wounds the operative has now
+				//te("roster", "editop", "", $scope.optoedit.rosterid, $scope.optoedit.rosteropid);
+				$scope.commitRosterOp($scope.optoedit);
 				
 				// Close the modal
 				$('#editopmodal').modal("hide");
@@ -3108,6 +3147,7 @@ var app = angular.module("kt", ['ngSanitize'])
 					{
 						// Got the opposing roster
 						data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
+						$scope.applyEqMods(data);
 						$scope.dashboardopponentroster = data;
 						toast("Opponent roster " + data.rostername + " set");
 						setInterval($scope.refreshDashOpponent, 1000);
@@ -3130,6 +3170,7 @@ var app = angular.module("kt", ['ngSanitize'])
 						{
 							// Got the opposing roster
 							data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
+							$scope.applyEqMods(data);
 							$scope.dashboardopponentroster = data;
 							$scope.refreshingDashOpponent = false;
 						}
@@ -3226,100 +3267,8 @@ var app = angular.module("kt", ['ngSanitize'])
 								let ploy = $scope.dashboardroster.killteam.ploys.strat[ploynum];
 							}
 							
-							// Get the operatives and set their "Injured" flag where appropriate
-							for (let i = 0; i < $scope.dashboardroster.operatives.length; i++) {
-								let op = $scope.dashboardroster.operatives[i];
-								
-								let wasinjured = op.isinjured;
-								if (wasinjured == null) {
-									wasinjured = 0;
-								}
-								if (op.curW < parseInt(op.W) / 2 && wasinjured == 0 && !(op.factionid == 'CHAOS' && op.killteamid == 'DG')) {
-									// Operative is now injured, wasn't injured before (Excludes DeathGuard operatives - Disgustingly Resilient)
-									op.isinjured = 1;
-									
-									// Increase the BS/WS on the operative's weapons (lower BS/WS is better)
-									// This does NOT apply to Pathfinder Assault Grenadiers
-									if (!(op.factionid == 'TAU' && op.killteamid == 'PF' && op.fireteamid == 'PF' && op.opid == 'AG')					) {
-										// Normal weapons
-										for (let i = 0; i < op.weapons.length; i++) {
-											let wep = op.weapons[i];
-											for (let j = 0; j < wep.profiles.length; j++) {
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "6");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "5");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "4");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "3");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("1", "2");
-											}
-										}
-										
-										// Equipment Weapons
-										for (let i = 0; i < op.equipments.length; i++) {
-											let eq = op.equipments[i];
-											if (eq.eqtype == 'Weapon' && eq.weapon != null) {
-												let wep = eq.weapon;
-												//console.log("Injuring weapon " + wep.wepid + ": " + wep.wepname);
-												for (let j = 0; j < wep.profiles.length; j++) {
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "6");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "5");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "4");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "3");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("1", "2");
-												}
-											}
-										}
-									}
-									
-									// Reduce the M on the operative
-									op.M = op.M.replace("2" + $scope.PlaceHolders["[CIRCLE]"], "1" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("3" + $scope.PlaceHolders["[CIRCLE]"], "2" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("4" + $scope.PlaceHolders["[CIRCLE]"], "3" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("5" + $scope.PlaceHolders["[CIRCLE]"], "4" + $scope.PlaceHolders["[CIRCLE]"]);
-									
-								} else if (op.curW >= parseInt(op.W) / 2 && wasinjured == 1) {
-									// Operative is no longer injured, was injured before
-									op.isinjured = 0;
-									
-									// Reduce the BS/WS on the operative's weapons (lower BS/WS is better)
-									// This does NOT apply to Pathfinder Assault Grenadiers
-									if (!(op.factionid == 'TAU' && op.killteamid == 'PF' && op.fireteamid == 'PF' && op.opid == 'AG')) {
-										for (let i = 0; i < op.weapons.length; i++) {
-											let wep = op.weapons[i];
-											for (let j = 0; j < wep.profiles.length; j++) {
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "1");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "2");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "3");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "4");
-												wep.profiles[j].BS = wep.profiles[j].BS.replace("6", "5");
-											}
-										}
-										
-										for (let i = 0; i < op.equipments.length; i++) {
-											let eq = op.equipments[i];
-											if (eq.eqtype == 'Weapon' && eq.weapon != null) {
-												let wep = eq.weapon;
-												for (let j = 0; j < wep.profiles.length; j++) {
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("2", "1");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("3", "2");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("4", "3");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("5", "4");
-													wep.profiles[j].BS = wep.profiles[j].BS.replace("6", "5");
-												}
-											}
-										}
-									}
-									
-									// Increase the M on the operative
-									op.M = op.M.replace("5" + $scope.PlaceHolders["[CIRCLE]"], "6" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("4" + $scope.PlaceHolders["[CIRCLE]"], "5" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("3" + $scope.PlaceHolders["[CIRCLE]"], "4" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("2" + $scope.PlaceHolders["[CIRCLE]"], "3" + $scope.PlaceHolders["[CIRCLE]"]);
-									op.M = op.M.replace("1" + $scope.PlaceHolders["[CIRCLE]"], "2" + $scope.PlaceHolders["[CIRCLE]"]);
-								}
-							}
-							
-							// Apply eq mods
-							$scope.applyEqMods($scope.dashboardroster);
+							// Work out the stats of the operatives
+							$scope.loadDashboardStats($scope.dashboardroster);
 							
 							// Done
 							$scope.loading = false;
@@ -3335,6 +3284,16 @@ var app = angular.module("kt", ['ngSanitize'])
 				}
 			}
 			
+			// loadDashboardStats()
+			// Works out the stats of a roster that was just loaded.
+			// Rosters saved before the maximum Wounds were (maxW) hold the datacard's Wounds for an undamaged operative with
+			// +Wounds equipment: save the right number once, so that a Wound it loses from now on stays lost.
+			$scope.loadDashboardStats = function(roster) {
+				let old = roster.operatives.filter((op) => op.maxW == null).map((op) => ({ op: op, curW: op.curW }));
+				$scope.applyEqMods(roster);
+				old.filter((o) => o.op.curW != o.curW).forEach((o) => $scope.commitRosterOp(o.op));
+			}
+			
 			// selectDashboardRoster()
 			// Sets the specified roster as the dashboard roster
 			$scope.selectDashboardRoster = function(roster) {
@@ -3343,11 +3302,8 @@ var app = angular.module("kt", ['ngSanitize'])
 				$scope.dashboardroster = roster;
 				$scope.setDashboardRosterId(roster.rosterid);
 				
-				// Apply eq mods
-				$scope.applyEqMods($scope.dashboardroster);
-				
-				// Check for injured
-				//[TBD]
+				// Work out the stats of the operatives
+				$scope.loadDashboardStats($scope.dashboardroster);
 				
 				// Parse selected ploys
 				//console.log("Checking ploys: " + roster.killteam.ploys.strat.length);
@@ -3364,38 +3320,6 @@ var app = angular.module("kt", ['ngSanitize'])
 				
 				// Show the modal
 				$('#selectrosteropsmodal').modal("show");
-			}
-			
-			$scope.resetOperativeToBase = function(op) {
-				op.M   = op.baseoperative.M;
-				op.APL = op.baseoperative.APL;
-				op.GA  = op.baseoperative.GA;
-				op.DF  = op.baseoperative.DF;
-				op.SV  = op.baseoperative.SV;
-				op.W   = op.baseoperative.W;
-				
-				// Reset this operative's Abilities and Unique Actions
-				op.abilities = JSON.parse(JSON.stringify(op.baseoperative.abilities));
-				op.uniqueactions = JSON.parse(JSON.stringify(op.baseoperative.uniqueactions));
-				
-				// Reset this operative's weapons to their base definitions
-				//console.log("   Resetting weapons");
-				op.weapons = [];
-				let wepids = op.wepids.split(",");
-				for (let opwepidnum = 0; opwepidnum < wepids.length; opwepidnum++) {
-					let wepid = wepids[opwepidnum];
-					
-					// Find this weapon in the base operative's weapons
-					for (let baseopwepnum = 0; baseopwepnum < op.baseoperative.weapons.length; baseopwepnum++) {
-						let baseopwep = op.baseoperative.weapons[baseopwepnum];
-						if (baseopwep.wepid == wepid) {
-							// Found the weapon, reset its stats
-							////console.log("      Resetting weapon to base stats");
-							opwep = JSON.parse(JSON.stringify(baseopwep));
-							op.weapons.push(opwep);
-						}
-					}
-				}
 			}
 			
 			// resetDash()
@@ -3569,7 +3493,9 @@ var app = angular.module("kt", ['ngSanitize'])
 							title: "[SP] " + ploy.ployname,
 							description: "<em>Strategic Ploy<br/></em>" + ploy.description
 						};
-						op.abilities.push(ab);
+						if (!op.abilities.some((other) => other.title == ab.title)) {
+							op.abilities.push(ab);
+						}
 					}
 				} else {
 					// Remove this ploy from the roster
