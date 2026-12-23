@@ -383,6 +383,14 @@ var KTStats = (function() {
 			(op.factionid == 'IMP' && op.killteamid == 'TOE' && op.fireteamid == 'CG') // Talons of the Emperor The Emperor's Chosen
 			||
 			((',' + op.eqids + ',').includes(',BH-STA-STA,')) // Battle Honour "Stalwart"
+			||
+			(op.factionid == 'CHAOS' && op.killteamid == 'DAEM' && op.fireteamid == 'PB') // Plaguebearers Disgustingly Resilient
+			||
+			(op.killteamid == 'KOM' && (',' + op.eqids + ',').includes(',RE-FB,')) // Kommandos Fungal Brew
+			||
+			(op.killteamid == 'CULT' && (',' + op.eqids + ',').includes(',BH-TR,')) // Chaos Cult Tainted Resilience
+			||
+			(op.killteamid == 'FELL' && (',' + op.eqids + ',').includes(',RE-GM,')) // Fellgor Ravagers Goremark
 			;
 		
 		// Check roster equipments (kt24)

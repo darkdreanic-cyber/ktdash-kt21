@@ -7,11 +7,11 @@ import vm from 'node:vm';
 
 interface Profile { BS: string; SR: string }
 interface Weapon { wepid: string; wepname: string; weptype: string; profiles: Profile[] }
-interface Equipment { eqid: string; eqname: string; eqtype: string; fireteamid: string; opid: string; weapon?: Weapon }
+interface Equipment { eqid: string; eqname: string; eqdescription?: string; eqtype: string; fireteamid: string; opid: string; weapon?: Weapon }
 interface Operative {
   rosterid: string; rosteropid: string; opid: string; optype: string; wepids: string; eqids: string;
   M: string; W: string | number; curW: number; maxW?: number; isinjured: number;
-  weapons: Weapon[]; allweapons?: Weapon[] | null; equipments: Equipment[]; abilities: { title: string }[];
+  weapons: Weapon[]; allweapons?: Weapon[] | null; equipments: Equipment[]; abilities: { title: string; description?: string }[];
 }
 interface Roster { rosterid: string; operatives: Operative[]; killteam: { equipments: Equipment[] } }
 interface Options { mods: boolean; dashboard: boolean; closeQuarters?: boolean; circle: string }
@@ -196,6 +196,32 @@ test('kt21 injured: Death Guard, Custodes and Stalwart operatives are never inju
     stats.deriveOp(c.op, c.roster, DASH);
     assert.deepEqual(shown(c.op), { ...healthy, W: `1/${c.op.W}`, injured: 0 }, c.op.optype);
   }
+});
+
+test('kt21 injured: whoever has "this operative cannot be injured" on its own card is never injured', () => {
+  const plain = (html?: string) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  let found = 0;
+  for (const team of DATA.killteams) {
+    for (const ft of team.fireteams) {
+      for (const base of ft.operatives) {
+        const { op, roster } = card(team.killteamid, base.opid, [], ft.fireteamid, team.factionid);
+        if (op.abilities.some((a) => /(this|the) operative cannot be injured/i.test(plain(a.description)))) {
+          found++;
+          assert.equal(stats.canBeInjured(op, roster), false, `${team.killteamid} ${base.opname}`);
+        }
+      }
+    }
+    const [first] = team.fireteams[0].operatives;
+    for (const e of team.equipments.map((x) => (x.u ? DATA.universaleq[x.u] : x))) {
+      const { op, roster } = card(team.killteamid, first.opid, [], undefined, team.factionid);
+      op.eqids = e.eqid;
+      if (/(this|the) operative cannot be injured/i.test(plain(e.eqdescription))) {
+        found++;
+        assert.equal(stats.canBeInjured(op, roster), false, `${team.killteamid} ${e.eqname}`);
+      }
+    }
+  }
+  assert.ok(found >= 16, `${found} found`);
 });
 
 test('kt21 injured: a Pathfinder Assault Grenadier moves less but hits as before', () => {
