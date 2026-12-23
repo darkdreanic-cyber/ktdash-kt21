@@ -1,12 +1,13 @@
 // Parts of the Rules page, looking and working like KTDash's (../js/rules.js, ../css/rules.css).
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { parseMarkup } from '../../core/markup.ts';
+import { parseMarkup, plainText } from '../../core/markup.ts';
 import type { Edition } from '../../core/types.ts';
 import { addOnOf, findRule } from '../../rulesets/book.ts';
 import type { RuleBook, RuleCheck, RuleGrid, RuleItem, RuleSection } from '../../rulesets/types.ts';
 import { HOSTED, ROOT, mapsOf } from '../../site.ts';
 import { routeHref, type Page } from '../../store/route.ts';
+import { Shape } from './Shapes.tsx';
 import { Button, Icon, cx } from './ui.tsx';
 
 interface BookState {
@@ -32,13 +33,18 @@ export const spotId = (key: string) => `rule-${key}`;
 /** Clicks that open a link in a new tab or window. */
 export const newTab = (e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => e.ctrlKey || e.metaKey || e.shiftKey;
 
-/** Rules text with its bold words and links. */
-export function Marked({ text, plain }: { text: string; /** No links, e.g. in a link. */ plain?: boolean }) {
+/** Rules text with its bold words, symbols and links. */
+export function Marked({ text, plain }: { text: string; /** No links or symbols, e.g. in a link. */ plain?: boolean }) {
   const { edition, explain } = useBook();
   return parseMarkup(text).map((m, i) => {
     if (m.type === 'bold') return <strong key={i}>{m.text}</strong>;
     if (m.type === 'text' || plain) return m.text;
-    if (m.type === 'page') return <a key={i} href={HOSTED && m.page === 'maps' ? mapsOf(edition) : routeHref({ edition, page: m.page as Page })}>{m.text}</a>;
+    if (m.type === 'symbol') return <Shape key={i} name={m.name} text={m.text} />;
+    if (m.type === 'page') {
+      // Only the map tool can open a part of a page; it looks for the words as they are, so they aren't encoded
+      const href = HOSTED && m.page === 'maps' ? mapsOf(edition) + (m.spot ? `/${m.spot}` : '') : routeHref({ edition, page: m.page as Page });
+      return <a key={i} href={href}>{m.text}</a>;
+    }
     return (
       <a
         key={i} className="rterm" href={routeHref({ edition, page: 'rules', id: m.key })} aria-haspopup="dialog"
@@ -95,7 +101,7 @@ const hideImage = (e: { currentTarget: HTMLImageElement }) => { e.currentTarget.
 /** Class of the list and of one rule in it. */
 const LOOKS: Record<RuleSection['kind'], [string, string]> = {
   defs: ['rdefs', 'rdef'], steps: ['rsteps', 'rstep'], phases: ['rphases', 'rphase'],
-  actions: ['ractions', 'raction'], table: ['rtable', 'rrow'], tokens: ['rtokens', 'rtoken'],
+  actions: ['ractions', 'raction'], table: ['rtable', 'rrow'], tokens: ['rtokens', 'rtoken'], distances: ['rdistances', 'rdist'],
 };
 
 function RuleBody({ item, kind }: { item: RuleItem; kind: RuleSection['kind'] }) {
@@ -119,6 +125,7 @@ function RuleBody({ item, kind }: { item: RuleItem; kind: RuleSection['kind'] })
           <div><div className="rname">{name}</div>{rest}</div>
         </>
       );
+    case 'distances': return <><span className="rname">{name}</span> <span className="rdist-value">{item.text?.map((t, i) => <span key={i}>{i > 0 && ' '}<Marked text={t} /></span>)}</span></>;
     default: return <><div className="rname">{name} {cost}</div>{rest}</>;
   }
 }
@@ -290,14 +297,14 @@ export function Explanation({ shown, onClose, onGo }: { shown: Explained; onClos
         <div className="rpop-title">{section.title}<AddOnBadge id={section.addOn} /></div>
         <ul className="rtext kt-rpop-body">
           {section.items.filter((i) => !i.addOn || addOns.has(i.addOn)).map((i) => (
-            <li key={i.key}><Marked text={`[${i.name.replace(/[[\]|]|\*\*/g, '')}|${i.key}]`} />{i.cost && <span className="rap-small"> {i.cost}</span>}</li>
+            <li key={i.key}><Marked text={`[${plainText(i.name).replace(/[[\]|]/g, '')}|${i.key}]`} />{i.cost && <span className="rap-small"> {i.cost}</span>}</li>
           ))}
         </ul>
       </>
     );
   }
   return createPortal(
-    <div key={key} className="rpop kt-rpop" role="dialog" aria-label={item?.name ?? section.title} ref={box}>
+    <div key={key} className="rpop kt-rpop" role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box}>
       <button type="button" className="rpop-close" aria-label="Close" onClick={() => { onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
       {body}
       <div className="rpop-actions">

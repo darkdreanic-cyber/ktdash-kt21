@@ -4,7 +4,7 @@ import type {
 import type { AnySetting, Settings } from '../core/settings.ts';
 
 /** How a section is laid out on the Rules page; the looks are KTDash's (../css/rules.css). */
-export type RuleKind = 'defs' | 'steps' | 'phases' | 'actions' | 'table' | 'tokens';
+export type RuleKind = 'defs' | 'steps' | 'phases' | 'actions' | 'table' | 'tokens' | 'distances';
 
 /** A small table, e.g. the wound rolls. Cells take the same markup as the text. */
 export interface RuleGrid {

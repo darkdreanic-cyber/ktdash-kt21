@@ -20,6 +20,22 @@ test('markup: bold, links with and without a key, pages', () => {
   assert.equal(plainText('**A** [b|c] d'), 'A b d');
 });
 
+test('markup: a named symbol, searched by its words', () => {
+  assert.deepEqual(parseMarkup('Move {triangle|1"}, then 2{pentagon|6"} or [a|b].'), [
+    { type: 'text', text: 'Move ' }, { type: 'symbol', text: '1"', name: 'triangle' }, { type: 'text', text: ', then 2' },
+    { type: 'symbol', text: '6"', name: 'pentagon' }, { type: 'text', text: ' or ' }, { type: 'rule', text: 'a', key: 'b' }, { type: 'text', text: '.' },
+  ]);
+  assert.equal(plainText('Within {triangle|1"} of it'), 'Within 1" of it');
+});
+
+test('markup: a page link to a spot on the page', () => {
+  assert.deepEqual(parseMarkup('[a map|page:maps/random] [ruins|page:maps/search=Old Ruins] [maps|page:maps]'), [
+    { type: 'page', text: 'a map', page: 'maps', spot: 'random' }, { type: 'text', text: ' ' },
+    { type: 'page', text: 'ruins', page: 'maps', spot: 'search=Old Ruins' }, { type: 'text', text: ' ' },
+    { type: 'page', text: 'maps', page: 'maps' }, // no spot at all, not an empty one
+  ]);
+});
+
 test('search: a section by its title, or the start of its words', () => {
   const section = { title: 'Wounds & Crit Ops' } as RuleSection;
   assert.ok(titled(section, ['crit', 'op']));
@@ -51,7 +67,7 @@ for (const e of EDITIONS) {
         if (m.type === 'rule') assert.ok(findRule(ruleset(e).rules, m.key), `no rule "${m.key}" for: ${line}`);
         if (m.type === 'page') assert.ok((PAGES as readonly string[]).includes(m.page), `no page "${m.page}" for: ${line}`);
       }
-      assert.doesNotMatch(plainText(line), /[[\]|]|\*\*/, `markup left over in: ${line}`);
+      assert.doesNotMatch(plainText(line), /[[\]{}|]|\*\*/, `markup left over in: ${line}`);
     }
   });
 
