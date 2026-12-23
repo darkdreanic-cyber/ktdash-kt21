@@ -254,7 +254,8 @@ export function Explanation({ shown, onClose, onGo }: { shown: Explained; onClos
     const { offsetWidth: w, offsetHeight: h } = el;
     const below = at.bottom - scrollY + h + 12 <= view.clientHeight || at.top - scrollY <= h + 12;
     el.style.left = `${Math.max(8, Math.min(Math.max(8, at.left - 20), scrollX + view.clientWidth - w - 8))}px`;
-    el.style.top = `${below ? at.bottom + 6 : at.top - h - 6}px`;
+    // A tall box with the words mid-screen fits neither side of them: it then ends at the foot of the screen, over them
+    el.style.top = `${below ? Math.min(at.bottom + 6, scrollY + view.clientHeight - h - 6) : at.top - h - 6}px`;
     el.querySelector<HTMLElement>('.rpop-close')?.focus({ preventScroll: true });
   }, [key, at]);
   useEffect(() => {
