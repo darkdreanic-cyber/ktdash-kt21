@@ -30,6 +30,8 @@ function ktdash(site: boolean): Plugin {
         `<link rel="apple-touch-icon" href="${root}img/icons/apple-touch-icon.png" />`,
         `<link rel="icon" type="image/png" sizes="48x48" href="${root}img/icons/icon-48x48.png" />`,
         ...(site ? [`<link rel="manifest" href="${root}manifest.webmanifest" />`] : []),
+        // Which Kill Team 2021 pages have moved into the app: the old pages load the same file
+        ...(site ? ['<script src="../js/kt21-pages.js"></script>'] : []),
         ...STYLES.map((f) => `<link rel="stylesheet" href="${root}${f}" />`),
       ];
       return html.replace('<!-- ktdash -->', head.join('\n    '));

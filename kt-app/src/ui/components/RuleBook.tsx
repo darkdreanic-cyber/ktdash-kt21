@@ -5,7 +5,8 @@ import { parseMarkup, plainText } from '../../core/markup.ts';
 import type { Edition } from '../../core/types.ts';
 import { addOnOf, findRule } from '../../rulesets/book.ts';
 import type { RuleBook, RuleCheck, RuleGrid, RuleItem, RuleSection } from '../../rulesets/types.ts';
-import { HOSTED, ROOT, mapsOf } from '../../site.ts';
+import { ROOT } from '../../site.ts';
+import { pageHref } from '../../store/links.ts';
 import { routeHref, type Page } from '../../store/route.ts';
 import { Shape } from './Shapes.tsx';
 import { Button, Icon, cx } from './ui.tsx';
@@ -40,11 +41,7 @@ export function Marked({ text, plain }: { text: string; /** No links or symbols,
     if (m.type === 'bold') return <strong key={i}>{m.text}</strong>;
     if (m.type === 'text' || plain) return m.text;
     if (m.type === 'symbol') return <Shape key={i} name={m.name} text={m.text} />;
-    if (m.type === 'page') {
-      // Only the map tool can open a part of a page; it looks for the words as they are, so they aren't encoded
-      const href = HOSTED && m.page === 'maps' ? mapsOf(edition) + (m.spot ? `/${m.spot}` : '') : routeHref({ edition, page: m.page as Page });
-      return <a key={i} href={href}>{m.text}</a>;
-    }
+    if (m.type === 'page') return <a key={i} href={pageHref({ edition, page: m.page as Page, id: m.spot })}>{m.text}</a>;
     return (
       <a
         key={i} className="rterm" href={routeHref({ edition, page: 'rules', id: m.key })} aria-haspopup="dialog"
