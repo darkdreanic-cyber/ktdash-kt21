@@ -387,6 +387,24 @@
 	</div>
 </div>
 
+<div class="modal fade" id="resetdashmodal" tabindex="-1" role="dialog" aria-labelledby="resetdashmodallabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content dark">
+			<div class="modal-header orange">
+				<h5 class="modal-title" id="resetdashmodallabel"><i class="fas fa-undo-alt fa-fw"></i> New game (reset)</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="box-sizing: border-box; width: 44px; height: 44px;"></button>
+			</div>
+			<div class="modal-body dark p-2">
+				Start a new game? CP, VP, the Turning Point, wounds and Tac Ops go back to the start.
+			</div>
+			<div class="modal-footer dark p-1">
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="min-height: 44px;">Cancel</button>
+				<button type="button" class="btn btn-primary" data-bs-dismiss="modal" ng-click="resetDash(rostertoreset);" style="min-height: 44px;">New game</button>
+			</div>
+		</div>
+	</div>
+</div>
+
 
 
 <div class="modal fade" id="editopmodal" tabindex="-1" role="dialog" aria-labelledby="editopmodallabel" aria-hidden="true">
@@ -1186,7 +1204,8 @@
 									<li><a class="pointer dropdown-item p-1" ng-click="specops.toggleNarrative();"><i class="fas fa-medal fa-fw"></i> {{ settings['shownarrative'] == 'y' ? 'Hide' : 'Show' }} Spec Ops</a></li>
 									<li><a class="pointer dropdown-item p-1 navloader" href="roster.html?rid={{ dashboardroster.rosterid }}"><i class="fas fa-users fa-fw"></i> Go to Roster</a></li>
 									<li><a class="pointer dropdown-item p-1 navloader" href="gallery.html?rid={{ dashboardroster.rosterid }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Photo Gallery"><i class="fas fa-images fa-fw"></i> Photo Gallery</a></li>
-									<li><a class="pointer dropdown-item p-1" ng-click="resetDash(dashboardroster);"><i class="fas fa-undo-alt fa-fw"></i> Reset Dashboard</a></li>
+									<li><hr class="dropdown-divider"></li>
+									<li><a class="pointer dropdown-item p-1 d-flex align-items-center" style="min-height: 44px;" ng-click="initResetDash(dashboardroster);"><i class="fas fa-undo-alt fa-fw me-1"></i> New game (reset)</a></li>
 								</ul>
 							</div>
 						</div>
