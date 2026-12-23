@@ -178,7 +178,7 @@ test('kt21 shown: one item on one card gives what the old page gives, for every 
   assert.deepEqual(differ, NAMED);
   assert.deepEqual([...items].filter(([key]) => !everShown.has(key)).map(([, name]) => name), NO_EFFECT);
   assert.deepEqual(another, FOR_ANOTHER);
-  assert.deepEqual({ pairs, items: items.size, changedOld, changedNew }, { pairs: 11084, items: 186, changedOld: 9037, changedNew: 9119 });
+  assert.deepEqual({ pairs, items: items.size, changedOld, changedNew }, { pairs: 11072, items: 185, changedOld: 9005, changedNew: 9087 });
   assert.equal(worseSave, 0, 'no item in the file sets a Save worse than the card\'s');
 });
 
@@ -214,7 +214,7 @@ test('kt21 shown: two items that change the same line give what the old page giv
       }
     }
   }
-  assert.deepEqual({ pairs, orderCounts }, { pairs: 54862, orderCounts: 19266 });
+  assert.deepEqual({ pairs, orderCounts }, { pairs: 54498, orderCounts: 19154 });
 });
 
 test('kt21 shown: the order of the items decides when one sets a hit roll and another changes it', () => {
@@ -360,4 +360,56 @@ test('kt21 shown: an item is applied to whoever holds it, also when it names ano
   assert.equal(c.type.equipmentIds?.includes('[AP]-SWIFT'), false, 'the Proctor-Exactant may not take it');
   assert.equal(kt21Card(c.type, [swift.item]).move, '3●+●');
   assert.equal(oldLines(oldCard(c, [swift]))[0], 'M 3● SV 4+ W 9', 'the old page shows the datacard');
+});
+
+/**
+ * WP-34: ten items whose change in data/kt21.js was corrected against the item's own text and the book.
+ * [item, its effect in the pack as "type / target / change", the cards of its team it changes, one card, the lines of that card it changes]
+ */
+const CORRECTED: [string, string, string[], string, string[]][] = [
+  ['IMP-AES BH-OBS', 'Ability /  / ', [], 'AES-PE', []],
+  ['AEL-BOK RE-KA', 'WepMod / wepid:SC / SR:Lethal 5+', ['BOK-DAX', 'BOK-DAW'], 'BOK-DAX', ['Shuriken Catapult: 4 2+ 3/4 [Rending, Lethal 5+]']],
+  ['CHAOS-LEG BH-DA', 'WepMod / weptype:M / SR:Brutal', ['LEG-CHO', 'LEG-AC', 'LEG-WAR', 'LEG-GNR', 'LEG-HGNR', 'LEG-IB', 'LEG-ANO', 'LEG-BUT', 'LEG-BA', 'LEG-STL'],
+    'LEG-WAR', ['Chainsword: 5 3+ 4/5 [Brutal]', 'Fists: 4 3+ 3/4 [Brutal]']],
+  ['CHAOS-WC [BOT]-MUT-WS', 'WepMod / weptype:M / D:1/0', ['WC-SOR', 'WC-GNR', 'WC-IB', 'WC-WAR', 'WC-TZC', 'WC-TZFTR', 'WC-TZHB', 'WC-TZIB'],
+    'WC-TZFTR', ['Chainsword: 4 4+ 5/5 []', 'Tzaangor Blades: 4 4+ 5/5 [Relentless]']],
+  ['VOT-HKS RE-IEX', 'WepMod / wepid:IB,IP / D:1/1', ['HKS-TH', 'HKS-KL', 'HKS-KOG', 'HKS-LOK', 'HKS-LUG', 'HKS-WAR'],
+    'HKS-TH', ['Ion Blaster: 4 3+ 4/5 [P1]', 'Ion Pistol: 4 3+ 4/5 [Rng [PENT], P1]']],
+  ['AEL-HOTA TC2', 'WepMod / wepid:AG,PW,VB,RF,PS / SR:Lethal 5+', ['HOTA-KAS', 'HOTA-KCD', 'HOTA-KFLAY'], 'HOTA-KCD', ['Razorflail: 4 2+ 4/5 [Brutal, *Flail, Lethal 5+]']],
+  ['ORK-KOM RE-SHSL', 'WepMod / wepid:SLB,SLG,DS,SBS / SR:AP1', ['KOM-NOB', 'KOM-BOY', 'KOM-BRE', 'KOM-SNP', 'KOM-DAK'], 'KOM-DAK', ['Dakka Shoota: 5 4+ 3/4 [Unload Slugs, AP1]']],
+  ['ORK-KOM RE-MEB', 'WepMod / wepid:SLB,SLG,DS,SBS,RKL / BS:-1', ['KOM-NOB', 'KOM-BOY', 'KOM-BRE', 'KOM-SNP', 'KOM-DAK', 'KOM-RKT'], 'KOM-RKT', ['Rokkit Launcha: 5 3+ 4/5 [AP1, Splash 1]']],
+  ['ORK-KOM RE-SC', 'WepMod / wepid:CHP,BC,TCH / SR:Lethal 5+', ['KOM-NOB', 'KOM-BOY', 'KOM-SLA'], 'KOM-NOB', ['Big Choppa: 4 2+ 5/6 [Lethal 5+]']],
+  ['CHAOS-WC BH-SAV', 'WepMod / wepid:IBP,WFP,FS,PK,SRC,WFL,F,IBG,TZGA,TZGB,AP,CS,TZB,DAG / SR:Rending', ['WC-SOR', 'WC-GNR', 'WC-IB', 'WC-WAR', 'WC-TZC', 'WC-TZFTR', 'WC-TZHB', 'WC-TZIB'],
+    'WC-TZFTR', ['Autopistol: 4 4+ 2/3 [Rng [PENT], Rending]', 'Chainsword: 4 4+ 4/5 [Rending]', 'Tzaangor Blades: 4 4+ 4/5 [Relentless, Rending]']],
+];
+
+test('kt21 shown: the ten corrected items change the weapons their text names, on the old page and in the app', () => {
+  const wrong: string[] = [];
+  for (const [key, effect, changes, one, lines] of CORRECTED) {
+    const team = key.split(' ')[0];
+    const mine = cards.filter((c) => c.name.startsWith(`${team} `));
+    const item = mine[0].list.find((e) => e.key === key)!;
+    assert.ok(item, key);
+    assert.equal(item.raw.opid, '', `${key}: the old page applies it to whoever holds it`);
+    const changed: string[] = [];
+    let seen: string[] | undefined;
+    for (const c of mine) {
+      const [bare, was, now] = [oldText(c, []), oldText(c, [item]), newText(c, [item])];
+      assert.equal(now, was, `${c.name} ${key}: the app and the old page agree`);
+      if (was !== bare) changed.push(c.type.id);
+      const b = bare.split('\n');
+      if (c.type.id === one) seen = was.split('\n').filter((line, i) => line !== b[i]);
+    }
+    const e = item.item.effect;
+    const is = { effect: `${e?.type} / ${e?.target ?? ''} / ${e?.change ?? ''}`, changes: changed, lines: seen };
+    try { assert.deepEqual(is, { effect, changes, lines }); } catch { wrong.push(`${key}: ${JSON.stringify(is)}`); }
+  }
+  assert.deepEqual(wrong, []);
+  // Every weapon of every Warp Coven operative is in Savage's list: its text says "Weapons this operative is equipped with"
+  const coven = cards.filter((c) => c.name.startsWith('CHAOS-WC '));
+  const savage = coven[0].list.find((e) => e.key === 'CHAOS-WC BH-SAV')!;
+  for (const c of coven) {
+    const profiles = kt21Card(c.type, [savage.item]).type.weapons.flatMap((w) => w.profiles);
+    assert.ok(profiles.length > 0 && profiles.every((p) => p.SR.at(-1) === 'Rending'), c.name);
+  }
 });
