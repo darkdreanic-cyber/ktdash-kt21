@@ -114,6 +114,7 @@ function open(address: string, o: Options = {}) {
     return made.get(id)!;
   };
   const body = element('body');
+  const root = { style: {} as Record<string, string> };
 
   let ready: () => void = () => { /* no fonts */ };
   const fonts = o.fonts === false ? undefined : { status: 'loading', ready: new Promise<void>((done) => { ready = done; }) };
@@ -129,7 +130,7 @@ function open(address: string, o: Options = {}) {
     addEventListener: listen(onWindow),
     console: { warn: () => { /* the old page's one known warning */ } },
     document: {
-      readyState: o.loaded ? 'complete' : 'loading', body, fonts,
+      readyState: o.loaded ? 'complete' : 'loading', body, documentElement: root, fonts,
       addEventListener: listen(onDocument),
       getElementById: byId,
       querySelector: (): unknown => null,
@@ -150,7 +151,7 @@ function open(address: string, o: Options = {}) {
   const fire = (to: Listeners, type: string, event: Record<string, unknown> = {}) => { for (const l of to.get(type) ?? []) l.call(undefined, { type, ...event }); };
   if (!o.loaded) fire(onDocument, 'DOMContentLoaded');
   return {
-    replaced, written, scrolls, kept, before, body, box: byId('rulesItd')!,
+    replaced, written, scrolls, kept, before, body, root, box: byId('rulesItd')!,
     /** Something reaches the window: the visitor's wheel, touchstart, keydown or mousedown, or the page's own load. */
     happens: (type: string) => fire(onWindow, type),
     /** A click on something inside the page that leads to a rule. */
@@ -296,6 +297,7 @@ test('kt21 old rules: arriving at a rule, the place is found without the smooth 
   for (const [key, block] of [['cover', 'center'], ['line-of-sight', 'start'], ['into-the-dark', 'start']] as const) {
     const page = open(`rules.html#${key}`, { itd: '0' });
     assert.deepEqual(page.scrolls, [{ id: key, how: INSTANT(block) }], key);
+    assert.equal(page.root.style.scrollBehavior, 'auto', key); // nor does the browser glide there by itself
     await page.fontsReady();
     assert.deepEqual(page.scrolls, [{ id: key, how: INSTANT(block) }, { id: key, how: INSTANT(block) }], key);
     page.happens('load');
@@ -307,6 +309,7 @@ test('kt21 old rules: arriving at a rule, the place is found without the smooth 
     await page.fontsReady();
     page.happens('load');
     assert.deepEqual(page.scrolls, [], address);
+    assert.deepEqual(page.root.style, {}, address);
   }
 });
 

@@ -647,6 +647,9 @@
 	// has moved the page himself.
 	function settle(el, block) {
 		var moved = false;
+		// The browser goes to the rule of the address by itself as well. The style sheet made that a glide, and what was
+		// left of it moved the page after the last look below. Links inside the page ask for their glide themselves (show).
+		document.documentElement.style.scrollBehavior = 'auto';
 		['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (type) {
 			window.addEventListener(type, function () { moved = true; }, { capture: true, passive: true });
 		});
