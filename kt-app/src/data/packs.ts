@@ -66,15 +66,47 @@ export function overrideId(packId: string, teamId: string, opId: string): string
   return `${packId}/${teamId}/${opId}`;
 }
 
-/** Your edits in place of the pack's cards. Each edited card and weapon also gets the pack's own name, taken from the pack every time. */
+/** Damaged edits that were already told about, so that a page that reads its kill team again does not say it again. */
+const toldDamaged = new Set<string>();
+const kindOf = (v: unknown): string => (Array.isArray(v) ? 'list' : typeof v);
+/** Stats a card may lack (core/types.ts). An edit from before the pack's card had one is still whole. */
+const OPTIONAL_STATS = ['inv', 'blank'];
+
+/**
+ * The stored edit as a datacard can draw it. Nothing when it is damaged (core/migrations.ts), or when a stat of the pack's own card is
+ * missing in it or of another kind: a game would then count with a number that nobody saved. A stat that a card may lack may be
+ * missing. Nothing is written here: a damaged edit stays stored as it is.
+ */
+function drawable(o: OperativeOverride, card: AnyOperative, edition: Edition): AnyOperative | undefined {
+  try {
+    const { operative } = migrateOverride(o, edition);
+    const stats = operative.stats as unknown as Record<string, unknown>;
+    return Object.entries(card.stats).every(([k, v]) => (stats[k] === undefined && OPTIONAL_STATS.includes(k)) || kindOf(stats[k]) === kindOf(v)) ? operative : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Your edits in place of the pack's cards. Each edited card and weapon also gets the pack's own name, taken from the pack every time.
+ * An edit that is damaged is not applied: the pack's own card is shown, and a message says so once.
+ */
 export function applyOverrides(team: AnyKillTeam, packId: string, overrides: OperativeOverride[]): AnyKillTeam {
-  const mine = overrides.filter((o) => o.packId === packId && o.teamId === team.id);
+  const mine = overrides.filter((o) => o?.packId === packId && o.teamId === team.id);
   if (!mine.length) return team;
   const ops = team.operatives.map((op) => {
-    const edited = mine.find((o) => o.operative.id === op.id)?.operative as typeof op | undefined;
-    if (!edited) return op;
+    const its = mine.filter((o) => (o.operative as { id?: unknown } | null)?.id === op.id);
+    const stored = its.find((o) => o.id === overrideId(packId, team.id, op.id)) ?? its[0]; // the one the editor writes, before a stray one from a hand-made file
+    if (!stored) return op;
+    const edited = drawable(stored, op, team.edition) as typeof op | undefined;
+    if (!edited) {
+      const key = overrideId(packId, team.id, op.id);
+      if (!toldDamaged.has(key)) useApp.getState().notify(`Your edit of the ${op.name} datacard is damaged and is not shown: this is the kill team's own card. To remove the edit: Edit datacard, then Revert.`);
+      toldDamaged.add(key);
+      return op;
+    }
     const packWeapons: { id: string; name: string }[] = op.weapons;
-    const weapons = (edited.weapons as typeof packWeapons | undefined)?.map((w) => ({ ...w, baseName: packWeapons.find((x) => x.id === w?.id)?.name }));
+    const weapons = (edited.weapons as typeof packWeapons).map((w) => ({ ...w, baseName: packWeapons.find((x) => x.id === w.id)?.name }));
     return { ...edited, weapons, baseName: op.name, portrait: op.portrait }; // edits are whole datacards, some from before there were pictures
   });
   return { ...team, operatives: ops, needsReview: team.needsReview && ops.some((o) => o.needsReview) } as AnyKillTeam;
@@ -204,9 +236,10 @@ export async function exportBackup(): Promise<Backup> {
 const LEFT_OUT_NAMED = 3;
 
 /**
- * Restore what a backup file holds. A record that can be repaired is repaired (core/migrations.ts). One that cannot is left out and named
- * in the message, and the rest is stored. Nothing at all is stored when the file is cut off or of another kind, or when a record in it was
- * saved by a newer version of the app. The settings are written last, when everything else is stored.
+ * Restore what a backup file holds. A record whose shape can be mended is mended (core/migrations.ts). One that is damaged, which is one
+ * that could only be shown by making a number or a state up, is left out and named in the message, and the rest is stored: so a damaged
+ * copy never takes the place of the record on the device. Nothing at all is stored when the file is cut off or of another kind, or when
+ * a record in it was saved by a newer version of the app. The settings are written last, when everything else is stored.
  */
 export async function restoreBackup(file: File): Promise<string> {
   let b: Partial<Record<keyof Backup | 'app', unknown>> | null;

@@ -73,8 +73,8 @@ for (const edition of ['kt18', 'kt24'] as Edition[]) {
     const team = teamsOf(edition).find((t) => t.name in starters)!;
     assert.deepEqual(taken({ ...team, operatives: [] } as AnyKillTeam), []);
     assert.deepEqual(taken({ ...team, operatives: (team.operatives as AnyOperative[]).map(renamed) } as AnyKillTeam), []);
-    // An edit restored from a damaged file, without weapons
-    assert.deepEqual(taken(applyOverrides(team, 'p', edits(team, (op) => ({ id: op.id }) as AnyOperative))), []);
+    // An edit that is damaged, here without weapons, is not applied: the ready-made team is that of the pack's own cards
+    assert.deepEqual(taken(applyOverrides(team, 'p', edits(team, (op) => ({ id: op.id }) as AnyOperative))), taken(team));
   });
 }
 

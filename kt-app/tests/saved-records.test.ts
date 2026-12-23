@@ -1,5 +1,6 @@
-// Rosters, games and datacard edits are checked field by field when a file brings them in or a game is opened.
-// What can be shown is repaired. A record that cannot is left out of a restore and named, and the rest is stored.
+// Rosters, games and datacard edits are checked field by field when a file brings them in, a game is opened or a kill team is drawn.
+// The check may mend the shape of a record. It never writes a number or a state of a game that was not in it: a record that could only
+// be shown by making one up is damaged. It is left out of a restore and named, and one that is already stored stays as it is.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -17,12 +18,24 @@ import { notReady } from '../src/rulesets/loadout.ts';
 
 type Rec = Record<string, unknown>;
 interface Table { bulkPut: (rows: Rec[]) => Promise<void> }
-interface Db { transaction: (...args: unknown[]) => Promise<void>; rosters: Table; matches: Table; overrides: Table; schemes: Table }
+interface Games extends Table { get: (id: string) => Promise<unknown>; put: (m: unknown) => Promise<void> }
+interface Db { transaction: (...args: unknown[]) => Promise<void>; rosters: Table; matches: Games; overrides: Table; schemes: Table }
+interface Store {
+  match: MatchState | null; missing: string | null; load: (id: string) => Promise<void>; close: () => void;
+  apply: (fn: (m: MatchState) => MatchState) => void; undo: () => void; redo: () => void; retry: () => void;
+}
+interface App { toast: string | null; notify: (msg: string | null) => void }
 const { db } = await load<{ db: Db }>('core/db.ts');
-const { restoreBackup } = await load<{ restoreBackup: (file: File) => Promise<string> }>('data/packs.ts');
+const { restoreBackup, applyOverrides } = await load<{
+  restoreBackup: (file: File) => Promise<string>; applyOverrides: (team: AnyKillTeam, packId: string, overrides: unknown[]) => AnyKillTeam;
+}>('data/packs.ts');
+const { useMatch } = await load<{ useMatch: { getState: () => Store } }>('store/matchStore.ts');
+const { useApp } = await load<{ useApp: { getState: () => App; subscribe: (fn: (s: App, before: App) => void) => void } }>('store/appStore.ts');
 // Node has no localStorage of the page's kind: the settings a restore writes land here
 const local = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k: string) => local.get(k) ?? null, setItem: (k: string, v: string) => { local.set(k, v); } } });
+const toasts: string[] = [];
+useApp.subscribe((s, before) => { if (s.toast && s.toast !== before.toast) toasts.push(s.toast); });
 
 const file = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const SAMPLE: Record<Edition, AnyKillTeam> = { kt18: SAMPLE_KT18, kt21: SAMPLE_KT21, kt24: SAMPLE_KT24 };
@@ -30,6 +43,37 @@ const asRoster = (x: unknown) => x as Roster;
 const asGame = (x: unknown) => x as MatchState;
 const DAY1 = '2026-01-01T10:00:00.000Z';
 const DAY2 = '2026-01-02T10:00:00.000Z';
+const because = (what: string, where: string) => `This ${what} can't be shown: its saved data is damaged (${where}).`;
+const isDamaged = (message: string) => (e: unknown) => e instanceof MigrationError && !(e instanceof NewerVersionError) && e.message === message;
+
+// ---------- what a player reads at the table ----------
+
+const pick = (o: Rec, keys: string[]): Rec => Object.fromEntries(keys.map((k) => [k, o[k]]));
+const objects = (x: unknown): Rec[] => (Array.isArray(x) ? x.filter((i): i is Rec => typeof i === 'object' && i !== null && !Array.isArray(i)) : []);
+const GAME = ['turn', 'phase', 'initiative', 'finished', 'meta'];
+const SIDE = ['cp', 'vp', 'ployUsage', 'startingOperatives', 'equipmentIds', 'broken', 'primaryOp'];
+const TRACKED = ['side', 'typeId', 'maxWounds', 'wounds', 'incapacitated', 'activated', 'order', 'counteracted', 'killOpIgnored', 'shaken', 'readied', 'fleshWounds', 'specialism', 'weaponIds', 'equipmentIds'];
+type Kind = 'roster' | 'game' | 'edit';
+
+/**
+ * Every number and state of a record that a player reads at the table, taken out of it. A check that keeps a record must give the same
+ * here as the record that came in. The only things read leniently are those the check may mend: a roster's operative without a type
+ * has none (the page says "Unknown operative type"), and one without its two lists has taken nothing.
+ */
+function atTable(kind: Kind, x: Rec): unknown {
+  if (kind === 'game') {
+    return { ...pick(x, GAME), sides: (x.sides as Rec[]).map((s) => pick(s, SIDE)), operatives: objects(x.operatives).map((o) => pick(o, TRACKED)) };
+  }
+  if (kind === 'roster') {
+    const type = (t: unknown) => (typeof t === 'string' ? t : typeof t === 'number' ? String(t) : '');
+    return {
+      equipmentIds: x.equipmentIds ?? [], pointsLimit: (x.settings as Rec | undefined)?.pointsLimit,
+      operatives: objects(x.operatives).map((o) => ({ ...pick(o, ['specialism', 'level']), typeId: type(o.typeId), weaponIds: o.weaponIds ?? [], equipmentIds: o.equipmentIds ?? [] })),
+    };
+  }
+  const { notes: _, portrait: __, ...card } = x.operative as Rec; // a datacard: all of it but its notes and its picture
+  return { packId: x.packId, teamId: x.teamId, card };
+}
 
 // ---------- the damaged records ----------
 
@@ -39,45 +83,54 @@ const roster = (team: AnyKillTeam, more: Rec = {}): Rec => ({
   operatives: [op(team)], equipmentIds: [], settings: {}, createdAt: DAY1, updatedAt: DAY2, ...more,
 });
 
-interface BadRoster { name: string; damage: (team: AnyKillTeam) => Rec; /** What must be true once it is repaired. Without it: refused. */ fixed?: (r: Roster, team: AnyKillTeam) => void }
+interface BadRoster {
+  name: string; damage: (team: AnyKillTeam) => Rec;
+  /** What must be true once its shape is mended. */
+  mended?: (r: Roster, team: AnyKillTeam) => void;
+  /** Without `mended`: where it is damaged. Without both: it is of a newer version. */
+  damaged?: string;
+}
 
 /** The first twelve are the foundation planner's (23 Dec 2026): all twelve were accepted as they were, and the first two then made the checks throw. */
 const DAMAGED_ROSTERS: BadRoster[] = [
   { name: 'an operative that is null', damage: (t) => roster(t, { operatives: [null, op(t)] }),
-    fixed: (r) => assert.deepEqual(r.operatives.map((o) => o.uid), ['u1']) },
+    mended: (r) => assert.deepEqual(r.operatives.map((o) => o.uid), ['u1']) },
   { name: 'an operative without weaponIds', damage: (t) => roster(t, { operatives: [{ uid: 'u', typeId: t.operatives[0].id, equipmentIds: [] }] }),
-    fixed: (r) => assert.deepEqual(r.operatives[0].weaponIds, []) },
+    mended: (r) => assert.deepEqual(r.operatives[0].weaponIds, []) },
   { name: 'an operative without equipmentIds', damage: (t) => roster(t, { operatives: [{ uid: 'u', typeId: t.operatives[0].id, weaponIds: [] }] }),
-    fixed: (r) => assert.deepEqual(r.operatives[0].equipmentIds, []) },
+    mended: (r) => assert.deepEqual(r.operatives[0].equipmentIds, []) },
   { name: 'an operative without a typeId', damage: (t) => roster(t, { operatives: [{ uid: 'u', weaponIds: [], equipmentIds: [] }] }),
-    fixed: (r) => assert.deepEqual(r.operatives.map((o) => [o.uid, o.typeId]), [['u', '']]) },
+    mended: (r) => assert.deepEqual(r.operatives.map((o) => [o.uid, o.typeId]), [['u', '']]) },
   { name: 'three operatives with one uid', damage: (t) => roster(t, { operatives: [op(t), op(t), op(t)] }),
-    fixed: (r) => assert.deepEqual(r.operatives.map((o) => o.uid), ['u1', 'u1-2', 'u1-3']) },
+    mended: (r) => assert.deepEqual(r.operatives.map((o) => o.uid), ['u1', 'u1-2', 'u1-3']) },
   { name: 'no id', damage: (t) => roster(t, { id: undefined }),
-    fixed: (r) => assert.equal(r.id, '') },
+    mended: (r) => assert.equal(r.id, '') },
   { name: 'notes that are a number', damage: (t) => roster(t, { notes: 5 }),
-    fixed: (r) => assert.equal(r.notes, '5') },
-  { name: 'equipmentIds that are text', damage: (t) => roster(t, { equipmentIds: 'abc' }),
-    fixed: (r) => assert.deepEqual(r.equipmentIds, []) },
-  { name: 'settings that are text', damage: (t) => roster(t, { settings: 'x' }),
-    fixed: (r) => assert.deepEqual(r.settings, {}) },
+    mended: (r) => assert.equal(r.notes, '5') },
+  { name: 'equipmentIds that are text', damage: (t) => roster(t, { equipmentIds: 'abc' }), damaged: 'equipmentIds' },
+  { name: 'settings that are text', damage: (t) => roster(t, { settings: 'x' }), damaged: 'settings' },
   { name: 'version "2", saved as text', damage: (t) => roster(t, { schemaVersion: '2' }) },
   // Not seen here: the check has no kill team to compare with. Left as it is (see R2)
   { name: 'another edition than its kill team', damage: (t) => roster(t, { edition: t.edition === 'kt18' ? 'kt24' : 'kt18' }),
-    fixed: (r, t) => assert.notEqual(r.edition, t.edition) },
-  { name: 'weaponIds that are text', damage: (t) => roster(t, { operatives: [op(t, { weaponIds: 'abc' })] }),
-    fixed: (r) => assert.deepEqual(r.operatives[0].weaponIds, []) },
-  // Three more
+    mended: (r, t) => assert.notEqual(r.edition, t.edition) },
+  { name: 'weaponIds that are text', damage: (t) => roster(t, { operatives: [op(t, { weaponIds: 'abc' })] }), damaged: 'operative 1, weaponIds' },
+  // More
   { name: 'operatives without a uid', damage: (t) => roster(t, { operatives: [op(t, { uid: undefined }), op(t, { uid: 7 }), op(t, { uid: '' })] }),
-    fixed: (r) => assert.deepEqual(r.operatives.map((o) => o.uid), ['op-1', '7', 'op-3']) },
-  { name: 'numbers saved as text, and text as a number', damage: (t) => roster(t, { settings: { pointsLimit: '125' }, operatives: [op(t, { level: '2', name: 12 })] }),
-    fixed: (r) => assert.deepEqual([r.settings.pointsLimit, r.operatives[0].level, r.operatives[0].name], [125, 2, '12']) },
-  { name: 'fields of the wrong kind',
-    damage: (t) => roster(t, { createdAt: null, updatedAt: 5, notes: {}, operatives: [op(t, { weaponIds: ['a', 5, null], specialism: [], notes: false, level: 'high' })] }),
-    fixed: (r) => assert.deepEqual(
+    mended: (r) => assert.deepEqual(r.operatives.map((o) => o.uid), ['op-1', '7', 'op-3']) },
+  { name: 'no list of equipment', damage: (t) => roster(t, { equipmentIds: undefined }),
+    mended: (r) => assert.deepEqual(r.equipmentIds, []) },
+  { name: 'names, notes and dates of the wrong kind',
+    damage: (t) => roster(t, { createdAt: null, updatedAt: 5, notes: {}, operatives: [op(t, { name: 12, notes: false })] }),
+    mended: (r) => assert.deepEqual(
       [r.createdAt, r.updatedAt, 'notes' in r, r.operatives[0]],
-      ['', '5', false, { uid: 'u1', typeId: r.operatives[0].typeId, weaponIds: ['a'], equipmentIds: [] }],
+      ['', '5', false, { uid: 'u1', typeId: r.operatives[0].typeId, weaponIds: [], equipmentIds: [], name: '12' }],
     ) },
+  // What an operative has taken, its specialism and level, and the points limit are read at the table: of the wrong kind, the roster is damaged
+  { name: 'a weapon id that is not text', damage: (t) => roster(t, { operatives: [op(t), op(t, { weaponIds: ['a', 5, null] })] }), damaged: 'operative 2, weaponIds' },
+  { name: 'equipment of an operative that is not a list', damage: (t) => roster(t, { operatives: [op(t, { equipmentIds: {} })] }), damaged: 'operative 1, equipmentIds' },
+  { name: 'a points limit saved as text', damage: (t) => roster(t, { settings: { pointsLimit: '125' } }), damaged: 'pointsLimit' },
+  { name: 'a level saved as text', damage: (t) => roster(t, { operatives: [op(t, { level: '2' })] }), damaged: 'operative 1, level' },
+  { name: 'a specialism that is a list', damage: (t) => roster(t, { operatives: [op(t, { specialism: [] })] }), damaged: 'operative 1, specialism' },
 ];
 
 /** A game of two operatives a side, set up and not yet started. */
@@ -94,50 +147,48 @@ const side = (g: Rec, i: number, more: Rec): Rec[] => sidesOf(g).map((s, n) => (
 /** The game's operatives, with the first one changed. */
 const ops = (g: Rec, more: Rec): Rec[] => opsOf(g).map((o, n) => (n === 0 ? { ...o, ...more } : o));
 
-interface BadGame { name: string; damage: (team: AnyKillTeam) => Rec; /** Without it: refused, for not having two sides. */ fixed?: (m: MatchState) => void }
+interface BadGame { name: string; damage: (team: AnyKillTeam) => Rec; /** Without it: refused, for not having two sides. */ mended?: (m: MatchState) => void }
 
-/** The first eight are the planner's: all eight were accepted, and gave a throw, NaN, or CP "31" for 3 + 1. */
+/** Games whose shape can be mended, and games without two sides. The planner's eight are here and in LOST below. */
 const DAMAGED_GAMES: BadGame[] = [
   { name: 'no sides', damage: (t) => game(t, { sides: [] }) },
-  { name: 'sides without vp, ployUsage and startingOperatives', damage: (t) => game(t, { sides: [{ name: 'a', cp: 0 }, { name: 'b', cp: 0 }] }),
-    fixed: (m) => assert.deepEqual(m.sides[0], { name: 'a', cp: 0, vp: {}, ployUsage: {}, startingOperatives: 0 }) },
-  { name: 'an operative without wounds', damage: (t) => game(t, { operatives: [{ uid: 'o', side: 0, typeId: 'x', name: 'n', activated: false, incapacitated: false }] }),
-    fixed: (m) => assert.deepEqual([m.operatives[0].wounds, m.operatives[0].maxWounds], [1, 1]) },
-  { name: 'an operative that is null', damage: (t) => { const g = game(t); return { ...g, operatives: [null, ...opsOf(g)] }; },
-    fixed: (m) => assert.equal(m.operatives.length, 4) },
-  { name: 'CP saved as text', damage: (t) => { const g = game(t); return { ...g, sides: side(g, 0, { cp: '3' }) }; },
-    fixed: (m) => assert.equal(m.sides[0].cp, 3) },
-  { name: 'a log entry that is null', damage: (t) => game(t, { log: [null, { at: 'x', turn: 1, msg: 'kept' }, { msg: 7 }] }),
-    fixed: (m) => assert.deepEqual(m.log, [{ at: 'x', turn: 1, msg: 'kept' }, { at: '', turn: 0, msg: '7' }]) },
-  { name: 'no turn', damage: (t) => game(t, { turn: undefined }),
-    fixed: (m) => assert.equal(m.turn, 0) },
-  { name: 'no phase', damage: (t) => game(t, { phase: undefined }),
-    fixed: (m) => assert.equal(m.phase, '') },
-  // Four more
   { name: 'three sides', damage: (t) => { const g = game(t); return { ...g, sides: [...sidesOf(g), { name: 'c' }] }; } },
   { name: 'a side that is null', damage: (t) => { const g = game(t); return { ...g, sides: [sidesOf(g)[0], null] }; } },
-  { name: 'operatives on no side, two with one uid, and wounds saved as text',
+  { name: 'an operative that is null', damage: (t) => { const g = game(t); return { ...g, operatives: [null, ...opsOf(g)] }; },
+    mended: (m) => assert.equal(m.operatives.length, 4) },
+  { name: 'a log line that is null, and one that is not whole', damage: (t) => game(t, { log: [null, { at: 'x', turn: 1, msg: 'kept' }, { msg: 7 }, { at: 'x', turn: '1', msg: 'x' }] }),
+    mended: (m) => assert.deepEqual(m.log, [{ at: 'x', turn: 1, msg: 'kept' }]) },
+  { name: 'two operatives with one uid, and one without',
+    damage: (t) => { const g = game(t); return { ...g, operatives: [...opsOf(g), { ...opsOf(g)[0] }, { ...opsOf(g)[1], uid: undefined }] }; },
+    mended: (m) => assert.deepEqual(m.operatives.map((o) => o.uid), ['0-u1', '0-u2', '1-u1', '1-u2', '0-u1-2', 'op-6']) },
+  { name: 'names, notes and dates of the wrong kind',
     damage: (t) => {
       const g = game(t);
-      const first = ops(g, { wounds: '1', maxWounds: '3', side: '1', fleshWounds: '2', uid: '1-u1' });
-      return { ...g, operatives: [...first, { ...opsOf(g)[0], side: 2 }, { ...opsOf(g)[0], side: undefined }] };
+      return { ...g, title: 5, updatedAt: null, sides: side(g, 1, { name: undefined, teamName: 7, rosterId: {} }), operatives: ops(g, { name: null, notes: {} }) };
     },
-    fixed: (m) => assert.deepEqual(
-      [m.operatives.map((o) => [o.uid, o.side]), [m.operatives[0].wounds, m.operatives[0].maxWounds, m.operatives[0].fleshWounds]],
-      [[['1-u1', 1], ['0-u2', 0], ['1-u1-2', 1], ['1-u2', 1]], [1, 3, 2]],
-    ) },
-  { name: 'fields of the wrong kind',
-    damage: (t) => {
-      const g = game(t);
-      const second = { vp: { crit: '2', tac: null, start: 2 }, ployUsage: 'x', startingOperatives: '6', broken: 1, primaryOp: 'all', equipmentIds: 'x', name: undefined };
-      return { ...g, title: 5, finished: 'yes', initiative: 2, meta: { rounds: '5', bad: null, list: [] }, sides: side(g, 1, second) };
-    },
-    fixed: (m) => {
-      const s = m.sides[1];
-      assert.deepEqual([m.title, m.finished, m.initiative, m.meta], ['5', false, null, { rounds: '5' }]);
-      assert.deepEqual([s.vp, s.ployUsage, s.startingOperatives, s.name], [{ crit: 2, start: 2 }, {}, 6, 'Player 2']);
-      assert.deepEqual(['broken' in s, 'primaryOp' in s, 'equipmentIds' in s], [false, false, false]);
+    mended: (m) => {
+      assert.deepEqual([m.title, m.updatedAt, m.sides[1].name, m.sides[1].teamName, 'rosterId' in m.sides[1]], ['5', '', 'Player 2', '7', false]);
+      assert.deepEqual([m.operatives[0].name, 'notes' in m.operatives[0]], ['Operative', false]);
     } },
+];
+
+/**
+ * Every number and state of a game, lost or of the wrong kind. The check must refuse each: it cannot know what stood there.
+ * `undefined` is "the field is not there". A field marked "may" can be missing in a good game, and is then not in its list.
+ */
+const LOST: [where: 'game' | 'side' | 'operative', key: string, values: unknown[]][] = [
+  ['game', 'turn', [undefined, null, '1']], ['game', 'phase', [undefined, null, 5]], ['game', 'initiative', [undefined, 2, '0']],
+  ['game', 'finished', [undefined, 'yes', 0]], ['game', 'meta', [null, 'x', { rounds: null }, { later: [] }, { later: {} }]], // may
+  ['side', 'cp', [undefined, null, '3']], ['side', 'vp', [undefined, 'x', { crit: '2' }, { tac: null }, { later: {} }]],
+  ['side', 'ployUsage', [undefined, 'x', { 'S-1': '1' }]], ['side', 'startingOperatives', [undefined, null, '6']],
+  ['side', 'equipmentIds', [null, 'x', ['a', 5]]], ['side', 'broken', [null, 1, 'yes']], ['side', 'primaryOp', [null, 'all', 5]], // may, all three
+  ['operative', 'side', [undefined, 2, '1']], ['operative', 'typeId', [undefined, null, 5]],
+  ['operative', 'maxWounds', [undefined, null, '9']], ['operative', 'wounds', [undefined, null, '4']],
+  ['operative', 'incapacitated', [undefined, null, 'no']], ['operative', 'activated', [undefined, 1, 'yes']],
+  // may, all nine
+  ['operative', 'order', [null, 'run', 1]], ['operative', 'counteracted', [null, 1]], ['operative', 'killOpIgnored', ['x']], ['operative', 'shaken', [0]],
+  ['operative', 'readied', ['yes']], ['operative', 'fleshWounds', [null, '2']], ['operative', 'specialism', [null, 5]],
+  ['operative', 'weaponIds', [null, 'x', [5]]], ['operative', 'equipmentIds', [{}, ['a', null]]],
 ];
 
 /** Every number in it is a real one: no NaN and no Infinity. */
@@ -156,41 +207,78 @@ function frozen<T>(x: T): T {
   return x;
 }
 
-test('saved records: fifteen damaged rosters, each repaired as written here or refused', () => {
-  assert.equal(DAMAGED_ROSTERS.length, 15);
-  for (const { name, damage, fixed } of DAMAGED_ROSTERS) {
+test('saved records: twenty damaged rosters: mended in their shape only, or refused', () => {
+  assert.equal(DAMAGED_ROSTERS.length, 20);
+  for (const { name, damage, mended, damaged } of DAMAGED_ROSTERS) {
     for (const edition of EDITIONS) {
       const team = SAMPLE[edition];
       const before = frozen(damage(team));
-      if (!fixed) {
-        assert.throws(() => migrateRoster(asRoster(before)), NewerVersionError, `${edition}: ${name}`);
+      const where = `${edition}: ${name}`;
+      if (!mended) {
+        assert.throws(() => migrateRoster(asRoster(before)), damaged ? isDamaged(because('roster', damaged)) : NewerVersionError, where);
         continue;
       }
       const r = migrateRoster(asRoster(before));
-      fixed(r, team);
-      assert.equal(r.name, 'Night Shift', `${edition}: ${name}`);
+      mended(r, team);
+      assert.equal(r.name, 'Night Shift', where);
+      assert.deepEqual(atTable('roster', r as unknown as Rec), atTable('roster', before), where); // nothing a player reads was changed
     }
+  }
+  // In a roster, `null` where one of its four lists belongs reads as "not there": nothing was taken, and no limit was set
+  const nulls = migrateRoster(asRoster(roster(SAMPLE_KT24, { equipmentIds: null, settings: null, operatives: [op(SAMPLE_KT24, { weaponIds: null, equipmentIds: null })] })));
+  assert.deepEqual([nulls.equipmentIds, nulls.settings, nulls.operatives[0].weaponIds, nulls.operatives[0].equipmentIds], [[], {}, [], []]);
+  // Lost settings are empty ones, but not in KT18: its screens would then show a points limit of 100 that nobody saved
+  for (const settings of [undefined, null]) {
+    for (const edition of ['kt21', 'kt24'] as const) assert.deepEqual(migrateRoster(asRoster(roster(SAMPLE[edition], { settings }))).settings, {}, edition);
+    assert.throws(() => migrateRoster(asRoster(roster(SAMPLE_KT18, { settings }))), isDamaged(because('roster', 'settings')));
   }
 });
 
-test('saved records: twelve damaged games, each repaired as written here or refused', () => {
-  assert.equal(DAMAGED_GAMES.length, 12);
-  const noTwoSides = (e: unknown) => e instanceof MigrationError && !(e instanceof NewerVersionError) && e.message === 'This game does not have two sides.';
-  for (const { name, damage, fixed } of DAMAGED_GAMES) {
+test('saved records: seven damaged games: mended in their shape only, or refused for not having two sides', () => {
+  assert.equal(DAMAGED_GAMES.length, 7);
+  for (const { name, damage, mended } of DAMAGED_GAMES) {
     for (const edition of EDITIONS) {
       const before = frozen(damage(SAMPLE[edition]));
-      if (fixed) fixed(migrateMatch(asGame(before)));
-      else assert.throws(() => migrateMatch(asGame(before)), noTwoSides, `${edition}: ${name}`);
+      if (!mended) {
+        assert.throws(() => migrateMatch(asGame(before)), isDamaged('This game does not have two sides.'), `${edition}: ${name}`);
+        continue;
+      }
+      const m = migrateMatch(asGame(before));
+      mended(m);
+      assert.deepEqual(atTable('game', m as unknown as Rec), atTable('game', before), `${edition}: ${name}`);
     }
   }
 });
 
-test('saved records: no repaired record makes a rule throw or count with something that is not a number', () => {
+test('saved records: a game that lost a number or a state is refused, whichever it lost: none is made up', () => {
+  let refused = 0;
+  for (const edition of EDITIONS) {
+    const g = game(SAMPLE[edition]);
+    assert.doesNotThrow(() => migrateMatch(asGame(g)));
+    for (const [where, key, values] of LOST) {
+      for (const value of values) {
+        // The second side and the last operative, so that the message has to say which
+        const lost = where === 'game' ? { ...g, [key]: value }
+          : where === 'side' ? { ...g, sides: side(g, 1, { [key]: value }) }
+            : { ...g, operatives: opsOf(g).map((o, n) => (n === 3 ? { ...o, [key]: value } : o)) };
+        const at = where === 'game' ? key : where === 'side' ? `side 2, ${key}` : `operative 4, ${key}`;
+        assert.throws(() => migrateMatch(asGame(frozen(lost))), isDamaged(because('game', at)), `${edition}: ${at} = ${JSON.stringify(value)}`);
+        // As a file holds it: JSON has no "undefined", so the field is not there
+        assert.throws(() => migrateMatch(JSON.parse(JSON.stringify(lost)) as MatchState), isDamaged(because('game', at)), `${edition}, from a file: ${at}`);
+        refused++;
+      }
+    }
+  }
+  assert.equal(refused, 3 * LOST.reduce((n, [, , values]) => n + values.length, 0));
+  assert.ok(refused > 200, `${refused} refused`);
+});
+
+test('saved records: no mended record makes a rule throw or count with something that is not a number', () => {
   let checked = 0;
   for (const edition of EDITIONS) {
     const team = SAMPLE[edition];
-    for (const { name, damage, fixed } of DAMAGED_ROSTERS) {
-      if (!fixed) continue;
+    for (const { name, damage, mended } of DAMAGED_ROSTERS) {
+      if (!mended) continue;
       const where = `${edition}: ${name}`;
       const r = migrateRoster(asRoster(damage(team)));
       const rs = ruleset(r.edition); // as the screens do: by the roster's own edition
@@ -201,8 +289,8 @@ test('saved records: no repaired record makes a rule throw or count with somethi
       assert.ok(Array.isArray(notReady(r, team)), where);
       checked++;
     }
-    for (const { name, damage, fixed } of DAMAGED_GAMES) {
-      if (!fixed) continue;
+    for (const { name, damage, mended } of DAMAGED_GAMES) {
+      if (!mended) continue;
       const where = `${edition}: ${name}`;
       const rs = ruleset(edition);
       let m = migrateMatch(asGame(damage(team)));
@@ -215,19 +303,19 @@ test('saved records: no repaired record makes a rule throw or count with somethi
       for (const s of [0, 1] as const) {
         sound(rs.totalVp(m, s), where);
         sound(rs.derivedVp?.(m, s), where);
-        assert.equal(typeof m.sides[s].cp, 'number', where); // not "31" for 3 + 1
+        assert.equal(typeof m.sides[s].cp, 'number', where);
         for (const o of m.operatives) assert.ok(Array.isArray(rs.statusBadges(o, undefined)), where);
       }
       checked++;
     }
   }
-  assert.equal(checked, 3 * (14 + 9));
+  assert.equal(checked, 3 * (11 + 4));
 });
 
 test('saved records: checking twice is the same as once, and the record that came in is not touched', () => {
   for (const edition of EDITIONS) {
-    for (const { name, damage, fixed } of DAMAGED_ROSTERS) {
-      if (!fixed) continue;
+    for (const { name, damage, mended } of DAMAGED_ROSTERS) {
+      if (!mended) continue;
       const before = damage(SAMPLE[edition]);
       const copy = structuredClone(before);
       const once = migrateRoster(asRoster(before));
@@ -235,8 +323,8 @@ test('saved records: checking twice is the same as once, and the record that cam
       assert.deepEqual(migrateRoster(asRoster(copy)), once, name); // the same again: no clock, no random id
       assert.deepEqual(migrateRoster(once), once, name);
     }
-    for (const { name, damage, fixed } of DAMAGED_GAMES) {
-      if (!fixed) continue;
+    for (const { name, damage, mended } of DAMAGED_GAMES) {
+      if (!mended) continue;
       const before = damage(SAMPLE[edition]);
       const copy = structuredClone(before);
       const once = migrateMatch(asGame(before));
@@ -264,6 +352,9 @@ function made(team: AnyKillTeam, n: number): Roster {
   };
 }
 
+/** The same text, key for key: stricter than deep-equal, which does not look at the order of the keys. */
+const sameText = (after: unknown, before: unknown, where: string) => assert.equal(JSON.stringify(after), JSON.stringify(before), where);
+
 test('saved records: a good roster of every published kill team, of all three editions, comes back the same', () => {
   // 25, 55 and 56 kill teams on 23 Dec 2026. More are welcome; fewer means a pack was not read
   for (const [edition, atLeast] of [['kt18', 25], ['kt21', 55], ['kt24', 56]] as const) assert.ok(PACKS[edition].teams.length >= atLeast, edition);
@@ -276,7 +367,9 @@ test('saved records: a good roster of every published kill team, of all three ed
       // As the app holds it, and as a backup file or a roster file holds it
       for (const stored of [structuredClone(r), JSON.parse(JSON.stringify(r)) as Roster]) {
         const copy = structuredClone(stored);
-        assert.deepEqual(migrateRoster(frozen(stored)), copy, team.name);
+        const after = migrateRoster(frozen(stored));
+        assert.deepEqual(after, copy, team.name);
+        sameText(after, copy, team.name);
       }
     });
   }
@@ -320,7 +413,9 @@ test('saved records: a game of each edition, at four moments from set-up to its 
     for (const m of played(edition)) {
       for (const stored of [structuredClone(m), JSON.parse(JSON.stringify(m)) as MatchState]) {
         const copy = structuredClone(stored);
-        assert.deepEqual(migrateMatch(frozen(stored)), copy, `${edition}, turn ${m.turn}`);
+        const after = migrateMatch(frozen(stored));
+        assert.deepEqual(after, copy, `${edition}, turn ${m.turn}`);
+        sameText(after, copy, `${edition}, turn ${m.turn}`);
       }
     }
   }
@@ -328,21 +423,30 @@ test('saved records: a game of each edition, at four moments from set-up to its 
   assert.deepEqual([waiting.operatives[1].wounds, waiting.operatives[1].incapacitated], [0, false], 'KT18: the state this test is there for');
 });
 
-test('saved records: what the check does not know is kept, so a record of a later build loses nothing', () => {
+test('saved records: what the check does not know is kept, also among VP, ploys and the bookkeeping of a game', () => {
   const later = { xp: 3, rested: 1, sitsOut: true, honours: ['BH-1'] };
-  const r = roster(SAMPLE_KT21, { keyword: 'SALVAGE', campaign: { requisition: 4, notes: 'Won twice' }, operatives: [null, op(SAMPLE_KT21, { ...later, weaponIds: 'x' })] });
+  const r = roster(SAMPLE_KT21, { keyword: 'SALVAGE', campaign: { requisition: 4, notes: 'Won twice' }, operatives: [null, op(SAMPLE_KT21, { ...later, uid: undefined })] });
   const fixed = migrateRoster(asRoster(r)) as unknown as Rec;
-  assert.deepEqual(fixed.operatives, [{ ...op(SAMPLE_KT21), ...later }]);
+  assert.deepEqual(fixed.operatives, [{ ...op(SAMPLE_KT21), ...later, uid: 'op-1' }]);
   assert.deepEqual([fixed.keyword, fixed.campaign], ['SALVAGE', { requisition: 4, notes: 'Won twice' }]);
 
   const g = game(SAMPLE_KT21);
+  const first = sidesOf(g)[0];
   const newer = {
-    ...g, mission: 'Loot', operatives: ops(g, { injury: 'on', wounds: '2' }),
-    sides: side(g, 0, { tacOps: [{ id: 'T1', revealed: true }], points: 3, cp: '1' }), log: [{ at: '', turn: 1, msg: 'x', by: 0 }],
+    ...g, mission: 'Loot', meta: { ...(g.meta as Rec), later: 'x', on: true, count: 2 }, operatives: ops(g, { injury: 'on', name: 5 }),
+    sides: side(g, 0, { tacOps: [{ id: 'T1', revealed: true }], points: 3, name: null, vp: { ...(first.vp as Rec), later: 4 }, ployUsage: { 'S-9': 2 } }),
+    log: [{ at: '', turn: 1, msg: 'x', by: 0 }],
   };
-  const m = migrateMatch(asGame(newer)) as unknown as { mission: string; operatives: Rec[]; sides: Rec[]; log: Rec[] };
-  assert.deepEqual([m.mission, m.operatives[0].injury, m.operatives[0].wounds, m.log[0].by], ['Loot', 'on', 2, 0]);
-  assert.deepEqual([m.sides[0].tacOps, m.sides[0].points, m.sides[0].cp], [[{ id: 'T1', revealed: true }], 3, 1]);
+  const m = migrateMatch(asGame(newer)) as unknown as { mission: string; meta: Rec; operatives: Rec[]; sides: Rec[]; log: Rec[] };
+  assert.deepEqual([m.mission, m.operatives[0].injury, m.operatives[0].name, m.log[0].by], ['Loot', 'on', '5', 0]);
+  assert.deepEqual([m.sides[0].tacOps, m.sides[0].points, m.sides[0].name], [[{ id: 'T1', revealed: true }], 3, 'Player 1']);
+  assert.deepEqual([m.sides[0].vp, m.sides[0].ployUsage, m.meta], [newer.sides[0].vp, { 'S-9': 2 }, newer.meta]);
+  // VP and ploys are numbers by key, and the bookkeeping is numbers, texts and switches by key. Anything else there refuses the game:
+  // it is never taken out, as the first build of this check did
+  for (const sides of [side(g, 0, { vp: { later: { a: 1 } } }), side(g, 0, { ployUsage: { 'S-9': [1] } })]) {
+    assert.throws(() => migrateMatch(asGame({ ...g, sides })), MigrationError);
+  }
+  assert.throws(() => migrateMatch(asGame({ ...g, meta: { later: { a: 1 } } })), isDamaged(because('game', 'meta')));
 });
 
 test('saved records: the three version numbers are still 1; a newer record is refused, also when its number was saved as text', () => {
@@ -369,45 +473,71 @@ const edit = (more: Rec = {}, operative: unknown = { ...card, name: 'Corrected' 
   id: `p/${SAMPLE_KT24.id}/${card.id}`, packId: 'p', teamId: SAMPLE_KT24.id, operative, updatedAt: DAY2, ...more,
 });
 const asEdit = (x: unknown) => x as Parameters<typeof migrateOverride>[0];
+/** The first weapon of a card, with its first profile changed. */
+const gun = (c: AnyOperative, profile: Rec): Rec => ({ ...c.weapons[0], profiles: [{ ...c.weapons[0].profiles[0], ...profile }] });
 
-test('saved records: a datacard edit must be a whole datacard, and gets the id its three parts make', () => {
+test('saved records: a datacard edit is kept whole or refused, and gets the id its three parts make', () => {
   const good = edit();
   assert.deepEqual(migrateOverride(asEdit(frozen(structuredClone(good)))), good);
   assert.deepEqual(migrateOverride(migrateOverride(asEdit(edit({ id: 'x' })))), good, 'an id of its own is put right, once');
   assert.deepEqual(migrateOverride(asEdit(edit({ id: undefined, updatedAt: 5, seenIn: 'v2' }))), { ...good, updatedAt: '5', seenIn: 'v2' });
-  const weapons = [null, { id: 'w' }, { id: 'w', name: 'Gun' }, { ...card.weapons[0], profiles: 'x' }];
-  const thin = migrateOverride(asEdit(edit({}, { id: card.id, name: 'Thin', stats: card.stats, weapons, abilities: 'x', future: 1 })));
-  assert.deepEqual(thin.operative, {
-    id: card.id, name: 'Thin', stats: card.stats, weapons: [{ id: 'w', name: 'Gun', profiles: [] }, { ...card.weapons[0], profiles: [] }],
-    abilities: [], keywords: [], future: 1,
-  });
-  // What is listed inside must be drawable too. Each of these made a datacard, or the start of a game, throw
-  const inside = { weapons: [{ ...card.weapons[0], profiles: [{}, null, { ...card.weapons[0].profiles[0], wr: [null, 'Hot'] }] }], abilities: [{ text: 'x' }, null] };
-  const broken = migrateOverride(asEdit(edit({}, { ...card, ...inside, options: [null, { id: 'o' }, { id: 'o', name: 'O', text: '' }], specialisms: 5, equipmentIds: 'x' }))).operative as unknown as Rec;
-  assert.deepEqual(broken.weapons, [{ ...card.weapons[0], profiles: [{ ...card.weapons[0].profiles[0], wr: ['Hot'] }] }], 'a profile no card can draw is dropped');
-  assert.deepEqual([broken.abilities, broken.options, 'specialisms' in broken, 'equipmentIds' in broken], [[], [{ id: 'o', name: 'O', text: '' }], false, false]);
-  assert.equal('options' in migrateOverride(asEdit(edit({}, { ...card, options: 'x' }))).operative, false);
-  // A profile is known by its list of rules (KT24 `wr`, KT21 `SR`) or its `type` (KT18). KT24's `crit` is a number and stays
-  const profiles = [{ A: 4, SR: ['AP1', 5], crit: 'x' }, { A: 4, SR: [], crit: ['MW2', null] }, { range: 12, type: 'Assault 2' }, { atk: 4, crit: 5, wr: [] }, { A: 4 }];
-  const kept = migrateOverride(asEdit(edit({}, { ...card, weapons: [{ id: 'w', name: 'Gun', profiles }] }))).operative.weapons as unknown as { profiles: Rec[] }[];
-  assert.deepEqual(kept[0].profiles, [{ A: 4, SR: ['AP1'] }, { A: 4, SR: [], crit: ['MW2'] }, { range: 12, type: 'Assault 2' }, { atk: 4, crit: 5, wr: [] }]);
-  const shown = { ...SAMPLE_KT24, operatives: [thin.operative, broken] } as AnyKillTeam;
-  assert.doesNotThrow(() => {
-    const rs = ruleset('kt24');
-    for (const o of shown.operatives) {
-      rs.newRosterOperative(o, shown);
-      rs.matchOperatives(asRoster(roster(shown, { operatives: [op(shown, { typeId: o.id, equipmentIds: ['o'] })] })), shown, 0);
-      rs.formatStat(o, 'APL');
-    }
-  });
-  const refused: [string, unknown][] = [
+  // Notes and a picture that are not text are taken out: a card is drawn without either. What the check does not know stays
+  const tidy = migrateOverride(asEdit(edit({}, { ...card, notes: {}, portrait: 5, future: { a: 1 } }))).operative;
+  assert.deepEqual(tidy, { ...card, future: { a: 1 } });
+  assert.equal(migrateOverride(asEdit(edit({}, { ...card, notes: 5 }))).operative.notes, '5');
+
+  // Nothing is dropped from a card to make it fit: each of these is refused whole. `where` is the part of the card the message names
+  const refused: [what: string, operative: unknown, where: string][] = [
     // The audit's three (sec-app-2): each of them emptied a kill team page
-    ['only an id', edit({}, { id: card.id })], ['no stats', edit({}, { ...card, stats: undefined })], ['no weapons', edit({}, { ...card, weapons: undefined })],
-    ['no name', edit({}, { ...card, name: 5 })], ['no operative', edit({}, null)], ['no team', edit({ teamId: '' })], ['no pack', edit({ packId: 7 })],
-    ['no operative id', edit({}, { ...card, id: undefined })], ['null', null], ['a list', []],
+    ['only an id', { id: card.id }, 'name'], ['no stats', { ...card, stats: undefined }, 'stats'], ['no weapons', { ...card, weapons: undefined }, 'weapons'],
+    ['a name that is a number', { ...card, name: 5 }, 'name'], ['no keywords', { ...card, keywords: undefined }, 'keywords'],
+    ['a keyword that is not text', { ...card, keywords: ['A', 5] }, 'keywords'],
+    ['a stat that is an object', { ...card, stats: { ...card.stats, wounds: {} } }, 'stats'], ['a stat that is null', { ...card, stats: { ...card.stats, save: null } }, 'stats'],
+    ['a weapon that is null', { ...card, weapons: [null, ...card.weapons] }, 'weapons'], ['a weapon without a name', { ...card, weapons: [{ id: 'w', profiles: [] }] }, 'weapons'],
+    ['a weapon whose name is an object', { ...card, weapons: [{ ...card.weapons[0], name: {} }] }, 'weapons'],
+    ['profiles that are text', { ...card, weapons: [{ ...card.weapons[0], profiles: 'x' }] }, 'weapons'],
+    ['a profile that is empty', { ...card, weapons: [{ ...card.weapons[0], profiles: [{}] }] }, 'weapons'],
+    ['a profile that is null', { ...card, weapons: [{ ...card.weapons[0], profiles: [null, ...card.weapons[0].profiles] }] }, 'weapons'],
+    ['a weapon rule that is not text', { ...card, weapons: [gun(card, { wr: [null, 'Hot'] })] }, 'weapons'],
+    ['a profile whose name is an object', { ...card, weapons: [gun(card, { name: {} })] }, 'weapons'],
+    ['a profile whose damage is an object', { ...card, weapons: [gun(card, { dmg: { a: 1 } })] }, 'weapons'],
+    ['critical damage that is a list', { ...card, weapons: [gun(card, { crit: ['MW2'] })] }, 'weapons'],
+    ['abilities that are text', { ...card, abilities: 'x' }, 'abilities'], ['an ability without a name', { ...card, abilities: [{ text: 'x' }] }, 'abilities'],
+    ['an ability that is null', { ...card, abilities: [null] }, 'abilities'], ['an ability whose text is not text', { ...card, abilities: [{ id: 'a', name: 'A', text: { a: 1 } }] }, 'abilities'],
+    ['options that are text', { ...card, options: 'x' }, 'options'], ['an option that is null', { ...card, options: [null] }, 'options'],
+    ['an option without a name', { ...card, options: [{ id: 'o' }] }, 'options'],
+    ['specialisms that are a number', { ...card, specialisms: 5 }, 'specialisms'], ['equipment ids that are text', { ...card, equipmentIds: 'x' }, 'equipmentIds'],
+    ['a cost saved as text', { ...card, cost: '5' }, 'cost'], ['a leader saved as text', { ...card, isLeader: 'yes' }, 'isLeader'],
   ];
-  for (const [what, bad] of refused) {
-    assert.throws(() => migrateOverride(asEdit(bad)), (e: unknown) => e instanceof MigrationError && !(e instanceof NewerVersionError), what);
+  for (const [what, operative, where] of refused) {
+    assert.throws(() => migrateOverride(asEdit(frozen(edit({}, operative)))), isDamaged(because('datacard edit', where)), what);
+  }
+  const noCard: [string, unknown][] = [['no operative', edit({}, null)], ['no team', edit({ teamId: '' })], ['no pack', edit({ packId: 7 })], ['no operative id', edit({}, { ...card, id: undefined })], ['null', null], ['a list', []]];
+  for (const [what, bad] of noCard) assert.throws(() => migrateOverride(asEdit(bad)), isDamaged('This datacard edit does not say which datacard it is for.'), what);
+
+  // A profile must be of the card's edition: KT24's has a list `wr`, KT21's a list `SR`, KT18's a `type`
+  const shapes: Record<Edition, Rec> = { kt18: { range: 12, type: 'Assault 2', S: '4', AP: 0, D: '1' }, kt21: { A: 4, hit: 3, D: 3, DC: 4, SR: [] }, kt24: { atk: 4, hit: 3, dmg: 3, crit: 4, wr: [] } };
+  for (const edition of EDITIONS) {
+    const own = SAMPLE[edition].operatives[0] as AnyOperative;
+    for (const other of EDITIONS) {
+      const withProfile = edit({ packId: `${edition}-x`, teamId: SAMPLE[edition].id }, { ...own, weapons: [{ id: 'w', name: 'Gun', type: 'ranged', profiles: [shapes[other]] }] });
+      const where = `a ${other} profile on a ${edition} card`;
+      if (other === edition) assert.doesNotThrow(() => migrateOverride(asEdit(withProfile)), where);
+      else assert.throws(() => migrateOverride(asEdit(withProfile)), isDamaged(because('datacard edit', 'weapons')), where);
+      // The id of a pack that does not start with its edition says nothing: then the caller says it, or any one edition's profile is kept
+      const unnamed = { ...withProfile, packId: 'my-pack' };
+      assert.doesNotThrow(() => migrateOverride(asEdit(unnamed)), where);
+      if (other !== edition) assert.throws(() => migrateOverride(asEdit(unnamed), edition), isDamaged(because('datacard edit', 'weapons')), where);
+    }
+  }
+  // KT21: the critical hit rules are a list of text, as the special rules are. KT18: Strength and Damage are text or a number
+  const kt21 = SAMPLE_KT21.operatives[0];
+  const kt18 = SAMPLE_KT18.operatives[0];
+  for (const profile of [{ crit: 'x' }, { crit: ['MW2', null] }, { SR: ['AP1', 5] }, { hit: {} }]) {
+    assert.throws(() => migrateOverride(asEdit(edit({ packId: 'kt21-x' }, { ...kt21, weapons: [gun(kt21, profile)] }))), isDamaged(because('datacard edit', 'weapons')), JSON.stringify(profile));
+  }
+  for (const profile of [{ S: {} }, { D: ['1'] }, { type: 5 }]) {
+    assert.throws(() => migrateOverride(asEdit(edit({ packId: 'kt18-x' }, { ...kt18, weapons: [gun(kt18, profile)] }))), isDamaged(because('datacard edit', 'weapons')), JSON.stringify(profile));
   }
 });
 
@@ -416,26 +546,39 @@ test('saved records: every datacard of every published kill team, saved as an ed
   for (const edition of EDITIONS) {
     for (const team of PACKS[edition].teams) {
       for (const operative of team.operatives) {
-        const good = { id: `p/${team.id}/${operative.id}`, packId: 'p', teamId: team.id, operative, updatedAt: DAY2 };
-        // As the app holds it, and as a backup file holds it
-        for (const stored of [structuredClone(good), JSON.parse(JSON.stringify(good)) as typeof good]) {
-          const copy = structuredClone(stored);
-          assert.deepEqual(migrateOverride(asEdit(frozen(stored))), copy, `${team.name}: ${operative.name}`);
+        // Under its pack's own id, which says its edition, and under one that does not
+        for (const packId of [PACKS[edition].id, 'p']) {
+          const good = { id: `${packId}/${team.id}/${operative.id}`, packId, teamId: team.id, operative, updatedAt: DAY2 };
+          // As the app holds it, and as a backup file holds it
+          for (const stored of [structuredClone(good), JSON.parse(JSON.stringify(good)) as typeof good]) {
+            const copy = structuredClone(stored);
+            const after = migrateOverride(asEdit(frozen(stored)));
+            assert.deepEqual(after, copy, `${team.name}: ${operative.name}`);
+            sameText(after, copy, `${team.name}: ${operative.name}`);
+          }
         }
         cards++;
       }
     }
   }
   assert.ok(cards > 1500, `${cards} datacards`); // 1,566 on 23 Dec 2026
+  assert.deepEqual(EDITIONS.map((e) => PACKS[e].id), ['kt18-battlescribe', 'kt21-ktdash', 'kt24-ktdash']);
 });
 
 // ---------- restore ----------
 
-// Node has no IndexedDB: the four tables note what a restore would store
+// Node has no IndexedDB. `device` is what the four tables hold, by id, and `stored` the rows the last restore wrote
+const device: Record<string, Map<unknown, Rec>> = { rosters: new Map(), matches: new Map(), overrides: new Map(), schemes: new Map() };
 const stored: Record<string, Rec[]> = {};
 let writes = 0;
 db.transaction = async (...args) => { await (args.at(-1) as () => Promise<void>)(); };
-for (const name of ['rosters', 'matches', 'overrides', 'schemes'] as const) db[name].bulkPut = async (rows) => { stored[name] = rows; writes++; };
+for (const name of ['rosters', 'matches', 'overrides', 'schemes'] as const) {
+  db[name].bulkPut = async (rows) => {
+    stored[name] = rows;
+    for (const row of rows) device[name].set(row.id, row);
+    writes++;
+  };
+}
 
 const scheme = { id: 'scheme_1', schemaVersion: 2, name: 'Blue', zones: [], createdAt: DAY1, updatedAt: DAY2 };
 const backup = (more: Rec = {}): Rec => ({ kind: 'kt-app-backup', version: 1, exportedAt: DAY2, rosters: [], matches: [], overrides: [], schemes: [], ...more });
@@ -458,6 +601,7 @@ test('restore: a good backup is stored whole, record for record, with the messag
   const copy = JSON.parse(JSON.stringify(good)) as typeof good; // what the file holds
   assert.equal(await restore(good), 'Restored 2 rosters, 2 games, 1 datacard edits and 1 colour schemes');
   assert.deepEqual(stored, { rosters: copy.rosters, matches: copy.matches, overrides: copy.overrides, schemes: copy.schemes });
+  for (const name of ['rosters', 'matches', 'overrides', 'schemes']) sameText(stored[name], copy[name], name);
   // A backup from before there were colour schemes or settings, and one with nothing in it
   assert.equal(await restore({ kind: 'kt-app-backup', version: 1, rosters: [made(SAMPLE_KT24, 1)] }), NOTHING.replace('0 rosters', '1 rosters'));
   assert.equal(await restore({ kind: 'kt-app-backup' }), NOTHING);
@@ -471,13 +615,16 @@ test('restore: a good backup is stored whole, record for record, with the messag
 
 test('restore: one damaged roster among three is left out and named, and the other two are stored', async () => {
   const [a, c] = [made(SAMPLE_KT24, 1), made(SAMPLE_KT18, 3)];
-  const b = { ...made(SAMPLE_KT24, 2), name: 'Night Shift', edition: 'kt99' };
-  assert.equal(await restore(backup({ rosters: [a, b, c] })), `${NOTHING.replace('0 rosters', '2 rosters')}. Left out, because damaged: roster "Night Shift"`);
-  assert.deepEqual(stored.rosters, [a, c]);
-  assert.equal(writes, 4);
+  // Of an edition this version does not know, and with a list of weapons that cannot be read
+  for (const damage of [{ edition: 'kt99' }, { operatives: [op(SAMPLE_KT24, { weaponIds: 'x' })] }]) {
+    const b = { ...made(SAMPLE_KT24, 2), name: 'Night Shift', ...damage };
+    assert.equal(await restore(backup({ rosters: [a, b, c] })), `${NOTHING.replace('0 rosters', '2 rosters')}. Left out, because damaged: roster "Night Shift"`);
+    assert.deepEqual(stored.rosters, [a, c]);
+    assert.equal(writes, 4);
+  }
 });
 
-test('restore: what can be repaired is stored repaired, and each record that cannot is named by its kind', async () => {
+test('restore: a record whose shape can be mended is stored mended, and each that is damaged is named by its kind', async () => {
   const mended = roster(SAMPLE_KT24, { operatives: [null, op(SAMPLE_KT24, { weaponIds: undefined })] });
   const message = await restore(backup({
     rosters: [mended, null, roster(SAMPLE_KT24, { id: undefined, name: 'No Id' }), { name: 'Half' }],
@@ -494,6 +641,34 @@ test('restore: what can be repaired is stored repaired, and each record that can
     await restore(backup({ rosters: 'abc', matches: {}, schemes: [scheme] })),
     `${NOTHING.replace('0 colour', '1 colour')}. Left out, because damaged: every roster, every game`,
   );
+});
+
+test('restore: a game that lost its CP or a model its wounds is left out and named, and no number is stored for it', async () => {
+  const g = game(SAMPLE_KT24);
+  const lostCp = { ...g, id: 'match_2', title: 'Lost CP', sides: side(g, 1, { cp: undefined }) };
+  const lostWounds = { ...g, id: 'match_3', title: 'Lost wounds', operatives: ops(g, { wounds: undefined, maxWounds: undefined }) };
+  const asText = { ...g, id: 'match_4', title: 'CP as text', turn: '1', sides: side(g, 0, { cp: '3' }) };
+  const torn = edit({ id: 'x' }, { ...card, name: 'Torn', weapons: [null, { ...card.weapons[0], profiles: [{}] }] });
+  const message = await restore(backup({ matches: [g, lostCp, lostWounds, asText], overrides: [torn] }));
+  assert.equal(message, `${NOTHING.replace('0 games', '1 games')}. Left out, because damaged: game "Lost CP", game "Lost wounds", game "CP as text" and 1 more`);
+  assert.deepEqual([stored.matches, stored.overrides], [[g], []]);
+});
+
+test('restore: a damaged copy in a file never takes the place of the whole record on the device', async () => {
+  const mine = { roster: made(SAMPLE_KT24, 1), game: game(SAMPLE_KT24), card: edit() };
+  assert.equal(await restore(backup({ rosters: [mine.roster], matches: [mine.game], overrides: [mine.card] })), NOTHING.replace('0 rosters, 0 games, 0 datacard', '1 rosters, 1 games, 1 datacard'));
+  const held = () => JSON.stringify([device.rosters.get(mine.roster.id), device.matches.get(mine.game.id), device.overrides.get(mine.card.id)]);
+  const before = held();
+  assert.equal(before, JSON.stringify([mine.roster, mine.game, mine.card]));
+  // The same three ids in a file, each damaged
+  const message = await restore(backup({
+    rosters: [{ ...mine.roster, name: 'From the file', operatives: [op(SAMPLE_KT24, { equipmentIds: 'x' })] }],
+    matches: [{ ...mine.game, title: 'From the file', sides: side(mine.game, 0, { cp: null }) }],
+    overrides: [edit({}, { ...card, name: 'From the file', stats: { ...card.stats, wounds: {} } })],
+  }));
+  assert.equal(message, `${NOTHING}. Left out, because damaged: roster "From the file", game "From the file", datacard edit "From the file"`);
+  assert.equal(held(), before, 'the three on the device are as they were');
+  assert.deepEqual([stored.rosters, stored.matches, stored.overrides], [[], [], []]);
 });
 
 test('restore: a record of a newer version, a cut-off file and a file of another kind store nothing', async () => {
@@ -530,4 +705,211 @@ test('restore: everything goes in one transaction, and the settings only after i
   // A file that is refused leaves them alone too
   await refused({ ...good, settings: { playerName: 'Bob' }, rosters: [{ ...made(SAMPLE_KT24, 1), schemaVersion: 2 }] }, 'Roster was saved by a newer version of the app (v2).');
   assert.deepEqual([...local], before);
+});
+
+// ---------- what is already stored on the device ----------
+
+const settle = () => new Promise((r) => setTimeout(r));
+
+test('a stored game that is damaged is never shown with made-up numbers and never written again', async () => {
+  let puts = 0;
+  db.matches.put = async () => { puts++; };
+  /** Opens the game that is stored under this id, as the Dashboard does. */
+  const open = async (held: unknown, id = 'match_1') => {
+    db.matches.get = async () => held;
+    useMatch.getState().close();
+    await useMatch.getState().load(id);
+    return useMatch.getState();
+  };
+  const good = game(SAMPLE_KT24);
+  assert.deepEqual((await open(structuredClone(good))).match, good);
+
+  const cases: [held: Rec, reason: string][] = [
+    [{ ...good, sides: side(good, 1, { cp: undefined }) }, because('game', 'side 2, cp')],
+    [{ ...good, operatives: ops(good, { wounds: undefined }) }, because('game', 'operative 1, wounds')],
+    [{ ...good, turn: '1' }, because('game', 'turn')],
+    [{ ...good, sides: [] }, 'This game does not have two sides.'],
+    [{ ...good, schemaVersion: 2 }, 'Match was saved by a newer version of the app (v2).'],
+  ];
+  for (const [held, reason] of cases) {
+    const copy = structuredClone(held);
+    const s = await open(frozen(held));
+    // The Dashboard draws a game whose id is the one asked for, and shows "Loading" for ever when there is none and `missing` is not set
+    assert.equal(s.match?.id, 'match_1', reason);
+    assert.equal(s.missing, null, reason);
+    // Nothing of it can be drawn: whatever the tracker reads first throws the reason, and the page shows "This Page Can't Be Shown"
+    for (const field of ['sides', 'operatives', 'turn', 'phase', 'initiative', 'finished', 'title', 'log', 'meta', 'schemaVersion', 'createdAt', 'updatedAt']) {
+      assert.throws(() => (s.match as unknown as Rec)[field], { message: reason }, `${reason}: ${field}`);
+    }
+    assert.equal(JSON.stringify(s.match), '{"id":"match_1"}', 'no number and no state in it');
+    // The menu (Nav in App.tsx) stands outside the page's error boundary and reads this one field on every other page: throwing there would blank the whole app
+    assert.equal(s.match?.edition, undefined, reason);
+    // No tap can change it, so nothing is ever written over the stored record
+    s.apply((m) => ({ ...m, title: 'Changed' }));
+    s.apply(() => asGame(good));
+    s.undo();
+    s.redo();
+    s.retry();
+    await settle();
+    assert.equal(useMatch.getState().match, s.match, reason);
+    assert.equal(puts, 0, reason);
+    assert.deepEqual(held, copy, reason);
+  }
+  // A game that is not stored is still "missing", and the Dashboard then offers a new one
+  assert.deepEqual([(await open(undefined, 'match_7')).match, useMatch.getState().missing], [null, 'match_7']);
+  // A game whose shape was mended is shown mended. Opening it writes nothing
+  const untidy = { ...good, title: 5, operatives: [null, ...opsOf(good), { ...opsOf(good)[0] }] };
+  const shown = (await open(untidy)).match!;
+  assert.deepEqual([shown.title, shown.operatives.map((o) => o.uid)], ['5', ['0-u1', '0-u2', '1-u1', '1-u2', '0-u1-2']]);
+  assert.deepEqual(atTable('game', shown as unknown as Rec), atTable('game', untidy));
+  assert.equal(puts, 0);
+  // A tap on a good game is stored, as always
+  const s = await open(structuredClone(good));
+  s.apply((m) => updateSide(m, 0, (x) => ({ ...x, cp: x.cp + 1 })));
+  await settle();
+  assert.equal(puts, 1);
+  useMatch.getState().close();
+});
+
+test('a stored datacard edit that is damaged is not applied: the kill team shows its own card, and says so once', () => {
+  const team = SAMPLE_KT24;
+  const [first, second] = team.operatives;
+  const whole = { id: `p/${team.id}/${second.id}`, packId: 'p', teamId: team.id, operative: { ...second, name: 'Corrected' }, updatedAt: DAY2 };
+  const { wounds: _, ...noWounds } = first.stats;
+  const damagedCards: [what: string, operative: unknown][] = [
+    ['only an id', { id: first.id }], ['a weapon that is null', { ...first, weapons: [null] }], ['an ability without a name', { ...first, abilities: [{ text: 'x' }] }],
+    ['a profile of another edition', { ...first, weapons: [{ ...first.weapons[0], profiles: [{ range: 12, type: 'Assault 2', S: '4', AP: 0, D: '1' }] }] }],
+    ['a profile with an object in it', { ...first, weapons: [gun(first, { dmg: {} })] }],
+    // Whole in itself, but without a number the pack's card has: a game would start this operative with wounds that nobody saved
+    ['no wounds among its stats', { ...first, stats: noWounds }], ['wounds saved as text', { ...first, stats: { ...first.stats, wounds: '8' } }],
+  ];
+  toasts.length = 0;
+  useApp.getState().notify(null);
+  damagedCards.forEach(([what, operative], n) => {
+    const packId = `pack-${n}`; // each its own, so that each is told once
+    const bad = frozen({ id: 'x', packId, teamId: team.id, operative, updatedAt: DAY2 });
+    for (let again = 0; again < 3; again++) {
+      useApp.getState().notify(null);
+      const told = toasts.length;
+      const shown = applyOverrides(team, packId, [bad, 'not an edit', null, { ...whole, packId }]);
+      assert.equal(shown.operatives[0], first, `${what}: the pack's own card, untouched`);
+      assert.deepEqual([shown.operatives[1].name, (shown.operatives[1] as { baseName?: string }).baseName], ['Corrected', second.name], what);
+      assert.equal(toasts.length - told, again ? 0 : 1, `${what}: told when the page reads it first, and not again`);
+    }
+  });
+  assert.equal(toasts.length, damagedCards.length);
+  assert.equal(toasts[0], `Your edit of the ${first.name} datacard is damaged and is not shown: this is the kill team's own card. To remove the edit: Edit datacard, then Revert.`);
+  assert.equal(new Set(toasts).size, 1);
+  // An edit from before the pack's card had a stat that a card may lack is whole: KT18's `inv` came to four cards on 21 Dec 2026
+  const old18 = SAMPLE_KT18.operatives[0];
+  const now18 = { ...SAMPLE_KT18, operatives: [{ ...old18, stats: { ...old18.stats, inv: 4 } }, ...SAMPLE_KT18.operatives.slice(1)] } as AnyKillTeam;
+  assert.equal(applyOverrides(now18, 'p', [{ id: 'x', packId: 'p', teamId: now18.id, operative: { ...old18, name: 'Corrected' }, updatedAt: DAY2 }]).operatives[0].name, 'Corrected');
+  // Two stored edits of one card: the one under the id the editor writes is shown, wherever a stray one from a hand-made file stands
+  const own = { id: `p/${team.id}/${first.id}`, packId: 'p', teamId: team.id, operative: { ...first, name: 'Mine' }, updatedAt: DAY2 };
+  const stray = { id: 'a', packId: 'p', teamId: team.id, operative: { id: first.id }, updatedAt: DAY2 };
+  for (const held of [[stray, own], [own, stray]]) assert.equal(applyOverrides(team, 'p', held).operatives[0].name, 'Mine');
+  assert.equal(toasts.length, damagedCards.length, 'neither is told as damaged');
+
+  // Every good edit is applied: every datacard of every published kill team, renamed, under its pack's id
+  toasts.length = 0;
+  let cards = 0;
+  for (const edition of EDITIONS) {
+    for (const t of PACKS[edition].teams) {
+      const edits = (t.operatives as AnyOperative[]).map((o) => frozen({ id: 'x', packId: PACKS[edition].id, teamId: t.id, operative: { ...structuredClone(o), name: 'Corrected' }, updatedAt: DAY2 }));
+      const shown = applyOverrides(t, PACKS[edition].id, edits);
+      assert.ok(shown.operatives.every((o) => o.name === 'Corrected'), t.name);
+      cards += shown.operatives.length;
+    }
+  }
+  assert.ok(cards > 1500, `${cards} datacards`);
+  assert.deepEqual(toasts, []);
+});
+
+// ---------- no made-up value, by trial ----------
+
+/** The same numbers every run. */
+function dice(seed: number): (n: number) => number {
+  let a = seed;
+  return (n) => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n);
+  };
+}
+const JUNK: unknown[] = [undefined, null, 0, 1, -1, 2.5, '3', '', 'x', true, false, [], ['a', 5], [null], {}, { a: 1 }];
+
+/** Every place in a record: the object or list that holds it, and its key. */
+function places(x: unknown, out: [holder: Rec | unknown[], key: string | number][] = []): typeof out {
+  if (Array.isArray(x)) x.forEach((v, i) => { out.push([x, i]); places(v, out); });
+  else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { out.push([x as Rec, k]); places(v, out); }
+  return out;
+}
+
+/** A copy with one to three places damaged: a value of another kind, a field or an entry gone, an entry twice, or nothing where one was. */
+function spoil<T>(good: T, roll: (n: number) => number): T {
+  const x = structuredClone(good);
+  for (let n = 1 + roll(3); n > 0; n--) {
+    const all = places(x);
+    const [holder, key] = all[roll(all.length)];
+    const how = roll(4);
+    if (Array.isArray(holder)) {
+      if (how === 0) holder.splice(key as number, 1);
+      else if (how === 1) holder.splice(key as number, 0, structuredClone(holder[key as number]));
+      else holder[key as number] = structuredClone(JUNK[roll(JUNK.length)]);
+    } else if (how === 0) delete holder[key];
+    else holder[key] = structuredClone(JUNK[roll(JUNK.length)]);
+  }
+  return x;
+}
+
+/** A roster with everything an operative can hold, a game with every state, and every card of the team as an edit. */
+function goodRecords(edition: Edition): [Kind, Rec][] {
+  const team = SAMPLE[edition];
+  const worked = roster(team, { notes: 'For Friday', equipmentIds: ['e1'], settings: { pointsLimit: 125 }, operatives: [op(team, { name: 'Vael', specialism: 'Leader', level: 2, weaponIds: ['w1'], equipmentIds: ['e2'], notes: 'Painted' }), op(team, { uid: 'u2' })] });
+  const edits = (team.operatives as AnyOperative[]).map((o): [Kind, Rec] => ['edit', { id: `${edition}-x/${team.id}/${o.id}`, packId: `${edition}-x`, teamId: team.id, operative: { ...o, notes: 'Checked' }, updatedAt: DAY2 }]);
+  return [['roster', worked], ...played(edition).map((m): [Kind, Rec] => ['game', m as unknown as Rec]), ...edits];
+}
+const CHECK: Record<Kind, (x: Rec) => unknown> = {
+  roster: (x) => migrateRoster(asRoster(x)), game: (x) => migrateMatch(asGame(x)), edit: (x) => migrateOverride(asEdit(x)),
+};
+
+test('saved records: of 5,400 records damaged at random, each one that is kept reads the same at the table as it came in', () => {
+  const roll = dice(29);
+  const count = { kept: 0, refused: 0, asItWas: 0 };
+  for (const edition of EDITIONS) {
+    const good = goodRecords(edition);
+    for (const [kind, record] of good) assert.deepEqual(CHECK[kind](structuredClone(record)), record, `${edition}: a good ${kind}`);
+    for (let trial = 0; trial < 1800; trial++) {
+      const [kind, record] = good[roll(good.length)];
+      const spoilt = spoil(record, roll);
+      // As the device holds it, and as a file holds it
+      for (const held of [spoilt, JSON.parse(JSON.stringify(spoilt)) as Rec]) {
+        const where = `${edition}, trial ${trial}, ${kind}: ${JSON.stringify(held)}`;
+        const copy = structuredClone(held);
+        let kept: Rec;
+        try {
+          kept = CHECK[kind](frozen(held)) as Rec;
+        } catch (e) {
+          assert.ok(e instanceof MigrationError, `${where}: ${String(e)}`); // refused in its own words, never a crash
+          count.refused++;
+          continue;
+        }
+        count.kept++;
+        if (JSON.stringify(kept) === JSON.stringify(copy)) count.asItWas++;
+        assert.deepEqual(atTable(kind, kept), atTable(kind, copy), where);
+        assert.deepEqual(CHECK[kind](structuredClone(kept)), kept, where); // and a second check changes nothing more
+        sound(atTable(kind, kept), where);
+        if (kind !== 'game') continue;
+        // And the rules count with a game that is kept: no throw, and no CP, VP or wounds that are not a number
+        const rs = ruleset(edition);
+        let m = asGame(kept);
+        for (const o of m.operatives) m = rs.applyDamage(m, o.uid, 1);
+        for (let i = 0; i < 40; i++) m = rs.nextPhase(m);
+        sound([m.turn, m.sides.map((s) => s.cp), rs.totalVp(m, 0), rs.totalVp(m, 1), m.operatives.map((o) => [o.wounds, o.maxWounds])], where);
+      }
+    }
+  }
+  assert.equal(count.kept + count.refused, 2 * 5400);
+  assert.ok(count.kept > 1000 && count.refused > 1000 && count.kept > count.asItWas, JSON.stringify(count));
 });
