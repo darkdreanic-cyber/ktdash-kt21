@@ -905,6 +905,8 @@
 		r.RP = 0;
 		r.ployids = '';
 		r.tacopids = '';
+		// The chosen Tac Ops and their VP ticks belong to the game that is over
+		db.tacops = db.tacops.filter(function (t) { return t.rosterid !== r.rosterid; });
 		var order = q.order || 'engage';
 		opsOfRoster(r.rosterid).forEach(function (o) {
 			var base = opByKey[o.factionid + '/' + o.killteamid + '/' + o.fireteamid + '/' + o.opid];

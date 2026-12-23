@@ -17,6 +17,63 @@ function clearPreload(name) {
 	if (p) delete p[name];
 }
 
+// escHtml(): text as it has to be written into HTML
+function escHtml(text) {
+	return String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// KTPloys: the Strategic Ploys a roster has in play. They are saved as roster.ployids, a comma-separated list.
+// Ids are compared whole, never as pieces of text: some teams have one id inside another (EP in REP, CA in BFCA).
+// Nothing in here needs AngularJS or the page: kt-app/tests/kt21-ploys.test.ts runs it.
+var KTPloys = (function() {
+	function list(ployids) {
+		return String(ployids || '').split(',').filter(Boolean);
+	}
+
+	// set()
+	// The saved list with one ploy added or removed
+	function set(ployids, ployid, active) {
+		let ids = list(ployids);
+		if (!active) {
+			ids = ids.filter((id) => id !== ployid);
+		} else if (!ids.includes(ployid)) {
+			ids.push(ployid);
+		}
+		return ids.join(',');
+	}
+
+	// show()
+	// Ticks or unticks the ploy, and lists it with the abilities of every operative in the roster or takes it off
+	function show(roster, ploy, active) {
+		ploy.active = active;
+		let title = "[SP] " + ploy.ployname;
+		for (let op of roster.operatives) {
+			let listed = op.abilities.some((ab) => ab.title == title);
+			if (active && !listed) {
+				op.abilities.push({ title: title, description: "<em>Strategic Ploy<br/></em>" + ploy.description });
+			} else if (!active && listed) {
+				op.abilities = op.abilities.filter((ab) => ab.title != title);
+			}
+		}
+	}
+
+	// restore()
+	// Shows the saved ploys of a roster that was just loaded, and drops ids that are not a Strategic Ploy of its
+	// kill team (left behind by the old matching). Saves nothing: returns true if any were dropped.
+	function restore(roster) {
+		let ploys = (roster.killteam && roster.killteam.ploys && roster.killteam.ploys.strat) || [];
+		if (ploys.length == 0) return false;
+		let ids = list(roster.ployids);
+		let known = ids.filter((id) => ploys.some((ploy) => ploy.ployid === id));
+		ploys.forEach((ploy) => show(roster, ploy, known.includes(ploy.ployid)));
+		if (known.length == ids.length) return false;
+		roster.ployids = known.join(',');
+		return true;
+	}
+
+	return { set: set, show: show, restore: restore };
+})();
+
 // KTStats: what a card shows for an operative, worked out from its datacard every time.
 // The shown Movement, hit rolls and Wounds are never edited in place, so they cannot drift from the datacard.
 // Nothing in here needs AngularJS or the page: kt-app/tests/kt21-injured.test.ts runs it.
@@ -2730,7 +2787,7 @@ var app = angular.module("kt", ['ngSanitize'])
 			$scope.getRosterTextDescription = function(roster) {
 				//te("roster", "gettext", "", roster.rosterid);
 				let out = "";
-				out = "<h4 class=\"d-inline\">" + roster.rostername + "</h4> ";
+				out = "<h4 class=\"d-inline\">" + escHtml(roster.rostername) + "</h4> ";
 				out += "(" + roster.killteamname + ")<br/>";
 				
 				let totalEq = $scope.totalEqPts(roster);
@@ -2740,7 +2797,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				
 				for (let i = 0; i < roster.operatives.length; i++) {
 					let op = roster.operatives[i];
-					out += "<h5>" + (op.seq + 1) + ". " + op.opname + " (" + op.optype + ")</h5>";
+					out += "<h5>" + (op.seq + 1) + ". " + escHtml(op.opname) + " (" + op.optype + ")</h5>";
 					
 					// Weapons
 					for (let j = 0; j < op.weapons.length; j++) {
@@ -3262,11 +3319,6 @@ var app = angular.module("kt", ['ngSanitize'])
 								$scope.setDashboardRosterId($scope.dashboardrosterid);
 							}
 				
-							// Parse selected ploys for this roster
-							for (let ploynum = 0; ploynum < $scope.dashboardroster.killteam.ploys.strat.length; ploynum++) {
-								let ploy = $scope.dashboardroster.killteam.ploys.strat[ploynum];
-							}
-							
 							// Work out the stats of the operatives
 							$scope.loadDashboardStats($scope.dashboardroster);
 							
@@ -3292,6 +3344,11 @@ var app = angular.module("kt", ['ngSanitize'])
 				let old = roster.operatives.filter((op) => op.maxW == null).map((op) => ({ op: op, curW: op.curW }));
 				$scope.applyEqMods(roster);
 				old.filter((o) => o.op.curW != o.curW).forEach((o) => $scope.commitRosterOp(o.op));
+
+				// Tick the Strategic Ploys in play and put them on the cards. Save only to clear out ids that are not ploys.
+				if (KTPloys.restore(roster)) {
+					$scope.commitRoster(roster);
+				}
 			}
 			
 			// selectDashboardRoster()
@@ -3304,14 +3361,6 @@ var app = angular.module("kt", ['ngSanitize'])
 				
 				// Work out the stats of the operatives
 				$scope.loadDashboardStats($scope.dashboardroster);
-				
-				// Parse selected ploys
-				//console.log("Checking ploys: " + roster.killteam.ploys.strat.length);
-				for (let ploynum = 0; ploynum < roster.killteam.ploys.strat.length; ploynum++) {
-					let ploy = roster.killteam.ploys.strat[ploynum];
-					//console.log("Checking ploy " + ploy.ployid + " against " + roster.ployids);
-					$scope.toggleStratPloy(roster, ploy, ("," + roster.ployids + ",").includes("," + ploy.ployid + ","));
-				}
 			}
 			
 			// Pop-up the roster operative selection modal
@@ -3322,6 +3371,13 @@ var app = angular.module("kt", ['ngSanitize'])
 				$('#selectrosteropsmodal').modal("show");
 			}
 			
+			// initResetDash()
+			// Asks before a new game is started
+			$scope.initResetDash = function(roster) {
+				$scope.rostertoreset = roster;
+				$('#resetdashmodal').modal("show");
+			}
+
 			// resetDash()
 			// Resets the dashboard, returning scores to their default values and resetting operative wounds/curw
 			$scope.resetDash = function(roster) {
@@ -3341,6 +3397,8 @@ var app = angular.module("kt", ['ngSanitize'])
 
 						// Make sure to re-apply Eq mods
 						$scope.dashboardroster = JSON.parse($scope.replacePlaceholders(JSON.stringify(data)));
+						// The list of teams must hold the reset one, or switching teams and back brings the old game back
+						$scope.currentuser.rosters = $scope.currentuser.rosters.map((r) => r.rosterid == $scope.dashboardroster.rosterid ? $scope.dashboardroster : r);
 						$scope.applyEqMods($scope.dashboardroster);
 						$scope.$apply();
 						
@@ -3466,65 +3524,10 @@ var app = angular.module("kt", ['ngSanitize'])
 			// toggleStratPloy()
 			// Activates or deactivates the specified strategic ploy on the dashboardroster
 			$scope.toggleStratPloy = function(roster, ploy, active) {
-				ploy.active = active;
-				
 				let origployids = roster.ployids;
 				
-				//console.log("toggleStratPloy(" + roster.rosterid + ", " + ploy.ployid + ", " + active + ")");
-				
-				// Make sure it's not null
-				if (roster.ployids == null) {
-					roster.ployids = "";
-				}
-					
-				if (active) {
-					// Add this ploy to the roster
-					if (!roster.ployids.includes(ploy.ployid)) {
-						if (roster.ployids.length > 0) {
-							roster.ployids += ",";
-						}
-						roster.ployids += ploy.ployid;
-					}
-					
-					// Add this ploy to each operative in the roster
-					for (let opnum = 0; opnum < roster.operatives.length; opnum++) {
-						let op = roster.operatives[opnum];
-						let ab = {
-							title: "[SP] " + ploy.ployname,
-							description: "<em>Strategic Ploy<br/></em>" + ploy.description
-						};
-						if (!op.abilities.some((other) => other.title == ab.title)) {
-							op.abilities.push(ab);
-						}
-					}
-				} else {
-					// Remove this ploy from the roster
-					roster.ployids = roster.ployids.replace(ploy.ployid + ",", "").replace("," + ploy.ployid, "").replace(ploy.ployid, "");
-					
-					// Remove this ploy from each operative in the roster
-					for (let opnum = 0; opnum < roster.operatives.length; opnum++) {
-						let op = roster.operatives[opnum];
-						for (let abnum = op.abilities.length - 1; abnum >= 0; abnum--) {
-							let ab = op.abilities[abnum];
-							if (ab.title == "[SP] " + ploy.ployname) {
-								// This is the ploy to deactivate - Remove it from the operative's abilities
-								op.abilities.splice(abnum, 1);
-							}
-						}
-					}
-				}
-				
-				// Clean up the roster's ployids
-				// Remove double commas
-				roster.ployids = roster.ployids.replace(",,", ",");
-				if (roster.ployids[roster.ployids.length - 1] == ",") {
-					// Remove trailing comma
-					roster.ployids = roster.ployids.substring(0, roster.ployids.length - 2);
-				}
-				if (roster.ployids == ",") {
-					// Remove solo comma
-					roster.ployids = "";
-				}
+				KTPloys.show(roster, ploy, active);
+				roster.ployids = KTPloys.set(roster.ployids, ploy.ployid, active);
 				
 				// Now push this change to the API to make it persistent
 				if (roster.ployids != origployids) {
