@@ -141,3 +141,46 @@ test('a backup carries the settings, and an older one leaves them alone', async 
   s.restoreSettings(backup);
   assert.deepEqual(s.exportSettings(), backup);
 });
+
+test('KT21: Into the Dark starts as the old Rules page left it, and the old choice is never written', async () => {
+  const OLD = 'ktdash21.rules.itd', OWN = 'kt-app.rules.kt21.itd';
+  const kept = new Map<string, string>();
+  const written: string[] = [];
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void (written.push(k), kept.set(k, v)) },
+  });
+  const s = await import('../src/store/settings.ts');
+  const states: [own: string | undefined, old: string | undefined, shown: boolean][] = [
+    [undefined, undefined, true],
+    [undefined, '0', false],
+    [undefined, '1', true],
+    [undefined, 'x', true],
+    ['1', '0', true],
+    ['0', '1', false],
+    ['0', undefined, false],
+  ];
+  for (const [own, old, shown] of states) {
+    kept.clear();
+    if (own !== undefined) kept.set(OWN, own);
+    if (old !== undefined) kept.set(OLD, old);
+    assert.equal(s.addOnShown('kt21', 'itd'), shown, `own ${own}, old ${old}`);
+  }
+  // The old choice is Kill Team 2021's alone
+  kept.clear();
+  kept.set(OLD, '0');
+  const others = [['kt18', 'elites'], ['kt18', 'commanders'], ['kt18', 'arena'], ['kt24', 'cq'], ['kt18', 'itd'], ['kt24', 'itd'], ['kt21', 'cq']] as const;
+  for (const [edition, id] of others) assert.equal(s.addOnShown(edition, id), true, `${edition} ${id}`);
+  assert.deepEqual(written, []);
+
+  s.showAddOn('kt21', 'itd', true);
+  assert.deepEqual([...kept], [[OLD, '0'], [OWN, '1']]);
+  assert.equal(s.addOnShown('kt21', 'itd'), true);
+  s.showAddOn('kt21', 'itd', false);
+  assert.deepEqual([...kept], [[OLD, '0'], [OWN, '0']]);
+  assert.deepEqual(written, [OWN, OWN]);
+
+  // Keep this last in the file: it leaves a storage that refuses
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => { throw new Error('refused'); } } });
+  assert.equal(s.addOnShown('kt21', 'itd'), true);
+});

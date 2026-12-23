@@ -605,7 +605,8 @@ test('kt21 pages in the app: nothing new reads or writes what the old pages save
     .filter((f) => /\.tsx?$/.test(f))
     // Not the file name ktdash21.ts
     .flatMap((f) => [...readFileSync(new URL(f, src), 'utf8').matchAll(/ktdash21\.(?!ts\b)[\w.]*/g)].map((m) => `${f}: ${m[0]}`));
-  assert.deepEqual(found, ['store/settings.ts: ktdash21.username']); // the player's name, shared with the old pages on purpose
+  // The player's name, shared with the old pages on purpose, and the Into the Dark switch of the old Rules page, which is only read
+  assert.deepEqual(found, ['store/settings.ts: ktdash21.username', 'store/settings.ts: ktdash21.rules.itd']);
 });
 
 /** Rules of the old page that a book lacks, once its page has moved or can be tried: links and bookmarks to them would find nothing. */

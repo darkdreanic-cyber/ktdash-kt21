@@ -40,7 +40,7 @@ export function Marked({ text, plain }: { text: string; /** No links or symbols,
   return parseMarkup(text).map((m, i) => {
     if (m.type === 'bold') return <strong key={i}>{m.text}</strong>;
     if (m.type === 'text' || plain) return m.text;
-    if (m.type === 'symbol') return <Shape key={i} name={m.name} text={m.text} />;
+    if (m.type === 'symbol') return <Shape key={i} name={m.name} text={m.text} tab />;
     if (m.type === 'page') return <a key={i} href={pageHref({ edition, page: m.page as Page, id: m.spot })}>{m.text}</a>;
     return (
       <a
@@ -202,13 +202,13 @@ export function Section(props: {
   section: RuleSection; items: RuleItem[]; searching: boolean; open: boolean; onToggle: (open: boolean) => void; /** The rule or section just gone to. */ flash?: string;
 }) {
   const { section: s, items, searching, flash } = props;
-  const { addOns } = useBook();
+  const { edition, addOns } = useBook();
   const [drawn, setDrawn] = useState<RuleItem[]>([]);
   const List = s.kind === 'steps' ? 'ol' : 'div';
   const Item = s.kind === 'steps' ? 'li' : 'div';
   const [list, one] = LOOKS[s.kind];
   return (
-    <details id={spotId(s.id)} hidden={!items.length} className={cx('rsection', flash === s.id && 'rflash')} open={props.open} onToggle={(e) => props.onToggle(e.currentTarget.open)}>
+    <details id={spotId(s.id)} hidden={!items.length} className={cx('rsection', `kt-book-${edition}`, flash === s.id && 'rflash')} open={props.open} onToggle={(e) => props.onToggle(e.currentTarget.open)}>
       <summary className="rsection-head">
         <Icon name={s.icon} /> <h2>{s.title}</h2><AddOnBadge id={s.addOn} />{searching && <span className="rcount"> ({items.length})</span>}
       </summary>

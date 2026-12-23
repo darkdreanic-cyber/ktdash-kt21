@@ -8,6 +8,8 @@ type Saved = Partial<Record<Edition, Partial<Record<SettingKey, unknown>>>>;
 
 const KEY = 'kt-app.settings';
 const NAME = 'ktdash21.username'; // the KT21 pages use it too (../js/local-api.js), so a name is set once
+/** The switch of the old Rules page (../js/rules.js) for an expansion, by the app's own key for it. Only ever read. */
+const OLD_ADD_ON: Partial<Record<string, string>> = { 'kt-app.rules.kt21.itd': 'ktdash21.rules.itd' };
 
 function read(key: string): string | null {
   try {
@@ -83,6 +85,10 @@ export function restoreSettings(x: { editions?: unknown; playerName?: unknown } 
 // ---------- expansions on the Rules page ----------
 
 const addOnKey = (edition: Edition, id: string) => `kt-app.rules.${edition}.${id}`;
-/** Shown until switched off. */
-export const addOnShown = (edition: Edition, id: string): boolean => read(addOnKey(edition, id)) !== '0';
+/** Shown until switched off. Until that is chosen here, what was chosen on the old page holds. */
+export function addOnShown(edition: Edition, id: string): boolean {
+  const key = addOnKey(edition, id);
+  const old = OLD_ADD_ON[key];
+  return (read(key) ?? (old ? read(old) : null)) !== '0';
+}
 export const showAddOn = (edition: Edition, id: string, show: boolean): void => write(addOnKey(edition, id), show ? '1' : '0');

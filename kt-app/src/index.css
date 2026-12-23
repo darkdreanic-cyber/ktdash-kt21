@@ -317,6 +317,33 @@ body:has(dialog[open]) {
 	overflow-y: auto;
 }
 
+/* Kill Team 2021's own: a long entry, lists of one or two, and token texts that would else leave gaps or ragged edges */
+.kt-book-kt21 .rtokens {
+	columns: 3 320px;
+}
+.kt-book-kt21#rule-orders .rtokens {
+	columns: 2 320px;
+}
+.kt-book-kt21#rule-tokens .rtoken-imgs {
+	min-width: 97px;
+}
+/* 279 words in one entry: it runs on into the next column, between its lines, and its name stays with the first */
+.kt-book-kt21 #rule-sen-missions {
+	break-inside: auto;
+}
+.kt-book-kt21 #rule-sen-missions .rname {
+	break-after: avoid;
+}
+.kt-book-kt21 #rule-sen-missions li {
+	break-inside: avoid;
+}
+.kt-book-kt21#rule-allied-games .rdefs {
+	columns: 2 290px;
+}
+.kt-book-kt21#rule-house-rules .rdefs {
+	columns: 1;
+}
+
 /* Painting pages */
 .kt-chip[aria-pressed="true"] {
 	background: var(--maincolor);
