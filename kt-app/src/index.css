@@ -169,6 +169,38 @@ body:has(dialog[open]) {
 	text-align: center;
 }
 
+/* In the Dashboard: stays in view while you scroll, and takes its own place at the end of the page */
+.kt-unsaved {
+	position: sticky;
+	bottom: 0;
+	z-index: 1010;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem 0.75rem;
+	padding: 0.5rem;
+	border: solid var(--maincolor);
+	border-width: 2px 0;
+	background: var(--blackbg);
+	text-align: center;
+}
+.kt-unsaved .btn, .kt-page-error .btn {
+	min-height: 44px;
+}
+/* The page that could not be drawn */
+.kt-page-error {
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 1.5rem 0.75rem;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+.kt-page-error .btn {
+	display: inline-flex;
+	align-items: center;
+}
+
 /* Rules page: small tables, and what KTDash's KT21 rules have no need for */
 .kt-rgrid {
 	overflow-x: auto;

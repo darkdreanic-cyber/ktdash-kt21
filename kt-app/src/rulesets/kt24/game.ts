@@ -52,22 +52,26 @@ export function kt24CpWaiting(state: MatchState): boolean {
 /**
  * Set initiative and grant this turning point's CP once. Changing it afterwards splits that CP again.
  * `meta.cpInit` is who had initiative when it was granted; games saved before it was kept only move the flag.
+ * `meta.cpShort` is the CP that player had already spent and so could not give back: the next correction settles it first.
  */
 export function kt24SetInitiative(state: MatchState, side: 0 | 1): MatchState {
   let s: MatchState = { ...state, initiative: side };
   if (kt24CpWaiting(state)) {
     for (const x of [0, 1] as const) s = updateSide(s, x, (sd) => ({ ...sd, cp: sd.cp + kt24CpGain(state.turn, x, side) }));
-    s = { ...s, meta: { ...s.meta, cpTurn: state.turn, cpInit: side } };
+    s = { ...s, meta: { ...s.meta, cpTurn: state.turn, cpInit: side, cpShort: 0 } };
     return log(s, `${s.sides[side].name} has initiative; CP gained (+1 / +2)`);
   }
   const before = state.meta?.cpInit;
   if (state.turn >= 2 && state.meta?.autoCp !== false && state.meta?.cpTurn === state.turn && (before === 0 || before === 1) && before !== side) {
     // Taken back and granted again in one step, so CP spent in between can't push a side below 0
+    let cpShort = 0;
     for (const x of [0, 1] as const) {
       const change = kt24CpGain(state.turn, x, side) - kt24CpGain(state.turn, x, before);
-      s = updateSide(s, x, (sd) => ({ ...sd, cp: Math.max(0, sd.cp + change) }));
+      const cp = state.sides[x].cp + change - (x === before ? Number(state.meta?.cpShort ?? 0) : 0);
+      if (cp < 0) cpShort = -cp;
+      s = updateSide(s, x, (sd) => ({ ...sd, cp: Math.max(0, cp) }));
     }
-    s = { ...s, meta: { ...s.meta, cpInit: side } };
+    s = { ...s, meta: { ...s.meta, cpInit: side, cpShort } };
     const spent = state.sides[side].cp < 1 ? '; the CP to give back was already spent' : '';
     return log(s, `Initiative corrected: CP re-split. ${s.sides[side].name} has initiative (+1 / +2)${spent}`);
   }

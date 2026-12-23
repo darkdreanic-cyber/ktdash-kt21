@@ -6,7 +6,7 @@ import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Issue, Kt18Operative, Kt18Team, Kt24Operative, Roster, RosterOperative, RuleText, Weapon } from '../../core/types.ts';
 import { EDITION_LABEL, ROSTER_SCHEMA_VERSION } from '../../core/types.ts';
-import { updateRoster, type TeamRef } from '../../data/packs.ts';
+import { saved, updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import type { CostLine } from '../../rulesets/types.ts';
 import { openWeaponKinds } from '../../rulesets/loadout.ts';
@@ -16,6 +16,7 @@ import { KT24_EQUIPMENT_LIMIT, isLeader } from '../../rulesets/kt24/index.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { useSettings } from '../../store/settings.ts';
+import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
 import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
 import {
@@ -109,7 +110,24 @@ export function RostersScreen({ edition }: { edition: Edition }) {
       <div className="row p-0 m-0">
         {rosters?.map((r) => {
           const ref = teams.find((x) => x.packId === r.packId && x.team.id === r.teamId);
-          return <RosterCard key={r.id} roster={r} team={ref?.team} loading={loading} onRename={() => setRenaming(r)} />;
+          return (
+            <ErrorBoundary
+              key={r.id} resetKey={r}
+              fallback={() => (
+                <div className="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1">
+                  <BrokenCard
+                    name={r.name} what="roster"
+                    menu={[
+                      { icon: 'share-square', label: 'Save Roster File', onClick: () => saveFile(r) },
+                      { icon: 'trash-alt', label: 'Delete Roster', onClick: () => void deleteRoster(r) },
+                    ]}
+                  />
+                </div>
+              )}
+            >
+              <RosterCard roster={r} team={ref?.team} loading={loading} onRename={() => setRenaming(r)} />
+            </ErrorBoundary>
+          );
         })}
       </div>
       {creating && <NewRoster edition={edition} teams={offeredTeams(teams)} onClose={() => setCreating(false)} />}
@@ -181,7 +199,7 @@ export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams
       id: uid('roster'), edition, schemaVersion: ROSTER_SCHEMA_VERSION, name: name || t.name, packId, teamId,
       operatives: !fill ? [] : chosen.randomNames ? withNames(ready, t, []) : ready, equipmentIds: [], settings, createdAt: now, updatedAt: now,
     };
-    await db.rosters.put(r);
+    if (!(await saved('The roster', () => db.rosters.put(r)))) return;
     void navigator.storage?.persist?.().catch(() => false); // asks the browser not to clear it when space runs low
     onClose();
     openRoster(r);
@@ -317,21 +335,26 @@ function RosterView({ roster }: { roster: Roster }) {
         </Empty>
       )}
       <OpGrid>
-        {roster.operatives.map((ro, n) => (
-          <RosterOpCard
-            key={ro.uid} ro={ro} index={n} team={team} pack={pack} edition={edition}
-            onEdit={() => setEditing(ro.uid)}
-            onWeapon={(w) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, weaponIds: toggled(o.weaponIds, w) } : o)))}
-            onNotes={(notes) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, notes } : o)))}
-            menu={[
-              { icon: 'edit', label: 'Edit Operative', onClick: () => setEditing(ro.uid) },
-              { icon: 'far copy', label: 'Clone', onClick: () => join(() => [{ ...ro, uid: uid('op'), name: undefined }]) },
-              { icon: 'arrow-up', label: 'Move Up', disabled: n === 0, onClick: () => move(n, -1) },
-              { icon: 'arrow-down', label: 'Move Down', disabled: n === roster.operatives.length - 1, onClick: () => move(n, 1) },
-              { icon: 'trash-alt', label: 'Delete', onClick: () => updateOps((ops) => ops.filter((o) => o.uid !== ro.uid)) },
-            ]}
-          />
-        ))}
+        {roster.operatives.map((ro, n) => {
+          const remove: MenuItem = { icon: 'trash-alt', label: 'Delete', onClick: () => updateOps((ops) => ops.filter((o) => o.uid !== ro.uid)) };
+          return (
+            <ErrorBoundary key={ro.uid} resetKey={ro} fallback={() => <BrokenCard name={ro.name} what="operative" menu={[remove]} />}>
+              <RosterOpCard
+                ro={ro} index={n} team={team} pack={pack} edition={edition}
+                onEdit={() => setEditing(ro.uid)}
+                onWeapon={(w) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, weaponIds: toggled(o.weaponIds, w) } : o)))}
+                onNotes={(notes) => updateOps((ops) => ops.map((o) => (o.uid === ro.uid ? { ...o, notes } : o)))}
+                menu={[
+                  { icon: 'edit', label: 'Edit Operative', onClick: () => setEditing(ro.uid) },
+                  { icon: 'far copy', label: 'Clone', onClick: () => join(() => [{ ...ro, uid: uid('op'), name: undefined }]) },
+                  { icon: 'arrow-up', label: 'Move Up', disabled: n === 0, onClick: () => move(n, -1) },
+                  { icon: 'arrow-down', label: 'Move Down', disabled: n === roster.operatives.length - 1, onClick: () => move(n, 1) },
+                  remove,
+                ]}
+              />
+            </ErrorBoundary>
+          );
+        })}
       </OpGrid>
       {edition === 'kt24' && (
         <TeamEquipment ids={roster.equipmentIds} items={equipmentFor(team, pack)} onChange={(fn) => update((r) => ({ equipmentIds: fn(r.equipmentIds) }))} />

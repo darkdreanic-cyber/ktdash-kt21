@@ -10,6 +10,18 @@ export interface Starter<T> {
 
 const plain = (s: string): string => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'").trim();
 
+/** What an edited datacard and its weapons carry beside their own name (see `applyOverrides`): the pack's name, which the ready-made texts use. */
+export interface PackNamed {
+  name: string;
+  baseName?: string;
+}
+
+/** The card as the pack names it, whatever you renamed it or its weapons to. */
+export function withPackNames<T extends AnyOperative>(op: T): T {
+  const named = <X extends PackNamed>(x: X): X => ({ ...x, name: x.baseName ?? x.name });
+  return { ...named(op), weapons: (op.weapons as PackNamed[]).map(named) } as T;
+}
+
 /** The one with that name, or the only one whose name ends with it. */
 export function byName<T extends { name: string }>(all: T[], name: string): T | undefined {
   const n = plain(name);

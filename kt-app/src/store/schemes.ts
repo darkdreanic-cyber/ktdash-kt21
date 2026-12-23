@@ -3,13 +3,14 @@ import { db } from '../core/db.ts';
 import { nowIso, uid } from '../core/ids.ts';
 import { migrateScheme } from '../core/migrations.ts';
 import type { ColourScheme } from '../core/paint.ts';
+import { saved } from '../data/packs.ts';
 
 /** Change the stored scheme, not a copy the screen may have drawn a moment ago, so quick taps all count. */
-export async function updateScheme(id: string, fn: (s: ColourScheme) => ColourScheme): Promise<void> {
-  await db.transaction('rw', db.schemes, async () => {
+export function updateScheme(id: string, fn: (s: ColourScheme) => ColourScheme): Promise<boolean> {
+  return saved('This change to the colour scheme', () => db.transaction('rw', db.schemes, async () => {
     const s = await db.schemes.get(id);
     if (s) await db.schemes.put({ ...fn(s), id, updatedAt: nowIso() });
-  });
+  }));
 }
 
 export async function copyScheme(s: ColourScheme): Promise<ColourScheme> {

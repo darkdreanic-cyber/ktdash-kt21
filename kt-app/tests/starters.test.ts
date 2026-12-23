@@ -2,9 +2,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
+import { load } from './fixtures/browser.ts';
 import { ruleset } from '../src/rulesets/index.ts';
+import { KT18_STARTERS } from '../src/rulesets/kt18/starters.ts';
 import { KT24_STARTERS } from '../src/rulesets/kt24/starters.ts';
-import type { AnyKillTeam, DataPack, Edition } from '../src/core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition } from '../src/core/types.ts';
+
+interface Override { id: string; packId: string; teamId: string; operative: AnyOperative; updatedAt: string }
+const { applyOverrides, saveOverride } = await load<{
+  applyOverrides: (team: AnyKillTeam, packId: string, overrides: Override[]) => AnyKillTeam;
+  saveOverride: (packId: string, teamId: string, op: AnyOperative) => Promise<void>;
+}>('data/packs.ts');
+const { db } = await load<{ db: { overrides: { put: (o: Override) => Promise<void> } } }>('core/db.ts');
 
 const url = (p: string) => new URL(p, import.meta.url);
 
@@ -25,6 +34,8 @@ for (const edition of ['kt18', 'kt24'] as Edition[]) {
         const settings = { ...rs.defaultRosterSettings(), ...(pointsLimit ? { pointsLimit } : {}) };
         const roster = { id: 'r', edition, schemaVersion: 1, name: '', packId: 'p', teamId: team.id, equipmentIds: [], createdAt: '', updatedAt: '', settings };
         const operatives = rs.fillTeam({ settings, operatives: [] }, team);
+        // A text that no longer fits its pack offers nothing instead of throwing, so say so here
+        assert.equal(operatives.length > 0, team.name in (edition === 'kt18' ? KT18_STARTERS : KT24_STARTERS), `${team.name}: ready-made team`);
         if (!operatives.length) continue;
         filled++;
         const issues = rs.validate({ ...roster, operatives }, team).filter((i) => i.level !== 'info');
@@ -38,6 +49,47 @@ for (const edition of ['kt18', 'kt24'] as Edition[]) {
     assert.ok(filled >= (edition === 'kt18' ? 72 : Object.keys(KT24_STARTERS).length), `${filled} filled`);
   });
 }
+
+for (const edition of ['kt18', 'kt24'] as Edition[]) {
+  const rs = ruleset(edition);
+  const settings = rs.defaultRosterSettings();
+  const starters = edition === 'kt18' ? KT18_STARTERS : KT24_STARTERS;
+  const taken = (t: AnyKillTeam) => rs.fillTeam({ settings, operatives: [] }, t).map(({ uid: _, ...o }) => o);
+  const edits = (team: AnyKillTeam, change: (op: AnyOperative) => AnyOperative) =>
+    (team.operatives as AnyOperative[]).map((op) => ({ id: op.id, packId: 'p', teamId: team.id, operative: change(structuredClone(op)), updatedAt: '' }));
+  const renamed = (op: AnyOperative) => ({ ...op, name: 'Corrected', weapons: op.weapons.map((w) => ({ ...w, name: `${w.id} corrected` })) }) as AnyOperative;
+
+  test(`${edition}: a ready-made team is the same after its operatives and weapons were renamed`, () => {
+    for (const team of teamsOf(edition).filter((t) => t.name in starters)) {
+      const edited = applyOverrides(team, 'p', edits(team, renamed));
+      assert.equal(edited.operatives[0].name, 'Corrected');
+      assert.deepEqual(taken(edited), taken(team), team.name);
+      // Also when the edit was saved with an older name of the pack in it
+      assert.deepEqual(taken(applyOverrides(team, 'p', edits(team, (op) => Object.assign(renamed(op), { baseName: 'Old' })))), taken(team), team.name);
+    }
+  });
+
+  test(`${edition}: no ready-made team, and no error, when the cards don't fit its text`, () => {
+    const team = teamsOf(edition).find((t) => t.name in starters)!;
+    assert.deepEqual(taken({ ...team, operatives: [] } as AnyKillTeam), []);
+    assert.deepEqual(taken({ ...team, operatives: (team.operatives as AnyOperative[]).map(renamed) } as AnyKillTeam), []);
+    // An edit restored from a damaged file, without weapons
+    assert.deepEqual(taken(applyOverrides(team, 'p', edits(team, (op) => ({ id: op.id }) as AnyOperative))), []);
+  });
+}
+
+test("a saved datacard edit doesn't keep the pack's names", async () => {
+  const team = teamsOf('kt24')[0];
+  const op = (team.operatives as AnyOperative[])[0];
+  const override = { id: '', packId: 'p', teamId: team.id, operative: { ...op, name: 'Corrected' }, updatedAt: '' };
+  const shown = (applyOverrides(team, 'p', [override]).operatives as (AnyOperative & { baseName?: string })[])[0];
+  assert.equal(shown.baseName, op.name);
+  let put: Override | undefined;
+  db.overrides.put = async (o) => { put = o; };
+  await saveOverride('p', team.id, shown);
+  assert.equal(put!.operative.name, 'Corrected');
+  assert.doesNotMatch(JSON.stringify(put), /baseName/);
+});
 
 interface Op { opid: string; fireteamid: string; opname: string; keywords: string }
 interface Fill {

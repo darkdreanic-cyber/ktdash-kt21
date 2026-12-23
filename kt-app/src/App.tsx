@@ -7,6 +7,7 @@ import { HOSTED, KTDASH, ROOT, mapsOf } from './site.ts';
 import { useApp } from './store/appStore.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
+import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
 import { Empty, Icon, Loading, PopupHost, cx } from './ui/components/ui.tsx';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
@@ -146,6 +147,13 @@ export function App() {
   const backup = HOSTED && route.edition === 'kt21'
     ? painting ? routeHref({ edition: 'kt24', page: 'settings', id: 'backup' }) : `${ROOT}settings.html#backup`
     : routeHref({ edition: route.edition, page: 'settings' });
+  // Where the error screen leads
+  const ktDashs = HOSTED && route.edition === 'kt21';
+  const ways = {
+    rosters: ktDashs ? KTDASH.rosters : routeHref({ edition: route.edition, page: 'rosters' }),
+    backup: ktDashs ? backup : routeHref({ edition: route.edition, page: 'settings', id: 'backup' }),
+    games: route.page === 'dashboard' && route.id ? routeHref({ edition: route.edition, page: 'dashboard' }) : undefined,
+  };
   useEffect(() => {
     const sync = async () => {
       const first = !(await db.packs.count()); // a first visit needs no message: the kill teams simply appear
@@ -169,7 +177,12 @@ export function App() {
           the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a>, and the <a href={routeHref({ edition: route.edition, page: 'paint' })}>painting guides and paints</a> work without.
         </p>
       )}
-      {(!blocked || !needsSaved(route)) && <Suspense fallback={<Loading>Loading...</Loading>}><Screen key={screenKey(route)} route={route} /></Suspense>}
+      {(!blocked || !needsSaved(route)) && (
+        // Any other address clears an error, also one that keeps the same screen
+        <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} />}>
+          <Suspense fallback={<Loading>Loading...</Loading>}><Screen key={screenKey(route)} route={route} /></Suspense>
+        </ErrorBoundary>
+      )}
       <div className="footer noprint">
         <br />
         <hr />
