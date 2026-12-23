@@ -108,6 +108,8 @@ test('alternatives: a wash stands in for a wash, and an opaque paint only when m
   const [pink, ...rest] = alternatives(paintById('ak:purple-ink')!);
   assert.deepEqual([pink.paints[0].name, pink.thin], ['Fulgrim Pink', true]);
   assert.ok(rest.every((a) => !a.thin));
+  // Nothing that can't be thinned into a wash
+  for (const p of PAINTS) for (const a of alternatives(p)) if (a.thin) assert.ok(!['Dry', 'Spray'].includes(a.paints[0].type), `${p.id}: ${a.paints[0].id}`);
   for (const p of PAINTS) for (const a of alternatives(p)) if (a.thin) assert.ok(jobOf(p) === 'wash' && p.range !== 'citadel' && a.paints[0].range === 'citadel', p.id);
 });
 
