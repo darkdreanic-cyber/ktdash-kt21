@@ -44,6 +44,11 @@ On the published site it is made when needed and never stored. These fields are 
 | `FireTeam.composition` | Who is in it, as text |
 | `blank` (stats and weapon profile), `hitText` | Which numbers are printed as `-` (they are 0 here, but not every 0 is a dash), and a to-hit printed as `*` |
 
+A KT21 rules text (abilities, actions, ploys, equipment, Tac Ops, compositions) is plain words with line breaks and `•` bullets. It may also hold:
+one line per weapon of a table, `Name: A n, BS n+, D n/n. rules` (`BS`, `WS` or `BS/WS`, as printed); the rows of any other table, one per line,
+the cells joined with ` - `; and bracketed keywords such as `<MARK OF CHAOS>`. An item whose table says the same as its `weapon` has no such line: draw the weapon.
+Descriptions (lore) hold none of this.
+
 ## Rosters (Dexie `rosters`)
 
 ```ts

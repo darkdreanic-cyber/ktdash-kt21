@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
-import { kt21 } from '../src/rulesets/kt21/index.ts';
+import { convertKtdash21, htmlToText, parseKt21Data } from '../src/data/ktdash21.ts';
+import { decodeEntities } from '../src/core/text.ts';
+import { fireteamsRequired, kt21 } from '../src/rulesets/kt21/index.ts';
 import type { EquipmentItem, Kt21Operative, Kt21Team, Kt21WeaponProfile, Ploy, RuleText, Weapon } from '../src/core/types.ts';
 
 type Raw = Record<string, any>;
@@ -89,15 +90,12 @@ function tacOpNumbers(archetypes: string[]): string[] {
 }
 
 const PARTS: [string, (k: Raw) => unknown[], (t: Kt21Team) => unknown[]][] = [
-  ['kill team: ids, name, keyword, composition and lore',
-    (k) => [`${k.factionid}-${k.killteamid}`, k.factionid, k.killteamname, k.customkeyword, words(k.killteamcomp), words(k.description)],
-    (t) => [t.id, t.factionId, t.name, t.keyword ?? '', words(t.composition), words(t.description)]],
+  ['kill team: ids, name, keyword and lore',
+    (k) => [`${k.factionid}-${k.killteamid}`, k.factionid, k.killteamname, k.customkeyword, words(k.description)],
+    (t) => [t.id, t.factionId, t.name, t.keyword ?? '', words(t.description)]],
   ['fire teams: ids, names, archetypes and how many',
     (k) => k.fireteams.map((f: Raw) => [f.fireteamid, f.fireteamname, list(f.archetype, '/'), f.killteammax]),
     (t) => t.fireteams!.map((f) => [f.id, f.name, f.archetypes!.join('|'), f.max ?? 0])],
-  ['fire teams: composition',
-    (k) => k.fireteams.map((f: Raw) => words(f.fireteamcomp)),
-    (t) => t.fireteams!.map((f) => words(f.composition))],
   ['operatives: ids, names, keywords, specialisms and how many',
     (k) => oldOps(k).map((o) => [`${o.fireteamid}-${o.opid}`, k.fireteams.length > 1 ? o.fireteamid : '', o.opname, list(o.keywords, ','), list(o.specialisms, ','), o.fireteammax]),
     (t) => opLines(t, (o) => [o.id, o.fireteamId ?? '', o.name, o.keywords.join('|'), o.specialisms!.join('|'), o.max ?? 0])],
@@ -179,6 +177,173 @@ test('kt21: the totals of the pack are those of data/kt21.js', () => {
 const shared = Object.values(data.universaleq) as Raw[];
 const campaign = (pack.campaign ?? []) as Item[];
 const unlisted = (pack.unlisted ?? []) as Item[];
+
+// ---------- the rules texts: every word and every table ----------
+
+interface Text { where: string; html: string; text: string; weapon?: Raw; unlisted?: boolean }
+/** Every rules text of the file beside what the app holds for it. Descriptions (lore) are compared above. */
+const TEXTS: Text[] = (() => {
+  const byRaw = (list: Item[], raw: Raw[], where: string, unlisted = false): Text[] => {
+    assert.equal(list.length, raw.length, where);
+    return raw.map((e, i) => ({ where: `${where}: ${e.eqname}`, html: e.eqdescription, text: list[i].text, weapon: e.weapon, unlisted }));
+  };
+  const tacOp = (id: string, text: string, where: string): Text => ({ where: `${where}: ${data.tacops[id].title}`, html: data.tacops[id].description, text });
+  return [
+    ...(data.killteams as Raw[]).flatMap((k, i): Text[] => {
+      const t = teams[i];
+      const name = k.killteamname;
+      return [
+        { where: `${name}: composition`, html: k.killteamcomp, text: t.composition ?? '' },
+        ...k.fireteams.map((f: Raw, n: number) => ({ where: `${name}: composition of ${f.fireteamname}`, html: f.fireteamcomp, text: t.fireteams![n].composition ?? '' })),
+        ...oldOps(k).flatMap((o, n) => [...o.abilities, ...o.uniqueactions].map((a: Raw, m: number) => (
+          { where: `${name}: ${o.opname}: ${a.title}`, html: a.description, text: t.operatives[n].abilities[m].text }))),
+        ...oldPloys(k).map((p, n) => ({ where: `${name}: ${p.ployname}`, html: p.description, text: t.ploys[n].text })),
+        ...byRaw(items(t), oldItems(k), name),
+        ...t.tacOps!.map((o) => tacOp(o.id, o.text, name)),
+      ];
+    }),
+    ...byRaw(campaign, shared.filter((e) => CAMPAIGN.test(e.eqcategory)), 'shared'),
+    ...byRaw(unlisted, shared.filter((e) => e.eqcategory === UNLISTED), 'unlisted', true),
+    ...pack.tacOps!.map((o) => tacOp(o.id, o.text, 'archetype')),
+  ];
+})();
+
+/** A table runs to its end tag, or to the end of the text when it has none (Hunter Scarab*). */
+const TABLE = /<table[\s\S]*?(?:<\/table>|$)/gi;
+const HTML_TAG = /<\/?(?:ul|ol|li|br|hr|p|div|span|strong|em|b|i|sup|h\d)\b[^<>]*>/gi;
+/** Letters only: no bullets, no white space. */
+const letters = (s: string) => decodeEntities(s.replace(/&nbsp;/g, ' ')).replace(/[•\s\u00a0]/g, '');
+/** The words around the tables. What is in angle brackets and is not HTML is a word (<MARK OF CHAOS>), but for three stray tags. */
+const pieces = (html: string) => html.split(TABLE)
+  .map((x) => letters(x.replace(/<br\/(?=\s*<)/g, '').replace(HTML_TAG, '').replace(/<\/rm>|<\/list>|<\?li>/g, '')));
+
+const cellText = (s: string) => decodeEntities(s.replace(/&nbsp;/g, ' ').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+/** Rows of cells of a table, whatever its end tags; empty rows and cells left out, but for a cell between others. */
+const tableRows = (table: string): string[][] => table.split(/<tr\b/i).slice(1)
+  .map((row) => [...row.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)(?=<\/?t[a-z]|$)/gi)].map((m) => cellText(m[1])))
+  .filter((cells) => cells.some(Boolean));
+
+interface TableRow { name: string; A: string; label: string; hit: string; D: string; rules: string }
+/** The weapons of a weapon table: its header is Name, A, BS or WS or both, D. Undefined for any other table. */
+function weaponRows(rows: string[][]): TableRow[] | undefined {
+  const [head, ...rest] = rows;
+  if (!/^Name A (BS|WS|BS\/WS) D( SR)?$/.test(head.join(' ').trim())) return undefined;
+  const at = rest.findIndex((r) => r.length === 1 && r[0] === 'Special Rules');
+  const below = at < 0 ? '' : rest.slice(at + 1).flat().join(' ');
+  return rest.slice(0, at < 0 ? undefined : at).filter((r) => r.length > 1)
+    .map(([name, A, hit, D, SR]) => ({ name, A, label: head[2], hit, D, rules: SR || below }));
+}
+const weaponLine = (w: TableRow) => `${w.name}: A ${w.A}, ${w.label} ${w.hit}, D ${w.D}${w.rules ? `. ${w.rules}` : ''}`;
+
+const SHORT: Record<string, string> = { lim: 'limited', ind: 'indirect', bal: 'balanced' };
+const ruleSet = (s: string) => [...new Set(s.split(',').map((r) => r.replace(/\s/g, '').replace(/^\*|\*$/g, '').toLowerCase()).filter(Boolean).map((r) => SHORT[r] ?? r))].sort().join();
+/** Whether an item's tables say what its own weapon says, so that the page need not print both. */
+function saysTheSame(e: Text, rows: TableRow[]): boolean {
+  const profiles: Raw[] = e.weapon?.profiles ?? [];
+  return !e.unlisted && rows.length === profiles.length && rows.every((r, i) => {
+    const p = profiles[i];
+    return r.A === p.A.trim() && r.hit === p.BS.trim() && r.D === p.D.trim() && ruleSet(r.rules) === ruleSet(p.SR);
+  });
+}
+
+test('kt21: every word of every rules text is in the app', () => {
+  assert.equal(TEXTS.length, 55 + 99 + 884 + 290 + 419 + 455 + 379 + 42 + 12 + 1058 + 27);
+  const wrong = TEXTS.filter(({ html, text }) => {
+    const now = letters(text);
+    const old = pieces(html);
+    let from = 0;
+    for (const piece of old) {
+      const at = now.indexOf(piece, from);
+      if (at < 0) return true;
+      from = at + piece.length;
+    }
+    // Nothing before the first piece, after the last one, or added to a text without a table
+    return !now.startsWith(old[0]) || !now.endsWith(old.at(-1)!) || (old.length === 1 && now !== old[0]);
+  });
+  assert.deepEqual(wrong.map((x) => x.where), []);
+});
+
+test('kt21: a table in a rules text reads as lines, or is left to the weapon the page draws', () => {
+  const count = { texts: 0, tables: 0, weaponTables: 0, leftToWeapon: 0, itemsThatDiffer: 0 };
+  const wrong: string[] = [];
+  for (const x of TEXTS) {
+    const { where, html, text } = x;
+    const lines = text.split('\n');
+    if (/\bName\s*A\s*(BS\/WS|BS|WS)\s*D\b/.test(text)) wrong.push(`${where}: a table's header`);
+    if (lines.includes('Special Rules')) wrong.push(`${where}: a line "Special Rules"`);
+    if (text.includes('&nbsp;')) wrong.push(`${where}: &nbsp;`);
+    const tables = (html.match(TABLE) ?? []).map(tableRows);
+    if (!tables.length) continue;
+    count.texts++;
+    count.tables += tables.length;
+    const weapons = tables.map(weaponRows);
+    count.weaponTables += weapons.filter(Boolean).length;
+    const left = !!x.weapon && weapons.every(Boolean) && saysTheSame(x, weapons.flat() as TableRow[]);
+    if (left) count.leftToWeapon++;
+    else if (x.weapon && !x.unlisted) count.itemsThatDiffer++;
+    tables.forEach((rows, i) => {
+      if (!weapons[i]) {
+        for (const cell of rows.flat()) if (!text.includes(cell)) wrong.push(`${where}: no "${cell}"`);
+        return;
+      }
+      for (const w of weapons[i]) if (lines.includes(weaponLine(w)) === left) wrong.push(`${where}: ${left ? 'twice' : 'no line'} "${weaponLine(w)}"`);
+    });
+    if (left && letters(text) !== pieces(html).join('')) wrong.push(`${where}: something of the table is left`);
+  }
+  assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
+  // 86 and 42 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
+  assert.deepEqual(count, { texts: 164, tables: 196, weaponTables: 170, leftToWeapon: 86, itemsThatDiffer: 42 });
+});
+
+test('kt21: rules texts, letter for letter', () => {
+  // Pictures of what a visitor reads: a change here is a change on a card. The first five hold no table
+  const textOf = (where: string) => {
+    const found = TEXTS.filter((x) => x.where === where);
+    assert.equal(found.length, 1, where);
+    return found[0].text;
+  };
+  assert.equal(textOf('Kasrkin: Seize The Initiative'), 'Use this Tactical Ploy after rolling off to determine initiative. You can re-roll your die.');
+  assert.equal(textOf('Hernkyn Yaegir: Yaegir Tracker: Pan Spectral Visor'),
+    "When determining Line of Sight for this operative, enemy operatives within [PENT] of it that aren't Ready:\n\n• Cannot be Obscured\n\n• Are treated as having an Engage order");
+  assert.equal(textOf('Ecclesiarchy: Headhunter'),
+    'Reveal this Tac Op when an enemy LEADER operative is incapacitated.\n\n• You score 1 VP\n\n• If it is the first or second Turning Point, you score 1 VP');
+  assert.equal(textOf('Death Guard: composition'),
+    'A DEATH GUARD kill team consists of two fire teams selected from the following list:\n\n• PLAGUE MARINE\n\n• POXWALKER (max one per kill team)');
+  assert.equal(teams.find((t) => t.name === 'Kommandoz')!.description,
+    'A Kommando is an Ork Boy specialist who prefers to rely on "kunning trikz" instead of fighting his opponents head-on like most other Greenskins.\n\n'
+    + "Kommandoz serve as the Orks' infiltrators and saboteurs, and are masters of the arts of stealth, ambush, unconventional tactics and striking at the opponent from a totally unexpected quarter.");
+  // Faulty markup: cells without their end, a table without its end. The page draws the weapon of the last two, so their text holds no line
+  assert.equal(textOf('Thousand Sons (Outdated): Aspiring Sorcerer: Doombolt').split('\n')[3], 'Doombolt: A 4, BS 3+, D 3/3. Lethal 5+, MW2');
+  assert.equal(textOf('Hierotek Circle: Hunter Scarab*'), 'Rare Equipment\n\nThe operative is equipped with the following ranged weapon for the battle:');
+  assert.equal(textOf('Brood Brother: Frag Grenade'), 'The operative is equipped with the following ranged weapon for the battle:');
+});
+
+test('kt21: a table that is left to the weapon is read as well as any other', () => {
+  // The same file with no item having a weapon: every table must then be in the text
+  const bare = structuredClone(data);
+  for (const k of bare.killteams as Raw[]) for (const e of k.equipments) delete e.weapon;
+  const bareTeams = convertKtdash21(bare).teams as Kt21Team[];
+  const lineOf = (team: string, item: string) => items(bareTeams.find((t) => t.name === team)!).find((e) => e.name === item)!.text.split('\n').at(-1);
+  assert.equal(lineOf('Hierotek Circle', 'Hunter Scarab*'), 'Hunter Scarab: A 5, BS 3+, D 1/1. Indirect, Limited, No Cover, MW1');
+  assert.equal(lineOf('Brood Brother', 'Frag Grenade'), 'Frag Grenade: A 4, BS 3+, D 2/3. Rng [PENT], Blast [CIRCLE], Indirect, Limited');
+  const missing = (data.killteams as Raw[]).flatMap((k, i) => oldItems(k).flatMap((e, n) => {
+    const lines = items(bareTeams[i])[n].text.split('\n');
+    const rows = (e.eqdescription.match(TABLE) ?? []).flatMap((t: string) => weaponRows(tableRows(t)) ?? []) as TableRow[];
+    return rows.map(weaponLine).filter((l) => !lines.includes(l)).map((l) => `${k.killteamname}: ${e.eqname}: ${l}`);
+  }));
+  assert.deepEqual(missing, []);
+});
+
+test('kt21: no text holds marks for bold', () => {
+  const lore = [...teams, ...pack.factions].map((x) => ({ where: `${x.name}: lore`, text: x.description ?? '' }));
+  assert.deepEqual([...TEXTS, ...lore].filter((x) => x.text.includes('**')).map((x) => x.where), []);
+});
+
+test('kt21: the roster check reads the same number of fire teams from the composition as from its plain words', () => {
+  const now = teams.map(fireteamsRequired);
+  assert.deepEqual(now, teams.map((t, i) => fireteamsRequired({ ...t, composition: htmlToText(data.killteams[i].killteamcomp) })));
+  assert.deepEqual([1, 2, undefined].map((n) => now.filter((x) => x === n).length), [1, 15, 39]);
+});
 
 test('kt21: shared equipment is in the pack once, the items with Kill Team 2024 rules apart', () => {
   const row = (e: Raw) => [e.eqid, ...oldItem(e), oldEffect(e), e.weapon ? [e.weapon.wepid, ...oldWeapon(e.weapon)] : ''];
