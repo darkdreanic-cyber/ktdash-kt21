@@ -852,6 +852,22 @@ const PHOTOS: Record<string, string> = {
   'atalan-jackal-elminiaturista': '',
   'reductus-saboteur-elminiaturista': '',
   'genestealer-cults-magus-nrm-paint': '',
+  'alpha-legion-blue-green-armour-display-white-dwarf-526-july-2026-p-96': '',
+  'blood-angels-armageddon-white-dwarf-527-august-2026-pp-26-27': 'White Dwarf 527 (August 2026), p. 16',
+  'blood-ravens-dawn-of-war-white-dwarf-526-july-2026-pp-14-15': '',
+  'evil-sunz-warboss-white-dwarf-527-august-2026-p-126': '',
+  'genestealer-cults-mining-vehicle-white-dwarf-526-july-2026-p-35': '',
+  'goffs-armageddon-white-dwarf-527-august-2026-pp-28-29': 'White Dwarf 527 (August 2026), p. 23',
+  'hive-fleet-leviathan-white-exoskeleton-display-white-dwarf-526-july-2026-p-95': '',
+  'imperial-fists-apothecary-biologis-white-dwarf-526-july-2026-p-124': '',
+  'imperial-fists-box-art-yellow-display-white-dwarf-526-july-2026-p-96': '',
+  'knight-defender-deep-red-armour-white-dwarf-526-july-2026-p-97': '',
+  'legio-honorum-warlord-titan-white-dwarf-525-june-2026-pp-118-119': '',
+  'night-lords-midnight-armour-display-white-dwarf-526-july-2026-p-97': '',
+  'order-of-the-argent-shroud-novitiates-white-dwarf-526-july-2026-p-116': '',
+  'ork-mega-mekaknight-white-dwarf-525-june-2026-pp-120-121': '',
+  'sanguinary-guard-lightning-blade-white-dwarf-526-july-2026-p-94': '',
+  'warsmith-kravek-morne-white-dwarf-526-july-2026-p-124': '',
 };
 
 export function photoOf(presetId: string | undefined): Photo | undefined {

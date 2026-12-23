@@ -51,6 +51,14 @@ export const MODEL_GUIDES: ReadonlySet<string> = new Set([
   'necron-vehicles-and-ctan-white-dwarf-403-july-2013-pp-126-127',
   'purestrain-genestealers-how-to-paint-citadel-miniatures-genestealer-cults-p-13',
   'patriarch-how-to-paint-citadel-miniatures-genestealer-cults-pp-18-19',
+  'evil-sunz-warboss-white-dwarf-527-august-2026-p-126',
+  'genestealer-cults-mining-vehicle-white-dwarf-526-july-2026-p-35',
+  'imperial-fists-apothecary-biologis-white-dwarf-526-july-2026-p-124',
+  'knight-defender-deep-red-armour-white-dwarf-526-july-2026-p-97',
+  'legio-honorum-warlord-titan-white-dwarf-525-june-2026-pp-118-119',
+  'ork-mega-mekaknight-white-dwarf-525-june-2026-pp-120-121',
+  'sanguinary-guard-lightning-blade-white-dwarf-526-july-2026-p-94',
+  'warsmith-kravek-morne-white-dwarf-526-july-2026-p-124',
 ]);
 
 export const isGuide = (p: Preset): boolean => p.source.kind === 'elminiaturista' || p.source.kind === 'nrm' || MODEL_GUIDES.has(p.id);
