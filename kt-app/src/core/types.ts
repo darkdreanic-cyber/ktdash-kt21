@@ -41,7 +41,7 @@ export interface Ploy {
   name: string;
   kind: PloyKind;
   cp: number;
-  /** The cost as printed, when it is not a plain number, e.g. "1/2" or "0+". */
+  /** KT21: the cost as printed, when it is not a plain number, e.g. "1/2" or "0+". */
   cpText?: string;
   text: string;
   needsReview?: boolean;
@@ -180,7 +180,10 @@ export interface OperativeType<S, P> {
   /** KT18: specialisms the model can take. KT21: Spec Ops specialisms. */
   specialisms?: string[];
   baseSize?: number;
-  /** Team equipment/wargear ids this operative may take (KT18 wargear). Undefined = any. */
+  /**
+   * Ids of the team's equipment this operative may take: KT18 wargear; KT21 `equipment` and `campaign` of its team (the pack's own
+   * `campaign` is for everyone). Undefined = any.
+   */
   equipmentIds?: string[];
   needsReview?: boolean;
   notes?: string;
@@ -193,7 +196,7 @@ export interface FireTeam {
   archetypes?: string[];
   /** How many times this fire team may be picked. */
   max?: number;
-  /** Who is in it, as text from the source. */
+  /** KT21: who is in it, as text from the source. */
   composition?: string;
 }
 
@@ -211,6 +214,8 @@ export interface KillTeamBase<E extends Edition, S, P> {
   operatives: OperativeType<S, P>[];
   ploys: Ploy[];
   equipment: EquipmentItem<P>[];
+  /** KT21: the team's own Battle Honours and Rare Equipment, for campaigns only. */
+  campaign?: EquipmentItem<P>[];
   rules: RuleText[];
   tacOps?: TacOp[];
   needsReview?: boolean;
@@ -237,6 +242,10 @@ export interface DataPack {
   factions: Faction[];
   teams: AnyKillTeam[];
   universalEquipment?: EquipmentItem[];
+  /** KT21: Battle Honours, Battle Scars and Rare Equipment that every team shares, for campaigns only. */
+  campaign?: EquipmentItem[];
+  /** KT21: items no team is offered, because their rules are those of another edition. Kept so that a saved roster that has one can be read. */
+  unlisted?: EquipmentItem[];
   tacOps?: TacOp[];
   /** What the weapon rules mean; "_" in a name stands for the number, e.g. "Piercing _". */
   weaponRules?: { name: string; text: string }[];

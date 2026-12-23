@@ -49,8 +49,8 @@ export function weaponLines<P>(edition: Edition, { team, pack, op }: Unit): Weap
       label: w.profiles.length > 1 && own && own !== w.name ? `${w.name} - ${own}` : w.name,
     };
   });
-  // Off-board strikes carry no equipment
-  const equipment = !isTarget(op) ? [] : equipmentFor(team, pack).filter((e): e is EquipmentItem & { weapon: Weapon<P> } => !!e.weapon && (!op.equipmentIds || op.equipmentIds.includes(e.id)));
+  // Off-board strikes carry no equipment. The Rare Equipment of a KT21 campaign can be a weapon too
+  const equipment = !isTarget(op) ? [] : [...equipmentFor(team, pack), ...(team.campaign ?? [])].filter((e): e is EquipmentItem & { weapon: Weapon<P> } => !!e.weapon && (!op.equipmentIds || op.equipmentIds.includes(e.id)));
   // KTDash gives some equipment the id of a weapon on the datacard
   return uniqueIds([...(op.weapons as unknown as Weapon<P>[]).flatMap((w) => lines(w)), ...equipment.flatMap((e) => lines(e.weapon, EQUIPMENT))])
     .filter((l) => hasDice(edition, l.profile));

@@ -31,7 +31,10 @@ const getKillteam = loadOldPages();
 const data = parseKt21Data(source);
 const pack = convertKtdash21(data);
 const teams = pack.teams as Kt21Team[];
-const HONOUR = 'Battle Honour';
+/** What a team earns or finds between the games of a campaign, by the file's categories. Everything else is bought or chosen for a game. */
+const CAMPAIGN = /^(Battle Honour|Battle Scar|Rare Equipment)$/;
+/** Shared items that carry rules of Kill Team 2024: kept for rosters that have one, offered to nobody. */
+const UNLISTED = 'Universal Equipment';
 
 // ---------- the same facts, once from the old page and once from the app ----------
 
@@ -62,8 +65,20 @@ const newWeapon = (w: Weapon<Kt21WeaponProfile>) => [w.name, kindLetter(w), w.is
 
 const oldOps = (k: Raw): Raw[] => k.fireteams.flatMap((f: Raw) => f.operatives);
 const opLines = <T>(t: Kt21Team, line: (o: Kt21Operative) => T): T[] => t.operatives.map(line);
-const oldItems = (k: Raw): Raw[] => k.equipments.filter((e: Raw) => e.eqcategory !== HONOUR);
-const items = (t: Kt21Team) => t.equipment as EquipmentItem<Kt21WeaponProfile>[];
+const ownItems = (k: Raw): Raw[] => k.equipments.filter((e: Raw) => !e.u && e.killteamid !== 'ALL');
+/** A team's own items with the ids and the list they should have: numbered in the file's order first, then split. */
+function oldItems(k: Raw): Raw[] {
+  const own = ownItems(k);
+  const all = ids(own.map((e) => String(e.eqid)));
+  const listed = own.map((e, i): Raw => ({ ...e, id: all[i], list: CAMPAIGN.test(e.eqcategory) ? 'campaign' : 'equipment' }));
+  return [...listed.filter((e) => e.list === 'equipment'), ...listed.filter((e) => e.list === 'campaign')];
+}
+type Item = EquipmentItem<Kt21WeaponProfile>;
+const items = (t: Kt21Team): (Item & { list: string })[] => [
+  ...t.equipment.map((e) => ({ ...e, list: 'equipment' })), ...(t.campaign ?? []).map((e) => ({ ...e, list: 'campaign' })),
+];
+const oldItem = (e: Raw) => [e.eqname, e.eqcategory, e.eqpts, !!words(e.eqdescription)];
+const newItem = (e: EquipmentItem) => [e.name, e.category, e.costText ?? String(e.cost), !!words(e.text)];
 const oldEffect = (e: Raw) => [e.eqtype === 'Abiity' ? 'Ability' : e.eqtype, e.eqvar1, e.eqvar2].join(' / ');
 const newEffect = (e: EquipmentItem) => [e.effect?.type, e.effect?.target ?? '', e.effect?.change ?? ''].join(' / ');
 const oldPloys = (k: Raw): Raw[] => [...k.ploys.strat, ...k.ploys.tac];
@@ -103,15 +118,15 @@ const PARTS: [string, (k: Raw) => unknown[], (t: Kt21Team) => unknown[]][] = [
   ['ploys: ids, names and CP as printed',
     (k) => oldPloys(k).map((p) => [`${p.ploytype}-${p.ployid}`, p.ployname, p.CP, !!words(p.description)]),
     (t) => t.ploys.map((p: Ploy) => [p.id, p.name, p.cpText ?? String(p.cp), !!words(p.text)])],
-  ['equipment: ids, names, categories and EP as printed',
-    (k) => withIds(oldItems(k), 'eqid', (e) => [e.eqname, e.eqcategory, e.eqpts, !!words(e.eqdescription)]),
-    (t) => items(t).map((e) => [e.id, e.name, e.category, e.costText ?? String(e.cost), !!words(e.text)])],
+  ['equipment: the list it is in, ids, names, categories and EP as printed',
+    (k) => oldItems(k).map((e) => [e.list, e.id, ...oldItem(e)]),
+    (t) => items(t).map((e) => [e.list, e.id, ...newItem(e)])],
   ['equipment: effects',
-    (k) => oldItems(k).map((e) => [e.eqname, oldEffect(e)]),
-    (t) => items(t).map((e) => [e.name, newEffect(e)])],
+    (k) => oldItems(k).map((e) => [e.list, e.eqname, oldEffect(e)]),
+    (t) => items(t).map((e) => [e.list, e.name, newEffect(e)])],
   ['equipment: weapons, their kinds and profiles as printed',
-    (k) => oldItems(k).filter((e) => e.weapon).map((e) => [e.eqname, e.weapon.wepid, ...oldWeapon(e.weapon)]),
-    (t) => items(t).filter((e) => e.weapon).map((e) => [e.name, e.weapon!.id, ...newWeapon(e.weapon!)])],
+    (k) => oldItems(k).filter((e) => e.weapon).map((e) => [e.list, e.eqname, e.weapon.wepid, ...oldWeapon(e.weapon)]),
+    (t) => items(t).filter((e) => e.weapon).map((e) => [e.list, e.name, e.weapon!.id, ...newWeapon(e.weapon!)])],
   ['Tac Ops: ids, titles and numbers',
     (k) => k.tacops.map((o: Raw) => [o.tacopid, o.title, `${o.archetype} ${o.tacopseq}`, !!words(o.description)]),
     (t) => { const n = tacOpNumbers(t.tacOps!.map((o) => o.archetype)); return t.tacOps!.map((o, i) => [o.id, o.name, n[i], !!words(o.text)]); }],
@@ -161,31 +176,109 @@ test('kt21: the totals of the pack are those of data/kt21.js', () => {
   assert.deepEqual(pack.factions.map((f) => [f.id, f.name, words(f.description)]), data.factions.map((f: Raw) => [f.factionid, f.factionname, words(f.description)]));
 });
 
-/** Every item once, although the shared ones are listed by many teams. */
-function distinctItems(p: { teams: unknown[] }): EquipmentItem[] {
-  const seen = new Map<string, EquipmentItem>();
-  (p.teams as Kt21Team[]).forEach((x, i) => {
-    const raw = data.killteams[i].equipments as Raw[];
-    const carried = raw.filter((e) => p !== pack || (e.u ? data.universaleq[e.u] : e).eqcategory !== HONOUR);
-    assert.equal(carried.length, x.equipment.length, x.name);
-    x.equipment.forEach((e, n) => seen.set(carried[n].u ? `shared ${carried[n].u}` : `${x.id} ${e.id}`, e));
-  });
-  return [...seen.values()];
-}
-const isMod = (e: EquipmentItem) => /^(WepMod|OpMod)$/.test(e.effect?.type ?? '');
+const shared = Object.values(data.universaleq) as Raw[];
+const campaign = (pack.campaign ?? []) as Item[];
+const unlisted = (pack.unlisted ?? []) as Item[];
 
-test('kt21: all 186 equipment effects can be read; the 23 of Battle Honours still wait for a list of their own', () => {
-  // Battle Honours are not in the pack yet. Under another name they are, which shows that they convert too.
-  const renamed = structuredClone(data);
-  for (const e of [...renamed.killteams.flatMap((k: Raw) => k.equipments), ...Object.values(renamed.universaleq)] as Raw[]) {
-    if (e.eqcategory === HONOUR) e.eqcategory = 'Honour, renamed by the test';
+test('kt21: shared equipment is in the pack once, the items with Kill Team 2024 rules apart', () => {
+  const row = (e: Raw) => [e.eqid, ...oldItem(e), oldEffect(e), e.weapon ? [e.weapon.wepid, ...oldWeapon(e.weapon)] : ''];
+  const line = (e: Item) => [e.id, ...newItem(e), newEffect(e), e.weapon ? [e.weapon.id, ...newWeapon(e.weapon)] : ''];
+  assert.deepEqual(campaign.map(line), shared.filter((e) => CAMPAIGN.test(e.eqcategory)).map(row));
+  assert.deepEqual(unlisted.map(line), shared.filter((e) => e.eqcategory === UNLISTED).map(row));
+  assert.deepEqual(pack.universalEquipment, []);
+  // One list for all is right as long as the file gives every team the same campaign items
+  for (const k of data.killteams as Raw[]) {
+    const given = new Set(k.equipments.map((e: Raw) => e.u));
+    assert.deepEqual(campaign.filter((e) => !given.has(e.id)).map((e) => e.name), [], k.killteamname);
   }
-  const all = distinctItems(convertKtdash21(renamed));
-  assert.equal(all.length, 834 + 54);
-  assert.equal(all.filter(isMod).length, 186);
-  assert.deepEqual([...new Set(all.map((e) => e.effect?.type))].sort(), ['Ability', 'Action', 'OpMod', 'Weapon', 'Weapon,Action', 'WepMod']);
-  assert.equal(distinctItems(pack).filter(isMod).length, 186 - 23);
-  assert.ok(teams.every((x) => x.equipment.every((e) => e.category !== HONOUR)));
+});
+
+test('kt21: every item is in exactly one list', () => {
+  assert.deepEqual({
+    equipment: teams.flatMap((x) => x.equipment).length, campaign: teams.flatMap((x) => x.campaign ?? []).length,
+    sharedCampaign: campaign.length, unlisted: unlisted.length,
+  }, { equipment: 455, campaign: 379, sharedCampaign: 42, unlisted: 12 });
+  const isShared = new Set(shared.map((e) => e.eqid));
+  const sameId: string[] = [];
+  for (const [i, x] of teams.entries()) {
+    const all = items(x).map((e) => e.id);
+    assert.equal(new Set(all).size, all.length, `${x.name}: an id twice`);
+    assert.deepEqual([...all].sort(), ids(ownItems(data.killteams[i]).map((e) => e.eqid)).sort(), x.name);
+    assert.deepEqual(items(x).map((e) => e.name).sort(), ownItems(data.killteams[i]).map((e) => e.eqname).sort(), `${x.name}: its own items only`);
+    for (const e of items(x)) if (isShared.has(e.id)) sameId.push(`${x.name} ${e.id}: ${e.name}, shared: ${campaign.find((c) => c.id === e.id)?.name}`);
+  }
+  assert.equal(isShared.size, 54);
+  assert.deepEqual([...campaign, ...unlisted].map((e) => e.id).sort(), [...isShared].sort());
+  // The file gives two teams an item of their own with the id of a shared one. An id saved in a roster can mean either
+  assert.deepEqual(sameId, ['Mandrakes RE-SS: Spirit Syphon, shared: Seeker Spirit', 'Hierotek Circle RE-RB: Resurrection Beam, shared: Rending Blade']);
+});
+
+test('kt21: the special choices of nine teams keep their category', () => {
+  const special = teams.flatMap((x) => x.equipment.filter((e) => e.category !== 'Equipment').map((e) => `${x.name}: ${e.category}`));
+  const count: Record<string, number> = {};
+  for (const s of special) count[s] = (count[s] ?? 0) + 1;
+  assert.deepEqual(count, {
+    'Exaction Squad: Attack Pattern': 3, 'Inquisitorial Agents: Consecrated Tome': 4, 'Intercession Squad: Chapter Tactic': 12,
+    'Phobos Strike Team: Custom Bolt Carbine': 6, 'Chaos Cult: Accursed Gift': 12, 'Gellerpox Infected: Engineered': 6,
+    'Legionaries: Chaos Blessing': 5, 'Warp Coven: Discipline': 3, 'Warp Coven: Boon Of Tzeentch': 9, 'Hierotek Circle: Cryptek Action': 6,
+  });
+});
+
+test('kt21: all 186 equipment effects can be read', () => {
+  const lists = { equipment: teams.flatMap((x) => x.equipment), campaign: teams.flatMap((x) => x.campaign ?? []), sharedCampaign: campaign, unlisted };
+  const isMod = (e: EquipmentItem) => /^(WepMod|OpMod)$/.test(e.effect?.type ?? '');
+  assert.deepEqual(Object.fromEntries(Object.entries(lists).map(([k, l]) => [k, (l as EquipmentItem[]).filter(isMod).length])),
+    { equipment: 101, campaign: 68, sharedCampaign: 17, unlisted: 0 }); // 186
+  assert.deepEqual([...new Set(Object.values(lists).flatMap((l) => (l as EquipmentItem[]).map((e) => e.effect?.type)))].sort(),
+    ['Ability', 'Action', 'OpMod', 'Weapon', 'Weapon,Action', 'WepMod']);
+});
+
+test('kt21: each operative knows which equipment of its team it may take', () => {
+  // The rule of the old roster editor: $scope.initEditOp in js/app.js, forOp() in js/specops.js
+  const forOp = (op: Raw, e: Raw) => (e.fireteamid === op.fireteamid && (e.opid === op.opid || e.opid === '')) || (e.fireteamid === '' && e.opid === '');
+  const limited: string[] = [];
+  let operatives = 0;
+  (data.killteams as Raw[]).forEach((k, i) => {
+    const own = ownItems(k);
+    const all = ids(own.map((e) => e.eqid));
+    const has = own.some((e) => e.fireteamid || e.opid);
+    if (has) limited.push(k.killteamname);
+    const ops = k.fireteams.flatMap((f: Raw) => f.operatives.map((o: Raw) => ({ fireteamid: f.fireteamid, opid: o.opid })));
+    ops.forEach((op: Raw, n: number) => {
+      const o = teams[i].operatives[n];
+      if (has) operatives++;
+      assert.deepEqual(o.equipmentIds, has ? all.filter((_, j) => forOp(op, own[j])) : undefined, `${k.killteamname}: ${o.name}`);
+    });
+  });
+  assert.equal(limited.length, 28);
+  assert.equal(operatives, 309);
+  assert.ok(shared.every((e) => !e.fireteamid && !e.opid), 'a shared item with a limit needs a place to say so');
+  // One team with one fire team, where the pack does not name the fire team of an operative, and one with several
+  const mayTake = (team: string, op: string) => {
+    const x = teams.find((y) => y.name === team)!;
+    const o = x.operatives.find((y) => y.name === op)!;
+    return x.equipment.filter((e) => e.weapon && o.equipmentIds!.includes(e.id)).map((e) => e.name);
+  };
+  assert.ok(!mayTake('Warp Coven', 'Tzaangor Fighter').some((e) => /Discipline/.test(e)));
+  assert.deepEqual(mayTake('Chaos Daemons', 'Bloodletter Fighter'), ['Ritual Dagger', 'Scorched Skull']);
+});
+
+// As in "rules: no edition uses the terms of another" (rules.test.ts), which reads the Rules pages only
+const OTHER_EDITIONS = /\b(counteract\w*|Crit Ops?|control range|battle rounds?|flesh wounds?|injury rolls?|out of action|nerve tests?)\b/i;
+
+test('kt21: no team is offered anything of Kill Team 2024', () => {
+  assert.ok(read('./rules.test.ts').includes(`kt21: ${OTHER_EDITIONS},`), 'the terms in rules.test.ts changed: copy them here');
+  assert.ok(unlisted.some((e) => OTHER_EDITIONS.test(e.text)), 'the pattern still finds what it is for');
+  const shown = teams.flatMap((x) => [
+    ...items(x).map((e) => [e.name, e.text]), ...x.ploys.map((p) => [p.name, p.text]), ...x.tacOps!.map((o) => [o.name, o.text]),
+    ...x.operatives.flatMap((o) => o.abilities.map((a) => [a.name, a.text])),
+  ].map(([name, text]) => [x.name, name, text]));
+  const mixed = [...shown, ...campaign.map((e) => ['shared', e.name, e.text])].filter(([, name, text]) => OTHER_EDITIONS.test(name) || OTHER_EDITIONS.test(text));
+  // Kill Team 2021 has a Tac Op of that name: it is about their Breach and Clear ability, not about the action of Kill Team 2024
+  assert.deepEqual(mixed.map(([team, name]) => `${team}: ${name}`), ['Imperial Navy Breachers: Counteract']);
+  // Those terms are in 5 of the 12 items only, so look for the items themselves too
+  const offered = [...teams.flatMap(items), ...campaign, ...(pack.universalEquipment ?? [])];
+  assert.deepEqual(offered.filter((e) => e.category === UNLISTED || e.id.startsWith('UE-')).map((e) => e.name), []);
 });
 
 test('kt21: a printed dash is a dash, and a 0 stays a 0', () => {
@@ -212,8 +305,7 @@ const PARENTS = ['factionid', 'killteamid', 'fireteamid', 'opid', 'wepid'];
 const FIELDS: Record<string, { rows: Raw[]; read: string[]; leftOut: string[] }> = (() => {
   const kts = data.killteams as Raw[];
   const ops = kts.flatMap(oldOps);
-  const shared = Object.values(data.universaleq) as Raw[];
-  const equipment = [...kts.flatMap((k) => k.equipments.filter((e: Raw) => !e.u)), ...shared] as Raw[];
+  const equipment = [...kts.flatMap(ownItems), ...shared];
   const weapons = [...ops.flatMap((o) => o.weapons), ...equipment.filter((e) => e.weapon).map((e) => e.weapon)] as Raw[];
   return {
     file: { rows: [data], read: ['source', 'factions', 'killteams', 'universaleq', 'tacops', 'portraits', 'portraitRenames'], leftOut: ['edition', 'captures', 'bookOrder'] },
@@ -226,7 +318,7 @@ const FIELDS: Record<string, { rows: Raw[]; read: string[]; leftOut: string[] }>
     ability: { rows: ops.flatMap((o) => o.abilities), read: ['abilityid', 'title', 'description'], leftOut: [] },
     action: { rows: ops.flatMap((o) => o.uniqueactions), read: ['uniqueactionid', 'title', 'description', 'AP'], leftOut: [] },
     ploy: { rows: kts.flatMap(oldPloys), read: ['ployid', 'ployname', 'CP', 'description'], leftOut: ['ploytype'] },
-    equipment: { rows: equipment, read: ['eqid', 'eqname', 'eqdescription', 'eqpts', 'eqtype', 'eqvar1', 'eqvar2', 'eqcategory', 'weapon'], leftOut: ['eqseq', 'eqvar3', 'eqvar4'] },
+    equipment: { rows: equipment, read: ['eqid', 'eqname', 'eqdescription', 'eqpts', 'eqtype', 'eqvar1', 'eqvar2', 'eqcategory', 'fireteamid', 'opid', 'weapon'], leftOut: ['eqseq', 'eqvar3', 'eqvar4'] },
     tacop: { rows: Object.values(data.tacops), read: ['tacopid', 'archetype', 'title', 'description'], leftOut: ['tacopseq', 'edition'] },
   };
 })();
