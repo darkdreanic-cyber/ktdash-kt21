@@ -178,7 +178,7 @@ export function DiceScreen({ edition }: { edition: Edition }) {
       <div className="container">
         {HOSTED && edition === 'kt21' && (
           <p className="pt-2 m-0 mx-auto" style={{ maxWidth: 720 }}>
-            Shooting and fighting odds with the KT21 weapon rules. Everything else for Kill Team 2021 is on the KTDash pages:{' '}
+            Shooting and fighting odds with the KT21 weapon rules. Everything else for Kill Team 2021:{' '}
             <a href={pageHref({ edition, page: 'factions' })}>Factions</a>, <a href={pageHref({ edition, page: 'rosters' })}>My Rosters</a>,{' '}
             <a href={pageHref({ edition, page: 'dashboard' })}>Dashboard</a> and <a href={pageHref({ edition, page: 'rules' })}>Rules</a>.
           </p>

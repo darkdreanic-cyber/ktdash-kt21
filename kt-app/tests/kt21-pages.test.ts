@@ -192,6 +192,8 @@ function open(address: string, { shipped, canTry, stored, trial, also = [], stor
 
 const ALL_NEW: Shipped = { rules: true, factions: true };
 const OFF: Shipped = { rules: false, factions: false };
+/** Rules has moved and Factions has not: what js/kt21-pages.js commits. Only the first test follows the file itself. */
+const RULES_ON: Shipped = { rules: true, factions: false };
 const site = (path: string) => `https://example.test/${path}`;
 
 // The real ids: every faction and kill team of data/kt21.js, every rule and section of js/rules.js
@@ -210,24 +212,35 @@ function ruleKeys(): string[] {
   return sections.flatMap((s) => [s.id, ...s.items.map((i) => i.key)]);
 }
 
-test('kt21 pages: nothing is turned on yet', () => {
-  assert.match(SOURCE, /shipped = \{ rules: false, factions: false \}/);
-  assert.deepEqual({ ...open('index.html').pages.shipped }, { rules: false, factions: false });
-  assert.equal(open('index.html').pages.KEY, KEY);
+// The one test that follows what is committed in `shipped`. Turning a page on, or back off, changes its name and its first line.
+test('kt21 pages: as committed, Rules is turned on and Factions is not', () => {
+  const now = RULES_ON;
+  assert.ok(SOURCE.includes(`\tvar shipped = { rules: ${now.rules}, factions: ${now.factions} };\n`), 'the line of shipped in js/kt21-pages.js');
+  const { pages, kept } = open('index.html');
+  assert.deepEqual({ ...pages.shipped }, now);
+  assert.equal(pages.KEY, KEY);
+  // As a visitor gets it: no choice made, nothing on trial, nothing stored
+  assert.deepEqual([pages.isNew('rules'), pages.isNew('factions'), pages.onTrial('rules'), pages.onTrial('factions'), kept.size], [now.rules, now.factions, false, false, 0]);
 });
 
-test('kt21 pages: as committed, no old page sends anyone anywhere, changes its address or stores anything', () => {
-  for (const page of OLD_PAGES) {
-    for (const rest of ['', '#cover', '?fa=IMP', '?fa=IMP&kt=KAS']) {
-      for (const stored of [undefined, 'old', 'new']) {
-        for (const storage of ['works', 'blocked', 'refuses'] as const) {
-          const { replaced, rewritten, kept } = open(page + rest, { stored, storage });
-          assert.deepEqual([replaced, rewritten], [[], []], page + rest);
-          assert.equal(kept.get(KEY), stored);
+test('kt21 pages: an old page whose new one is not shipped sends no one anywhere, changes no address and stores nothing', () => {
+  let cases = 0;
+  for (const shipped of [OFF, RULES_ON]) {
+    // With Rules shipped the other four still stay: Factions has not moved
+    for (const page of OLD_PAGES.filter((p) => !shipped.rules || p !== 'rules.html')) {
+      for (const rest of ['', '#cover', '?fa=IMP', '?fa=IMP&kt=KAS']) {
+        for (const stored of [undefined, 'old', 'new']) {
+          for (const storage of ['works', 'blocked', 'refuses'] as const) {
+            cases++;
+            const { replaced, rewritten, kept } = open(page + rest, { shipped, stored, storage });
+            assert.deepEqual([replaced, rewritten], [[], []], page + rest);
+            assert.deepEqual([...kept], stored === undefined ? [] : [[KEY, stored]], page + rest);
+          }
         }
       }
     }
   }
+  assert.equal(cases, (5 + 4) * 4 * 3 * 3);
 });
 
 test('kt21 pages: each old page loads the script first, before anything that takes time', () => {
@@ -412,11 +425,16 @@ test('kt21 pages: once the old page is the right one, old=1 and only old=1 leave
     ['/faction.html?fa=IMP&old=1', 'faction.html?fa=IMP'],
   ];
   for (const [from, to] of cases) {
-    assert.deepEqual(open(from).rewritten, [site(to)], from);
+    assert.deepEqual(open(from, { shipped: OFF }).rewritten, [site(to)], from);
     assert.deepEqual(open(from, { shipped: ALL_NEW, stored: 'old' }).rewritten, [site(to)], from);
+    // Rules shipped, Factions not: a Factions page is the page they get anyway, the Rules page only for who chose Old
+    const rules = from.includes('rules');
+    assert.deepEqual(open(from, { shipped: RULES_ON }).rewritten, rules ? [] : [site(to)], from);
+    assert.deepEqual(open(from, { shipped: RULES_ON, stored: 'old' }).rewritten, [site(to)], from);
   }
   for (const from of ['rules.html?old=0', 'rules.html?old', 'rules.html?old=11', 'rules.html?bold=1', 'rules.html#old=1']) {
-    assert.deepEqual(open(from).rewritten, [], from);
+    assert.deepEqual(open(from, { shipped: OFF }).rewritten, [], from);
+    assert.equal(open(from, { shipped: RULES_ON }).replaced.length, 1, from);
     assert.equal(open(from, { shipped: ALL_NEW }).replaced.length, 1, from);
   }
 });
@@ -432,9 +450,10 @@ const STATES: Shipped[] = [
   { rules: false, factions: false }, { rules: true, factions: false }, { rules: false, factions: true }, ALL_NEW,
 ];
 
-test('kt21 pages in the app: as committed, every pill and menu entry leads where it led before the switch', () => {
-  // Written down by hand from App.tsx as it was before the switch: change a line only when a page moves on purpose
-  const pill: [from: string, to: string][] = [
+test('kt21 pages in the app: every pill and menu entry leads where it led before the switch, but for Rules once it has moved', () => {
+  // Written down by hand from App.tsx as it was before the switch: change a line only when a page moves on purpose.
+  // `rules` is where Rules leads: the one entry that has moved.
+  const table = (rules: string): [from: string, to: string][] => [
     ['', '../index.html'], // also from the maps, which show home there
     ['factions', '../compendium.html'],
     ['faction/IMP', '../compendium.html'],
@@ -444,8 +463,8 @@ test('kt21 pages in the app: as committed, every pill and menu entry leads where
     ['roster/abc', '../rosters.html'],
     ['dashboard', '../dashboard.html'],
     ['dashboard/abc', '../dashboard.html'],
-    ['rules', '../rules.html'],
-    ['rules/cover', '../rules.html'],
+    ['rules', rules],
+    ['rules/cover', rules], // the pill keeps the page, not the rule
     ['settings', '../settings.html'],
     ['settings/data', '../settings.html'],
     ['dice', '#kt21/dice'],
@@ -455,24 +474,34 @@ test('kt21 pages in the app: as committed, every pill and menu entry leads where
     ['scheme/abc', '#kt21/scheme/abc'],
     ['scheme/abc/guide', '#kt21/scheme/abc/guide'],
   ];
-  for (const from of ['kt18', 'kt24']) {
-    for (const [address, to] of pill) {
-      assert.equal(addressOf(inEdition(parseHash(`#${from}/${address}`)!, 'kt21'), hosted()), to, `${from}/${address}`);
+  const states: [note: string, app: ReturnType<typeof hosted>, rules: string][] = [
+    ['nothing shipped', hosted(OFF), '../rules.html'],
+    ['Rules shipped', hosted(RULES_ON), '#kt21/rules'],
+    ['Rules shipped, New chosen', hosted(RULES_ON, 'new'), '#kt21/rules'],
+    ['Rules shipped, Old chosen', hosted(RULES_ON, 'old'), '../rules.html'],
+    ['Rules shipped, Old chosen, storage blocked', hosted(RULES_ON, 'old', 'blocked'), '#kt21/rules'],
+    ['Rules shipped, a trial left on', hosted(RULES_ON, undefined, undefined, '1'), '#kt21/rules'],
+  ];
+  for (const [note, app, rules] of states) {
+    for (const from of ['kt18', 'kt24']) {
+      for (const [address, to] of table(rules)) {
+        assert.equal(addressOf(inEdition(parseHash(`#${from}/${address}`)!, 'kt21'), app), to, `${note}: ${from}/${address}`);
+      }
     }
-  }
 
-  const menu: Partial<Record<Page, string>> = {
-    factions: '../compendium.html', dashboard: '../dashboard.html', rosters: '../rosters.html', paint: '#kt21/paint',
-    maps: '../maps.html#kt21', rules: '../rules.html', dice: '#kt21/dice', settings: '../settings.html',
-  };
-  for (const [page, to] of Object.entries(menu)) assert.equal(addressOf(kt21(page as Page), hosted()), to, page);
-  assert.equal(addressOf(kt21('dashboard', 'abc'), hosted()), '../dashboard.html', 'the old dashboard takes no game id');
+    const menu: Partial<Record<Page, string>> = {
+      factions: '../compendium.html', dashboard: '../dashboard.html', rosters: '../rosters.html', paint: '#kt21/paint',
+      maps: '../maps.html#kt21', rules, dice: '#kt21/dice', settings: '../settings.html',
+    };
+    for (const [page, to] of Object.entries(menu)) assert.equal(addressOf(kt21(page as Page), app), to, `${note}: ${page}`);
+    assert.equal(addressOf(kt21('dashboard', 'abc'), app), '../dashboard.html', 'the old dashboard takes no game id');
 
-  for (const edition of ['kt18', 'kt24'] as const) {
-    for (const page of Object.keys(menu) as Page[]) {
-      assert.equal(addressOf({ edition, page }, hosted()), page === 'maps' ? `../maps.html#${edition}` : `#${edition}/${page}`);
+    for (const edition of ['kt18', 'kt24'] as const) {
+      for (const page of Object.keys(menu) as Page[]) {
+        assert.equal(addressOf({ edition, page }, app), page === 'maps' ? `../maps.html#${edition}` : `#${edition}/${page}`, note);
+      }
+      assert.equal(addressOf({ edition, page: 'dashboard', id: 'abc' }, app), `#${edition}/dashboard/abc`, note);
     }
-    assert.equal(addressOf({ edition, page: 'dashboard', id: 'abc' }, hosted()), `#${edition}/dashboard/abc`);
   }
 });
 
@@ -510,7 +539,7 @@ test('kt21 pages in the app: every rule, faction and kill team has the same addr
     const app = appAddress(at.pathname, at.search, at.hash);
     assert.equal(app, `app/index.html${routeHref(route)}`);
     assert.equal(oldPage(parseHash(app.slice(app.indexOf('#')))!), old);
-    assert.equal(addressOf(route, hosted()), `../${old}`);
+    assert.equal(addressOf(route, hosted(OFF)), `../${old}`);
     assert.equal(addressOf(route, hosted(ALL_NEW)), routeHref(route));
     assert.equal(addressOf(route, hosted(ALL_NEW, 'old')), `../${old}`);
   };
@@ -575,8 +604,10 @@ test('kt21 pages in the app: whoever is sent to an old page stays there', () => 
         }
       }
     }
-    // The old page takes old=1 out of its address again
-    assert.deepEqual(open(address).rewritten, [site(oldPage(route))], address);
+    // The old page takes old=1 out of its address again, unless it is still a new page for this visitor
+    assert.deepEqual(open(address, { shipped: OFF }).rewritten, [site(oldPage(route))], address);
+    assert.deepEqual(open(address, { shipped: ALL_NEW, stored: 'old' }).rewritten, [site(oldPage(route))], address);
+    assert.deepEqual(open(address, { shipped: ALL_NEW }).rewritten, [], address);
   }
   // These never hand over and don't clean their address, so they get no old=1
   for (const page of ['home', 'rosters', 'roster', 'dashboard', 'maps', 'settings'] as const) {
@@ -664,7 +695,7 @@ function noControls(made: MadePage, note: string) {
 test('kt21 pages, controls: none while nothing is shipped', () => {
   for (const page of OLD_PAGES) {
     for (const stored of [undefined, 'old', 'new']) {
-      const { made, kept } = load(`${page}?old=1`, { stored });
+      const { made, kept } = load(`${page}?old=1`, { ...TRIED, stored });
       noControls(made, page);
       // Settings waits for five taps on its title, because a page can be tried on one device (see the trial below)
       const settings = page === 'settings.html';
@@ -1031,4 +1062,128 @@ test('kt21 pages, trial: the script names two keys of its own and none that a vi
   assert.deepEqual([...SOURCE.matchAll(/['"`](ktdash[^'"`]*)['"`]/g)].map((m) => m[1]).filter((k, i, all) => all.indexOf(k) === i), [KEY, TRIAL_KEY]);
   for (const word of ['ktdash21', 'kt-app.', 'indexedDB', 'sessionStorage', 'document.cookie', 'innerHTML']) assert.ok(!SOURCE.includes(word), word);
   assert.deepEqual([...SOURCE.matchAll(/localStorage\.(\w+)/g)].map((m) => m[1]), ['getItem', 'setItem', 'getItem', 'setItem', 'removeItem']);
+});
+
+// Rules is on for everyone (WP-35). These bring their own state, as the trial's tests do.
+
+/** Every link to the old Rules page in the old pages' own files: [file, the key after #]. */
+function linksToRules(): [file: string, key: string][] {
+  const pages = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html'));
+  return pages.flatMap((file) => [...read(file).matchAll(/href="rules\.html(?:#([^"]*))?"/g)].map((m): [string, string] => [file, m[1] ?? '']));
+}
+
+test('kt21 pages, Rules on: both halves agree for every rule, whatever the device has stored, and the Factions pages stay', () => {
+  const keys = ruleKeys();
+  assert.equal(keys.length, 181);
+  let cases = 0;
+  // A damaged choice counts as none: only the exact word old keeps the old page
+  for (const stored of [...CHOICES, '', 'OLD', '{']) for (const trial of [undefined, '1', '0']) for (const storage of ['works', 'blocked', 'refuses'] as const) {
+    cases++;
+    const app = hosted(RULES_ON, stored, storage, trial);
+    const moved = !(storage === 'works' && stored === 'old');
+    const device = { shipped: RULES_ON, stored, trial, storage };
+    const held = [...(stored === undefined ? [] : [[KEY, stored]]), ...(trial === undefined ? [] : [[TRIAL_KEY, trial]])];
+    for (const route of [kt21('rules'), ...keys.map((key) => kt21('rules', key))]) {
+      const old = oldPage(route);
+      const note = `${old} ${stored} ${trial} ${storage}`;
+      assert.equal(isHere(route, true, app.isNew), moved, note);
+      assert.equal(addressOf(route, app), moved ? routeHref(route) : `../${old}`, note);
+      // The old address: one hand-over to the same rule, or none
+      const direct = open(old, device);
+      assert.deepEqual([direct.replaced, direct.rewritten], [moved ? [site(`app/index.html${routeHref(route)}`)] : [], []], note);
+      // Sent there by the app, or by an address with old=1: never handed back, and old=1 goes only for who chose Old
+      const sent = open(oldPage(route, true), device);
+      assert.deepEqual([sent.replaced, sent.rewritten], [[], moved ? [] : [site(old)]], note);
+      assert.deepEqual([[...direct.kept], [...sent.kept]], [held, held], note); // nothing is stored on the way
+    }
+    for (const route of [kt21('factions'), kt21('faction', 'IMP'), kt21('team', 'IMP-KAS')]) {
+      assert.equal(isHere(route, true, app.isNew), false, route.page);
+      assert.equal(addressOf(route, app), `../${oldPage(route)}`, route.page);
+      assert.deepEqual(open(oldPage(route), device).replaced, [], route.page);
+    }
+  }
+  assert.equal(cases, 54);
+  // From disk the old page stays, and so does a copy of the site without the script in the app
+  assert.deepEqual(open('file:///C:/ktdash/rules.html#cover', { shipped: RULES_ON }).replaced, []);
+  assert.equal(isHere(kt21('rules', 'cover'), true, () => false), false);
+});
+
+test('kt21 pages, Rules on: every link to the Rules page on the old pages opens a rule the new page has', () => {
+  const links = linksToRules();
+  const plain = links.filter(([, key]) => !key).map(([file]) => file);
+  // The menu of thirteen pages, the tile of the home page and one sentence of About & Help
+  assert.deepEqual(plain.sort(), [
+    'about.html', 'about.html', 'compendium.html', 'dashboard.html', 'faction.html', 'gallery.html', 'index.html', 'index.html', 'killteam.html',
+    'maps.html', 'name.html', 'roster.html', 'rosters.html', 'rules.html', 'settings.html',
+  ]);
+  const keyed = links.filter(([, key]) => key);
+  assert.ok(keyed.every(([file]) => file === 'about.html'));
+  assert.deepEqual(keyed.map(([, key]) => key), [
+    'first-game', 'line-of-sight', 'tokens', 'critical-ops', 'sentries', 'killzone-terrain', 'killzone-register', 'jungle', 'spec-ops', 'allied-games',
+    'house-rules', 'spec-ops',
+  ]);
+  for (const [file, key] of links) {
+    const { replaced } = open(`rules.html${key && `#${key}`}`, { shipped: RULES_ON });
+    assert.deepEqual(replaced, [site(`app/index.html#kt21/rules${key && `/${key}`}`)], `${file} ${key}`);
+    const route = parseHash(replaced[0].slice(replaced[0].indexOf('#')))!;
+    assert.deepEqual([route.edition, route.page, route.id], ['kt21', 'rules', key || undefined]);
+    if (key) assert.ok(findRule(KT21_RULES, key), `${file}: ${key} is in the app's rules`);
+  }
+});
+
+test('kt21 pages, Rules on: the old Rules page stays published and kept for offline use, with the way back to it', () => {
+  const list = /var CORE = (\[[\s\S]*?\]);/.exec(read('sw.js'));
+  assert.ok(list, 'CORE found in sw.js');
+  const core = JSON.parse(list[1]) as string[];
+  for (const file of ['rules.html', 'js/rules.js', 'css/rules.css', 'js/kt21-pages.js', 'settings.html', 'app/index.html']) {
+    assert.equal(core.filter((f) => f === file).length, 1, file);
+    assert.ok(read(file).length > 0, file);
+  }
+  // The old page is still a page of its own: it draws its rules itself
+  assert.match(read('rules.html'), /<div id="rulesContent" ng-non-bindable>/);
+  assert.match(read('rules.html'), /<script src="js\/rules\.js"><\/script>/);
+  // The way back and the choice: the line under the new page's title, and the setting
+  assert.match(read('kt-app/src/ui/screens/Rules.tsx'), /<TitleBar icon="book">Rules<\/TitleBar>\s*<OldPageLink \/>/);
+  const { made, kept } = load('settings.html', { shipped: RULES_ON });
+  assert.equal(made.block.hidden, false);
+  assert.equal(marked(made), 'new');
+  made.fire('click', made.oldButton);
+  assert.deepEqual([...kept], [[KEY, 'old']]);
+});
+
+test('kt21 pages, Rules on: nothing says "not finished" any more, and the trial has nothing left to offer', () => {
+  const tried: Shipped = { rules: true, factions: false }; // `canTry` as it is committed: it need not change when a page ships
+  // A device that never tried: no setting of the trial, however it is asked for
+  for (const address of ['settings.html', 'settings.html?try=1']) {
+    const { made, kept } = load(address, { shipped: RULES_ON, canTry: tried });
+    assert.equal(made.title.taps.length, 0, address);
+    tap(made, 6);
+    assert.equal(theTrial(made), null, address);
+    assert.equal(made.block.hidden, false, address);
+    assert.equal(kept.size, 0, address);
+  }
+  // A device that left the trial on: the new page is not "on trial" there either, and both lines use the usual words
+  for (const stored of CHOICES) {
+    const on = { shipped: RULES_ON, canTry: tried, trial: '1', stored };
+    const { pages } = open('app/index.html#kt21/rules', on);
+    assert.deepEqual([pages.trying(), pages.onTrial('rules'), pages.isNew('rules')], [true, false, stored !== 'old'], stored);
+    theLine(load('rules.html?old=1#cover', on).made, 'This is the old page. Try the new page');
+    const settings = load('settings.html', on);
+    assert.equal(theTrial(settings.made)?.marked, 'on');
+    settings.made.fire('click', theTrial(settings.made)!.off);
+    assert.deepEqual([...settings.kept], stored === undefined ? [] : [[KEY, stored]]);
+    assert.equal(settings.reloaded.length, 1);
+  }
+  // The new page's own line takes its words from onTrial, which is false for a shipped page
+  const line = read('kt-app/src/ui/components/OldPageLink.tsx');
+  assert.match(line, /const trial = window\.KT21Pages\?\.onTrial\?\.\(switchOf\(route\.page\)\) \?\? false;/);
+  assert.match(line, /\{trial \? 'This page is not finished\. You are trying it on this device\.' : 'This page is new\.'\}/);
+});
+
+test('kt21 pages, Rules on: the dice calculator no longer says that Rules is on the KTDash pages', () => {
+  const screen = read('kt-app/src/ui/screens/Rules.tsx');
+  assert.ok(!screen.includes('is on the KTDash pages'));
+  assert.match(screen, /Shooting and fighting odds with the KT21 weapon rules\. Everything else for Kill Team 2021:\{' '\}/);
+  // Its four links still go through the switch, so each leads to the page a visitor gets
+  for (const page of ['factions', 'rosters', 'dashboard', 'rules']) assert.ok(screen.includes(`<a href={pageHref({ edition, page: '${page}' })}>`), page);
 });

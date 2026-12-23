@@ -15,9 +15,10 @@
  * trial is on. To let a page be tried, set its entry in `canTry` to true, and only once the app shows something
  * for it on the published site.
  *
- * To put an old page back for everyone: set its entry in `shipped` to false, run
- * node kt-app/scripts/site-sw.ts, and commit both files (this one and sw.js). Visitors get it on
- * their second visit.
+ * To put an old page back for everyone: set its entry in `shipped` to false, and say so in the first test of
+ * kt-app/tests/kt21-pages.test.ts (its name and its first line; no other test follows this file). At the release,
+ * run node kt-app/scripts/site-sw.ts and commit sw.js too. The app need not be built again. Visitors get it on their
+ * second visit; until then "Use the old page" under the new page's title works at once, on each device.
  *
  * It has to be the first script in the <head> of the old pages, so that they hand over before they
  * load the game data. An address with old=1 never hands over: whatever sends people from the app to
@@ -28,8 +29,8 @@
 
 	var KEY = 'ktdash.kt21-pages';
 	var TRIAL_KEY = 'ktdash.kt21-trial';
-	var shipped = { rules: false, factions: false };
-	// Built, showing something, and not yet in `shipped`: such a page can be tried on one device (see the header)
+	var shipped = { rules: true, factions: false };
+	// Built and showing something: such a page can be tried on one device until it is in `shipped`, where its entry here does nothing (see the header)
 	var canTry = { rules: true, factions: false };
 	// compendium, faction and killteam link to each other, so they move together
 	var PAGES = { rules: 'rules', compendium: 'factions', faction: 'factions', killteam: 'factions' };
