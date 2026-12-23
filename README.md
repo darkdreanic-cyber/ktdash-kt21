@@ -1,9 +1,12 @@
-# KTDash KT21
+# KTDash
 
-An unofficial Kill Team 2021 roster builder and game dashboard: a static, offline-capable
-version of KTDash limited to the 2021 edition of the game.
+An unofficial Kill Team companion for the 2018, 2021 and 2024 editions: kill teams, rosters, a game
+dashboard, rules, maps, a dice calculator and painting recipes. A static site that also works offline.
+It began as a Kill Team 2021 copy of vjosset's KTDash.
 
 **Open it: https://darkdreanic-cyber.github.io/ktdash-kt21/**
+
+Factions, My Rosters, Dashboard, Names, Spec Ops and Rules below are the Kill Team 2021 pages.
 
 - **Factions**: browse 55 kill teams with their operatives, weapons, abilities, ploys,
   equipment and Tac Ops.
@@ -27,7 +30,7 @@ version of KTDash limited to the 2021 edition of the game.
   editions, laid out like KTDash, and a dice calculator for all three: pick the attacker, the weapon and the target.
   Each has its own Rules page like the one above, with the updates and expansions of that edition (Elites, Commanders
   and Arena for KT18; close quarters for KT24). The KT24 data is
-  [KTDash](https://ktdash.app) data by vjosset. Kill Team 2021 stays in the pages above.
+  [KTDash](https://ktdash.app) data by vjosset. The Kill Team 2021 pages above move into this section one at a time.
 - **Painting** (`app/index.html#kt21/paint`): colour schemes with step-by-step recipes for Warhammer 40,000 factions, their subfactions and kill
   teams, many of them from White Dwarf, with their source and a picture of an example model. **Painting Guides** has the recipes for single models
   (those of Elminiaturista, NRM Paint and others), also by part or effect: power weapons, faces, glow, bases and so on. Load
@@ -37,8 +40,9 @@ version of KTDash limited to the 2021 edition of the game.
 - Rosters and photos are saved in your browser only; nothing is uploaded. Use Settings,
   Backup & Restore, Save Backup File to keep a copy. The KT18 & KT24 section and the colour schemes
   have their own backup, under its Settings.
-- After the first visit the site also works without a connection, and Edge or Chrome can
-  install it as an app.
+- After the first visit the site also works without a connection. On an iPhone or iPad, add it to your Home
+  Screen from Safari before you build rosters: Safari can delete what a website has saved. About & Help
+  shows the steps. Edge or Chrome can install it as an app.
 
 Some kill teams were never archived in their 2021 form and are missing, among them
 Vespid Stingwings and Tempestus Aquilons.
@@ -54,12 +58,16 @@ from the BSData BattleScribe catalogues (https://github.com/BSData). The photos 
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
 SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). Most paint colours are measured from the
 swatches of Stahly (https://taleofpainters.com/paint-swatches/); the others come from the makers' charts and the databases miniature-paints by Rick Fleuren (MIT), Paint Commons (CC0), Paintdex (MIT) and Hobby Desk
-by Alex Parlett (CC BY 4.0, adapted); see `kt-app/NOTICE.md`.
+by Alex Parlett (CC BY 4.0, adapted). The community maps are by Squad-Games (https://www.squad-games.net/downloads,
+CC BY 4.0, adapted), Turning Point Tactics, Can You Roll a Crit? (CYRAC) and New England Kill Team. Details of both:
+`kt-app/NOTICE.md`.
 
 Kill Team and Warhammer 40,000 are trademarks of Games Workshop. This is an unofficial fan
 tool, not endorsed by Games Workshop; you need the official rules to play.
 
-This repository holds the built KTDash pages, and the source of the KT18 & KT24 section in `kt-app/`.
-After changing that source, run `npm run build:site` in `kt-app/`: it rebuilds `app/` and updates the
-offline file list in `sw.js`. After changing any other page, run `node kt-app/scripts/site-sw.ts` so
-that returning visitors get the new version.
+## Working on it
+
+The Kill Team 2021 pages and the maps are plain files at the root: edit them in place. Everything else is built from
+`kt-app/` into `app/`. To look at the site, run `python -m http.server 8321 --bind 127.0.0.1` in this folder and open
+http://127.0.0.1:8321/. [CLAUDE.md](CLAUDE.md) says how to check and publish a change, and
+[CHANGELOG.md](CHANGELOG.md) what each release brought.
