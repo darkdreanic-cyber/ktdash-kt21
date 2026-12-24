@@ -569,6 +569,29 @@ async function driver(folder, at) {
       assert.equal(await page.until("window.sure === undefined ? '' : String(sure)"), 'true');
       assert.deepEqual(page.dialogs, ['Sure?']);
     });
+    await check('edge.mjs: a tap, a key and a scroll in a tab that lies behind another one', async () => {
+      // Both in one window: opening the second hides the first. Without an answer in 20 seconds it hangs, as it did before
+      const answered = (what, act) => Promise.race([act(), sleep(20_000).then(() => { throw new Error(`${what} in a tab behind another got no answer`); })]);
+      const context = await browser.newContext();
+      for (const size of ['390x844', '1366x1024']) {
+        const [one, two] = [await browser.page({ context, ...readSize(size) }), await browser.page({ context, ...readSize(size) })];
+        for (const p of [one, two]) await p.open(`${server.address}index.html`);
+        const behind = async (p, other) => { await other.front(); await comes('the tab is hidden', () => p.evaluate('document.hidden')); };
+        await behind(one, two);
+        await answered('a tap', () => one.click('#name'));
+        await behind(one, two);
+        await answered('a key', () => one.key('a'));
+        assert.equal(await one.evaluate('document.hidden'), false, 'a key did not bring the tab to the front');
+        await behind(one, two);
+        await answered('a scroll', () => one.scrollThrough());
+        // And back again to the other: each tab has only its own
+        await behind(two, one);
+        await answered('a tap', () => two.click('#go'));
+        assert.deepEqual([await one.evaluate("document.querySelector('#name').value + document.querySelector('#said').textContent"), await two.evaluate("document.querySelector('#said').textContent")], ['a', 'Hello ']);
+        await one.close();
+        await two.close();
+      }
+    });
     await check('edge.mjs: a request held back, one failed, a feature taken away, a slow processor', async () => {
       // The offline worker has the files by now: past it, or nothing would be asked for
       await page.bypassWorker();

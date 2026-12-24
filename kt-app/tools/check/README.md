@@ -30,7 +30,7 @@ The server is strict where the live site is: `Img/a.jpg` does not find `img/a.jp
 ```text
 node edge.mjs "http://127.0.0.1:5743/app/index.html#kt24" --size 390x844 --picture "<scratch>/out/home.png"
 ```
-One look: title, errors, sideways scroll, requests of the page to other hosts. Only addresses on `http://127.0.0.1` are opened. For more, use the driver in a script of your own:
+One look: title, errors, sideways scroll, requests of the page to other hosts. Only addresses on `http://127.0.0.1` are opened. For more, use the driver in a script of your own. With several tabs, `click`, `type`, `key` and `scrollThrough` bring their page to the front first (a tap in a tab behind another never gets an answer); that hides the tab that was in front, which its page can notice. If you send input with `page.send` yourself, call `page.front()` before it.
 
 ```js
 import { startEdge } from 'file:///G:/Claude Code Environment/wt/<your worktree>/kt-app/tools/check/edge.mjs';

@@ -561,8 +561,12 @@ export class Page {
     }
   }
 
+  /** Puts this page before the other tabs of its window. A tab behind another draws nothing, so a tap there, or a wait for a frame, never gets an answer. */
+  front() { return this.send('Page.bringToFront'); }
+
   /** Scrolls to the end and back, so that pictures which load when they come near the window are asked for. */
   async scrollThrough() {
+    await this.front();
     await this.read(async () => {
       const step = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
       for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo({ top: y, behavior: 'instant' }); await step(); }
@@ -586,8 +590,9 @@ export class Page {
     return parts;
   }
 
-  /** A click at a point of the window; a tap when the window is a touch screen. */
+  /** A click at a point of the window; a tap when the window is a touch screen. Brings the page to the front first, as every input does. */
   async clickAt(x, y) {
+    await this.front();
     if (this.touch) {
       await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -621,6 +626,7 @@ export class Page {
     if (!KEYS[key] && [...key].length !== 1) throw new Error(`The key ${name} is not known here`);
     const [code, text] = KEYS[key] ?? [/^[a-z0-9]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0, key];
     const event = { key, code: /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : /^\d$/.test(key) ? `Digit${key}` : key === ' ' ? 'Space' : KEYS[key] ? key : '', windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 };
+    await this.front();
     await this.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', text, ...event });
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
   }
