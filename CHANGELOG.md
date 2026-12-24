@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **24 December 2026, twenty-third release:** Nothing changes for visitors. Behind the scenes, the rule books can now be searched as text when data is checked; the printed page stays the proof.
 - **24 December 2026, twenty-second release:** The Kill Team 2021 Rules page is shorter: six sections, such as Sentries and Jungle Warfare, are off until you tick them under "Extra rules", where the Into the Dark tick now stands too. Into the Dark stays as you had it, and a search or a link still finds everything.
 - **24 December 2026, twenty-first release:** Painting: a colour scheme that you restore from a backup or import from a file keeps the techniques of each step in the order they had, such as "Airbrush + Basecoat"; before, they came back in another order. Behind the scenes, tests now guard your saved schemes against later changes.
 - **24 December 2026, twentieth release:** Each Kill Team 2021 kill team's page now says where its rules were printed, such as "Rules printed in White Dwarf 468". Two teams that were found in no book or White Dwarf, Intercession Squad and Strike Force Justian, show nothing yet.
