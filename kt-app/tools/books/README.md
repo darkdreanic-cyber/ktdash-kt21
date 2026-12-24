@@ -5,7 +5,7 @@ These scripts read every Kill Team rule book PDF in `J:/40k/Warhammer 40,000/Kil
 | Folder | What |
 |:--|:--|
 | `G:/Claude Code Environment/books-env/` | Python packages, model files, every cache (about 8 GB) |
-| `G:/Claude Code Environment/books-text/` | The text: `<edition>/<book>/p0001.txt` by PDF page, `p0001.json` (the same lines with their places at 300 dpi, for scripts), `pages.jsonl` (how each page was read), `books.json`, `low-confidence.tsv`, `progress.json` |
+| `G:/Claude Code Environment/books-text/` | The text: `<edition>/<book>/p0001.txt` by PDF page, `p0001.json` (the same lines with their places at 300 dpi, for scripts), `pages.jsonl` (how each page was read), `printed.json` (printed page numbers), `books.json`, `low-confidence.tsv`, `progress.json`. An exact copy of another PDF (8 of the 204) has no folder of its own: `same_as` in `books.json` names the one that was read |
 
 No text from a book goes into a repository: not in a test, a commit message or a report.
 
@@ -15,12 +15,12 @@ No text from a book goes into a repository: not in a test, a commit message or a
 
 | Command | What it does |
 |:--|:--|
-| `<py> find.py "plasma pistol" --edition kt21` | Book, PDF page (and printed page where known) and line. Follows a sentence over a line's end; levels case, quotes and spaces, and takes `0AP` and `OAP` as the same |
+| `<py> find.py "plasma pistol" --edition kt21` | Book, PDF page (and printed page where known) and line. Follows a sentence over a line's end; levels case, quotes and spaces, and takes `0AP`, `OAP` and `0 AP` as the same |
 | `<py> survey.py` | Lists books, pages, which pages have a printed text layer, and sha256 into `books.json`. Two to three minutes; opens only new or changed files after that |
-| `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56` |
+| `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56`. Raise `RULE` in it when a change of the reading should make every page be read anew (about 80 minutes) |
 | `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
 | `<py> measure.py rapid-v6 --fresh <seed>` | A new draw of pages no earlier draw had, datacard pages and the rest apart |
-| `<py> selftest.py` | Twenty seconds, invented text only. Run it after any change here or in `books-env` |
+| `<py> selftest.py` | 21 checks in about half a minute, invented text only. Run it after any change here or in `books-env` |
 
 `read.py` uses two processor cores at low priority, refuses every network connection, and waits before a book while more than 75 per cent of the memory Windows may promise is in use.
 
@@ -29,6 +29,30 @@ No text from a book goes into a repository: not in a test, a commit message or a
 - **Printed text layer:** kept as it is. What the picture shows and the layer lacks is read and added under its own heading (some datacard tables are pictures on pages that do have text).
 - **Everything else** is drawn at 300 dpi and read. That includes the layers that somebody's old OCR pass left behind, hidden under the scan or shown in Acrobat's `*Tahoma-26096` kind of font: nobody can say how good those are. **Every Kill Team 2021 book is such a scan.**
 - A short token (`6"`, `4+`) is read cut tight, with a margin, and as the whole sign, because half a 6 reads as a very sure 0. If the readings disagree, its confidence is set to 0.5 or less.
+- A slanted line is also cut out along its corners and turned straight, and the surer reading is kept.
+- Pages longer than 1,200 points are drawn smaller to fit the card's memory. Their places are scaled back, so every `p0001.json` is at 300 dpi.
+- **The printed page number** is given only where it stands at an edge of the page, or of near pages that agree with it. In a compiled book it can jump back; that is the book. Where nothing supports a number, `find.py` gives the PDF page alone.
+
+## Lines that are missing
+
+A line that was found but could not be read (sureness under 0.5) is left out, and never without a record. Only wide lines count, more than 5 times as wide as high; small scraps are mostly art.
+
+- The page's first line says `MISSING: N line(s) on this page could not be read`; `dropped_lines` in `pages.jsonl` has the number.
+- Every such page is on `low-confidence.tsv`, those with the most lost lines first. Its columns: edition, book, page, confidence, numbers read below 0.8, long lines read below 0.8, lines not read. A long line below 0.8 stays in the text, but may be nonsense.
+- **What cannot be counted:** a line so blurred that the reader never finds it, and a scrap that is not wide, such as a single value. "Not found" always means: look at the page.
+
+In the full read of 24 December 2026:
+
+| Edition | Pages | Pages with lost lines | Lost lines | Pages with a badly read long line |
+|:--|--:|--:|--:|--:|
+| Kill Team 2021 | 3,915 | 76 | 406 | 78 |
+| Kill Team 2024 | 2,475 | 82 | 165 | 43 |
+| Kill Team 2018 | 2,124 | 24 | 25 | 11 |
+| **All** | 8,514 | **182** | **596** | 132 |
+
+Not every one is text: 208 of the 596 are stripes in the scans of two back covers without a word on them, and 93 stand in one assembly leaflet in seven languages. Only 16 pages have five or more. `low-confidence.tsv` holds 2,215 pages in all.
+
+Cutting along the corners stayed, because it reads more and `measure.py` was no worse. Against the old hidden layers, about 6,650 of 852,466 words are now missing, where it was about 7,400. On the 60 pages that had lost the most words, 13 lines are lost now; a trial on these and four more pages lost 49 the old way. On clean tuning pages it found as many numbers as before (1,791 of 1,823), on worn ones two more. Never reading lines of different pages in one batch found slightly fewer numbers (1,787 of 1,823), so it was dropped. A reading can therefore still differ a little with the pages read beside it.
 
 ## How well it reads
 
@@ -43,18 +67,20 @@ Measured 23 December 2026 with the network refused, on 349 pages: 110 drawn at r
 
 Two more had a quick look at 43 pages and were dropped: PP-OCRv5 server (94.96 % of the numbers) and docTR with ViTSTR (its output was unusable here; the cause was not looked for).
 
-On real scans: of the 48 values that WP-36 and WP-39 corrected by eye in the Kill Team 2021 books, 47 stand in the text of their page. The other has a skull pictogram read as a letter at the end of a keyword.
+On real scans: the 48 values that WP-36 and WP-39 corrected by eye in the Kill Team 2021 books all stand in the text of their page (47 before the slanted lines were cut out).
 
-What goes wrong, in order: the 0 of `0AP`, `0CP` and `0EP` is read as the letter O; distances written on a map, above all slanted ones, are missed; an inch sign is dropped; a pictogram becomes a lone `1`, `7` or `O`.
+What goes wrong, in order: the 0 of `0AP`, `0CP` and `0EP` is read as the letter O; distances written on a map, above all slanted ones, are missed; an inch sign is dropped; a pictogram becomes a lone `1`, `7` or `O`; two cells of a table are joined (a 4 beside a 3+ becomes `43+`).
 
-### The second measurement, after the full read
+### The second measurement, on unseen pages
 
-23 December 2026, `measure.py rapid-v6 --fresh 4518 --each 60`: 260 printed pages that no earlier draw had, read from their picture.
+24 December 2026, with the reader as it is now, `measure.py rapid-v6 --fresh 4518 --each 60`: 260 printed pages that no earlier draw had, read from their picture.
 
 | Pages | Numbers found | Numbers made up | Words found |
 |:--|--:|--:|--:|
-| **120 datacard pages** (60 of 2024, 60 of 2018) | **98.99 %** (5,097 of 5,149) | 3.67 % | 98.95 % |
-| **140 other pages** (20 of 2021, 60 of 2024, 60 of 2018) | **98.47 %** (1,478 of 1,501) | 4.53 % | 99.40 % |
+| **120 datacard pages** (60 of 2024, 60 of 2018) | **98.99 %** (5,097 of 5,149) | 3.67 % | 98.97 % |
+| **140 other pages** (20 of 2021, 60 of 2024, 60 of 2018) | **98.47 %** (1,478 of 1,501) | 4.46 % | 99.40 % |
+
+The same draw read before the slanted lines were cut out gave the same numbers found, and 98.95 % of the words on datacards. Of the 140 other pages, the 20 of Kill Team 2021 are the weakest: **94.06 %** (95 of 101 numbers, too few to say much).
 
 On 87 of the 120 datacard pages every number was found. **No Kill Team 2021 datacard is in this draw:** that edition's only printed ones were used while tuning (5 pages, 271 of 271), and its books are scans, which have no key. The 99.41 % above came from 19 pages used in tuning; plan on 98.99 %.
 
