@@ -6,7 +6,7 @@ It is for the architect session, for a package whose review and second look both
 
 ## Two ways to run it
 
-- **Rehearsal** (as it stands): everything up to and including the build and the checks, in the checkout itself. It prints what it would commit and push, and then puts the checkout back as it was. Nothing is pushed.
+- **Rehearsal** (as it stands): everything up to and including the build and the checks, in the checkout itself. It prints what it would commit and push, and then puts the checkout back as it was. Nothing is pushed. It takes about a minute.
 - **For real** (with `--publish`): the same, and then the commit, the push and the rest.
 
 While either runs, `main` in this checkout holds a release that is not out yet. Start no worktree from `main` and change nothing in the checkout until it has ended.
@@ -68,7 +68,7 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 
 - It never pushes anything unless it was told `--publish` and every step before the push passed.
 - It never forces a push to `main`, and never pushes a commit other than the one it checked.
-- It never deletes anything but the one worktree and the one branch named on the command line, and those only after the live site is confirmed, only when `main` holds the branch, and never when the worktree holds something that is only there.
+- Apart from its own tag and its own build files, it never deletes anything but the one worktree and the one branch named on the command line, and those only after the live site is confirmed, only when `main` holds the branch, and never when the worktree holds something that is only there.
 - It never starts in a checkout with open work. When a file outside `app/` and `sw.js` changes while it runs, it stops and leaves that file alone, as it may be somebody's work, and names it.
 - It never takes a release back.
 - It never installs packages: a branch that changes `package-lock.json` is published by hand.
