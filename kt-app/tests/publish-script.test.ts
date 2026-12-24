@@ -555,6 +555,24 @@ describe('the publish script', { concurrency: 10 }, () => {
     }
   });
 
+  test('main moved, a revert under way, a commit in the last moment before the push: each is left as it is', async () => {
+    const live = refs(join(template, 'repo/.git'))['refs/heads/main'];
+    await Promise.all(([
+      ['npm test', [['reset', '-q', '--soft', 'before-WP-90']], /Somebody moved main in/],
+      ['npm test', [['update-ref', 'refs/heads/main', OTHER], ['commit', '-q', '--amend', '--allow-empty', '-m', 'Rewritten']], /Somebody moved main in/],
+      ['npm test', [['update-ref', 'REVERT_HEAD', 'HEAD']], /Somebody started a merge, cherry-pick or revert in/],
+      [`git rev-list --first-parent ${live}`, theirCommit, /main does not hold exactly.*Somebody committed on main .*"Their work"/],
+    ] as const).map(async ([before, does, sentence]) => {
+      const p = await place();
+      const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before, git: does.map((g) => [...g]) }] });
+      assert.equal(r.code, 1);
+      assert.match(r.err, sentence);
+      assert.match(r.err, /Nothing was pushed\..*nothing was undone and the tag before-WP-90 was kept/);
+      assert.equal(git(p.repo, 'tag'), 'before-WP-90');
+      assert.equal(refs(join(p.dir, 'origin.git'))['refs/heads/main'], live);
+    }));
+  });
+
   test('a file somebody stages in the moment of the rebuild commit is not published', async () => {
     const p = await place();
     const mine = join(p.repo, 'js/mine.js');
