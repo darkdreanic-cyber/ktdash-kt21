@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **24 December 2026, thirty-fourth release:** Painting guides now show each paint as a plate of nine tiles, as the paint list does, and a part called by a painting word, such as Basing, explains itself when tapped. The painting words Shade and Technical paint read shorter, and a tap on Texture shows Texture paint alone.
 - **24 December 2026, thirty-third release:** Nothing changes for visitors yet. The new Kill Team 2021 cards, still switched off, now explain nearly every weapon rule when it is tapped, with a link to the Rules page.
 - **24 December 2026, thirty-second release:** Kill Team 2021 rules corrected: Torrent no longer reads as a chain from target to target, Reap also counts enemies near the operative using it, and Reap and Splash say who must be visible.
 - **24 December 2026, thirty-first release:** Nothing changes for visitors. Behind the scenes, the script that publishes a release can now follow it to the end by itself and writes the right date.
