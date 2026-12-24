@@ -8,26 +8,26 @@ const WD527 = (pages: string): SchemeSource => ({ kind: 'white-dwarf', title: `W
 
 const SCHEMES: Preset[] = [
   preset('Blood Ravens (Dawn of War)', ['space-marines.blood-ravens'], WD526('pp. 14-15'), [
-    ['primary: red armour', ['Chaos Black (Spray) | Undercoat', 'Mephiston Red | Basecoat', 'Khorne Red | Wash', 'Incubi Darkness | Wash | recesses, built up in several layers for a gradient', 'Evil Sunz Scarlet | Edge Highlight', 'Squig Orange | Edge Highlight'], 'The blue-green shade dulls the red into natural shadows and a weathered look.'],
-    ['secondary: bone shoulder pads', ['Wraithbone | Basecoat', 'Karak Stone | Wash', 'Baneblade Brown | Wash | recesses', 'Wraithbone | Glaze | highlight', 'White Scar | Edge Highlight']],
+    ['primary: red armour', ['Chaos Black (Spray) | Undercoat', 'Mephiston Red | Basecoat', 'Khorne Red | Wash', 'Incubi Darkness | Recess Shade | recesses, built up in several layers for a gradient', 'Evil Sunz Scarlet | Edge Highlight', 'Squig Orange | Edge Highlight'], 'The blue-green shade dulls the red into natural shadows and a weathered look.'],
+    ['secondary: bone shoulder pads', ['Wraithbone | Basecoat', 'Karak Stone | Wash', 'Baneblade Brown | Recess Shade | recesses', 'Wraithbone | Glaze | highlight', 'White Scar | Edge Highlight']],
     ['Black trim', ['Abaddon Black | Basecoat', 'Corvus Black | Edge Highlight', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight']],
-    ['cloth: cloak', ['Rakarth Flesh | Basecoat', 'Karak Stone | Wash', 'XV-88 | Wash | recesses', 'Wraithbone | Glaze | highlight', 'White Scar | Edge Highlight']],
-    ['Gold details', ['Retributor Armour | Basecoat', 'Canoptek Alloy | Edge Highlight', 'Coelia Greenshade | Wash | recesses, for a tarnished look', 'Volupus Pink | Wash | recesses', 'Stormhost Silver | Edge Highlight']],
-    ['Stone Crux Terminatus', ['Dawnstone | Basecoat', 'Rhinox Hide | Glaze', 'Abaddon Black | Wash | recesses', 'Administratum Grey | Edge Highlight', 'White Scar | Edge Highlight']],
+    ['cloth: cloak', ['Rakarth Flesh | Basecoat', 'Karak Stone | Wash', 'XV-88 | Recess Shade | recesses', 'Wraithbone | Glaze | highlight', 'White Scar | Edge Highlight']],
+    ['Gold details', ['Retributor Armour | Basecoat', 'Canoptek Alloy | Edge Highlight', 'Coelia Greenshade | Recess Shade | recesses, for a tarnished look', 'Volupus Pink | Recess Shade | recesses', 'Stormhost Silver | Edge Highlight']],
+    ['Stone Crux Terminatus', ['Dawnstone | Basecoat', 'Rhinox Hide | Glaze', 'Abaddon Black | Recess Shade | recesses', 'Administratum Grey | Edge Highlight', 'White Scar | Edge Highlight']],
     ['Dark skin', ['Dryad Bark | Basecoat', 'Abaddon Black | Glaze', 'Knight-Questor Flesh | Edge Highlight']],
   ]),
   preset('Blood Angels (Armageddon)', ['space-marines.blood-angels'], WD527('pp. 26-27'), [
-    ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Mephiston Red | Basecoat | a thin coat over the spray', 'Agrax Earthshade | Wash | recesses', 'Evil Sunz Scarlet | Edge Highlight | chunky, twice as wide as the next one', 'Fire Dragon Bright | Edge Highlight'], 'A slightly bigger brush helps with the chunky highlight.'],
+    ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Mephiston Red | Basecoat | a thin coat over the spray', 'Agrax Earthshade | Recess Shade | recesses', 'Evil Sunz Scarlet | Edge Highlight | chunky, twice as wide as the next one', 'Fire Dragon Bright | Edge Highlight'], 'A slightly bigger brush helps with the chunky highlight.'],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Black gun casing', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight', 'Stormhost Silver | Edge Highlight | dots on the rivets']],
-    ['Leather straps', ['Dryad Bark | Basecoat', 'Nuln Oil | Wash | recesses', 'Skavenblight Dinge | Edge Highlight', 'Stormvermin Fur | Edge Highlight']],
+    ['Leather straps', ['Dryad Bark | Basecoat', 'Nuln Oil | Recess Shade | recesses', 'Skavenblight Dinge | Edge Highlight', 'Stormvermin Fur | Edge Highlight']],
     ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Purity seals', ['Screamer Pink | Basecoat', 'Nuln Oil | Wash', 'Pink Horror | Edge Highlight', 'Kislev Flesh | Edge Highlight']],
     ['Black details', ['Corvus Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight'], 'The soft joints and the knee.'],
     ['basing', ['Armageddon Dust + Agrellan Earth | Texture | both on the base, not mixed', 'Agrax Earthshade | Wash', 'Ushabti Bone | Drybrush'], 'The ash wastes of Armageddon.'],
   ]),
   preset('Imperial Fists: box art yellow (display)', ['space-marines.imperial-fists'], WD526('p. 96'), [
-    ['primary: yellow armour', ['Skrag Brown + Yriel Yellow | Basecoat | 1:4', 'Deathclaw Brown | Wash | recesses', 'Doombull Brown | Wash', 'Yriel Yellow | Glaze | highlight', 'Flash Gitz Yellow | Edge Highlight', 'Dorn Yellow | Edge Highlight'], 'Start from a smooth basecoat and thin the shades with Contrast Medium. Warm browns give depth.'],
+    ['primary: yellow armour', ['Skrag Brown + Yriel Yellow | Basecoat | 1:4', 'Deathclaw Brown | Recess Shade | recesses', 'Doombull Brown | Wash', 'Yriel Yellow | Glaze | highlight', 'Flash Gitz Yellow | Edge Highlight', 'Dorn Yellow | Edge Highlight'], 'Start from a smooth basecoat and thin the shades with Contrast Medium. Warm browns give depth.'],
     ['Battle damage', [], 'Keep it to a minimum.'],
   ]),
   preset('Order of the Argent Shroud Novitiates', ['adepta-sororitas.order-of-the-argent-shroud', 'adepta-sororitas.novitiates'], WD526('p. 116'), [
@@ -37,11 +37,11 @@ const SCHEMES: Preset[] = [
     ['Dark leather', ['Corvus Black | Basecoat', 'Lupercal Green | Edge Highlight', 'Kabalite Green | Edge Highlight', 'Lothern Blue | Edge Highlight | fine', 'Abaddon Black | Wash | to deepen the shadows']],
   ]),
   preset('Alpha Legion: blue-green armour (display)', ['chaos-space-marines.alpha-legion'], WD526('p. 96'), [
-    ['primary: blue-green armour', ['Abaddon Black + Kantor Blue + Kabalite Green + Sotek Green | Basecoat | 1:2:2:2', 'Abaddon Black + Kantor Blue | Wash | 1:1, recesses', 'Abaddon Black + Kantor Blue + Sybarite Green | Glaze | 1:1:2', 'Sybarite Green | Glaze | highlight', 'Gauss Blaster Green | Edge Highlight'], 'Deep glazes reach far up the armour panels, so that the colour seems to shift.'],
+    ['primary: blue-green armour', ['Abaddon Black + Kantor Blue + Kabalite Green + Sotek Green | Basecoat | 1:2:2:2', 'Abaddon Black + Kantor Blue | Recess Shade | 1:1, recesses', 'Abaddon Black + Kantor Blue + Sybarite Green | Glaze | 1:1:2', 'Sybarite Green | Glaze | highlight', 'Gauss Blaster Green | Edge Highlight'], 'Deep glazes reach far up the armour panels, so that the colour seems to shift.'],
     ['metal: trim', [], 'Silver.'],
   ]),
   preset('Night Lords: midnight armour (display)', ['chaos-space-marines.night-lords', 'chaos-space-marines.nemesis-claw'], WD526('p. 97'), [
-    ['primary: midnight blue armour', ['Kantor Blue + Caledor Sky | Basecoat | 3:1', 'Abaddon Black + Kantor Blue | Wash | 1:1', 'Abaddon Black | Wash | recesses', 'Caledor Sky | Edge Highlight', 'Teclis Blue | Edge Highlight', 'Lothern Blue | Edge Highlight', 'Blue Horror | Edge Highlight | dots on the corners']],
+    ['primary: midnight blue armour', ['Kantor Blue + Caledor Sky | Basecoat | 3:1', 'Abaddon Black + Kantor Blue | Wash | 1:1', 'Abaddon Black | Recess Shade | recesses', 'Caledor Sky | Edge Highlight', 'Teclis Blue | Edge Highlight', 'Lothern Blue | Edge Highlight', 'Blue Horror | Edge Highlight | dots on the corners']],
     ['Lightning', ['Caledor Sky | Layer', 'Teclis Blue | Layer', 'Lothern Blue | Layer', 'Blue Horror | Layer'], 'The highlight colours of the armour. Use it sparingly, on large empty plates such as greaves and knee pads, branching out downwards. Trim: warm gold.'],
   ]),
   preset('Goffs (Armageddon)', ['orks.goffs', 'orks.greenskins', 'orks.nobz-mob'], WD527('pp. 28-29'), [
@@ -49,13 +49,13 @@ const SCHEMES: Preset[] = [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight', 'Stormhost Silver | Edge Highlight | dots on the rivets']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Brass', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', 'Stormhost Silver | Edge Highlight']],
-    ['cloth: shirt', ['Rakarth Flesh | Basecoat', 'Seraphim Sepia | Wash | recesses', 'Wraithbone | Edge Highlight', 'Pallid Wych Flesh | Edge Highlight'], 'Swap the colours of shirt, trousers and straps within a mob for a ragtag look.'],
-    ['cloth: trousers', ['Steel Legion Drab | Basecoat', 'Agrax Earthshade | Wash | recesses', 'Baneblade Brown | Edge Highlight', 'Karak Stone | Edge Highlight']],
-    ['Leather straps', ['Mournfang Brown | Basecoat', 'Agrax Earthshade | Wash | recesses', 'Skrag Brown | Edge Highlight', 'Deathclaw Brown | Edge Highlight']],
-    ['White markings', ['Corax White | Basecoat', 'Agrax Earthshade | Wash | recesses', 'White Scar | Edge Highlight']],
+    ['cloth: shirt', ['Rakarth Flesh | Basecoat', 'Seraphim Sepia | Recess Shade | recesses', 'Wraithbone | Edge Highlight', 'Pallid Wych Flesh | Edge Highlight'], 'Swap the colours of shirt, trousers and straps within a mob for a ragtag look.'],
+    ['cloth: trousers', ['Steel Legion Drab | Basecoat', 'Agrax Earthshade | Recess Shade | recesses', 'Baneblade Brown | Edge Highlight', 'Karak Stone | Edge Highlight']],
+    ['Leather straps', ['Mournfang Brown | Basecoat', 'Agrax Earthshade | Recess Shade | recesses', 'Skrag Brown | Edge Highlight', 'Deathclaw Brown | Edge Highlight']],
+    ['White markings', ['Corax White | Basecoat', 'Agrax Earthshade | Recess Shade | recesses', 'White Scar | Edge Highlight']],
   ]),
   preset('Hive Fleet Leviathan: white exoskeleton (display)', ['tyranids.hive-fleet-leviathan', 'tyranids.hive-fleet', 'tyranids.raveners'], WD526('p. 95'), [
-    ['primary: white exoskeleton', ['Wraithbone | Basecoat', 'Screamer Pink + Wraithbone | Wash | 1:1', 'Barak-Nar Burgundy | Wash | recesses', 'Wraithbone + White Scar | Glaze | 1:1, highlight', 'White Scar | Edge Highlight'], 'Smooth and hard, unlike the striped carapace. Several very thin glazes are fine, with a little more pink for each shade.'],
+    ['primary: white exoskeleton', ['Wraithbone | Basecoat', 'Screamer Pink + Wraithbone | Wash | 1:1', 'Barak-Nar Burgundy | Recess Shade | recesses', 'Wraithbone + White Scar | Glaze | 1:1, highlight', 'White Scar | Edge Highlight'], 'Smooth and hard, unlike the striped carapace. Several very thin glazes are fine, with a little more pink for each shade.'],
     ['Joints', ['Volupus Pink | Glaze', 'Wraithbone + White Scar | Edge Highlight | 1:1']],
   ]),
 ];
@@ -95,7 +95,7 @@ const GUIDES: Preset[] = [
   preset('Genestealer Cults mining vehicle', ['genestealer-cults'], WD526('p. 35'), [
     ['primary: yellow armour with salt weathering', ['Dryad Bark | Airbrush | the rust colour', 'White Scar | Airbrush | after the salt and hairspray', 'Yriel Yellow | Airbrush', 'Ardcoat Gloss Varnish | Varnish | the page uses a gloss spray', 'Steel Legion Drab | Edge Highlight'], 'Salt weathering: once the brown is dry, spray water, sprinkle salt where rust should show, let it dry and seal it with hairspray. After the yellow and the transfers, scrub the salt away with a damp brush.'],
     ['metal', ['Leadbelcher | Basecoat', 'Stormhost Silver | Drybrush', 'Agrax Earthshade + Biel-Tan Green | Wash | 1:1, on the pistons', 'Agrax Earthshade | Wash']],
-    ['Blue plasma coils', ['Temple Guard Blue | Basecoat', 'Ultramarines Blue | Drybrush | shade', 'Ultramarines Blue + Talassar Blue | Drybrush | 1:1, shade', 'Temple Guard Blue + White Scar | Wash | 1:1, recesses, as a highlight', 'White Scar + Contrast Medium | Wash | 1:1, recesses, as a highlight']],
+    ['Blue plasma coils', ['Temple Guard Blue | Basecoat', 'Ultramarines Blue | Drybrush | shade', 'Ultramarines Blue + Talassar Blue | Drybrush | 1:1, shade', 'Temple Guard Blue + White Scar | Recess Shade | 1:1, recesses, as a highlight', 'White Scar + Contrast Medium | Recess Shade | 1:1, recesses, as a highlight']],
     ['Dirt', [], 'Weathering powders and oil paints, sealed with a matt varnish spray.'],
   ]),
 ];

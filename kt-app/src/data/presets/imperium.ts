@@ -7,10 +7,10 @@ const USUAL = { kind: 'standard', title: 'Usual colours' } as const;
 const SORORITAS: Preset[] = [
   preset('Order of Our Martyred Lady (display)', ['adepta-sororitas.order-of-our-martyred-lady', 'adepta-sororitas.celestian-insidiants'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Order of Our Martyred Lady" }, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Layer | 1:1:1 with Kantor Blue and Abaddon Black, as a broad highlight', 'Dark Reaper | Edge Highlight', 'Dark Reaper | Edge Highlight | 1:1 with Deepkin Flesh', 'Celestra Grey | Edge Highlight', 'White Scar | Edge Highlight | corners only']],
-    ['cloth: outside of the habit', ['Mephiston Red | Basecoat | 1:1 with Evil Sunz Scarlet', 'Khorne Red | Wash | soft shade', 'Khorne Red | Wash | 1:1 with Abaddon Black, deeper in the folds', 'Evil Sunz Scarlet | Glaze | on the raised folds', 'Wild Rider Red | Edge Highlight', 'Wild Rider Red | Edge Highlight | mixed with Tau Light Ochre', 'Tau Light Ochre | Edge Highlight | mixed with White Scar, small spots']],
+    ['cloth: outside of the habit', ['Mephiston Red | Basecoat | 1:1 with Evil Sunz Scarlet', 'Khorne Red | Wash | soft shade', 'Khorne Red | Recess Shade | 1:1 with Abaddon Black, deeper in the folds', 'Evil Sunz Scarlet | Glaze | on the raised folds', 'Wild Rider Red | Edge Highlight', 'Wild Rider Red | Edge Highlight | mixed with Tau Light Ochre', 'Tau Light Ochre | Edge Highlight | mixed with White Scar, small spots']],
     ['cloth: inside of the habit', ['Khorne Red | Basecoat | 2:1 with Abaddon Black', 'Abaddon Black | Wash | mixed into the base colour', 'Khorne Red | Layer', 'Khorne Red | Edge Highlight | 2:1 with Ushabti Bone', 'Khorne Red | Edge Highlight | 1:2 with Ushabti Bone']],
-    ['White icons and visor', ['Celestra Grey | Basecoat | 1:1 with White Scar', 'Dark Reaper | Wash | 1:2 with Celestra Grey', 'Dark Reaper | Wash | deepest parts and around rivets', 'White Scar | Edge Highlight']],
-    ['Gold trim', ['Liberator Gold | Basecoat', 'Gore-Grunta Fur | Wash | thinned; the sheet uses the old Chestnut Ink', 'Doombull Brown | Wash | 1:1 with Abaddon Black, deepest parts', 'Liberator Gold | Layer', 'Stormhost Silver | Edge Highlight | the sheet uses Shining Silver']],
+    ['White icons and visor', ['Celestra Grey | Basecoat | 1:1 with White Scar', 'Dark Reaper | Wash | 1:2 with Celestra Grey', 'Dark Reaper | Recess Shade | deepest parts and around rivets', 'White Scar | Edge Highlight']],
+    ['Gold trim', ['Liberator Gold | Basecoat', 'Gore-Grunta Fur | Wash | thinned; the sheet uses the old Chestnut Ink', 'Doombull Brown | Recess Shade | 1:1 with Abaddon Black, deepest parts', 'Liberator Gold | Layer', 'Stormhost Silver | Edge Highlight | the sheet uses Shining Silver']],
     ['metal: gun casing', ['Leadbelcher | Basecoat | 1:1 with Warplock Bronze; the sheet uses Gun Metal', 'Black Ink (Old) | Wash', 'Stormhost Silver | Edge Highlight | the sheet uses Shining Silver'], 'The gun body is a brighter steel, shaded with Nuln Oil and black ink 1:1.'],
     ['Black leather', ['Dryad Bark | Basecoat | 1:1 with Abaddon Black', 'Abaddon Black | Wash', 'Dryad Bark | Layer', 'Stormvermin Fur | Edge Highlight', 'Stormvermin Fur | Edge Highlight | 1:1 with Deepkin Flesh', 'Deepkin Flesh | Edge Highlight | small spots'], 'Corset, gloves and undersuit.'],
     ['Brown leather', ['Doombull Brown | Basecoat', 'Rhinox Hide | Glaze | as the shade', 'Skrag Brown | Edge Highlight', 'Tau Light Ochre | Edge Highlight', 'Karak Stone | Edge Highlight | corners only'], 'Pouches, straps and holsters.'],
@@ -51,7 +51,7 @@ const SORORITAS: Preset[] = [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Stegadon Scale Green | Layer', 'Dark Reaper | Layer', 'Dark Reaper | Edge Highlight | mixed with Deepkin Flesh', 'Celestra Grey | Edge Highlight'], 'Finish the armour before you basecoat the robes.'],
     ['cloth: ochre habit', ['Zandri Dust | Basecoat', 'Seraphim Sepia | Wash', 'Balor Brown | Wash | mixed with Doombull Brown', 'Zandri Dust | Layer | mixed with Wraithbone', 'Ushabti Bone | Edge Highlight'], 'The badge on the robe is red, not gold.'],
     ['cloth: cream habit', ['Ushabti Bone | Basecoat', 'Ushabti Bone | Wash | mixed with Steel Legion Drab', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight'], 'The other side of the habit.'],
-    ['White bolter', ['Celestra Grey | Basecoat | mixed with White Scar', 'Dark Reaper | Wash | mixed with Celestra Grey', 'Dark Reaper | Wash | deepest parts', 'White Scar | Edge Highlight']],
+    ['White bolter', ['Celestra Grey | Basecoat | mixed with White Scar', 'Dark Reaper | Wash | mixed with Celestra Grey', 'Dark Reaper | Recess Shade | deepest parts', 'White Scar | Edge Highlight']],
   ]),
   preset('Order of the Final Word', ['adepta-sororitas', 'adepta-sororitas.ecclesiarchy'], { kind: 'white-dwarf', title: 'White Dwarf 476 (May 2022), p. 35' }, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Agrax Earthshade | Wash | generous coat']],
@@ -60,7 +60,7 @@ const SORORITAS: Preset[] = [
     ['metal: spikes and weapons', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash | generous coat']],
   ]),
   preset('Saint Celestine', ['adepta-sororitas'], { kind: 'white-dwarf', title: 'White Dwarf 414 (January 2017), pp. 146-149' }, [
-    ['primary: gold armour', ['Chaos Black (Spray) | Undercoat', 'Retributor Armour | Basecoat', 'Reikland Fleshshade Gloss | Wash', 'Reikland Fleshshade Gloss | Wash | again, recesses only', 'Auric Armour Gold | Layer', 'Liberator Gold | Edge Highlight', 'Stormhost Silver | Edge Highlight']],
+    ['primary: gold armour', ['Chaos Black (Spray) | Undercoat', 'Retributor Armour | Basecoat', 'Reikland Fleshshade Gloss | Wash', 'Reikland Fleshshade Gloss | Recess Shade | again, recesses only', 'Auric Armour Gold | Layer', 'Liberator Gold | Edge Highlight', 'Stormhost Silver | Edge Highlight']],
     ['cloth: red cloak', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash', 'Evil Sunz Scarlet | Layer | keep it soft', 'Fire Dragon Bright | Edge Highlight']],
     ['Skin', ['Kislev Flesh | Basecoat', 'Reikland Fleshshade | Wash', 'Kislev Flesh | Layer', 'Flayed One Flesh | Layer', 'Pallid Wych Flesh | Edge Highlight', 'Temple Guard Blue | Glaze | very thin, in the eye sockets', 'Pallid Wych Flesh | Layer | the eyes, so they stand out from the blue']],
     ['Black hair', ['Dark Reaper | Basecoat', 'Russ Grey | Layer', 'Fenrisian Grey | Edge Highlight']],
@@ -74,7 +74,7 @@ const SORORITAS: Preset[] = [
     ['Wings', ['Celestra Grey | Basecoat', 'Drakenhof Nightshade | Wash', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight', 'Soulstone Blue | Glaze']],
   ]),
   preset('Order of the Sacred Rose', ['adepta-sororitas.order-of-the-sacred-rose'], USUAL, [
-    ['primary: white armour', ['Corax White (Spray) | Undercoat', 'Ulthuan Grey | Layer', 'Nuln Oil | Wash | thinned, in the recesses only', 'White Scar | Edge Highlight']],
+    ['primary: white armour', ['Corax White (Spray) | Undercoat', 'Ulthuan Grey | Layer', 'Nuln Oil | Recess Shade | thinned, in the recesses only', 'White Scar | Edge Highlight']],
     ['cloth: outside of the habit', ['Abaddon Black | Basecoat', 'Eshin Grey | Layer', 'Dawnstone | Edge Highlight'], 'The badge on the cloth is a white rose.'],
     ['cloth: inside of the habit', ['Khorne Red | Basecoat', 'Nuln Oil | Wash', 'Mephiston Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
     ['metal: weapons', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight'], 'Barrels and working parts. The gun casing is black.'],
@@ -99,7 +99,7 @@ const SORORITAS: Preset[] = [
 
 const MECHANICUS: Preset[] = [
   preset('Forge World Mars (Battle Ready)', ['adeptus-mechanicus.mars', 'adeptus-mechanicus', 'adeptus-mechanicus.forge-world', 'adeptus-mechanicus.battleclade'], { kind: 'book', title: 'Codex: Adeptus Mechanicus (10th edition), pp. 59-60' }, [
-    ['cloth: outer robes and red plates', ['Mephiston Red | Basecoat | several thin coats', 'Nuln Oil | Wash | in the folds and recesses', 'Evil Sunz Scarlet | Edge Highlight | thinned']],
+    ['cloth: outer robes and red plates', ['Mephiston Red | Basecoat | several thin coats', 'Nuln Oil | Recess Shade | in the folds and recesses', 'Evil Sunz Scarlet | Edge Highlight | thinned']],
     ['metal: silver', ['Leadbelcher (Spray) | Undercoat', 'Leadbelcher | Drybrush | a heavy overbrush, so the wash settles better', 'Nuln Oil | Wash', 'Runefang Steel | Drybrush | very light'], 'Do this first, over the whole model.'],
     ['cloth: inner robes and wings', ['Corax White | Basecoat | only on wings sprayed with Grey Seer', 'Morghast Bone | Basecoat | several thin coats', 'Seraphim Sepia | Wash', 'Morghast Bone | Layer | thinned, on the raised parts', 'Corax White | Edge Highlight'], 'The backs of the wings are black.'],
     ['metal: brass', ['Runelord Brass | Basecoat', 'Seraphim Sepia | Wash', 'Runefang Steel | Edge Highlight']],
@@ -151,7 +151,7 @@ const MECHANICUS: Preset[] = [
     ['Orange weapon glow', ['Doombull Brown | Basecoat', 'Troll Slayer Orange | Layer', 'Fire Dragon Bright | Edge Highlight', 'Lugganath Orange | Edge Highlight', 'Gryph-Hound Orange | Glaze']],
   ]),
   preset('Forge World Ryza', ['adeptus-mechanicus.ryza'], { kind: 'guide', title: 'Crusaders of the Machine God: Cult Mechanicus Painting Guide, pp. 83-85' }, [
-    ['cloth: orange robe', ['Chaos Black (Spray) | Undercoat', 'Jokaero Orange | Basecoat', 'Agrax Earthshade | Wash | in the folds', 'Tau Light Ochre | Edge Highlight', 'Ungor Flesh | Edge Highlight | fine line']],
+    ['cloth: orange robe', ['Chaos Black (Spray) | Undercoat', 'Jokaero Orange | Basecoat', 'Agrax Earthshade | Recess Shade | in the folds', 'Tau Light Ochre | Edge Highlight', 'Ungor Flesh | Edge Highlight | fine line']],
     ['Red armour and axe grip', ['Khorne Red | Basecoat', 'Nuln Oil | Wash', 'Evil Sunz Scarlet | Edge Highlight']],
     ['metal: silver', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight']],
     ['metal: brass', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', 'Hashut Copper | Layer', 'Runefang Steel | Edge Highlight']],
@@ -192,7 +192,7 @@ const MECHANICUS: Preset[] = [
     ['Gold trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', "Gehenna's Gold | Layer", 'Stormhost Silver | Edge Highlight | corners only']],
   ]),
   preset('Forge World Graia', ['adeptus-mechanicus.graia'], USUAL, [
-    ['cloth: bright red robes', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash | in the folds', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight'], 'Brighter than the red of Mars.'],
+    ['cloth: bright red robes', ['Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | in the folds', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight'], 'Brighter than the red of Mars.'],
     ['cloth: bone lining', ['Rakarth Flesh | Basecoat', 'Seraphim Sepia | Wash', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight']],
     ['Black armour on war machines', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | corners only'], 'War machines carry red, black and bone plates; Kastelan Robots are mostly black with white icons.'],
     ['metal: war plate', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight']],
@@ -205,11 +205,11 @@ const AM_GUIDE = 'How to Paint Citadel Miniatures: Astra Militarum';
 const MILITARUM: Preset[] = [
   preset('Cadian Shock Troops (display)', ['astra-militarum.cadian-shock-troops', 'astra-militarum'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Cadian Shock Troops" }, [
     ['primary: green flak armour', ['Loren Forest | Basecoat | 3:2:1 with Castellan Green and Caliban Green', 'Caliban Green | Wash | 1:1 with Abaddon Black', 'Loren Forest | Layer', 'Straken Green | Edge Highlight', 'Nurgling Green | Edge Highlight', 'Krieg Khaki | Edge Highlight | dots on the corners']],
-    ['cloth: khaki fatigues', ['Karak Stone | Basecoat | 1:1 with Baneblade Brown', 'Baneblade Brown | Wash', 'Steel Legion Drab | Wash', 'Rhinox Hide | Wash | thin line in the deepest folds', 'Karak Stone | Layer', 'Karak Stone | Edge Highlight | 1:1 with White Scar']],
+    ['cloth: khaki fatigues', ['Karak Stone | Basecoat | 1:1 with Baneblade Brown', 'Baneblade Brown | Wash', 'Steel Legion Drab | Wash', 'Rhinox Hide | Recess Shade | thin line in the deepest folds', 'Karak Stone | Layer', 'Karak Stone | Edge Highlight | 1:1 with White Scar']],
     ['Leather', ['Rhinox Hide | Basecoat', 'Rhinox Hide | Wash | 1:1 with Abaddon Black', 'Doombull Brown | Layer | as a broad highlight', 'Steel Legion Drab | Edge Highlight', 'Karak Stone | Edge Highlight | finer']],
     ['Gun casing', ['Nocturne Green | Basecoat', 'Abaddon Black | Wash', 'Death Korps Drab | Layer | as a broad highlight', 'Nurgling Green | Edge Highlight']],
     ['Black boots, undersuit and gun parts', ['Abaddon Black | Basecoat', 'Corvus Black | Layer', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | dots, mixed with White Scar']],
-    ['cloth: gaiters', ['Steel Legion Drab | Basecoat | 2:1 with Rhinox Hide', 'Rhinox Hide | Wash', 'Rhinox Hide | Wash | mixed with Abaddon Black, deepest parts', 'Steel Legion Drab | Layer', 'Steel Legion Drab | Edge Highlight | 1:1 with Karak Stone', 'Karak Stone | Edge Highlight']],
+    ['cloth: gaiters', ['Steel Legion Drab | Basecoat | 2:1 with Rhinox Hide', 'Rhinox Hide | Wash', 'Rhinox Hide | Recess Shade | mixed with Abaddon Black, deepest parts', 'Steel Legion Drab | Layer', 'Steel Legion Drab | Edge Highlight | 1:1 with Karak Stone', 'Karak Stone | Edge Highlight']],
   ]),
   preset('Cadian Shock Troops', ['astra-militarum.cadian-shock-troops'], { kind: 'guide', title: `${AM_GUIDE}, pp. 11-58` }, [
     ['primary: green armour', ['Straken Green | Basecoat', 'Reikland Fleshshade | Wash', 'Straken Green | Layer', 'Ogryn Camo | Edge Highlight'], 'The gaiters are the same green.'],
@@ -221,7 +221,7 @@ const MILITARUM: Preset[] = [
     ['White icons', ['Ulthuan Grey | Basecoat', 'Nuln Oil | Wash', 'White Scar | Edge Highlight']],
   ]),
   preset('Cadian Shock Troops (snow camouflage)', ['astra-militarum.cadian-shock-troops', 'astra-militarum.imperial-guard'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 126-130' }, [
-    ['primary: white armour', ['Celestra Grey | Basecoat', 'Seraphim Sepia | Wash | recesses only', 'Celestra Grey | Layer', 'White Scar | Edge Highlight']],
+    ['primary: white armour', ['Celestra Grey | Basecoat', 'Seraphim Sepia | Recess Shade | recesses only', 'Celestra Grey | Layer', 'White Scar | Edge Highlight']],
     ['cloth: blue fatigues', ['Kantor Blue | Basecoat', 'Nuln Oil | Wash', 'Altdorf Guard Blue | Layer', 'Lothern Blue | Edge Highlight']],
     ['metal: weapons', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['metal: brass icons', ['Fulgurite Copper | Basecoat', 'Agrax Earthshade | Wash', 'Skullcrusher Brass | Layer', 'Stormhost Silver | Edge Highlight']],
@@ -258,23 +258,23 @@ const MILITARUM: Preset[] = [
     ['cloth: green fatigues', ['Wraithbone | Basecoat', 'Creed Camo | Contrast', 'Elysian Green | Layer', 'Nurgling Green | Layer']],
   ]),
   preset('Death Korps of Krieg 143rd Regiment (display)', ['astra-militarum.death-korps-of-krieg'], { kind: 'white-dwarf', title: 'White Dwarf 509 (February 2025), pp. 70-72, and White Dwarf 474 (March 2022), p. 24' }, [
-    ['cloth: blue-grey greatcoat', ['Thunderhawk Blue | Basecoat | 2:2:1 with Incubi Darkness and Abaddon Black', 'Incubi Darkness | Wash | 2:1 with Abaddon Black, recesses only', 'Thunderhawk Blue | Layer | 1:1 with the base mix', 'Administratum Grey | Edge Highlight | 1:2:2 with the base mix and Thunderhawk Blue', 'Administratum Grey | Edge Highlight | 1:1:1 with the same two', 'Administratum Grey | Edge Highlight | 2:1:1 with the same two'], 'Issue 474 has a simpler, bluer coat: Kantor Blue, a Nuln Oil wash, then Caledor Sky, Thunderhawk Blue and Fenrisian Grey on the edges.'],
-    ['cloth: light grey coat lining', ['Administratum Grey | Basecoat | 3:1 with Dark Reaper', 'Dark Reaper | Wash | recesses only', 'White Scar | Layer | 1:2 with the base mix', 'White Scar | Layer | 1:1 with the base mix']],
+    ['cloth: blue-grey greatcoat', ['Thunderhawk Blue | Basecoat | 2:2:1 with Incubi Darkness and Abaddon Black', 'Incubi Darkness | Recess Shade | 2:1 with Abaddon Black, recesses only', 'Thunderhawk Blue | Layer | 1:1 with the base mix', 'Administratum Grey | Edge Highlight | 1:2:2 with the base mix and Thunderhawk Blue', 'Administratum Grey | Edge Highlight | 1:1:1 with the same two', 'Administratum Grey | Edge Highlight | 2:1:1 with the same two'], 'Issue 474 has a simpler, bluer coat: Kantor Blue, a Nuln Oil wash, then Caledor Sky, Thunderhawk Blue and Fenrisian Grey on the edges.'],
+    ['cloth: light grey coat lining', ['Administratum Grey | Basecoat | 3:1 with Dark Reaper', 'Dark Reaper | Recess Shade | recesses only', 'White Scar | Layer | 1:2 with the base mix', 'White Scar | Layer | 1:1 with the base mix']],
     ['cloth: trousers', ['Dark Reaper | Basecoat | 1:1 with Skavenblight Dinge', 'Abaddon Black | Wash | 1:1 with Dark Reaper', 'Administratum Grey | Edge Highlight | 1:1 with the base mix', 'Administratum Grey | Edge Highlight | 2:1 with the base mix']],
     ['Boots and gloves', ['Abaddon Black | Basecoat | 2:1 with Dryad Bark', 'Abaddon Black | Wash', 'Dryad Bark | Edge Highlight', 'Stormvermin Fur | Edge Highlight | 1:1 with Dryad Bark', 'Stormvermin Fur | Edge Highlight | corners'], 'For dirt, glaze Steel Legion Drab over the finished uniform.'],
     ['metal: dark armour', ['Abaddon Black | Basecoat | 1:1 with Iron Warriors', 'Nuln Oil | Wash', 'Iron Warriors | Edge Highlight', 'Stormhost Silver | Edge Highlight | also for a few scratches']],
     ['Gas mask', ['Karak Stone | Basecoat', 'Steel Legion Drab | Wash', 'Karak Stone | Edge Highlight | 1:1 with White Scar', 'Karak Stone | Edge Highlight | 1:2 with White Scar']],
     ['Mask lenses', ['Abaddon Black | Basecoat', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight', 'White Scar | Edge Highlight']],
     ['Leather webbing', ['Doombull Brown | Basecoat', 'Rhinox Hide | Wash', 'Doombull Brown | Edge Highlight | 1:1 with Skrag Brown', 'Skrag Brown | Edge Highlight', 'Skrag Brown | Edge Highlight | corners, 1:1 with Karak Stone']],
-    ['cloth: leg wrappings', ['Karak Stone | Basecoat | 1:1 with White Scar', 'Tallarn Sand | Wash', 'Steel Legion Drab | Wash | recesses only', 'Karak Stone | Edge Highlight | 1:2 with White Scar']],
+    ['cloth: leg wrappings', ['Karak Stone | Basecoat | 1:1 with White Scar', 'Tallarn Sand | Wash', 'Steel Legion Drab | Recess Shade | recesses only', 'Karak Stone | Edge Highlight | 1:2 with White Scar']],
     ['Weapon casing', ['Abaddon Black | Basecoat', 'Corvus Black | Edge Highlight', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | corners only']],
     ['metal: working parts', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Red details', ['Khorne Red | Basecoat', 'Abaddon Black | Wash | 1:1 with Khorne Red', 'Khorne Red | Edge Highlight | 1:1 with Mephiston Red', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight']],
   ]),
   preset('Death Korps of Krieg 179th Infantry', ['astra-militarum.death-korps-of-krieg'], { kind: 'white-dwarf', title: 'White Dwarf 509 (February 2025), p. 75' }, [
-    ['cloth: light grey greatcoat', ['Celestra Grey | Basecoat | 1:1 with White Scar', 'Dark Reaper | Wash | mixed in equal parts with the base mix and Celestra Grey', 'Dark Reaper | Wash | 1:1 with Celestra Grey', 'Dark Reaper | Wash | recesses only', 'White Scar | Edge Highlight | 1:1 with the base mix']],
-    ['cloth: white coat lining', ['Corax White | Basecoat | 1:2 with White Scar', 'Dark Reaper | Wash | 1:2 with the base mix', 'Dark Reaper | Wash | recesses only', 'White Scar | Edge Highlight']],
-    ['Cold grey armour', ['Dark Reaper | Basecoat | 2:1 with Eshin Grey', 'Abaddon Black | Wash | 1:1 with the base mix, recesses only', 'Thunderhawk Blue | Edge Highlight | 2:1 with Eshin Grey', 'Fenrisian Grey | Edge Highlight | 1:1 with the last mix', 'White Scar | Edge Highlight | 1:1 with the last mix']],
+    ['cloth: light grey greatcoat', ['Celestra Grey | Basecoat | 1:1 with White Scar', 'Dark Reaper | Wash | mixed in equal parts with the base mix and Celestra Grey', 'Dark Reaper | Wash | 1:1 with Celestra Grey', 'Dark Reaper | Recess Shade | recesses only', 'White Scar | Edge Highlight | 1:1 with the base mix']],
+    ['cloth: white coat lining', ['Corax White | Basecoat | 1:2 with White Scar', 'Dark Reaper | Wash | 1:2 with the base mix', 'Dark Reaper | Recess Shade | recesses only', 'White Scar | Edge Highlight']],
+    ['Cold grey armour', ['Dark Reaper | Basecoat | 2:1 with Eshin Grey', 'Abaddon Black | Recess Shade | 1:1 with the base mix, recesses only', 'Thunderhawk Blue | Edge Highlight | 2:1 with Eshin Grey', 'Fenrisian Grey | Edge Highlight | 1:1 with the last mix', 'White Scar | Edge Highlight | 1:1 with the last mix']],
     ['Weathering', ['Stormvermin Fur | Glaze | along the hems of the coat', 'Karak Stone | Glaze | boots and wheels'], 'For regiments in chemical ash wastes: keep the dirt pale and chalky.'],
   ]),
   preset('Death Korps of Krieg 261st Infantry', ['astra-militarum.death-korps-of-krieg'], { kind: 'white-dwarf', title: 'White Dwarf 509 (February 2025), p. 75' }, [
@@ -290,7 +290,7 @@ const MILITARUM: Preset[] = [
   preset('Armageddon Steel Legion tanks', ['astra-militarum.armageddon-steel-legion'], { kind: 'white-dwarf', title: 'White Dwarf 519 (December 2025), p. 102' }, [
     ['primary: grey hull', ['Chaos Black (Spray) | Undercoat', 'Mechanicus Standard Grey | Basecoat + Airbrush | 1:1 with Abaddon Black', 'Mechanicus Standard Grey | Airbrush', 'Dawnstone | Airbrush', 'Administratum Grey | Airbrush | as the last highlight']],
     ['secondary: khaki camouflage', ['Death Korps Drab | Basecoat + Airbrush | mask the grey areas with sticky tack first', 'Deathworld Forest | Airbrush', 'Nurgling Green | Airbrush | as the last highlight']],
-    ['metal: gunmetal', ['Leadbelcher | Basecoat', 'Runefang Steel | Glaze', 'Wyldwood | Wash', 'Abaddon Black | Wash | 1:1 with Wyldwood, recesses only']],
+    ['metal: gunmetal', ['Leadbelcher | Basecoat', 'Runefang Steel | Glaze', 'Wyldwood | Wash', 'Abaddon Black | Recess Shade | 1:1 with Wyldwood, recesses only']],
     ['Plasma glow', ['Temple Guard Blue | Basecoat', 'Sotek Green | Wash', 'Temple Guard Blue | Edge Highlight | 1:1 with White Scar', 'Temple Guard Blue | Edge Highlight | 1:3 with White Scar']],
     ['Red squadron markings', ['Mephiston Red | Basecoat']],
     ['Yellow squadron markings', ['Averland Sunset | Basecoat', 'Yriel Yellow | Edge Highlight']],
@@ -332,7 +332,7 @@ const MILITARUM: Preset[] = [
     ['basing', ['Rhinox Hide | Basecoat | over sand', 'Zamesi Desert | Drybrush', 'Tyrant Skull (Dry) | Drybrush', 'Steel Legion Drab | Basecoat | rim of the base']],
   ]),
   preset('Militarum Tempestus 99th Deltic Gorgonnes', ['astra-militarum.militarum-tempestus', 'astra-militarum.tempestus-aquilons'], { kind: 'white-dwarf', title: 'White Dwarf 507 (December 2024), p. 35' }, [
-    ['primary: green armour', ['Waaagh! Flesh | Basecoat', 'Warboss Green | Layer | camouflage shapes', 'Coelia Greenshade | Wash', 'Abaddon Black | Wash | recesses only', 'Krieg Khaki | Edge Highlight'], 'The 7th Rhoin Cobras wear the same camouflage.'],
+    ['primary: green armour', ['Waaagh! Flesh | Basecoat', 'Warboss Green | Layer | camouflage shapes', 'Coelia Greenshade | Wash', 'Abaddon Black | Recess Shade | recesses only', 'Krieg Khaki | Edge Highlight'], 'The 7th Rhoin Cobras wear the same camouflage.'],
     ['cloth: fatigues', ['Death Korps Drab | Basecoat', 'Nuln Oil | Wash', 'Death Korps Drab | Edge Highlight | 1:1 with Krieg Khaki', 'Krieg Khaki | Edge Highlight']],
     ['Green lights', ['Caliban Green | Basecoat', 'Warpstone Glow | Edge Highlight', 'Moot Green | Edge Highlight', 'Yriel Yellow | Edge Highlight | small points']],
     ['Gun casing', ['Abaddon Black | Basecoat', 'Incubi Darkness | Layer', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight']],
@@ -346,7 +346,7 @@ const MILITARUM: Preset[] = [
     ['Gun casing', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight']],
   ]),
   preset('Bullgryns', ['astra-militarum.ogryns-and-ratlings'], { kind: 'guide', title: `${AM_GUIDE}, pp. 644-785` }, [
-    ['Skin', ["Bugman's Glow | Basecoat", 'Cadian Fleshtone | Layer', 'Reikland Fleshshade | Wash', 'Kislev Flesh | Layer', 'Screaming Skull | Edge Highlight', 'Carroburg Crimson | Wash | in the scars', 'Pallid Wych Flesh | Edge Highlight | along the scars']],
+    ['Skin', ["Bugman's Glow | Basecoat", 'Cadian Fleshtone | Layer', 'Reikland Fleshshade | Wash', 'Kislev Flesh | Layer', 'Screaming Skull | Edge Highlight', 'Carroburg Crimson | Recess Shade | in the scars', 'Pallid Wych Flesh | Edge Highlight | along the scars']],
     ['primary: blue-grey armour', ['Thunderhawk Blue | Basecoat', 'Nuln Oil | Wash', 'Fenrisian Grey | Edge Highlight', 'White Scar | Edge Highlight']],
     ['Gas mask', ['Dark Reaper | Layer', 'Thunderhawk Blue | Layer', 'Fenrisian Grey | Edge Highlight'], 'Over the black undercoat.'],
     ['Black shirt and armour vents', ['Skavenblight Dinge | Edge Highlight | the shirt', 'Dawnstone | Edge Highlight | the shirt and the vents', 'Administratum Grey | Edge Highlight | the vents'], 'Over the black undercoat.'],
@@ -360,7 +360,7 @@ const MILITARUM: Preset[] = [
     ['Beard and teeth', ['Administratum Grey | Basecoat | the beard', 'Nuln Oil | Wash | the beard', 'Administratum Grey | Layer | the beard', 'Pallid Wych Flesh | Edge Highlight | the beard', 'White Scar | Basecoat | the teeth', "Bugman's Glow | Layer | the gums", 'Carroburg Crimson | Wash | the gums', 'Ratskin Flesh | Edge Highlight | the gums'], 'For the heads without a gas mask.'],
   ]),
   preset('Ogryns', ['astra-militarum.ogryns-and-ratlings'], { kind: 'guide', title: `${AM_GUIDE}, pp. 790-847` }, [
-    ['Skin', ["Bugman's Glow | Basecoat", 'Cadian Fleshtone | Layer', "Bugman's Glow | Wash | 1:1 with Lahmian Medium, in the creases", 'Kislev Flesh | Layer', 'Pallid Wych Flesh | Edge Highlight', 'Reikland Fleshshade | Wash']],
+    ['Skin', ["Bugman's Glow | Basecoat", 'Cadian Fleshtone | Layer', "Bugman's Glow | Recess Shade | 1:1 with Lahmian Medium, in the creases", 'Kislev Flesh | Layer', 'Pallid Wych Flesh | Edge Highlight', 'Reikland Fleshshade | Wash']],
     ['primary: green armour', ['Straken Green | Basecoat', 'Tau Light Ochre | Layer | on the shin guards', 'Reikland Fleshshade | Wash', 'Ogryn Camo | Edge Highlight | on the green', 'Ungor Flesh | Edge Highlight | corners, rivets and dents, on both colours'], 'Shown on Nork Deddog.'],
     ['cloth: trousers', ['Caliban Green | Basecoat', 'Nuln Oil | Wash', 'Loren Forest | Edge Highlight']],
     ['Black boots', ['Dark Reaper | Edge Highlight | broad; the guide calls it a basecoat', 'Fenrisian Grey | Edge Highlight'], 'Over the black undercoat, which stays visible.'],
@@ -411,9 +411,9 @@ const MILITARUM: Preset[] = [
     ['Backpacks', ['Rhinox Hide | Basecoat']],
   ]),
   preset('Savlar Chem Dogs', ['astra-militarum.savlar-chem-dogs', 'astra-militarum.imperial-guard'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 128-130' }, [
-    ['cloth: cream uniform', ['Zandri Dust | Basecoat', 'Tallarn Sand | Layer', 'Agrax Earthshade | Wash | recesses only', 'Karak Stone | Layer', 'Ushabti Bone | Edge Highlight']],
+    ['cloth: cream uniform', ['Zandri Dust | Basecoat', 'Tallarn Sand | Layer', 'Agrax Earthshade | Recess Shade | recesses only', 'Karak Stone | Layer', 'Ushabti Bone | Edge Highlight']],
     ['cloth: brown fatigues', ['Rhinox Hide | Basecoat', 'Nuln Oil | Wash', 'Gorthor Brown | Layer', 'Baneblade Brown | Edge Highlight', 'Karak Stone | Edge Highlight']],
-    ['Flak armour', ['Incubi Darkness | Basecoat', 'Nuln Oil | Wash | recesses only', 'Thunderhawk Blue | Edge Highlight', 'Administratum Grey | Edge Highlight']],
+    ['Flak armour', ['Incubi Darkness | Basecoat', 'Nuln Oil | Recess Shade | recesses only', 'Thunderhawk Blue | Edge Highlight', 'Administratum Grey | Edge Highlight']],
     ['Skin', ['Rakarth Flesh | Basecoat', 'Flayed One Flesh | Layer', 'Reikland Fleshshade | Wash', 'Flayed One Flesh | Layer', 'Eshin Grey | Layer | thinned, for tattoos']],
     ['metal: steel', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['metal: brass', ['Brass Scorpion | Basecoat', 'Agrax Earthshade | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -422,8 +422,8 @@ const MILITARUM: Preset[] = [
     ['basing', ['Armageddon Dust | Texture', 'Mournfang Brown | Basecoat', 'Balor Brown | Drybrush', 'Screaming Skull | Drybrush', 'Steel Legion Drab | Basecoat | rim of the base']],
   ]),
   preset('Ventrillian Nobles', ['astra-militarum.ventrillian-nobles'], { kind: 'white-dwarf', title: 'White Dwarf 423 (October 2017), pp. 130-131' }, [
-    ['cloth: magenta uniform', ['Screamer Pink | Basecoat', 'Nuln Oil | Wash | recesses only', 'Pink Horror | Layer', "Emperor's Children | Edge Highlight", 'Kislev Flesh | Edge Highlight']],
-    ['cloth: white fatigues', ['Celestra Grey | Basecoat', 'Ulthuan Grey | Layer', 'Celestra Grey | Wash | recesses only', 'White Scar | Edge Highlight']],
+    ['cloth: magenta uniform', ['Screamer Pink | Basecoat', 'Nuln Oil | Recess Shade | recesses only', 'Pink Horror | Layer', "Emperor's Children | Edge Highlight", 'Kislev Flesh | Edge Highlight']],
+    ['cloth: white fatigues', ['Celestra Grey | Basecoat', 'Ulthuan Grey | Layer', 'Celestra Grey | Recess Shade | recesses only', 'White Scar | Edge Highlight']],
     ['Gilding', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight']],
     ['Lacquered armour', ['Abaddon Black | Basecoat', 'Ardcoat Gloss Varnish | Varnish']],
     ['White plume', ['Celestra Grey | Basecoat', 'Nuln Oil | Wash', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
@@ -474,8 +474,8 @@ const MILITARUM: Preset[] = [
 
 const KNIGHTS: Preset[] = [
   preset('House Terryn (Battle Ready)', ['imperial-knights.house-terryn', 'imperial-knights'], { kind: 'book', title: 'Codex: Imperial Knights (10th edition), pp. 67-69' }, [
-    ['primary: blue armour', ['Chaos Black (Spray) | Undercoat', 'Kantor Blue | Basecoat | several thin coats', 'Nuln Oil | Wash | recesses only', 'Altdorf Guard Blue | Edge Highlight']],
-    ['secondary: red panels', ['Khorne Red | Basecoat', 'Nuln Oil | Wash | recesses only', 'Wazdakka Red | Edge Highlight'], 'Also for tassels and wax seals.'],
+    ['primary: blue armour', ['Chaos Black (Spray) | Undercoat', 'Kantor Blue | Basecoat | several thin coats', 'Nuln Oil | Recess Shade | recesses only', 'Altdorf Guard Blue | Edge Highlight']],
+    ['secondary: red panels', ['Khorne Red | Basecoat', 'Nuln Oil | Recess Shade | recesses only', 'Wazdakka Red | Edge Highlight'], 'Also for tassels and wax seals.'],
     ['Bone panels', ['Wraithbone | Basecoat', 'Seraphim Sepia | Wash', 'Abaddon Black | Layer | if you want a chequered pattern: grid first, then every other square'], 'Personal colours of the pilot and parchment.'],
     ['Gold trim', ['Retributor Armour | Basecoat', 'Seraphim Sepia | Wash', 'Stormhost Silver | Edge Highlight']],
     ['metal: chassis and weapons', ['Leadbelcher (Spray) | Undercoat', 'Leadbelcher | Drybrush', 'Nuln Oil | Wash', 'Stormhost Silver | Drybrush'], 'Paint the chassis before you add the armour plates.'],
@@ -483,10 +483,10 @@ const KNIGHTS: Preset[] = [
     ['basing', ['Astrogranite | Texture', 'Nuln Oil | Wash', 'Wraithbone | Drybrush', 'Abaddon Black | Basecoat | rim of the base']],
   ]),
   preset('House Raven', ['imperial-knights.house-raven'], { kind: 'white-dwarf', title: 'White Dwarf 424 (November 2017), p. 108' }, [
-    ['primary: red armour', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash | recesses only', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight']],
-    ['Yellow panels and stripes', ['Averland Sunset | Basecoat', 'Seraphim Sepia | Wash | recesses only', 'Ushabti Bone | Edge Highlight', 'Screaming Skull | Edge Highlight | or Flayed One Flesh']],
+    ['primary: red armour', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Recess Shade | recesses only', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight']],
+    ['Yellow panels and stripes', ['Averland Sunset | Basecoat', 'Seraphim Sepia | Recess Shade | recesses only', 'Ushabti Bone | Edge Highlight', 'Screaming Skull | Edge Highlight | or Flayed One Flesh']],
     ['Black stripes and panels', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight', 'Dawnstone | Edge Highlight']],
-    ['White panels', ['Celestra Grey | Basecoat', 'Seraphim Sepia | Wash | recesses only', 'Ulthuan Grey | Edge Highlight', 'White Scar | Edge Highlight']],
+    ['White panels', ['Celestra Grey | Basecoat', 'Seraphim Sepia | Recess Shade | recesses only', 'Ulthuan Grey | Edge Highlight', 'White Scar | Edge Highlight']],
     ['Silver trim', ['Leadbelcher | Basecoat | over a black undercoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight | or Stormhost Silver']],
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash | twice', 'Agrax Earthshade | Wash | patches', 'Druchii Violet | Wash | patches', 'Necron Compound (Dry) | Drybrush'], 'Scorched gun barrels: glaze Guilliman Blue, then wash Druchii Violet, Agrax Earthshade and Nuln Oil. Pistons: Runefang Steel, then Seraphim Sepia in the recesses. Cables: Eshin Grey, then Nuln Oil twice.'],
     ['metal: brass', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', 'Necron Compound (Dry) | Drybrush']],
@@ -500,14 +500,14 @@ const KNIGHTS: Preset[] = [
     ['metal: chassis and trim', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Leadbelcher | Layer', 'Stormhost Silver | Edge Highlight']],
   ]),
   preset('House Hawkshroud (airbrush)', ['imperial-knights.house-hawkshroud'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 30' }, [
-    ['primary: yellow armour', ['Yriel Yellow | Basecoat + Airbrush', 'Seraphim Sepia | Airbrush | as the shade', 'Seraphim Sepia | Wash | recesses only']],
+    ['primary: yellow armour', ['Yriel Yellow | Basecoat + Airbrush', 'Seraphim Sepia | Airbrush | as the shade', 'Seraphim Sepia | Recess Shade | recesses only']],
     ['metal: silver chassis', ['Ironbreaker | Basecoat + Airbrush', 'Ironbreaker | Airbrush | 1:1 with Runefang Steel', 'Nuln Oil | Wash', 'Ardcoat Gloss Varnish | Varnish']],
     ['Black details', ['Abaddon Black | Basecoat + Airbrush', 'Abaddon Black | Airbrush | 2:1 with Lothern Blue', 'Abaddon Black | Airbrush | 1:1 with Lothern Blue']],
     ['Bone heraldry', ['Wraithbone | Basecoat + Airbrush', 'Reikland Fleshshade | Airbrush | as the shade']],
     ['Teal heraldry', ['Sotek Green | Basecoat + Airbrush']],
   ]),
   preset('House Hawkshroud (Contrast)', ['imperial-knights.house-hawkshroud'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 19' }, [
-    ['primary: yellow armour', ['White Scar (Spray) | Undercoat', 'Iyanden Yellow | Contrast + Airbrush | two layers; the magazine uses Imperial Fist for the first', 'Agrax Earthshade | Wash | recesses only']],
+    ['primary: yellow armour', ['White Scar (Spray) | Undercoat', 'Iyanden Yellow | Contrast + Airbrush | two layers; the magazine uses Imperial Fist for the first', 'Agrax Earthshade | Recess Shade | recesses only']],
     ['Black armour', ['White Scar (Spray) | Undercoat', 'Black Legion | Contrast']],
     ['metal: chassis', ['Leadbelcher (Spray) | Undercoat', 'Iron Warriors | Basecoat + Airbrush', 'Nuln Oil | Airbrush | as the shade']],
     ['Plasma glow', ['Corax White | Basecoat', 'Hexwraith Flame | Wash', 'Tesseract Glow | Wash', 'White Scar | Edge Highlight']],
@@ -530,7 +530,7 @@ const KNIGHTS: Preset[] = [
   ]),
   preset('Freeblade Pavise Maxima (bone and green)', ['imperial-knights.freeblades'], { kind: 'white-dwarf', title: 'White Dwarf 523 (April 2026), p. 18' }, [
     ['primary: bone armour', ['Rakarth Flesh | Basecoat', 'Dryad Bark | Wash | well thinned', 'Wraithbone | Edge Highlight'], 'A muted scheme: shades are mixed with greys, highlights with off-whites.'],
-    ['secondary: green armour', ['Caliban Green | Basecoat', 'Caliban Green | Layer | 1:1 with Rakarth Flesh', 'Caliban Green | Glaze | 1:2 with Rakarth Flesh, brightest parts', 'Nuln Oil | Wash | recesses only']],
+    ['secondary: green armour', ['Caliban Green | Basecoat', 'Caliban Green | Layer | 1:1 with Rakarth Flesh', 'Caliban Green | Glaze | 1:2 with Rakarth Flesh, brightest parts', 'Nuln Oil | Recess Shade | recesses only']],
     ['accent: orange armour', ['Squig Orange | Basecoat', 'Dryad Bark | Wash | well thinned', 'Squig Orange | Edge Highlight | 1:1 with Rakarth Flesh']],
     ['metal: dark trim', ['Abaddon Black | Basecoat | 2:1 with Ironbreaker', 'Nuln Oil | Wash', 'Ironbreaker | Edge Highlight']],
     ['Weapon glow', ['Gauss Blaster Green | Basecoat', 'Nihilakh Oxide | Wash', 'White Scar | Edge Highlight']],
@@ -576,14 +576,14 @@ const KNIGHTS: Preset[] = [
   ]),
   preset('House Griffith', ['imperial-knights.house-griffith'], USUAL, [
     ['primary: bone armour', ['Morghast Bone | Basecoat', 'Seraphim Sepia | Wash', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight']],
-    ['secondary: red panels', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash | recesses only', 'Evil Sunz Scarlet | Edge Highlight'], 'With black heraldry, often on the greaves and shoulder shields.'],
+    ['secondary: red panels', ['Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | recesses only', 'Evil Sunz Scarlet | Edge Highlight'], 'With black heraldry, often on the greaves and shoulder shields.'],
     ['Gold trim', ['Balthasar Gold | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight | corners only']],
     ['metal: brown chassis', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash | twice', 'Ironbreaker | Drybrush']],
     ['Black heraldry', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight']],
   ]),
   preset('House Mortan', ['imperial-knights.house-mortan'], USUAL, [
     ['primary: black carapace', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | corners only']],
-    ['secondary: red panels', ['Khorne Red | Basecoat', 'Nuln Oil | Wash | recesses only', 'Mephiston Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
+    ['secondary: red panels', ['Khorne Red | Basecoat', 'Nuln Oil | Recess Shade | recesses only', 'Mephiston Red | Layer', 'Evil Sunz Scarlet | Edge Highlight']],
     ['accent: yellow panels', ['Averland Sunset | Basecoat', 'Casandora Yellow | Wash', 'Yriel Yellow | Edge Highlight'], 'One shoulder shield and the face mask. Yellow bands over the carapace show a high rank.'],
     ['Pale gold trim', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', 'Sycorax Bronze | Layer', 'Stormhost Silver | Edge Highlight | corners only']],
     ['metal: chassis', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Agrax Earthshade | Wash | patches', 'Ironbreaker | Drybrush']],
@@ -596,7 +596,7 @@ const KNIGHTS: Preset[] = [
     ['metal: dark chassis', ['Chaos Black (Spray) | Undercoat', 'Dawnstone | Drybrush', 'Necron Compound (Dry) | Stipple | light']],
   ]),
   preset('House Krast', ['imperial-knights.house-krast'], USUAL, [
-    ['primary: red armour', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash | recesses only', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight']],
+    ['primary: red armour', ['Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | recesses only', 'Evil Sunz Scarlet | Layer', 'Wild Rider Red | Edge Highlight']],
     ['accent: yellow markings', ['Averland Sunset | Basecoat', 'Casandora Yellow | Wash', 'Yriel Yellow | Edge Highlight'], 'Serpents on the shields; a baron has two yellow stripes on the carapace.'],
     ['metal: silver trim', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['metal: brown chassis', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash | twice', 'Ironbreaker | Drybrush']],
@@ -660,13 +660,13 @@ const AGENTS: Preset[] = [
   ]),
   preset('Witch Hunter warband', ['imperial-agents.ordo-hereticus'], { kind: 'white-dwarf', title: 'White Dwarf 472 (January 2022), p. 8' }, [
     ['Cloth and armour', ['Abaddon Black', 'Mechanicus Standard Grey', 'Fire Dragon Bright', 'Zandri Dust', 'Elysian Green', 'Krieg Khaki'], 'The main colours of the warband. Switch between thin layers and washes several times for a dirty, painterly look.'],
-    ['metal: rusty metal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash', 'Typhus Corrosion | Effect', 'Ryza Rust (Dry) | Wash | thinned, in the recesses', 'Runefang Steel | Edge Highlight']],
+    ['metal: rusty metal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash', 'Typhus Corrosion | Effect', 'Ryza Rust (Dry) | Recess Shade | thinned, in the recesses', 'Runefang Steel | Edge Highlight']],
     ['Stained hems', ['Fuegan Orange | Wash | several thin coats along the bottom of the robes']],
     ['Spatter', ['Seraphim Sepia | Effect | flick it from an old toothbrush']],
   ]),
   preset('Inquisitor (red armour)', ['imperial-agents', 'imperial-agents.inquisitorial-agents'], { kind: 'white-dwarf', title: 'White Dwarf 483 (December 2022), p. 60' }, [
     ['primary: red armour', ['Khorne Red | Basecoat', 'Mephiston Red | Edge Highlight', 'Evil Sunz Scarlet | Edge Highlight'], 'Shown on an Inquisitor and a Tech-Priest Manipulus in matching colours.'],
-    ['cloth: grey robes', ['Mechanicus Standard Grey | Basecoat', 'Abaddon Black | Wash | recesses only', 'Dawnstone | Layer', 'White Scar | Edge Highlight']],
+    ['cloth: grey robes', ['Mechanicus Standard Grey | Basecoat', 'Abaddon Black | Recess Shade | recesses only', 'Dawnstone | Layer', 'White Scar | Edge Highlight']],
     ['Leather', ['Rhinox Hide | Basecoat | 1:1 with Mournfang Brown', 'Nuln Oil | Wash', 'Steel Legion Drab | Edge Highlight', 'Zandri Dust | Edge Highlight']],
   ]),
   preset('Ordo Malleus Inquisitor', ['imperial-agents.ordo-malleus'], USUAL, [

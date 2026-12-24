@@ -14,7 +14,7 @@ export const KILLTEAM_IMPERIUM_PRESETS: Preset[] = [
   preset('Raven Guard Scouts', ['space-marines.raven-guard', 'space-marines.scout-squad'], USUAL, [
     ['primary: black armour', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight', 'Dawnstone | Edge Highlight | fine, on the sharpest edges']],
     ['cloth: grey fatigues', ['Skavenblight Dinge | Basecoat', 'Nuln Oil | Wash', 'Skavenblight Dinge | Layer', 'Stormvermin Fur | Edge Highlight']],
-    ['White chest eagle and markings', ['Celestra Grey | Basecoat', 'Nuln Oil | Wash | in the recesses only', 'White Scar | Layer']],
+    ['White chest eagle and markings', ['Celestra Grey | Basecoat', 'Nuln Oil | Recess Shade | in the recesses only', 'White Scar | Layer']],
     ['metal: guns', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight'], 'Gun casings are black like the armour.'],
     ['Leather', ['Rhinox Hide | Basecoat', 'Mournfang Brown | Layer', 'Skrag Brown | Edge Highlight'], 'Holsters, belts and pouches.'],
     ['Skin', ["Bugman's Glow | Basecoat", 'Cadian Fleshtone | Layer', 'Reikland Fleshshade | Wash', 'Kislev Flesh | Edge Highlight'], 'Vary the skin tones across the squad.'],
@@ -71,12 +71,12 @@ export const KILLTEAM_IMPERIUM_PRESETS: Preset[] = [
     ['basing', ['Stirland Mud | Texture', 'Balor Brown | Drybrush', 'Screaming Skull | Drybrush | lightly', 'Steel Legion Drab | Layer | base rim']],
   ]),
   preset('Death Korps of Krieg 48th Siege Regiment', ['astra-militarum.death-korps-of-krieg', 'astra-militarum.death-korps', 'astra-militarum.veteran-guardsmen'], { kind: 'white-dwarf', title: 'White Dwarf 480 (September 2022), p. 65' }, [
-    ['primary: tan greatcoats', ['Zandri Dust | Basecoat', 'Snakebite Leather | Contrast | as an all-over wash', 'Wyldwood | Wash | in the recesses', 'Ushabti Bone | Edge Highlight']],
+    ['primary: tan greatcoats', ['Zandri Dust | Basecoat', 'Snakebite Leather | Contrast | as an all-over wash', 'Wyldwood | Recess Shade | in the recesses', 'Ushabti Bone | Edge Highlight']],
     ['secondary: dark blue armour', ['Incubi Darkness | Basecoat', 'Nuln Oil | Wash', 'Kabalite Green | Edge Highlight', 'Russ Grey | Edge Highlight']],
     ['Orange glow', ['Troll Slayer Orange | Glaze | power sword, plasma coils and other reflective parts']],
   ]),
   preset('Kasrkin (box colours)', ['astra-militarum.cadian-shock-troops', 'astra-militarum.kasrkin'], USUAL, [
-    ['primary: green armour', ['Castellan Green | Basecoat', 'Nuln Oil | Wash | in the recesses only', 'Loren Forest | Edge Highlight | broad', 'Straken Green | Edge Highlight | fine']],
+    ['primary: green armour', ['Castellan Green | Basecoat', 'Nuln Oil | Recess Shade | in the recesses only', 'Loren Forest | Edge Highlight | broad', 'Straken Green | Edge Highlight | fine']],
     ['Camouflage patches', ['Gorthor Brown | Basecoat | angular patches, spread over the armour', 'Karak Stone | Edge Highlight | a thin outline around each patch'], 'Paint them once the green is finished. Unit numbers in White Scar go on a shoulder pad.'],
     ['cloth: sand fatigues', ['Baneblade Brown | Basecoat', 'Agrax Earthshade | Wash', 'Karak Stone | Layer', 'Ushabti Bone | Edge Highlight']],
     ['secondary: black guns, gloves and boots', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine']],
@@ -148,7 +148,7 @@ export const KILLTEAM_IMPERIUM_PRESETS: Preset[] = [
     ['primary: bronze armour', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', 'Sycorax Bronze | Layer', 'Stormhost Silver | Edge Highlight | fine']],
     ['cloth: dark blue coats and trousers', ['Night Lords Blue | Basecoat', 'Nuln Oil | Wash', 'Night Lords Blue | Layer', 'Thunderhawk Blue | Edge Highlight']],
     ['secondary: pale green coat trim', ['Sybarite Green | Basecoat', 'Gauss Blaster Green | Layer']],
-    ['White faceplates', ['Celestra Grey | Basecoat', 'Nuln Oil | Wash | in the recesses only', 'White Scar | Layer']],
+    ['White faceplates', ['Celestra Grey | Basecoat', 'Nuln Oil | Recess Shade | in the recesses only', 'White Scar | Layer']],
     ['accent: red visors', ['Mephiston Red | Basecoat', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Edge Highlight']],
     ['metal: shotguns', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight'], 'Casings are black, edged with Eshin Grey and Administratum Grey.'],
     ['basing', ['Abaddon Black | Basecoat', 'Leadbelcher | Drybrush | lightly, on the deck', 'Typhus Corrosion | Effect | on rubble', 'Ryza Rust (Dry) | Drybrush | on rubble', 'Abaddon Black | Layer | base rim']],

@@ -7,11 +7,11 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
   preset('Szarekhan Dynasty (display)', ['necrons.szarekhan', 'necrons.hierotek-circle', 'necrons.tomb-world'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Szarekhan Dynasty" }, [
     ['primary: brass armour', ['Runelord Brass | Basecoat', 'Wyldwood | Glaze | thinned; the sheet uses a brown ink', 'Reikland Fleshshade | Wash | 1:1 with Druchii Violet', 'Runelord Brass | Layer | to tidy up', 'Runelord Brass | Edge Highlight | 1:1 with Stormhost Silver', 'Stormhost Silver | Edge Highlight'], 'Most plates on the body. The sheet uses Vallejo Air Silver where Stormhost Silver is named here.'],
     ['secondary: black metal skeleton', ['Iron Warriors | Basecoat | 1:1 with Abaddon Black', 'Nuln Oil | Wash | a heavy coat', 'Iron Warriors | Layer | 2:1 with Administratum Grey', 'Administratum Grey | Edge Highlight', 'White Scar | Edge Highlight']],
-    ['metal: pale shoulders and faceplates', ['Runelord Brass | Basecoat | 1:1 with Stormhost Silver', 'Runelord Brass | Glaze | into the shadows', 'Reikland Fleshshade | Wash', 'Reikland Fleshshade | Wash | 1:1 with Wyldwood, deepest recesses', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo Air Silver']],
+    ['metal: pale shoulders and faceplates', ['Runelord Brass | Basecoat | 1:1 with Stormhost Silver', 'Runelord Brass | Glaze | into the shadows', 'Reikland Fleshshade | Wash', 'Reikland Fleshshade | Recess Shade | 1:1 with Wyldwood, deepest recesses', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo Air Silver']],
     ['Black gun casing', ['Abaddon Black | Basecoat', 'Dark Reaper | Edge Highlight | 2:1 with Abaddon Black', 'Dark Reaper | Edge Highlight', 'Dark Reaper | Edge Highlight | 1:1 with Administratum Grey', 'Administratum Grey | Edge Highlight', 'White Scar | Edge Highlight'], 'The ankh on the chest is flat black too, with a silver glyph.'],
-    ['Green energy', ['White Scar | Basecoat', 'Moot Green | Layer | 1:1:1 with Flash Gitz Yellow and White Scar', 'Moot Green | Glaze', 'Caliban Green | Wash | fine lines in the deepest parts'], 'Orbs, eyes and glowing runes.'],
+    ['Green energy', ['White Scar | Basecoat', 'Moot Green | Layer | 1:1:1 with Flash Gitz Yellow and White Scar', 'Moot Green | Glaze', 'Caliban Green | Recess Shade | fine lines in the deepest parts'], 'Orbs, eyes and glowing runes.'],
     ['Energy cables', ['Moot Green | Basecoat | 1:1 with Waaagh! Flesh', 'Caliban Green | Wash', 'Moot Green | Layer', 'Moot Green | Edge Highlight | 1:1:1 with Flash Gitz Yellow and White Scar', 'Nurgling Green | Edge Highlight | a line along the tube', 'White Scar | Effect | dots of light']],
-    ['Phase blades', ['Moot Green | Basecoat | 1:1 with Waaagh! Flesh', 'Caliban Green | Wash | soft shading', 'Caliban Green | Wash | 1:1 with Abaddon Black, deepest part', 'Moot Green | Layer | 1:1 with Waaagh! Flesh', 'Moot Green | Layer', 'Moot Green | Edge Highlight | 1:1:1 with Flash Gitz Yellow and White Scar', 'White Scar | Edge Highlight']],
+    ['Phase blades', ['Moot Green | Basecoat | 1:1 with Waaagh! Flesh', 'Caliban Green | Wash | soft shading', 'Caliban Green | Recess Shade | 1:1 with Abaddon Black, deepest part', 'Moot Green | Layer | 1:1 with Waaagh! Flesh', 'Moot Green | Layer', 'Moot Green | Edge Highlight | 1:1:1 with Flash Gitz Yellow and White Scar', 'White Scar | Edge Highlight']],
     ['Gold details', ['Retributor Armour | Basecoat | the sheet uses Army Painter Greedy Gold', 'Reikland Fleshshade | Wash', 'Liberator Gold | Layer', 'Liberator Gold | Edge Highlight | mixed with Stormhost Silver', 'Stormhost Silver | Edge Highlight | the sheet uses Army Painter Shining Silver']],
     ['Dark armour', ['Iron Warriors | Basecoat | 2:2:1 with Barak-Nar Burgundy and Abaddon Black', 'Reikland Fleshshade | Wash | 1:1 with Druchii Violet', 'Barak-Nar Burgundy | Wash | 2:1 with Abaddon Black, for the deep shade', 'Iron Warriors | Layer | the base mix, 1:1 with Stormhost Silver', 'Stormhost Silver | Edge Highlight']],
     ['Working metals', ['Iron Warriors | Basecoat', 'Agrax Earthshade | Wash | 2:1 with Abaddon Black', 'Iron Warriors | Layer | 1:1 with Stormhost Silver', 'Stormhost Silver | Edge Highlight'], 'Metal blades: start from the 1:1 mix and shade with Agrax Earthshade alone. Pistons and the gun generator core are Stormhost Silver.'],
@@ -110,7 +110,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
 
   // ---------- Tyranids ----------
   preset('Hive Fleet Behemoth (display)', ['tyranids.hive-fleet-behemoth'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Hive Fleet Behemoth" }, [
-    ['primary: red skin', ['Mephiston Red | Basecoat', 'Khorne Red | Wash', 'Khorne Red | Wash | mixed with Abaddon Black', 'Abaddon Black | Wash | deepest recesses only']],
+    ['primary: red skin', ['Mephiston Red | Basecoat', 'Khorne Red | Wash', 'Khorne Red | Wash | mixed with Abaddon Black', 'Abaddon Black | Recess Shade | deepest recesses only']],
     ['Skin highlights', ['Evil Sunz Scarlet | Layer | blended out on large smooth areas', 'Evil Sunz Scarlet | Edge Highlight | 1:1 with Troll Slayer Orange', 'Troll Slayer Orange | Edge Highlight | 1:1 with Fire Dragon Bright', 'Fire Dragon Bright | Edge Highlight | 1:1 with White Scar']],
     ['secondary: black carapace', ['Abaddon Black | Basecoat', 'Sotek Green | Edge Highlight', 'Sotek Green | Edge Highlight | 1:3 with Baharroth Blue', 'Baharroth Blue | Edge Highlight']],
   ]),
@@ -139,7 +139,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
     ['Joints', ['Screamer Pink | Basecoat', 'Screamer Pink | Layer | 1:1:1 with Tau Light Ochre and White Scar', 'White Scar | Edge Highlight']],
   ]),
   preset('Hive Fleet Kraken', ['tyranids.hive-fleet-kraken'], { kind: 'white-dwarf', title: 'White Dwarf 409 (January 2014), pp. 119-121' }, [
-    ['primary: cream skin', ['White Scar (Spray) | Undercoat | the article uses Skull White spray', 'Seraphim Sepia | Wash | mixed with Lahmian Medium, in the recesses only', 'Ushabti Bone | Layer', 'Screaming Skull | Layer', 'White Scar | Edge Highlight'], 'Undiluted Seraphim Sepia gives darker skin, a good way to set big creatures apart.'],
+    ['primary: cream skin', ['White Scar (Spray) | Undercoat | the article uses Skull White spray', 'Seraphim Sepia | Recess Shade | mixed with Lahmian Medium, in the recesses only', 'Ushabti Bone | Layer', 'Screaming Skull | Layer', 'White Scar | Edge Highlight'], 'Undiluted Seraphim Sepia gives darker skin, a good way to set big creatures apart.'],
     ['secondary: red carapace', ['Mephiston Red | Basecoat', 'Reikland Fleshshade | Wash', 'Mephiston Red | Layer', 'Evil Sunz Scarlet | Edge Highlight', 'Ratskin Flesh | Edge Highlight | finer']],
     ['Weapon symbiotes', ['Tuskgor Fur | Basecoat', 'Carroburg Crimson | Wash', 'Tuskgor Fur | Layer', "Bugman's Glow | Layer", 'Cadian Fleshtone | Edge Highlight']],
     ['Shock tendrils', ['Stegadon Scale Green | Basecoat', 'Sotek Green | Layer', 'Baharroth Blue | Layer', 'Blue Horror | Edge Highlight']],
@@ -166,7 +166,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
     ['basing', ['Astrogranite Debris | Texture', 'Nuln Oil | Wash', 'Wraithbone | Drybrush', 'Abaddon Black | Basecoat | the rim']],
   ]),
   preset('The Skarok Swarm (Leviathan splinter)', ['tyranids.hive-fleet-leviathan', 'tyranids.the-skarok-swarm'], { kind: 'guide', title: 'How to Paint Citadel Miniatures: Tyranids Invasion Swarms, pp. 64-72' }, [
-    ['primary: pale brown skin', ['Chaos Black (Spray) | Undercoat', 'Rakarth Flesh | Basecoat', 'Agrax Earthshade | Wash', 'Karak Stone | Layer', 'Screaming Skull | Edge Highlight', 'Carroburg Crimson | Wash | recesses and vents only']],
+    ['primary: pale brown skin', ['Chaos Black (Spray) | Undercoat', 'Rakarth Flesh | Basecoat', 'Agrax Earthshade | Wash', 'Karak Stone | Layer', 'Screaming Skull | Edge Highlight', 'Carroburg Crimson | Recess Shade | recesses and vents only']],
     ['secondary: violet carapace', ['Naggaroth Night | Basecoat', 'Warpfiend Grey | Edge Highlight', 'Pallid Wych Flesh | Edge Highlight | finer']],
     ['Wings', ["Bugman's Glow | Basecoat", 'Carroburg Crimson | Wash | 1:1 with Lahmian Medium', 'Druchii Violet | Wash | with Lahmian Medium', "Bugman's Glow | Layer | with Lahmian Medium", 'Cadian Fleshtone | Edge Highlight', 'Druchii Violet | Layer | fine veins'], 'For Gargoyles: Carroburg Crimson over the skin colour, then veins of Druchii Violet.'],
     ['Venom cannon', ['Mephiston Red | Basecoat', 'Carroburg Crimson | Wash', 'Wild Rider Red | Edge Highlight']],
@@ -176,7 +176,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
     ['basing', ['Mournfang Brown | Basecoat | the textured part', 'Zamesi Desert | Drybrush', 'Agrax Earthshade | Wash', 'Elysian Green | Drybrush', 'Screaming Skull | Drybrush', 'Agrellan Earth | Texture | on the flat part, over Rhinox Hide', 'Seraphim Sepia | Wash | over the cracked earth', 'Ushabti Bone | Drybrush | the cracked earth', 'Tyrant Skull (Dry) | Drybrush | lightly over everything'], 'A Mordheim tuft goes on before the last drybrush.'],
   ]),
   preset('Hive Fleet Ouroboris', ['tyranids.hive-fleet-ouroboris'], { kind: 'white-dwarf', title: 'White Dwarf 432 (July 2018), p. 24' }, [
-    ['primary: blue skin', ['Sotek Green | Basecoat', 'Nuln Oil | Wash | only in the recesses, not all over', 'Sotek Green | Layer', 'Temple Guard Blue | Layer', 'Baharroth Blue | Edge Highlight']],
+    ['primary: blue skin', ['Sotek Green | Basecoat', 'Nuln Oil | Recess Shade | only in the recesses, not all over', 'Sotek Green | Layer', 'Temple Guard Blue | Layer', 'Baharroth Blue | Edge Highlight']],
     ['secondary: black carapace', ['Abaddon Black | Basecoat', 'Dark Reaper | Layer', 'Administratum Grey | Edge Highlight']],
     ['Scything talons', ['Ushabti Bone | Basecoat', 'Seraphim Sepia | Wash', 'Screaming Skull | Layer', 'White Scar | Edge Highlight']],
     ['Tongue', ['Screamer Pink | Basecoat', 'Druchii Violet | Wash']],
@@ -190,7 +190,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
   ]),
   preset('Hive Fleet Jormungandr', ['tyranids.hive-fleet-jormungandr'], { kind: 'standard', title: 'Usual colours' }, [
     ['primary: black skin', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | finer']],
-    ['secondary: yellow carapace', ['Averland Sunset | Basecoat', 'Fuegan Orange | Wash | recesses only', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight']],
+    ['secondary: yellow carapace', ['Averland Sunset | Basecoat', 'Fuegan Orange | Recess Shade | recesses only', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight']],
     ['Talons and claws', ['Mephiston Red | Basecoat', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Edge Highlight']],
     ['Tongue', ['Xereus Purple | Basecoat', 'Genestealer Purple | Edge Highlight']],
   ]),
@@ -207,7 +207,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
     ['Fleshy tubes', ["Bugman's Glow | Basecoat", 'Reikland Fleshshade | Wash', 'Cadian Fleshtone | Edge Highlight']],
   ]),
   preset('Hive Fleet Tiamet', ['tyranids.hive-fleet-tiamet'], { kind: 'standard', title: 'Usual colours' }, [
-    ['primary: greenish white skin', ['Ulthuan Grey | Basecoat', 'Coelia Greenshade | Wash | thinned well, in the recesses only', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
+    ['primary: greenish white skin', ['Ulthuan Grey | Basecoat', 'Coelia Greenshade | Recess Shade | thinned well, in the recesses only', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
     ['secondary: dark teal carapace', ['Incubi Darkness | Basecoat', 'Kabalite Green | Edge Highlight', 'Sybarite Green | Edge Highlight | finer']],
     ['Weapon symbiotes', ["Bugman's Glow | Basecoat", 'Reikland Fleshshade | Wash', 'Cadian Fleshtone | Layer', 'Kislev Flesh | Edge Highlight']],
     ['Claws and hooves', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | the tips']],
@@ -230,7 +230,7 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
 
   // ---------- Genestealer Cults ----------
   preset('Cult of the Four-armed Emperor (display)', ['genestealer-cults.cult-of-the-four-armed-emperor', 'genestealer-cults'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Genestealer Cults" }, [
-    ['primary: grey armour', ['Administratum Grey | Basecoat | 1:1 with Dawnstone', 'Mournfang Brown | Wash | mixed with Rhinox Hide, thinned', 'Rhinox Hide | Wash | deepest recesses', 'Administratum Grey | Glaze | on the raised parts', 'Administratum Grey | Edge Highlight | mixed with White Scar', 'Mournfang Brown | Effect | mixed with Rhinox Hide, for stains and chips']],
+    ['primary: grey armour', ['Administratum Grey | Basecoat | 1:1 with Dawnstone', 'Mournfang Brown | Wash | mixed with Rhinox Hide, thinned', 'Rhinox Hide | Recess Shade | deepest recesses', 'Administratum Grey | Glaze | on the raised parts', 'Administratum Grey | Edge Highlight | mixed with White Scar', 'Mournfang Brown | Effect | mixed with Rhinox Hide, for stains and chips']],
     ['cloth: blue overalls', ['Thunderhawk Blue | Basecoat', 'Thunderhawk Blue | Wash | mixed with Abaddon Black', 'Thunderhawk Blue | Layer | mixed with Ushabti Bone', 'Thunderhawk Blue | Edge Highlight | with Ushabti Bone and White Scar']],
     ['cloth: red robes', ['Khorne Red | Basecoat', 'Khorne Red | Wash | 1:1 with Abaddon Black', 'Khorne Red | Layer', 'Wazdakka Red | Layer | blended', 'Wild Rider Red | Edge Highlight', 'Squig Orange | Edge Highlight | 1:1 with Tau Light Ochre', 'Ungor Flesh | Effect | dots']],
     ['Human skin', ['Cadian Fleshtone | Basecoat | with Ushabti Bone and White Scar', 'Druchii Violet | Wash | mixed with Reikland Fleshshade', 'Cadian Fleshtone | Layer | the first mix again', 'Cadian Fleshtone | Edge Highlight | the first mix with more and more White Scar'], 'For Acolytes mix some Slaanesh Grey into the base, shade with Druchii Violet and highlight with Slaanesh Grey, then with white in it.'],
@@ -244,8 +244,8 @@ export const NECRON_TYRANID_CULT_PRESETS: Preset[] = [
     ['basing', ['Nuln Oil | Wash | over sand', 'Mechanicus Standard Grey | Drybrush', 'Administratum Grey | Drybrush | 1:1 with Screaming Skull; paint the rocks with it too', 'Administratum Grey | Drybrush | 1:1:1 with Screaming Skull and White Scar'], 'Finish with a little grey and brown weathering powder around the rocks.'],
   ]),
   preset('Cult of the Four-armed Emperor (Battle Ready)', ['genestealer-cults.cult-of-the-four-armed-emperor', 'genestealer-cults.brood-coven'], { kind: 'book', title: 'Codex: Genestealer Cults (10th edition), pp. 63-64' }, [
-    ['primary: pale grey armour', ['Grey Seer (Spray) | Undercoat', 'Administratum Grey | Basecoat', 'Agrax Earthshade | Wash | recesses only; tidy up with Administratum Grey', 'Corax White | Edge Highlight | or a light drybrush before the other colours go on']],
-    ['cloth: envirosuits', ['Thunderhawk Blue | Basecoat', 'Agrax Earthshade | Wash | recesses only']],
+    ['primary: pale grey armour', ['Grey Seer (Spray) | Undercoat', 'Administratum Grey | Basecoat', 'Agrax Earthshade | Recess Shade | recesses only; tidy up with Administratum Grey', 'Corax White | Edge Highlight | or a light drybrush before the other colours go on']],
+    ['cloth: envirosuits', ['Thunderhawk Blue | Basecoat', 'Agrax Earthshade | Recess Shade | recesses only']],
     ['Skin', ['Corax White | Basecoat | thinned', 'Reikland Fleshshade | Wash | Hybrid Metamorphs get Magos Purple instead']],
     ['Alien carapace', ['Thunderhawk Blue | Basecoat', 'Magos Purple | Contrast | a second coat makes it darker']],
     ['accent: fabrics and markings', ['Khorne Red | Basecoat | thinned', 'Agrax Earthshade | Wash'], 'Also explosives, vehicle markings and some of the cables.'],

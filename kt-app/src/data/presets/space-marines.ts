@@ -11,7 +11,7 @@ const howTo = (pages: string): SchemeSource => ({ kind: 'guide', title: `How to 
 export const SPACE_MARINE_PRESETS: Preset[] = [
   // ---------- Ultramarines ----------
   preset('Ultramarines (Battle Ready)', ['space-marines.ultramarines', 'space-marines.angels-of-death', 'space-marines.intercession-squad'], { kind: 'book', title: 'Codex: Space Marines (10th edition), pp. 97-98' }, [
-    ['primary: blue armour', ['Macragge Blue (Spray) | Undercoat', 'Macragge Blue | Basecoat | thin coats, or instead of the spray', 'Nuln Oil | Wash | in the recesses', 'Calgar Blue | Edge Highlight'], 'For a Librarian, wash all of the armour and highlight with Macragge Blue; keep Calgar Blue for the face, shoulders and knees.'],
+    ['primary: blue armour', ['Macragge Blue (Spray) | Undercoat', 'Macragge Blue | Basecoat | thin coats, or instead of the spray', 'Nuln Oil | Recess Shade | in the recesses', 'Calgar Blue | Edge Highlight'], 'For a Librarian, wash all of the armour and highlight with Macragge Blue; keep Calgar Blue for the face, shoulders and knees.'],
     ['Weapon casings and undersuit', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Leadbelcher | Edge Highlight']],
     ['Gold trim and chest eagle', ['Retributor Armour | Basecoat', 'Guilliman Flesh | Contrast | as a shade, mostly in the recesses', 'Leadbelcher | Edge Highlight | only some of the edges']],
@@ -22,17 +22,17 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['basing', ['Astrogranite Debris | Texture', 'Nuln Oil | Wash', 'Wraithbone | Drybrush', 'Abaddon Black | Basecoat | the rim'], 'Dead Tyranid: Guilliman Flesh on the flesh, Mephiston Red and Nuln Oil on the shell.'],
   ]),
   preset('Ultramarines (display)', ['space-marines.ultramarines', 'space-marines.titus', 'space-marines.strike-force-justian'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Ultramarines" }, [
-    ['primary: blue armour', ['Macragge Blue | Basecoat', 'Kantor Blue | Wash | 1:1 with Abaddon Black, in the panel lines', 'Macragge Blue | Glaze | 1:1 with Calgar Blue, a broad highlight', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine', 'Blue Horror | Effect | dots on the corners']],
-    ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash | the sheet mixes it 1:1 with a flesh wash', 'Doombull Brown | Wash | 1:1 with Abaddon Black, only in the deepest lines', 'Auric Armour Gold | Glaze | tidy up; the sheet uses Army Painter Greedy Gold', 'Auric Armour Gold | Glaze | 1:1 with Ironbreaker (Army Painter Plate Mail on the sheet)', 'Stormhost Silver | Edge Highlight']],
+    ['primary: blue armour', ['Macragge Blue | Basecoat', 'Kantor Blue | Recess Shade | 1:1 with Abaddon Black, in the panel lines', 'Macragge Blue | Glaze | 1:1 with Calgar Blue, a broad highlight', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine', 'Blue Horror | Effect | dots on the corners']],
+    ['Gold trim', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash | the sheet mixes it 1:1 with a flesh wash', 'Doombull Brown | Recess Shade | 1:1 with Abaddon Black, only in the deepest lines', 'Auric Armour Gold | Glaze | tidy up; the sheet uses Army Painter Greedy Gold', 'Auric Armour Gold | Glaze | 1:1 with Ironbreaker (Army Painter Plate Mail on the sheet)', 'Stormhost Silver | Edge Highlight']],
     ['accent: red helmets', ['Mephiston Red | Basecoat', 'Mephiston Red | Wash | 1:1 with Abaddon Black', 'Mephiston Red | Layer | tidy up', 'Evil Sunz Scarlet | Edge Highlight | broad', 'Evil Sunz Scarlet | Edge Highlight | 1:1 with Tau Light Ochre', 'Tau Light Ochre | Edge Highlight | fine', 'Tau Light Ochre | Effect | 1:1 with White Scar, dots on the corners'], 'For sergeants.'],
     ['secondary: white helmets', ['White Scar | Basecoat | 3:1 with Celestra Grey', 'Administratum Grey | Wash | soft shadows', 'Dawnstone | Wash | where it needs more depth, then Mechanicus Standard Grey', 'White Scar | Edge Highlight + Glaze | the last highlight'], 'For veterans.'],
     ['Gun casings and joints', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight | broad, 1:1 with Abaddon Black', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight | fine', 'Administratum Grey | Effect | 1:1 with White Scar, dots on the corners']],
     ['metal: grips and machinery', ['Leadbelcher | Basecoat | the sheet uses Vallejo Dark Aluminium', 'Nuln Oil | Wash', 'Ironbreaker | Edge Highlight | the sheet uses Army Painter Plate Mail', 'Stormhost Silver | Edge Highlight'], 'Plasma: Temple Guard Blue, shaded with Sotek Green and Stegadon Scale Green, highlighted with Baharroth Blue and White Scar.'],
     ['Red lenses', ['Mephiston Red | Basecoat', 'Khorne Red | Wash | 1:1 with Abaddon Black', 'Wild Rider Red | Layer | blend it in', 'Fire Dragon Bright | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | 1:1 with White Scar, then a white dot']],
     ['Leather', ['Doombull Brown | Basecoat', 'Rhinox Hide | Wash | in the deepest parts 1:1 with Abaddon Black', 'Skrag Brown | Edge Highlight | broad', 'Tau Light Ochre | Edge Highlight', 'Karak Stone | Effect | dots on the corners']],
-    ['Parchment', ['Ushabti Bone | Basecoat', 'Reikland Fleshshade | Wash', 'Rhinox Hide | Wash | only the deepest parts', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight', 'Rhinox Hide | Layer | 1:1 with Abaddon Black, for the writing']],
+    ['Parchment', ['Ushabti Bone | Basecoat', 'Reikland Fleshshade | Wash', 'Rhinox Hide | Recess Shade | only the deepest parts', 'Ushabti Bone | Layer', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight', 'Rhinox Hide | Layer | 1:1 with Abaddon Black, for the writing']],
     ['Wax seals', ['Khorne Red | Basecoat | 1:1 with Screamer Pink', 'Druchii Violet | Wash', 'Screamer Pink | Edge Highlight', 'Pink Horror | Edge Highlight', 'Pink Horror | Edge Highlight | 1:1 with White Scar']],
-    ['Yellow markings', ['Yriel Yellow | Basecoat | 1:1 with Ungor Flesh', 'Averland Sunset | Wash | soft', 'Averland Sunset | Wash | 1:1 with Doombull Brown (Dark Flesh on the sheet)', 'Doombull Brown | Wash | deepest parts', 'Yriel Yellow | Edge Highlight | the base mix, 1:1 with White Scar']],
+    ['Yellow markings', ['Yriel Yellow | Basecoat | 1:1 with Ungor Flesh', 'Averland Sunset | Wash | soft', 'Averland Sunset | Wash | 1:1 with Doombull Brown (Dark Flesh on the sheet)', 'Doombull Brown | Recess Shade | deepest parts', 'Yriel Yellow | Edge Highlight | the base mix, 1:1 with White Scar']],
     ['cloth: cream tabards', ['Karak Stone | Basecoat', 'Zandri Dust | Wash | soft', 'Steel Legion Drab | Wash | in the deepest parts 1:1 with Rhinox Hide', 'Karak Stone | Layer | blend it in', 'Karak Stone | Layer | 1:1 with Screaming Skull', 'Screaming Skull | Edge Highlight | the same mix with White Scar added'], 'White stone of Crusader shields: Grey Seer 2:1 with White Scar, shaded with Grey Seer, then 1:1 with Dryad Bark, then pure Dryad Bark in the lines, edges White Scar.'],
   ]),
   preset('Ultramarines (quick army)', ['space-marines.ultramarines'], { kind: 'white-dwarf', title: 'White Dwarf 491 (August 2023), pp. 34-35' }, [
@@ -47,14 +47,14 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
 
   // ---------- Imperial Fists and successors ----------
   preset('Imperial Fists (display)', ['space-marines.imperial-fists'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Imperial Fists" }, [
-    ['primary: yellow armour', ['Averland Sunset | Undercoat | sprayed on', 'Yriel Yellow | Basecoat | 2:1 with Skrag Brown', 'Deathclaw Brown | Wash | thin lines, glazed outwards', 'Doombull Brown | Wash | only the deepest lines', 'Yriel Yellow | Edge Highlight + Glaze | edges first, then glaze over the larger shapes', 'Flash Gitz Yellow | Edge Highlight', 'Dorn Yellow | Edge Highlight', 'White Scar | Effect | dots, if needed'], 'Keep the first shade small on infantry. Chips: small marks of Flash Gitz Yellow with dots of Doombull Brown.'],
+    ['primary: yellow armour', ['Averland Sunset | Undercoat | sprayed on', 'Yriel Yellow | Basecoat | 2:1 with Skrag Brown', 'Deathclaw Brown | Recess Shade | thin lines, glazed outwards', 'Doombull Brown | Recess Shade | only the deepest lines', 'Yriel Yellow | Edge Highlight + Glaze | edges first, then glaze over the larger shapes', 'Flash Gitz Yellow | Edge Highlight', 'Dorn Yellow | Edge Highlight', 'White Scar | Effect | dots, if needed'], 'Keep the first shade small on infantry. Chips: small marks of Flash Gitz Yellow with dots of Doombull Brown.'],
     ['Black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight | broad, 2:1 with Abaddon Black', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight', 'White Scar | Effect | dots, if needed']],
     ['accent: red chest eagle', ['Screamer Pink | Basecoat | mixed with Khorne Red', 'Abaddon Black | Wash', 'Screamer Pink | Layer | the base mix again', 'Screaming Skull | Edge Highlight | 1:1 with the base mix', 'Screaming Skull | Edge Highlight']],
     ['secondary: red sergeant helmet', ['Mephiston Red | Basecoat', 'Mephiston Red | Wash | 1:1 with Abaddon Black', 'Evil Sunz Scarlet | Edge Highlight | broad', 'Fire Dragon Bright | Edge Highlight', 'Tau Light Ochre | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat | the sheet uses Army Painter metals', 'Nuln Oil | Wash', 'Ironbreaker | Layer | only on larger pieces, not on bolters', 'Stormhost Silver | Edge Highlight']],
-    ['Eye lenses', ['Caledor Sky | Basecoat', 'Abaddon Black | Wash | in the corners', 'Teclis Blue | Layer', 'Lothern Blue | Edge Highlight', 'Blue Horror | Effect | dots', 'White Scar | Effect | a glint in the corner']],
+    ['Eye lenses', ['Caledor Sky | Basecoat', 'Abaddon Black | Recess Shade | in the corners', 'Teclis Blue | Layer', 'Lothern Blue | Edge Highlight', 'Blue Horror | Effect | dots', 'White Scar | Effect | a glint in the corner']],
     ['Purity seals', ['Screamer Pink | Basecoat', 'Abaddon Black | Wash', 'Screamer Pink | Edge Highlight | 1:1 with Ushabti Bone', 'Ushabti Bone | Edge Highlight']],
-    ['Parchment', ['Steel Legion Drab | Basecoat | 3:1 with White Scar', 'Seraphim Sepia | Wash', 'Rhinox Hide | Wash | only the deepest parts', 'Steel Legion Drab | Layer | the base mix again', 'White Scar | Edge Highlight | 1:1 with the base mix', 'White Scar | Edge Highlight']],
+    ['Parchment', ['Steel Legion Drab | Basecoat | 3:1 with White Scar', 'Seraphim Sepia | Wash', 'Rhinox Hide | Recess Shade | only the deepest parts', 'Steel Legion Drab | Layer | the base mix again', 'White Scar | Edge Highlight | 1:1 with the base mix', 'White Scar | Edge Highlight']],
     ['White field for markings', ['White Scar | Basecoat', 'Administratum Grey | Wash', 'Dawnstone | Wash | where it needs more depth'], 'The markings themselves are black.'],
   ]),
   preset('Imperial Fists', ['space-marines.imperial-fists'], { kind: 'white-dwarf', title: 'White Dwarf 503 (August 2024), p. 36' }, [
@@ -71,7 +71,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['shade', ['Targor Rageshade | Wash | over the whole model']],
   ]),
   preset('Crimson Fists', ['space-marines.crimson-fists'], { kind: 'white-dwarf', title: 'White Dwarf 438 (January 2019), pp. 118-119' }, [
-    ['primary: dark blue armour', ['Chaos Black (Spray) | Undercoat', 'Kantor Blue | Basecoat', 'Nuln Oil | Wash | 1:1 with water, only in the recesses', 'Alaitoc Blue | Edge Highlight', 'Lothern Blue | Edge Highlight | fine']],
+    ['primary: dark blue armour', ['Chaos Black (Spray) | Undercoat', 'Kantor Blue | Basecoat', 'Nuln Oil | Recess Shade | 1:1 with water, only in the recesses', 'Alaitoc Blue | Edge Highlight', 'Lothern Blue | Edge Highlight | fine']],
     ['secondary: crimson fist', ['Khorne Red | Basecoat', 'Agrax Earthshade | Wash', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Edge Highlight | as thin as you can'], 'Only the left hand; veterans and officers have both hands red. The chapter badge uses the same reds.'],
     ['Gun casing', ['Chaos Black (Spray) | Undercoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight']],
@@ -88,7 +88,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat | the sheet uses Vallejo Dark Aluminium', 'Nuln Oil | Wash', 'Ironbreaker | Edge Highlight | the sheet uses Army Painter Plate Mail', 'Stormhost Silver | Edge Highlight']],
     ['Leather', ['Doombull Brown | Basecoat', 'Rhinox Hide | Wash', 'Skrag Brown | Edge Highlight | broad', 'Tau Light Ochre | Edge Highlight', 'Karak Stone | Effect | dots on the corners']],
     ['Wax seals', ['Khorne Red | Basecoat | 1:1 with Screamer Pink', 'Druchii Violet | Wash', 'Screamer Pink | Edge Highlight', 'Pink Horror | Edge Highlight', 'Pink Horror | Edge Highlight | 1:1 with White Scar']],
-    ['Parchment', ['Ushabti Bone | Basecoat', 'Reikland Fleshshade | Wash', 'Rhinox Hide | Wash | only the deepest parts', 'Ushabti Bone | Layer | tidy up', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight', 'Rhinox Hide | Layer | 1:1 with Abaddon Black, for the writing']],
+    ['Parchment', ['Ushabti Bone | Basecoat', 'Reikland Fleshshade | Wash', 'Rhinox Hide | Recess Shade | only the deepest parts', 'Ushabti Bone | Layer | tidy up', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight', 'Rhinox Hide | Layer | 1:1 with Abaddon Black, for the writing']],
   ]),
   preset('Invaders', ['space-marines.invaders'], howTo('p. 566'), [
     ['primary: green armour', ['Warboss Green | Basecoat', 'Skarsnik Green | Edge Highlight', 'Lamenters Yellow | Glaze | over all the green']],
@@ -96,7 +96,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight']],
   ]),
   preset('Excoriators', ['space-marines.excoriators'], USUAL, [
-    ['primary: ivory armour', ['Wraithbone (Spray) | Undercoat', 'Agrax Earthshade | Wash | in the recesses only', 'Wraithbone | Layer', 'White Scar | Edge Highlight', 'Rhinox Hide | Stipple | small chips on the edges'], 'The chapter leaves its battle damage visible.'],
+    ['primary: ivory armour', ['Wraithbone (Spray) | Undercoat', 'Agrax Earthshade | Recess Shade | in the recesses only', 'Wraithbone | Layer', 'White Scar | Edge Highlight', 'Rhinox Hide | Stipple | small chips on the edges'], 'The chapter leaves its battle damage visible.'],
     ['accent: red markings', ['Mephiston Red | Basecoat | the fist on the shoulder pad; its lightning is Averland Sunset', 'Evil Sunz Scarlet | Edge Highlight']],
     ['Black joints, straps and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -105,10 +105,10 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
 
   // ---------- White Scars and successors ----------
   preset('White Scars (display)', ['space-marines.white-scars'], { kind: 'guide', title: "'Eavy Metal recipe sheet: White Scars" }, [
-    ['primary: white armour', ['Corax White | Basecoat', 'Administratum Grey | Wash | soft shadows', 'Skavenblight Dinge | Wash | painted into the lines', 'White Scar | Edge Highlight | also mark out the chips', 'Skavenblight Dinge | Effect | chips inside the white marks']],
+    ['primary: white armour', ['Corax White | Basecoat', 'Administratum Grey | Wash | soft shadows', 'Skavenblight Dinge | Recess Shade | painted into the lines', 'White Scar | Edge Highlight | also mark out the chips', 'Skavenblight Dinge | Effect | chips inside the white marks']],
     ['accent: red trim and markings', ['Khorne Red | Basecoat', 'Khorne Red | Wash | 1:1 with Abaddon Black', 'Khorne Red | Edge Highlight | broad, 1:1 with Wazdakka Red', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight', 'Ungor Flesh | Effect | dots']],
     ['Black joints and weapons', ['Abaddon Black | Basecoat', 'Skavenblight Dinge | Edge Highlight | broad', 'Stormvermin Fur | Edge Highlight', 'Administratum Grey | Edge Highlight', 'White Scar | Effect | dots']],
-    ['Yellow details', ['Averland Sunset | Basecoat', 'Skrag Brown | Wash | soft shadows', 'Doombull Brown | Wash | only the deepest parts', 'Yriel Yellow | Edge Highlight | broad', 'Flash Gitz Yellow | Edge Highlight', 'Dorn Yellow | Edge Highlight']],
+    ['Yellow details', ['Averland Sunset | Basecoat', 'Skrag Brown | Wash | soft shadows', 'Doombull Brown | Recess Shade | only the deepest parts', 'Yriel Yellow | Edge Highlight | broad', 'Flash Gitz Yellow | Edge Highlight', 'Dorn Yellow | Edge Highlight']],
     ['Leather', ['Rhinox Hide | Basecoat', 'Abaddon Black | Wash', 'Dryad Bark | Edge Highlight | broad', 'Steel Legion Drab | Edge Highlight', 'Karak Stone | Edge Highlight | and a few scratches']],
   ]),
   preset('White Scars', ['space-marines.white-scars'], howTo('pp. 337-376 and 401-426'), [
@@ -123,7 +123,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ["Scouts' cloak", ['Mechanicus Standard Grey | Basecoat', 'Dawnstone | Layer', 'Biel-Tan Green | Wash', 'Administratum Grey | Edge Highlight', 'Steel Legion Drab | Drybrush | dust along the hem']],
   ]),
   preset('White Scars (Horus Heresy)', ['space-marines.white-scars'], { kind: 'white-dwarf', title: 'White Dwarf 501 (June 2024), p. 128' }, [
-    ['primary: white armour', ['Corax White (Spray) | Undercoat', 'Skavenblight Dinge | Wash | thinned, in the recesses', 'White Scar | Edge Highlight'], 'Add scratches and a little dirt.'],
+    ['primary: white armour', ['Corax White (Spray) | Undercoat', 'Skavenblight Dinge | Recess Shade | thinned, in the recesses', 'White Scar | Edge Highlight'], 'Add scratches and a little dirt.'],
     ['secondary: red armour', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash', 'Evil Sunz Scarlet | Edge Highlight']],
     ['Weapon casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -139,8 +139,8 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['metal', ['Leadbelcher | Basecoat', 'Agrax Earthshade | Wash', 'Runefang Steel | Edge Highlight']],
   ]),
   preset('Mantis Warriors', ['space-marines.mantis-warriors'], USUAL, [
-    ['primary: green armour', ['Castellan Green | Basecoat', 'Biel-Tan Green | Wash | in the recesses', 'Loren Forest | Edge Highlight', 'Nurgling Green | Edge Highlight | fine, on the sharpest edges']],
-    ['secondary: yellow shoulder pads', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash | in the recesses', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'Green rims, and a black and red mantis head as the badge. The face plate is yellow too.'],
+    ['primary: green armour', ['Castellan Green | Basecoat', 'Biel-Tan Green | Recess Shade | in the recesses', 'Loren Forest | Edge Highlight', 'Nurgling Green | Edge Highlight | fine, on the sharpest edges']],
+    ['secondary: yellow shoulder pads', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Recess Shade | in the recesses', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'Green rims, and a black and red mantis head as the badge. The face plate is yellow too.'],
     ['Black backpack, gun casings and joints', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | fine']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Eye lenses', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
@@ -175,7 +175,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Weapon casings', ['Mechanicus Standard Grey | Basecoat', 'Agrax Earthshade | Wash']],
     ['metal', ['Ironbreaker | Basecoat', 'Basilicanum Grey | Contrast', 'Stormhost Silver | Edge Highlight']],
     ['Eye lenses', ['Mephiston Red | Basecoat', 'Khorne Red | Wash | thinned', 'Wild Rider Red | Edge Highlight']],
-    ['Dust and dirt', ['Typhus Corrosion | Wash | well thinned, in the recesses around the legs', 'XV-88 | Wash | the same way']],
+    ['Dust and dirt', ['Typhus Corrosion | Recess Shade | well thinned, in the recesses around the legs', 'XV-88 | Recess Shade | the same way']],
   ]),
   preset('Revilers', ['space-marines.revilers'], howTo('p. 583'), [
     ['primary: grey armour', ['Mechanicus Standard Grey | Basecoat', 'Nuln Oil | Wash', 'Administratum Grey | Edge Highlight']],
@@ -183,7 +183,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Skin', ['Cadian Fleshtone | Basecoat', 'Reikland Fleshshade | Wash', 'Kislev Flesh | Layer']],
   ]),
   preset('Raptors', ['space-marines.raptors'], USUAL, [
-    ['primary: olive green armour', ['Death Guard Green | Basecoat', 'Athonian Camoshade | Wash | in the recesses', 'Ogryn Camo | Edge Highlight'], 'Shoulder pad rims are green too. The badge is a white bird of prey head.'],
+    ['primary: olive green armour', ['Death Guard Green | Basecoat', 'Athonian Camoshade | Recess Shade | in the recesses', 'Ogryn Camo | Edge Highlight'], 'Shoulder pad rims are green too. The badge is a white bird of prey head.'],
     ['Black joints and gun casings', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | fine']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Ironbreaker | Edge Highlight']],
     ['Pouches and leather', ['Rhinox Hide | Basecoat', 'Agrax Earthshade | Wash', 'Gorthor Brown | Edge Highlight']],
@@ -199,15 +199,15 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
 
   // ---------- Salamanders and successors ----------
   preset('Salamanders (display)', ['space-marines.salamanders'], { kind: 'guide', title: "'Eavy Metal recipe sheets: Salamanders and Ultramarines" }, [
-    ['primary: green armour', ['Warpstone Glow | Basecoat', 'Rhinox Hide | Wash | mixed with Warpstone Glow, soft shadows', 'Abaddon Black | Wash | mixed with Warpstone Glow, in the recesses', 'Warpstone Glow | Edge Highlight | broad, 2:1 with Moot Green', 'Warpstone Glow | Edge Highlight | 2:2:1 with Moot Green and Screaming Skull', 'Moot Green | Edge Highlight | mixed with Screaming Skull, fine', 'Screaming Skull | Effect | dots on the corners'], 'The armour is from the Salamanders sheet, the other parts from the Ultramarines one.'],
+    ['primary: green armour', ['Warpstone Glow | Basecoat', 'Rhinox Hide | Wash | mixed with Warpstone Glow, soft shadows', 'Abaddon Black | Recess Shade | mixed with Warpstone Glow, in the recesses', 'Warpstone Glow | Edge Highlight | broad, 2:1 with Moot Green', 'Warpstone Glow | Edge Highlight | 2:2:1 with Moot Green and Screaming Skull', 'Moot Green | Edge Highlight | mixed with Screaming Skull, fine', 'Screaming Skull | Effect | dots on the corners'], 'The armour is from the Salamanders sheet, the other parts from the Ultramarines one.'],
     ['secondary: black parts', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight | broad, 1:1 with Abaddon Black', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight | fine', 'Administratum Grey | Effect | 1:1 with White Scar, dots on the corners']],
-    ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash | the sheet mixes it 1:1 with a flesh wash', 'Doombull Brown | Wash | 1:1 with Abaddon Black, only in the deepest lines', 'Auric Armour Gold | Glaze | tidy up; the sheet uses Army Painter Greedy Gold', 'Auric Armour Gold | Glaze | 1:1 with Ironbreaker (Army Painter Plate Mail on the sheet)', 'Stormhost Silver | Edge Highlight']],
+    ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash | the sheet mixes it 1:1 with a flesh wash', 'Doombull Brown | Recess Shade | 1:1 with Abaddon Black, only in the deepest lines', 'Auric Armour Gold | Glaze | tidy up; the sheet uses Army Painter Greedy Gold', 'Auric Armour Gold | Glaze | 1:1 with Ironbreaker (Army Painter Plate Mail on the sheet)', 'Stormhost Silver | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat | the sheet uses Vallejo Dark Aluminium', 'Nuln Oil | Wash', 'Ironbreaker | Edge Highlight | the sheet uses Army Painter Plate Mail', 'Stormhost Silver | Edge Highlight']],
     ['Red lenses', ['Mephiston Red | Basecoat', 'Khorne Red | Wash | 1:1 with Abaddon Black', 'Wild Rider Red | Layer | blend it in', 'Fire Dragon Bright | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | 1:1 with White Scar, then a white dot']],
     ['Leather', ['Doombull Brown | Basecoat', 'Rhinox Hide | Wash', 'Skrag Brown | Edge Highlight | broad', 'Tau Light Ochre | Edge Highlight', 'Karak Stone | Effect | dots on the corners']],
   ]),
   preset('Salamanders', ['space-marines.salamanders'], howTo('pp. 585-608'), [
-    ['primary: green armour', ['Warpstone Glow | Basecoat', 'Biel-Tan Green | Wash | in the recesses', 'Moot Green | Edge Highlight']],
+    ['primary: green armour', ['Warpstone Glow | Basecoat', 'Biel-Tan Green | Recess Shade | in the recesses', 'Moot Green | Edge Highlight']],
     ['secondary: black backpack, shoulder pads and gun', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine'], 'On the gun casing the guide uses one highlight of Dawnstone.'],
     ['Gold details', ['Balthasar Gold | Basecoat', "Gehenna's Gold | Layer", 'Agrax Earthshade | Wash', 'Runefang Steel | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight']],
@@ -243,10 +243,10 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   preset('Iron Hands (Horus Heresy, metallic black)', ['space-marines.iron-hands'], { kind: 'white-dwarf', title: 'White Dwarf 516 (September 2025), p. 107' }, [
     ['primary: metallic black armour', ['Ironbreaker | Basecoat', 'Black Templar | Glaze | thinned with water, so the metal still shines through', 'Runefang Steel | Edge Highlight', 'Cygor Brown | Glaze | thinned with water, for an oily look', 'Stormhost Silver | Edge Highlight']],
     ['metal: armour trim', ['Iron Hands Steel | Basecoat', 'Nuln Oil | Wash'], 'Stays lighter than the armour itself.'],
-    ['Dust and dirt', ['Mournfang Brown | Wash | in the recesses of the lower legs']],
+    ['Dust and dirt', ['Mournfang Brown | Recess Shade | in the recesses of the lower legs']],
   ]),
   preset('Iron Hands (Horus Heresy, weathered)', ['space-marines.iron-hands'], { kind: 'white-dwarf', title: 'White Dwarf 501 (June 2024), p. 127' }, [
-    ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Mechanicus Standard Grey | Stipple', 'Dawnstone | Stipple', 'Gorthor Brown | Stipple', 'Steel Legion Drab | Wash | in the recesses']],
+    ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Mechanicus Standard Grey | Stipple', 'Dawnstone | Stipple', 'Gorthor Brown | Stipple', 'Steel Legion Drab | Recess Shade | in the recesses']],
     ['secondary: dirty white', ['Rakarth Flesh | Basecoat', 'Mechanicus Standard Grey | Stipple', 'Dawnstone | Stipple', 'Gorthor Brown | Stipple', 'Agrax Earthshade | Wash']],
     ['Undersuit', ['Corvus Black | Basecoat', 'Agrax Earthshade | Wash | 5:3:1:1 with Nuln Oil, Coelia Greenshade and Druchii Violet']],
     ['metal', ['Iron Warriors | Basecoat', 'Agrax Earthshade | Wash | the mixed wash of the undersuit', 'Gorthor Brown | Wash | thinned', 'Troll Slayer Orange | Wash | thinned']],
@@ -264,7 +264,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Gold details', ["Gehenna's Gold | Basecoat", 'Agrax Earthshade | Wash', 'Runefang Steel | Edge Highlight']],
   ]),
   preset('Sons of Medusa', ['space-marines.sons-of-medusa'], { kind: 'white-dwarf', title: 'White Dwarf 462 (March 2021), p. 21' }, [
-    ['primary: green armour', ['Death Guard Green (Spray) | Undercoat', 'Warpstone Glow | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Warpstone Glow | Layer | tidy up', 'Moot Green | Edge Highlight']],
+    ['primary: green armour', ['Death Guard Green (Spray) | Undercoat', 'Warpstone Glow | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Warpstone Glow | Layer | tidy up', 'Moot Green | Edge Highlight']],
     ['secondary: white helmet and chest eagle', ['Grey Seer | Basecoat', 'Apothecary White | Contrast', 'Grey Seer | Layer', 'Pallid Wych Flesh | Edge Highlight', 'Blood Angels Red | Contrast | the lenses']],
     ['Black shoulder pad rims, right knee and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['metal', ['Iron Hands Steel | Basecoat', 'Agrax Earthshade | Wash', 'Iron Hands Steel | Layer', 'Stormhost Silver | Edge Highlight']],
@@ -272,7 +272,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['basing', ['Zandri Dust | Basecoat', 'Seraphim Sepia | Wash', 'Zandri Dust | Drybrush', 'Ushabti Bone | Drybrush']],
   ]),
   preset('Red Talons', ['space-marines.red-talons'], USUAL, [
-    ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Mephiston Red | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight | fine']],
+    ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight | fine']],
     ['secondary: black shoulder rims and markings', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | fine'], 'The badge is a red talon in a black disc.'],
     ['Gun casings and joints', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['Green lenses', ['Caliban Green | Basecoat', 'Warpstone Glow | Layer', 'Moot Green | Edge Highlight', 'White Scar | Effect | a dot of light']],
@@ -292,14 +292,14 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['basing', ['Stirland Mud | Texture | the guide uses Blackfire Earth, no longer sold', 'Agrax Earthshade | Wash', 'Tyrant Skull (Dry) | Drybrush', 'Steel Legion Drab | Basecoat | the rim']],
   ]),
   preset('Deathwatch (neutral black)', ['space-marines.deathwatch'], { kind: 'white-dwarf', title: 'White Dwarf 499 (April 2024), p. 130' }, [
-    ['primary: black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | very fine', 'Mournfang Brown | Wash | thinned, only in the recesses of the boots']],
-    ['secondary: silver arm', ['Iron Warriors | Basecoat', 'Nuln Oil | Wash', 'Abaddon Black | Wash | in the deepest recesses', 'Leadbelcher | Edge Highlight', 'Stormhost Silver | Edge Highlight'], 'Paint the arm off the model, as well as the shoulder pad of the old chapter.'],
+    ['primary: black armour', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | very fine', 'Mournfang Brown | Recess Shade | thinned, only in the recesses of the boots']],
+    ['secondary: silver arm', ['Iron Warriors | Basecoat', 'Nuln Oil | Wash', 'Abaddon Black | Recess Shade | in the deepest recesses', 'Leadbelcher | Edge Highlight', 'Stormhost Silver | Edge Highlight'], 'Paint the arm off the model, as well as the shoulder pad of the old chapter.'],
     ['Red weapon casings', ['Khorne Red | Basecoat', 'Abaddon Black | Wash | 1:3 with Khorne Red, then 1:1 in the recesses', 'Khorne Red | Layer', 'Mephiston Red | Edge Highlight', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight', 'Baal Red | Glaze | thinned with Contrast Medium', 'Ungor Flesh | Edge Highlight | very fine']],
-    ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Gore-Grunta Fur | Wash | in the recesses', 'Eidolon Purple Clear (Air) | Glaze', 'Liberator Gold | Edge Highlight', 'Stormhost Silver | Edge Highlight']],
-    ['Leather', ['Dryad Bark | Basecoat', 'Agrax Earthshade | Wash', 'Abaddon Black | Wash | in the deepest recesses', 'Dryad Bark | Edge Highlight | 1:1 with Gorthor Brown', 'Gorthor Brown | Edge Highlight', 'Baneblade Brown | Edge Highlight', 'Karak Stone | Edge Highlight']],
+    ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Gore-Grunta Fur | Recess Shade | in the recesses', 'Eidolon Purple Clear (Air) | Glaze', 'Liberator Gold | Edge Highlight', 'Stormhost Silver | Edge Highlight']],
+    ['Leather', ['Dryad Bark | Basecoat', 'Agrax Earthshade | Wash', 'Abaddon Black | Recess Shade | in the deepest recesses', 'Dryad Bark | Edge Highlight | 1:1 with Gorthor Brown', 'Gorthor Brown | Edge Highlight', 'Baneblade Brown | Edge Highlight', 'Karak Stone | Edge Highlight']],
   ]),
   preset('Deathwatch (worn black)', ['space-marines.deathwatch'], { kind: 'white-dwarf', title: 'White Dwarf 480 (September 2022), pp. 63-64' }, [
-    ['primary: black armour', ['Abaddon Black | Basecoat', 'Rhinox Hide | Wash | in the recesses', 'Incubi Darkness | Edge Highlight', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine']],
+    ['primary: black armour', ['Abaddon Black | Basecoat', 'Rhinox Hide | Recess Shade | in the recesses', 'Incubi Darkness | Edge Highlight', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine']],
     ['secondary: silver arm', ['Grey Knights Steel | Basecoat', 'Drakenhof Nightshade | Wash', 'Runefang Steel | Layer', 'Stormhost Silver | Layer', 'Talassar Blue | Glaze | thinned with Contrast Medium']],
     ['Red weapon casings', ['Mephiston Red | Basecoat', 'Agrax Earthshade | Wash', 'Evil Sunz Scarlet | Layer', 'Bestigor Flesh | Edge Highlight'], 'From the second Deathwatch kill team in the same article.'],
   ]),
@@ -322,8 +322,8 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   ]),
   preset('Howling Griffons', ['space-marines.howling-griffons'], { kind: 'white-dwarf', title: 'White Dwarf 472 (January 2022), p. 9' }, [
     ['Undercoat', ['Corax White (Spray) | Undercoat | the whole model']],
-    ['primary: yellow armour', ['Ushabti Bone | Basecoat', 'Tau Light Ochre | Wash | thinned, in the recesses', 'White Scar | Edge Highlight', 'Lamenters Yellow | Glaze | or Iyanden Yellow, 1:2 with Contrast Medium'], 'Quartered with red. Finish all the yellow before you start the red.'],
-    ['secondary: red armour', ['Khorne Red | Basecoat | with care: the yellow is hard to touch up', 'Carroburg Crimson | Wash | in the recesses', 'Evil Sunz Scarlet | Edge Highlight']],
+    ['primary: yellow armour', ['Ushabti Bone | Basecoat', 'Tau Light Ochre | Recess Shade | thinned, in the recesses', 'White Scar | Edge Highlight', 'Lamenters Yellow | Glaze | or Iyanden Yellow, 1:2 with Contrast Medium'], 'Quartered with red. Finish all the yellow before you start the red.'],
+    ['secondary: red armour', ['Khorne Red | Basecoat | with care: the yellow is hard to touch up', 'Carroburg Crimson | Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight']],
   ]),
   preset('Howling Griffons (Contrast)', ['space-marines.howling-griffons'], { kind: 'white-dwarf', title: 'White Dwarf 491 (August 2023), p. 36' }, [
     ['primary: yellow armour', ['Leadbelcher (Spray) | Undercoat | the whole model', 'Iron Hands Steel | Drybrush | the whole model', 'Iyanden Yellow | Contrast | the article uses Imperial Fist'], 'Quartered with red. The metal underneath shines through.'],
@@ -363,14 +363,14 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Black gun casing', ['Abaddon Black | Basecoat', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
   ]),
   preset('Novamarines (weathered)', ['space-marines.novamarines'], { kind: 'white-dwarf', title: 'White Dwarf 131 (30 July 2016), pp. 19-21' }, [
-    ['primary: bone armour', ['Corax White (Spray) | Undercoat', 'Karak Stone | Basecoat | 1:1 with White Scar', 'Karak Stone | Layer | 1:3 with White Scar', 'White Scar | Edge Highlight', 'Nuln Oil | Wash | in the recesses, last'], 'Quartered with blue. Mix a pot of each colour for a whole army.'],
-    ['secondary: blue armour', ['Altdorf Guard Blue | Basecoat | 3:1 with White Scar', 'Altdorf Guard Blue | Layer | 1:1 with White Scar', 'White Scar | Edge Highlight', 'Nuln Oil | Wash | in the recesses, last']],
+    ['primary: bone armour', ['Corax White (Spray) | Undercoat', 'Karak Stone | Basecoat | 1:1 with White Scar', 'Karak Stone | Layer | 1:3 with White Scar', 'White Scar | Edge Highlight', 'Nuln Oil | Recess Shade | in the recesses, last'], 'Quartered with blue. Mix a pot of each colour for a whole army.'],
+    ['secondary: blue armour', ['Altdorf Guard Blue | Basecoat | 3:1 with White Scar', 'Altdorf Guard Blue | Layer | 1:1 with White Scar', 'White Scar | Edge Highlight', 'Nuln Oil | Recess Shade | in the recesses, last']],
     ['Battle damage', ['White Scar | Stipple | small dots, with a sponge', 'Abaddon Black | Effect | a smaller dot inside each white one']],
     ['Eye lenses', ['Evil Sunz Scarlet | Wash | thinned, for a glow'], 'Red is the only bright colour; the seals are red too.'],
   ]),
   preset('Praetors of Orpheus', ['space-marines.praetors-of-orpheus'], USUAL, [
     ['primary: white armour', ['Corax White (Spray) | Undercoat', 'Corax White | Basecoat', 'Apothecary White | Contrast | only in the recesses', 'White Scar | Edge Highlight']],
-    ['secondary: blue backpack, chest eagle and gun', ['Calgar Blue | Basecoat', 'Drakenhof Nightshade | Wash | in the recesses', 'Fenrisian Grey | Edge Highlight'], 'Also the right shoulder pad and the rim of the left one, which is white.'],
+    ['secondary: blue backpack, chest eagle and gun', ['Calgar Blue | Basecoat', 'Drakenhof Nightshade | Recess Shade | in the recesses', 'Fenrisian Grey | Edge Highlight'], 'Also the right shoulder pad and the rim of the left one, which is white.'],
     ['accent: left knee', ['Averland Sunset | Basecoat', 'Yriel Yellow | Layer'], 'In the company colour; yellow is the 2nd.'],
     ['Black joints', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -378,16 +378,16 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   ]),
   preset('Scythes of the Emperor', ['space-marines.scythes-of-the-emperor'], USUAL, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | fine, on the sharpest edges'], 'Helmet, shoulder pads, arms, legs and gun casing.'],
-    ['secondary: yellow torso and backpack', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash | in the recesses', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'The crossed scythes on the shoulder pad are yellow too. The chest eagle shows the company colour, yellow for the 2nd.'],
+    ['secondary: yellow torso and backpack', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Recess Shade | in the recesses', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'The crossed scythes on the shoulder pad are yellow too. The chest eagle shows the company colour, yellow for the 2nd.'],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Eye lenses', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
   preset('Silver Skulls', ['space-marines.silver-skulls'], { kind: 'white-dwarf', title: 'White Dwarf 520 (January 2026), p. 37' }, [
     ['primary: silver armour', ['Chaos Black (Spray) | Undercoat', 'Leadbelcher (Spray) | Basecoat', 'Basilicanum Grey | Contrast', 'Stormhost Silver | Edge Highlight | only on characters']],
-    ['secondary: brighter helmets', ['Leadbelcher (Spray) | Basecoat', 'Stormhost Silver | Layer', 'Black Templar | Wash | in the recesses']],
+    ['secondary: brighter helmets', ['Leadbelcher (Spray) | Basecoat', 'Stormhost Silver | Layer', 'Black Templar | Recess Shade | in the recesses']],
     ['Black parts', ['Abaddon Black | Basecoat', 'Thunderhawk Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine']],
     ['Blue lenses and glow', ['Sotek Green | Basecoat', 'Temple Guard Blue | Edge Highlight', 'Baharroth Blue | Edge Highlight', 'White Scar | Edge Highlight | the brightest spot']],
-    ['Red gun casings', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Troll Slayer Orange | Edge Highlight | only on characters']],
+    ['Red gun casings', ['Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Troll Slayer Orange | Edge Highlight | only on characters']],
     ['cloth: red', ['Khorne Red | Basecoat', 'Abaddon Black | Wash | 1:1 with Khorne Red', 'Mephiston Red | Glaze', 'Evil Sunz Scarlet | Glaze', 'Wild Rider Red | Glaze', 'Troll Slayer Orange | Edge Highlight', 'Lugganath Orange | Edge Highlight | fine']],
     ['Gold details', ['Retributor Armour | Basecoat', 'Wyldwood | Contrast', 'Liberator Gold | Edge Highlight']],
   ]),
@@ -416,7 +416,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
 
   // ---------- More successors of the Imperial Fists ----------
   preset('Soul Drinkers', ['space-marines.soul-drinkers'], USUAL, [
-    ['primary: dark purple armour', ['Naggaroth Night | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Xereus Purple | Edge Highlight | broad', 'Genestealer Purple | Edge Highlight', 'Dechala Lilac | Edge Highlight | fine, on the sharpest edges']],
+    ['primary: dark purple armour', ['Naggaroth Night | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Xereus Purple | Edge Highlight | broad', 'Genestealer Purple | Edge Highlight', 'Dechala Lilac | Edge Highlight | fine, on the sharpest edges']],
     ['Gold chalice badge and details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight']],
     ['Black joints and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -425,7 +425,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   // ---------- Other chapters, many of unknown founding ----------
   preset('Astral Claws', ['space-marines.astral-claws'], USUAL, [
     ['primary: steel armour', ['Leadbelcher (Spray) | Undercoat', 'Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Ironbreaker | Layer', 'Stormhost Silver | Edge Highlight']],
-    ['secondary: blue shoulder pad', ['Macragge Blue | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Calgar Blue | Edge Highlight'], 'The left pad, with a golden lion; the right one is steel.'],
+    ['secondary: blue shoulder pad', ['Macragge Blue | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Calgar Blue | Edge Highlight'], 'The left pad, with a golden lion; the right one is steel.'],
     ['Gold trim and lion badge', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight']],
     ['Black joints and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['Green lenses', ['Caliban Green | Basecoat', 'Warpstone Glow | Layer', 'Moot Green | Edge Highlight', 'White Scar | Effect | a dot of light']],
@@ -453,7 +453,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Black gun casing, pad rims and right knee', ['Abaddon Black | Basecoat', 'Dawnstone | Edge Highlight']],
   ]),
   preset('Executioners', ['space-marines.executioners'], USUAL, [
-    ['primary: dark steel armour', ['Leadbelcher (Spray) | Undercoat', 'Iron Warriors | Basecoat', 'Drakenhof Nightshade | Wash', 'Nuln Oil | Wash | in the recesses', 'Leadbelcher | Edge Highlight', 'Stormhost Silver | Edge Highlight | fine']],
+    ['primary: dark steel armour', ['Leadbelcher (Spray) | Undercoat', 'Iron Warriors | Basecoat', 'Drakenhof Nightshade | Wash', 'Nuln Oil | Recess Shade | in the recesses', 'Leadbelcher | Edge Highlight', 'Stormhost Silver | Edge Highlight | fine']],
     ['accent: red axe badge', ['Mephiston Red | Basecoat | a shield, with black axes on it', 'Evil Sunz Scarlet | Edge Highlight']],
     ['secondary: yellow parts of veterans', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'Helmet and shoulder pads; leave them out for other brothers.'],
     ['Black joints', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
@@ -467,9 +467,9 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Dark lenses', ['Abaddon Black | Basecoat', 'Dorn Yellow | Effect | a dot of light']],
   ]),
   preset('Marines Errant', ['space-marines.marines-errant'], USUAL, [
-    ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine'], "The model's left half."],
+    ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine'], "The model's left half."],
     ['secondary: white armour', ['Corax White | Basecoat', 'Apothecary White | Contrast | only in the recesses', 'White Scar | Edge Highlight'], "The model's right half."],
-    ['accent: yellow chest eagle and comet', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Wash | in the recesses', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'The comet has a white star at its head. Sergeants can have yellow pad rims; other marines have them in the armour colour.'],
+    ['accent: yellow chest eagle and comet', ['Averland Sunset | Basecoat', 'Agrax Earthshade | Recess Shade | in the recesses', 'Yriel Yellow | Layer', 'Dorn Yellow | Edge Highlight'], 'The comet has a white star at its head. Sergeants can have yellow pad rims; other marines have them in the armour colour.'],
     ['Black joints and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Yellow lenses', ['Averland Sunset | Basecoat', 'Yriel Yellow | Layer', 'White Scar | Effect | a dot of light']],
@@ -494,7 +494,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Orange lenses', ['Troll Slayer Orange | Basecoat', 'Yriel Yellow | Layer', 'White Scar | Effect | a dot of light']],
   ]),
   preset('Red Hunters', ['space-marines.red-hunters'], USUAL, [
-    ['primary: dark red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight | fine'], 'The badge is a white skull.'],
+    ['primary: dark red armour', ['Khorne Red | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight | fine'], 'The badge is a white skull.'],
     ['accent: shoulder rims', ['Averland Sunset | Basecoat', 'Yriel Yellow | Layer'], 'In the company colour; yellow is the 2nd.'],
     ['Black joints and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['metal: guns and chest eagle', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -507,21 +507,21 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['basing', ['Macragge Blue | Basecoat', 'Mournfang Brown | Wash | mixed with Dryad Bark and thinner', 'Abaddon Black | Stipple'], 'The blue stands for city ground.'],
   ]),
   preset('Sons of Orar', ['space-marines.sons-of-orar'], USUAL, [
-    ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Mephiston Red | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight | fine']],
+    ['primary: red armour', ['Mephiston Red (Spray) | Undercoat', 'Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Wild Rider Red | Edge Highlight | fine']],
     ['secondary: white shoulder pads', ['Corax White | Basecoat', 'Apothecary White | Contrast | only in the recesses', 'White Scar | Edge Highlight'], 'With a red omega. Sergeants also have a white helmet.'],
     ['Black joints and gun casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
     ['metal: guns and chest eagle', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Green lenses', ['Caliban Green | Basecoat', 'Warpstone Glow | Layer', 'Moot Green | Edge Highlight', 'White Scar | Effect | a dot of light']],
   ]),
   preset('Star Phantoms', ['space-marines.star-phantoms'], USUAL, [
-    ['primary: off-white armour', ['Wraithbone (Spray) | Undercoat', 'Grey Seer | Basecoat', 'Agrax Earthshade | Wash | thinned, in the recesses', 'Corax White | Layer', 'White Scar | Edge Highlight']],
+    ['primary: off-white armour', ['Wraithbone (Spray) | Undercoat', 'Grey Seer | Basecoat', 'Agrax Earthshade | Recess Shade | thinned, in the recesses', 'Corax White | Layer', 'White Scar | Edge Highlight']],
     ['secondary: black gun casings, joints and cloth', ['Abaddon Black | Basecoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight | fine'], 'The hourglass badge on the pad is black too.'],
     ['Gold chest eagle', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
     ['Eye lenses', ['Mephiston Red | Basecoat', 'Wild Rider Red | Layer', 'White Scar | Effect | a dot of light']],
   ]),
   preset('Storm Giants', ['space-marines.storm-giants'], USUAL, [
-    ['primary: pale bone armour', ['Wraithbone (Spray) | Undercoat', 'Wraithbone | Basecoat', 'Athonian Camoshade | Wash | thinned, in the recesses', 'Screaming Skull | Layer', 'White Scar | Edge Highlight']],
+    ['primary: pale bone armour', ['Wraithbone (Spray) | Undercoat', 'Wraithbone | Basecoat', 'Athonian Camoshade | Recess Shade | thinned, in the recesses', 'Screaming Skull | Layer', 'White Scar | Edge Highlight']],
     ['accent: red gun casing, eagle and lightning', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash', 'Evil Sunz Scarlet | Edge Highlight'], 'The badge is a red bolt of lightning.'],
     ['Black joints', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight']],
     ['metal', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight']],
@@ -546,23 +546,23 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Red lenses', ['Abaddon Black | Basecoat', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Layer', 'Flash Gitz Yellow | Effect | a small dot']],
   ]),
   preset('Librarian', ['space-marines.characters-scouts-and-phobos'], { kind: 'white-dwarf', title: 'White Dwarf 420 (July 2017), pp. 120-123' }, [
-    ['primary: blue armour', ['Chaos Black (Spray) | Undercoat | but Corax White for the head', 'Kantor Blue | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Altdorf Guard Blue | Edge Highlight', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine'], 'One shoulder pad keeps the colours of the chapter.'],
+    ['primary: blue armour', ['Chaos Black (Spray) | Undercoat | but Corax White for the head', 'Kantor Blue | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Altdorf Guard Blue | Edge Highlight', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine'], 'One shoulder pad keeps the colours of the chapter.'],
     ['cloth: red cloak', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash | thinned with Lahmian Medium', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Edge Highlight']],
     ['cloth: white cloak lining', ['Celestra Grey | Basecoat', 'Drakenhof Nightshade | Wash', 'Ulthuan Grey | Layer', 'White Scar | Edge Highlight']],
     ['cloth: soft yellow robe', ['Zandri Dust | Basecoat', 'Ushabti Bone | Layer', 'Seraphim Sepia | Wash | thinned with Lahmian Medium', 'Lamenters Yellow | Glaze', 'Screaming Skull | Layer', 'White Scar | Edge Highlight']],
     ['Force sword', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash | thinned with Lahmian Medium', 'Ironbreaker | Layer', 'Runefang Steel | Edge Highlight', 'Guilliman Blue | Glaze', 'Ardcoat Gloss Varnish | Varnish', 'Averland Sunset | Layer | the runes', 'Fuegan Orange | Wash | the runes', 'Screaming Skull | Edge Highlight | the runes']],
     ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Layer', 'Stormhost Silver | Edge Highlight']],
-    ['Skin', ['Kislev Flesh | Basecoat | over white', 'Reikland Fleshshade | Wash', 'Druchii Violet | Wash | only the deepest parts', 'Kislev Flesh | Layer', 'Screamer Pink | Glaze | the lips', 'Russ Grey | Layer | the bags under the eyes', 'Flayed One Flesh | Layer', 'Pallid Wych Flesh | Edge Highlight'], 'Eyes: White Scar, then Abaddon Black. Beard: Mechanicus Standard Grey, Agrax Earthshade, then highlights of Dawnstone and Administratum Grey.'],
+    ['Skin', ['Kislev Flesh | Basecoat | over white', 'Reikland Fleshshade | Wash', 'Druchii Violet | Recess Shade | only the deepest parts', 'Kislev Flesh | Layer', 'Screamer Pink | Glaze | the lips', 'Russ Grey | Layer | the bags under the eyes', 'Flayed One Flesh | Layer', 'Pallid Wych Flesh | Edge Highlight'], 'Eyes: White Scar, then Abaddon Black. Beard: Mechanicus Standard Grey, Agrax Earthshade, then highlights of Dawnstone and Administratum Grey.'],
     ['Parchment', ['Rakarth Flesh | Basecoat', 'Seraphim Sepia | Wash', 'Rakarth Flesh | Layer', 'Pallid Wych Flesh | Edge Highlight', 'Rhinox Hide | Layer | fine lines of writing']],
     ['Power cables', ['Averland Sunset | Basecoat', 'Fuegan Orange | Wash', 'Tyrant Skull (Dry) | Drybrush | along the cable']],
     ['Gem on the hood', ['Warpstone Glow | Basecoat', 'Moot Green | Layer', 'Yriel Yellow | Edge Highlight']],
     ['basing', ['Mournfang Brown | Basecoat | over sand', 'Balor Brown | Drybrush', 'Tyrant Skull (Dry) | Drybrush', 'Steel Legion Drab | Basecoat | the rim']],
   ]),
   preset('Librarian (display)', ['space-marines.characters-scouts-and-phobos'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Librarian" }, [
-    ['primary: dark blue armour', ['Kantor Blue | Basecoat', 'Kantor Blue | Wash | 1:1 with Abaddon Black, all over', 'Abaddon Black | Wash | only the deepest parts', 'Kantor Blue | Wet Blend | from the edges inwards', 'Altdorf Guard Blue | Edge Highlight | broad', 'Altdorf Guard Blue | Edge Highlight | 1:1 with Fenrisian Grey', 'White Scar | Edge Highlight | 1:1 with the last mix, fine']],
-    ['cloth: cream tabard', ['Averland Sunset | Basecoat', 'Seraphim Sepia | Wash', 'Doombull Brown | Wash | 1:1 with Abaddon Black, only the deepest folds', 'Ushabti Bone | Wet Blend | over the first colour', 'Screaming Skull | Edge Highlight', 'Screaming Skull | Edge Highlight | 1:1 with White Scar']],
-    ['cloth: red lining of the tabard', ['Mephiston Red | Basecoat', 'Khorne Red | Wash', 'Khorne Red | Wash | 1:1 with Abaddon Black, only the deepest folds', 'Evil Sunz Scarlet | Wet Blend', 'Wild Rider Red | Edge Highlight | broad', 'Fire Dragon Bright | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | 1:1 with White Scar']],
-    ['accent: yellow details', ['Yriel Yellow | Basecoat | 1:1 with Averland Sunset', 'Seraphim Sepia | Wash', 'Carroburg Crimson | Wash | only where it should be darkest', 'Yriel Yellow | Layer | blend it into the shade', 'Yriel Yellow | Edge Highlight | mixed with Screaming Skull', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight | fine']],
+    ['primary: dark blue armour', ['Kantor Blue | Basecoat', 'Kantor Blue | Wash | 1:1 with Abaddon Black, all over', 'Abaddon Black | Recess Shade | only the deepest parts', 'Kantor Blue | Wet Blend | from the edges inwards', 'Altdorf Guard Blue | Edge Highlight | broad', 'Altdorf Guard Blue | Edge Highlight | 1:1 with Fenrisian Grey', 'White Scar | Edge Highlight | 1:1 with the last mix, fine']],
+    ['cloth: cream tabard', ['Averland Sunset | Basecoat', 'Seraphim Sepia | Wash', 'Doombull Brown | Recess Shade | 1:1 with Abaddon Black, only the deepest folds', 'Ushabti Bone | Wet Blend | over the first colour', 'Screaming Skull | Edge Highlight', 'Screaming Skull | Edge Highlight | 1:1 with White Scar']],
+    ['cloth: red lining of the tabard', ['Mephiston Red | Basecoat', 'Khorne Red | Wash', 'Khorne Red | Recess Shade | 1:1 with Abaddon Black, only the deepest folds', 'Evil Sunz Scarlet | Wet Blend', 'Wild Rider Red | Edge Highlight | broad', 'Fire Dragon Bright | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | 1:1 with White Scar']],
+    ['accent: yellow details', ['Yriel Yellow | Basecoat | 1:1 with Averland Sunset', 'Seraphim Sepia | Wash', 'Carroburg Crimson | Recess Shade | only where it should be darkest', 'Yriel Yellow | Layer | blend it into the shade', 'Yriel Yellow | Edge Highlight | mixed with Screaming Skull', 'Screaming Skull | Edge Highlight', 'White Scar | Edge Highlight | fine']],
   ]),
   preset('Chaplain', ['space-marines.characters-scouts-and-phobos'], { kind: 'guide', title: 'Sons of Ultramar Painting Guide, pp. 77-79' }, [
     ['primary: black armour', ['Chaos Black (Spray) | Undercoat', 'Eshin Grey | Edge Highlight', 'Dawnstone | Edge Highlight', 'Administratum Grey | Edge Highlight | very fine'], "One shoulder pad keeps the chapter's colours."],
@@ -574,7 +574,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   ]),
   preset('Chaplain on Bike (display)', ['space-marines.characters-scouts-and-phobos'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Primaris Chaplain on Bike" }, [
     ['primary: black armour and bike', ['Chaos Black (Spray) | Undercoat', 'Abaddon Black | Basecoat | with a brush, over the spray', 'Corvus Black | Edge Highlight | broad', 'Dawnstone | Edge Highlight | 1:1 with Eshin Grey', 'Dawnstone | Edge Highlight | 1:1 with Administratum Grey', 'Administratum Grey | Effect | mixed with White Scar, dots on the corners']],
-    ['Gold details', ['Retributor Armour | Basecoat', 'Retributor Armour | Layer | with a little Stormhost Silver; the sheet uses Vallejo silver', 'Doombull Brown | Wash | mixed with Abaddon Black, around rivets; the sheet first uses a brown ink', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo silver']],
+    ['Gold details', ['Retributor Armour | Basecoat', 'Retributor Armour | Layer | with a little Stormhost Silver; the sheet uses Vallejo silver', 'Doombull Brown | Recess Shade | mixed with Abaddon Black, around rivets; the sheet first uses a brown ink', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo silver']],
     ['metal: silver', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo silver']],
     ['Exhausts', ['Castellax Bronze | Basecoat', 'Cryptek Armourshade Gloss | Wash | heat stains; the sheet first uses a brown ink', 'Stormhost Silver | Edge Highlight | the sheet uses Vallejo silver']],
     ['accent: red bolters', ['Mephiston Red | Basecoat', 'Khorne Red | Wash | mixed with Abaddon Black', 'Evil Sunz Scarlet | Edge Highlight', 'Troll Slayer Orange | Edge Highlight', 'Fire Dragon Bright | Edge Highlight', 'Fire Dragon Bright | Effect | mixed with White Scar, dots']],
@@ -583,7 +583,7 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Book', ['Khorne Red | Basecoat | mixed with Incubi Darkness to a deep purple-red', 'Abaddon Black | Wash | in the base mix', 'Khorne Red | Edge Highlight | broad', 'Wazdakka Red | Edge Highlight', 'Squig Orange | Edge Highlight', 'Ungor Flesh | Edge Highlight | fine']],
   ]),
   preset('Apothecary', ['space-marines.characters-scouts-and-phobos'], { kind: 'guide', title: 'Sons of Ultramar Painting Guide, pp. 72-73' }, [
-    ['primary: white armour', ['Corax White (Spray) | Undercoat | the guide uses Skull White', 'Ulthuan Grey | Basecoat', 'Drakenhof Nightshade | Wash | in the recesses', 'Ulthuan Grey | Layer | the raised areas', 'White Scar | Edge Highlight'], "One shoulder pad keeps the chapter's colours. Joints and casings are Abaddon Black."],
+    ['primary: white armour', ['Corax White (Spray) | Undercoat | the guide uses Skull White', 'Ulthuan Grey | Basecoat', 'Drakenhof Nightshade | Recess Shade | in the recesses', 'Ulthuan Grey | Layer | the raised areas', 'White Scar | Edge Highlight'], "One shoulder pad keeps the chapter's colours. Joints and casings are Abaddon Black."],
     ['accent: red details', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash', 'Evil Sunz Scarlet | Layer', 'Fire Dragon Bright | Edge Highlight']],
     ['Blue vials', ['Caledor Sky | Basecoat', 'Nuln Oil | Wash', 'Baharroth Blue | Edge Highlight', 'White Scar | Edge Highlight | fine']],
     ['Gold skull', ['Balthasar Gold | Basecoat', "Gehenna's Gold | Layer", 'Runefang Steel | Edge Highlight']],
@@ -592,8 +592,8 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
     ['Lamp and lens', ['Corax White | Basecoat | the guide uses Ceramite White', 'Waywatcher Green | Glaze | the lamp', 'Lamenters Yellow | Glaze | the lens']],
   ]),
   preset('Techmarine', ['space-marines.characters-scouts-and-phobos'], { kind: 'guide', title: 'Sons of Ultramar Painting Guide, pp. 91-93' }, [
-    ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine'], "An Ultramarine; for another chapter, use that chapter's armour."],
-    ['secondary: red helmet, cog rim and servo-arms', ['Khorne Red | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | fine'], 'Many Techmarines wear this red on all of their armour.'],
+    ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine'], "An Ultramarine; for another chapter, use that chapter's armour."],
+    ['secondary: red helmet, cog rim and servo-arms', ['Khorne Red | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | fine'], 'Many Techmarines wear this red on all of their armour.'],
     ['metal: cables, joints and weapons', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash', 'Runefang Steel | Edge Highlight']],
     ['Gold details', ['Balthasar Gold | Basecoat', 'Agrax Earthshade | Wash', 'Sycorax Bronze | Layer', 'Necron Compound (Dry) | Drybrush']],
     ['Black casings', ['Abaddon Black | Basecoat', 'Mechanicus Standard Grey | Edge Highlight', 'Administratum Grey | Edge Highlight | fine']],
@@ -612,13 +612,13 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   preset('Phobos armour (forest camouflage)', ['space-marines.characters-scouts-and-phobos', 'space-marines.phobos-strike-team'], { kind: 'white-dwarf', title: 'White Dwarf 444 (July 2019), p. 51' }, [
     ['primary: green armour', ['Castellan Green | Basecoat'], 'Leave one shoulder pad in the colours of your chapter, with its badge.'],
     ['Camouflage pattern', ['Dryad Bark | Layer | large patches that run across the panel lines', 'Zandri Dust | Layer | Y shapes, like twigs', 'Abaddon Black | Layer | short lines'], 'Few, bold shapes read best at this size.'],
-    ['shade', ['Agrax Earthshade | Wash | between the armour plates, once the pattern is dry']],
+    ['shade', ['Agrax Earthshade | Recess Shade | between the armour plates, once the pattern is dry']],
     ['highlight', ['Elysian Green | Edge Highlight | the edges of the armour']],
   ]),
   preset('Phobos armour (desert camouflage)', ['space-marines.characters-scouts-and-phobos', 'space-marines.sons-of-medusa', 'space-marines.phobos-strike-team'], { kind: 'white-dwarf', title: 'White Dwarf 464 (May 2021), p. 21' }, [
     ['primary: sand armour', ['Zandri Dust (Spray) | Undercoat'], 'Painted for Infiltrators of the Sons of Medusa.'],
     ['Camouflage pattern', ['Mournfang Brown | Layer | thin wavy lines, roughly diagonal', 'Morghast Bone | Layer | dots between the lines', 'Abaddon Black | Layer | a short line on some of the dots']],
-    ['shade', ['Agrax Earthshade | Wash | in the recesses']],
+    ['shade', ['Agrax Earthshade | Recess Shade | in the recesses']],
     ['highlight', ['Morghast Bone | Edge Highlight']],
   ]),
 
@@ -676,8 +676,8 @@ export const SPACE_MARINE_PRESETS: Preset[] = [
   ]),
   preset('Iron Ravens (display)', ['space-marines.iron-ravens'], { kind: 'guide', title: "'Eavy Metal recipe sheet: Iron Ravens" }, [
     ['primary: steel armour', ['Leadbelcher | Basecoat', 'Nuln Oil | Wash | mixed with Nuln Oil Gloss; Basilicanum Grey also works', 'Rhinox Hide | Glaze | thinned, for a worn look']],
-    ['secondary: blue helmet and shoulder pads', ['Kantor Blue | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Altdorf Guard Blue | Edge Highlight', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine', 'Rhinox Hide | Glaze | mixed with Kantor Blue, for a worn look']],
-    ['accent: red guns', ['Mephiston Red | Basecoat', 'Nuln Oil | Wash | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Troll Slayer Orange | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | fine']],
+    ['secondary: blue helmet and shoulder pads', ['Kantor Blue | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Altdorf Guard Blue | Edge Highlight', 'Calgar Blue | Edge Highlight', 'Fenrisian Grey | Edge Highlight | fine', 'Rhinox Hide | Glaze | mixed with Kantor Blue, for a worn look']],
+    ['accent: red guns', ['Mephiston Red | Basecoat', 'Nuln Oil | Recess Shade | in the recesses', 'Evil Sunz Scarlet | Edge Highlight', 'Troll Slayer Orange | Edge Highlight', 'Fire Dragon Bright | Edge Highlight | fine']],
     ['Gold details', ['Retributor Armour | Basecoat', 'Reikland Fleshshade | Wash', 'Auric Armour Gold | Edge Highlight', 'Stormhost Silver | Edge Highlight | fine']],
     ['Leather', ['Rhinox Hide | Basecoat', 'Nuln Oil | Wash', 'Mournfang Brown | Edge Highlight', 'Steel Legion Drab | Edge Highlight', 'Karak Stone | Edge Highlight | fine']],
     ['Green lenses', ['Caliban Green | Basecoat', 'Warpstone Glow | Layer', 'Moot Green | Layer', 'Yriel Yellow | Edge Highlight']],
