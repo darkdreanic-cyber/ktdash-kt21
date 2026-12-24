@@ -278,6 +278,7 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.match(facts.cache, /^ktdash21-[0-9a-f]{12}$/);
     assert.deepEqual({ ...facts, mergeCommit: '', cache: '' }, { id: ID, mode: 'rehearsal', mergeCommit: '', releaseCommit: null, tests: 5, cache: '', files: 3, links: 7, runs: null, left: [] });
     assert.match(r.out, /Without --expect-cache nothing was compared/);
+    assert.match(r.out, /^merged as: The package, "in the user's terms" \(WP-90\)\nWith --publish this would be committed as /m);
     assert.match(r.out, /with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026:\*\* A \$new & <better> thing\.\n/);
   });
 
@@ -749,6 +750,13 @@ describe('the publish script', { concurrency: 10 }, () => {
         assert.deepEqual(r.ran, []);
       }
     }
+  });
+
+  test('with --offline a Ctrl+C after the release was sent is answered too', async () => {
+    const p = await place();
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git push origin', press: true }] });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /10\. Pushed .*\n\(Ctrl\+C came after the release was sent/);
   });
 
   // ---- GitHub and the live site, played by stand-ins ----

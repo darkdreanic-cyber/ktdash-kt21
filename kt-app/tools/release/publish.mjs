@@ -182,7 +182,8 @@ async function release(argv) {
 
     if (!o.publish) {
       if (!withLine(readFileSync(join(repo, 'CHANGELOG.md'), 'utf8'), entry)) stop('CHANGELOG.md has no entry to put the new line above.');
-      say(`\nWith --publish this would be committed as "Rebuild the site for ${o.id}":`);
+      say(`\nmerged as: ${subject(merge)}`);
+      say(`With --publish this would be committed as "Rebuild the site for ${o.id}":`);
       for (const c of [...built, ' M CHANGELOG.md']) say(`  ${c}`);
       say(`with this line in CHANGELOG.md:\n  ${entry}`);
       say(`and pushed: main to origin, then all branches to ${backups().join(' and ') || 'no other remote'}.\n`);
@@ -229,6 +230,7 @@ async function release(argv) {
     }
     for (const r of backups()) git('push', r, '--all');
     say(`10. Pushed main to origin${backups().length ? `, all branches to ${backups().join(' and ')}` : ''}`);
+    await look(); // a Ctrl+C during the push is answered here: with --offline nothing further down listens
 
     // 11 and 12.
     if (o.offline) say('11. and 12. Skipped (--offline): the GitHub runs and the live site were not looked at');
