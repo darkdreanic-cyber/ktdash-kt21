@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **23 December 2026, twelfth release:** Kill Team 2021: the Novitiate Hospitaller and the Plasmacyte Reanimator now give their medic re-roll after a Spec Ops battle, and 21 keyword lines, four weapon profiles, one weapon name and one team text match the printed books. Saved rosters keep everything they hold and show the corrected values. A returning visitor gets this on the second visit.
 - **23 December 2026, eleventh release:** Nothing changes for visitors yet. Behind the scenes, the coming Kill Team 2021 team pages show the headings and key words of a rule in bold, as the current pages do.
 - **23 December 2026, tenth release:** Nothing changes on screen. What a tap does in the Kill Team 2018 and 2024 game tracker is now covered by tests, so later changes are less likely to break a game.
 - **23 December 2026, ninth release:** The Kill Team 2021 Rules page is new. It opens inside the app, like the Rules of Kill Team 2018 and 2024, with the same rules, search, line of sight check and Into the Dark switch, and old links and bookmarks open the same rule. The old page is one tap away: "Use the old page" under the title, or Settings, Kill Team 2021 Pages, Old. Your rosters, games and photos are not touched. On an iPhone or iPad older than iOS 15.4 the new page does not open: choose Old there. A returning visitor gets the new page on the second visit.
