@@ -1,6 +1,7 @@
 // npm run check:tools: proves that these tools find what they are for. Every comparing tool gets two copies that are the same
 // (nothing may be found) and copies with one planted difference (it must be found, and named). Needs Microsoft Edge, so it is not
 // part of `npm test`. Never more than two browsers at once.
+//   node selftest.mjs [guard] [tools] [pages] [driver]     only these groups; without a name all of them
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -78,6 +79,8 @@ const refuses = async (act, words) => {
   assert.match(error.message, words);
   return error.message;
 };
+// Given to startEdge where it must refuse: should the refusal ever break, this stops it before a browser is started
+const measure = () => { throw new Error('IT WAS NOT REFUSED'); };
 const count = (compared) => { for (const [k, v] of Object.entries(compared)) sums[k] = (sums[k] ?? 0) + v; };
 const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.slice(0, -1)}${path}`, (r) => { let text = ''; r.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => done({ status: r.statusCode, headers: r.headers, text })); }).on('error', no); });
 
@@ -180,8 +183,8 @@ async function plainTools(folder, at) {
   });
 
   await check('edge.mjs refuses a profile outside the scratch folder, and flags that would undo its own', async () => {
-    for (const profile of [`${process.env.LOCALAPPDATA}/Microsoft/Edge/User Data`, `${ROOT}/other/profile`, `${folder}/../other`, folder]) await refuses(() => startEdge({ scratch: folder, profile }), /is not inside the scratch folder/);
-    for (const args of [['--user-data-dir=G:/x'], ['--disable-features=Translate'], ['--enable-features=msImplicitSignin'], ['--remote-debugging-port=9222'], ['--host-resolver-rules='], ['http://127.0.0.1/']]) await refuses(() => startEdge({ scratch: folder, args }), /is not allowed/);
+    for (const profile of ['G:/check-tools-profile', `${process.env.LOCALAPPDATA}/check-tools-profile`, `${ROOT}/other/profile`, `${folder}/../other`, folder]) await refuses(() => startEdge({ scratch: folder, profile, measure }), /is not inside the scratch folder/);
+    for (const args of [['--user-data-dir=G:/x'], ['--disable-features=Translate'], ['--enable-features=msImplicitSignin'], ['--remote-debugging-port=9222'], ['--host-resolver-rules='], ['http://127.0.0.1/']]) await refuses(() => startEdge({ scratch: folder, args, measure }), /is not allowed/);
     assert(!existsSync(`${ROOT}/other`));
   });
 }
@@ -193,15 +196,18 @@ async function guard(folder) {
     const seen = [];
     const scene = (...looks) => () => { seen.push(1); return looks.length > 1 ? looks.shift() : looks[0]; };
     const quick = { every: 0.05, giveUp: 0.4 };
+    // Lets go at once when it is let through against expectation, so that the next checks can still start
+    const enter = async (...how) => { await (await waitForRoom(...how)).release(); };
     const room = await waitForRoom({ every: 0.05 }, scene({ browsers: 41, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 40, memory: 75 }));
-    assert.deepEqual([room.looks, seen.length], [3, 3]);
-    // Until this start says it is done, no other gets past
-    await refuses(() => waitForRoom(quick, scene({ browsers: 0, memory: 1 })), /another check is starting its browser/);
-    await room.release();
-    assert.match(await refuses(() => waitForRoom(quick, scene({ browsers: 53, memory: 90 })), /No browser was started/), /53 Edge processes are running \(the limit is 40\) and 90% of the memory/);
-    await refuses(() => waitForRoom(quick, scene({ browsers: NaN, memory: 1 })), /could not be read/);
-    await refuses(() => waitForRoom({ processes: 'many' }), /is not a limit/);
-    (await waitForRoom(quick, scene({ browsers: 0, memory: 1 }))).release();
+    try {
+      assert.deepEqual([room.looks, seen.length], [3, 3]);
+      // Until this start says it is done, no other gets past
+      await refuses(() => enter(quick, scene({ browsers: 0, memory: 1 })), /another check is starting its browser/);
+    } finally { await room.release(); }
+    assert.match(await refuses(() => enter(quick, scene({ browsers: 53, memory: 90 })), /No browser was started/), /53 Edge processes are running \(the limit is 40\) and 90% of the memory/);
+    await refuses(() => enter(quick, scene({ browsers: NaN, memory: 1 })), /could not be read/);
+    await refuses(() => enter({ processes: 'many' }), /is not a limit/);
+    await enter(quick, scene({ browsers: 0, memory: 1 }));
   });
 
   await check('the real guard: a memory limit of 0 starts nothing; the usual limits start a browser; a third browser is refused', async () => {
@@ -214,8 +220,8 @@ async function guard(folder) {
       await refuses(() => startEdge({ scratch: folder, limits: { processes: 0, every: 1, giveUp: 2 } }), /Edge processes are running \(the limit is 0\)/);
       const two = await startEdge({ scratch: folder });
       try {
-        await refuses(() => startEdge({ scratch: folder }), /2 browsers of the scratch folder .* are running/);
-        const { stdout } = await run(process.execPath, [tool('edge'), 'http://127.0.0.1:1/', '--scratch', folder, '--give-up', '1']).catch((e) => e);
+        await refuses(() => startEdge({ scratch: folder, measure }), /2 browsers of the scratch folder .* are running/);
+        const { stdout } = await run(process.execPath, [tool('edge'), 'http://127.0.0.1:1/', '--scratch', folder, '--max-memory', '0', '--give-up', '1']).catch((e) => e);
         assert.match(JSON.parse(stdout).error, /2 browsers of the scratch folder/, 'another process could start a third');
       } finally { await two.close(); }
     } finally { await one.close(); }
@@ -414,7 +420,12 @@ async function driver(folder, at) {
 
 /* ---- All of it ---- */
 
-await cli(import.meta, async () => {
+const GROUPS = { guard, tools: plainTools, pages, driver };
+
+await cli(import.meta, async (args) => {
+  const groups = args.length ? args : Object.keys(GROUPS);
+  const unknown = groups.filter((g) => !Object.hasOwn(GROUPS, g));
+  if (unknown.length) throw new Error(`There is no group ${unknown.join(', ')}: the groups are ${Object.keys(GROUPS).join(', ')}`);
   const start = performance.now();
   const folder = scratch(process.env.KTDASH_CHECK ?? 'check-tools');
   const at = `${folder}/out/selftest`;
@@ -425,8 +436,9 @@ await cli(import.meta, async () => {
   const own = async () => { const { processes } = await look(); return withChildren(processes.find((p) => p.pid === process.pid), processes).filter((p) => p.pid !== process.pid); };
   const before = recorded(folder).length;
   // Two browsers at once are the most there may be: the guard's own test needs both, so it runs first and by itself
-  await guard(folder);
-  await Promise.all([plainTools(folder, at), pages(folder, at).catch((e) => check('pages.mjs', () => { throw e; })), driver(folder, at).catch((e) => check('edge.mjs', () => { throw e; }))]);
+  const go = async (group) => { if (groups.includes(group)) await GROUPS[group](folder, at).catch((e) => check(`the group ${group} ran to its end`, () => { throw e; })); };
+  await go('guard');
+  await Promise.all(['tools', 'pages', 'driver'].map(go));
   await check('every process of the self-test is gone, and nothing is left on the list', async () => {
     // Its PowerShell, which looks at the processes, is still there while it looks
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));
@@ -434,6 +446,7 @@ await cli(import.meta, async () => {
   });
   const failed = results.filter((r) => !r.ok);
   if (!failed.length) rmSync(at, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  if (groups.length < Object.keys(GROUPS).length) say(`Only the groups ${groups.join(', ')} were run.`);
   say(`${results.length - failed.length} of ${results.length} checks passed in ${Math.round((performance.now() - start) / 1000)} seconds. Compared: ${Object.entries(sums).map(([k, v]) => `${v} ${k}`).join(', ')}.`);
-  return { tool: 'selftest', checks: results.length, failed: failed.map((r) => r.name), compared: sums, code: failed.length ? 1 : 0 };
+  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), compared: sums, code: failed.length ? 1 : 0 };
 });
