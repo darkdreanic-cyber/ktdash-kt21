@@ -5,20 +5,31 @@ import type {
 } from '../../core/types.ts';
 import type { Settings } from '../../core/settings.ts';
 import { ruleset } from '../../rulesets/index.ts';
-import { glyphify } from '../../rulesets/kt21/gauges.ts';
+import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
+import { printedCells } from '../../rulesets/kt21/shown.ts';
 import { ROOT } from '../../site.ts';
 import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
-import { Icon, OpPortrait, PopupButton, cx, portraitUrl, richText } from './ui.tsx';
+import { Icon, OpPortrait, PopupButton, cx, drawn, portraitUrl, richText } from './ui.tsx';
 
 /** Headings as KTDash shortens them, so they fit next to the portrait. */
 const SHORT: Record<string, string> = { move: 'MOV', save: 'SAV', wounds: 'WND' };
+
+/** A stat of a Kill Team 2021 card: its range shapes drawn as on the Rules page, and under a Move the inches it stands for. */
+function Kt21Stat({ printed }: { printed: string }) {
+  const inches = moveInches(printed);
+  return <>{drawn(printed, true)}{inches !== undefined && <> <small className="kt-inches">= {inches}"</small></>}</>;
+}
 
 /** Stats in rows under orange headings: two per row for KT24, three for KT18 and KT21. `wounds` replaces the wounds cell. */
 function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative; wounds?: ReactNode }) {
   const rs = ruleset(edition);
   const perRow = edition === 'kt24' ? 2 : 3;
   const rows = Array.from({ length: Math.ceil(rs.statColumns.length / perRow) }, (_, i) => rs.statColumns.slice(i * perRow, (i + 1) * perRow));
+  const stat = (key: string) => {
+    const printed = rs.formatStat(op as never, key);
+    return edition === 'kt21' ? <Kt21Stat printed={printed} /> : glyphify(printed);
+  };
   return (
     <table className={cx('text-center w-100 h3 cinzel mb-0', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
       {rows.map((cols) => (
@@ -26,7 +37,7 @@ function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative
           <tr className="orange">{cols.map((c) => <th key={c.key} scope="col" className="fw-normal p-0 text-center">{SHORT[c.key] ?? c.label}</th>)}</tr>
           <tr>
             {cols.map((c) => (
-              <td key={c.key} className="p-0">{wounds && (c.key === 'W' || c.key === 'wounds') ? wounds : glyphify(rs.formatStat(op as never, c.key))}</td>
+              <td key={c.key} className="p-0">{wounds && (c.key === 'W' || c.key === 'wounds') ? wounds : stat(c.key)}</td>
             ))}
           </tr>
         </tbody>
@@ -51,7 +62,7 @@ function explain(rule: string, op?: AnyOperative, pack?: DataPack): string | und
 
 function WeaponRules({ title, rules, op, pack }: { title: string; rules: string[]; op?: AnyOperative; pack?: DataPack }) {
   if (!rules.length) return null;
-  const body = rules.map((r) => ({ rule: glyphify(r), text: explain(r, op, pack) }));
+  const body = rules.map((rule) => ({ rule, text: explain(rule, op, pack) }));
   return (
     <em>
       {' ('}
@@ -59,12 +70,12 @@ function WeaponRules({ title, rules, op, pack }: { title: string; rules: string[
         title={title} inline className="dottedline fst-italic"
         body={body.map(({ rule, text }) => (
           <div key={rule} className="p-1">
-            <h6 className="m-0">{rule}</h6>
+            <h6 className="m-0">{drawn(rule)}</h6>
             <div className="kt-rules">{text ? richText(text) : <span className="small greytext">See your rulebook.</span>}</div>
           </div>
         ))}
       >
-        {body.map((b) => b.rule).join(', ')}
+        {drawn(rules.join(', '))}
       </PopupButton>
       )
     </em>
@@ -91,7 +102,7 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
   }
   if (edition === 'kt21') {
     const p = profile as Kt21WeaponProfile;
-    return { cells: [String(p.A), `${p.hit}+`, `${p.D}/${p.DC}`], extra: <WeaponRules title={title} rules={[...p.SR, ...(p.crit ?? []).map((c) => `!${c}`)]} op={op} pack={pack} /> };
+    return { cells: printedCells(p), extra: <WeaponRules title={title} rules={[...p.SR, ...(p.crit ?? []).map((c) => `!${c}`)]} op={op} pack={pack} /> };
   }
   const p = profile as Kt24WeaponProfile;
   return {
@@ -116,9 +127,11 @@ export function WeaponTable(props: {
   const choose = open ? props.onToggle : undefined;
   if (!props.weapons.length || (!shown.length && !folds)) return null;
   const heads = HEADINGS[edition];
+  // KTDash's four pictures. Only Kill Team 2021 has weapons of a kind of their own
+  const icon = (w: Weapon<unknown>) => (w.kind === 'equipment' ? ['E', 'Equipment'] : w.kind === 'psychic' ? ['P', 'Psychic'] : w.type === 'melee' ? ['M', 'Melee'] : ['R', 'Ranged']);
   const label = (w: Weapon<unknown>) => (
     <>
-      <img src={`${ROOT}img/icons/weptype${w.type === 'melee' ? 'M' : 'R'}.png`} width="13" height="13" alt={w.type === 'melee' ? 'Melee' : 'Ranged'} /> {w.name}
+      <img src={`${ROOT}img/icons/weptype${icon(w)[0]}.png`} width="13" height="13" alt={icon(w)[1]} /> {w.name}
       {!!w.cost && ` (${w.cost} pts)`}
     </>
   );
@@ -231,7 +244,7 @@ export function OpCard(props: OpCardProps) {
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
             <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />
             <NameGrid title={edition === 'kt18' ? 'Wargear' : 'Equipment'} rules={wargear} />
-            {!props.selectedOptions && !!op.specialisms?.length && <div className="p-1 line-top-light"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
+            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="p-1 line-top-light"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
             {props.children}
           </>
         )}

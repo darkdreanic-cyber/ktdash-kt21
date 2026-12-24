@@ -1,0 +1,291 @@
+// The operative card as it is drawn. Kill Team 2021: every card of data/kt21.js against what the old kill team page shows
+// (killteam.html, filled by KTLocal.getKillteam in js/local-api.js). KT18 and KT24: every card and list of the published packs
+// against the marks in fixtures/cards-drawn.json, taken before Kill Team 2021 got its own drawing.
+// To take the marks again: node tests/card-drawn.test.ts --pin. Do that only in a commit that means to change a KT18 or KT24
+// card, or that changes their packs, and say so in its message.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { all, draw, element, has, parse, words, type El } from './fixtures/draw.ts';
+import { load } from './fixtures/browser.ts';
+import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt21Stats } from '../src/core/types.ts';
+
+type Raw = Record<string, any>;
+const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
+
+const { OpCard } = await load<{ OpCard: unknown }>('ui/components/Datacard.tsx');
+const { CompendiumHeading, EquipmentList, Composition } = await load<{ CompendiumHeading: unknown; EquipmentList: unknown; Composition: unknown }>('ui/screens/Factions.tsx');
+const { RulesText } = await load<{ RulesText: unknown }>('ui/components/ui.tsx');
+const { equipmentFor } = await load<{ equipmentFor(team: AnyKillTeam, pack?: DataPack): EquipmentItem[] }>('ui/hooks.ts');
+const gauges = await load<{
+  shapeParts?(text: string, glyphs?: boolean): (string | { shape: string; inches: number })[];
+  moveInches?(printed: string): number | undefined;
+}>('rulesets/kt21/gauges.ts');
+
+/** A datacard as a kill team page draws it. */
+const card = (edition: Edition, pack: DataPack, team: AnyKillTeam, op: AnyOperative) => draw(OpCard, { edition, op, team, pack, heading: element(CompendiumHeading, { edition, op }) });
+
+// ---------- KT18 and KT24: drawn as before ----------
+
+const PINS = new URL('./fixtures/cards-drawn.json', import.meta.url);
+const PACKS = ['kt18-battlescribe', 'kt24-ktdash'];
+
+/** All that a kill team page draws of a team with these components, and its cards once more as a roster draws them. */
+function drawnTeam(pack: DataPack, team: AnyKillTeam): string {
+  const edition = pack.edition;
+  const ops = team.operatives as AnyOperative[];
+  return [
+    ...ops.map((op) => card(edition, pack, team, op)),
+    ...ops.map((op) => draw(OpCard, { edition, op, team, pack, selectedWeapons: op.weapons.filter((w) => w.isDefault).map((w) => w.id), selectedOptions: [] })),
+    draw(EquipmentList, { edition, items: equipmentFor(team, pack), pack }),
+    draw(Composition, { team }),
+  ].join('\n');
+}
+
+function marks(): Record<string, Record<string, string>> {
+  return Object.fromEntries(PACKS.map((id) => {
+    const pack = JSON.parse(read(`../../data/${id}.json`)) as DataPack;
+    return [id, Object.fromEntries(pack.teams.map((team) => [team.id, createHash('sha256').update(drawnTeam(pack, team)).digest('hex').slice(0, 16)]))];
+  }));
+}
+
+if (process.argv.includes('--pin')) writeFileSync(PINS, `${JSON.stringify(marks(), null, 1)}\n`);
+
+test('cards drawn: every KT18 and KT24 card, equipment list and composition is drawn as it was', () => {
+  const now = marks();
+  const then = JSON.parse(readFileSync(PINS, 'utf8')) as Record<string, Record<string, string>>;
+  assert.deepEqual(Object.keys(now), PACKS);
+  assert.deepEqual([Object.keys(now[PACKS[0]]).length, Object.keys(now[PACKS[1]]).length], [25, 56]);
+  for (const id of PACKS) {
+    const changed = Object.keys({ ...then[id], ...now[id] }).filter((team) => then[id]?.[team] !== now[id][team]);
+    assert.deepEqual(changed, [], `${id}: drawn differently`);
+  }
+});
+
+test('cards drawn: no KT18 or KT24 card draws a range shape, a weapon of Kill Team 2021\'s own kinds or an inch line', () => {
+  for (const id of PACKS) {
+    const pack = JSON.parse(read(`../../data/${id}.json`)) as DataPack;
+    const html = pack.teams.map((team) => drawnTeam(pack, team)).join('\n');
+    for (const mark of ['rsym', 'ktsym', 'kt-inches', 'weptypeE', 'weptypeP']) assert.ok(!html.includes(mark), `${id}: ${mark}`);
+    assert.ok(html.includes('weptypeR') && html.includes('weptypeM'));
+  }
+});
+
+// ---------- Kill Team 2021: the card against the old kill team page ----------
+
+const source = read('../../data/kt21.js');
+
+/** The old pages' own data layer, with nothing saved and nowhere to save to (as in kt21-data.test.ts). */
+function loadOldPages(): (factionId: string, killteamId: string) => Raw {
+  const no = (what: string) => () => { throw new Error(`reading a kill team must not ${what}`); };
+  const page: Raw = { localStorage: { getItem: () => null, setItem: no('save'), removeItem: no('delete') }, crypto: { getRandomValues: no('make ids') }, setTimeout: () => 0 };
+  page.window = page;
+  vm.createContext(page);
+  for (const src of [source, read('../../js/local-api.js')]) vm.runInContext(src, page);
+  return (fa, kt) => JSON.parse(JSON.stringify(page.KTLocal.getKillteam(fa, kt))) as Raw;
+}
+
+const getKillteam = loadOldPages();
+const data = parseKt21Data(source);
+const pack = convertKtdash21(data);
+
+const INCHES: Record<string, number> = { TRI: 1, CIRCLE: 2, SQUARE: 3, PENT: 6 };
+const KIND: Record<string, string> = { R: 'Ranged', M: 'Melee', E: 'Equipment', P: 'Psychic' };
+const one = (s: string) => s.replace(/\s+/g, ' ').trim();
+/** A range shape that is written and not drawn. */
+const LEFT = /\[(TRI|CIRCLE|SQUARE|PENT)\]|[▲●■⬟]/i;
+const isTag = (tag: string) => (e: El) => e.tag === tag;
+
+/** Move as the new card prints it: what the old card prints, and under it the inches it stands for. */
+function move(printed: string): string {
+  if (printed === '-') return '-';
+  const m = printed.match(/^(\d+)\[(TRI|CIRCLE|SQUARE|PENT)\]$/);
+  assert.ok(m, `a Move this test cannot read: ${printed}`);
+  return `${printed} = ${Number(m[1]) * INCHES[m[2]]}"`;
+}
+
+/** The rules of a weapon line. The card puts ", " between two rules; the file has ",", " ," or ". " in places. */
+const rules = (sr: string) => (sr ? ` (${one(sr).replace(/ ?[,.] ?(?=[*A-Z])/g, ', ')})` : '');
+
+/** The keyword line. The card puts ", " between two keywords; the file lacks the space in places. */
+const keywords = (line: string) => line.split(',').map(one).join(', ').toUpperCase();
+
+/**
+ * The lines of a weapon as killteam.html writes them: one line, or its name and a line for each profile. A weapon without a
+ * profile is its name alone: no operative has one, six equipment items do.
+ */
+function oldRows(w: Raw): string[][] {
+  const numbers = (p: Raw) => [p.A, p.BS, p.D];
+  const first = `{${KIND[w.weptype]}} ${w.wepname}`;
+  const rows = w.profiles.length === 1
+    ? [[first + rules(w.profiles[0].SR), ...numbers(w.profiles[0])]]
+    : [[first], ...(w.profiles as Raw[]).map((p) => [`- ${p.name}${rules(p.SR)}`, ...numbers(p)])];
+  return rows.map((row) => row.map(one));
+}
+
+/** The lines of a weapon table the app has drawn. */
+const newRows = (table: El) => all(table, isTag('tbody')).flatMap((body) => all(body, isTag('tr')).map((row) => all(row, isTag('td')).map(words)));
+
+interface Reading { title: string; stats: string[][]; weapons: string[][]; lists: string[][]; keywords: string; all: string }
+
+/** What killteam.html shows of an operative in its mode "Compendium", in the order of its card. */
+function oldCard(o: Raw): Reading {
+  const weapons = (o.weapons as Raw[]).flatMap(oldRows);
+  const lists = [
+    ...(o.abilities.length ? [['Abilities', ...(o.abilities as Raw[]).map((a) => a.title)]] : []),
+    ...(o.uniqueactions.length ? [['Unique Actions', ...(o.uniqueactions as Raw[]).map((a) => `${a.title} (${a.AP} AP)`)]] : []),
+  ];
+  const stats = [['M', move(o.M)], ['APL', o.APL], ['GA', o.GA], ['DF', o.DF], ['SV', o.SV], ['W', o.W]];
+  const said = { title: o.opname, stats, weapons, lists: lists.map((l) => l.map(one)), keywords: keywords(o.keywords) };
+  const table = weapons.length ? [['Weapons', 'A', 'BS', 'D'], ...said.weapons] : [];
+  // Every word of the card, in its order: the stats row by row, three to a row
+  const rows = [stats.slice(0, 3), stats.slice(3)].flatMap((row) => [row.map((s) => s[0]), row.map((s) => s[1])]);
+  return { ...said, all: one([said.title, ...rows.flat(), ...table.flat(), ...said.lists.flat(), said.keywords].join(' ')).replace(/ /g, '') };
+}
+
+/** The same of a card the app has drawn. */
+function newCard(html: string): Reading {
+  const root = parse(html);
+  const [title] = all(root, (e) => has(e, 'card-title'));
+  const [statTable, weaponTable] = all(root, isTag('table'));
+  const heads = all(statTable, isTag('th')).map(words);
+  const values = all(statTable, isTag('td')).map(words);
+  const weapons = weaponTable ? newRows(weaponTable) : [];
+  const lists = all(root, (e) => has(e, 'row') && e.kids.some((k) => typeof k !== 'string' && k.tag === 'h6')).map((row) => row.kids.map(words));
+  const [foot] = all(root, (e) => has(e, 'card-footer'));
+  return {
+    title: words(title), stats: heads.map((h, i) => [h, values[i]]), weapons, lists, keywords: words(foot).toUpperCase(),
+    all: words(root).toUpperCase().replace(/ /g, ''),
+  };
+}
+
+test('kt21 card: all 553 datacards show what the old kill team page shows, field by field, and nothing else', () => {
+  const wrong: string[] = [];
+  let cards = 0;
+  (data.killteams as Raw[]).forEach((raw, i) => {
+    const team = pack.teams[i];
+    const old = (getKillteam(raw.factionid, raw.killteamid).fireteams as Raw[]).flatMap((f) => f.operatives as Raw[]);
+    assert.equal(old.length, team.operatives.length, team.name);
+    old.forEach((o, n) => {
+      cards++;
+      const before = oldCard(o);
+      const after = newCard(card('kt21', pack, team, team.operatives[n] as AnyOperative));
+      for (const field of ['title', 'stats', 'weapons', 'lists', 'keywords'] as const) {
+        if (JSON.stringify(before[field]) !== JSON.stringify(after[field])) wrong.push(`${team.name}, ${o.opname}, ${field}: old page ${JSON.stringify(before[field])} | app ${JSON.stringify(after[field])}`);
+      }
+      if (before.all.toUpperCase() !== after.all) wrong.push(`${team.name}, ${o.opname}: the card has other words than these fields: ${after.all}`);
+    });
+  });
+  assert.equal(cards, 553);
+  assert.equal(wrong.length, 0, `${wrong.length} differences, for example\n${wrong.slice(0, 8).join('\n')}`);
+});
+
+test('kt21 card: a weapon has the picture of its kind, a drawn shape says its inches, and each card has one portrait', () => {
+  const kinds: Record<string, number> = {};
+  const shapes: Record<string, number> = {};
+  for (const team of pack.teams) {
+    for (const op of team.operatives as AnyOperative[]) {
+      const html = card('kt21', pack, team, op);
+      assert.doesNotMatch(html, LEFT, `${op.name}: a shape is left as a token or a character`);
+      const root = parse(html);
+      const icons = all(root, (e) => e.tag === 'img' && /weptype/.test(e.attrs.src));
+      assert.equal(icons.length, op.weapons.length, op.name);
+      icons.forEach((img, i) => {
+        const w = op.weapons[i];
+        const letter = w.kind === 'equipment' ? 'E' : w.kind === 'psychic' ? 'P' : w.type === 'melee' ? 'M' : 'R';
+        assert.deepEqual([img.attrs.src, img.attrs.alt, img.attrs.width, img.attrs.height], [`../img/icons/weptype${letter}.png`, KIND[letter], '13', '13'], `${op.name}: ${w.name}`);
+        kinds[letter] = (kinds[letter] ?? 0) + 1;
+      });
+      for (const shape of all(root, (e) => has(e, 'rsym'))) {
+        const token = words(shape).slice(1, -1);
+        assert.deepEqual([shape.attrs.role, shape.attrs['aria-label'], shape.attrs.tabindex], ['img', `${INCHES[token]}"`, undefined], `${op.name}: ${token}`);
+        assert.equal(all(shape, (e) => has(e, 'ktsym')).length, 1);
+        shapes[token] = (shapes[token] ?? 0) + 1;
+      }
+      assert.equal(all(root, (e) => has(e, 'kt-portrait')).length, 1, op.name);
+      assert.equal(all(root, (e) => has(e, 'kt-inches')).length, (op.stats as Kt21Stats).blank?.includes('M') ? 0 : 1, op.name);
+    }
+  }
+  assert.ok(kinds.R > 0 && kinds.M > 0 && kinds.E > 0 && kinds.P > 0, JSON.stringify(kinds));
+  assert.ok(shapes.TRI > 0 && shapes.CIRCLE > 0 && shapes.SQUARE > 0 && shapes.PENT > 0, JSON.stringify(shapes));
+});
+
+test('kt21 card: the weapon of an equipment item has the numbers and the kind the old page\'s data gives it', () => {
+  const wrong: string[] = [];
+  let weapons = 0;
+  (data.killteams as Raw[]).forEach((raw, i) => {
+    const team = pack.teams[i];
+    // What the Equipment tab of the app lists: a team's own items that are not for campaigns (kt21-data.test.ts pins that list)
+    const names = new Set(team.equipment.filter((e) => e.weapon).map((e) => e.name));
+    const old = (getKillteam(raw.factionid, raw.killteamid).equipments as Raw[]).filter((e) => !e.u && e.killteamid !== 'ALL' && e.weapon && names.has(e.eqname));
+    const tables = all(parse(draw(EquipmentList, { edition: 'kt21', items: equipmentFor(team, pack), pack })), isTag('table'));
+    assert.equal(tables.length, old.length, team.name);
+    old.forEach((e, n) => {
+      weapons++;
+      const [before, after] = [JSON.stringify(oldRows(e.weapon)), JSON.stringify(newRows(tables[n]))];
+      if (before !== after) wrong.push(`${team.name}, ${e.eqname}: old page ${before} | app ${after}`);
+    });
+  });
+  assert.ok(weapons > 100, `${weapons} weapons`);
+  assert.equal(wrong.length, 0, `${wrong.length} differences, for example\n${wrong.slice(0, 8).join('\n')}`);
+});
+
+test('kt21 card: a rules text draws each of its range shapes, in bold words too, and leaves none written', () => {
+  const texts = pack.teams.flatMap((team) => [
+    team.composition ?? '', ...(team.fireteams ?? []).map((f) => f.composition ?? ''),
+    ...(team.operatives as AnyOperative[]).flatMap((op) => op.abilities.map((a) => a.text)),
+    ...team.ploys.map((p) => p.text), ...team.equipment.map((e) => e.text), ...(team.tacOps ?? []).map((o) => o.text),
+  ]);
+  let shapes = 0;
+  for (const text of new Set(texts)) {
+    const html = draw(RulesText, { text });
+    const tokens = text.match(/\[(TRI|CIRCLE|SQUARE|PENT)\]/g) ?? [];
+    assert.doesNotMatch(html, LEFT, text.slice(0, 60));
+    assert.deepEqual(all(parse(html), (e) => has(e, 'rsym')).map(words), tokens, text.slice(0, 60));
+    shapes += tokens.length;
+  }
+  assert.ok(shapes > 500, `${shapes} shapes`);
+  const inBold = parse(draw(RulesText, { text: '**Blast [CIRCLE]**\nwithin [TRI] of it' }));
+  assert.deepEqual(all(inBold, isTag('strong')).map(words), ['Blast [CIRCLE]']);
+  assert.equal(words(inBold), 'Blast [CIRCLE] within [TRI] of it');
+  // A text without one is drawn as the string it is
+  assert.equal(draw(RulesText, { text: 'Range 6"' }), '<p class="kt-rules p-1 m-0">Range 6&quot;</p>');
+});
+
+test('kt21 card: a text is cut at its range shapes, and a text without one stays whole', () => {
+  const { shapeParts, moveInches } = gauges;
+  assert.ok(shapeParts && moveInches, 'gauges.ts has shapeParts and moveInches');
+  const pent = { shape: 'pentagon', inches: 6 };
+  assert.deepEqual(shapeParts('Rng [PENT], AP1'), ['Rng ', pent, ', AP1']);
+  assert.deepEqual(shapeParts('[TRI][circle] and [SQUARE]'), [{ shape: 'triangle', inches: 1 }, { shape: 'circle', inches: 2 }, ' and ', { shape: 'square', inches: 3 }]);
+  assert.deepEqual(shapeParts('Rng 2[CIRCLE]'), ['Rng 2', { shape: 'circle', inches: 2 }]);
+  // No token: one piece, the text itself. A shape typed as a character is a character, in every edition's texts
+  for (const plain of ['', 'Lethal 5+', 'Range 6"', '[PENTAGON]', '[TRI', '● a bullet, ▲ and ⬟']) assert.deepEqual(shapeParts(plain), [plain], plain);
+  // Only where the caller says so, and that is the Move of a Kill Team 2021 card
+  assert.deepEqual(shapeParts('3●', true), ['3', { shape: 'circle', inches: 2 }]);
+  assert.deepEqual(shapeParts('2▲+■⬟', true), ['2', { shape: 'triangle', inches: 1 }, '+', { shape: 'square', inches: 3 }, pent]);
+  assert.deepEqual(shapeParts('6"', true), ['6"']);
+  // Put together again, the pieces are the text
+  for (const text of ['Rng [PENT], AP1', 'within [TRI] of it, or [SQUARE]']) {
+    const token: Record<string, string> = { triangle: '[TRI]', circle: '[CIRCLE]', square: '[SQUARE]', pentagon: '[PENT]' };
+    assert.equal(shapeParts(text).map((p) => (typeof p === 'string' ? p : token[p.shape])).join(''), text);
+  }
+  // No text of the published KT18 and KT24 packs holds a token, so their texts and pop-ups are the strings they were
+  for (const id of PACKS) {
+    let strings = 0;
+    JSON.parse(read(`../../data/${id}.json`), (_key, value: unknown) => {
+      if (typeof value === 'string') {
+        strings++;
+        assert.deepEqual(shapeParts(value), [value], `${id}: ${value.slice(0, 80)}`);
+      }
+      return value;
+    });
+    assert.ok(strings > 20000, `${id}: ${strings} strings`);
+  }
+  assert.deepEqual(['3●', '2●', '4●', '1⬟', '5▲', '2■'].map((m) => moveInches(m)), [6, 4, 8, 6, 5, 6]);
+  // Anything else gets no number: none is better than a wrong one
+  for (const other of ['-', '', '6"', '3●+▲', '2●*', '3 ●', '●', '3[CIRCLE]']) assert.equal(moveInches(other), undefined, other);
+});

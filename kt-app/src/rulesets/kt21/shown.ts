@@ -47,6 +47,11 @@ export function isNamed(target: string | undefined, w: Kt21Weapon): boolean {
 
 const isBlank = (p: Kt21WeaponProfile, k: 'A' | 'hit' | 'D') => !!p.blank?.includes(k);
 
+/** The three numbers of a profile as its card prints them: A, BS or WS, and D. A dash stays a dash, and "*" stays "*". */
+export function printedCells(p: Kt21WeaponProfile): string[] {
+  return [isBlank(p, 'A') ? '-' : String(p.A), p.hitText ?? (isBlank(p, 'hit') ? '-' : `${p.hit}+`), isBlank(p, 'D') ? '-' : `${p.D}/${p.DC}`];
+}
+
 /** One profile with an item's `effect.change` ("SR:AP1|D:0/1"). A number printed as "-" or "*" stays as it is, whatever the item says. */
 export function changedProfile(p: Kt21WeaponProfile, change: string | undefined): Kt21WeaponProfile {
   let out = p;
