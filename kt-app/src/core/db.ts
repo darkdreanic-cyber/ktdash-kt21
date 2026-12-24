@@ -37,6 +37,12 @@ class KtDb extends Dexie {
         ref.value = migrateScheme(s);
       } catch { /* one odd scheme must not keep the database, with all rosters, from opening */ }
     }));
+    // The joined technique tags became four: the screens read a stored scheme as it is, so the old words are replaced here
+    this.version(4).upgrade((tx) => tx.table<ColourScheme, string>('schemes').toCollection().modify((s, ref) => {
+      try {
+        ref.value = migrateScheme(s);
+      } catch { /* as in version 3 */ }
+    }));
   }
 }
 

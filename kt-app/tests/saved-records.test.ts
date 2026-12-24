@@ -809,7 +809,7 @@ for (const name of ['rosters', 'matches', 'overrides', 'schemes'] as const) {
   };
 }
 
-const scheme = { id: 'scheme_1', schemaVersion: 2, name: 'Blue', zones: [], createdAt: DAY1, updatedAt: DAY2 };
+const scheme = { id: 'scheme_1', schemaVersion: 3, name: 'Blue', zones: [], createdAt: DAY1, updatedAt: DAY2 };
 const backup = (more: Rec = {}): Rec => ({ kind: 'kt-app-backup', version: 1, exportedAt: DAY2, rosters: [], matches: [], overrides: [], schemes: [], ...more });
 /** Restores a file with this in it. `text` is what the file holds when that is not what JSON makes of `content`. */
 async function restore(content: unknown, text = JSON.stringify(content)): Promise<string> {
@@ -1110,7 +1110,7 @@ test('restore: a record of a newer version, a cut-off file and a file of another
   const good = made(SAMPLE_KT24, 1);
   await refused(backup({ rosters: [good, { ...good, id: 'roster_2', schemaVersion: 2 }] }), 'Roster was saved by a newer version of the app (v2).');
   await refused(backup({ rosters: [good], matches: [game(SAMPLE_KT24, { schemaVersion: '3' })] }), 'Match was saved by a newer version of the app (v3).');
-  await refused(backup({ rosters: [good], schemes: [{ ...scheme, schemaVersion: 3 }] }), 'Colour scheme was saved by a newer version of the app (v3).');
+  await refused(backup({ rosters: [good], schemes: [{ ...scheme, schemaVersion: 4 }] }), 'Colour scheme was saved by a newer version of the app (v4).');
   // Also when this version does not know the edition or the shape that a newer one has
   await refused(backup({ rosters: [good, { ...good, id: 'roster_2', schemaVersion: 2, edition: 'kt99' }] }), 'Roster was saved by a newer version of the app (v2).');
   await refused(backup({ rosters: [good, { ...good, id: 'roster_2', schemaVersion: '2', operatives: undefined }] }), 'Roster was saved by a newer version of the app (v2).');
