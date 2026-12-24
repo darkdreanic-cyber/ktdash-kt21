@@ -42,6 +42,7 @@ window.KT21SOURCES = {
  "NEC/TW": "Kill Team: Compendium",
  "ORK/GSK": "Kill Team: Compendium",
  "ORK/KOM": "Kill Team: Octarius",
+ "SPEC/ATP": "White Dwarf 489",
  "TAU/CM": "Kill Team: Compendium",
  "TAU/FSKB": "Kill Team: Into the Dark",
  "TAU/HC": "Kill Team: Compendium",

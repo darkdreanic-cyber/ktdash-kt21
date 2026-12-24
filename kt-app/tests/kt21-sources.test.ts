@@ -36,7 +36,6 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
   'IMP/INTS', 'IMP/SFJ',
-  'SPEC/ATP',
 ];
 
 interface Team { factionid: string; killteamid: string }
