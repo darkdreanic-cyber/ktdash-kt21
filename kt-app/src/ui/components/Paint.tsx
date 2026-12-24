@@ -64,14 +64,14 @@ export function paintFill(p: Paint | undefined, direction = '135deg'): string {
 
 /**
  * The box of colour of a paint, or side by side those of a mix. A saved scheme can hold a paint that is gone: its place stays empty.
- * `tiles`: draw one paint as a plate of raised tiles, unless that is switched off. Only for a box of 38 px or more: in a smaller one
- * nine tiles cannot be read.
+ * `tiles`: draw one paint as a plate of raised tiles, unless that is switched off. Only for a box the styles have a plate for: 38 px,
+ * 64 px with kt-large, 29 px in a guide. `flat`: also give the plate the flat box's colours, for print.
  */
-export function PaintSwatch({ paints, className, tiles }: { paints: (Paint | undefined)[]; className?: string; tiles?: boolean }) {
+export function PaintSwatch({ paints, className, tiles, flat }: { paints: (Paint | undefined)[]; className?: string; tiles?: boolean; flat?: boolean }) {
   const on = useTiles();
   if (tiles && on && paints.length === 1 && paints[0]) {
     const { kind, grain, style } = plateOf(paints[0]);
-    return <span className={cx('kt-swatch kt-plate', kind !== 'paint' && `kt-${kind}`, grain && 'kt-grain', className)} style={style as CSSProperties} aria-hidden="true" />;
+    return <span className={cx('kt-swatch kt-plate', kind !== 'paint' && `kt-${kind}`, grain && 'kt-grain', className)} style={(flat ? { ...style, '--flat': paintFill(paints[0]) } : style) as CSSProperties} aria-hidden="true" />;
   }
   const hexes = paints.map((p) => p?.hex ?? 'transparent');
   const fill = paints.length === 1 ? paintFill(paints[0]) : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`;
@@ -81,8 +81,8 @@ export function PaintSwatch({ paints, className, tiles }: { paints: (Paint | und
 type StepPaints = Pick<PaintStep, 'paintId' | 'mix'>;
 
 /** The colour of a step's paint, or those of its mix. */
-export function StepSwatch({ step, className, tiles }: { step: StepPaints; className?: string; tiles?: boolean }) {
-  return <PaintSwatch paints={paintsOf(step).map(paintById)} className={className} tiles={tiles} />;
+export function StepSwatch({ step, className, tiles, flat }: { step: StepPaints; className?: string; tiles?: boolean; flat?: boolean }) {
+  return <PaintSwatch paints={paintsOf(step).map(paintById)} className={className} tiles={tiles} flat={flat} />;
 }
 
 /** "Mephiston Red + Abaddon Black", each with its range; with `kind` also the type where it matters, with `tags` always. */
@@ -206,20 +206,41 @@ export function Techniques({ tags, words = GLOSSARY }: { tags: readonly Techniqu
   });
 }
 
+/** Painting words that stay plain as the name of a part: there Mask is the mask a model wears, not masking before a spray. */
+const NOT_A_HEADING: readonly string[] = ['mask'];
+
+/** The painting word a part's name is, alone or with a remark in brackets behind it: "Basing", "Basing (rocks)". */
+function wordOfZone(name: string, words: readonly GlossaryWord[]): { row: GlossaryWord; text: string; remark?: string } | undefined {
+  const [, text, remark] = /^(.+) (\([^()]+\))$/.exec(name.trim()) ?? [undefined, name.trim()];
+  const word = text.toLowerCase();
+  const row = NOT_A_HEADING.includes(word) ? undefined : words.find((r) => r.word.toLowerCase() === word);
+  return row && { row, text, remark };
+}
+
+/** The name of a part. A painting word in it opens its meaning; the remark behind the word stays plain. */
+export function ZoneName({ name, words }: { name: string; words: readonly GlossaryWord[] }) {
+  const found = wordOfZone(name, words);
+  if (!found) return [name];
+  const { row, text, remark } = found;
+  const link = <PopupButton key="word" inline title={row.word} body={<Meanings rows={[row]} box={row.word} all />} className="kt-word dottedline">{text}</PopupButton>;
+  return remark ? [link, ` ${remark}`] : [link];
+}
+
 /** The recipe zone by zone, to paint from. `words`: the glossary, which a test may leave empty. */
 export function Guide({ zones, words = GLOSSARY }: { zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[]; words?: readonly GlossaryWord[] }) {
-  const explained = zones.some((z) => z.steps.some((s) => isExplained(s.techniques, words)));
+  const drawn = zones.filter((z) => z.steps.length || z.notes.trim());
+  const explained = drawn.some((z) => wordOfZone(z.name, words) || z.steps.some((s) => isExplained(s.techniques, words)));
   return (
     <>
     {explained && <p className="small greytext noprint m-0 pb-1">Tap an underlined word to see what it means.</p>}
     <div className="kt-guide">
-      {zones.filter((z) => z.steps.length || z.notes.trim()).map((z, n) => (
+      {drawn.map((z, n) => (
         <section key={n} className="line-top-light">
-          <h5 className="m-0 pt-1">{z.name}</h5>
+          <h5 className="m-0 pt-1"><ZoneName name={z.name} words={words} /></h5>
           <ol>
             {z.steps.map((s, i) => (
               <li key={i}>
-                <StepSwatch step={s} />
+                <StepSwatch step={s} tiles flat />
                 <div>
                   {s.techniques.length > 0 && <span className="orangetext"><Techniques tags={s.techniques} words={words} />: </span>}
                   <StepNames step={s} kind />
