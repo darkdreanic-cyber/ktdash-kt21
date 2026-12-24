@@ -23,6 +23,43 @@ nav.navbar a, nav.navbar button {
 		padding-right: 0.25rem;
 	}
 }
+/* The narrowest bar that shows the menu as a row: nine entries need every pixel */
+@media (min-width: 992px) and (max-width: 1023.98px) {
+	.navbar-brand {
+		margin-right: 0.5rem;
+	}
+	.navbar-expand-lg .navbar-nav .nav-link {
+		padding-left: 0.125rem;
+		padding-right: 0.125rem;
+	}
+}
+/* The entries of the menu: 44px high. In the row of a wide screen the bar is higher than that already */
+.navbar-nav .nav-link {
+	padding-top: 0.625rem;
+	padding-bottom: 0.625rem;
+}
+/* A phone held sideways: the open menu is taller than the screen, and the bar sticks, so the page cannot bring its
+   last entries up. The menu scrolls by itself instead. What it leaves free is the bar: the heading's line and the
+   brand's padding, 1.5 * (1.375rem + 1.5vw) + 0.625rem. The longest menu (nine entries) and the bar need less than
+   30em: a higher screen is left alone. The second max-height counts without the browser's own bars */
+@media (max-width: 991.98px) and (max-height: 30em) {
+	.navbar-collapse {
+		max-height: calc(100vh - 2.6875rem - 2.25vw);
+		max-height: calc(100dvh - 2.6875rem - 2.25vw);
+	}
+	.navbar-collapse.show {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scroll-padding-top: 2.5rem;
+	}
+	/* With the Tab key: the entry comes up inside the menu, and the page behind stays. The two cancel out in the menu;
+	   for the page the margin does what the -80px at the top of this file does. The ring is drawn inside the entry: the
+	   menu's edge would cut it off */
+	.navbar-collapse.show .nav-link {
+		scroll-margin-top: -2.5rem;
+		outline-offset: -2px;
+	}
+}
 
 /* Range symbols ([TRI], [CIRCLE], [SQUARE], [PENT]) drawn as inline SVG.
    .KTSYM covers rule text that the app upper-cases before showing it. */
@@ -44,9 +81,9 @@ nav.navbar a, nav.navbar button {
 	vertical-align: middle;
 	border: 1px solid var(--grey);
 	border-radius: 4px;
-	overflow: hidden;
 }
 .kt-editions a {
+	position: relative;
 	padding: 0.25rem 0.6rem;
 	color: var(--white);
 	text-decoration: none;
@@ -61,10 +98,38 @@ nav.navbar a, nav.navbar button {
 	background: var(--maincolor);
 	color: var(--blacktext);
 }
+/* The frame no longer cuts its contents off, because that would cut the tap place below off too: the ends are rounded here instead */
+.kt-editions a:first-child {
+	border-radius: 3px 0 0 3px;
+}
+.kt-editions a:last-child {
+	border-radius: 0 3px 3px 0;
+}
+/* A finger needs 44px. The edition pills and the menu button look as before: only the place that takes the tap
+   is larger. It stays inside the bar, which is higher than 44px on every screen */
+.navbar-toggler {
+	position: relative;
+}
+.kt-editions a::after, .navbar-toggler::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	height: 44px;
+	margin-top: -22px;
+}
+.kt-editions a::after {
+	left: 0;
+	right: 0;
+}
+.navbar-toggler::after {
+	left: 50%;
+	width: 44px;
+	margin-left: -22px;
+}
 @media (max-width: 400px) {
 	.navbar-brand h1 { font-size: 1.6rem; }
 	.navbar-brand { margin-right: 0.5rem; }
-	.kt-editions a { padding-left: 0.4rem; padding-right: 0.4rem; }
+	.kt-editions a { padding-left: 0.5rem; padding-right: 0.5rem; }
 }
 
 /* Page title bars: the same inset as the nav and the lists (.px-2) on every page */
@@ -134,6 +199,12 @@ span[ng-click^="updateOpW"] {
 @media (max-width: 991px), (pointer: coarse) {
 	.form-control-sm, .form-select-sm {
 		font-size: 1rem;
+	}
+}
+/* The search field of a Rules page: 44px high for a finger. With a mouse on a wide screen it stays as it was */
+@media (max-width: 991.98px), (pointer: coarse) {
+	#rulesSearch {
+		min-height: 44px;
 	}
 }
 
