@@ -114,7 +114,7 @@ fight estimate. KT18 maths is in `src/rulesets/kt18/combat.ts`.
 ## Rules pages (`src/rulesets/<edition>/rules.ts`, `rules/*.ts`)
 
 ```ts
-RuleBook    { sections: RuleSection[]; addOns: { id; label; badge; hint }[]; source }
+RuleBook    { sections: RuleSection[]; addOns: { id; label; badge?; hint; startsOff? }[]; source }
 RuleSection { id; title; icon; hint; kind: defs|steps|phases|actions|table|tokens|distances; intro?; note?; addOn?; folded?; draw?; check?; grid?; items: RuleItem[] }
 RuleItem    { key; name; text?: string[]; cost?; img?: string[]; grid?; addOn?; extra?: { addOn; text }; noDraw? }
 RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answers: { label; next; add? }[] } | result { result: yes|no; title; text }> }
@@ -127,7 +127,8 @@ RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answe
   - `{name|words}` is a named symbol: the page draws it (`ui/components/Shapes.tsx` has `triangle`, `circle`, `square` and `pentagon`; another name shows its words), with the words as its tooltip. Search and plain text use the words, so give it what it stands for, such as the inches. It can't go inside bold or a link's words.
   - A page link may name a part of the page: `[words|page:maps/random]`, `[words|page:maps/search=Sentries]`. On the published site the map tool reads it (`random`, `library`, `templates`, `search=words`, written unencoded). On any other page it becomes the id in the address, as in `[words|page:paint/orks]`; no rule uses that yet.
 - `distances` sections are one line of short entries, a name and its value; the entry with the key `engagement-range` gets a line of its own.
-- `addOn` marks what belongs to an expansion: the page has a checkbox for each. `extra` is what an expansion changes about a core rule.
+- `addOn` marks what belongs to an expansion: the page has a checkbox for each, beside the search, or under "Extra rules" when it has `startsOff`. `extra` is what an expansion changes about a core rule.
+- An add-on with `startsOff` is a whole section that is hidden until ticked: Kill Team 2021's six (`KT21_EXTRAS` in `src/rulesets/kt21/rules.ts`). A link to it or the search shows it for the visit without storing.
 - `tests/rules.test.ts` checks keys, links, tables, pictures and icons, and that no edition uses another's terms.
 - KT21's `rules/*.ts`, all but `rules/line-of-sight-check.ts`, are written by `scripts/import/kt21-rules.ts` from KTDash's Rules page (`../js/rules.js`): see `src/rulesets/kt21/CLAUDE.md` before you change a word.
 
@@ -155,7 +156,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | :-- | :-- | :-- | :-- |
 | IndexedDB `kt-app` (Dexie, version 3) | `packs`, `maps`, `rosters`, `matches`, `overrides`, `schemes`; `settings` is unused, kept for old databases | KT18 and KT24 packs, rosters, games and datacard edits; colour schemes | `src/core/db.ts` |
 | localStorage | `kt-app.settings` | Settings per edition | `src/store/settings.ts` |
-| localStorage | `kt-app.rules.<edition>.<add-on id>` | Which expansions the Rules page shows | `src/store/settings.ts` |
+| localStorage | `kt-app.rules.<edition>.<add-on id>` | Which expansions the Rules page shows: `1` or `0`. With nothing stored an add-on is shown, except one that starts off (Kill Team 2021's six extra sections, whose add-on id is the section id, for example `kt-app.rules.kt21.jungle`), which is hidden. Not in the backup file | `src/store/settings.ts` |
 | localStorage | `kt-app.edition` | The edition last opened, KT18 or KT24 | `src/store/appStore.ts` |
 | localStorage | `ktdash.backup.kt-app`, `ktdash.backup.kt21` | Date of the last backup, for the reminder | `src/ui/components/Keep.tsx`, `../js/local-api.js` |
 | localStorage | `ktdash.home-screen-hint` | The Home Screen hint was closed | `src/ui/components/Keep.tsx`, `../js/offline-boot.js` |
