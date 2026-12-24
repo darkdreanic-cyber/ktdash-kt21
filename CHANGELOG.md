@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **24 December 2026, twenty-fourth release:** Painting: Wash and Recess Shade are now two technique tags, and so are Contrast and Slapchop. Recipe steps say which one is meant. Your saved schemes stay as they are, with Wash and Contrast in place of the old joined tags. Close other KTDash tabs before you open the new version. A backup or scheme file made after this update can't be restored on a device that still has the older version, and nothing from it is saved there: open KTDash on that device with internet, wait a moment, close it, open it again, then restore.
 - **24 December 2026, twenty-third release:** Nothing changes for visitors. Behind the scenes, the rule books can now be searched as text when data is checked; the printed page stays the proof.
 - **24 December 2026, twenty-second release:** The Kill Team 2021 Rules page is shorter: six sections, such as Sentries and Jungle Warfare, are off until you tick them under "Extra rules", where the Into the Dark tick now stands too. Into the Dark stays as you had it, and a search or a link still finds everything.
 - **24 December 2026, twenty-first release:** Painting: a colour scheme that you restore from a backup or import from a file keeps the techniques of each step in the order they had, such as "Airbrush + Basecoat"; before, they came back in another order. Behind the scenes, tests now guard your saved schemes against later changes.
