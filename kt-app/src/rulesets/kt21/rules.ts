@@ -19,8 +19,8 @@ const SECTIONS = [...FIRST_GAME, ...CORE, ...ACTIONS, ...TERRAIN, ...MISSIONS, .
 export const KT21_RULES: RuleBook = {
   sections: SECTIONS,
   addOns: [
-    { id: 'itd', label: 'Into the Dark rules', badge: 'ITD', hint: 'Show the Into the Dark (Gallowdark) rules' },
-    ...SECTIONS.filter((s) => KT21_EXTRAS.includes(s.id)).map((s) => ({ id: s.id, label: s.title, hint: s.hint, startsOff: true as const })),
+    { id: 'itd', label: 'Into the Dark rules', badge: 'ITD', hint: 'What changes in the Gallowdark killzone', underExtras: true },
+    ...SECTIONS.filter((s) => KT21_EXTRAS.includes(s.id)).map((s) => ({ id: s.id, label: s.title, hint: s.hint, underExtras: true as const, startsOff: true as const })),
   ],
   source: 'From **The Kill Team \'21 Reference** (v1.1) and its **Into the Dark add-on** (v1.2), summaries of the Kill Team 2021 rules, updated with the '
     + 'Core Rules update 2.1 and the Q2 2024 Balance Dataslate; the community Critical Ops, Spec Ops quick reference, Allied Games and house rules sheets; '

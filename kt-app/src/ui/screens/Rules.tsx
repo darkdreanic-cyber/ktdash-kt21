@@ -1,7 +1,7 @@
 // KTDash's Rules page with each edition's own rules (src/rulesets/<edition>/rules), and the dice calculator.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { Edition } from '../../core/types.ts';
-import { addOnOf, findRule, hiddenMatches, matches, titled } from '../../rulesets/book.ts';
+import { addOnOf, findRule, foundIn, hiddenMatches, type HiddenMatch } from '../../rulesets/book.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import type { RuleSection } from '../../rulesets/types.ts';
 import { HOSTED } from '../../site.ts';
@@ -54,19 +54,21 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
   const words = useMemo(() => q.toLowerCase().split(/\s+/).filter(Boolean), [q]);
   const searching = words.length > 0;
   // Sections without a match stay in the page, hidden: they keep the card drawn and the answers of their check
-  const sections = useMemo(() => {
-    const on = (a?: string) => !a || addOns.has(a);
-    return book.sections.map((section) => {
-      const whole = titled(section, words);
-      return { section, items: on(section.addOn) ? section.items.filter((i) => on(i.addOn) && (whole || matches(i, words, addOns))) : [] };
-    });
-  }, [book, addOns, words]);
+  const sections = useMemo(() => book.sections.map((section) => ({ section, items: foundIn(section, words, addOns) })), [book, addOns, words]);
   const found = sections.reduce((n, s) => n + s.items.length, 0);
-  // Beside the search, or under "Extra rules" when they start off
-  const boxes = book.addOns.filter((a) => !a.startsOff);
-  const extras = book.addOns.filter((a) => a.startsOff);
+  // Beside the search, or folded under "Extra rules"
+  const boxes = book.addOns.filter((a) => !a.underExtras);
+  const extras = book.addOns.filter((a) => a.underExtras);
+  const badged = book.addOns.filter((a) => a.badge);
   const hidden = useMemo(() => hiddenMatches(book, words, addOns), [book, words, addOns]);
 
+  /** Shows what the search found of an add-on that is off, for this visit, and goes to the first of it. */
+  const showHidden = ({ addOn, first }: HiddenMatch) => {
+    const hit = findRule(book, first);
+    setAddOn(addOn.id, true, false);
+    if (hit) setFolded((c) => without(c, hit.section.id));
+    setSpot({ key: first });
+  };
   /** Goes to a rule or section, whatever hides it. */
   const reveal = (key: string) => {
     const hit = findRule(book, key);
@@ -149,10 +151,8 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
         </div>
         {hidden.length > 0 && (
           <div className="rules-hidden small noprint">
-            <span role="status">Found in sections that are switched off. Show:</span>{' '}
-            {hidden.map(({ addOn: a, found: n }) => (
-              <Button key={a.id} small onClick={() => { setAddOn(a.id, true, false); setFolded((c) => without(c, a.id)); setSpot({ key: a.id }); }}>{a.label} ({n})</Button>
-            ))}
+            <span role="status">Found in extra rules that are switched off. Show:</span>{' '}
+            {hidden.map((h) => <Button key={h.addOn.id} small onClick={() => showHidden(h)}>{h.addOn.label} ({h.found})</Button>)}
           </div>
         )}
         <nav className="rules-toc noprint" aria-label="Sections">
@@ -166,13 +166,13 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
         {extras.length > 0 && (
           <details className="rules-extras noprint">
             <summary>Extra rules <span className="greytext">({extras.filter((a) => addOns.has(a.id)).length} of {extras.length} shown)</span></summary>
-            <p className="small greytext m-0">Not needed for a first game. Tick one to add it to this page. A section opened by a link or a search is here for this visit only.</p>
+            <p className="small greytext m-0">Not needed for a first game. Tick one to add it to this page, untick it to take it off. What a link or a search opens is here for this visit only.</p>
             <ul>
-              {extras.map((a) => (
+              {extras.map((a) => ({ a, section: book.sections.find((s) => s.addOn === a.id)?.id })).map(({ a, section }) => (
                 <li key={a.id}>
                   <Checkbox checked={addOns.has(a.id)} onChange={(on) => toggleAddOn(a.id, on)}>{a.label}</Checkbox>{' '}
                   <span className="small greytext">{a.hint}</span>{' '}
-                  {addOns.has(a.id) && <a href={routeHref({ edition, page: 'rules', id: a.id })} onClick={(e) => { if (newTab(e)) return; e.preventDefault(); goTo(a.id); }}>Go to it</a>}
+                  {section && addOns.has(a.id) && <a href={routeHref({ edition, page: 'rules', id: section })} onClick={(e) => { if (newTab(e)) return; e.preventDefault(); goTo(section); }}>Go to it</a>}
                 </li>
               ))}
             </ul>
@@ -180,8 +180,8 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
         )}
         <p className="small greytext rules-help noprint">
           Click an underlined term to see the rule it refers to without leaving your place.
-          {boxes.length > 0 && (
-            <> The parts marked {boxes.map((a, i) => <span key={a.id}>{i > 0 && (i === boxes.length - 1 ? ' or ' : ', ')}<span className="rbadge-itd">{a.badge}</span></span>)} can be switched off above.</>
+          {badged.length > 0 && (
+            <> The parts marked {badged.map((a, i) => <span key={a.id}>{i > 0 && (i === badged.length - 1 ? ' or ' : ', ')}<span className="rbadge-itd">{a.badge}</span></span>)} can be switched off {boxes.length ? 'above' : 'under "Extra rules"'}.</>
           )}
         </p>
         {sections.map(({ section: s, items }) => (
