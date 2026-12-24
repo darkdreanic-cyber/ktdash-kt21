@@ -1,0 +1,61 @@
+# The rule books as searchable text
+
+These scripts read every Kill Team rule book PDF in `J:/40k/Warhammer 40,000/Kill Team all editions/` into text with page numbers, on the PC's graphics card. The PDFs are only read. Everything else lives outside both repositories:
+
+| Folder | What |
+|:--|:--|
+| `G:/Claude Code Environment/books-env/` | Python packages, model files, every cache (about 8 GB) |
+| `G:/Claude Code Environment/books-text/` | The text: `<edition>/<book>/p0001.txt` by PDF page, `p0001.json` (the same lines with their places at 300 dpi, for scripts), `pages.jsonl` (how each page was read), `books.json`, `low-confidence.tsv`, `progress.json` |
+
+No text from a book goes into a repository: not in a test, a commit message or a report.
+
+## Run
+
+`<py>` is `"G:/Claude Code Environment/books-env/venv/Scripts/python.exe"`, from this folder.
+
+| Command | What it does |
+|:--|:--|
+| `<py> find.py "plasma pistol" --edition kt21` | Book, PDF page (and printed page where known) and line. Follows a sentence over a line's end; levels case, quotes and spaces, and takes `0AP` and `OAP` as the same |
+| `<py> survey.py` | Lists books, pages, which pages have a printed text layer, and sha256 into `books.json`. Two to three minutes; opens only new or changed files after that |
+| `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56` |
+| `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
+| `<py> selftest.py` | Twenty seconds, invented text only. Run it after any change here or in `books-env` |
+
+`read.py` uses two processor cores at low priority, refuses every network connection, and waits before a book while more than 75 per cent of the memory Windows may promise is in use.
+
+## How a page is read
+
+- **Printed text layer:** kept as it is. What the picture shows and the layer lacks is read and added under its own heading (some datacard tables are pictures on pages that do have text).
+- **Everything else** is drawn at 300 dpi and read. That includes the layers that somebody's old OCR pass left behind, hidden under the scan or shown in Acrobat's `*Tahoma-26096` kind of font: nobody can say how good those are. **Every Kill Team 2021 book is such a scan.**
+- A short token (`6"`, `4+`) is read cut tight, with a margin, and as the whole sign, because half a 6 reads as a very sure 0. If the readings disagree, its confidence is set to 0.5 or less.
+
+## How well it reads
+
+Measured 23 December 2026 with the network refused, on 349 pages: 110 drawn at random in each edition, and every datacard page of two teams in each. The settings were tuned on another draw. The key is printed text only; for Kill Team 2021 that is the update files and team booklets, since its books have none.
+
+| Reader | Words found | Words made up | Numbers found | Numbers made up | Pages a minute | Card memory |
+|:--|--:|--:|--:|--:|--:|--:|
+| **RapidOCR, PP-OCRv6 medium (chosen)** | 99.46 % | 1.57 % | **98.70 %** (5,988 of 6,067) | 6.53 % | 114 | 7.4 GB |
+| docTR, FAST and PARSeq | 97.03 % | 3.75 % | 95.34 % (5,784 of 6,067) | 9.36 % | 75 | 2.3 GB |
+
+"Numbers" are every number and every token like `3+`, `2"` and `4/5`. Of the 396 numbers made up by the chosen reader, 288 stand where the layer is empty: mostly print that is part of a picture, and some pictograms. The chosen reader by itself: Kill Team 2021 98.36 %, 2024 98.87 %, 2018 98.74 %; datacard pages 99.41 %; the 218 pages never seen while it was tuned 98.47 %; 94 pages made to look like a poor scan 98.73 % of the numbers and 97.95 % of the words. **It is below the 99 in 100 that WP-45 asked for.**
+
+Two more had a quick look at 43 pages and were dropped: PP-OCRv5 server (94.96 % of the numbers) and docTR with ViTSTR (its output was unusable here; the cause was not looked for).
+
+On real scans: of the 48 values that WP-36 and WP-39 corrected by eye in the Kill Team 2021 books, 47 stand in the text of their page. The other has a skull pictogram read as a letter at the end of a keyword.
+
+What goes wrong, in order: the 0 of `0AP`, `0CP` and `0EP` is read as the letter O; distances written on a map, above all slanted ones, are missed; an inch sign is dropped; a pictogram becomes a lone `1`, `7` or `O`.
+
+## What this text is not
+
+**It is never the proof.** The eye on the page is (DECISIONS M46): open the PDF page as a picture before a value goes into a data file, a test or a report. The text says where to look and which rows of a team to compare first. A digit can be wrong or missing on a page with high confidence, and a value that is not found may still be on the page. The scripts never correct and never guess, so what looks odd here may be a fault of the reading, not of the book. The errata outrank the page as well.
+
+## Licences
+
+| What | Licence |
+|:--|:--|
+| RapidOCR, PaddleOCR's models (PP-OCRv6, PP-OCRv5), docTR and its models | Apache-2.0 |
+| PyTorch, pypdfium2 (PDFium), OpenCV, NumPy | BSD and Apache-2.0 |
+| NVIDIA's CUDA libraries | NVIDIA's own: free to use, not to be passed on |
+
+Every file fetched, with its address and size: `Planning/handoffs/WP-45/downloads.md`. PaddleOCR's model files are in PyTorch's old pickle format, which can carry code: `readers.safe` opens them with a loader that knows tensors only, and never with the safety switched off.
