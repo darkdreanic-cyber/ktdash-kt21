@@ -30,7 +30,7 @@ jobs:
 
       - name: KTDash's scripts and data files parse
         run: |
-          for f in ../js/*.js ../sw.js ../data/kt21.js ../data/maps.js; do
+          for f in ../js/*.js ../sw.js ../data/kt21.js ../data/kt21-sources.js ../data/maps.js; do
             case "$f" in *.min.js) continue ;; esac
             echo "$f"
             node --check "$f"

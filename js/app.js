@@ -528,6 +528,19 @@ var KTOffer = (function() {
 	return { offered: offered, mayTake: mayTake, trimRoster: trimRoster };
 })();
 
+// KTPrinted: where a kill team's rules were printed, from data/kt21-sources.js, which only killteam.html loads.
+// A page without that file, a team without a line and a line that is not text all give '': the page then draws
+// nothing, not an empty line. The line is looked up when the page is drawn and is never part of a kill team or a
+// roster, so nothing of it can be saved. kt-app/tests/kt21-sources.test.ts runs it.
+var KTPrinted = {
+	of: function(killteam) {
+		var lines = window.KT21SOURCES;
+		var key = killteam && killteam.factionid + '/' + killteam.killteamid;
+		var line = lines && key && Object.prototype.hasOwnProperty.call(lines, key) ? lines[key] : '';
+		return typeof line === 'string' ? line : '';
+	}
+};
+
 var app = angular.module("kt", ['ngSanitize'])
 	// Controller for main app/pages
 	.controller("ktCtrl", function($scope, $rootScope, $http) {
@@ -3028,6 +3041,9 @@ var app = angular.module("kt", ['ngSanitize'])
 		
 		// COMPENDIUM
 		{
+			// The line under a kill team's description: where its rules were printed (KTPrinted, above)
+			$scope.printedIn = KTPrinted.of;
+
 			// initCompendium()
 			// Loads all factions
 			$scope.initCompendium = function() {

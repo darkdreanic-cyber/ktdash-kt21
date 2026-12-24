@@ -34,6 +34,7 @@
 
 		<!-- KT2021 game data and the local stand-in for the old server -->
 		<script src="data/kt21.js"></script>
+		<script src="data/kt21-sources.js"></script>
 		<script src="js/names.js"></script>
 		<script src="js/local-api.js"></script>
 
@@ -908,6 +909,7 @@
 			</div>
 			<div class="col-12 col-sm-7 col-lg-8 oswald">
 				<p style="text-align:justify;" ng-bind-html="killteam.description"></p>
+				<p class="small greytext m-0 ng-cloak" ng-if="printedIn(killteam)">Rules printed in <span ng-bind="printedIn(killteam)"></span></p>
 			</div>
 		</div>
 		<br/>
