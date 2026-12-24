@@ -1,13 +1,13 @@
 // Kill Team 2021 against the books (WP-36, WP-39): keyword lines, Leaders, medics, the weapons of the ready-made teams, weapon profiles,
 // composition texts, and what a saved roster keeps. The book pages are named in Planning/handoffs/WP-36-kt21-data-by-the-book.md
-// and Planning/handoffs/WP-39-kt21-data-by-the-book-2.md.
+// and in WP-39-kt21-data-by-the-book-2.md and WP-61-kt21-data-by-the-book-3.md of the same folder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
 import { isLeader, kt21 } from '../src/rulesets/kt21/index.ts';
-import { BEFORE_WP36, browser, frozen, visit } from './fixtures/old-pages.ts';
+import { BEFORE_WP36, BEFORE_WP61, browser, frozen, visit } from './fixtures/old-pages.ts';
 import type { Kt21Operative, Kt21Team, Roster } from '../src/core/types.ts';
 
 interface OldWep { wepid: string; wepname: string; weptype: string; isdefault: string | number; isselected: boolean }
@@ -361,4 +361,127 @@ test('kt21 book: a saved roster keeps every id it holds, and shows the corrected
   assert.equal(saved('IMP', 'FW', 'SKR', 'ALP').record.wepids, 'AP,AM');
   assert.ok(!kroot.o.weapons.some((w) => w.wepid === 'LT'));
   assert.deepEqual(b.written, []);
+});
+
+// ---- WP-61: the third set of corrections. The book pages are named in Planning/handoffs/WP-61-kt21-data-by-the-book-3.md
+
+const byId = (teamId: string, id: string) => {
+  const o = cards.find((c) => c.team === teamId && c.id === id)?.old as (OldOp & Record<string, string>) | undefined;
+  const app = team(teamId)?.operatives.find((x) => x.id === id) as Kt21Operative | undefined;
+  assert.ok(o && app, `${teamId} ${id}`);
+  return { o, app };
+};
+type FullWep = OldWep & { profiles: { profileid: string; name: string; A: string; BS: string; D: string; SR: string }[] };
+const wepOf = (teamId: string, id: string, wep: string) => {
+  const { o, app } = byId(teamId, id);
+  return { old: [...o.weapons].find((w) => w.wepid === wep) as FullWep, app: app.weapons.find((w) => w.id === wep)! };
+};
+
+/** One value of a datacard's top line: [kill team, card, field, value] */
+const STATS3: [string, string, 'APL' | 'W', number][] = [
+  ['ORK-GSK', 'SPE-SPN', 'W', 11], ['CHAOS-TS', 'RUB-SOR', 'APL', 3], ['TYR-BC', 'NH-LDR', 'W', 8],
+];
+/** A whole weapon line: [kill team, card, weapon, profile, "A BS D SR"] */
+const LINES3: [string, string, string, number, string][] = [
+  ['AEL-CW', 'RNGR-LDR', 'SP', 0, '4 2+ 3/4 Rng [PENT], Rending'], ['AEL-CW', 'RNGR-LDR', 'F', 0, '3 2+ 2/3 '],
+  // "No Overwatch" is not printed: the Core Rules update puts it into Blast itself
+  ['CHAOS-CSM', 'CSM-HGNR', 'ML', 0, '4 3+ 3/5 Hvy, Blast [CIRCLE], No Overwatch'], ['CHAOS-CSM', 'CSM-HGNR', 'ML', 1, '4 3+ 5/7 Hvy, AP1'],
+  ['CHAOS-CSM', 'CSM-IB', 'F', 0, '4 3+ 3/4 '], ['TYR-BC', 'NH-LDR', 'SG', 0, '4 2+ 3/3 Rng [PENT]'],
+  ['TYR-BC', 'HM-LDR', 'MM', 0, '4 2+ 4/6 Bal, Brutal, Rending'], ['IMP-SM', 'TAC-SGT', 'F', 0, '3 2+ 3/4 '],
+  ['AEL-TRP', 'TRP-WAR', 'SP', 0, '4 3+ 3/4 Rng [PENT], Rending'], ['IMP-VG', 'VG-SGT', 'BA', 0, '4 3+ 2/3 '],
+  ['IMP-VG', 'VG-BRS', 'BA', 0, '3 3+ 2/3 '], ['IMP-INQ', 'ANC-VG-BRS', 'BA', 0, '3 3+ 2/3 '],
+  ['IMP-SCT', 'SCT-SNP', 'BP', 0, '4 3+ 3/4 Rng [PENT]'], ['CHAOS-TS', 'RUB-SOR', 'PP', 0, '4 2+ 5/6 Rng [PENT], AP1'],
+  ['CHAOS-TS', 'RUB-SOR', 'PP', 1, '4 2+ 5/6 Rng [PENT], AP2, Hot'], ['AEL-COR', 'COR-WS', 'LS', 0, '4 3+ 4/5 AP1, No Overwatch'],
+  // Left as they are on purpose: the Veteran Guardsman update makes the printed 4+ of the Plasma Pistol 3+, and the Confidant's printed 3+ 4+
+  ['IMP-VG', 'VG-SGT', 'PP', 0, '4 3+ 5/6 Rng [PENT], AP1'], ['IMP-VG', 'VG-CNF', 'BP', 0, '4 4+ 3/4 Rng [PENT]'],
+];
+
+test('kt21 book: three stats and sixteen weapon lines of WP-61 are the datacards\', on the old pages and in the app', () => {
+  const wrong: string[] = [];
+  for (const [teamId, id, field, value] of STATS3) {
+    const { o, app } = byId(teamId, id);
+    if (o[field] !== String(value) || app.stats[field] !== value) wrong.push(`${id} ${field}: ${o[field]} and ${app.stats[field]}`);
+  }
+  for (const [teamId, id, wep, n, line] of LINES3) {
+    const w = wepOf(teamId, id, wep);
+    const p = w.old.profiles[n];
+    if (`${p.A} ${p.BS} ${p.D} ${p.SR}` !== line) wrong.push(`${id} ${wep}: ${p.A} ${p.BS} ${p.D} ${p.SR}`);
+    const a = w.app.profiles[n];
+    const app = `${a.A} ${a.hit}+ ${a.D}/${a.DC} ${[...a.SR, ...(a.crit ?? [])].sort().join(', ')}`;
+    const want = line.replace(/^(\S+ \S+ \S+ )(.*)$/, (_all, head: string, rules: string) => head + rules.split(', ').sort().join(', '));
+    if (app !== want) wrong.push(`${id} ${wep} in the app: ${app}`);
+  }
+  assert.deepEqual(wrong, []);
+  // No weapon of the file parts two rules with a full stop, and none misspells Rng
+  assert.deepEqual(cards.flatMap((c) => ([...c.old.weapons] as FullWep[]).flatMap((w) => [...w.profiles].filter((p) => /\]\.|Rang|Psychic Power/.test(p.SR)).map(() => `${c.id} ${w.wepid}`))), []);
+});
+
+/** The keyword line of seventeen more datacards, read on the page: [kill team, card, the line] */
+const BOOK3: [string, string, string][] = [
+  ['CHAOS-TS', 'RUB-SOR', 'THOUSAND SONS, CHAOS, ARCANA ASTARTES, <GREAT CULT>, PSYKER, LEADER, RUBRIC MARINE, ASPIRING SORCERER'],
+  ['IMP-INQ', 'INQ-MYS', 'INQUISITORIAL AGENT, IMPERIUM, INQUISITION, PSYKER, MYSTIC'],
+  ...(['WARRIOR', 'FIGHTER', 'GUNNER', 'HEAVY GUNNER'] as const).map((role, i): [string, string, string] =>
+    ['IMP-SM', `DW-${['WAR', 'FTR', 'GNR', 'HGNR'][i]}`, `SPACE MARINE, IMPERIUM, ADEPTUS ASTARTES, DEATHWATCH, DEATHWATCH VETERAN, ${role}`]),
+  ['IMP-SM', 'DW-SGT', 'SPACE MARINE, IMPERIUM, ADEPTUS ASTARTES, DEATHWATCH, LEADER, DEATHWATCH VETERAN, WATCH SERGEANT'],
+  ...(['SLASHA', 'BREACHA', 'SNIPA', 'DAKKA', 'COMMS', 'BURNA', 'ROKKIT'] as const).map((boy, i): [string, string, string] =>
+    ['ORK-KOM', `KOM-${['SLA', 'BRE', 'SNP', 'DAK', 'COM', 'BUR', 'RKT'][i]}`, `KOMMANDO, ORK, <CLAN>, ${boy} BOY`]),
+  ['CHAOS-DAEM', 'BH-BRIM', 'CHAOS DAEMON, CHAOS, DAEMON, TZEENTCH, BRIMSTONE HORRORS'],
+  ['TAU-HC', 'DRN-MV1', "HUNTER CADRE, T'AU, <SEPT>, DRONE, FLY, MV1 GUN DRONE"],
+  ['IMP-TOE', 'SOS-SUP', 'TALONS OF THE EMPEROR, IMPERIUM, ANATHEMA PSYKANA, LEADER, SISTER OF SILENCE, SUPERIOR'],
+];
+
+test('kt21 book: seventeen keyword lines of WP-61 are the datacards\', and no keyword ends in a full stop', () => {
+  assert.equal(BOOK3.length, 17);
+  assert.deepEqual(BOOK3.filter(([t, id, line]) => { const { o, app } = byId(t, id); return o.keywords !== line || app.keywords.join(', ') !== line; }).map(([, id]) => id), []);
+  assert.deepEqual(cards.filter((c) => list(c.old).some((k) => k.endsWith('.'))).map((c) => c.id), []);
+  assert.equal(cards.filter((c) => list(c.old).includes('LEADER')).length, 97);
+});
+
+/** The name of a weapon: [kill team, card, weapon, name] */
+const NAMES3: [string, string, string, string][] = [
+  ['IMP-ECC', 'REP-REP', 'PE', 'Penitent Eviscerator'], ['IMP-FW', 'SKR-ALP', 'TG', 'Taser Goad'], ['IMP-FW', 'SKV-ALP', 'TG', 'Taser Goad'],
+  ['IMP-FW', 'SIC-INFPRI', 'TG', 'Taser Goad'], ['IMP-FW', 'SIC-INF', 'TG', 'Taser Goad'], ['IMP-IG', 'TS-SGT', 'HSLP', 'Hot-Shot Laspistol'],
+  ['IMP-INQ', 'ANC-SOS-SOSVIG', 'EGB', 'Executioner Greatblade'], ['IMP-INQ', 'INQ-VET', 'K', 'Knife'],
+  ['IMP-HC', 'HC-SIRP', 'CCTR', 'Chordclaw and Transonic Blades'], ['IMP-SM', 'SCT-SNP', 'SSR', 'Scout Sniper Rifle'],
+  ['IMP-SM', 'SCT-SNPSGT', 'SSR', 'Scout Sniper Rifle'], ['ORK-GSK', 'BOY-BN', 'KS', 'Kombi-Skorcha'], ['CHAOS-DG', 'PM-FTR', 'BA', 'Bubotic Axe'],
+  ['CHAOS-GPI', 'GPI-BS', 'MCT', 'Mutant Claw & Tentacles'], ['CHAOS-LEG', 'LEG-CHO', 'DB', 'Daemon Blade'], ['TYR-BC', 'NH-LDR', 'PP', 'Power Pick'],
+  ['TYR-WB', 'WB-LDR', 'MCAP', 'Master-Crafted Autopistol'], ['VOT-HKY', 'HKY-TRK', 'TH', 'Throwing Hatchet'],
+];
+
+test('kt21 book: eighteen weapon names and three card names of WP-61 are the datacards\'', () => {
+  assert.deepEqual(NAMES3.filter(([t, id, wep, name]) => { const w = wepOf(t, id, wep); return w.old?.wepname !== name || w.app?.name !== name; }).map(([, id, wep]) => `${id} ${wep}`), []);
+  assert.equal(wepOf('IMP-ECC', 'REP-REP', 'PE').old.profiles[0].name, 'Penitent Eviscerator');
+  for (const [t, id, name] of [['VOT-HKY', 'HKY-THEYN', 'Yaegir Theyn'], ['CHAOS-FELL', 'FELL-TOX', 'Fellgor Toxhorn'], ['CHAOS-DAEM', 'BH-BRIM', 'Brimstone Horrors']]) {
+    const { o, app } = byId(t, id);
+    assert.deepEqual([o.opname, app.name], [name, name]);
+  }
+  assert.doesNotMatch(source, /Penintent|Goard|Lastpistol|Executor Greatblade|PIck|Throwin Hatchet|Yeagir|Fellgorn/);
+});
+
+test('kt21 book: a roster saved before WP-61 keeps its ids and its lost Wounds, and shows the corrected card', () => {
+  const store = frozen();
+  // js/app.js with AngularJS replaced by nothing, as in kt21-injured.test.ts
+  const chain: unknown = new Proxy(function () { /* any call */ }, { get: () => chain, apply: () => chain });
+  const app: Record<string, unknown> = { angular: chain };
+  app.window = app;
+  vm.createContext(app);
+  vm.runInContext(readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8'), app);
+  const stats = app.KTStats as { deriveOp(op: object, roster: object, options: object): void };
+  for (const [factionid, killteamid, fireteamid, opid, today, then] of BEFORE_WP61) {
+    const saved = store.rosters.find((r) => r.factionid === factionid && r.killteamid === killteamid)!;
+    const record = store.operatives.find((o) => o.rosterid === saved.rosterid && o.fireteamid === fireteamid && o.opid === opid)!;
+    assert.deepEqual([record.curW, record.maxW], [then, then], `${opid}: the frozen store holds the Wounds of that day`);
+    // [Wounds saved, Wounds shown]: undamaged stays undamaged, two lost stay two lost, out of action stays out
+    for (const [had, shows] of [[then, today], [then - 2, today - 2], [0, 0]]) {
+      record.curW = had;
+      const b = browser(store);
+      const roster = visit(b).KTLocal.getRoster(saved.rosterid)!;
+      const op = [...roster.operatives].find((o) => o.rosteropid === record.rosteropid)!;
+      assert.equal(op.wepids, record.wepids);
+      assert.equal(op.eqids, record.eqids);
+      stats.deriveOp(op, roster, { mods: false, dashboard: true, circle: '[CIRCLE]' });
+      assert.deepEqual([Number(op.W), op.curW, op.maxW], [today, shows, today], `${opid} saved with ${had} of ${then}`);
+      assert.deepEqual(b.written, []);
+    }
+  }
 });

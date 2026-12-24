@@ -157,6 +157,16 @@ export const BEFORE_WP36: [string, string, string, string, string][] = [
   ['VOT', 'HKY', 'WAR', 'BR,PK', 'BR,BSG,F,PK'],
 ];
 
+/**
+ * Two operatives of the frozen store were saved before WP-61 gave their datacards one Wound more, as the book has it. The store holds
+ * the Wounds an operative has and the most it can have, so the frozen store keeps the old number.
+ * [faction, kill team, fire team, operative, the Wounds the old pages store today, the Wounds in the frozen store]
+ */
+export const BEFORE_WP61: [string, string, string, string, number, number][] = [
+  ['ORK', 'GSK', 'SPE', 'SPN', 11, 10],
+  ['TYR', 'BC', 'NH', 'LDR', 8, 7],
+];
+
 /** The store as the browser's text has it, with one record on a line. */
 export const lines = (s: Store): string => `{"app":${JSON.stringify(s.app)},"version":${s.version},\n${(['rosters', 'operatives', 'tacops'] as const)
   .map((list) => `"${list}":[\n${s[list].map((record) => JSON.stringify(record)).join(',\n')}\n]`).join(',\n')}}\n`;
@@ -252,6 +262,15 @@ export async function buildStore(): Promise<Store> {
       throw new Error(`${killteamid} ${opid}: "Fill my team" gives ${ops.map((o) => String(o.wepids)).join(' | ')}, not ${today}. BEFORE_WP36 in tests/fixtures/old-pages.ts no longer fits.`);
     }
     for (const o of ops) o.wepids = then;
+  }
+  // The operatives of BEFORE_WP61, with the Wounds of that day
+  for (const [factionid, killteamid, fireteamid, opid, today, then] of BEFORE_WP61) {
+    const roster = store.rosters.find((r) => r.factionid === factionid && r.killteamid === killteamid)!;
+    const ops = store.operatives.filter((o) => o.rosterid === roster.rosterid && o.fireteamid === fireteamid && o.opid === opid);
+    if (!ops.length || ops.some((o) => o.curW !== today || o.maxW !== today)) {
+      throw new Error(`${killteamid} ${opid}: stored with ${ops.map((o) => `${String(o.curW)} of ${o.maxW}`).join(' | ')}, not ${today}. BEFORE_WP61 in tests/fixtures/old-pages.ts no longer fits.`);
+    }
+    for (const o of ops) o.curW = o.maxW = then;
   }
   return store;
 }
