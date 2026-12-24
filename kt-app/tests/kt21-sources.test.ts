@@ -25,7 +25,7 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
 const NONE: string[] = [
   'AEL/BOK', 'AEL/COR', 'AEL/HOTA', 'AEL/MND', 'AEL/VDT',
   'CHAOS/BLD', 'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/LEG', 'CHAOS/NC', 'CHAOS/WC',
-  'IMP/AES', 'IMP/ESS', 'IMP/HC', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/NOV', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ',
+  'IMP/AES', 'IMP/ESS', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/NOV', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ',
   'NEC/HIER',
   'SPEC/ATP',
   'TAU/FSKB', 'TAU/PF',

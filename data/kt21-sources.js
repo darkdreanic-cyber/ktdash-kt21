@@ -13,6 +13,7 @@ window.KT21SOURCES = {
  "IMP/ECC": "Kill Team: Compendium",
  "IMP/FW": "Kill Team: Compendium",
  "IMP/GK": "Kill Team: Compendium",
+ "IMP/HC": "White Dwarf 468",
  "IMP/IG": "Kill Team: Compendium",
  "IMP/SM": "Kill Team: Compendium",
  "IMP/TOE": "Kill Team: Compendium",
