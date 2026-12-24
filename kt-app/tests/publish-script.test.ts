@@ -481,6 +481,14 @@ describe('the publish script', { concurrency: 10 }, () => {
     }
   });
 
+  test('a push of which nobody knows whether it arrived is treated as sent', async () => {
+    const p = await place();
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git push origin', write: { [join(p.dir, 'origin.git/HEAD')]: 'gone' } }] });
+    assert.equal(r.code, 1);
+    assert.match(r.err, /origin does not say whether it arrived.*was sent to origin, so nothing was taken back and the tag before-WP-90 was kept/s);
+    assert.equal(git(p.repo, 'log', '-1', '--format=%s', 'main'), 'Rebuild the site for WP-90');
+  });
+
   test('a backup that refuses after origin has taken the release stops it, and nothing is taken back or tidied', async () => {
     const p = await place();
     const hooks = join(p.dir, 'disk.git/hooks');
