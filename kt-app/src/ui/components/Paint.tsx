@@ -276,6 +276,7 @@ const WORDS = new Map(PAINTS.map((p) => {
 }));
 
 const PAGE = 150;
+const MORE = 300;
 
 function RangePills(props: { value: PaintRangeId | ''; onChange: (r: PaintRangeId | '') => void; all: string }) {
   return (
@@ -328,7 +329,12 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
           </button>
         ))}
       </div>
-      {found.length > limit && <div className="p-1 center"><Button onClick={() => setLimit(Infinity)}>Show All {found.length}</Button></div>}
+      {found.length > limit && (
+        <div className="p-1 center">
+          <Button onClick={() => setLimit(limit + MORE)}><Icon name="caret-down" /> Show More</Button>{' '}
+          <span className="small greytext">{limit} of {found.length} paints</span>
+        </div>
+      )}
       {!found.length && <p className="p-2 m-0">No paint matches. Try another word{(range || chosen) && ', or the filter All'}{!retired && ', or tick "Also paints no longer sold"'}.</p>}
     </>
   );

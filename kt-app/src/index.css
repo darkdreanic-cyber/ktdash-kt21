@@ -513,8 +513,14 @@ button.kt-paint {
 	content-visibility: auto;
 	contain-intrinsic-height: auto 52px;
 }
-button.kt-paint:hover, button.kt-paint.kt-picked {
+button.kt-paint.kt-picked {
 	border-color: var(--maincolor);
+}
+/* On a touch screen the last paint tapped would keep it */
+@media (hover: hover) {
+	button.kt-paint:hover {
+		border-color: var(--maincolor);
+	}
 }
 .kt-pair {
 	flex: none;
