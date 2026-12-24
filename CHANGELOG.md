@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **24 December 2026, thirty-first release:** Nothing changes for visitors. Behind the scenes, the script that publishes a release can now follow it to the end by itself and writes the right date.
 - **24 December 2026, thirtieth release:** Nothing changes on the site. Behind the scenes, a new script compares the Kill Team 2021 datacards with the printed books, so that wrong numbers are found sooner.
 - **24 December 2026, twenty-ninth release:** Painting recipes explain themselves: tap an underlined painting word and its meaning opens in a box, the same box a weapon rule opens on a datacard. A new page, Painting Words, lists all 53 words with a search.
 - **24 December 2026, twenty-eighth release:** Kill Team 2024 game: a ploy that its own text forbids in turning point 1, or while you have initiative, is switched off and says why. Next Phase asks before it ends a turning point when a player has ticked some operatives as activated and others of that team are still to go.
