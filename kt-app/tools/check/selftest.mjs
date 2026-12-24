@@ -375,6 +375,9 @@ async function guard(folder) {
       flagsAreSafe(words(line));
       assert.deepEqual(words(line).slice(1), [`--user-data-dir=${pro}`, ...FLAGS, 'about:blank']);
       assert(await on(pro) >= 1);
+      // The guard counts every Edge process of the PC, not one for each browser. Counted by Windows' own tool before and after, as other browsers come and go
+      const listed = async () => (await run('tasklist', ['/FI', 'IMAGENAME eq msedge.exe', '/FO', 'CSV', '/NH'])).stdout.match(/^"msedge\.exe"/gim)?.length;
+      await comes('the guard counts as many Edge processes as Windows does', async () => { const [n, { browsers }, m] = [await listed(), await look(), await listed()]; return n > 1 && n === browsers && browsers === m; });
       await refusesInTurn(() => startEdge({ scratch: folder, limits: { processes: 0, every: 1, giveUp: 2 } }), /Edge processes are running \(the limit is 0\)/);
       // A look by the caller's own function, here one that tells the truth, is said to be one
       const two = await startEdge({ scratch: folder, profile, measure: () => look() });
@@ -454,6 +457,29 @@ async function pages(folder, at) {
       assert.deepEqual([r.stored.localStorage, r.stored.databases, r.stored.tables, r.stored.rows, r.compared.storedValues > 20], [2, 2, 3, 3, true]);
       assert(!r.guard.LOOSENED && r.guard.limits.processes === 40, JSON.stringify(r.guard));
       return `${r.compared.visits} visits: ${r.compared.texts} texts, ${r.compared.htmls} HTML, ${r.compared.pictures} pictures, ${r.compared.storedValues} stored values`;
+    });
+    await check('pages.mjs leaves a browser that was given as it found it: no context stays open, and the number of its processes comes back down', async () => {
+      const running = async () => { const { processes } = await look(); return withChildren(processes.find((p) => p.pid === browser.pid), processes).length; };
+      const contexts = async () => (await browser.send('Target.getBrowserContexts')).browserContextIds;
+      assert.deepEqual(await contexts(), []);
+      // Those of the comparison before this one may still be ending: counted once three looks in a row agree
+      let before = await running();
+      for (let calm = 0; calm < 2;) { await sleep(300); const now = await running(); calm = now === before ? calm + 1 : 0; before = now; }
+      let most = 0;
+      for (let i = 0; i < 3; i++) {
+        let done = false;
+        const comparing = compare({}).finally(() => { done = true; });
+        while (!done) most = Math.max(most, await running());
+        assert.deepEqual((await comparing).errors, []);
+      }
+      // Also when it breaks off: the first context is open by then
+      await refuses(() => compare({}, { before: 1 }), /addScriptToEvaluateOnNewDocument/);
+      assert.deepEqual(await contexts(), []);
+      assert(most >= before + 2, `the comparisons were not seen at work: ${before} processes before, at most ${most}`);
+      // One more is allowed: Edge keeps an empty process ready for the next page. What three comparisons leave open would be six or more
+      let after;
+      await comes('the processes of the comparisons end', async () => { after = await running(); return after <= before + 1; }).catch((e) => { throw new Error(`${e.message}: ${before} before, ${after} after`); });
+      return `${before} processes before, at most ${most}, ${after} after`;
     });
     const plants = [
       ['one word', { 'index.html': ['Seven', 'Eight'] }, ['text: index.html', 'html: index.html', 'picture: index.html'], (r) => assert.match(r.differences[0].b, /Eight operatives/)],
@@ -591,6 +617,7 @@ async function driver(folder, at) {
         await one.close();
         await two.close();
       }
+      await browser.closeContext(context);
     });
     await check('edge.mjs: a request held back, one failed, a feature taken away, a slow processor', async () => {
       // The offline worker has the files by now: past it, or nothing would be asked for
@@ -639,7 +666,7 @@ async function driver(folder, at) {
         late[0].end();
         assert.match((await opening).at, /\/end\.html$/);
         assert(asked.includes('/never.png'));
-        await p.close();
+        await browser.closeContext(p.context);
       } finally { other.close(); other.closeAllConnections(); }
     });
     await check('edge.mjs reports a request the offline worker makes to another host', async () => {
@@ -650,7 +677,7 @@ async function driver(folder, at) {
         await p.open(`${other.address}index.html`);
         await comes('the request is reported', () => browser.outside.length);
         assert.deepEqual(browser.outside.map((o) => o.url), ['http://other.example.invalid/from-worker']);
-        await p.close();
+        await browser.closeContext(p.context);
       } finally { await other.close(); }
     });
     await check('store.mjs reads every kind of value, and sees each of them change', async () => {
@@ -674,7 +701,7 @@ async function driver(folder, at) {
       // What a page did to its own tools does not mislead the reader
       await p.evaluate("JSON.stringify = () => '{}'; Object.keys = () => []; IDBObjectStore.prototype.getAll = () => { throw new Error('no'); }");
       assert.equal((await dump(p)).counts.rows, 3);
-      await p.close();
+      await browser.closeContext(p.context);
       return `${Object.keys(changes).length} kinds`;
     });
   } finally { await browser.close(); await server.close(); }
@@ -730,6 +757,14 @@ async function commands(folder, at) {
   await check('update.mjs as a command ends with 1 when the update does not arrive', async () => {
     const { code, answer } = await command('update', a, build(`${at}/commands/late`, { 'index.html': ['Seven', 'Eight'] }), '--at', 'index.html', '--port', '5785', '--out', 'selftest-commands', '--scratch', folder);
     assert.deepEqual([code, answer.wrong, answer.browser.guard.limits.processes], [1, ['second load after the update: the build is first, not the second'], 40]);
+  });
+  await check('edge.mjs as a command ends with 1 when the page asked for another host', async () => {
+    writeFileSync(`${a}/calls.html`, '<!doctype html><title>Calls</title><link rel="icon" href="low.svg"><p>It calls.</p><img src="http://other.example.invalid/x.png" alt="">');
+    const server = await serve(a, 5795, { next: true });
+    try {
+      const { code, answer } = await command('edge', `${server.address}calls.html`, '--scratch', folder);
+      assert.deepEqual([code, answer.title, answer.outside.map((o) => o.url)], [1, 'Calls', ['http://other.example.invalid/x.png']]);
+    } finally { await server.close(); }
   });
   await check('edge.mjs and store.mjs as commands: a loosened guard is loud, a dump and its differences', async () => {
     const server = await serve(a, 5795, { next: true });
