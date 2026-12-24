@@ -92,14 +92,21 @@ test('tiles: switched off, the swatch of every paint is the one of before there 
 test('tiles: only a box that is large enough, and one known paint', () => {
   const zones = [{ name: 'a', notes: '', steps: [{ id: '1', paintId: 'citadel:leadbelcher', techniques: [], note: '' }] }];
   const flat = [
-    () => draw(ui.Guide, { zones }), () => draw(ui.PaletteBar, { zones, others: true }), () => draw(ui.PaletteStrip, { zones }), () => draw(ui.SimilarPaints, { paint: paintById('citadel:leadbelcher') }),
+    () => draw(ui.PaletteBar, { zones, others: true }), () => draw(ui.PaletteStrip, { zones }), () => draw(ui.SimilarPaints, { paint: paintById('citadel:leadbelcher') }),
     () => swatch([paintById('citadel:leadbelcher')], { tiles: undefined, className: 'kt-small' }), () => swatch([undefined]), () => swatch([paintById('citadel:leadbelcher'), paintById('citadel:nuln-oil')]),
   ];
   for (const [i, what] of flat.entries()) { const [on, off] = both(what); assert.equal(on, off, `drawing ${i}`); }
   assert.equal(plates(draw(ui.PaintHead, { paint: paintById('citadel:leadbelcher') })), 1);
+  // In a guide the plate also holds the flat box's colours, for print
+  assert.deepEqual(both(() => plates(draw(ui.Guide, { zones }))), [1, 0]);
+  // The flat box of a mix grows with the plates, so that the names of one list start at one place; switched off, a guide is as it was
+  assert.deepEqual(both(() => all(parse(draw(ui.Guide, { zones })), (e) => has(e, 'kt-guide')).map((e) => has(e, 'kt-tiled'))), [[true], [false]]);
+  assert.equal(plates(draw(ui.Guide, { zones: [{ ...zones[0], steps: [{ ...zones[0].steps[0], mix: ['citadel:nuln-oil'] }] }] })), 0);
+  assert.match(draw(ui.Guide, { zones: [{ ...zones[0], steps: [{ ...zones[0].steps[0], paintId: 'citadel:nuln-oil' }] }] }), /--flat:linear-gradient\(/);
+  assert.doesNotMatch(draw(ui.PaintHead, { paint: paintById('citadel:nuln-oil') }), /--flat/);
   const scheme = { id: 's', schemaVersion: 2, name: 's', zones: [{ id: 'z', ...zones[0] }], createdAt: '', updatedAt: '' };
   assert.equal(plates(draw(SchemeView, { scheme, edition: 'kt24', guide: false })), 1);
-  assert.equal(plates(draw(SchemeView, { scheme, edition: 'kt24', guide: true })), 0);
+  assert.equal(plates(draw(SchemeView, { scheme, edition: 'kt24', guide: true })), 1);
   const picker = draw(ui.PaintPicker, { title: 't', onPick() {}, onClose() {}, added: ['citadel:abaddon-black'] });
   assert.equal(plates(picker), 150);
   assert.ok(all(parse(picker), (e) => has(e, 'kt-small')).every((e) => !has(e, 'kt-plate')));
@@ -184,11 +191,18 @@ test('tiles: the styles fit the numbers here, hold the picture of noise as its s
   assert.ok(points(noisePicture()).length === 5);
   assert.deepEqual(points(/--kt-noise: url\("([^"]+)"\)/.exec(block)?.[1]), points(noisePicture()));
   const plate = (rule: string) => { const r = block.slice(block.indexOf(rule)); return ['t', 'p', 'o', 'i'].map((v) => +new RegExp(`--${v}: (-?\\d+)px`).exec(r)![1]).concat(+/width: (\d+)px/.exec(r)![1]); };
-  for (const [t, p, o, i, width] of [plate('.kt-swatch.kt-plate {'), plate('.kt-swatch.kt-plate.kt-large {')]) {
+  for (const [t, p, o, i, width] of [plate('.kt-swatch.kt-plate {'), plate('.kt-swatch.kt-plate.kt-large {'), plate('.kt-guide .kt-swatch.kt-plate {')]) {
     assert.equal(p, t + 2);
     assert.equal(i, o + 2);
     assert.equal(width - 2, 3 * p + (o ? 0 : 2), 'nine whole tiles, with the same groove on both sides');
   }
+  // In a guide the box of a mix takes the room of a plate, on a screen only, and stands after the size it replaces
+  const mix = css.indexOf('@media screen {\n\t.kt-tiled .kt-swatch {\n\t\twidth: 2.4rem;\n\t\theight: 2.4rem;\n\t}\n}');
+  assert.ok(mix > css.indexOf('\n.kt-guide .kt-swatch {') && css.includes('\n.kt-guide .kt-swatch {'));
+  assert.deepEqual(plate('.kt-guide .kt-swatch.kt-plate {'), plate('.kt-swatch.kt-plate {'), 'the plate of the paint list');
+  // Print stays flat
+  const print = css.slice(css.indexOf('@media print {\n\t.kt-hex, .kt-strip {'));
+  assert.match(print.slice(0, print.indexOf('\n}\n')), /\.kt-guide \.kt-swatch\.kt-plate \{[^}]*background: var\(--flat\);/);
   const used = new Set([...block.replace(/url\("[^"]*"\)/g, '').matchAll(/([\w-]+)\(/g)].map((m) => m[1]));
   assert.deepEqual([...used].sort(), ['calc', 'linear-gradient', 'radial-gradient', 'var'], 'what Safari 15.4 has for certain');
   // The line that hides a tenth tile at the right and lower rim when the page stands at 110 or 150%

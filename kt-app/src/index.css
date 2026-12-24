@@ -409,6 +409,16 @@ body:has(dialog[open]) {
 	height: 64px;
 	margin: 0;
 }
+/* The same in a guide, whose flat box is smaller */
+.kt-guide .kt-swatch.kt-plate {
+	--t: 10px;
+	--p: 12px;
+	--o: -1px;
+	--i: 1px;
+	width: 38px;
+	height: 38px;
+	margin: 0.2px;
+}
 /* A metallic: each tile fades from its upper left corner to the paint's own colour, with a light line on its upper and left edge */
 .kt-swatch.kt-metal {
 	background-image: linear-gradient(90deg, var(--g) 2px, transparent 2px), linear-gradient(var(--g) 2px, transparent 2px),
@@ -681,6 +691,13 @@ button.kt-clear:focus-visible {
 	height: 1.8rem;
 	print-color-adjust: exact;
 }
+/* While paints are drawn as tiles, the flat box of a mix takes the room of a plate */
+@media screen {
+	.kt-tiled .kt-swatch {
+		width: 2.4rem;
+		height: 2.4rem;
+	}
+}
 .kt-notes {
 	margin: 0.2rem 0 0;
 	padding-left: 0.5rem;
@@ -690,6 +707,8 @@ button.kt-clear:focus-visible {
 }
 .kt-word { position: relative; white-space: nowrap; }
 .kt-word::after { content: ''; position: absolute; inset: -12px -6px; }
+/* A part's name: its room to tap is above it, for a technique word may follow right below */
+.kt-guide h5 .kt-word::after { inset: -20px -6px 0; }
 .kt-word:focus-visible, .kt-wordin:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 .kt-wordslink { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 44px; }
 .kt-words + .kt-wordslink { margin-left: 0.25rem; }
@@ -797,6 +816,17 @@ button.kt-clear:focus-visible {
 @media print {
 	.kt-hex, .kt-strip {
 		print-color-adjust: exact;
+	}
+	/* A guide prints the flat boxes */
+	.kt-guide .kt-swatch.kt-plate {
+		width: 1.8rem;
+		height: 1.8rem;
+		margin: 0;
+		background: var(--flat);
+		box-shadow: none;
+	}
+	.kt-guide .kt-grain::before, .kt-guide .kt-grain::after {
+		display: none;
 	}
 	.kt-type, .kt-guide .badge, .kt-palette .badge {
 		border: 1px solid #000;

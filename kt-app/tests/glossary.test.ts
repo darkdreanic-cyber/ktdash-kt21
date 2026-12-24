@@ -14,14 +14,15 @@ type Said = string | { props: { title: string; children: string; className: stri
 interface Words {
   Guide: unknown; Meanings: unknown;
   Meaning(props: { row: GlossaryWord; shown: readonly string[]; all?: boolean }): Said[];
+  ZoneName(props: { name: string; words: readonly GlossaryWord[] }): Said[];
   wordsFound(rows: readonly GlossaryWord[], query: string): GlossaryWord[];
 }
-const { Guide, Meaning, Meanings, wordsFound } = await load<Words>('ui/components/Paint.tsx');
+const { Guide, Meaning, Meanings, ZoneName, wordsFound } = await load<Words>('ui/components/Paint.tsx');
 const { PaintingScreen } = await load<{ PaintingScreen: unknown }>('ui/screens/Painting.tsx');
 
 /** What scripts/import/glossary.ts printed when it last wrote the data file. */
 const ROWS = 53;
-const SUM = '22b8de68ee329ba9cffd757970c5285150260b874fc464b253ac694bf3290f10';
+const SUM = '02834cc98995274b6c5836a5c77b44ca375cb1428284e69a8560dcc7e3c4ea6f';
 /** Tags the glossary does not explain. A tag is here or has a row, never both. */
 const WITHOUT: Technique[] = [];
 
@@ -51,6 +52,8 @@ test('painting words: every technique tag has a row, or is on the list of tags w
   for (const t of TECHNIQUES) assert.notEqual(wordsFor(GLOSSARY, t).length > 0, WITHOUT.includes(t), `${t}: explained and on the list, or neither`);
   for (const w of EVERYDAY) assert.ok(GLOSSARY.some((r) => r.word === w), `${w} is open on the page and not in the glossary`);
   assert.deepEqual(WITHOUT.filter((t) => !TECHNIQUES.includes(t)), []);
+  assert.deepEqual(wordsFor(GLOSSARY, 'Texture').map((r) => r.word), ['Texture paint']);
+  assert.deepEqual(wordsFor(GLOSSARY, 'Effect').map((r) => r.word), ['Effect', 'Technical paint']);
 });
 
 test('painting words: the script copies, and stops at what it would have to guess', () => {
@@ -158,4 +161,35 @@ test('painting words: a painting word inside a meaning opens its own meaning, an
   assert.deepEqual(drawn, GLOSSARY.flatMap((r) => opens(r.word).map(([form]) => form)));
   const [first] = controls(word('Primer'), ['Primer']);
   assert.equal(all(parse(draw(Meanings, first.body.props)), (e) => e.tag === 'a').length, 0);
+});
+
+test('painting words: a part of a recipe called by a painting word opens its meaning', () => {
+  const step = one([]);
+  const part = (name: string, more = {}) => ({ name, notes: '', steps: [step], ...more });
+  /** The controls in the headings of a guide, the headings as a reader sees them, and whether the grey line is there. */
+  const drawn = (parts: ReturnType<typeof part>[], more = {}) => {
+    const html = draw(Guide, { zones: parts, ...more });
+    const heads = all(parse(html), (e) => e.tag === 'h5');
+    return [heads.flatMap((h) => all(h, (e) => e.attrs.role === 'button')).map((e) => words(e)), heads.map((h) => words(h)), /Tap an underlined word/.test(html)];
+  };
+  // The word alone, or with a remark in brackets behind it, which is no part of the link (decision M76)
+  for (const [name, word] of [['Basing', 'Basing'], ['basing', 'basing'], [' Basing ', 'Basing'], ['Basing (rocks)', 'Basing'], ['basing (snow)', 'basing']]) {
+    assert.deepEqual(drawn([part(name)]), [[word], [name.trim()], true], name);
+  }
+  // Any other heading is plain, and so is Mask: there it is the mask a model wears
+  for (const name of ['Basing and details', 'Basing(rocks)', 'Basing (rocks) and mud (wet)', 'Basing (rocks (grey))', 'Skull (Basing)', 'Mask', 'Mask (red)', 'Armour']) {
+    assert.deepEqual(drawn([part(name)]), [[], [name], false], name);
+  }
+  assert.deepEqual(drawn([part('Basing')], { words: [] }), [[], ['Basing'], false]);
+  // A part without steps and notes is not drawn, so it does not bring the grey line; every new scheme has an empty "Basing"
+  assert.deepEqual(drawn([part('Armour'), part('Basing', { steps: [] })]), [[], ['Armour'], false]);
+  // The box
+  const row = GLOSSARY.find((r) => r.word === 'Basing')!;
+  const [control, remark] = ZoneName({ name: 'basing (rocks)', words: GLOSSARY });
+  assert.ok(typeof control !== 'string');
+  assert.equal(remark, ' (rocks)');
+  assert.equal(control.props.title, 'Basing');
+  assert.deepEqual(control.props.body.props, { rows: [row], box: 'Basing', all: true });
+  const box = parse(draw(Meanings, control.props.body.props));
+  assert.deepEqual(all(box, (e) => e.tag === 'dd').map((e) => words(e)), [row.means]);
 });
