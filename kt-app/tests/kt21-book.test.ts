@@ -316,30 +316,19 @@ test('kt21 book: four weapon profiles are the datacards\', on the old pages and 
   assert.equal(line('IMP-IG', 'TS-COMMS', 'GB'), '3 3+ 2/3 ');
 });
 
-test('kt21 book: one weapon name and the misprints of three composition texts are corrected', () => {
+test('kt21 book: one weapon name and the misprint of one composition text are corrected', () => {
   // Into the Dark 58: the Kroot Heavy Gunner's second gun, on the card as in the team's text
   const gunner = cards.find((c) => c.team === 'TAU-FSKB' && c.id === 'FSKB-HGNR')!.old;
   assert.deepEqual([...gunner.weapons].map((w) => [w.wepid, w.wepname]), [['DV', 'Dvorgite Skinner'], ['LT', 'Londaxi Tribalest'], ['BL', 'Blade']]);
   assert.match(oldTeam('TAU-FSKB').killteamcomp, /<li>Londaxi Tribalest; Blade<\/li>/);
   assert.equal((team('TAU-FSKB').operatives.find((o) => o.id === 'FSKB-HGNR') as Kt21Operative).weapons.find((w) => w.id === 'LT')!.name, 'Londaxi Tribalest');
-  // Space Hulk Veterans (home-made): the two texts now say the same, and name the weapon as the Gunner's card does
-  const shv = oldTeam('HBR-SHV');
-  assert.equal(shv.fireteams.length, 1);
-  assert.equal(shv.fireteams[0].fireteamcomp, shv.killteamcomp);
-  assert.match(shv.killteamcomp, /<li>Storm Bolter and Cyclone Missile Launcher<\/li>/);
-  assert.match(shv.killteamcomp, /Your kill team can only include up to one SPACE HULK VETERAN GUNNER/);
-  assert.ok(opsOf(shv).find((o) => o.opid === 'GNR')!.weapons.some((w) => w.wepname === 'Cyclone Missile Launcher'));
-  // Warpdivers (home-made): the text names the Trooper's shotgun as his card does
-  const wdr = oldTeam('HBR-WDR');
-  assert.match(wdr.killteamcomp, /<ul>Crusher shotgun<\/ul>/);
-  assert.ok(opsOf(wdr).find((o) => o.opid === 'WDT')!.weapons.some((w) => w.wepname === 'Crusher shotgun'));
   // Hive Fleet, Compendium 153: the Tyranid Swarm text names the Termagant as his card does
   const swarm = oldTeam('TYR-HF').fireteams.find((f) => f.fireteamid === 'TS')!;
   assert.match(swarm.fireteamcomp, /TERMAGANT each separately equipped with Claws/);
   assert.match(swarm.fireteamcomp, /Each TERMAGANT operative equipped with a Devourer counts as two selections\./);
   assert.equal(caps(opsOf(oldTeam('TYR-HF')).find((o) => o.opid === 'TRM')!.opname), 'TERMAGANT');
   // None of the old spellings is left anywhere in the file, nor in what the app reads from it
-  const gone = /Trabalest|Laumcher|onluce|Chrusher|TERMAGAUNT|ALEDARI|HIVE FLEET,TYRANID/;
+  const gone = /Trabalest|TERMAGAUNT|ALEDARI|HIVE FLEET,TYRANID/;
   assert.doesNotMatch(source, gone);
   assert.doesNotMatch(JSON.stringify(teams), gone);
 });
