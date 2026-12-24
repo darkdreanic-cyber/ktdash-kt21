@@ -17,10 +17,10 @@ No text from a book goes into a repository: not in a test, a commit message or a
 |:--|:--|
 | `<py> find.py "plasma pistol" --edition kt21` | Book, PDF page (and printed page where known) and line. Follows a sentence over a line's end; levels case, quotes and spaces, and takes `0AP`, `OAP` and `0 AP` as the same |
 | `<py> survey.py` | Lists books, pages, which pages have a printed text layer, and sha256 into `books.json`. Two to three minutes; opens only new or changed files after that |
-| `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56`. Raise `RULE` in it when a change of the reading should make every page be read anew (about 80 minutes) |
+| `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56`. Raise `RULE` in it when a change of the reading should make every page be read anew (about 80 minutes). `--recount` reads no page: after a change of `bad_lines` it counts the lines not read again from the stored pages |
 | `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
 | `<py> measure.py rapid-v6 --fresh <seed>` | A new draw of pages no earlier draw had, datacard pages and the rest apart |
-| `<py> selftest.py` | 21 checks in about half a minute, invented text only. Run it after any change here or in `books-env` |
+| `<py> selftest.py` | 25 checks in about half a minute, invented text only. Run it after any change here or in `books-env` |
 
 `read.py` uses two processor cores at low priority, refuses every network connection, and waits before a book while more than 75 per cent of the memory Windows may promise is in use.
 
@@ -35,24 +35,29 @@ No text from a book goes into a repository: not in a test, a commit message or a
 
 ## Lines that are missing
 
-A line that was found but could not be read (sureness under 0.5) is left out, and never without a record. Only wide lines count, more than 5 times as wide as high; small scraps are mostly art.
+A wide line (more than 5 times as wide as high) that was found but not read is recorded. There are two kinds:
+
+- Nothing in it was read with a sureness of 0.5 or more. It is left out of the text.
+- It was read with less than 0.8, and as a scrap: **fewer signs, spaces not counted, than its width holds line heights.** A full line of print a thousand dots wide came back as `gde`. The scrap stays in the text. A table's header has as few signs, but is read surely. A row of plus signs (two thirds of its signs or more) does not count: it is a pattern printed in the margins of Kill Team 2024 pages.
+
+What follows from it:
 
 - The page's first line says `MISSING: N line(s) on this page could not be read`; `dropped_lines` in `pages.jsonl` has the number.
-- Every such page is on `low-confidence.tsv`, those with the most lost lines first. Its columns: edition, book, page, confidence, numbers read below 0.8, long lines read below 0.8, lines not read. A long line below 0.8 stays in the text, but may be nonsense.
-- **What cannot be counted:** a line so blurred that the reader never finds it, and a scrap that is not wide, such as a single value. "Not found" always means: look at the page.
+- Every such page is on `low-confidence.tsv`, those with the most lost lines first. Its columns: edition, book, page, confidence, numbers read below 0.8, long lines read below 0.8, lines not read. A long line (any other wide one) below 0.8 stays in the text, but may be nonsense.
+- **What cannot be counted:** a line so blurred that the reader never finds it, a scrap read with a sureness of 0.8 or more, and anything that is not wide, such as a single value. "Not found" always means: look at the page.
 
-In the full read of 24 December 2026:
+In the full read of 24 December 2026, counted again from the stored pages the same day:
 
 | Edition | Pages | Pages with lost lines | Lost lines | Pages with a badly read long line |
 |:--|--:|--:|--:|--:|
-| Kill Team 2021 | 3,915 | 76 | 406 | 78 |
-| Kill Team 2024 | 2,475 | 82 | 165 | 43 |
-| Kill Team 2018 | 2,124 | 24 | 25 | 11 |
-| **All** | 8,514 | **182** | **596** | 132 |
+| Kill Team 2021 | 3,915 | 84 | 440 | 83 |
+| Kill Team 2024 | 2,475 | 89 | 196 | 30 |
+| Kill Team 2018 | 2,124 | 33 | 115 | 15 |
+| **All** | 8,514 | **206** | **751** | 128 |
 
-Not every one is text: 208 of the 596 are stripes in the scans of two back covers without a word on them, and 93 stand in one assembly leaflet in seven languages. Only 16 pages have five or more. `low-confidence.tsv` holds 2,215 pages in all.
+Of the 751, 155 on 41 pages are scraps. Not every one is text: 212 are stripes in the scans of two back covers without a word on them, 94 stand in one assembly leaflet in seven languages, and 11 are the ruled lines of a blank sheet. **Print that stands upside down is not turned:** Kill Team Arena PDF 39 (43 lines) and some of the Rogue Trader Cards. 23 pages have five or more. `low-confidence.tsv` holds 2,224 pages in all.
 
-Cutting along the corners stayed, because it reads more and `measure.py` was no worse. Against the old hidden layers, about 6,650 of 852,466 words are now missing, where it was about 7,400. On the 60 pages that had lost the most words, 13 lines are lost now; a trial on these and four more pages lost 49 the old way. On clean tuning pages it found as many numbers as before (1,791 of 1,823), on worn ones two more. Never reading lines of different pages in one batch found slightly fewer numbers (1,787 of 1,823), so it was dropped. A reading can therefore still differ a little with the pages read beside it.
+Cutting along the corners stayed, because it reads more and `measure.py` was no worse. Against the old hidden layers, about 6,650 of 852,466 words are now missing, where it was about 7,400. On the 60 pages that had lost the most words, 13 lines are lost now, scraps not counted; a trial on these and four more pages lost 49 the old way. On clean tuning pages it found as many numbers as before (1,791 of 1,823), on worn ones two more. Never reading lines of different pages in one batch found slightly fewer numbers (1,787 of 1,823), so it was dropped. A reading can therefore still differ with the pages read beside it, **on a photographed page by up to a fifth of its words** (found by the reviewer on five pages, on which no number differed).
 
 ## How well it reads
 
@@ -70,6 +75,8 @@ Two more had a quick look at 43 pages and were dropped: PP-OCRv5 server (94.96 %
 On real scans: the 48 values that WP-36 and WP-39 corrected by eye in the Kill Team 2021 books all stand in the text of their page (47 before the slanted lines were cut out).
 
 What goes wrong, in order: the 0 of `0AP`, `0CP` and `0EP` is read as the letter O; distances written on a map, above all slanted ones, are missed; an inch sign is dropped; a pictogram becomes a lone `1`, `7` or `O`; two cells of a table are joined (a 4 beside a 3+ becomes `43+`).
+
+**Kill Team 2021 gauges:** the circle is often read as the digit 0, so a Move of 3 and a circle is stored as `30`; the other shapes are left out.
 
 ### The second measurement, on unseen pages
 
