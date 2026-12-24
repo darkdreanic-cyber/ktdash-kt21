@@ -202,7 +202,8 @@ const DAMAGED_GAMES: BadGame[] = [
 /**
  * Everything a player reads from a game, lost or of the wrong kind. The check must refuse each: it cannot know what stood there.
  * `undefined` is "the field is not there". A field marked "may" can be missing in a good game, and is then not in its list.
- * A number is never below 0 here but for `killAdjust`, and never NaN or without end.
+ * A number is never NaN or without end here, and never below 0 but for `killAdjust` and for an operative's `maxWounds` and `wounds`:
+ * the datacard editor lets Wounds be typed below 0, and a game takes its wounds from the card.
  */
 const LOST: [where: 'game' | 'side' | 'operative', key: string, values: unknown[]][] = [
   ['game', 'title', [undefined, null, 5, {}]], ['game', 'updatedAt', [undefined, null, 5, 1766480400000]],
@@ -215,7 +216,7 @@ const LOST: [where: 'game' | 'side' | 'operative', key: string, values: unknown[
   ['side', 'ployUsage', [undefined, 'x', { 'S-1': '1' }, { 'S-1': -1 }, { 'S-1': true }]], ['side', 'startingOperatives', [undefined, null, '6', -1, NaN]],
   ['side', 'equipmentIds', [null, 'x', ['a', 5], ['a', null], {}]], ['side', 'broken', [null, 1, 'yes']], ['side', 'primaryOp', [null, 'all', 5]], // may, all three
   ['operative', 'side', [undefined, 2, '1', -1, null]], ['operative', 'typeId', [undefined, null, 5]], ['operative', 'name', [undefined, null, 5, 0, {}]],
-  ['operative', 'maxWounds', [undefined, null, '9', -1, NaN]], ['operative', 'wounds', [undefined, null, '4', -1, NaN, Infinity]],
+  ['operative', 'maxWounds', [undefined, null, '9', NaN, Infinity]], ['operative', 'wounds', [undefined, null, '4', NaN, Infinity]],
   ['operative', 'incapacitated', [undefined, null, 'no']], ['operative', 'activated', [undefined, 1, 'yes']],
   // may, all ten
   ['operative', 'order', [null, 'run', 1]], ['operative', 'counteracted', [null, 1]], ['operative', 'killOpIgnored', ['x', null]], ['operative', 'shaken', [0, null]],
@@ -327,7 +328,7 @@ test('saved records: a game that lost anything a player reads is refused, whiche
   }
   assert.equal(refused, 3 * LOST.reduce((n, [, , values]) => n + values.length, 0) + 3 + 1 + 2 + 3 + 3 + 4);
   assert.ok(refused > 400, `${refused} refused`);
-  // A correction to the counted kill grade is the one number of a game that may be below 0
+  // A correction to the counted kill grade may be below 0 (and an operative's wounds, which have a test of their own below)
   const g = game(SAMPLE_KT24);
   const corrected = { ...g, sides: side(g, 0, { vp: { crit: 2, killAdjust: -2 } }) };
   assert.deepEqual(migrateMatch(asGame(corrected)), corrected);
@@ -884,6 +885,78 @@ test('restore: a game that lost its CP or a model its wounds is left out and nam
 });
 
 /**
+ * The datacard editor takes a minus sign in every number box, and a game takes its wounds from the card. So a game the app itself made
+ * can hold an operative on -1 of -1 wounds, and one on -3 of -3: such a game is whole. Made here as the app makes it, in every edition:
+ * two edited cards over the kill team, a roster of both, a game of that roster on both sides, and then the taps that are left.
+ */
+test('saved records: a game whose operatives have wounds below 0, typed into their datacards, comes back the same and is restored', async () => {
+  const STAT: Record<Edition, string> = { kt18: 'W', kt21: 'W', kt24: 'wounds' };
+  let games = 0;
+  for (const edition of EDITIONS) {
+    const rs = ruleset(edition);
+    const pack = SAMPLE[edition];
+    const types = pack.operatives as AnyOperative[];
+    const packId = `${edition}-sample`;
+    // What the editor stores for a card whose Wounds box holds "-1", and for one that holds "-3"
+    const edits = [-1, -3].map((w, n) => ({
+      id: `${packId}/${pack.id}/${types[n].id}`, packId, teamId: pack.id, operative: { ...structuredClone(types[n]), stats: { ...types[n].stats, [STAT[edition]]: w } }, updatedAt: DAY2,
+    }));
+    toasts.length = 0;
+    const team = applyOverrides(pack, packId, edits);
+    assert.deepEqual(toasts, [], `${edition}: neither edit is told as damaged`);
+    assert.deepEqual((team.operatives as AnyOperative[]).map((o) => (o.stats as unknown as Rec)[STAT[edition]]), [-1, -3], edition);
+    const r = asRoster(roster(pack, { packId, operatives: types.slice(0, 2).map((o, n) => ({ ...rs.newRosterOperative(o, team), uid: `u${n + 1}` })) }));
+    let m: MatchState = { ...newMatch(edition, 'Below 0', rs.phases), id: 'match_below0', createdAt: DAY1, updatedAt: DAY2 };
+    m = updateSide(m, 0, (s) => ({ ...s, rosterId: r.id, packId, teamId: pack.id, equipmentIds: r.equipmentIds }));
+    m = rs.startMatch({ ...m, operatives: [...rs.matchOperatives(r, team, 0), ...rs.matchOperatives(r, team, 1)] }, [team, team]);
+    assert.deepEqual(m.operatives.map((o) => [o.wounds, o.maxWounds]), [[-1, -1], [-3, -3], [-1, -1], [-3, -3]], `${edition}: the game the app makes`);
+    // Set up; begun; after the damage button, which the first builds did not switch off at 0 or less; KT18: after an injury roll
+    const moments = [m];
+    m = rs.nextPhase(m);
+    moments.push(m);
+    m = rs.applyDamage(m, m.operatives[1].uid, 1);
+    assert.deepEqual([m.operatives[1].wounds, m.operatives[1].maxWounds], [0, -3], edition);
+    moments.push(m);
+    if (edition === 'kt18') {
+      m = kt18ResolveInjury(m, m.operatives[1].uid, 'flesh');
+      assert.deepEqual([m.operatives[1].wounds, m.operatives[1].maxWounds, m.operatives[1].fleshWounds], [1, -3, 1]);
+      moments.push(m);
+    }
+    for (const moment of moments) {
+      const where = `${edition}, turn ${moment.turn}, ${moment.log.length} lines`;
+      // As the device holds it, and as a backup file holds it
+      for (const held of [structuredClone(moment), fromFile(moment)]) {
+        const copy = structuredClone(held);
+        const after = migrateMatch(frozen(held));
+        assert.deepEqual(after, copy, where);
+        sameText(after, copy, where);
+      }
+      // Its own backup, over nothing and then over itself: stored as the same text both times, and nothing is named as left out
+      const text = JSON.stringify(fromFile(moment));
+      // The published site adds a sentence when a game of Kill Team 2021 was stored
+      const kt21 = edition === 'kt21' ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
+      device.matches.clear();
+      for (const over of ['nothing', 'itself']) {
+        assert.equal(await restore(backup({ matches: [moment] })), `${NOTHING.replace('0 games', '1 games')}${kt21}`, `${where}, over ${over}`);
+        assert.equal(JSON.stringify(stored.matches), `[${text}]`, `${where}, over ${over}`);
+        assert.equal(JSON.stringify(device.matches.get(moment.id)), text, `${where}, over ${over}`);
+        assert.equal(device.matches.size, 1);
+      }
+      games++;
+    }
+    // Still refused: wounds that are not a number at all, in a game that is otherwise this one
+    for (const key of ['wounds', 'maxWounds']) {
+      for (const value of [NaN, Infinity, -Infinity, '-3', null, undefined]) {
+        const lost = { ...m, operatives: m.operatives.map((o, i) => (i === 1 ? { ...o, [key]: value } : o)) };
+        assert.throws(() => migrateMatch(asGame(lost)), isDamaged(because('game', `operative 2, ${key}`)), `${edition}: ${key} = ${String(value)}`);
+      }
+    }
+  }
+  assert.equal(games, 3 + 3 + 4);
+  device.matches.clear();
+});
+
+/**
  * A whole record is on the device. A file holds a copy of it under the same id, damaged in one way, among other damaged ones: each is
  * left out and named, and the record on the device is the same text afterwards. Then a whole copy from a file, changed: it replaces
  * the one on the device, as it always did. And a damaged record on the device (stored before these checks) is replaced by a whole one.
@@ -1289,8 +1362,12 @@ const ONE_OF: Record<string, unknown[]> = {
   'game initiative': [0, 1, null], 'game operatives.#.side': [0, 1], 'game operatives.#.order': ['engage', 'conceal'], 'game sides.#.primaryOp': ['crit', 'tac', 'kill'],
   'game meta.cpInit': [0, 1], 'edit operative.weapons.#.type': ['ranged', 'melee'], 'roster edition': EDITIONS as unknown[], 'game edition': EDITIONS as unknown[],
 };
-/** Numbers that may be below 0: a correction to the kill grade, and what the datacard editor lets be typed (the stats and the numbers of a profile, also ones it does not know). */
-const mayBeBelow0 = (kind: Kind, pattern: string) => pattern === 'sides.#.vp.killAdjust' || (kind === 'edit' && /^operative\.(stats\.[^.]+|weapons\.#\.profiles\.#\.[^.]+|options\.#\.wounds)$/.test(pattern));
+/**
+ * Numbers that may be below 0: a correction to the kill grade, what the datacard editor lets be typed (the stats and the numbers of a
+ * profile, also ones it does not know), and the wounds of an operative in a game, which are taken from its datacard.
+ */
+const mayBeBelow0 = (kind: Kind, pattern: string) => pattern === 'sides.#.vp.killAdjust' || (kind === 'game' && /^operatives\.#\.(maxWounds|wounds)$/.test(pattern))
+  || (kind === 'edit' && /^operative\.(stats\.[^.]+|weapons\.#\.profiles\.#\.[^.]+|options\.#\.wounds)$/.test(pattern));
 
 /**
  * A kept record is whole: at every place where the good record it was made from holds something, it holds something of the same kind,

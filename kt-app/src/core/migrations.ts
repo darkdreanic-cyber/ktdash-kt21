@@ -56,7 +56,7 @@ type Rec = Record<string, unknown>;
 type Is = (x: unknown) => boolean;
 const isRec = (x: unknown): x is Rec => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isNum: Is = (x) => typeof x === 'number' && Number.isFinite(x);
-/** A number that a game counts up from nothing: wounds, CP, VP, a turn, points. Never below 0. */
+/** A number that a game counts up from nothing: CP, VP, a turn, flesh wounds, points. Never below 0. */
 const isCount: Is = (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 const isText: Is = (x) => typeof x === 'string';
 const isFlag: Is = (x) => typeof x === 'boolean';
@@ -193,7 +193,9 @@ function matchOperative(x: Rec, i: number, edition: Edition): MatchOperative {
   const state = (is: Is, keys: string[]) => { for (const k of keys) exact(x, is, [k], bad, !OWN_STATES[edition].includes(k)); };
   exact(x, isOneOf(0, 1), ['side'], bad);
   exact(x, isText, ['typeId', 'name'], bad);
-  exact(x, isCount, ['maxWounds', 'wounds'], bad);
+  // Not isCount: a datacard's Wounds may be typed below 0 in the editor, and a game takes its wounds from the card. Still a number:
+  // isNum refuses NaN, a number without end and a number saved as text
+  exact(x, isNum, ['maxWounds', 'wounds'], bad);
   exact(x, isFlag, ['incapacitated', 'activated'], bad);
   state(isOneOf('engage', 'conceal'), ['order']);
   state(isFlag, ['counteracted', 'killOpIgnored', 'shaken', 'readied']);
