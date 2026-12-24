@@ -1,5 +1,5 @@
 // KT24 scoring and command point helpers (Approved Ops style missions).
-import type { MatchState } from '../../core/types.ts';
+import type { MatchState, Ploy } from '../../core/types.ts';
 import { log, sideOperatives, updateSide } from '../../core/match.ts';
 
 /** Incapacitated enemies needed for kill grades 1-5, by starting number of enemy operatives. */
@@ -100,4 +100,27 @@ export function kt24SetKillGrade(state: MatchState, side: 0 | 1, grade: number):
   const g = clampGrade(grade);
   const change: Record<string, number> = tracked ? { killAdjust: g - kt24CountedGrade(state, side) } : { killManual: g };
   return updateSide(state, side, (x) => ({ ...x, vp: { ...x.vp, ...change } }));
+}
+
+/**
+ * Why a side may not use a ploy now, by the sentence in the ploy's own text; undefined when it may.
+ * Only the two limits the game can judge: the others ("You cannot use this ploy ..." about an operative, an item,
+ * an earlier use) bar nothing, and tests/kt24.test.ts lists them. Setup counts as turning point 1, which comes next.
+ */
+export function kt24PloyBarred(state: MatchState, side: 0 | 1, ploy: Pick<Ploy, 'text'>): string | undefined {
+  if (state.turn <= 1 && /you cannot use this ploy during the first turning point/i.test(ploy.text)) return 'Not in turning point 1';
+  if (state.turn >= 1 && state.initiative === side && /you cannot use this ploy if you are the player with initiative/i.test(ploy.text)) return 'You have initiative';
+  return undefined;
+}
+
+/**
+ * Operatives not activated yet when the Firefight phase is about to end, else 0.
+ * A side that has ticked none of its operatives is not keeping count, so it is left out.
+ */
+export function kt24LeftReady(state: MatchState): number {
+  if (state.finished || state.turn < 1 || state.phase !== 'Firefight') return 0;
+  return ([0, 1] as const).reduce<number>((sum, side) => {
+    const ops = sideOperatives(state, side);
+    return ops.some((o) => o.activated) ? sum + ops.filter((o) => !o.activated && !o.incapacitated).length : sum;
+  }, 0);
 }

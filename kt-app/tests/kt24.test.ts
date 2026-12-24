@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { killGrade, killOpVp, kt24CpGain, kt24CpWaiting, kt24SetInitiative, kt24SetKillGrade, primaryBonus } from '../src/rulesets/kt24/game.ts';
+import { killGrade, killOpVp, kt24CpGain, kt24CpWaiting, kt24LeftReady, kt24PloyBarred, kt24SetInitiative, kt24SetKillGrade, primaryBonus } from '../src/rulesets/kt24/game.ts';
 import { ignoredForKillOp, kt24 } from '../src/rulesets/kt24/index.ts';
 import { kt24Fighter, kt24ShotSpecs, parseKt24Rules } from '../src/rulesets/kt24/weapons.ts';
 import { startingLoadout, teamSize } from '../src/rulesets/kt24/composition.ts';
 import { openWeaponKinds } from '../src/rulesets/loadout.ts';
 import { SAMPLE_KT24 } from '../src/data/samples.ts';
-import { newMatch } from '../src/core/match.ts';
+import { newMatch, toggleFlag } from '../src/core/match.ts';
 import { settingsFrom } from '../src/core/settings.ts';
 import type { Kt24Team, MatchState, Roster } from '../src/core/types.ts';
 
@@ -291,4 +291,87 @@ test('weapons still to choose: not what an operative usually lacks', () => {
   assert.deepEqual(openWeaponKinds('kt24', warrior.team, warrior.type, { weaponIds: startingLoadout(warrior.type, warrior.team) }), []);
   const gunner = named('Hunter Clade', 'Skitarii Ranger Gunner');
   assert.deepEqual(openWeaponKinds('kt24', gunner.team, gunner.type, { weaponIds: gunner.type.weapons.filter((w) => w.type === 'melee').map((w) => w.id) }), ['ranged']);
+});
+
+// When a ploy may be used: the sentence in its own text is the rule.
+const NOT_IN_TP1 = 'Not in turning point 1';
+const INITIATIVE = 'You have initiative';
+/** These say "You cannot use this ploy" about something the game does not know (an operative, an item, an earlier use): never barred. */
+const NOT_JUDGED = [
+  'AEL-HOTA-T-CS', 'AEL-MND-T-SF', 'IMP-DKK-S-RG', 'IMP-ESS-T-CA', 'IMP-INB-S-AO', 'IMP-INB-S-DO', 'IMP-INB-T-DH',
+  'IMP-SPECT-PD', 'ORK-WK-T-KB', 'TAU-FSKB-T-VFTKB', 'TAU-XV26-GS', 'TYR-RAV-T-BS', 'TYR-WB-T-SID',
+];
+const PLOYS = REAL.flatMap((t) => t.ploys.map((p) => ({ ...p, label: `${t.name}: ${p.name} (${p.id})` })));
+const LIMITED = PLOYS.filter((p) => p.text.includes('You cannot use this ploy'));
+const FROZEN = (m: MatchState): MatchState => {
+  for (const x of [...m.sides, ...m.operatives, m.sides, m.operatives]) Object.freeze(x);
+  return Object.freeze(m);
+};
+/** Every turn (0 is Setup), side and initiative a ploy can be looked at in. */
+const PLOY_STATES = [0, 1, 2, 3, 4].flatMap((turn) => ([0, 1, null] as const).flatMap((initiative) => ([0, 1] as const).map((side) => ({
+  turn, initiative, side, state: FROZEN({ ...newMatch('kt24', 't', kt24.phases), turn, initiative }),
+}))));
+const at = (x: { turn: number; initiative: 0 | 1 | null; side: 0 | 1 }) => `turn ${x.turn}, initiative ${x.initiative}, side ${x.side}`;
+
+test('every ploy that says "You cannot use this ploy" is judged by its text, or listed as one the game cannot judge', () => {
+  for (const p of LIMITED) {
+    const barred = PLOY_STATES.filter((x) => kt24PloyBarred(x.state, x.side, p) !== undefined).length;
+    if (NOT_JUDGED.includes(p.id)) assert.equal(barred, 0, `${p.label} is in NOT_JUDGED but is barred in some state`);
+    else assert.ok(barred > 0 && barred < PLOY_STATES.length, `${p.label}: its text limits its use, but it is barred in ${barred} of ${PLOY_STATES.length} states. Teach kt24PloyBarred the sentence, or add the id to NOT_JUDGED`);
+  }
+  for (const id of NOT_JUDGED) assert.ok(LIMITED.some((p) => p.id === id), `${id} is in NOT_JUDGED, but no ploy with that id has such a sentence any more`);
+});
+
+test('a ploy that its text forbids in the first turning point is barred in Setup and turning point 1 only', () => {
+  const found = PLOYS.filter((p) => /You cannot use this ploy during the first turning point/i.test(p.text));
+  assert.ok(found.length > 0, 'no such ploy in the pack');
+  for (const p of found) for (const x of PLOY_STATES) {
+    assert.equal(kt24PloyBarred(x.state, x.side, p), x.turn <= 1 ? NOT_IN_TP1 : undefined, `${p.label}, ${at(x)}`);
+  }
+});
+
+test('a ploy that its text forbids to the player with initiative is barred for that side only, from turning point 1', () => {
+  const found = PLOYS.filter((p) => /You cannot use this ploy if you are the player with initiative/i.test(p.text));
+  assert.ok(found.length > 0, 'no such ploy in the pack');
+  for (const p of found) for (const x of PLOY_STATES) {
+    assert.equal(kt24PloyBarred(x.state, x.side, p), x.turn >= 1 && x.initiative === x.side ? INITIATIVE : undefined, `${p.label}, ${at(x)}`);
+  }
+});
+
+test('a ploy without such a sentence is never barred', () => {
+  const rest = PLOYS.filter((p) => !LIMITED.includes(p));
+  assert.ok(rest.length > 0);
+  for (const p of rest) for (const x of PLOY_STATES) assert.equal(kt24PloyBarred(x.state, x.side, p), undefined, `${p.label}, ${at(x)}`);
+});
+
+test('operatives left to activate: only in the Firefight phase, and only for a side that ticks', () => {
+  const r = roster([op('a', 'leader'), op('b', 'scout'), op('c', 'scout'), op('d', 'scout')]);
+  const both = [...kt24.matchOperatives(r, SAMPLE_KT24, 0), ...kt24.matchOperatives(r, SAMPLE_KT24, 1).slice(0, 3)]; // 4 against 3
+  const setup = kt24.startMatch({ ...newMatch('kt24', 't', kt24.phases), operatives: both }, [SAMPLE_KT24, SAMPLE_KT24]);
+  const tick = (m: MatchState, ...uids: string[]) => uids.reduce((s, uid) => toggleFlag(s, uid, 'activated'), m);
+  const down = (m: MatchState, uid: string) => kt24.applyDamage(m, uid, 99);
+  const left = (m: MatchState) => kt24LeftReady(FROZEN(m));
+  const strategy = steps(setup, 1);
+  const firefight = steps(setup, 2);
+  assert.equal(firefight.phase, 'Firefight');
+  const one = tick(firefight, '0-a');
+
+  assert.equal(left(tick(setup, '0-a')), 0, 'Setup');
+  assert.equal(left(strategy), 0, 'Strategy');
+  assert.equal(left(tick(strategy, '0-a')), 0, 'Strategy, one ticked');
+  assert.equal(left(firefight), 0, 'nobody ticked');
+  assert.equal(left(one), 3, 'one of side 0; side 1 ticks nothing');
+  assert.equal(left(tick(firefight, '1-a')), 2, 'one of side 1; side 0 ticks nothing');
+  assert.equal(left(tick(one, '0-b', '0-c', '0-d')), 0, 'all of side 0');
+  assert.equal(left(tick(one, '1-a')), 5, 'some of each side');
+  assert.equal(left(down(one, '0-a')), 3, 'the only one ticked is incapacitated since');
+  assert.equal(left(down(one, '0-b')), 2, 'one not ticked is incapacitated');
+  assert.equal(left(down(one, '1-b')), 3, 'an enemy whose side ticks nothing');
+
+  const last = tick(steps(setup, 8), '0-a');
+  assert.equal(last.turn, kt24.maxTurns);
+  assert.equal(left(last), 3, 'last turning point');
+  const over = kt24.nextPhase(last);
+  assert.ok(over.finished && over.phase === 'Firefight' && over.operatives.some((o) => o.activated));
+  assert.equal(left(over), 0, 'the battle is over');
 });

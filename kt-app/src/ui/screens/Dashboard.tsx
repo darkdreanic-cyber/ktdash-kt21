@@ -12,7 +12,7 @@ import { ruleset } from '../../rulesets/index.ts';
 import { notReady } from '../../rulesets/loadout.ts';
 import { newGame, type Pair } from '../../rulesets/start.ts';
 import { kt18BrokenCheck, kt18PlayOn, kt18ResolveInjury, kt18Rounds } from '../../rulesets/kt18/index.ts';
-import { kt24CountedGrade, kt24CpWaiting, kt24SetInitiative, kt24SetKillGrade } from '../../rulesets/kt24/game.ts';
+import { kt24CountedGrade, kt24CpWaiting, kt24LeftReady, kt24PloyBarred, kt24SetInitiative, kt24SetKillGrade } from '../../rulesets/kt24/game.ts';
 import { ROOT } from '../../site.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
@@ -203,6 +203,12 @@ function Tracker({ match }: { match: MatchState }) {
     const { team: t, pack: p } = sides[x];
     return t && p && teamKey(p.id, t.id);
   };
+  const nextPhase = () => {
+    const left = match.edition === 'kt24' ? kt24LeftReady(match) : 0;
+    const ends = match.turn >= rs.maxTurns ? 'the battle' : `turning point ${match.turn}`;
+    if (left > 0 && !confirm(`${left} ${left === 1 ? 'operative has' : 'operatives have'} not been activated. End ${ends}?`)) return;
+    apply((m) => rs.nextPhase(m));
+  };
   const leave = () => {
     close();
     go({ edition: match.edition, page: 'dashboard' });
@@ -254,7 +260,7 @@ function Tracker({ match }: { match: MatchState }) {
       </div>
       <div className="d-flex flex-wrap align-items-center gap-2 p-1">
         <span className="h5 cinzel m-0">{match.finished ? 'Battle Over' : match.turn === 0 ? 'Setup' : match.phase}</span>
-        {!match.finished && <Button kind={cpWaiting ? undefined : 'primary'} onClick={() => apply((m) => rs.nextPhase(m))}>{match.turn === 0 ? 'Begin Battle' : <>Next Phase <Icon name="arrow-right" /></>}</Button>}
+        {!match.finished && <Button kind={cpWaiting ? undefined : 'primary'} onClick={nextPhase}>{match.turn === 0 ? 'Begin Battle' : <>Next Phase <Icon name="arrow-right" /></>}</Button>}
         <Button onClick={undo} disabled={!past.length} title="Undo"><Icon name="undo-alt" /><span className="visually-hidden">Undo</span></Button>
         <Button onClick={redo} disabled={!future.length} title="Redo"><Icon name="redo-alt" /><span className="visually-hidden">Redo</span></Button>
         <div className="d-flex flex-wrap align-items-center gap-2">
@@ -391,10 +397,11 @@ function Ploys({ match, side, team }: { match: MatchState; side: Side; team: Any
     <PloyColumns team={team}>
       {(p) => {
         const used = ployUsed(match, side, p.id);
+        const barred = !used && match.edition === 'kt24' ? kt24PloyBarred(match, side, p) : undefined;
         return (
           <RuleEntry
             key={p.id} name={p.name} text={p.text}
-            right={<Button small kind="primary" className="my-1 text-nowrap" disabled={used || s.cp < p.cp} onClick={() => apply((m) => spendPloy(m, side, p))}>{used ? 'Used' : `Use (${p.cp} CP)`}</Button>}
+            right={<Button small kind="primary" className="my-1 text-nowrap" disabled={used || !!barred || s.cp < p.cp} onClick={() => apply((m) => spendPloy(m, side, p))}>{used ? 'Used' : barred ?? `Use (${p.cp} CP)`}</Button>}
           />
         );
       }}
