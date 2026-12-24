@@ -382,6 +382,67 @@ body:has(dialog[open]) {
 	width: 4rem;
 	height: 4rem;
 }
+/* A paint as Stahly's plate of nine raised tiles; src/data/paints/plate.ts works out the colours. One element: the tiles are its
+   background, repeated every --p px. A tile is --t px, a groove 2. Whole pixels: 38 and not 38.4, the rest is margin */
+.kt-swatch.kt-plate {
+	--t: 10px;
+	--p: 12px;
+	--o: -1px;
+	--i: 1px;
+	position: relative;
+	width: 38px;
+	height: 38px;
+	margin: 0.2px;
+	background-color: var(--f);
+	background-image: linear-gradient(90deg, var(--g) 2px, transparent 2px), linear-gradient(var(--g) 2px, transparent 2px);
+	background-position: var(--o) var(--o);
+	background-size: var(--p) var(--p);
+	/* The rim once more: with the page at 110 or 150% the border gets thinner than its room, and a tenth tile would show beside it */
+	box-shadow: inset 0 0 0 1px var(--g);
+}
+.kt-swatch.kt-plate.kt-large {
+	--t: 18px;
+	--p: 20px;
+	--o: 0px;
+	--i: 2px;
+	width: 64px;
+	height: 64px;
+	margin: 0;
+}
+/* A metallic: each tile fades from its upper left corner to the paint's own colour, with a light line on its upper and left edge */
+.kt-swatch.kt-metal {
+	background-image: linear-gradient(90deg, var(--g) 2px, transparent 2px), linear-gradient(var(--g) 2px, transparent 2px),
+		linear-gradient(90deg, var(--e) 1px, transparent 1px), linear-gradient(var(--e) 1px, transparent 1px),
+		linear-gradient(135deg, var(--s), var(--f) calc(var(--t) * 0.82));
+	background-position: var(--o) var(--o), var(--o) var(--o), var(--i) var(--i), var(--i) var(--i), var(--i) var(--i);
+}
+/* A shade or one-coat paint pulls away from the middle of a tile; an ink from its rim */
+.kt-swatch.kt-wash {
+	background-image: linear-gradient(90deg, var(--g) 2px, transparent 2px), linear-gradient(var(--g) 2px, transparent 2px),
+		radial-gradient(circle calc(var(--t) / 2) at calc(var(--t) / 2) calc(var(--t) / 2), var(--a), var(--f) var(--m), var(--c) 100%);
+	background-position: var(--o) var(--o), var(--o) var(--o), var(--i) var(--i);
+}
+/* The grain: light and dark specks in the paint's own colours, cut out by one picture of noise (scripts/plate-noise.ts) */
+:root {
+	--kt-noise: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAABQBJREFUeNo1lU/oJcURxz8909Mzr9+fHl2j4EEnbvSQHHYiIbCnjMLKgoqtYAgiMnGzCMbDRALxEpzDgvGUcfeSBEJeDrL+OTgIghdxQEJuMhfxkMuDkJMgre7qHgLrq57fPh5Dz3RV9beqvvVtNHRtlpLuAAPduAG2n0MNuOvyANIp5TfsKWDVdi/+f8Jks93hNpBdYajdFrpr3fNc56vM0owjd7TZnvjz/5YYbG0CTH3OuRDoTI1blfkK1yYPo6PlCDypZCUwYnhq2rJe1TMVvhAs0XJvJNgP8PEtEdeGn8IK7By/zTGOik9HCaZpxBHVTQculuDpShgMIUZgVakBaPm1w1CyD4Y3ZZM1ZbbGwinupc6A7mh4KCDMipvD7QmrV/arMw1y3FjfMF03/kSS2MI5QfAKeoqwMlTGejNeuPs2vRf0aaj4r/ipk+Q+IwxSaXkd5itYCvz0hKMQi/156MIvmP7h02EwTZnMnYClXDGRvtBo7lwF6SXzTnG75IXq7Wss4a2g1+vGQ1XENB4+dqXxcvyasuNHSWAgJ2jloSF5JlKjXKHbhGAkSCklnWW3Dxczz65KWtoI+Q+/InAjYV1IxECRDTjlKprIJCj2sSVduXJUsgp0lPVCFTkyeRR4Wzo5pOrcIdTvL3sVFS0fwl9zmOyXcC32E4Z/TmNzP3+zKP6VxGOq9H7UW9D/j2+rgiw9fbHMaE2+hhwuKOkmbijPw2Uy+ko+K+VI9LVAYVpzpFFfCjGXxMywN6dINV0qJcgi8pijz3excR8End6XwlM0m0gbydgsEHtp6BDrzTBy8mttBDsq8GUcFbXQiodA/xyrMwOj/pqMma1nzHkQ03v44xIXp12HY1ooiWt6NAc3VswUrARiEznAD4viwCBE/6basUmjQ7ab/oTtXmpeZ38L1bhLJB+fHUgkjxFcpeJw0mbFIKnV3TIEncPuspIKl/RShJuUIaMgT3dWiOK4i5fWpIbwFbW4dsO2pbdoo6UXjvLy0K6OdSkb1fR75yNpWel2fSI/iu6CfIruYshhEBKFz6BqeEPgNCZuVDJyDdjYgKSHHobmOE99g2kJPXYQLsVx6yz1Urek9LWtYB69eSq2tuTvz2DDyZFBMz+9S+JaCymSLPUp6Z/h1ShuR+p/d9rzDcl77a1Chv3JHMtusTjL2Gzc3FL+RwUIQ7AUQTsRXHtzffUd6mmWtCsjxGttQSU1ONyijCoZrS8pNBvXbaNw18Zxhi5c14+wTkf45HV4uXAzej6WgNNQRX7l0tiBaYRLNWt+6StJ38rfa5FEttQ+geuxKj9jnbNB38NZBMfGg82jIp5vIBxEMPPHpPTblGWeSfTpqDX1yXi6tWTvKDXraDAtsh3kOQbIC4589dCapUihHfO2ieGyIDIYZ4NNX/UztA+YpRYSWLFTsUeHiL7Ak+SicFwNH+F4DWpFj49G6VW+tsucOP0Q/KV+PFLQw8dN82495CX8GJ7lOWGTJzMYr6zCbXOyIQ5SoriCX3IoSLOalddtQNtL8DuRhnO0VKJS1G1TU+ax9rWQHOtImYQYBXx6cpWc3H1GLUqnxpq1rJPfChV0JGRUm4DSe4wcvg/9hLnRgW3iHWjFdkBXVEUbApmSe6eA3SPV1idMQ5fSjNBOzS2Kcmf4/bghIU1JeBZSe5TZhWwb3JlJ7jw4W+92L2YW2iA6+YUwSYX+e1RON77q15quAAAAAElFTkSuQmCC");
+}
+@supports (mask-image: none) or (-webkit-mask-image: none) {
+	.kt-grain::before, .kt-grain::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: var(--b);
+		opacity: var(--hi);
+		-webkit-mask-image: var(--kt-noise);
+		mask-image: var(--kt-noise);
+	}
+	.kt-grain::after {
+		background: var(--g);
+		opacity: var(--lo);
+		-webkit-mask-position: 33px 47px;
+		mask-position: 33px 47px;
+	}
+}
 .kt-strip {
 	display: flex;
 	background: #333;

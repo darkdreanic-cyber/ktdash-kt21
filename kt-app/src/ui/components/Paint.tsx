@@ -1,11 +1,13 @@
 // Building blocks of the painting pages: swatches, the palette bar, the paint picker, Find Similar Paint and the painting guide.
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { colourFamily, inkOn } from '../../core/colour.ts';
 import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep, type PaintType } from '../../core/paint.ts';
 import { alternatives, type Alternative } from '../../data/paints/alternatives.ts';
 import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
+import { plateOf } from '../../data/paints/plate.ts';
 import type { Photo } from '../../data/presets/photos.ts';
 import { ROOT } from '../../site.ts';
+import { useTiles } from '../../store/settings.ts';
 import { Badge, Button, Checkbox, Icon, Modal, Select, TextInput, cx } from './ui.tsx';
 
 /** Lower case without accents and apostrophes, so "vashya" finds "Vash'ya". */
@@ -50,8 +52,17 @@ export function paintFill(p: Paint | undefined, direction = '135deg'): string {
   return p.tones ? `linear-gradient(${direction}, ${p.tones[0]} 10%, ${p.hex}, ${p.tones[1]} 90%)` : p.hex;
 }
 
-/** The box of colour of a paint, or side by side those of a mix. A saved scheme can hold a paint that is gone: its place stays empty. */
-export function PaintSwatch({ paints, className }: { paints: (Paint | undefined)[]; className?: string }) {
+/**
+ * The box of colour of a paint, or side by side those of a mix. A saved scheme can hold a paint that is gone: its place stays empty.
+ * `tiles`: draw one paint as a plate of raised tiles, unless that is switched off. Only for a box of 38 px or more: in a smaller one
+ * nine tiles cannot be read.
+ */
+export function PaintSwatch({ paints, className, tiles }: { paints: (Paint | undefined)[]; className?: string; tiles?: boolean }) {
+  const on = useTiles();
+  if (tiles && on && paints.length === 1 && paints[0]) {
+    const { kind, grain, style } = plateOf(paints[0]);
+    return <span className={cx('kt-swatch kt-plate', kind !== 'paint' && `kt-${kind}`, grain && 'kt-grain', className)} style={style as CSSProperties} aria-hidden="true" />;
+  }
   const hexes = paints.map((p) => p?.hex ?? 'transparent');
   const fill = paints.length === 1 ? paintFill(paints[0]) : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`;
   return <span className={cx('kt-swatch', className)} style={{ background: fill }} aria-hidden="true" />;
@@ -60,8 +71,8 @@ export function PaintSwatch({ paints, className }: { paints: (Paint | undefined)
 type StepPaints = Pick<PaintStep, 'paintId' | 'mix'>;
 
 /** The colour of a step's paint, or those of its mix. */
-export function StepSwatch({ step, className }: { step: StepPaints; className?: string }) {
-  return <PaintSwatch paints={paintsOf(step).map(paintById)} className={className} />;
+export function StepSwatch({ step, className, tiles }: { step: StepPaints; className?: string; tiles?: boolean }) {
+  return <PaintSwatch paints={paintsOf(step).map(paintById)} className={className} tiles={tiles} />;
 }
 
 /** "Mephiston Red + Abaddon Black", each with its range; with `kind` also the type where it matters, with `tags` always. */
@@ -310,7 +321,7 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
       <div className="kt-paints p-1">
         {found.slice(0, limit).map((p) => (
           <button key={p.id} type="button" className={cx('kt-plain kt-paint', picked.includes(p.id) && 'kt-picked')} title={`${verb} ${p.name}`} onClick={() => onPick(p)}>
-            <PaintSwatch paints={[p]} />
+            <PaintSwatch paints={[p]} tiles />
             <span><strong>{p.name}</strong><br /><PaintTags paint={p} /></span>
           </button>
         ))}
@@ -374,7 +385,7 @@ export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Pain
 export function PaintHead({ paint, children }: { paint: Paint; children?: ReactNode }) {
   return (
     <div className="d-flex align-items-center gap-2 p-1">
-      <PaintSwatch paints={[paint]} className="kt-large" />
+      <PaintSwatch paints={[paint]} className="kt-large" tiles />
       <div><strong>{paint.name}</strong> <span className="small greytext">{paint.hex.toUpperCase()}</span><br /><PaintTags paint={paint} />{children}</div>
     </div>
   );

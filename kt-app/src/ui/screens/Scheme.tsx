@@ -168,7 +168,7 @@ function ZoneCard(props: {
               return (
                 <li key={s.id}>
                   <button type="button" className="kt-plain kt-step" title="Technique, note and paint of this step" onClick={() => props.onOpen('step', s.id)}>
-                    <StepSwatch step={s} />
+                    <StepSwatch step={s} tiles />
                     <span>
                       <StepNames step={s} tags={!s.mix} />
                       {(s.techniques.length > 0 || s.note) && (
