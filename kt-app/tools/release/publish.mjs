@@ -11,7 +11,7 @@ const OPTIONS = {
   branch: { type: 'string' }, id: { type: 'string' }, commit: { type: 'string' }, 'merge-message': { type: 'string' },
   changelog: { type: 'string' }, 'release-name': { type: 'string' }, trailer: { type: 'string' }, worktree: { type: 'string' },
   'expect-tests': { type: 'string' }, 'expect-cache': { type: 'string' }, repo: { type: 'string' },
-  publish: { type: 'boolean', default: false }, offline: { type: 'boolean', default: false },
+  publish: { type: 'boolean', default: false }, offline: { type: 'boolean', default: false }, date: { type: 'string' },
 };
 const BACKUPS = ['backup', 'disk'];
 /** The two GitHub runs of a push to main, by the names GitHub gives them */
@@ -40,14 +40,20 @@ export function testCount(output) {
   return all.length ? Number(all.at(-1)[1]) : null;
 }
 export const cacheName = (sw) => sw.match(/var CACHE = '([^']+)';/)?.[1] ?? null;
-/** The ids of the two runs in the answer of `gh run list`, for this commit only: { check, pages }, or null while one is missing */
+/**
+ * The ids of the two runs in the answer of `gh run list`, for this commit only: { check, pages }, or null while one is missing.
+ * For the pages run GitHub's workflowName is "pages-build-deployment" and its name "pages build and deployment", so either field counts.
+ */
 export function pickRuns(list, commit) {
-  const id = (name) => list.find((r) => r.workflowName === name && r.headSha === commit)?.databaseId;
+  const id = (name) => list.find((r) => (r?.workflowName === name || r?.name === name) && r.headSha === commit)?.databaseId;
   const found = { check: id(RUNS.check), pages: id(RUNS.pages) };
   return found.check && found.pages ? found : null;
 }
+// A day is a Date at midnight UTC, and is always read and written in UTC: Node does not know this PC's time zone
+const longDay = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const isoDay = (date) => date.toISOString().slice(0, 10);
 export function changelogLine(text, releaseName, date) {
-  const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const day = longDay(date);
   return `- **${day}${releaseName ? `, ${releaseName}` : ''}:** ${text}`;
 }
 /** The changelog with the line above its newest entry, or null when it has no entry to go above */
@@ -122,7 +128,7 @@ async function release(argv) {
 
   try {
     // 1. Everything is as expected before anything is touched
-    const { before, tip } = preflight();
+    const { before, tip, day } = preflight();
     state.before = before; state.tip = tip;
     await look();
     say(`1. ${repo} is clean, on main at ${short(before)}, the same as origin; ${o.branch} is at ${short(tip)}`);
@@ -171,12 +177,13 @@ async function release(argv) {
     if (stray.length) stop(`Files outside app/ and sw.js changed during the checks and the build: ${stray.map((c) => c.slice(3)).join(', ')}.`);
     say(`8. Only app/ and sw.js changed (${built.length} files)`);
 
-    const entry = changelogLine(o.changelog, o['release-name'], new Date());
+    const entry = changelogLine(o.changelog, o['release-name'], new Date(day));
     const facts = { id: o.id, mode: o.publish ? 'publish' : 'rehearsal', mergeCommit: merge, releaseCommit: null, tests, cache, files, links, runs: null, left: [] };
 
     if (!o.publish) {
       if (!withLine(readFileSync(join(repo, 'CHANGELOG.md'), 'utf8'), entry)) stop('CHANGELOG.md has no entry to put the new line above.');
-      say(`\nWith --publish this would be committed as "Rebuild the site for ${o.id}":`);
+      say(`\nmerged as: ${subject(merge)}`);
+      say(`With --publish this would be committed as "Rebuild the site for ${o.id}":`);
       for (const c of [...built, ' M CHANGELOG.md']) say(`  ${c}`);
       say(`with this line in CHANGELOG.md:\n  ${entry}`);
       say(`and pushed: main to origin, then all branches to ${backups().join(' and ') || 'no other remote'}.\n`);
@@ -205,6 +212,7 @@ async function release(argv) {
     if (changes().length) stop(`The checkout is not clean after the commit: ${changes().map((c) => c.slice(3)).join(', ')}.`);
     if (line('rev-list', '--first-parent', `${before}..refs/heads/main`) !== `${rebuilt}\n${merge}`) stop('main does not hold exactly the merge and the rebuild on top of what was live.');
     say(`9. Committed as ${short(rebuilt)}`);
+    say(`   with this line in CHANGELOG.md:\n  ${entry}`);
 
     // 10. Asked first with --dry-run, so that a remote that would refuse stops the release while nothing is out
     const out = `${rebuilt}:refs/heads/main`;
@@ -222,6 +230,7 @@ async function release(argv) {
     }
     for (const r of backups()) git('push', r, '--all');
     say(`10. Pushed main to origin${backups().length ? `, all branches to ${backups().join(' and ')}` : ''}`);
+    await look(); // a Ctrl+C during the push is answered here: with --offline nothing further down listens
 
     // 11 and 12.
     if (o.offline) say('11. and 12. Skipped (--offline): the GitHub runs and the live site were not looked at');
@@ -307,7 +316,44 @@ async function release(argv) {
     if (inTheWay.length) stop(`The branch brings files that are already in ${repo} and not in git, and the merge would overwrite them: ${inTheWay.slice(0, 5).join(', ')}.`);
     if (names('diff', '--name-only', '-z', `${before}...${tip}`, '--', 'kt-app/package-lock.json').length) stop('The branch changes package-lock.json, and this script does not install packages: publish it by hand.');
     checkWorktree();
-    return { before, tip };
+    return { before, tip, day: releaseDay() };
+  }
+
+  /** Today by git's clock, in the PC's own time zone (node does not know it): git ends its identity with the seconds and the zone. */
+  function today() {
+    // Either of these would have git answer for another zone or another moment
+    const own = { ...env };
+    delete own.TZ;
+    delete own.GIT_COMMITTER_DATE;
+    const r = run('git', ['var', 'GIT_COMMITTER_IDENT'], { env: own });
+    const [, seconds, sign, hours, minutes] = r.out.match(/ (\d+) ([+-])(\d\d)(\d\d)\s*$/) ?? stop(`git did not say what day it is: ${r.err || 'no reason given'}.`);
+    const zone = (sign === '-' ? -1 : 1) * (hours * 3600 + minutes * 60);
+    return isoDay(new Date((Number(seconds) + zone) * 1000));
+  }
+
+  /** The day of the new changelog line, as YYYY-MM-DD: --date, or else today, and never before the newest line's */
+  function releaseDay() {
+    const now = today();
+    const tomorrow = isoDay(new Date(Date.parse(now) + 86_400_000));
+    const log = join(repo, 'CHANGELOG.md');
+    const text = existsSync(log) ? readFileSync(log, 'utf8') : '';
+    // The newest line is the one the new line goes above, as in withLine(). Without one there is nothing to compare with
+    const at = text.search(/^- \*\*/m);
+    let newest = null;
+    if (at >= 0) {
+      const first = text.slice(at).split('\n')[0];
+      const written = first.match(/^- \*\*(\d{1,2} [A-Z][a-z]+ \d{4})/)?.[1];
+      const date = new Date(`${written} UTC`);
+      const named = `"${first.slice(0, 60).trim()}"`;
+      // A day that does not exist, such as 31 February, does not print back the same
+      if (!written || Number.isNaN(date.getTime()) || longDay(date) !== written) stop(`The newest line of CHANGELOG.md has no date that can be read: ${named}. Mend it first.`);
+      newest = isoDay(date);
+      if (newest > tomorrow) stop(`The newest line of CHANGELOG.md is more than one day after today (${now}): ${named}. Mend it first.`);
+    }
+    if (!o.date) return newest > now ? newest : now;
+    if (newest && o.date < newest) stop(`--date ${o.date} is before the newest line of CHANGELOG.md, of ${newest}.`);
+    if (o.date > tomorrow) stop(`--date ${o.date} is more than one day after today, ${now}.`);
+    return o.date;
   }
 
   function worktrees() {
@@ -392,14 +438,22 @@ async function release(argv) {
   }
 
   function gh(...args) { return run('gh', args, { timeout: 60_000 }); }
+  /** The answer of gh as data, when it is what was asked for, or else null: then it counts as not read, and is asked again */
+  function answered(text, fits) {
+    try {
+      const data = JSON.parse(text);
+      return fits(data) ? data : null;
+    } catch { return null; }
+  }
 
   async function waitForRuns(repository, commit) {
     let runs = null, err = null;
     for (const end = Date.now() + 4 * 60 * 1000; ; wait(10)) {
       await look();
-      const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,headSha');
-      err = r.ok ? null : r.err;
-      if (r.ok) runs = pickRuns(JSON.parse(r.out), commit);
+      const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,name,headSha');
+      const list = r.ok ? answered(r.out, Array.isArray) : null;
+      err = !r.ok ? r.err || 'gh gave no reason' : list ? null : 'the answer of gh was not a list of runs';
+      if (list) runs = pickRuns(list, commit);
       if (runs) break;
       if (Date.now() + 10_000 > end) {
         stop(err ? `For four minutes GitHub's list of runs could not be read (${err}), so it is not known whether the runs passed.`
@@ -413,10 +467,14 @@ async function release(argv) {
         if (run('gh', ['run', 'watch', String(id), '--repo', repository, '--exit-status', '--interval', '10'], { timeout: Math.max(1000, end - Date.now()) }).ok) break;
         // The run failed, or only the watching did: ask what GitHub itself says
         const r = gh('run', 'view', String(id), '--repo', repository, '--json', 'status,conclusion');
-        const { status, conclusion } = r.ok ? JSON.parse(r.out) : {};
-        if (status === 'completed' && conclusion === 'success') break;
-        if (status === 'completed') stop(`${what} did not pass: GitHub calls it "${conclusion}".`);
-        if (Date.now() + 10_000 > end) stop(`${what} was not seen to end within twenty minutes (${r.ok ? `GitHub calls it "${status}"` : `GitHub could not be asked: ${r.err}`}). It may still pass.`);
+        // A run that has ended has a conclusion: without one the answer is not what was asked for
+        const seen = r.ok ? answered(r.out, (v) => Boolean(v?.status && (v.status !== 'completed' || v.conclusion))) : null;
+        if (seen?.status === 'completed' && seen.conclusion === 'success') break;
+        if (seen?.status === 'completed') stop(`${what} did not pass: GitHub calls it "${seen.conclusion}".`);
+        if (Date.now() + 10_000 > end) {
+          const why = !r.ok ? `GitHub could not be asked: ${r.err || 'gh gave no reason'}` : seen ? `GitHub calls it "${seen.status}"` : 'the answer of gh could not be read';
+          stop(`${what} was not seen to end within twenty minutes (${why}). It may still pass.`);
+        }
       }
     }
     return runs;
@@ -482,6 +540,11 @@ function readOptions(argv) {
   shape('id', /^WP-\d+[a-z]?$/, 'the id of one package, such as WP-44');
   shape('branch', /^wp\/[\w.-]+$/, 'the branch of a package, such as wp/WP-44-publish-script');
   if (!o.branch.startsWith(`wp/${o.id}-`)) stop(`${o.branch} is not a branch of ${o.id}.`);
+  if (o.date !== undefined) {
+    const date = new Date(o.date);
+    // An invalid date has no toISOString, and a day such as 30 February is taken for one in March
+    if (Number.isNaN(date.getTime()) || isoDay(date) !== o.date) stop(`--date must be a day written YYYY-MM-DD, not "${o.date}".`);
+  }
   shape('commit', /^[0-9a-f]{7,40}$/i, 'the reviewed commit, at least seven of its characters');
   shape('expect-tests', /^[1-9]\d*$/, 'a number');
   shape('expect-cache', /^ktdash21-[0-9a-f]{12}$/, 'a cache name, such as ktdash21-0123456789ab');

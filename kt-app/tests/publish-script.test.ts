@@ -103,12 +103,14 @@ interface Meanwhile {
   gone?: { file: string; waits: number };
   /** Stands in for GitHub and the live site: what each question gets, one answer after another, the last one again and again */
   online?: { ask?: string[]; list?: string[]; watch?: string[]; view?: string[]; site?: string[] };
+  /** What git's clock says, in every case: without it, half past midnight on 25 December 2026, seven hours behind UTC */
+  clock?: { seconds?: number; zone?: string };
 }
 const MEANWHILE = String.raw`
 import cp from 'node:child_process';
 import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-const { events = [], gone, online, npm } = JSON.parse(process.env.MEANWHILE);
+const { events = [], gone, online, npm, clock = {} } = JSON.parse(process.env.MEANWHILE);
 // npm takes most of a case's time to start, and only says which line of package.json to run
 const scripts = { 'npm run check': 'check', 'npm test': 'test', 'npm run build:site': 'build', 'npm run check:sw': 'sw' };
 const real = cp.spawnSync;
@@ -121,18 +123,26 @@ function stranger(file, args, cwd) {
   const a = answer(kind);
   appendFileSync(process.env.FAKE_LOG, kind + ' ' + a + '\n');
   if (a === 'error') return fails('no network');
+  if (a.startsWith('raw:')) return says(a.slice(4)); // exit 0, and this text for an answer
   if (kind === 'ask') return says('[]');
+  // Only the fields named after --json, as the real gh does
+  const fields = args[args.indexOf('--json') + 1]?.split(',') ?? [];
+  const only = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => fields.includes(k)));
   if (kind === 'list') {
     const headSha = args[args.indexOf('--commit') + 1];
-    const both = [{ workflowName: 'check', databaseId: 11, headSha }, { workflowName: 'pages build and deployment', databaseId: 12, headSha }];
-    return says(JSON.stringify(a === 'both' ? both : []));
+    // 'both': the names as GitHub gave them on 24 Dec 2026. 'old names' and 'other names': the pages run is named by one field only, or by neither
+    const [workflowName, name] = { 'old names': ['pages build and deployment', 'another'], 'other names': ['pages-build-deployment', 'another'] }[a] ?? ['pages-build-deployment', 'pages build and deployment'];
+    const both = [{ workflowName: 'check', name: 'check', databaseId: 11, headSha }, { workflowName, name, databaseId: 12, headSha }];
+    return says(JSON.stringify(a === 'none' ? [] : both.map(only)));
   }
   if (kind === 'watch') return says('');
-  if (kind === 'view') { const [status, conclusion = ''] = a.split(' '); return says(JSON.stringify({ status, conclusion })); }
+  if (kind === 'view') { const [status, conclusion = ''] = a.split(' '); return says(JSON.stringify(only({ status, conclusion }))); }
   return says(a === 'new' ? readFileSync(cwd + '/sw.js', 'utf8') : "var CACHE = 'ktdash21-000000000000';");
 }
 cp.spawnSync = (file, args, opts) => {
   const command = [file, ...args].join(' ');
+  // Whether each command ran hidden, in a file of its own: the lines of FAKE_LOG are compared exactly
+  appendFileSync(process.env.FAKE_LOG + '.hidden', JSON.stringify([command, opts.windowsHide]) + '\n');
   for (const e of events.filter((e) => !e.done && command.startsWith(e.before))) {
     e.done = true;
     for (const [name, text] of Object.entries(e.write ?? {})) writeFileSync(name, text);
@@ -143,6 +153,9 @@ cp.spawnSync = (file, args, opts) => {
     if (e.press) process.emit('SIGINT');
   }
   if (file === 'gh' || file === 'curl') return stranger(file, args, opts.cwd);
+  // The real clock is never read: this file runs in every release, also when node and git name different days. Like git, it answers in UTC when TZ is set
+  const { seconds = 1798183800, zone = '-0700' } = clock;
+  if (command === 'git var GIT_COMMITTER_IDENT') return says('Stand-in <stand-in@example.invalid> ' + seconds + ' ' + (opts.env.TZ === undefined ? zone : '+0000') + '\n');
   if (online && command === 'git remote get-url origin') return says('https://github.com/Stand-In/site.git');
   if (!npm && scripts[command]) return real(process.execPath, ['fake.mjs', scripts[command]], { ...opts, shell: false });
   return real(file, args, opts);
@@ -187,6 +200,7 @@ async function place(): Promise<Place> {
   await cp(template, dir, { recursive: true });
   const p = { dir, repo: join(dir, 'repo'), log: join(dir, 'log.txt'), worktree: join(dir, 'wt-90') };
   writeFileSync(p.log, '');
+  writeFileSync(`${p.log}.hidden`, '');
   await gitAside(p.repo, 'worktree', 'add', '-q', p.worktree, BRANCH);
   await gitAside(p.repo, 'worktree', 'add', '-q', join(dir, 'wt-91'), OTHER);
   put(p.worktree, { 'node_modules/x.js': '' });
@@ -223,11 +237,11 @@ async function picture(p: Place) {
 
 interface Result { code: number | null; out: string; err: string; ran: string[] }
 const ARGS = ['--branch', BRANCH, '--id', ID, '--merge-message', 'The package, "in the user\'s terms" (WP-90)', '--changelog', 'A $new & <better> thing.'];
-function publish(p: Place, args: string[] = [], ask: Record<string, unknown> = {}, meanwhile: Meanwhile = {}): Promise<Result> {
+function publish(p: Place, args: string[] = [], ask: Record<string, unknown> = {}, meanwhile: Meanwhile = {}, more: Record<string, string> = {}): Promise<Result> {
   return new Promise((done, fail) => {
     const offline = meanwhile.online ? [] : ['--offline'];
     const child = spawn(process.execPath, ['--import', pathToFileURL(join(base, 'meanwhile.mjs')).href, SCRIPT, '--repo', p.repo, ...ARGS, ...offline, ...args],
-      { cwd: p.dir, env: { ...env, FAKE: JSON.stringify(ask), FAKE_LOG: p.log, MEANWHILE: JSON.stringify(meanwhile) } });
+      { cwd: p.dir, env: { ...env, ...more, FAKE: JSON.stringify(ask), FAKE_LOG: p.log, MEANWHILE: JSON.stringify(meanwhile) } });
     let out = '', err = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { err += d; });
@@ -265,6 +279,8 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.match(facts.cache, /^ktdash21-[0-9a-f]{12}$/);
     assert.deepEqual({ ...facts, mergeCommit: '', cache: '' }, { id: ID, mode: 'rehearsal', mergeCommit: '', releaseCommit: null, tests: 5, cache: '', files: 3, links: 7, runs: null, left: [] });
     assert.match(r.out, /Without --expect-cache nothing was compared/);
+    assert.match(r.out, /^merged as: The package, "in the user's terms" \(WP-90\)\nWith --publish this would be committed as /m);
+    assert.match(r.out, /with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026:\*\* A \$new & <better> thing\.\n/);
   });
 
   test('a dirty checkout stops it, whatever kind of work is open there', async () => {
@@ -384,9 +400,10 @@ describe('the publish script', { concurrency: 10 }, () => {
     const changed = git(p.repo, 'diff', '--name-only', '--no-renames', facts.mergeCommit, facts.releaseCommit).split('\n');
     assert.ok(changed.includes('sw.js') && changed.includes('CHANGELOG.md') && changed.every((f) => /^(app\/.*|sw\.js|CHANGELOG\.md)$/.test(f)), changed.join());
     assert.match(readFileSync(join(p.repo, 'CHANGELOG.md'), 'utf8'),
-      /^# Changelog\n\nNewest first\.\n\n- \*\*\d{1,2} [A-Z][a-z]+ \d{4}, third release:\*\* A \$new & <better> thing\.\n- \*\*1 May 2026, second release:\*\* Two\.\n- \*\*1 May 2026:\*\* One\.\n$/);
+      /^# Changelog\n\nNewest first\.\n\n- \*\*25 December 2026, third release:\*\* A \$new & <better> thing\.\n- \*\*1 May 2026, second release:\*\* Two\.\n- \*\*1 May 2026:\*\* One\.\n$/);
     assert.equal(git(p.repo, 'status', '--porcelain'), '');
     assert.match(r.out, /Skipped \(--offline\)/);
+    assert.match(r.out, /9\. Committed as [0-9a-f]{7}\n {3}with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026, third release:\*\* A \$new & <better> thing\.\n/);
   });
 
   test('--publish removes the named worktree and branch and nothing else', async () => {
@@ -613,6 +630,136 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.equal(existsSync(p.worktree), false);
   });
 
+  // ---- What the script's steps are built on ----
+
+  test('the commands that take long can be reached by Ctrl+C, the real push cannot', async () => {
+    const p = await place();
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree]);
+    assert.equal(r.code, 0, r.out + r.err);
+    const all: [string, boolean][] = readFileSync(`${p.log}.hidden`, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    const hidden = (start: string) => all.filter(([command]) => command.startsWith(start)).map(([, h]) => h);
+    for (const long of ['npm ', 'git fetch', 'git push --dry-run']) {
+      assert.ok(hidden(long).length, `${long} was not run`);
+      assert.deepEqual(hidden(long), hidden(long).map(() => false), long);
+    }
+    assert.deepEqual(hidden('git push origin'), [true]);
+  });
+
+  test('the reviewed commit is what is merged, also when the branch has moved on', async () => {
+    const p = await place();
+    const before = git(p.repo, 'rev-parse', 'main');
+    const tip = git(p.repo, 'rev-parse', BRANCH);
+    const later = git(p.repo, 'commit-tree', `${BRANCH}^{tree}`, '-p', BRANCH, '-m', 'later');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git tag before', git: [['update-ref', `refs/heads/${BRANCH}`, later]] }] });
+    assert.match(r.err, /^NOT TIDIED UP\. .*holds commits that main does not have/, r.out + r.err);
+    const origin = join(p.dir, 'origin.git');
+    assert.equal(git(origin, 'log', '-1', '--format=%P', 'main^'), `${before} ${tip}`);
+  });
+
+  test('a branch on a backup that moved in the moment of its removal is not deleted', async () => {
+    const p = await place();
+    const bare = join(p.dir, 'backup.git');
+    const moved = git(bare, 'commit-tree', `${BRANCH}^{tree}`, '-p', BRANCH, '-m', 'moved');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git ls-remote backup', in: bare, git: [['update-ref', `refs/heads/${BRANCH}`, moved]] }] });
+    assert.match(r.err, /^NOT TIDIED UP\. /, r.out + r.err);
+    assert.equal(git(bare, 'rev-parse', BRANCH), moved);
+  });
+
+  test('a backup whose other branch went another way after the trial push is not forced', async () => {
+    const p = await place();
+    const bare = join(p.dir, 'backup.git');
+    const theirs = git(bare, 'commit-tree', 'main^{tree}', '-m', 'another way');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git push origin', in: bare, git: [['update-ref', `refs/heads/${OTHER}`, theirs]] }] });
+    assert.equal(git(bare, 'rev-parse', OTHER), theirs);
+    assert.equal(r.code, 1);
+    assert.match(r.err, /git push failed.*rejected.*was sent to origin/s);
+  });
+
+  /** A repository whose hook refuses every commit, so that the rebuild commit itself fails */
+  async function refusingCommits(): Promise<Place> {
+    const p = await place();
+    const hook = join(p.repo, '.git/hooks/pre-commit');
+    put(dirname(hook), { 'pre-commit': '#!/bin/sh\nexit 1\n' });
+    if (process.platform !== 'win32') execFileSync('chmod', ['+x', hook]);
+    return p;
+  }
+
+  test('a rebuild commit that fails puts CHANGELOG.md back too', async () => {
+    const p = await refusingCommits();
+    await stops(p, /^STOPPED\. Ctrl\+C was pressed\. /m, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git commit', press: true }] });
+  });
+
+  test('a CHANGELOG.md somebody wrote in that moment keeps their text, and is named', async () => {
+    const p = await refusingCommits();
+    const log = join(p.repo, 'CHANGELOG.md');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git commit', press: true, write: { [log]: 'written by somebody else\n' } }] });
+    assert.equal(r.code, 1);
+    assert.equal(readFileSync(log, 'utf8'), 'written by somebody else\n');
+    assert.match(r.err.trim().split('\n').at(-1)!, /Nothing was pushed\. .*left alone.*: CHANGELOG\.md\.$/);
+  });
+
+  // ---- The date of the changelog line. Git's clock is the stand-in's: by default 25 December 2026, half past midnight ----
+
+  /** A new newest line in the changelog, live on origin as every release is */
+  function newest(p: Place, line: string) {
+    const log = join(p.repo, 'CHANGELOG.md');
+    writeFileSync(log, readFileSync(log, 'utf8').replace('- **', `${line}\n- **`));
+    git(p.repo, 'commit', '-qam', 'A newer line');
+    git(p.repo, 'push', '-q', 'origin', 'main');
+  }
+  const dated = (r: Result, day: string) => {
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, new RegExp(`with this line in CHANGELOG\\.md:\\n {2}- \\*\\*${day}:\\*\\* A `));
+  };
+
+  test('the date is that of git\'s clock in the PC\'s own zone, whatever TZ says', async () => {
+    const r = await publish(await place(), [], {}, { clock: { seconds: 1798167600 } }, { TZ: 'Etc/GMT+7' });
+    dated(r, '24 December 2026');
+  });
+
+  test('a newest line of tomorrow gives its date to the new line, one of the day after stops it', async () => {
+    const p = await place();
+    newest(p, '- **26 December 2026:** Tomorrow.');
+    dated(await publish(p), '26 December 2026');
+    writeFileSync(p.log, ''); // what that rehearsal ran
+    newest(p, '- **27 December 2026:** Too far.');
+    for (const args of [[], ['--date', '2026-12-26']]) {
+      assert.deepEqual((await stops(p, /more than one day after today \(2026-12-25\): "- \*\*27 December 2026:\*\* Too far\./, args)).ran, []);
+    }
+  });
+
+  test('--date writes that day', async () => {
+    dated(await publish(await place(), ['--date', '2026-12-20']), '20 December 2026');
+  });
+
+  test('a --date that is no day, is before the newest line or is too far ahead stops it', async () => {
+    const p = await place();
+    for (const day of ['2026-02-30', '2026-13-01', '25.12.2026']) {
+      assert.deepEqual((await stops(p, /--date must be a day written YYYY-MM-DD/, ['--date', day])).ran, []);
+    }
+    assert.deepEqual((await stops(p, /--date 2026-04-30 is before the newest line of CHANGELOG\.md, of 2026-05-01/, ['--date', '2026-04-30'])).ran, []);
+    assert.deepEqual((await stops(p, /--date 2026-12-27 is more than one day after today, 2026-12-25/, ['--date', '2026-12-27'])).ran, []);
+  });
+
+  test('a newest line whose date cannot be read stops it, also above one that can', async () => {
+    const p = await place();
+    for (const start of ['- **December 25 2026, x:**', '- **31 February 2026:**']) {
+      newest(p, `${start} Odd.`);
+      for (const args of [[], ['--date', '2026-12-25']]) {
+        const r = await stops(p, /has no date that can be read/, args);
+        assert.ok(r.err.includes(start), r.err);
+        assert.deepEqual(r.ran, []);
+      }
+    }
+  });
+
+  test('with --offline a Ctrl+C after the release was sent is answered too', async () => {
+    const p = await place();
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git push origin', press: true }] });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /10\. Pushed .*\n\(Ctrl\+C came after the release was sent/);
+  });
+
   // ---- GitHub and the live site, played by stand-ins ----
 
   const online = (p: Place, answers: Meanwhile['online']) => publish(p, [...forReal(p), '--worktree', p.worktree], {}, { online: { ask: ['ok'], list: ['both'], watch: ['ok'], view: ['error'], site: ['new'], ...answers } });
@@ -622,6 +769,22 @@ describe('the publish script', { concurrency: 10 }, () => {
     const p = await place();
     const r = await stops(p, /gh cannot read the runs of Stand-In\/site.*no network/, [...forReal(p), '--worktree', p.worktree], {}, { online: { ask: ['error'] } });
     assert.deepEqual(r.ran, ['ask error']);
+  });
+
+  test('the pages run is found by GitHub\'s real names, and by either field alone', async () => {
+    for (const list of ['both', 'old names']) {
+      const p = await place();
+      const r = await online(p, { list: [list] });
+      assert.equal(r.code, 0, `${list}: ${r.out}${r.err}`);
+      assert.deepEqual(last(r).runs, { check: 11, pages: 12 });
+      assert.match(r.out, /11\. GitHub: check \(11\) and pages \(12\) passed\n12\. The live site shows ktdash21-.*\n13\. Removed/);
+    }
+  });
+
+  test('a run that neither field names as expected is not taken for the pages run', async () => {
+    const r = await online(await place(), { list: ['other names'] });
+    assert.equal(r.code, 1);
+    assert.match(r.err, /GitHub did not start both runs \("check" and "pages build and deployment"\)/);
   });
 
   test('a network fault while it waits for GitHub and the live site is not a failed release', async () => {
@@ -648,6 +811,29 @@ describe('the publish script', { concurrency: 10 }, () => {
       assert.match(r.err, /was sent to origin, so nothing was taken back and the tag before-WP-90 was kept/);
       assert.equal(git(p.repo, 'tag'), 'before-WP-90');
       assert.ok(existsSync(p.worktree) && git(p.repo, 'rev-parse', BRANCH));
+    }));
+  });
+
+  test('an answer of gh that is not what was asked for is asked again', async () => {
+    const p = await place();
+    const r = await online(p, { list: ['raw:<html>busy</html>', 'both'], watch: ['error'], view: ['raw:<html>busy</html>', 'completed success'] });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.deepEqual(last(r).runs, { check: 11, pages: 12 });
+  });
+
+  test('an answer of gh that stays unreadable ends in a sentence with its reason, never in a stack trace', async () => {
+    const list = /For four minutes GitHub's list of runs could not be read \(the answer of gh was not a list of runs\), so it is not known/;
+    const view = /"check" \(11\) was not seen to end within twenty minutes \(the answer of gh could not be read\)\. It may still pass/;
+    await Promise.all(([
+      ...['raw:<html>busy</html>', 'raw:', 'raw:null', 'raw:{}'].map((a) => [{ list: [a] }, list] as const),
+      ...['raw:<html>busy</html>', 'raw:', 'raw:null', 'raw:{}', 'raw:{"status":"completed"}'].map((a) => [{ watch: ['error'], view: [a] }, view] as const),
+    ]).map(async ([answers, sentence]) => {
+      const p = await place();
+      const r = await online(p, answers as unknown as Meanwhile['online']);
+      assert.equal(r.code, 1);
+      assert.match(r.err, sentence, JSON.stringify(answers));
+      assert.doesNotMatch(r.err, /undefined|unexpected|\n +at /);
+      assert.match(r.err, /was sent to origin, so nothing was taken back and the tag before-WP-90 was kept/);
     }));
   });
 
