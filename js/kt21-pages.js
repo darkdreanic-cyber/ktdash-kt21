@@ -8,6 +8,9 @@
  * one. The line on the new page, which leads back here, is kt-app/src/ui/components/OldPageLink.tsx.
  * A page opened from disk gets neither, because the new pages can't be shown from there.
  *
+ * A browser too old for the app gets none of this either (canRunApp below): for it no page is new, whatever
+ * `shipped` and the stored keys say. The old pages stay as they are, nothing is offered and nothing is stored.
+ *
  * One device can try a page before it is shipped (the trial, kept in localStorage under TRIAL_KEY: '1' or nothing).
  * A page that `canTry` lists and `shipped` does not is then new for that device, as if it were shipped, and says
  * that it is not finished. The setting that turns the trial on is built here and is in no page. It shows on
@@ -65,13 +68,33 @@
 		} catch (e) { /* storage is blocked */ }
 	}
 
+	// What the app needs of a browser and an older one lacks. All four came with Safari 15.4 (iOS and iPadOS 15.4).
+	// The app's own page asks canRunApp() too, so this is the one list. kt-app/tests/can-run-app.test.ts reads it and
+	// searches the app for anything newer: when the app comes to need more, it is added here, or that test stops it.
+	var NEEDS = ['BroadcastChannel', 'structuredClone', 'Array.prototype.at', 'HTMLDialogElement.prototype.showModal'];
+
+	// Whether this browser can run the app. In doubt it cannot: the old pages work everywhere.
+	function canRunApp() {
+		try {
+			for (var i = 0; i < NEEDS.length; i++) {
+				var found = window;
+				var names = NEEDS[i].split('.');
+				for (var j = 0; j < names.length; j++) found = found[names[j]];
+				if (typeof found !== 'function') return false;
+			}
+			return true;
+		} catch (e) {
+			return false; // a name on the way is missing
+		}
+	}
+
 	// A page that is not shipped, and that this device gets anyway because it asked
 	function onTrial(page) {
-		return shipped[page] !== true && canTry[page] === true && window.location.protocol !== 'file:' && trying();
+		return shipped[page] !== true && canTry[page] === true && window.location.protocol !== 'file:' && trying() && canRunApp();
 	}
 
 	function isNew(page) {
-		return (shipped[page] === true || onTrial(page)) && choice() !== 'old' && window.location.protocol !== 'file:';
+		return (shipped[page] === true || onTrial(page)) && choice() !== 'old' && window.location.protocol !== 'file:' && canRunApp();
 	}
 
 	// "/rules.html" or "/rules" gives "rules"; the web server answers to both
@@ -124,6 +147,7 @@
 		tryOut: tryOut,
 		onTrial: onTrial,
 		isNew: isNew,
+		canRunApp: canRunApp,
 		pageOf: pageOf,
 		appAddress: appAddress
 	};
@@ -198,7 +222,7 @@
 	}
 
 	var moved = Object.keys(shipped).some(function (p) { return shipped[p] === true || onTrial(p); });
-	if (window.document && moved && window.location.protocol !== 'file:') offer(window.document);
+	if (window.document && moved && window.location.protocol !== 'file:' && canRunApp()) offer(window.document);
 
 	// The setting of the trial. It is built here and is in no page, so nobody meets it by accident: it shows on
 	// settings.html to whoever has try=1 in the address or taps the title five times (the Home Screen app has no
@@ -259,7 +283,7 @@
 		});
 	}
 
-	if (window.document && nameOf(window.location.pathname) === 'settings' && window.location.protocol !== 'file:') offerTrial(window.document);
+	if (window.document && nameOf(window.location.pathname) === 'settings' && window.location.protocol !== 'file:' && canRunApp()) offerTrial(window.document);
 
 	var at = window.location;
 	var page = pageOf(at.pathname);
