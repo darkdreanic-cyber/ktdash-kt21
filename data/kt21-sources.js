@@ -13,6 +13,7 @@ window.KT21SOURCES = {
  "CHAOS/CSM": "Kill Team: Compendium",
  "CHAOS/DAEM": "Kill Team: Compendium",
  "CHAOS/DG": "Kill Team: Compendium",
+ "CHAOS/FELL": "Kill Team: Gallowfall",
  "CHAOS/GPI": "Kill Team Annual 2022",
  "CHAOS/LEG": "Kill Team: Nachmund",
  "CHAOS/TS": "Kill Team: Compendium",
@@ -41,5 +42,6 @@ window.KT21SOURCES = {
  "TAU/PF": "Kill Team: Chalnath",
  "TYR/BC": "Kill Team: Compendium",
  "TYR/HF": "Kill Team: Compendium",
- "TYR/WB": "White Dwarf 472"
+ "TYR/WB": "White Dwarf 472",
+ "VOT/HKS": "Kill Team: Gallowfall"
 };

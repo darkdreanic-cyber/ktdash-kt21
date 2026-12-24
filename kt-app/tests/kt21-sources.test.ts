@@ -18,6 +18,7 @@ const BOOKS: string[] = [
   'Kill Team Annual 2022',
   'Kill Team: Chalnath',
   'Kill Team: Compendium',
+  'Kill Team: Gallowfall',
   'Kill Team: Into the Dark',
   'Kill Team: Moroch',
   'Kill Team: Nachmund',
@@ -31,11 +32,11 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
   'AEL/BOK', 'AEL/MND',
-  'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/NC',
+  'CHAOS/CULT', 'CHAOS/NC',
   'IMP/INQ', 'IMP/INTS', 'IMP/SCT', 'IMP/SFJ',
   'SPEC/ATP',
   'TYR/BBRO',
-  'VOT/HKS', 'VOT/HKY',
+  'VOT/HKY',
 ];
 
 interface Team { factionid: string; killteamid: string }
