@@ -40,9 +40,12 @@ export function testCount(output) {
   return all.length ? Number(all.at(-1)[1]) : null;
 }
 export const cacheName = (sw) => sw.match(/var CACHE = '([^']+)';/)?.[1] ?? null;
-/** The ids of the two runs in the answer of `gh run list`, for this commit only: { check, pages }, or null while one is missing */
+/**
+ * The ids of the two runs in the answer of `gh run list`, for this commit only: { check, pages }, or null while one is missing.
+ * For the pages run GitHub's workflowName is "pages-build-deployment" and its name "pages build and deployment", so either field counts.
+ */
 export function pickRuns(list, commit) {
-  const id = (name) => list.find((r) => r.workflowName === name && r.headSha === commit)?.databaseId;
+  const id = (name) => list.find((r) => (r?.workflowName === name || r?.name === name) && r.headSha === commit)?.databaseId;
   const found = { check: id(RUNS.check), pages: id(RUNS.pages) };
   return found.check && found.pages ? found : null;
 }
@@ -397,7 +400,7 @@ async function release(argv) {
     let runs = null, err = null;
     for (const end = Date.now() + 4 * 60 * 1000; ; wait(10)) {
       await look();
-      const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,headSha');
+      const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,name,headSha');
       err = r.ok ? null : r.err;
       if (r.ok) runs = pickRuns(JSON.parse(r.out), commit);
       if (runs) break;

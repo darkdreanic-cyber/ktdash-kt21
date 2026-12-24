@@ -122,13 +122,18 @@ function stranger(file, args, cwd) {
   appendFileSync(process.env.FAKE_LOG, kind + ' ' + a + '\n');
   if (a === 'error') return fails('no network');
   if (kind === 'ask') return says('[]');
+  // Only the fields named after --json, as the real gh does
+  const fields = args[args.indexOf('--json') + 1]?.split(',') ?? [];
+  const only = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => fields.includes(k)));
   if (kind === 'list') {
     const headSha = args[args.indexOf('--commit') + 1];
-    const both = [{ workflowName: 'check', databaseId: 11, headSha }, { workflowName: 'pages build and deployment', databaseId: 12, headSha }];
-    return says(JSON.stringify(a === 'both' ? both : []));
+    // 'both': the names as GitHub gave them on 24 Dec 2026. 'old names' and 'other names': the pages run is named by one field only, or by neither
+    const [workflowName, name] = { 'old names': ['pages build and deployment', 'another'], 'other names': ['pages-build-deployment', 'another'] }[a] ?? ['pages-build-deployment', 'pages build and deployment'];
+    const both = [{ workflowName: 'check', name: 'check', databaseId: 11, headSha }, { workflowName, name, databaseId: 12, headSha }];
+    return says(JSON.stringify(a === 'none' ? [] : both.map(only)));
   }
   if (kind === 'watch') return says('');
-  if (kind === 'view') { const [status, conclusion = ''] = a.split(' '); return says(JSON.stringify({ status, conclusion })); }
+  if (kind === 'view') { const [status, conclusion = ''] = a.split(' '); return says(JSON.stringify(only({ status, conclusion }))); }
   return says(a === 'new' ? readFileSync(cwd + '/sw.js', 'utf8') : "var CACHE = 'ktdash21-000000000000';");
 }
 cp.spawnSync = (file, args, opts) => {
@@ -692,6 +697,22 @@ describe('the publish script', { concurrency: 10 }, () => {
     const p = await place();
     const r = await stops(p, /gh cannot read the runs of Stand-In\/site.*no network/, [...forReal(p), '--worktree', p.worktree], {}, { online: { ask: ['error'] } });
     assert.deepEqual(r.ran, ['ask error']);
+  });
+
+  test('the pages run is found by GitHub\'s real names, and by either field alone', async () => {
+    for (const list of ['both', 'old names']) {
+      const p = await place();
+      const r = await online(p, { list: [list] });
+      assert.equal(r.code, 0, `${list}: ${r.out}${r.err}`);
+      assert.deepEqual(last(r).runs, { check: 11, pages: 12 });
+      assert.match(r.out, /11\. GitHub: check \(11\) and pages \(12\) passed\n12\. The live site shows ktdash21-.*\n13\. Removed/);
+    }
+  });
+
+  test('a run that neither field names as expected is not taken for the pages run', async () => {
+    const r = await online(await place(), { list: ['other names'] });
+    assert.equal(r.code, 1);
+    assert.match(r.err, /GitHub did not start both runs \("check" and "pages build and deployment"\)/);
   });
 
   test('a network fault while it waits for GitHub and the live site is not a failed release', async () => {
