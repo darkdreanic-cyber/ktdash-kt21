@@ -1,6 +1,6 @@
 // Non-destructive upgrades for stored records. Each record carries `edition` + `schemaVersion`.
 import { nowIso, uid, uniqueIds } from './ids.ts';
-import { SCHEME_SCHEMA_VERSION, SOURCE_KINDS, TECHNIQUES, type ColourScheme, type PaintStep, type SchemeZone } from './paint.ts';
+import { SCHEME_SCHEMA_VERSION, SOURCE_KINDS, readTechniques, type ColourScheme, type PaintStep, type SchemeZone } from './paint.ts';
 import type { AnyOperative, DataPack, Edition, MapsPack, MatchOperative, MatchState, Roster, RosterOperative } from './types.ts';
 import { DATA_SCHEMA_VERSION, EDITIONS, MATCH_SCHEMA_VERSION, ROSTER_SCHEMA_VERSION } from './types.ts';
 
@@ -30,6 +30,9 @@ const schemeSteps: Record<number, (s: ColourScheme) => ColourScheme> = {
     if (system !== undefined && system !== '40k' && system !== 'killteam') throw new MigrationError(`Unknown game system: ${String(system)}`);
     return { ...rest, ...(subfactionId && subfactionId !== s.factionId && { subfactionId }) };
   },
+  // Two joined technique tags became four. The old words are read in `readTechniques`, whatever the version, so this step only raises the
+  // version: a build from before then refuses the scheme instead of dropping the tags it does not know
+  2: (s) => s,
 };
 
 function run<T extends { schemaVersion: number }>(rec: T, target: number, steps: Record<number, (x: T) => T>, what: string): T {
@@ -316,9 +319,7 @@ export function migrateScheme(s: ColourScheme): ColourScheme {
   if (!Object.keys(SOURCE_KINDS).includes(out.source?.kind as string) || !text(out.source?.title)) delete out.source;
   const step = (p: Partial<PaintStep>): PaintStep => {
     const mix = Array.isArray(p.mix) ? p.mix.filter((m) => text(m)) : [];
-    // In the order they were saved: a recipe may name them in another order than the list. A word twice, or one that is no technique, is dropped
-    const techniques = Array.isArray(p.techniques) ? [...new Set(p.techniques)].filter((t) => TECHNIQUES.includes(t)) : [];
-    return { id: text(p.id) || uid('step'), paintId: text(p.paintId), ...(mix.length && { mix }), techniques, note: text(p.note) };
+    return { id: text(p.id) || uid('step'), paintId: text(p.paintId), ...(mix.length && { mix }), techniques: readTechniques(p.techniques), note: text(p.note) };
   };
   const zone = (z: Partial<SchemeZone>): SchemeZone => ({
     id: text(z.id) || uid('zone'), name: text(z.name) || 'Zone', steps: uniqueIds(list(z.steps).map(step).filter((p) => p.paintId)), notes: text(z.notes),

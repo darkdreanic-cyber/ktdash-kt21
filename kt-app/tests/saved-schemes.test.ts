@@ -1,7 +1,8 @@
 // What a saved colour scheme depends on, pinned as the published version has it: the ids it points at (fixtures/painting-ids.json)
 // and schemes as that version writes them (fixtures/saved-schemes.json). Both files are made by fixtures/painting-freeze.ts.
 // An id on the list may never disappear. A new one is added with `node tests/fixtures/painting-freeze.ts`, in the commit that adds it.
-// For a reviewer: `git diff main...HEAD -- tests/fixtures/painting-ids.json` shows added lines only. A removed line is an id that was published.
+// For a reviewer: `git diff main...HEAD -- tests/fixtures/painting-ids.json` shows added lines only,
+// but that the last line of a list may show as removed and added again with a comma. Any other removed line is an id that was published.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -45,7 +46,8 @@ const sameText = (after: unknown, before: unknown, where: string) => assert.equa
 
 const KEEP = 'A saved colour scheme points at this id, so it must stay. A paint that was renamed keeps its id with the old id in square brackets at the end of its line '
   + '("#7e8246 Zucchini Skin [zucchini-green]", see defineRange in src/data/paints/define.ts); one that is no longer sold gets `retired`, it is not removed. A recipe whose name '
-  + 'or source text changed keeps its id as the last argument of preset() (src/data/presets/define.ts). A subfaction that is renamed is written { id: \'old-id\', name: \'New Name\' }, and a '
+  + 'or source text changed keeps its id as the last argument of preset() (src/data/presets/define.ts). A subfaction that is renamed is written { id: \'old-id\', name: \'New Name\' }, a kill team in '
+  + 'the first list as { id: \'old-id\', name: \'New Name\', killTeam: true, like: [...] } (without the last two it loses its Kill Team mark and its links), and a '
   + 'faction keeps the id that is its second argument (src/data/factions.ts). A new id is free: run `node tests/fixtures/painting-freeze.ts` and commit the list with it.';
 
 const mark = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
@@ -92,7 +94,7 @@ test('saved schemes: every technique word a saved scheme can hold is still read 
       assert.ok(read.length > 0 && read.every((t) => today.includes(t)), `"${word}", saved by a scheme of version ${version}, is read as ${JSON.stringify(read)}. A word that is renamed or split is still read, as its new word, where migrateScheme reads a step (src/core/migrations.ts), never dropped.`);
     }
   }
-  assert.deepEqual(TECHNIQUES.filter((t) => !FROZEN.techniques[String(SCHEME_SCHEMA_VERSION)]?.includes(t)), [], 'a new word is not on the list yet: run `node tests/fixtures/painting-freeze.ts`');
+  assert.deepEqual(TECHNIQUES.filter((t) => !FROZEN.techniques[String(SCHEME_SCHEMA_VERSION)]?.includes(t)), [], 'a new word is not on the list yet: raise SCHEME_SCHEMA_VERSION first, or an older version of the app drops the word on restore without saying so; then run `node tests/fixtures/painting-freeze.ts`');
 });
 
 test('saved schemes: a step keeps its techniques in the order they were saved, without doubles and without what is no technique', () => {
@@ -133,14 +135,18 @@ test('saved schemes: each comes back key for key from a file, from the check, fr
   }
 });
 
-test('saved schemes: what differs after reading is only the order of keys, or what version 1 had', () => {
-  const differ = Object.entries(SAVED).filter(([, s]) => s.read).map(([name]) => name);
-  assert.deepEqual(differ, ['built-in-the-editor', 'version-1-recipe-that-is-gone']);
-  assert.deepEqual(SAVED['built-in-the-editor'].read, SAVED['built-in-the-editor'].saved, 'the same but for the place of `mix` in a step');
+test('saved schemes: what differs after reading is only the version, the two joined words, the order of keys, or what version 1 had', () => {
+  // Version 3 split two words on 24 Dec 2026. Written out here, not taken from the code
+  const words: Record<string, string> = { 'Wash / Recess Shade': 'Wash', 'Contrast / Slapchop': 'Contrast' };
+  for (const [name, s] of Object.entries(SAVED)) {
+    const { system: _, ...rest } = s.saved as ColourScheme & { system?: string };
+    const expected = { ...rest, schemaVersion: 3, zones: rest.zones.map((z) => ({ ...z, steps: z.steps.map((p) => ({ ...p, techniques: p.techniques.map((t) => words[t] ?? t) })) })) };
+    assert.deepEqual(s.read, expected, name);
+    // Of two the keys move, as they did before: `mix` in a step of the one, `subfactionId` in the one of version 1
+    if (!['built-in-the-editor', 'version-1-recipe-that-is-gone'].includes(name)) sameText(s.read, expected, name);
+  }
   const { saved, read } = SAVED['version-1-recipe-that-is-gone'] as { saved: ColourScheme & { system?: string }; read: ColourScheme & { system?: string } };
-  assert.deepEqual([saved.schemaVersion, saved.system, read.schemaVersion, 'system' in read], [1, '40k', 2, false]);
-  const { system: _, ...rest } = saved;
-  assert.deepEqual(read, { ...rest, schemaVersion: 2 });
+  assert.deepEqual([saved.schemaVersion, saved.system, read.schemaVersion, 'system' in read], [1, '40k', 3, false]);
   assert.equal(placeName(read), 'Chaos Space Marines: Creations of Bile');
   assert.equal(photoOf(read.presetId), undefined, 'its recipe is gone, and so is its photo');
 });

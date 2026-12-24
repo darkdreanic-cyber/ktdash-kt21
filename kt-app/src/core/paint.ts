@@ -3,7 +3,7 @@
 import { difference, lab } from './colour.ts';
 import { nowIso, uid } from './ids.ts';
 
-export const SCHEME_SCHEMA_VERSION = 2;
+export const SCHEME_SCHEMA_VERSION = 3;
 
 export type PaintRangeId =
   | 'citadel' | 'ak' | 'vallejo-model' | 'vallejo-game' | 'vallejo-air' | 'army-painter' | 'tone-pro' | 'pro-acryl' | 'scalecolor' | 'metal-alchemy'
@@ -30,10 +30,25 @@ export interface Paint {
 
 /** Technique tags for the steps of a recipe. */
 export const TECHNIQUES = [
-  'Undercoat', 'Basecoat', 'Wash / Recess Shade', 'Layer', 'Edge Highlight', 'Drybrush', 'Glaze', 'Contrast / Slapchop', 'Airbrush', 'Wet Blend', 'Stipple',
+  'Undercoat', 'Basecoat', 'Wash', 'Recess Shade', 'Layer', 'Edge Highlight', 'Drybrush', 'Glaze', 'Contrast', 'Slapchop', 'Airbrush', 'Wet Blend', 'Stipple',
   'Texture', 'Effect', 'Varnish',
 ] as const;
 export type Technique = (typeof TECHNIQUES)[number];
+
+/** Tags of before, and what each is read as. A tag is stored as this text, in saved schemes, backups and scheme files, so an entry here is
+ *  never removed. To rename or split a tag, add its old text here, raise SCHEME_SCHEMA_VERSION (with a step in migrations.ts) and add a
+ *  database version in db.ts: the screens read the stored schemes as they are. */
+export const OLD_TECHNIQUES: ReadonlyMap<unknown, Technique> = new Map([
+  ['Wash / Recess Shade', 'Wash'],
+  ['Contrast / Slapchop', 'Contrast'],
+]);
+
+/** The tags of a stored step, in the order they were saved: a recipe may name them in another order than the list. An old tag is read as
+ *  the new one; a tag twice, or a text that is no tag, is dropped. */
+export function readTechniques(raw: unknown): Technique[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.map((t: unknown) => OLD_TECHNIQUES.get(t) ?? t))].filter((t): t is Technique => TECHNIQUES.includes(t as Technique));
+}
 
 /** The usual parts of a miniature: what a new scheme starts with. */
 export const ZONES = {
@@ -176,7 +191,7 @@ export function newScheme(at: Place, name: string, preset?: Preset): ColourSchem
 /** The technique a paint is made for, for a step that was just added. */
 export function suggestTechnique(p: Paint, first: boolean): Technique {
   const own: Partial<Record<PaintType, Technique>> = {
-    Primer: 'Undercoat', Spray: 'Undercoat', Shade: 'Wash / Recess Shade', Contrast: 'Contrast / Slapchop', Instant: 'Contrast / Slapchop', Dry: 'Drybrush', Glaze: 'Glaze',
+    Primer: 'Undercoat', Spray: 'Undercoat', Shade: 'Wash', Contrast: 'Contrast', Instant: 'Contrast', Dry: 'Drybrush', Glaze: 'Glaze',
     Transparent: 'Glaze', Technical: 'Effect', Air: 'Airbrush',
   };
   return own[p.type] ?? (first ? 'Basecoat' : 'Layer');

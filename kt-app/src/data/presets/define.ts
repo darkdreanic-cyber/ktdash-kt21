@@ -3,7 +3,7 @@
 // "paint | technique | note"; several techniques, or paints that are mixed, are joined with " + ". Technique and note can be left out.
 //
 //   preset('Ultramarines', ['space-marines.ultramarines'], { kind: 'white-dwarf', title: 'White Dwarf 467 (August 2021), p. 62' }, [
-//     ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses only'], 'Two thin coats.'],
+//     ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Recess Shade | in the recesses only'], 'Two thin coats.'],
 //     ['Eye lenses', ['Mephiston Red']],
 //   ]),
 //
