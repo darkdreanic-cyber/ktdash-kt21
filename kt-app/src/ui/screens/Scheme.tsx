@@ -36,7 +36,7 @@ type Dialog =
   /** `at`: which paint of a mix. `back`: opened from the step dialog, so cancelling returns to it. */
   | { kind: 'step' | 'change' | 'similar'; zoneId: string; stepId: string; at?: number; back?: true };
 
-function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition: Edition; guide: boolean }) {
+export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; edition: Edition; guide: boolean }) {
   const { id, zones } = scheme;
   const notify = useApp((s) => s.notify);
   const [dialog, setDialog] = useState<Dialog | null>(null);
