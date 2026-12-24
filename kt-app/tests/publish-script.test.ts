@@ -103,12 +103,14 @@ interface Meanwhile {
   gone?: { file: string; waits: number };
   /** Stands in for GitHub and the live site: what each question gets, one answer after another, the last one again and again */
   online?: { ask?: string[]; list?: string[]; watch?: string[]; view?: string[]; site?: string[] };
+  /** What git's clock says, in every case: without it, half past midnight on 25 December 2026, seven hours behind UTC */
+  clock?: { seconds?: number; zone?: string };
 }
 const MEANWHILE = String.raw`
 import cp from 'node:child_process';
 import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-const { events = [], gone, online, npm } = JSON.parse(process.env.MEANWHILE);
+const { events = [], gone, online, npm, clock = {} } = JSON.parse(process.env.MEANWHILE);
 // npm takes most of a case's time to start, and only says which line of package.json to run
 const scripts = { 'npm run check': 'check', 'npm test': 'test', 'npm run build:site': 'build', 'npm run check:sw': 'sw' };
 const real = cp.spawnSync;
@@ -150,6 +152,9 @@ cp.spawnSync = (file, args, opts) => {
     if (e.press) process.emit('SIGINT');
   }
   if (file === 'gh' || file === 'curl') return stranger(file, args, opts.cwd);
+  // The real clock is never read: this file runs in every release, also when node and git name different days. Like git, it answers in UTC when TZ is set
+  const { seconds = 1798183800, zone = '-0700' } = clock;
+  if (command === 'git var GIT_COMMITTER_IDENT') return says('Stand-in <stand-in@example.invalid> ' + seconds + ' ' + (opts.env.TZ === undefined ? zone : '+0000') + '\n');
   if (online && command === 'git remote get-url origin') return says('https://github.com/Stand-In/site.git');
   if (!npm && scripts[command]) return real(process.execPath, ['fake.mjs', scripts[command]], { ...opts, shell: false });
   return real(file, args, opts);
@@ -230,11 +235,11 @@ async function picture(p: Place) {
 
 interface Result { code: number | null; out: string; err: string; ran: string[] }
 const ARGS = ['--branch', BRANCH, '--id', ID, '--merge-message', 'The package, "in the user\'s terms" (WP-90)', '--changelog', 'A $new & <better> thing.'];
-function publish(p: Place, args: string[] = [], ask: Record<string, unknown> = {}, meanwhile: Meanwhile = {}): Promise<Result> {
+function publish(p: Place, args: string[] = [], ask: Record<string, unknown> = {}, meanwhile: Meanwhile = {}, more: Record<string, string> = {}): Promise<Result> {
   return new Promise((done, fail) => {
     const offline = meanwhile.online ? [] : ['--offline'];
     const child = spawn(process.execPath, ['--import', pathToFileURL(join(base, 'meanwhile.mjs')).href, SCRIPT, '--repo', p.repo, ...ARGS, ...offline, ...args],
-      { cwd: p.dir, env: { ...env, FAKE: JSON.stringify(ask), FAKE_LOG: p.log, MEANWHILE: JSON.stringify(meanwhile) } });
+      { cwd: p.dir, env: { ...env, ...more, FAKE: JSON.stringify(ask), FAKE_LOG: p.log, MEANWHILE: JSON.stringify(meanwhile) } });
     let out = '', err = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { err += d; });
@@ -272,6 +277,7 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.match(facts.cache, /^ktdash21-[0-9a-f]{12}$/);
     assert.deepEqual({ ...facts, mergeCommit: '', cache: '' }, { id: ID, mode: 'rehearsal', mergeCommit: '', releaseCommit: null, tests: 5, cache: '', files: 3, links: 7, runs: null, left: [] });
     assert.match(r.out, /Without --expect-cache nothing was compared/);
+    assert.match(r.out, /with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026:\*\* A \$new & <better> thing\.\n/);
   });
 
   test('a dirty checkout stops it, whatever kind of work is open there', async () => {
@@ -391,9 +397,10 @@ describe('the publish script', { concurrency: 10 }, () => {
     const changed = git(p.repo, 'diff', '--name-only', '--no-renames', facts.mergeCommit, facts.releaseCommit).split('\n');
     assert.ok(changed.includes('sw.js') && changed.includes('CHANGELOG.md') && changed.every((f) => /^(app\/.*|sw\.js|CHANGELOG\.md)$/.test(f)), changed.join());
     assert.match(readFileSync(join(p.repo, 'CHANGELOG.md'), 'utf8'),
-      /^# Changelog\n\nNewest first\.\n\n- \*\*\d{1,2} [A-Z][a-z]+ \d{4}, third release:\*\* A \$new & <better> thing\.\n- \*\*1 May 2026, second release:\*\* Two\.\n- \*\*1 May 2026:\*\* One\.\n$/);
+      /^# Changelog\n\nNewest first\.\n\n- \*\*25 December 2026, third release:\*\* A \$new & <better> thing\.\n- \*\*1 May 2026, second release:\*\* Two\.\n- \*\*1 May 2026:\*\* One\.\n$/);
     assert.equal(git(p.repo, 'status', '--porcelain'), '');
     assert.match(r.out, /Skipped \(--offline\)/);
+    assert.match(r.out, /9\. Committed as [0-9a-f]{7}\n {3}with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026, third release:\*\* A \$new & <better> thing\.\n/);
   });
 
   test('--publish removes the named worktree and branch and nothing else', async () => {
@@ -686,6 +693,61 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.equal(r.code, 1);
     assert.equal(readFileSync(log, 'utf8'), 'written by somebody else\n');
     assert.match(r.err.trim().split('\n').at(-1)!, /Nothing was pushed\. .*left alone.*: CHANGELOG\.md\.$/);
+  });
+
+  // ---- The date of the changelog line. Git's clock is the stand-in's: by default 25 December 2026, half past midnight ----
+
+  /** A new newest line in the changelog, live on origin as every release is */
+  function newest(p: Place, line: string) {
+    const log = join(p.repo, 'CHANGELOG.md');
+    writeFileSync(log, readFileSync(log, 'utf8').replace('- **', `${line}\n- **`));
+    git(p.repo, 'commit', '-qam', 'A newer line');
+    git(p.repo, 'push', '-q', 'origin', 'main');
+  }
+  const dated = (r: Result, day: string) => {
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, new RegExp(`with this line in CHANGELOG\\.md:\\n {2}- \\*\\*${day}:\\*\\* A `));
+  };
+
+  test('the date is that of git\'s clock in the PC\'s own zone, whatever TZ says', async () => {
+    const r = await publish(await place(), [], {}, { clock: { seconds: 1798167600 } }, { TZ: 'Etc/GMT+7' });
+    dated(r, '24 December 2026');
+  });
+
+  test('a newest line of tomorrow gives its date to the new line, one of the day after stops it', async () => {
+    const p = await place();
+    newest(p, '- **26 December 2026:** Tomorrow.');
+    dated(await publish(p), '26 December 2026');
+    writeFileSync(p.log, ''); // what that rehearsal ran
+    newest(p, '- **27 December 2026:** Too far.');
+    for (const args of [[], ['--date', '2026-12-26']]) {
+      assert.deepEqual((await stops(p, /more than one day after today \(2026-12-25\): "- \*\*27 December 2026:\*\* Too far\./, args)).ran, []);
+    }
+  });
+
+  test('--date writes that day', async () => {
+    dated(await publish(await place(), ['--date', '2026-12-20']), '20 December 2026');
+  });
+
+  test('a --date that is no day, is before the newest line or is too far ahead stops it', async () => {
+    const p = await place();
+    for (const day of ['2026-02-30', '2026-13-01', '25.12.2026']) {
+      assert.deepEqual((await stops(p, /--date must be a day written YYYY-MM-DD/, ['--date', day])).ran, []);
+    }
+    assert.deepEqual((await stops(p, /--date 2026-04-30 is before the newest line of CHANGELOG\.md, of 2026-05-01/, ['--date', '2026-04-30'])).ran, []);
+    assert.deepEqual((await stops(p, /--date 2026-12-27 is more than one day after today, 2026-12-25/, ['--date', '2026-12-27'])).ran, []);
+  });
+
+  test('a newest line whose date cannot be read stops it, also above one that can', async () => {
+    const p = await place();
+    for (const start of ['- **December 25 2026, x:**', '- **31 February 2026:**']) {
+      newest(p, `${start} Odd.`);
+      for (const args of [[], ['--date', '2026-12-25']]) {
+        const r = await stops(p, /has no date that can be read/, args);
+        assert.ok(r.err.includes(start), r.err);
+        assert.deepEqual(r.ran, []);
+      }
+    }
   });
 
   // ---- GitHub and the live site, played by stand-ins ----
