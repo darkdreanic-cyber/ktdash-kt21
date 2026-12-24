@@ -16,6 +16,7 @@ window.KT21SOURCES = {
  "IMP/GK": "Kill Team: Compendium",
  "IMP/HC": "White Dwarf 468",
  "IMP/IG": "Kill Team: Compendium",
+ "IMP/NOV": "Kill Team: Chalnath",
  "IMP/SM": "Kill Team: Compendium",
  "IMP/TOE": "Kill Team: Compendium",
  "IMP/VG": "Kill Team: Octarius",
@@ -24,6 +25,7 @@ window.KT21SOURCES = {
  "ORK/KOM": "Kill Team: Octarius",
  "TAU/CM": "Kill Team: Compendium",
  "TAU/HC": "Kill Team: Compendium",
+ "TAU/PF": "Kill Team: Chalnath",
  "TYR/BC": "Kill Team: Compendium",
  "TYR/HF": "Kill Team: Compendium"
 };
