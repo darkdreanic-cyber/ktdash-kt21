@@ -49,6 +49,7 @@ try {
   const old = await browser.page({ width: 390, height: 844, touch: true });
   await old.before('delete Array.prototype.at');          // an old browser: take a feature away
   await old.open('http://127.0.0.1:5743/app/index.html#kt24/rosters');
+  // const own = await browser.newContext(), then page({ context: own }): storage of its own. End it with browser.closeContext(own): closing its pages is not enough
 } finally { console.log(await browser.close()); }          // the processes it stopped; an error if one is left
 ```
 
@@ -61,15 +62,15 @@ In a path `*` is one step, `**` any number. `ignored` lists what your paths hid,
 ```text
 node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1366x1024
 ```
-Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds pictures that differed in at most 500 points on the first take and not when taken again; they are saved too, and the progress line says so. More points than that count as a difference, "picture, the first time only". Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
+Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds pictures that differed in at most 500 points on the first take and not when taken again; they are saved too, and the progress line says so. Only the number of points counts, not how strongly they differ: 400 points of full red pass as noise, so look at the pictures it saved. More points than that count as a difference, "picture, the first time only". Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
 
 ```text
 node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
 ```
-A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
+A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
 
 ```text
-npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about three minutes
+npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; two to three minutes
 ```
 It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, commands).
 
