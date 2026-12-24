@@ -14,20 +14,22 @@ const TEXT = read(FILE);
 
 /** The books a line may name: 'Kill Team: <Name>' as the cover says, or 'Kill Team Annual <year>', in order. It starts empty:
  *  a name goes in here only with its cover seen as a picture, in the edit that writes the first row naming it. */
-const BOOKS: string[] = [];
+const BOOKS: string[] = [
+  'Kill Team: Compendium',
+];
 /** A White Dwarf by its issue number, and nothing after it: no month, no page. */
 const ISSUE = /^White Dwarf [1-9]\d\d$/;
 /** The kill teams without a line, in order. It starts with all 52. A key leaves this list in the same edit that writes its row,
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
-  'AEL/BOK', 'AEL/COM', 'AEL/COR', 'AEL/CW', 'AEL/HOTA', 'AEL/MND', 'AEL/TRP', 'AEL/VDT',
-  'CHAOS/BLD', 'CHAOS/CSM', 'CHAOS/CULT', 'CHAOS/DAEM', 'CHAOS/DG', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/LEG', 'CHAOS/NC', 'CHAOS/TS', 'CHAOS/WC',
-  'IMP/AES', 'IMP/ECC', 'IMP/ESS', 'IMP/FW', 'IMP/GK', 'IMP/HC', 'IMP/IG', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/NOV', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ', 'IMP/SM', 'IMP/TOE', 'IMP/VG',
-  'NEC/HIER', 'NEC/TW',
-  'ORK/GSK', 'ORK/KOM',
+  'AEL/BOK', 'AEL/COR', 'AEL/HOTA', 'AEL/MND', 'AEL/VDT',
+  'CHAOS/BLD', 'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/LEG', 'CHAOS/NC', 'CHAOS/WC',
+  'IMP/AES', 'IMP/ESS', 'IMP/HC', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/NOV', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ', 'IMP/VG',
+  'NEC/HIER',
+  'ORK/KOM',
   'SPEC/ATP',
-  'TAU/CM', 'TAU/FSKB', 'TAU/HC', 'TAU/PF',
-  'TYR/BBRO', 'TYR/BC', 'TYR/HF', 'TYR/WB',
+  'TAU/FSKB', 'TAU/PF',
+  'TYR/BBRO', 'TYR/WB',
   'VOT/HKS', 'VOT/HKY',
 ];
 

@@ -3,4 +3,23 @@
    of a book. A team has a line only when the page that proves it was seen as a picture; a team without a line shows
    nothing. kt-app/tests/kt21-sources.test.ts holds the form, and names the teams without a line. */
 window.KT21SOURCES = {
+ "AEL/COM": "Kill Team: Compendium",
+ "AEL/CW": "Kill Team: Compendium",
+ "AEL/TRP": "Kill Team: Compendium",
+ "CHAOS/CSM": "Kill Team: Compendium",
+ "CHAOS/DAEM": "Kill Team: Compendium",
+ "CHAOS/DG": "Kill Team: Compendium",
+ "CHAOS/TS": "Kill Team: Compendium",
+ "IMP/ECC": "Kill Team: Compendium",
+ "IMP/FW": "Kill Team: Compendium",
+ "IMP/GK": "Kill Team: Compendium",
+ "IMP/IG": "Kill Team: Compendium",
+ "IMP/SM": "Kill Team: Compendium",
+ "IMP/TOE": "Kill Team: Compendium",
+ "NEC/TW": "Kill Team: Compendium",
+ "ORK/GSK": "Kill Team: Compendium",
+ "TAU/CM": "Kill Team: Compendium",
+ "TAU/HC": "Kill Team: Compendium",
+ "TYR/BC": "Kill Team: Compendium",
+ "TYR/HF": "Kill Team: Compendium"
 };
