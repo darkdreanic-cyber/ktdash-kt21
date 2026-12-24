@@ -18,6 +18,7 @@ const BOOKS: string[] = [
   'Kill Team Annual 2022',
   'Kill Team: Chalnath',
   'Kill Team: Compendium',
+  'Kill Team: Into the Dark',
   'Kill Team: Moroch',
   'Kill Team: Nachmund',
   'Kill Team: Octarius',
@@ -29,10 +30,9 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
 const NONE: string[] = [
   'AEL/BOK', 'AEL/HOTA', 'AEL/MND',
   'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/NC',
-  'IMP/AES', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/SCT', 'IMP/SFJ',
+  'IMP/AES', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/SCT', 'IMP/SFJ',
   'NEC/HIER',
   'SPEC/ATP',
-  'TAU/FSKB',
   'TYR/BBRO',
   'VOT/HKS', 'VOT/HKY',
 ];
