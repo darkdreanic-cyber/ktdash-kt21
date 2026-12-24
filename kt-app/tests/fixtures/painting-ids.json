@@ -4431,6 +4431,24 @@
    "Texture",
    "Effect",
    "Varnish"
+  ],
+  "3": [
+   "Undercoat",
+   "Basecoat",
+   "Wash",
+   "Recess Shade",
+   "Layer",
+   "Edge Highlight",
+   "Drybrush",
+   "Glaze",
+   "Contrast",
+   "Slapchop",
+   "Airbrush",
+   "Wet Blend",
+   "Stipple",
+   "Texture",
+   "Effect",
+   "Varnish"
   ]
  }
 }

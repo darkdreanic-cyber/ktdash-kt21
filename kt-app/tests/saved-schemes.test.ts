@@ -133,14 +133,18 @@ test('saved schemes: each comes back key for key from a file, from the check, fr
   }
 });
 
-test('saved schemes: what differs after reading is only the order of keys, or what version 1 had', () => {
-  const differ = Object.entries(SAVED).filter(([, s]) => s.read).map(([name]) => name);
-  assert.deepEqual(differ, ['built-in-the-editor', 'version-1-recipe-that-is-gone']);
-  assert.deepEqual(SAVED['built-in-the-editor'].read, SAVED['built-in-the-editor'].saved, 'the same but for the place of `mix` in a step');
+test('saved schemes: what differs after reading is only the version, the two joined words, the order of keys, or what version 1 had', () => {
+  // Version 3 split two words on 24 Dec 2026. Written out here, not taken from the code
+  const words: Record<string, string> = { 'Wash / Recess Shade': 'Wash', 'Contrast / Slapchop': 'Contrast' };
+  for (const [name, s] of Object.entries(SAVED)) {
+    const { system: _, ...rest } = s.saved as ColourScheme & { system?: string };
+    const expected = { ...rest, schemaVersion: 3, zones: rest.zones.map((z) => ({ ...z, steps: z.steps.map((p) => ({ ...p, techniques: p.techniques.map((t) => words[t] ?? t) })) })) };
+    assert.deepEqual(s.read, expected, name);
+    // Of two the keys move, as they did before: `mix` in a step of the one, `subfactionId` in the one of version 1
+    if (!['built-in-the-editor', 'version-1-recipe-that-is-gone'].includes(name)) sameText(s.read, expected, name);
+  }
   const { saved, read } = SAVED['version-1-recipe-that-is-gone'] as { saved: ColourScheme & { system?: string }; read: ColourScheme & { system?: string } };
-  assert.deepEqual([saved.schemaVersion, saved.system, read.schemaVersion, 'system' in read], [1, '40k', 2, false]);
-  const { system: _, ...rest } = saved;
-  assert.deepEqual(read, { ...rest, schemaVersion: 2 });
+  assert.deepEqual([saved.schemaVersion, saved.system, read.schemaVersion, 'system' in read], [1, '40k', 3, false]);
   assert.equal(placeName(read), 'Chaos Space Marines: Creations of Bile');
   assert.equal(photoOf(read.presetId), undefined, 'its recipe is gone, and so is its photo');
 });
