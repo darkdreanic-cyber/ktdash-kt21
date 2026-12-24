@@ -409,15 +409,15 @@ body:has(dialog[open]) {
 	height: 64px;
 	margin: 0;
 }
-/* In a guide: the room of the flat box, 28.8 px, so no step grows */
+/* The same in a guide, whose flat box is smaller */
 .kt-guide .kt-swatch.kt-plate {
-	--t: 7px;
-	--p: 9px;
+	--t: 10px;
+	--p: 12px;
 	--o: -1px;
 	--i: 1px;
-	width: 29px;
-	height: 29px;
-	margin: -0.1px;
+	width: 38px;
+	height: 38px;
+	margin: 0.2px;
 }
 /* A metallic: each tile fades from its upper left corner to the paint's own colour, with a light line on its upper and left edge */
 .kt-swatch.kt-metal {
@@ -690,6 +690,13 @@ button.kt-clear:focus-visible {
 	width: 1.8rem;
 	height: 1.8rem;
 	print-color-adjust: exact;
+}
+/* While paints are drawn as tiles, the flat box of a mix takes the room of a plate */
+@media screen {
+	.kt-tiled .kt-swatch {
+		width: 2.4rem;
+		height: 2.4rem;
+	}
 }
 .kt-notes {
 	margin: 0.2rem 0 0;

@@ -65,7 +65,7 @@ export function paintFill(p: Paint | undefined, direction = '135deg'): string {
 /**
  * The box of colour of a paint, or side by side those of a mix. A saved scheme can hold a paint that is gone: its place stays empty.
  * `tiles`: draw one paint as a plate of raised tiles, unless that is switched off. Only for a box the styles have a plate for: 38 px,
- * 64 px with kt-large, 29 px in a guide. `flat`: also give the plate the flat box's colours, for print.
+ * and 64 px with kt-large. `flat`: also give the plate the flat box's colours, for print.
  */
 export function PaintSwatch({ paints, className, tiles, flat }: { paints: (Paint | undefined)[]; className?: string; tiles?: boolean; flat?: boolean }) {
   const on = useTiles();
@@ -228,12 +228,13 @@ export function ZoneName({ name, words }: { name: string; words: readonly Glossa
 
 /** The recipe zone by zone, to paint from. `words`: the glossary, which a test may leave empty. */
 export function Guide({ zones, words = GLOSSARY }: { zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[]; words?: readonly GlossaryWord[] }) {
+  const tiled = useTiles();
   const drawn = zones.filter((z) => z.steps.length || z.notes.trim());
   const explained = drawn.some((z) => wordOfZone(z.name, words) || z.steps.some((s) => isExplained(s.techniques, words)));
   return (
     <>
     {explained && <p className="small greytext noprint m-0 pb-1">Tap an underlined word to see what it means.</p>}
-    <div className="kt-guide">
+    <div className={cx('kt-guide', tiled && 'kt-tiled')}>
       {drawn.map((z, n) => (
         <section key={n} className="line-top-light">
           <h5 className="m-0 pt-1"><ZoneName name={z.name} words={words} /></h5>
