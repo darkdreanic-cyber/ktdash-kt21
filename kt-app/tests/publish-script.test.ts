@@ -133,6 +133,8 @@ function stranger(file, args, cwd) {
 }
 cp.spawnSync = (file, args, opts) => {
   const command = [file, ...args].join(' ');
+  // Whether each command ran hidden, in a file of its own: the lines of FAKE_LOG are compared exactly
+  appendFileSync(process.env.FAKE_LOG + '.hidden', JSON.stringify([command, opts.windowsHide]) + '\n');
   for (const e of events.filter((e) => !e.done && command.startsWith(e.before))) {
     e.done = true;
     for (const [name, text] of Object.entries(e.write ?? {})) writeFileSync(name, text);
@@ -611,6 +613,74 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.equal(r.code, 0, r.out + r.err);
     assert.match(r.out, /Ctrl\+C came after the release was sent/);
     assert.equal(existsSync(p.worktree), false);
+  });
+
+  // ---- What the script's steps are built on ----
+
+  test('the commands that take long can be reached by Ctrl+C, the real push cannot', async () => {
+    const p = await place();
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree]);
+    assert.equal(r.code, 0, r.out + r.err);
+    const all: [string, boolean][] = readFileSync(`${p.log}.hidden`, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    const hidden = (start: string) => all.filter(([command]) => command.startsWith(start)).map(([, h]) => h);
+    for (const long of ['npm ', 'git fetch', 'git push --dry-run']) {
+      assert.ok(hidden(long).length, `${long} was not run`);
+      assert.deepEqual(hidden(long), hidden(long).map(() => false), long);
+    }
+    assert.deepEqual(hidden('git push origin'), [true]);
+  });
+
+  test('the reviewed commit is what is merged, also when the branch has moved on', async () => {
+    const p = await place();
+    const before = git(p.repo, 'rev-parse', 'main');
+    const tip = git(p.repo, 'rev-parse', BRANCH);
+    const later = git(p.repo, 'commit-tree', `${BRANCH}^{tree}`, '-p', BRANCH, '-m', 'later');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git tag before', git: [['update-ref', `refs/heads/${BRANCH}`, later]] }] });
+    assert.match(r.err, /^NOT TIDIED UP\. .*holds commits that main does not have/, r.out + r.err);
+    const origin = join(p.dir, 'origin.git');
+    assert.equal(git(origin, 'log', '-1', '--format=%P', 'main^'), `${before} ${tip}`);
+  });
+
+  test('a branch on a backup that moved in the moment of its removal is not deleted', async () => {
+    const p = await place();
+    const bare = join(p.dir, 'backup.git');
+    const moved = git(bare, 'commit-tree', `${BRANCH}^{tree}`, '-p', BRANCH, '-m', 'moved');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git ls-remote backup', in: bare, git: [['update-ref', `refs/heads/${BRANCH}`, moved]] }] });
+    assert.match(r.err, /^NOT TIDIED UP\. /, r.out + r.err);
+    assert.equal(git(bare, 'rev-parse', BRANCH), moved);
+  });
+
+  test('a backup whose other branch went another way after the trial push is not forced', async () => {
+    const p = await place();
+    const bare = join(p.dir, 'backup.git');
+    const theirs = git(bare, 'commit-tree', 'main^{tree}', '-m', 'another way');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git push origin', in: bare, git: [['update-ref', `refs/heads/${OTHER}`, theirs]] }] });
+    assert.equal(git(bare, 'rev-parse', OTHER), theirs);
+    assert.equal(r.code, 1);
+    assert.match(r.err, /git push failed.*rejected.*was sent to origin/s);
+  });
+
+  /** A repository whose hook refuses every commit, so that the rebuild commit itself fails */
+  async function refusingCommits(): Promise<Place> {
+    const p = await place();
+    const hook = join(p.repo, '.git/hooks/pre-commit');
+    put(dirname(hook), { 'pre-commit': '#!/bin/sh\nexit 1\n' });
+    if (process.platform !== 'win32') execFileSync('chmod', ['+x', hook]);
+    return p;
+  }
+
+  test('a rebuild commit that fails puts CHANGELOG.md back too', async () => {
+    const p = await refusingCommits();
+    await stops(p, /^STOPPED\. Ctrl\+C was pressed\. /m, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git commit', press: true }] });
+  });
+
+  test('a CHANGELOG.md somebody wrote in that moment keeps their text, and is named', async () => {
+    const p = await refusingCommits();
+    const log = join(p.repo, 'CHANGELOG.md');
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git commit', press: true, write: { [log]: 'written by somebody else\n' } }] });
+    assert.equal(r.code, 1);
+    assert.equal(readFileSync(log, 'utf8'), 'written by somebody else\n');
+    assert.match(r.err.trim().split('\n').at(-1)!, /Nothing was pushed\. .*left alone.*: CHANGELOG\.md\.$/);
   });
 
   // ---- GitHub and the live site, played by stand-ins ----
