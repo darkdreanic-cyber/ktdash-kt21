@@ -93,6 +93,76 @@ On 87 of the 120 datacard pages every number was found. **No Kill Team 2021 data
 
 One file prints its bold text twice in the same place, which doubled its key; `measure.once` now counts such print once. Without that, the datacard figure of this draw was 98.13 %. The first table was made before that rule.
 
+## The Kill Team 2021 data beside the books: `compare.mjs`
+
+Lays every datacard of `data/kt21.js` beside its printed page and lists the places to look. It changes nothing and proves nothing.
+
+`node compare.mjs --out <folder> [--data <kt21.js>] [--books <folder>] [--updates <folder>] [--team <factionid/killteamid>]`
+
+| Option | Without it |
+|:--|:--|
+| `--out` | Has no default. `all.tsv` (every value), `differences.tsv` (all that is not `same`, what is worth the eye first) and `counts.tsv` go there. **Never into a repository** |
+| `--data` | `data/kt21.js` of this checkout |
+| `--books` | `KTDASH_BOOKS_TEXT`, else `books-text` under `KTDASH_WORKSPACE`, else under `G:/Claude Code Environment` |
+| `--updates` | `Kill Team 2021/Kill Team 2021 Errata and FAQs` in the same workspace |
+| `--team` | All teams. Both ids: `IMP/HC` is Hunter Clade, `TAU/HC` is Hunter Cadre |
+
+All 52 teams take about six seconds. The test, `tests/kt21-compare-books.test.ts`, needs no book.
+
+**How it finds a value.** The cards of every book have the same measures, so a value is found by its distance from the label APL. The labels vote for that place, because any of them can be misread. A card is recognised by the operative's name and at least half of its weapons' names (or, where a card refers to other pages for the rest, half of the weapons the card has), then by the most weapon names and the most keywords, never by its stats. The first book of a team decides; a second scan is read only where the first differs, could not be read or has no card.
+
+| Verdict | When |
+|:--|:--|
+| `same`, `differs` | The value was found at its place, number and shape were both read, and they agree or not |
+| `not read` | The card was found, the value was not. With the mark `nothing there`: the data has no rule, and not even the printed dash was read |
+| `no page` | No card was found |
+| `shape not read` | The number (or the rule's name) agrees, the gauge shape beside it is missing. All other rules of that weapon agree |
+| `scans differ` | Two scans disagree and one agrees with the data. Both pages are named |
+| `borrowed card` | A keyword line that differs only because the card is another team's (four fire teams of Inquisitorial Agents) |
+| `name differs` | The card, weapon or profile was found only by a near name: a misspelling in the data, an added AGENT, or a misread letter (`lon` for Ion) |
+| `not in the weapon table` | A weapon of equipment or a psychic power that the card's table does not list. Its values are not compared |
+| `no value` | The data has `-` |
+
+| Mark | Means |
+|:--|:--|
+| `operative` | An update file names the operative or the weapon: file and page are in the last column |
+| `team` | An update file speaks of all operatives of the team ("all friendly ... operatives" does not count: that is the text of a ploy) |
+| `doubtful` | The reading had a sureness under 0.8, or the page has lost lines |
+| `near spelling` | The keywords that differ are nearly alike. Often the skull printed after a team's keyword, read as an O |
+| `other book` | The card was found in none of the team's own books, but in another |
+
+**Short and long names of rules** that are taken as the same:
+
+| Data | Page | Data | Page |
+|:--|:--|:--|:--|
+| `Bal` | Balanced | `Rng` | Rng, Range |
+| `Fus` | Fusillade | `Sil` | Silent |
+| `Hvy` | Heavy | `Tor` | Torrent |
+| `Ind` | Indirect | `Combi-Boltgun`, `Combi-DWBG` | Combi* |
+| `Lim` | Limited | `Kombi-Shoota` | Kombi* |
+
+A `*` before or after a rule and a page reference such as "(pg 54)" are left out. **Forgiven readings, and no others:** a circle read as `0`, `O` or a circle, joined or apart; two cells joined, when they split in one way.
+
+### Measured on what was already known
+
+The script was committed first, then run on the data as it was before two packages that corrected it by eye, and not changed afterwards (24 December 2026):
+
+| Data before | Keyword lines named | Weapon values named | Weapon names | All `differs` of the run | Of these with no update page |
+|:--|--:|--:|--:|--:|--:|
+| WP-36 (`7c631de`) | 15 of 15 | none to find | none to find | 245 | 87 |
+| WP-39 (`823e590`) | 16 of 16 | 4 of 4 | 1 of 1 (`name differs`) | 230 | 75 |
+
+**36 of the 36 it can see, each with the right value of the page.** 25 of the 35 `differs` among them stood in the first group, without an update page; 10 had one, although the update was not the reason: the first group alone is not enough. Outside what it can see: five keyword lines where only a space after a comma was missing, two weapon marks and two texts. These 36 were found by people on pages they had opened, so the figure says nothing about faults of a kind nobody has looked for.
+
+### What it does not do
+
+- **It is never the proof.** A difference is a place to look: the data follows the errata and the dataslate, which outrank the card. "Same" on a scan can still be a misreading that happens to agree.
+- It does not read abilities, unique actions, ploys, equipment, Tac Ops or any other text, nor who may take which weapon.
+- It does not say when a card has a weapon that the data lacks: it goes through the data, not through the page.
+- An update page beside a difference says where the name stands, not that the update explains it.
+- The gauges other than the circle are mostly not in the text, so a wrong triangle, square or pentagon is `shape not read`, not `differs`.
+- Strike Force Justian and Apprehend the Prisoner have no printed page here. Three replaced teams ("Outdated") have the Compendium only.
+
 ## What this text is not
 
 Use this text to find a page and a row, and for a first comparison. It never settles a value: between 1 in 16 (first measurement) and 1 in 27 (second) of the numbers it reads from a picture are not in the page's printed text, mostly print inside pictures and pictograms read as a digit, but some are plain misreadings.
