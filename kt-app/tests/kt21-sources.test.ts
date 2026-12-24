@@ -16,6 +16,7 @@ const TEXT = read(FILE);
  *  a name goes in here only with its cover seen as a picture, in the edit that writes the first row naming it. */
 const BOOKS: string[] = [
   'Kill Team: Compendium',
+  'Kill Team: Octarius',
 ];
 /** A White Dwarf by its issue number, and nothing after it: no month, no page. */
 const ISSUE = /^White Dwarf [1-9]\d\d$/;
@@ -24,9 +25,8 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
 const NONE: string[] = [
   'AEL/BOK', 'AEL/COR', 'AEL/HOTA', 'AEL/MND', 'AEL/VDT',
   'CHAOS/BLD', 'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/LEG', 'CHAOS/NC', 'CHAOS/WC',
-  'IMP/AES', 'IMP/ESS', 'IMP/HC', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/NOV', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ', 'IMP/VG',
+  'IMP/AES', 'IMP/ESS', 'IMP/HC', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/NOV', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ',
   'NEC/HIER',
-  'ORK/KOM',
   'SPEC/ATP',
   'TAU/FSKB', 'TAU/PF',
   'TYR/BBRO', 'TYR/WB',
