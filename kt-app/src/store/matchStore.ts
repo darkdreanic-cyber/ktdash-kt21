@@ -1,7 +1,7 @@
 // Live match state with an undo/redo stack. Every change is persisted to IndexedDB.
 import { create } from 'zustand';
 import { db } from '../core/db.ts';
-import { migrateMatch } from '../core/migrations.ts';
+import { migrateMatch, MigrationError } from '../core/migrations.ts';
 import { nowIso } from '../core/ids.ts';
 import type { MatchState } from '../core/types.ts';
 import { notSaved } from '../data/packs.ts';
@@ -55,6 +55,25 @@ function lastTry(): void {
   if (match && unsaved) void persist(match);
 }
 
+/** The stand-ins for stored games that cannot be shown. No change is ever made to one, so none is ever stored. */
+const unreadable = new WeakSet<MatchState>();
+const GAME_FIELDS = ['schemaVersion', 'title', 'createdAt', 'updatedAt', 'turn', 'phase', 'initiative', 'sides', 'operatives', 'log', 'finished', 'meta'];
+
+/**
+ * In place of a stored game that the check refuses: damaged, or saved by a newer version of the app. It has the id of the game and
+ * nothing to show: whatever else is read from it throws the reason. So the tracker cannot draw it, and the page shows "This Page
+ * Can't Be Shown" with its ways out (ErrorBoundary.tsx), not "Loading Dashboard..." for ever. The stored record is not touched.
+ * `edition` is not among the fields that throw: the menu (Nav in App.tsx) reads it on every other page, outside the page's error
+ * boundary, and an error there would blank the whole app. It reads as undefined, so the menu does not link to this game.
+ * A makeshift until the Dashboard asks for the reason itself (F2 of the Kill Team 2021 move).
+ */
+function cannotBeShown(id: string, reason: MigrationError): MatchState {
+  const standIn = { id } as MatchState;
+  for (const key of GAME_FIELDS) Object.defineProperty(standIn, key, { get: () => { throw reason; } });
+  unreadable.add(standIn);
+  return standIn;
+}
+
 export const useMatch = create<MatchStore>((set, get) => ({
   match: null,
   missing: null,
@@ -66,7 +85,14 @@ export const useMatch = create<MatchStore>((set, get) => ({
     const m = await db.matches.get(id);
     if (get().match !== before) return; // changed by a tap in the meantime
     lastTry();
-    set({ match: m ? migrateMatch(m) : null, unsaved: false, missing: m ? null : id, past: [], future: [] });
+    let match: MatchState | null = null;
+    try {
+      match = m ? migrateMatch(m) : null;
+    } catch (e) {
+      if (!(e instanceof MigrationError)) throw e;
+      match = cannotBeShown(id, e);
+    }
+    set({ match, unsaved: false, missing: m ? null : id, past: [], future: [] });
   },
   async start(m) {
     lastTry();
@@ -79,7 +105,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
   },
   apply(fn) {
     const { match, past } = get();
-    if (!match) return;
+    if (!match || unreadable.has(match)) return;
     const changed = fn(match);
     if (changed === match) return; // nothing to undo
     const next = { ...changed, updatedAt: nowIso() };
