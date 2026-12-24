@@ -1,7 +1,8 @@
 // What a saved colour scheme depends on, pinned as the published version has it: the ids it points at (fixtures/painting-ids.json)
 // and schemes as that version writes them (fixtures/saved-schemes.json). Both files are made by fixtures/painting-freeze.ts.
 // An id on the list may never disappear. A new one is added with `node tests/fixtures/painting-freeze.ts`, in the commit that adds it.
-// For a reviewer: `git diff main...HEAD -- tests/fixtures/painting-ids.json` shows added lines only. A removed line is an id that was published.
+// For a reviewer: `git diff main...HEAD -- tests/fixtures/painting-ids.json` shows added lines only,
+// but that the last line of a list may show as removed and added again with a comma. Any other removed line is an id that was published.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -45,7 +46,8 @@ const sameText = (after: unknown, before: unknown, where: string) => assert.equa
 
 const KEEP = 'A saved colour scheme points at this id, so it must stay. A paint that was renamed keeps its id with the old id in square brackets at the end of its line '
   + '("#7e8246 Zucchini Skin [zucchini-green]", see defineRange in src/data/paints/define.ts); one that is no longer sold gets `retired`, it is not removed. A recipe whose name '
-  + 'or source text changed keeps its id as the last argument of preset() (src/data/presets/define.ts). A subfaction that is renamed is written { id: \'old-id\', name: \'New Name\' }, and a '
+  + 'or source text changed keeps its id as the last argument of preset() (src/data/presets/define.ts). A subfaction that is renamed is written { id: \'old-id\', name: \'New Name\' }, a kill team in '
+  + 'the first list as { id: \'old-id\', name: \'New Name\', killTeam: true, like: [...] } (without the last two it loses its Kill Team mark and its links), and a '
   + 'faction keeps the id that is its second argument (src/data/factions.ts). A new id is free: run `node tests/fixtures/painting-freeze.ts` and commit the list with it.';
 
 const mark = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
@@ -92,7 +94,7 @@ test('saved schemes: every technique word a saved scheme can hold is still read 
       assert.ok(read.length > 0 && read.every((t) => today.includes(t)), `"${word}", saved by a scheme of version ${version}, is read as ${JSON.stringify(read)}. A word that is renamed or split is still read, as its new word, where migrateScheme reads a step (src/core/migrations.ts), never dropped.`);
     }
   }
-  assert.deepEqual(TECHNIQUES.filter((t) => !FROZEN.techniques[String(SCHEME_SCHEMA_VERSION)]?.includes(t)), [], 'a new word is not on the list yet: run `node tests/fixtures/painting-freeze.ts`');
+  assert.deepEqual(TECHNIQUES.filter((t) => !FROZEN.techniques[String(SCHEME_SCHEMA_VERSION)]?.includes(t)), [], 'a new word is not on the list yet: raise SCHEME_SCHEMA_VERSION first, or an older version of the app drops the word on restore without saying so; then run `node tests/fixtures/painting-freeze.ts`');
 });
 
 test('saved schemes: a step keeps its techniques in the order they were saved, without doubles and without what is no technique', () => {
