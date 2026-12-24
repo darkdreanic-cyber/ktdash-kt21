@@ -12,6 +12,12 @@ import { diff, dump } from './store.mjs';
 /** The one thing made level: the letters Vite puts into the names of the files it builds (`assets/index-DRgxyD_L.js`). */
 export const level = (html) => html.replace(/(\bassets\/[\w.]+)-[\w-]{8}\.(js|css)\b/g, '$1-*.$2');
 
+/** The most points of a page that may differ on the first take alone and still be called noise of the drawing. The real site gave 32 of some millions. */
+export const NOISE = 500;
+
+/** 0: everything was looked at and nothing differs. 1: something differs. 2: something could not be looked at, whatever else was found. */
+export const exitCode = (report) => (report.errors.length ? 2 : report.differences.length ? 1 : 0);
+
 /** Where two texts part, with a little before and after it. */
 function part(a, b) {
   let i = 0;
@@ -64,7 +70,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     compared: { addresses: at.length, sizes: sizes.length, visits: 0, texts: 0, htmls: 0, pictures: 0, storedValues: 0, letters: 0 },
     // Each with its address, its window, its kind and a short piece of both sides
     differences: [],
-    // Pictures that differed at first and were the same when taken again
+    // Pictures that differed in a few points at first (see NOISE) and were the same when taken again
     noise: [],
     // What could not be looked at: the comparison is not complete while this holds anything
     errors: [],
@@ -84,6 +90,13 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     }
     browser ??= await startEdge({ scratch: label, limits });
     const sides = [];
+    // Both sides at once. When one fails the other is still waited for: a page that is busy with this address must not be sent to the next one
+    const both = async (act) => {
+      const ends = await Promise.allSettled(sides.map(async ({ page, base }) => act(page, base)));
+      const failed = ends.findIndex((e) => e.status === 'rejected');
+      if (failed >= 0) throw new Error(`on ${ends.every((e) => e.status === 'rejected') ? 'both sides, a' : 'ab'[failed]}: ${ends[failed].reason.message}`);
+      return ends.map((e) => e.value);
+    };
     for (const base of bases) {
       const page = await browser.page({ context: await browser.newContext() });
       if (before) await page.before(before);
@@ -91,14 +104,14 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       sides.push({ base, page });
     }
     for (const w of windows) for (const address of at) {
-      const both = (act) => Promise.all(sides.map(async ({ page, base }, i) => { try { return await act(page, base); } catch (e) { throw new Error(`on ${'ab'[i]}: ${e.message}`); } }));
       const label = { address, size: w.name };
+      const told = [];
       try {
         const look = () => both(async (page, base) => { await page.size(w.width, w.height, w); return visit(page, base, address, quiet); });
         const [x, y] = await look();
         report.compared.visits++;
         const file = `${String(report.compared.visits).padStart(3, '0')}-${address.replace(/\W+/g, '-').slice(0, 60)}-${w.width}x${w.height}`;
-        const differ = (kind, sides) => report.differences.push({ ...label, kind, ...sides });
+        const differ = (kind, sides) => { told.push(kind); report.differences.push({ ...label, kind, ...sides }); };
         if (x.where !== y.where) differ('address', { a: x.where, b: y.where });
         for (const kind of ['text', 'html']) {
           report.compared[`${kind}s`]++;
@@ -118,18 +131,22 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
           let [p, q, d] = [x, y, first];
           for (let again = 0; d && again < 2; again++) { [p, q] = await look(); d = picturesDiff(p.pictures, q.pictures); }
           for (const [side, v] of [['a', d ? p : x], ['b', d ? q : y]]) for (const { y: from, png } of v.pictures) save(`${file}-${side}${from ? `-from${from}` : ''}.png`, png);
-          if (d) differ('picture', { a: `${file}-a.png`, b: `${file}-b.png`, what: describe(d) });
-          else report.noise.push({ ...label, what: describe(first) });
+          const files = { a: `${file}-a.png`, b: `${file}-b.png` };
+          const points = first.reduce((n, f) => n + (f.points ?? Infinity), 0);
+          if (d) differ('picture', { ...files, what: describe(d) });
+          else if (points > NOISE) differ('picture, the first time only', { ...files, what: describe(first) });
+          else { told.push(`drawing noise (${points} points, gone when taken again)`); report.noise.push({ ...label, points, ...files, what: describe(first) }); }
         }
       } catch (e) {
         report.errors.push({ ...label, error: e.message });
-        if (/^Edge|closed or crashed/.test(e.message.replace(/^on [ab]: /, ''))) throw e;
+        told.push(`ERROR ${e.message}`);
+        if (/^Edge|closed or crashed/.test(e.message.replace(/^on (both sides, )?[ab]: /, ''))) throw e;
       }
-      say(`${address} at ${w.name}: ${report.differences.filter((d) => d.address === address && d.size === w.name).map((d) => d.kind).join(', ') || (report.errors.at(-1)?.address === address && report.errors.at(-1)?.size === w.name ? `ERROR ${report.errors.at(-1).error}` : 'no difference')}`);
+      say(`${address} at ${w.name}: ${told.join(', ') || 'no difference'}`);
     }
     // What the visits left in storage. The names of the offline caches change with every release, so they are a kind of their own
     try {
-      const [x, y] = await Promise.all(sides.map(async ({ page }) => { await page.workerSettled(); return dump(page); }));
+      const [x, y] = await both(async (page) => { await page.workerSettled(); return dump(page); });
       const d = diff(x.data, y.data);
       report.compared.storedValues = d.compared;
       report.stored = x.counts;
@@ -143,7 +160,9 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     if (!given) report.browser = await browser?.close();
     for (const s of servers) await s.close();
   }
+  report.guard = browser.guard;
   delete report.browser?.outside;
+  delete report.browser?.guard;
   report.complete = report.errors.length === 0;
   report.kinds = Object.entries(Object.groupBy(report.differences, (d) => d.kind)).map(([kind, list]) => `${kind}: ${list.length}`);
   return report;
@@ -153,5 +172,5 @@ await cli(import.meta, async (args) => {
   const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ...LIMIT_OPTIONS } });
   if (!a || !b) throw new Error('Which two builds? node pages.mjs <folder or address> <folder or address> --at app/index.html#kt24/rules --size 390x844');
   const report = await comparePages({ a, b, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, scratch: values.scratch, limits: limitsFrom(values) });
-  return { tool: 'pages', a, b, ...report, code: report.errors.length ? 2 : report.differences.length ? 1 : 0 };
+  return { tool: 'pages', a, b, ...report, code: exitCode(report) };
 });

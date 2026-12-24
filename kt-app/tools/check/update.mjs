@@ -22,7 +22,7 @@ async function workerReady(page, { control = true, patience = 45, asked = () => 
     s = await state();
     calm = s.active === 'activated' && !s.coming && (s.control || !control) && asked(new URL(s.script).pathname) ? calm + 1 : 0;
     if (calm === 3) return;
-    if (s.coming === 'installed' && performance.now() - start > 10_000) return s;
+    if (s.coming === 'installed' && performance.now() - start > Math.min(10, patience / 2) * 1000) return s;
     if (performance.now() - start > patience * 1000) throw new Error(`The offline worker did not take charge of ${page.address}: ${s.active || s.coming ? JSON.stringify(s) : 'the page has none, so this is no test of an update'}${s.script && !asked(new URL(s.script).pathname) ? '; the browser never asked for its file again' : ''}`);
     await new Promise((done) => { setTimeout(done, 500); });
   }
@@ -44,6 +44,25 @@ async function answeredBy(page, folders) {
   const [first, second, neither, unread] = ['first', 'second', 'neither', 'not read'].map(from);
   const build = neither.length || (first.length && second.length) ? 'MIXED' : first.length ? 'first' : second.length ? 'second' : 'cannot be told: every file is the same in both folders';
   return { build, files: files.length, byWorker: files.filter((f) => f.worker).length, ...(build === 'MIXED' ? { first, second, neither } : {}), ...(unread.length ? { unread } : {}) };
+}
+
+/**
+ * What is not as an update should be, in plain sentences: the second load must be the new build, and neither may be a mixture.
+ * That the first load is still the old build is as it should be: the offline worker answers it and fetches the new one meanwhile.
+ */
+export function whatIsWrong({ loads, differences, workerErrors, outside }) {
+  const after = loads.slice(1);
+  return [
+    ...after.flatMap((l, i) => [
+      ...(l.build === 'second' || (i === 0 && l.build === 'first') ? [] : [`${l.load}: the build is ${l.build}${i ? ', not the second' : ''}`]),
+      ...(l.waiting ? [`${l.load}: ${l.waiting}`] : []),
+      ...(l.unread ? [`${l.load}: which build these files are from could not be read: ${l.unread.join(', ')}`] : []),
+      ...l.errors.map((e) => `${l.load}: an error in the console: ${e}`),
+    ]),
+    ...(differences.length ? [`${differences.length} stored values changed`] : []),
+    ...workerErrors.map((e) => `an error of the offline worker: ${e}`),
+    ...outside.map((o) => `a request to another host: ${o.url}`),
+  ];
 }
 
 /** Options: `first`, `second` (folders), `at` (the address), `script` (run in the page to store data), `ignore` (paths of stored data), `size`, `port`, `out`,
@@ -95,10 +114,12 @@ export async function updatePhone({ first, second, at = 'app/index.html', script
       ignored: steps.flatMap((s) => s.ignored.map((d) => d.path)), unused: ignore.filter((p) => steps.every((s) => s.unused.includes(p))),
       workerErrors: page.workerErrors, outside: browser.outside, folder,
     };
+    answer.wrong = whatIsWrong(answer);
+    for (const w of answer.wrong) say(`WRONG: ${w}`);
   } finally {
     const closed = await browser?.close();
     await server.close();
-    if (answer) answer.browser = { processes: closed.processes, left: closed.left, account: closed.account };
+    if (answer) answer.browser = { processes: closed.processes, left: closed.left, account: closed.account, guard: closed.guard };
   }
   return answer;
 }
@@ -107,5 +128,5 @@ await cli(import.meta, async (args) => {
   const { values, positionals: [first, second] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string' }, script: { type: 'string' }, ignore: { type: 'string', multiple: true }, size: { type: 'string' }, port: { type: 'string' }, out: { type: 'string' }, ...LIMIT_OPTIONS } });
   if (!first || !second) throw new Error('Which two folders? node update.mjs <first folder> <second folder> --at app/index.html#kt24 --script store.js');
   const answer = await updatePhone({ ...values, first, second, script: values.script && readFileSync(values.script, 'utf8'), port: values.port && Number(values.port), limits: limitsFrom(values) });
-  return { tool: 'update', ...answer, code: answer.differences.length ? 1 : 0 };
+  return { tool: 'update', ...answer, code: answer.wrong.length ? 1 : 0 };
 });
