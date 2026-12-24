@@ -772,7 +772,7 @@ button.kt-score-open {
   text-align: center;
 }
 
-/* The Rules page: the sections that are off until ticked, folded under the list of contents */
+/* The Rules page: the ticks for the extra rules, folded under the list of contents */
 .rules-extras {
   margin-bottom: .5em;
 }
@@ -812,7 +812,7 @@ button.kt-score-open {
   flex: 1 1 8em;
   max-width: max-content;
 }
-/* What a search finds in those sections while they are off */
+/* What a search finds in those rules while they are off */
 .rules-hidden {
   display: flex;
   flex-wrap: wrap;
