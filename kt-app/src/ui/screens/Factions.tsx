@@ -211,7 +211,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           )}
           <OpGrid>
             {(team.operatives as AnyOperative[]).map((op) => (
-              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} heading={<CompendiumHeading op={op} onEdit={edits ? () => setEditing(op) : undefined} />} />
+              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} heading={<CompendiumHeading edition={edition} op={op} onEdit={edits ? () => setEditing(op) : undefined} />} />
             ))}
           </OpGrid>
         </>
@@ -235,8 +235,9 @@ export function Composition({ team }: { team: AnyKillTeam }) {
   );
 }
 
-export function CompendiumHeading({ op, onEdit }: { op: AnyOperative; onEdit?: () => void }) {
-  const facts = [op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
+/** The name of a datacard on a kill team page, and under it what the pack says besides. Kill Team 2021 gets the name only: its old page shows no more, and nobody has checked its 43 "max" numbers. */
+export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; op: AnyOperative; onEdit?: () => void }) {
+  const facts = edition === 'kt21' ? '' : [op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
   return (
     <>
       <h2 className="m-0">

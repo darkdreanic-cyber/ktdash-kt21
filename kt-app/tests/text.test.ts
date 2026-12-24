@@ -53,7 +53,11 @@ test('bold marks: a rules text is drawn through richText in two places, and nowh
   ]);
   // The one place that cuts a text at its marks and draws the pieces
   assert.deepEqual(lines('ui/components/ui.tsx', 'boldParts(').length, 1);
-  assert.deepEqual(lines('ui/components/ui.tsx', '<strong'), ['return parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : p.text));']);
-  // A text without a pair is the string it was: KT18 and KT24 get the node they got before
-  assert.deepEqual(lines('ui/components/ui.tsx', 'parts[0].text'), ['if (!parts.some((p) => p.bold)) return parts[0].text;']);
+  assert.deepEqual(lines('ui/components/ui.tsx', '<strong'), ['return parts.map((p, i) => (p.bold ? <strong key={i}>{drawn(p.text)}</strong> : <Fragment key={i}>{drawn(p.text)}</Fragment>));']);
+  // A text without a pair goes to drawn(), which gives back a text without a range shape as the string it was: KT18 and KT24 get the node they got before
+  assert.deepEqual(lines('ui/components/ui.tsx', 'parts[0].text'), ['if (!parts.some((p) => p.bold)) return drawn(parts[0].text);']);
+  assert.deepEqual(lines('ui/components/ui.tsx', 'parts[0]'), [
+    "if (parts.length === 1 && typeof parts[0] === 'string') return parts[0];",
+    'if (!parts.some((p) => p.bold)) return drawn(parts[0].text);',
+  ]);
 });

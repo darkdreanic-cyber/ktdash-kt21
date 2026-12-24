@@ -1,9 +1,10 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { boldParts } from '../../core/text.ts';
-import { glyphify } from '../../rulesets/kt21/gauges.ts';
+import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
+import { Shape } from './Shapes.tsx';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
   return c.filter(Boolean).join(' ');
@@ -339,16 +340,26 @@ export function Checkbox(props: { checked: boolean; onChange: (v: boolean) => vo
 }
 
 /**
- * The words of a rules text: KT21's [CIRCLE]-style tokens as glyphs, and the words between a pair of `**` in bold (boldParts in
- * core/text.ts). A text without such a pair comes back as the string it was, so it is drawn exactly as before.
+ * A text with Kill Team 2021's range shapes drawn where it has their tokens ("[PENT]"), as on the Rules page; with `glyphs` also
+ * where it has the characters of a card's Move ("3●"). A text without one comes back as the string it was.
  */
-export function richText(text: string): ReactNode {
-  const parts = boldParts(glyphify(text));
-  if (!parts.some((p) => p.bold)) return parts[0].text;
-  return parts.map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : p.text));
+export function drawn(text: string, glyphs = false): ReactNode {
+  const parts = shapeParts(text, glyphs);
+  if (parts.length === 1 && typeof parts[0] === 'string') return parts[0];
+  return parts.map((p, i) => (typeof p === 'string' ? p : <Shape key={i} name={p.shape} text={`${p.inches}"`} />));
 }
 
-/** Render rules text: glyphs, bold words, and its line breaks kept. */
+/**
+ * The words of a rules text: KT21's range shapes drawn, and the words between a pair of `**` in bold (boldParts in core/text.ts).
+ * A text with neither comes back as the string it was, so it is drawn exactly as before.
+ */
+export function richText(text: string): ReactNode {
+  const parts = boldParts(text);
+  if (!parts.some((p) => p.bold)) return drawn(parts[0].text);
+  return parts.map((p, i) => (p.bold ? <strong key={i}>{drawn(p.text)}</strong> : <Fragment key={i}>{drawn(p.text)}</Fragment>));
+}
+
+/** Render rules text: range shapes, bold words, and its line breaks kept. */
 export function RulesText({ text }: { text: string }) {
   return <p className="kt-rules p-1 m-0">{richText(text)}</p>;
 }
