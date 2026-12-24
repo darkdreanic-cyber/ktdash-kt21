@@ -353,6 +353,36 @@ describe('the publish script', { concurrency: 6 }, () => {
     assert.deepEqual(r.ran, ['check', 'build', 'test', 'sw', 'sw']); // it did get as far as the push
   });
 
+  test('a backup that refuses after origin has taken the release stops it, and nothing is taken back or tidied', async () => {
+    const p = place();
+    const hooks = join(p.dir, 'disk.git/hooks');
+    put(hooks, { 'pre-receive': '#!/bin/sh\nexit 1\n' });
+    if (process.platform !== 'win32') execFileSync('chmod', ['+x', join(hooks, 'pre-receive')]);
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree]);
+    assert.equal(r.code, 1);
+    assert.match(r.err, /git push failed.*was sent to origin, so nothing was taken back and the tag before-WP-90 was kept/s);
+    assert.doesNotMatch(r.err, /othing was pushed/);
+    assert.equal(git(join(p.dir, 'origin.git'), 'rev-parse', 'main'), git(p.repo, 'rev-parse', 'main'));
+    assert.equal(git(p.repo, 'log', '-1', '--format=%s'), 'Rebuild the site for WP-90');
+    assert.equal(git(p.repo, 'tag'), 'before-WP-90');
+    assert.ok(existsSync(p.worktree) && git(p.repo, 'rev-parse', BRANCH));
+  });
+
+  test('another branch checked out, a merge under way, a branch with nothing new or with other packages to install: each stops it', async () => {
+    const p = place();
+    git(p.repo, 'checkout', '-q', '--detach');
+    assert.deepEqual((await stops(p, /is not on main/)).ran, []);
+    git(p.repo, 'checkout', '-q', 'main');
+    git(p.repo, 'merge', '-q', '--no-ff', '--no-commit', '-s', 'ours', BRANCH); // git status shows no file for this one
+    assert.deepEqual((await stops(p, /merge, cherry-pick or revert is under way/)).ran, []);
+    git(p.repo, 'merge', '--abort');
+    assert.deepEqual((await stops(p, /holds nothing that main does not have/, ['--branch', OTHER, '--id', 'WP-91'])).ran, []);
+    put(p.worktree, { 'kt-app/package-lock.json': '{}\n' });
+    git(p.worktree, 'add', '-A');
+    git(p.worktree, 'commit', '-qm', 'Another package to install');
+    assert.deepEqual((await stops(p, /changes package-lock\.json/)).ran, []);
+  });
+
   test('--offline cannot publish to an address on the web', async () => {
     const p = place();
     git(p.repo, 'remote', 'set-url', '--push', 'origin', 'https://example.invalid/x/y.git');
