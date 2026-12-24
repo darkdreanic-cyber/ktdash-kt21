@@ -217,19 +217,29 @@ def numbers(text: str) -> list[str]:
     return NUMBER.findall(text)
 
 
-def offset(pages: dict[int, list[str]]) -> int | None:
-    """PDF page minus printed page, when the numbers that stand alone on the pages agree on it; else None.
+def edge_numbers(segments: list) -> set[int]:
+    """The numbers that stand alone near an edge of what is on the page: where a page number is printed."""
+    if not segments:
+        return set()
+    x0, y0, x1, y1 = (f(s[i] for s in segments) for i, f in enumerate((min, min, max, max)))
+    w, h = 0.08 * (x1 - x0), 0.08 * (y1 - y0)
+    return {int(s[4]) for s in segments if re.fullmatch(r'[1-9]\d{0,2}', s[4]) and (s[2] < x0 + w or s[0] > x1 - w or s[3] < y0 + h or s[1] > y1 - h)}
 
-    A lone 3 in a table votes for another answer on every page; the page number votes for the same one on all."""
-    votes: dict[int, int] = {}
-    for n, texts in pages.items():
-        for v in {int(x) for text in texts for x in text.split(' | ') if re.fullmatch(r'\d{1,3}', x)}:
-            votes[n - v] = votes.get(n - v, 0) + 1
-    if not votes:
-        return None
-    best = max(votes, key=lambda k: votes[k])
-    rest = max((v for k, v in votes.items() if k != best), default=0)
-    return best if votes[best] >= 5 and votes[best] >= 0.3 * len(pages) and votes[best] >= 1.5 * rest else None
+
+def printed_pages(pages: dict[int, set[int]]) -> dict[int, int]:
+    """PDF page: printed page, only where the number itself stands on the page and counts on with at least six pages
+    nearby, or where the pages on both sides have theirs. A scan can lack pages, so there is no one rule for a book."""
+    out = {}
+    for n, here in pages.items():
+        votes: dict[int, int] = {}
+        for m in range(n - 12, n + 13):
+            for v in pages.get(m, ()):
+                votes[m - v] = votes.get(m - v, 0) + 1
+        best = sorted(((votes[n - v], v) for v in here if votes[n - v] >= 7), reverse=True)
+        if best and (len(best) == 1 or best[0][0] >= 1.5 * best[1][0]):
+            out[n] = best[0][1]
+    between = {n: out[n - 1] + 1 for n in pages if n not in out and n - 1 in out and out.get(n + 1) == out[n - 1] + 2}
+    return out | between
 
 
 def book_name(path: Path) -> str:

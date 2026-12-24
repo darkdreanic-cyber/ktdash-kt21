@@ -124,7 +124,7 @@ def run(name: str, pages: list, worn: bool) -> dict:
     import pypdfium2 as pdfium
     import torch
 
-    from readers import READERS, Clock, pictures
+    from readers import READERS, Clock, full_size, pictures, shrunk
     reader, clock = READERS[name](), Clock()
     torch.cuda.reset_peak_memory_stats()
     start, results, batch = time.time(), [], []
@@ -134,13 +134,15 @@ def run(name: str, pages: list, worn: bool) -> dict:
         for _, f, n, _ in pages:
             if f == file:
                 segments = once(layer(pdf[n - 1])[0])
-                keys[f, n] = (segments, text_of(segments))
+                keys[f, n] = (segments, text_of(segments), shrunk(pdf[n - 1]))
         pdf.close()
 
     def flush():
-        for (edition, file, n, why), segments in zip([b[0] for b in batch], clock.read(reader, [b[1] for b in batch])):
-            key, text = keys[file, n]
-            r = {'edition': edition, 'file': file, 'page': n, 'why': why, **compare(text, text_of(segments))}
+        read = clock.read(reader, [b[1] for b in batch])
+        for (edition, file, n, why), segments, lost in zip([b[0] for b in batch], read, reader.dropped):
+            key, text, scale = keys[file, n]
+            segments = full_size(segments, scale)
+            r = {'edition': edition, 'file': file, 'page': n, 'why': why, 'dropped_lines': len(lost), **compare(text, text_of(segments))}
             # What the reader has where the layer has nothing: mostly print that is a picture, so no fault of the reader
             bare = Counter(x for s in segments if not any(touch(s, k) for k in key) for x in numbers(s[4]))
             r['numbers']['outside'] = sum((bare & Counter(r['numbers']['made_up'])).values())
@@ -196,6 +198,7 @@ def main() -> None:
                 for why in ('datacard', 'other'):
                     print(line(f'  {e} {why}', [r for r in got['results'] if (r['edition'], r['why']) == (e, why)]))
         print(line('  pages never used while the tool was tuned', [r for r in got['results'] if (r['file'], r['page']) not in seen]))
+        print(f"  lines found but not read: {sum(r['dropped_lines'] for r in got['results'])}, on {sum(r['dropped_lines'] > 0 for r in got['results'])} pages")
         print(f"  {got['a_minute']} pages a minute on the card, {got['with_drawing']} with drawing; {got['memory_gb']} GB of the card's memory", flush=True)
     print('network refused; connections tried after the proof:', tried or 'none')
 

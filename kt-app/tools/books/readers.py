@@ -1,4 +1,5 @@
 """The readers (GPU OCR engines) behind one call: pages as pictures in, segments [x0, y0, x1, y1, text, confidence] out.
+After a call, `reader.dropped` has the boxes of the lines on each page that were found but could not be read.
 
 Each reader finds the lines (or words) of a page, then reads all of them from several pages in one go. Model files are
 opened from books-env/models only; a missing file is an error, never a download.
@@ -66,6 +67,20 @@ def grow(img: np.ndarray, x0: int, y0: int, x1: int, y1: int) -> tuple[int, int,
     return min(x0, box[0]), min(y0, box[1]), max(x1, box[2]), max(y1, box[3])
 
 
+def sides(quad: np.ndarray) -> tuple[float, float]:
+    """Width and height of a box as it lies, slanted or not."""
+    tl, tr, br, bl = quad.astype(float)
+    return max(np.hypot(*(tr - tl)), np.hypot(*(br - bl))), max(np.hypot(*(bl - tl)), np.hypot(*(br - tr)))
+
+
+def straight(img: np.ndarray, quad: np.ndarray) -> np.ndarray:
+    """A slanted line cut along its four corner points and laid level."""
+    import cv2
+    w, h = (max(int(round(v)), 4) for v in sides(quad))
+    to = np.array([[0, 0], [w, 0], [w, h], [0, h]], dtype=np.float32)
+    return cv2.warpPerspective(img, cv2.getPerspectiveTransform(quad.astype(np.float32), to), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
 class Rapid:
     """PaddleOCR's models, run by RapidOCR on PyTorch."""
 
@@ -89,6 +104,7 @@ class Rapid:
         })
         self.det, self.rec = engine._load_det_model(), engine._load_rec_model()
         self.torch, self.half, self.margin, self.floor = torch, half, margin, floor
+        self.dropped: list[list] = []
         self._english()
         self.name = f'rapidocr {version} {side}'
 
@@ -113,6 +129,8 @@ class Rapid:
     def read(self, pages: list[np.ndarray]) -> list[list]:
         from rapidocr.ch_ppocr_rec import TextRecInput
         crops, where, out = [], [], [[] for _ in pages]
+        self.dropped = [[] for _ in pages]
+        wide = []  # lines, not signs: at least five times as wide as they are high
         with self.torch.autocast('cuda', dtype=self.torch.float16, enabled=self.half):
             for n, img in enumerate(pages):
                 found = self.det(img)
@@ -124,6 +142,10 @@ class Rapid:
                     # A long line must not get a margin: its letters would become smaller for the reader, and thin ones
                     # are lost. A short box is found too small: half a 6 reads as 0, and the last sign of 6" is left out
                     whole = None
+                    key = (int(x0), int(y0), int(x1), int(y1))
+                    across, high = sides(box)
+                    if across > 5 * high:
+                        wide.append((n, key))
                     ways = [img[max(y0, 0):y1, max(x0, 0):x1]]
                     if x1 - x0 < 2.2 * (y1 - y0):
                         m = int(self.margin * min(y1 - y0, x1 - x0)) + 1
@@ -141,7 +163,11 @@ class Rapid:
                         ways += [np.rot90(ways[0]).copy(), np.rot90(ways[0], 3).copy()]
                     for i, way in enumerate(ways):
                         crops.append(way)
-                        where.append((n, (int(x0), int(y0), int(x1), int(y1)), whole, whole is not None and i == 2, i >= (3 if whole else 1)))
+                        where.append((n, key, whole, whole is not None and i == 2, i >= (3 if whole else 1)))
+                    # The upright box round a slanted line holds parts of its neighbours: it is cut along its corners too
+                    if across > 2.2 * high and max(abs(box[1][1] - box[0][1]), abs(box[2][1] - box[3][1])) > 0.15 * high:
+                        crops.append(straight(img, box))
+                        where.append((n, key, whole, False, False))
             if crops:
                 got = self.rec(TextRecInput(img=crops))
                 best: dict = {}
@@ -158,6 +184,9 @@ class Rapid:
                     # Below the floor it is a pictogram or a stain, not text
                     if text and score >= self.floor and rank > best.get((n, box), (0,))[0]:
                         best[n, box] = (rank, text, score, whole if is_whole else box)
+                for n, key in wide:
+                    if (n, key) not in best:
+                        self.dropped[n].append(list(key))
                 for (n, cut), (rank, text, score, box) in best.items():
                     if not (box != cut and rank > 1) and len(said.get((n, cut), ())) > 1:
                         score = min(score, 0.5)  # its readings disagree: for low-confidence.tsv
@@ -181,12 +210,14 @@ class Doctr:
         self.p = ocr_predictor(det_arch=det, reco_arch=rec, pretrained=False, pretrained_backbone=False, det_bs=1, reco_bs=512, resolve_blocks=False, resolve_lines=False).cuda()
         self.p.det_predictor.pre_processor.resize.size = (side, side)
         self.torch, self.half = torch, half
+        self.dropped: list[list] = []  # it does not say what it could not read
         self.name = f'doctr {reco} {side}'
 
     def read(self, pages: list[np.ndarray]) -> list[list]:
         with self.torch.autocast('cuda', dtype=self.torch.float16, enabled=self.half):
             doc = self.p([p[:, :, ::-1].copy() for p in pages])
         out = []
+        self.dropped = [[] for _ in pages]
         for page, img in zip(doc.pages, pages):
             h, w = img.shape[:2]
             out.append([[int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h), word.value, round(float(word.confidence), 3)]
@@ -202,11 +233,21 @@ READERS = {
 }
 
 
-def draw(page) -> np.ndarray:
-    """A pdfium page as a 300 dpi picture (BGR). A page larger than A3 is drawn smaller, to fit the card's memory."""
+def shrunk(page) -> float:
+    """1, or less for a page larger than A3: that is drawn below 300 dpi, to fit the card's memory."""
     from common import SCALE
-    scale = min(SCALE, 5000 / max(page.get_size()))
-    return page.render(scale=scale).to_numpy()[:, :, :3].copy()
+    return min(1.0, 5000 / max(page.get_size()) / SCALE)
+
+
+def draw(page) -> np.ndarray:
+    """A pdfium page as a picture (BGR), at 300 dpi if it fits."""
+    from common import SCALE
+    return page.render(scale=SCALE * shrunk(page)).to_numpy()[:, :, :3].copy()
+
+
+def full_size(boxes: list, scale: float) -> list:
+    """Places on a page that was drawn smaller, as they are at 300 dpi."""
+    return boxes if scale == 1 else [[*(round(v / scale) for v in b[:4]), *b[4:]] for b in boxes]
 
 
 class Clock:

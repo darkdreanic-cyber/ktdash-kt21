@@ -14,10 +14,13 @@ from common import OUT, columns, level, lined, load_books, rows
 
 
 def pattern(text: str) -> re.Pattern:
-    # The readers take the 0 of 0AP for an O; a space more or less must not hide a line
-    out = r'[\s|]*'.join(re.escape(w) for w in level(text).split())
-    out = re.sub(r'(?<![a-z])0(?=(?:ap|cp|ep)\b)', '[0o]', out)
-    return re.compile((r'(?<!\w)' if re.match(r'\w', level(text)) else '') + out)
+    # The readers take the 0 of 0AP for an O; a space more or less must not hide a line. So 0AP, OAP and 0 AP are one
+    text = re.sub(r'(?<!\w)(\d+|o)\s*(ap|cp|ep)\b', r'\1 \2', level(text))
+    ws = text.split()
+    cost = [i + 1 < len(ws) and re.match(r'(ap|cp|ep)\b', ws[i + 1]) is not None for i in range(len(ws))]
+    out = r'[\s|]*'.join('[0o]' if c and w in ('0', 'o') else re.escape(w) for w, c in zip(ws, cost))
+    out += r'\b' if len(ws) > 1 and cost[-2] and re.search(r'\w$', text) else ''
+    return re.compile((r'(?<!\w)' if re.match(r'\w', text) else '') + out)
 
 
 def search(text: str, edition: str | None = None, book: str | None = None):
@@ -26,8 +29,12 @@ def search(text: str, edition: str | None = None, book: str | None = None):
     for b in load_books():
         if 'same_as' in b or (edition and b['edition'] != edition) or (book and book.lower() not in b['book'].lower()):
             continue
-        for file in sorted((OUT / b['edition'] / b['book']).glob('p*.json')):
+        folder = OUT / b['edition'] / b['book']
+        printed = json.loads((folder / 'printed.json').read_text(encoding='utf8')) if (folder / 'printed.json').exists() else {}
+        for file in sorted(folder.glob('p[0-9]*.json')):
             n = int(file.stem[1:])
+            if n > b['pages']:  # left by a longer file of this name; read.py takes it away
+                continue
             segments = [s[:6] for s in json.loads(file.read_text(encoding='utf8'))]
             hits = [x for x in rows(segments) if wanted.search(level(x))]
             if not hits:
@@ -36,7 +43,7 @@ def search(text: str, edition: str | None = None, book: str | None = None):
                         whole = level(' '.join(s[4] for s in chain))
                         hits.append('... ' + whole[max(m.start() - 30, 0):m.end() + 60] + ' ...')
             for x in hits:
-                yield b['edition'], b['book'], n, n - b['offset'] if b.get('offset') is not None else None, x
+                yield b['edition'], b['book'], n, printed.get(str(n)), x
 
 
 def main() -> None:

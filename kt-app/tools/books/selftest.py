@@ -1,6 +1,6 @@
 """Do the book scripts still do what README.md says? All text here is invented; nothing is read from a book.
 
-    selftest.py        about a minute, on the graphics card
+    selftest.py        about half a minute, on the graphics card
 """
 import json
 import os
@@ -27,9 +27,7 @@ WRAPPED = ['Whenever the head gardener is ready to water', 'the invisible tulips
 
 def scan() -> Path:
     """One page that is a picture only: a statline white on black, a table, a sentence that wraps."""
-    from PIL import Image, ImageDraw, ImageFont
-    def font(size):
-        return ImageFont.load_default(size)
+    from PIL import Image, ImageDraw
     img = Image.new('RGB', (2480, 3508), (236, 234, 230))
     d = ImageDraw.Draw(img)
     d.text((180, 220), 'HEAD GARDENER', font=font(90), fill=(20, 20, 20))
@@ -48,6 +46,46 @@ def scan() -> Path:
         d.text((190, 1300 + i * 58), text, font=font(42), fill=(25, 25, 25))
     file = WORK / 'books' / 'Kill Team 2021' / 'Gardeners (scan).pdf'
     file.parent.mkdir(parents=True)
+    img.save(file, resolution=300)
+    return file
+
+
+def font(size: int):
+    from PIL import ImageFont
+    return ImageFont.load_default(size)
+
+
+SLANTED = [f'{a} {b} moves {n}" and rolls {n + 2} dice near the old pond.' for n, (a, b) in enumerate([('A gentle', 'heron'), ('The quiet', 'otter'), ('One brave', 'snail'), ('A sleepy', 'badger'), ('The other', 'magpie'), ('Some tired', 'beetle'), ('A clever', 'spider'), ('The oldest', 'turtle')], 2)]
+LARGE = 'The great pumpkin weighs 47 stones and wins 3 medals.'
+WHERE = (3000, 4000)  # of that line on its page, at 300 dpi
+
+
+def slanted() -> Path:
+    """Two pages: lines that climb by four degrees, as in a photograph of a book; and lines printed upside down and mirrored, which nobody can read."""
+    from PIL import Image, ImageDraw, ImageOps
+    first = Image.new('RGB', (2480, 3508), (236, 234, 230))
+    d = ImageDraw.Draw(first)
+    for i, text in enumerate(SLANTED):
+        d.text((500, 900 + i * 58), text, font=font(42), fill=(25, 25, 25))
+    first = first.rotate(4, resample=Image.BICUBIC, fillcolor=(236, 234, 230))
+    second = Image.new('RGB', (2480, 3508), (236, 234, 230))
+    d = ImageDraw.Draw(second)
+    for i, text in enumerate(SLANTED):
+        d.text((300, 900 + i * 150), text, font=font(42), fill=(25, 25, 25))
+    second = ImageOps.flip(second)
+    ImageDraw.Draw(second).text((300, 300), 'This line of the page is clear.', font=font(60), fill=(25, 25, 25))
+    file = WORK / 'books' / 'Kill Team 2018' / 'Pond (photographed).pdf'
+    file.parent.mkdir(parents=True)
+    first.save(file, resolution=300, save_all=True, append_images=[second])
+    return file
+
+
+def large() -> Path:
+    """A page of 7,000 dots at 300 dpi: too large for the card, so it is drawn smaller."""
+    from PIL import Image, ImageDraw
+    img = Image.new('RGB', (5000, 7000), (236, 234, 230))
+    ImageDraw.Draw(img).text(WHERE, LARGE, font=font(60), fill=(25, 25, 25))
+    file = WORK / 'books' / 'Kill Team 2018' / 'Pumpkins.pdf'
     img.save(file, resolution=300)
     return file
 
@@ -80,7 +118,8 @@ def script(name: str, *args: str) -> str:
 
 def main() -> None:
     sys.path.insert(0, str(HERE))
-    from common import OUT, numbers
+    from common import OUT, numbers, printed_pages
+    from find import pattern
     from measure import compare
     said = []
 
@@ -94,14 +133,26 @@ def main() -> None:
     check(f"two identical copies: no difference in {same['numbers']['key']} numbers and {same['words']['key']} words", not any(same[k][m] for k in same for m in ('missing', 'made_up')))
     check('one digit changed: named as 4/6 missing and 4/5 made up, and nothing else', other['numbers']['missing'] == ['4/6'] and other['numbers']['made_up'] == ['4/5'] and not other['words']['missing'], other)
 
-    scan(), printed('Teapots', 0), printed('Old scan', 3)
+    # find.py takes the three ways to write a cost as one, in both directions, and nothing else with them
+    ways = ['0AP', 'OAP', '0 AP']
+    miss = [(a, b) for a in ways for b in ways if not pattern(a).search(f'costs {b.lower()} each')]
+    wrong = [a for a in ways if pattern(a).search('10ap') or pattern(a).search('soap') or pattern(a).search('0 apples') or pattern(a).search('1ap')]
+    check('find.py: 0AP, OAP and 0 AP find each other, and not 10AP, 1AP, soap or 0 apples', not miss and not wrong, (miss, wrong))
+
+    # Printed page numbers of a scan that lacks two pages: right on both sides of the gap, none for a cover, none where in doubt
+    pages = {1: set(), 2: set(), **{n: {n - 2} for n in range(3, 14)}, **{n: {n} for n in range(14, 26)}, 26: {3}}
+    pages[6], pages[13] = set(), set()
+    said_pages = printed_pages(pages)
+    check('printed page numbers: right on both sides of missing pages, none for a cover or in doubt', said_pages == {**{n: n - 2 for n in range(3, 13)}, **{n: n for n in range(14, 26)}}, said_pages)
+
+    scan(), printed('Teapots', 0), printed('Old scan', 3), slanted(), large()
     script('survey.py')
     books = {b['book']: b for b in json.loads((OUT / 'books.json').read_text(encoding='utf8'))['books']}
     kinds = {k: b['kinds'] for k, b in books.items()}
-    check('the survey tells a picture, a printed layer and an old hidden OCR layer apart', kinds == {'Gardeners (scan)': ['none'], 'Teapots': ['text'], 'Old scan': ['hidden']}, kinds)
+    check('the survey tells a picture, a printed layer and an old hidden OCR layer apart', kinds == {'Gardeners (scan)': ['none'], 'Teapots': ['text'], 'Old scan': ['hidden'], 'Pond (photographed)': ['none', 'none'], 'Pumpkins': ['none']}, kinds)
 
     first = script('read.py')
-    check('the first run reads the 3 pages', '3 pages read' in first, first)
+    check('the first run reads the 6 pages', '6 pages read' in first, first)
     lines = (OUT / 'kt21' / 'Gardeners (scan)' / 'p0001.txt').read_text(encoding='utf8').splitlines()
     want = 0
     for row in TABLE:
@@ -115,10 +166,27 @@ def main() -> None:
     methods = {b: json.loads((OUT / e / b / 'pages.jsonl').read_text(encoding='utf8'))['method'] for e, b in (('kt21', 'Gardeners (scan)'), ('kt24', 'Teapots'), ('kt24', 'Old scan'))}
     check('every page says how it was read; a printed layer is kept, an old OCR layer is not', methods == {'Gardeners (scan)': 'reader', 'Teapots': 'text layer', 'Old scan': 'reader'}, methods)
 
+    pond = OUT / 'kt18' / 'Pond (photographed)'
+    about = [json.loads(x) for x in (pond / 'pages.jsonl').read_text(encoding='utf8').splitlines()]
+    texts = [(pond / f'p000{n}.txt').read_text(encoding='utf8') for n in (1, 2)]
+    got = compare('\n'.join(SLANTED), texts[0].split('\n', 1)[1])
+    check(f"a page that slants by four degrees: {got['numbers']['found']} of {got['numbers']['key']} numbers, {got['words']['found']} of {got['words']['key']} words, no line lost", not got['numbers']['missing'] and not got['words']['missing'] and about[0]['dropped_lines'] == 0, (got, about[0]))
+    check('lines nobody can read are counted, and the page says so in its first line', about[1]['dropped_lines'] > 0 and 'could not be read' in texts[1].splitlines()[0] and 'is clear' in texts[1], (about[1], texts[1]))
+    low = [x.split('\t') for x in (OUT / 'low-confidence.tsv').read_text(encoding='utf8').splitlines()]
+    check('that page is on low-confidence.tsv, with the lines not read and the lines badly read in columns of their own', any(x[1:3] == ['Pond (photographed)', '2'] and x[5:] == [str(about[1]['weak_lines']), str(about[1]['dropped_lines'])] for x in low[1:]) and low[0][5:] == ['lines read below 0.8', 'lines not read'], low)
+    big = next((s for s in json.loads((OUT / 'kt18' / 'Pumpkins' / 'p0001.json').read_text(encoding='utf8')) if 'pumpkin' in s[4]), [0, 0, 0, 0, ''])
+    check('a page too large for the card: its places are at 300 dpi all the same', abs(big[0] - WHERE[0]) < 30 and abs(big[1] - WHERE[1]) < 40 and numbers(big[4]) == ['47', '3'], big)
+
     second = script('read.py')
     check('a second run reads no page', '0 pages read' in second and ' 0 pages to read' in second, second)
     found = script('find.py', 'water the invisible tulips', '--edition', 'kt21')
     check('find.py follows a sentence over the end of a line, and gives book and page', 'Gardeners (scan)' in found and 'PDF page 1' in found, found)
+    # A PDF replaced by a shorter one: nothing of the old one is found any more
+    slanted_file = WORK / 'books' / 'Kill Team 2018' / 'Pond (photographed).pdf'
+    slanted_file.write_bytes((WORK / 'books' / 'Kill Team 2024' / 'Teapots.pdf').read_bytes() + b'\n% another file\n')
+    script('survey.py'), script('read.py')
+    left = sorted(f.name for f in pond.glob('p0*'))
+    check('a PDF replaced by a shorter one leaves no old page behind', left == ['p0001.json', 'p0001.txt'] and 'teapot' in (pond / 'p0001.txt').read_text(encoding='utf8') and len((pond / 'pages.jsonl').read_text(encoding='utf8').splitlines()) == 1, left)
     print(f'{sum(said)} of {len(said)} checks passed')
     if all(said):
         import shutil
