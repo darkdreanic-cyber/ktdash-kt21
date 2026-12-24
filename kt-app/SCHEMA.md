@@ -75,18 +75,20 @@ MatchOperative { uid; side; typeId; name; maxWounds; wounds; incapacitated; acti
 - `meta` is small bookkeeping. `autoCp` (KT18, KT24) and `rounds` (KT18) keep the settings the game was started with. In KT24 `cpTurn` is the turning point CP was last
   given for, `cpInit` who had initiative then, and `cpShort` the CP that player had already spent, for when initiative is corrected.
 
-## Colour schemes (Dexie `schemes`, since database version 2; version 3 dropped `system`)
+## Colour schemes (Dexie `schemes`, since database version 2; version 3 dropped `system`, version 4 split two technique tags)
 
 They belong to no edition, and 40k armies and kill teams share one list of factions. Types and helpers: `src/core/paint.ts`.
 
 ```ts
-ColourScheme { id; schemaVersion (2); name; factionId?; subfactionId? ('custom' + customName? for your own);
+ColourScheme { id; schemaVersion (3); name; factionId?; subfactionId? ('custom' + customName? for your own);
                zones: SchemeZone[]; presetId?; source?: { kind: SourceKind ('white-dwarf', 'book', 'elminiaturista', ...); title }; createdAt; updatedAt }
 SchemeZone   { id; name; steps: PaintStep[] (in painting order); notes }
 PaintStep    { id; paintId; mix?: string[] (paints mixed into it); techniques: Technique[]; note }
 Paint        { id: '<range>:<name>'; name; brand; range; type; hex; tones?: [light, dark] (shades and one-coat paints, drawn as a gradient); metallic?; retired? }
 Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons'); source; zones (without ids) }
 ```
+
+The texts of tags that were renamed or split are still read, in schemes of any version: `OLD_TECHNIQUES` in `src/core/paint.ts`.
 
 | What | File | To add one |
 | :-- | :-- | :-- |
@@ -157,7 +159,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 
 | Where | Name | Holds | Code |
 | :-- | :-- | :-- | :-- |
-| IndexedDB `kt-app` (Dexie, version 3) | `packs`, `maps`, `rosters`, `matches`, `overrides`, `schemes`; `settings` is unused, kept for old databases | KT18 and KT24 packs, rosters, games and datacard edits; colour schemes | `src/core/db.ts` |
+| IndexedDB `kt-app` (Dexie, version 4) | `packs`, `maps`, `rosters`, `matches`, `overrides`, `schemes`; `settings` is unused, kept for old databases | KT18 and KT24 packs, rosters, games and datacard edits; colour schemes | `src/core/db.ts` |
 | localStorage | `kt-app.settings` | Settings per edition | `src/store/settings.ts` |
 | localStorage | `kt-app.rules.<edition>.<add-on id>` | Which expansions the Rules page shows: `1` or `0`. With nothing stored an add-on is shown, except one that starts off (Kill Team 2021's six extra sections, whose add-on id is the section id, for example `kt-app.rules.kt21.jungle`), which is hidden. Not in the backup file | `src/store/settings.ts` |
 | localStorage | `kt-app.edition` | The edition last opened, KT18 or KT24 | `src/store/appStore.ts` |
