@@ -4157,14 +4157,14 @@ var app = angular.module("kt", ['ngSanitize'])
 							rule.ruletext = "Weapon gains AP" + num + " rule if you retain a critical hit";
 						} else if (rulename.startsWith("REAP")) {
 							let num = rulename.replace("REAP", "");
-							rule.ruletext = "For each successful critical strike, inflict MW" + num + " on each other enemy within " + $scope.PlaceHolders["[TRI]"] + " of the operative using this weapon or the original target.";
+							rule.ruletext = "For each successful critical strike, inflict MW" + num + " on each other enemy visible to the operative using this weapon and within " + $scope.PlaceHolders["[TRI]"] + " of that operative or the original target.";
 						} else if (rulename.startsWith("RNG")) {
 							let range = rulename.replace("RNG", "");
 							rule.rulename = rule.rulename.replace("Rng", "Range");
 							rule.ruletext = "Range limit of the weapon";
 						} else if (rulename.startsWith("SPLASH")) {
 							let num = rulename.replace("SPLASH", "");
-							rule.ruletext = "For each critical hit, inflict MW" + num + " to the target and any other operative within " + $scope.PlaceHolders["[CIRCLE]"] + " of the target";
+							rule.ruletext = "For each critical hit, inflict MW" + num + " to the target and any other operative visible to the target and within " + $scope.PlaceHolders["[CIRCLE]"] + " of it.";
 						} else if (rulename.startsWith("TOR")) {
 							let range = rulename.replace("TORRENT", "");
 							range = rulename.replace("TOR", "").toLowerCase();
