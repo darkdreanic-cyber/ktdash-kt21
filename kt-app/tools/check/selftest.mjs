@@ -3,7 +3,7 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [driver] [update] [commands]     only these groups; without a name all of them
+//   node selftest.mjs [guard] [tools] [pages] [driver] [update] [targets] [commands]     only these groups; without a name all of them
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,6 +18,7 @@ import { NOISE, comparePages, exitCode, level } from './pages.mjs';
 import { serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { diff, dump } from './store.mjs';
+import { measureTargets } from './targets.mjs';
 import { updatePhone, whatIsWrong } from './update.mjs';
 
 const run = promisify(execFile);
@@ -743,6 +744,151 @@ async function update(folder, at) {
   });
 }
 
+/* ---- targets.mjs ---- */
+
+async function targets(folder, at) {
+  const site = build(`${at}/targets/a`);
+  // Every page has one good control and one readable text beside what it plants: a page without is an error
+  const sheet = (title, css, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title><link rel="icon" href="low.svg">
+<style>body { margin: 0; font: 16px sans-serif; background: #fff; color: #000 } button { box-sizing: border-box; padding: 0; border: 0; width: 60px; height: 44px; background: #eee; color: #000 } ${css}</style></head><body><button>Good</button><p>Readable.</p>${body}</body></html>`;
+  const put = (name, ...page) => writeFileSync(`${site}/${name}.html`, sheet(name, ...page));
+  put('sizes', '', '<p><button style="height:40px">Forty</button></p><p><button>Fortyfour</button></p>');
+  put('halves', '.h { position: absolute; top: 10.5px }', '<button class="h" style="left:100px;height:43.5px">Under</button><button class="h" style="left:200px">Exact</button>');
+  // Flush below each other: the browser gives the last pixel of each to the one below it
+  put('rows', '#rows button { display: block }', '<div id="rows"><button>One</button><button>Two</button><button style="height:43px">Three</button><button>Four</button></div>');
+  put('larger', '#l { position: relative; height: 30px } #l::after { content: ""; position: absolute; inset: -7px 0 }', '<p style="padding:20px"><button id="l">Larger</button></p>');
+  put('bar', '#bar { position: fixed; left: 0; right: 0; bottom: 0; height: 15px; background: #222 }', '<div style="height:2000px"></div><button id="half" style="display:block">Half</button><div id="bar"></div>');
+  put('covered', '#box { position: relative; width: 60px; height: 44px } #lid { position: absolute; inset: 0; background: #222 }', '<div id="box"><button>Hidden</button><div id="lid" class="lid"></div></div>');
+  put('icon', '.big { cursor: pointer; width: 44px; height: 44px } .big i { display: block; width: 30px; height: 30px; cursor: pointer }', '<div class="big"><i></i></div>');
+  put('row', '#row { position: relative; width: 300px; height: 60px; cursor: pointer } #small { position: absolute; left: 140px; top: 20px; width: 20px; height: 20px }', '<div id="row"><button id="small">x</button></div>');
+  put('tick', '#t { width: 20px; height: 20px; margin: 0 } label { display: inline-block; height: 21px }', '<p><input type="checkbox" id="t"><label for="t">Tick me</label></p>');
+  put('field', '#f { box-sizing: border-box; width: 200px; height: 44px; border: 1px solid #000; color: #000 } label { display: block; height: 20px; cursor: pointer }', '<label for="f">Your name</label><input id="f" value="Lawful">');
+  put('coarse', '#c { height: 30px } @media (pointer: coarse) { #c { height: 44px } }', '<p><button id="c">Finger</button></p>');
+  put('states', '', '<p><button disabled style="height:10px">Off</button><button style="height:10px;visibility:hidden">Unseen</button></p><details><summary style="height:44px">More</summary><button style="height:10px">Closed</button></details>');
+  put('grey', '.big { font-size: 24px } .bold { font-size: 19px; font-weight: 700 }', '<p style="color:#767676">G1</p><p style="color:#777777">G2</p><p class="big" style="color:#949494">G3</p><p class="big" style="color:#959595">G4</p><p class="bold" style="color:#949494">G5</p><p class="bold" style="color:#959595">G6</p>');
+  put('orange', '', '<div style="background:#c54c21"><div><div><p style="color:#FFFFFF">O1</p><p style="color:#EEEEEE">O2</p><p style="color:#EEEEEE;font-size:24px">O3</p></div></div></div>');
+  put('table', '', '<table><thead><tr style="background:#c54c21;color:#c54c21"><th>Row</th></tr></thead><tbody style="background:#202020;color:#eeeeee"><tr><td>Group</td></tr></tbody></table>');
+  put('pictures', '#g { background: linear-gradient(#fff, #000) }', '<div style="position:relative;width:200px;height:60px"><img src="low.svg" alt="" style="position:absolute;width:200px;height:60px"><span style="position:relative">On a picture</span></div><p id="g">On a gradient</p>');
+  put('backdrop', 'body { background: #202020; color: #eee } #back { position: fixed; inset: 0; z-index: -1; background: url(low.svg) } #own { background: #202020 }', '<div id="back"></div><p>On the backdrop</p><p id="own">On its own</p>');
+  put('deep', '', '<div style="height:3000px"></div><p style="color:#777777">Far down</p><div id="scroller" style="height:100px;overflow:auto"><div style="height:900px"></div><p style="color:#777777">In a box</p></div>');
+  put('opacity', 'body { background: #202020; color: #eee }', '<div style="opacity:0.5"><p style="background:#c54c21;color:#fff">Half there</p></div>');
+  put('cut', '.one { display: block; width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #777777 } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; color: #ccc }', '<span class="one">A line that is much longer than the box it stands in, by far</span><span class="sr">For readers only</span>');
+  put('lid', '#lid { position: absolute; inset: 0; background: #222 } #box { position: relative }', '<div id="box"><p>Under a lid</p><div id="lid"></div></div>');
+  put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
+  put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
+  put('empty', 'button, p { display: none }', '');
+  const server = await serve(site, 5800, { next: true });
+  const browser = await startEdge({ scratch: folder });
+  let open = true;
+  const close = async () => { if (open) { open = false; await browser.close(); } };
+  const measure = async (name, options = {}) => {
+    const r = await measureTargets({ a: server.address, at: [`${name}.html`], sizes: ['390x844'], out: 'selftest-targets', scratch: folder, browser, ...options });
+    if (!options.at && !options.empty) assert.deepEqual(r.errors, []);
+    return r;
+  };
+  const places = [
+    ['only the first of two buttons, 40 and 44 px high', 'sizes', ['Forty: 60 x 40'], 3],
+    ['half a pixel too little, at half a pixel', 'halves', ['Under: 60 x 43.5'], 3],
+    ['the one row of four that is a pixel lower, though they touch', 'rows', ['Three: 60 x 43'], 5],
+    ['nothing about a small button whose ::after makes it 44', 'larger', [], 2],
+    ['what a fixed bar leaves of a button', 'bar', ['Half: 60 x 29'], 2],
+    ['a covered button, and what covers it', 'covered', ['Hidden: covered by div#lid.lid'], 2],
+    ['one control in an icon inside a clickable box', 'icon', [], 2],
+    ['the small button in a clickable row, and not the row', 'row', ['x: 20 x 20'], 3],
+    ['a tick box and its label as one', 'tick', [/^Tick me: [\d.]+ x 21$/], 2],
+    ['no control in the label of a text field', 'field', [], 2],
+  ];
+  const contrasts = [
+    ['grey on white on both sides of both limits', 'grey', ['G2: 4.48', 'G4: 2.99', 'G6: 2.99']],
+    ['a ground three parents up', 'orange', ['O2: 4.09']],
+    ['the ground of a row and of a group of rows', 'table', ['Row: 1.00']],
+    ['text over a picture and over a gradient as not measured', 'pictures', ['On a picture: over a picture (img)', 'On a gradient: over a gradient']],
+    ['text over a picture behind the page as not measured', 'backdrop', ['Readable.: over a picture (background)', 'On the backdrop: over a picture (background)']],
+    ['weak text far down the page, and far down a box that scrolls', 'deep', ['Far down: 4.48', 'In a box: 4.48']],
+    ['a half-transparent box: text and ground both blended', 'opacity', ['Half there: 2.88']],
+    ['a line that is cut off, and nothing about a label for screen readers', 'cut', ['A line that is much longer than the box it stands in, by far: 4.48']],
+    ['text under something as covered, never as measured', 'lid', ['Under a lid: covered']],
+    ['the words of a list beside its arrow', 'select', ['Kasrkin: 4.48']],
+  ];
+  // The pages that stand still are measured in one go, each case then reads its own
+  let all;
+  const still = async (page) => {
+    all ??= await measure('', { at: [...places.map((p) => p[1]), ...contrasts.map((c) => c[1])].map((n) => `${n}.html`) });
+    assert.deepEqual(all.errors, []);
+    return { lists: Object.fromEntries(Object.entries(all.lists).map(([k, list]) => [k, list.filter((e) => e.address === `${page}.html`)])), ...all.pages.find((p) => p.address === `${page}.html`) };
+  };
+  const taps = (r) => [...r.lists.under44.map((e) => `${e.words}: ${e.width} x ${e.height}`), ...r.lists.covered.map((e) => `${e.words}: covered by ${e.covered}`), ...r.lists.controlsNotMeasured.map((e) => `${e.words}: ${e.not}`)];
+  const texts = (r) => [...r.lists.underLimit.map((e) => `${e.words}: ${e.ratio.toFixed(2)}`), ...r.lists.textsNotMeasured.map((e) => `${e.words}: ${e.not}`)];
+  try {
+    for (const [what, page, expected, controls] of places) await check(`targets.mjs names ${what}`, async () => {
+      const r = await still(page);
+      const found = taps(r);
+      assert.equal(found.length, expected.length, found.join('; '));
+      expected.forEach((e, i) => (e instanceof RegExp ? assert.match(found[i], e) : assert.equal(found[i], e)));
+      assert.equal(r.controls, controls);
+      return found.join('; ') || 'nothing';
+    });
+    await check('targets.mjs measures with a mouse or a finger, as the size says', async () => {
+      const r = await measure('coarse', { sizes: ['1024x1366:mouse', '1024x1366:touch', '1024x1366'] });
+      assert.deepEqual(r.lists.under44.map((e) => [e.size, e.words, e.height]), [['1024x1366:mouse', 'Finger', 30], ['1024x1366', 'Finger', 30]]);
+      assert.deepEqual(r.pages.map((p) => p.coarse), [false, true, false]);
+    });
+    await check('targets.mjs counts disabled and hidden controls, and lists neither', async () => {
+      const r = await measure('states');
+      const t = r.totals.a['390x844'];
+      assert.deepEqual([taps(r), t.controls, t.controlsDisabled, t.controlsNotVisible, t.textsDisabled], [[], 2, 1, 2, 1]);
+    });
+    for (const [what, page, expected] of contrasts) await check(`targets.mjs names ${what}`, async () => {
+      const r = await still(page);
+      assert.deepEqual([texts(r), taps(r)], [expected, []]);
+      return expected.join('; ');
+    });
+    await check('targets.mjs says nowhere that it saw a label for screen readers', async () => {
+      const r = await measure('cut');
+      assert(!readFileSync(`${r.folder}/a.json`, 'utf8').includes('For readers only'));
+      assert.equal(r.totals.a['390x844'].textsNotVisible, 1);
+    });
+    await check('targets.mjs waits until a ground has faded to its last colour', async () => {
+      const r = await measure('fade');
+      const fade = JSON.parse(readFileSync(`${r.folder}/a.json`, 'utf8')).find((e) => e.words === 'Fades');
+      assert.deepEqual([texts(r), fade.ground, fade.ratio], [[], '#202020', 14.04]);
+    });
+    await check('targets.mjs compares: nothing between copies, a new button by itself, a button that grew and changed its class', async () => {
+      const row = (extra, css, cls) => ({ 'index.html': sheet('x', css, `<p>${extra}</p><p><button style="height:20px">Below</button></p><p><button class="${cls}">Grows</button></p>`) });
+      const css = '.s { height: 24px } .m { height: 38px }';
+      const [a, same, more, grown] = [['a', '', 's'], ['same', '', 's'], ['more', '<button style="height:40px">Added</button>', 's'], ['grown', '', 'm']].map(([n, extra, cls]) => build(`${at}/targets/cmp-${n}`, row(extra, css, cls)));
+      const against = async (x) => (await measure('index', { a: x, b: a })).against;
+      const none = { ends: [], new: [], gone: [], changed: [], unchanged: 2 };
+      assert.deepEqual(await against(same), none);
+      const added = await against(more);
+      assert.deepEqual([added.new.map((e) => [e.words, e.height]), { ...added, new: [] }], [[['Added', 40]], none]);
+      const changed = await against(grown);
+      assert.deepEqual([changed.changed.map((e) => [e.words, e.was, e.is, e.selectorWas]), { ...changed, changed: [], unchanged: 2 }], [[['Grows', '60 x 24', '60 x 38', 'button.s']], none]);
+      assert.equal(changed.unchanged, 1);
+      const back = (await measure('index', { a, b: more })).against;
+      assert.deepEqual(back.gone.map((e) => e.words), ['Added']);
+      assert.deepEqual((await browser.send('Target.getBrowserContexts')).browserContextIds, [], 'a context stayed open');
+    });
+    await check('targets.mjs: a page without a control or a text, or one that never stands still, is an error', async () => {
+      assert.match((await measure('empty', { empty: true })).errors[0].error, /no control at all/);
+      writeFileSync(`${site}/restless.html`, sheet('restless', '', '<div style="height:3000px"></div><button id="r">Restless</button><script>addEventListener("scroll", () => { const r = document.querySelector("#r"); r.style.height = (r.offsetHeight - 1) + "px"; })</script>'));
+      assert.match((await measure('restless', { empty: true })).errors[0].error, /not the same when measured twice/);
+    });
+    // The command starts a browser of its own, and the other row holds the second place
+    await close();
+    await check('targets.mjs as a command ends with 0 for no difference, 1 for a difference, 2 for a page without anything', async () => {
+      const [a, same, more] = ['a', 'same', 'more'].map((n) => `${at}/targets/cmp-${n}`);
+      const run1 = (...args) => command('targets', ...args, '--size', '390x844', '--out', 'selftest-targets', '--scratch', folder);
+      const none = await run1(same, '--against', a, '--at', 'index.html');
+      assert.deepEqual([none.code, none.answer.browser.left, none.answer.outside, none.answer.guard.LOOSENED], [0, 0, [], undefined]);
+      const other = await run1(more, '--against', a, '--at', 'index.html');
+      assert.deepEqual([other.code, other.answer.against.new.map((e) => e.words)], [1, ['Added']]);
+      const empty = await run1(site, '--at', 'empty.html', '--at', 'sizes.html');
+      assert.deepEqual([empty.code, empty.answer.complete, empty.answer.lists.under44.length], [2, false, 1]);
+    });
+  } finally { await close(); await server.close(); }
+}
+
 /* ---- The exit codes, which scripts go by ---- */
 
 async function commands(folder, at) {
@@ -785,7 +931,7 @@ async function commands(folder, at) {
 
 /* ---- All of it ---- */
 
-const GROUPS = { guard, tools: plainTools, pages, driver, update, commands };
+const GROUPS = { guard, tools: plainTools, pages, driver, update, targets, commands };
 
 await cli(import.meta, async (args) => {
   const groups = args.length ? args : Object.keys(GROUPS);
@@ -808,7 +954,7 @@ await cli(import.meta, async (args) => {
   const go = async (group) => { if (groups.includes(group)) await GROUPS[group](folder, at).catch((e) => check(`the group ${group} ran to its end`, () => { throw e; })); };
   await go('guard');
   // Then two rows side by side, each with one browser at a time ("tools" needs none)
-  await Promise.all([['tools'], ['pages', 'commands'], ['driver', 'update']].map(async (row) => { for (const group of row) await go(group); }));
+  await Promise.all([['tools'], ['pages', 'commands'], ['driver', 'update', 'targets']].map(async (row) => { for (const group of row) await go(group); }));
   await check('every process of the self-test is gone, and nothing of it is left on the list', async () => {
     // Its PowerShell, which looks at the processes, is still there while it looks
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));

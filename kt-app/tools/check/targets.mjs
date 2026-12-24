@@ -133,13 +133,15 @@ function install() {
    * put right here: to the left and above where the control itself ends, to the right and below where something lies over it.
    */
   const reach = (c, x, y, dx, dy) => {
-    const mine = (d) => { const e = document.elementFromPoint(x + dx * d, y + dy * d); return Boolean(e) && owner(e) === c; };
+    // A little past the edge of the window the browser still answers with what stands at the edge
+    const out = (d) => { const [px, py] = [x + dx * d, y + dy * d]; return px < 0 || py < 0 || px >= innerWidth || py >= innerHeight; };
+    const mine = (d) => { const e = out(d) ? null : document.elementFromPoint(x + dx * d, y + dy * d); return Boolean(e) && owner(e) === c; };
     let good = 0;
     let bad;
     for (let d = 0.5; d <= FAR + 1; d += 0.5) { if (!mine(d)) { bad = d; break; } good = d; }
     if (!bad) return FAR;
     for (let i = 0; i < 5; i++) { const d = (good + bad) / 2; if (mine(d)) good = d; else bad = d; }
-    const there = document.elementsFromPoint(x + dx * bad, y + dy * bad);
+    const there = out(bad) ? [] : document.elementsFromPoint(x + dx * bad, y + dy * bad);
     const edge = !there.length ? 0 : there.some((e) => owner(e) === c) ? (dx + dy > 0 ? 1 : 0) : (dx + dy > 0 ? 0 : -1);
     return Math.min(FAR, Math.max(0, bad + edge));
   };
@@ -224,6 +226,8 @@ function install() {
   const over = (top, below) => top.map((v, i) => v + below[i] * (1 - top[3]));
   const light = (rgb) => { const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const hex = (c) => `#${c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  // Two decimals; one just under the limit is not rounded up to it
+  const shown = (exact, limit) => { const r = Number(exact.toFixed(2)); return exact < limit && r >= limit ? Number((limit - 0.01).toFixed(2)) : r; };
   class Not extends Error {}
 
   /** Whether an inner shadow (Bootstrap colours the cells of a table with one) reaches the point. */
@@ -358,7 +362,7 @@ function install() {
     const worst = looks.length ? looks.reduce((a, b) => (b.exact < a.exact ? b : a)) : undefined;
     // One line too weak is enough to say so; that all are good can be said only when all were measured
     if (nots.size && !(worst?.exact < limit)) return { state: 'not measured', ...entry, not: [...nots].sort()[0] };
-    return { state: 'measured', ...entry, ratio: Number(worst.exact.toFixed(2)), low: worst.exact < limit, limit, px: round(px), text: worst.text, ground: worst.ground };
+    return { state: 'measured', ...entry, ratio: shown(worst.exact, limit), low: worst.exact < limit, limit, px: round(px), text: worst.text, ground: worst.ground };
   }
 
   globalThis.ktTargets = {
