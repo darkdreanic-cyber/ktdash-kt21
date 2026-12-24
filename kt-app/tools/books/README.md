@@ -19,6 +19,7 @@ No text from a book goes into a repository: not in a test, a commit message or a
 | `<py> survey.py` | Lists books, pages, which pages have a printed text layer, and sha256 into `books.json`. Two to three minutes; opens only new or changed files after that |
 | `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56` |
 | `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
+| `<py> measure.py rapid-v6 --fresh <seed>` | A new draw of pages no earlier draw had, datacard pages and the rest apart |
 | `<py> selftest.py` | Twenty seconds, invented text only. Run it after any change here or in `books-env` |
 
 `read.py` uses two processor cores at low priority, refuses every network connection, and waits before a book while more than 75 per cent of the memory Windows may promise is in use.
@@ -46,7 +47,22 @@ On real scans: of the 48 values that WP-36 and WP-39 corrected by eye in the Kil
 
 What goes wrong, in order: the 0 of `0AP`, `0CP` and `0EP` is read as the letter O; distances written on a map, above all slanted ones, are missed; an inch sign is dropped; a pictogram becomes a lone `1`, `7` or `O`.
 
+### The second measurement, after the full read
+
+23 December 2026, `measure.py rapid-v6 --fresh 4518 --each 60`: 260 printed pages that no earlier draw had, read from their picture.
+
+| Pages | Numbers found | Numbers made up | Words found |
+|:--|--:|--:|--:|
+| **120 datacard pages** (60 of 2024, 60 of 2018) | **98.99 %** (5,097 of 5,149) | 3.67 % | 98.95 % |
+| **140 other pages** (20 of 2021, 60 of 2024, 60 of 2018) | **98.47 %** (1,478 of 1,501) | 4.53 % | 99.40 % |
+
+On 87 of the 120 datacard pages every number was found. **No Kill Team 2021 datacard is in this draw:** that edition's only printed ones were used while tuning (5 pages, 271 of 271), and its books are scans, which have no key. The 99.41 % above came from 19 pages used in tuning; plan on 98.99 %.
+
+One file prints its bold text twice in the same place, which doubled its key; `measure.once` now counts such print once. Without that, the datacard figure of this draw was 98.13 %. The first table was made before that rule.
+
 ## What this text is not
+
+Use this text to find a page and a row, and for a first comparison. It never settles a value: between 1 in 16 (first measurement) and 1 in 27 (second) of the numbers it reads from a picture are not in the page's printed text, mostly print inside pictures and pictograms read as a digit, but some are plain misreadings.
 
 **It is never the proof.** The eye on the page is (DECISIONS M46): open the PDF page as a picture before a value goes into a data file, a test or a report. The text says where to look and which rows of a team to compare first. A digit can be wrong or missing on a page with high confidence, and a value that is not found may still be on the page. The scripts never correct and never guess, so what looks odd here may be a fault of the reading, not of the book. The errata outrank the page as well.
 

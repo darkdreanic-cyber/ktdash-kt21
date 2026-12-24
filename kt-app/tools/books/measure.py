@@ -3,6 +3,10 @@
     measure.py rapid-v6 doctr-parseq           the full sample, one table line per reader
     measure.py rapid-v6 --each 20              a quick look: 20 pages an edition
     measure.py rapid-v6 --worn                 the same pages made to look like a poor scan
+    measure.py rapid-v6 --fresh 4518           another draw, of pages no earlier draw had: datacard pages and the rest apart
+
+The pages are always read from their picture. The files in books-text/ cannot be scored: on a page with a printed layer
+they hold that layer itself.
 
 The answer key is printed text only: a layer left by an old OCR pass is no key (survey.py tells them apart). Every
 Kill Team 2021 book is a scan, so that edition's key is its published update files and team booklets, which are not scans.
@@ -38,6 +42,18 @@ def compare(key: str, got: str) -> dict:
 
 def touch(a: list, b: list) -> bool:
     return min(a[2], b[2]) > max(a[0], b[0]) and min(a[3], b[3]) > max(a[1], b[1])
+
+
+def once(segments: list) -> list:
+    """Some files print bold as the same words twice in the same place. The picture shows them once, so the key has them once."""
+    out, at = [], {}
+    for s in segments:
+        near = 0.3 * min(s[2] - s[0], s[3] - s[1])
+        if any(all(abs(s[i] - o[i]) <= near for i in range(4)) for o in at.get(s[4], [])):
+            continue
+        at.setdefault(s[4], []).append(s)
+        out.append(s)
+    return out
 
 
 def unhyphen(lines: list[str]) -> str:
@@ -80,6 +96,30 @@ def sample(each: int, seed: int = SEED) -> list[tuple[str, str, int, str]]:
     return out
 
 
+def fresh(each: int, seed: int) -> list[tuple[str, str, int, str]]:
+    """Up to `each` datacard pages and `each` others an edition, none of them in the draws above."""
+    import pypdfium2 as pdfium
+    used = {(f, n) for draw, s in ((1, TUNED), (5, TUNED), (8, TUNED), (110, TUNED), (110, SEED)) for _, f, n, _ in sample(draw, s)}
+    pools: dict[tuple, list] = {(e, why): [] for e in CARD for why in ('datacard', 'other')}
+    files = [(b['edition'], b['path'], b['kinds']) for b in load_books() if 'same_as' not in b]
+    files += [('kt21', p.as_posix(), None) for p in sorted(UPDATES.rglob('*.pdf'))]
+    for edition, file, kinds in files:
+        if kinds and 'text' not in kinds:
+            continue
+        pdf = pdfium.PdfDocument(file)
+        for i in range(len(pdf)):
+            if (file, i + 1) in used or (kinds and kinds[i] != 'text'):
+                continue
+            segments, about = layer(pdf[i])
+            if kinds or kind(segments, about) == 'text':
+                card = CARD[edition] <= set(words(' '.join(s[4] for s in segments)))
+                pools[edition, 'datacard' if card else 'other'].append((file, i + 1))
+        pdf.close()
+    print('pages to draw from:', {' '.join(k): len(v) for k, v in pools.items()}, flush=True)
+    rng = random.Random(seed)
+    return [(e, f, n, why) for (e, why), pool in pools.items() for f, n in sorted(rng.sample(pool, min(each, len(pool))))]
+
+
 def run(name: str, pages: list, worn: bool) -> dict:
     import pypdfium2 as pdfium
     import torch
@@ -93,7 +133,7 @@ def run(name: str, pages: list, worn: bool) -> dict:
         pdf = pdfium.PdfDocument(file)
         for _, f, n, _ in pages:
             if f == file:
-                segments = layer(pdf[n - 1])[0]
+                segments = once(layer(pdf[n - 1])[0])
                 keys[f, n] = (segments, text_of(segments))
         pdf.close()
 
@@ -135,20 +175,26 @@ def main() -> None:
     ap.add_argument('readers', nargs='+')
     ap.add_argument('--each', type=int, default=110, help='pages drawn at random in each edition')
     ap.add_argument('--worn', action='store_true')
+    ap.add_argument('--fresh', type=int, metavar='SEED', help='draw --each datacard pages and --each others an edition with this seed')
     a = ap.parse_args()
     be_kind()
     tried = no_network()
-    pages = sample(a.each)
+    pages = sample(a.each) if a.fresh is None else fresh(a.each, a.fresh)
     seen = {(f, n) for each in (1, 5, 8, 110) for _, f, n, _ in sample(each, TUNED)}
     print(len(pages), 'pages:', dict(Counter(f'{e} {why}' for e, _, _, why in pages)), flush=True)
     print('| Reader | Pages | Words found | Words made up | Numbers found | Numbers made up | of these where the layer is empty |\n|:--|--:|--:|--:|--:|--:|--:|')
     for name in a.readers:
         got = run(name, pages, a.worn)
-        write_json(OUT / 'measure' / f"{name}{'-worn' if a.worn else ''}-{a.each}.json", got)
+        write_json(OUT / 'measure' / f"{name}{'-worn' if a.worn else ''}-{a.each}{'' if a.fresh is None else f'-seed{a.fresh}'}.json", got)
         print(line(got['reader'], got['results']))
         for e in ('kt21', 'kt24', 'kt18'):
             print(line(f'  {e}', [r for r in got['results'] if r['edition'] == e]))
         print(line('  datacard pages', [r for r in got['results'] if r['why'] == 'datacard']))
+        if a.fresh is not None:
+            print(line('  all other pages', [r for r in got['results'] if r['why'] == 'other']))
+            for e in CARD:
+                for why in ('datacard', 'other'):
+                    print(line(f'  {e} {why}', [r for r in got['results'] if (r['edition'], r['why']) == (e, why)]))
         print(line('  pages never used while the tool was tuned', [r for r in got['results'] if (r['file'], r['page']) not in seen]))
         print(f"  {got['a_minute']} pages a minute on the card, {got['with_drawing']} with drawing; {got['memory_gb']} GB of the card's memory", flush=True)
     print('network refused; connections tried after the proof:', tried or 'none')
