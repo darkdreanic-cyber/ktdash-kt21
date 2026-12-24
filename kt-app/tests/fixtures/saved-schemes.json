@@ -1025,6 +1025,101 @@
     ],
     "createdAt": "2026-12-24T10:00:00.000Z",
     "updatedAt": "2026-12-24T10:00:00.000Z"
+   },
+   "read": {
+    "id": "scheme_fix-0114",
+    "schemaVersion": 2,
+    "name": "Orks",
+    "factionId": "orks",
+    "zones": [
+     {
+      "id": "zone_fix-0115",
+      "name": "Primary Armour",
+      "steps": [
+       {
+        "id": "step_fix-0123",
+        "paintId": "citadel:spray-chaos-black",
+        "techniques": [
+         "Undercoat"
+        ],
+        "note": ""
+       },
+       {
+        "id": "step_fix-0124",
+        "paintId": "citadel:waaagh-flesh",
+        "mix": [
+         "citadel:warboss-green"
+        ],
+        "techniques": [
+         "Layer"
+        ],
+        "note": "2:1"
+       },
+       {
+        "id": "step_fix-0125",
+        "paintId": "citadel:bestigor-flesh",
+        "techniques": [
+         "Layer"
+        ],
+        "note": ""
+       },
+       {
+        "id": "step_fix-0126",
+        "paintId": "citadel:agrax-earthshade",
+        "techniques": [
+         "Wash / Recess Shade",
+         "Glaze"
+        ],
+        "note": ""
+       }
+      ],
+      "notes": "Two thin coats.\nLet the wash dry."
+     },
+     {
+      "id": "zone_fix-0116",
+      "name": "Secondary / Trim",
+      "steps": [],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0117",
+      "name": "Accent / Details",
+      "steps": [],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0118",
+      "name": "Cloth / Undersuit",
+      "steps": [],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0119",
+      "name": "Weapon / Metallics",
+      "steps": [],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0120",
+      "name": "Shade / Wash",
+      "steps": [],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0121",
+      "name": "Highlight",
+      "steps": [],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0122",
+      "name": "Basing",
+      "steps": [],
+      "notes": ""
+     }
+    ],
+    "createdAt": "2026-12-24T10:00:00.000Z",
+    "updatedAt": "2026-12-24T10:00:00.000Z"
    }
   },
   "paint-that-is-gone": {
@@ -1964,6 +2059,353 @@
     },
     "createdAt": "2026-12-24T10:00:00.000Z",
     "updatedAt": "2026-12-24T10:00:00.000Z"
+   },
+   "read": {
+    "id": "scheme_fix-0156",
+    "schemaVersion": 2,
+    "name": "Creations of Bile: Fabius Bile",
+    "factionId": "chaos-space-marines",
+    "zones": [
+     {
+      "id": "zone_fix-0157",
+      "name": "Primary Armour (purple armour)",
+      "steps": [
+       {
+        "id": "step_fix-0158",
+        "paintId": "citadel:naggaroth-night",
+        "techniques": [
+         "Basecoat"
+        ],
+        "note": ""
+       },
+       {
+        "id": "step_fix-0159",
+        "paintId": "citadel:naggaroth-night",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "2:1 with Screamer Pink, where the light falls"
+       },
+       {
+        "id": "step_fix-0160",
+        "paintId": "citadel:screamer-pink",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "middle of the light; the guide uses Vallejo Magenta"
+       },
+       {
+        "id": "step_fix-0161",
+        "paintId": "citadel:abaddon-black",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "thinned, in the recesses"
+       },
+       {
+        "id": "step_fix-0162",
+        "paintId": "citadel:fulgrim-pink",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": ""
+       },
+       {
+        "id": "step_fix-0163",
+        "paintId": "citadel:fulgrim-pink",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with White Scar, dots on the corners"
+       }
+      ],
+      "notes": "Vallejo paints in the guide are given here as the Citadel matches it suggests. Ivory means Screaming Skull and White Scar 1:1."
+     },
+     {
+      "id": "zone_fix-0164",
+      "name": "Gold trim",
+      "steps": [
+       {
+        "id": "step_fix-0165",
+        "paintId": "citadel:dryad-bark",
+        "techniques": [
+         "Basecoat"
+        ],
+        "note": "1:1:1 with XV-88 and Balor Brown"
+       },
+       {
+        "id": "step_fix-0166",
+        "paintId": "citadel:balor-brown",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "added to that mix, where the light falls"
+       },
+       {
+        "id": "step_fix-0167",
+        "paintId": "citadel:balor-brown",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": ""
+       },
+       {
+        "id": "step_fix-0168",
+        "paintId": "citadel:balor-brown",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "1:1 with Dorn Yellow"
+       },
+       {
+        "id": "step_fix-0169",
+        "paintId": "citadel:dryad-bark",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "in the recesses, with Abaddon Black around the rivets"
+       },
+       {
+        "id": "step_fix-0170",
+        "paintId": "citadel:balor-brown",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with Dorn Yellow"
+       },
+       {
+        "id": "step_fix-0171",
+        "paintId": "citadel:dorn-yellow",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with White Scar, rivets and brightest spots"
+       }
+      ],
+      "notes": "Painted without metallics."
+     },
+     {
+      "id": "zone_fix-0172",
+      "name": "Cloth / Undersuit (flayed skin coat)",
+      "steps": [
+       {
+        "id": "step_fix-0173",
+        "paintId": "citadel:xv-88",
+        "techniques": [
+         "Basecoat"
+        ],
+        "note": "equal parts with Cadian Fleshtone, Dryad Bark and red leather (Doombull Brown and Khorne Red 1:1)"
+       },
+       {
+        "id": "step_fix-0174",
+        "paintId": "citadel:cadian-fleshtone",
+        "techniques": [
+         "Layer"
+        ],
+        "note": "added to that mix, raised areas"
+       },
+       {
+        "id": "step_fix-0175",
+        "paintId": "citadel:ratskin-flesh",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "added to the mix, then pure on the highest folds"
+       },
+       {
+        "id": "step_fix-0176",
+        "paintId": "citadel:doombull-brown",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "lower areas; the guide uses Vallejo Mahogany Brown"
+       },
+       {
+        "id": "step_fix-0177",
+        "paintId": "citadel:dryad-bark",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "1:1 with Doombull Brown, deeper recesses"
+       },
+       {
+        "id": "step_fix-0178",
+        "paintId": "citadel:abaddon-black",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "1:1 with Dryad Bark, deepest recesses"
+       },
+       {
+        "id": "step_fix-0179",
+        "paintId": "citadel:cadian-fleshtone",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with ivory, the lower hem"
+       },
+       {
+        "id": "step_fix-0180",
+        "paintId": "citadel:cadian-fleshtone",
+        "techniques": [
+         "Effect"
+        ],
+        "note": "thin scratches, with a dot of ivory at the ends"
+       }
+      ],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0181",
+      "name": "Pale skin",
+      "steps": [
+       {
+        "id": "step_fix-0182",
+        "paintId": "citadel:dryad-bark",
+        "techniques": [
+         "Basecoat"
+        ],
+        "note": "1:1:1 with Cadian Fleshtone and Dawnstone"
+       },
+       {
+        "id": "step_fix-0183",
+        "paintId": "citadel:flayed-one-flesh",
+        "techniques": [
+         "Layer"
+        ],
+        "note": "added to that mix, front of the face"
+       },
+       {
+        "id": "step_fix-0184",
+        "paintId": "citadel:flayed-one-flesh",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "more of it, on brows, nose, cheeks and wrinkles"
+       },
+       {
+        "id": "step_fix-0185",
+        "paintId": "citadel:doombull-brown",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "added to the base mix, recesses and sides"
+       },
+       {
+        "id": "step_fix-0186",
+        "paintId": "citadel:rhinox-hide",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "deepest recesses and eye sockets"
+       },
+       {
+        "id": "step_fix-0187",
+        "paintId": "citadel:khorne-red",
+        "techniques": [
+         "Layer"
+        ],
+        "note": "1:1 with Cadian Fleshtone, lower lip and sides of the head"
+       },
+       {
+        "id": "step_fix-0188",
+        "paintId": "citadel:screaming-skull",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with White Scar, sharpest edges and eyes"
+       },
+       {
+        "id": "step_fix-0189",
+        "paintId": "citadel:cadian-fleshtone",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with ivory, lip and eyelids"
+       }
+      ],
+      "notes": ""
+     },
+     {
+      "id": "zone_fix-0190",
+      "name": "Green vials",
+      "steps": [
+       {
+        "id": "step_fix-0191",
+        "paintId": "citadel:incubi-darkness",
+        "techniques": [
+         "Basecoat"
+        ],
+        "note": "1:1 with Warpstone Glow"
+       },
+       {
+        "id": "step_fix-0192",
+        "paintId": "citadel:warpstone-glow",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "1:1 with Moot Green, added to the base mix, middle of the vial"
+       },
+       {
+        "id": "step_fix-0193",
+        "paintId": "citadel:warpstone-glow",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "1:1 with Moot Green, middle of the lower half"
+       },
+       {
+        "id": "step_fix-0194",
+        "paintId": "citadel:kislev-flesh",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "1:2 with that green, brightest part of the lower half"
+       },
+       {
+        "id": "step_fix-0195",
+        "paintId": "citadel:incubi-darkness",
+        "techniques": [
+         "Wash / Recess Shade"
+        ],
+        "note": "1:1 with Abaddon Black, the sides"
+       },
+       {
+        "id": "step_fix-0196",
+        "paintId": "citadel:kislev-flesh",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "1:1 with the green, two thin reflection lines"
+       },
+       {
+        "id": "step_fix-0197",
+        "paintId": "citadel:white-scar",
+        "techniques": [
+         "Edge Highlight"
+        ],
+        "note": "a dot at the end of each line"
+       },
+       {
+        "id": "step_fix-0198",
+        "paintId": "citadel:moot-green",
+        "techniques": [
+         "Glaze"
+        ],
+        "note": "thinned, over the upper half"
+       }
+      ],
+      "notes": ""
+     }
+    ],
+    "presetId": "creations-of-bile-fabius-bile-nrm-painting-guides-fabius-bile",
+    "source": {
+     "kind": "guide",
+     "title": "NRM painting guides: Fabius Bile"
+    },
+    "createdAt": "2026-12-24T10:00:00.000Z",
+    "updatedAt": "2026-12-24T10:00:00.000Z",
+    "subfactionId": "creations-of-bile"
    }
   }
  }
