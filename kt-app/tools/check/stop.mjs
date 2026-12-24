@@ -2,7 +2,7 @@
 //   node stop.mjs <pid>     node stop.mjs --all     node stop.mjs --list
 import { readdirSync, rmSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { cli, end, forget, look, recorded, scratch, withChildren } from './common.mjs';
+import { cli, end, forget, look, recorded, records, say, scratch, withChildren } from './common.mjs';
 
 export async function stop(folder, pid) {
   const entry = recorded(folder).find((e) => e.pid === pid);
@@ -31,12 +31,24 @@ export async function list(folder) {
   return recorded(folder).map((e) => ({ pid: e.pid, what: e.what, running: processes.some((p) => p.pid === e.pid && p.started === e.started) }));
 }
 
+/** Stops everything on the list. One that cannot be stopped, or a record that cannot be read, does not keep the others running: both are named. */
+export async function stopAll(folder) {
+  const { entries, damaged } = records(folder);
+  const done = [];
+  const failed = [];
+  for (const { pid } of entries) try { done.push(await stop(folder, pid)); } catch (e) { failed.push({ pid, error: e.message }); }
+  for (const f of damaged) say(`The record ${folder}/processes/${f} cannot be read, so it was passed over: see whether process ${f.replace('.json', '')} is yours and still runs, then remove the file.`);
+  return { done, failed, damaged, profilesRemoved: await sweep(folder) };
+}
+
 await cli(import.meta, async (args) => {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { scratch: { type: 'string' }, all: { type: 'boolean' }, list: { type: 'boolean' } } });
   const folder = scratch(values.scratch);
-  if (values.list) return { tool: 'stop', list: await list(folder) };
+  const { damaged } = records(folder);
+  if (values.list) return { tool: 'stop', list: await list(folder), damaged, code: damaged.length ? 2 : 0 };
   if (!values.all && !positionals.length) throw new Error('Which process? node stop.mjs <pid>, --all or --list');
+  if (values.all) { const all = await stopAll(folder); return { tool: 'stop', ...all, code: all.failed.length || all.damaged.length ? 2 : 0 }; }
   const done = [];
-  for (const pid of values.all ? recorded(folder).map((e) => e.pid) : positionals.map(Number)) done.push(await stop(folder, pid));
-  return { tool: 'stop', done, ...(values.all ? { profilesRemoved: await sweep(folder) } : {}) };
+  for (const pid of positionals.map(Number)) done.push(await stop(folder, pid));
+  return { tool: 'stop', done };
 });

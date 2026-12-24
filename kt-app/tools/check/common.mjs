@@ -13,7 +13,7 @@ export const say = (...words) => console.error(...words);
 export const slashes = (path) => path.replaceAll('\\', '/');
 
 /** The real path: links followed, true upper and lower case. For a path that does not exist yet, that of the nearest folder that does. */
-function real(path) {
+export function real(path) {
   let there = resolve(path);
   let rest = '';
   while (!existsSync(there)) {
@@ -119,6 +119,46 @@ export function withChildren(root, processes) {
   return [...children.flatMap((p) => withChildren(p, processes)), root];
 }
 
+/** The words of a Windows command line, by the rules programs read it with: quotes and the backslashes before them are taken off. */
+export function words(command) {
+  const list = [];
+  const quote = /(\\*)"/y;
+  let word;
+  let quoted = false;
+  for (let i = 0; i < command.length; i++) {
+    quote.lastIndex = i;
+    const slashed = quote.exec(command)?.[1].length;
+    if (slashed !== undefined) {
+      word = (word ?? '') + '\\'.repeat(slashed >> 1) + (slashed % 2 ? '"' : '');
+      if (slashed % 2 === 0) quoted = !quoted;
+      i += slashed;
+    } else if (command[i] === ' ' && !quoted) {
+      if (word !== undefined) list.push(word);
+      word = undefined;
+    } else word = (word ?? '') + command[i];
+  }
+  return word === undefined ? list : [...list, word];
+}
+
+/** The profile an Edge process was started with, whole; nothing when its command line names none. */
+export const profileOf = (command) => words(command).findLast((w) => /^(--?|\/)user-data-dir=/i.test(w))?.replace(/^.*?=/, '');
+const plain = (path) => slashes(resolve(path)).toLowerCase().replace(/\/+$/, '');
+
+/**
+ * The processes of one browser: what it started, and every other that was started with exactly its profile. Both paths must be
+ * full and the same from end to end: a profile called "edge", or one that begins like another, would name browsers of somebody else.
+ */
+export function browserProcesses({ pid, started, dir }, processes) {
+  if (!isAbsolute(dir ?? '')) throw new Error(`"${dir}" is not the full path of a profile: which browser is meant cannot be told`);
+  const root = started && processes.find((p) => p.pid === pid && p.started === started);
+  const all = new Map((root ? withChildren(root, processes) : []).map((p) => [p.pid, p]));
+  for (const p of processes) {
+    const profile = p.name.toLowerCase() === 'msedge.exe' ? profileOf(p.command) : undefined;
+    if (profile && isAbsolute(profile) && plain(profile) === plain(dir)) all.set(p.pid, p);
+  }
+  return [...all.values()];
+}
+
 const same = (a, b) => a.pid === b.pid && a.started === b.started;
 export const stillThere = (list, processes) => list.filter((a) => processes.some((b) => same(a, b)));
 
@@ -131,7 +171,19 @@ export async function record(folder, pid, what, seen) {
   return entry;
 }
 export const forget = (folder, pid) => rmSync(`${folder}/processes/${pid}.json`, { force: true });
-export const recorded = (folder) => readdirSync(`${folder}/processes`).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`${folder}/processes/${f}`, 'utf8')));
+
+/** The list, and the names of the records on it that cannot be read. */
+export function records(folder) {
+  const entries = [];
+  const damaged = [];
+  for (const f of readdirSync(`${folder}/processes`).filter((name) => name.endsWith('.json'))) {
+    let entry;
+    try { entry = JSON.parse(readFileSync(`${folder}/processes/${f}`, 'utf8')); } catch (e) { if (e.code === 'ENOENT') continue; }
+    if (Number.isInteger(entry?.pid) && typeof entry.started === 'string') entries.push(entry); else damaged.push(f);
+  }
+  return { entries, damaged };
+}
+export const recorded = (folder) => records(folder).entries;
 
 /** Ends processes by their number and looks again until they are gone. Gives back what is left. */
 export async function end(list, seen) {
