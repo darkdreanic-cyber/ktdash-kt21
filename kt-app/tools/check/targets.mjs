@@ -130,9 +130,10 @@ function install() {
   /**
    * From a point of the control, how far it goes one way: half pixels, and the edge itself to a sixty-fourth. The browser looks not
    * at a point but at the square of one pixel to its right and below, so what begins at 10.5 is met from 9.5 on. Hence the one pixel
-   * put right here: to the left and above where the control itself ends, to the right and below where something lies over it.
+   * put right here: to the left and above where the control itself ends, to the right and below where something lies over it. It also rounds a box with round corners to whole pixels: an edge found within half
+   * a pixel of an edge of the control's own box is that edge.
    */
-  const reach = (c, x, y, dx, dy) => {
+  const reach = (c, x, y, dx, dy, edges) => {
     // A little past the edge of the window the browser still answers with what stands at the edge
     const out = (d) => { const [px, py] = [x + dx * d, y + dy * d]; return px < 0 || py < 0 || px >= innerWidth || py >= innerHeight; };
     const mine = (d) => { const e = out(d) ? null : document.elementFromPoint(x + dx * d, y + dy * d); return Boolean(e) && owner(e) === c; };
@@ -143,7 +144,9 @@ function install() {
     for (let i = 0; i < 5; i++) { const d = (good + bad) / 2; if (mine(d)) good = d; else bad = d; }
     const there = out(bad) ? [] : document.elementsFromPoint(x + dx * bad, y + dy * bad);
     const edge = !there.length ? 0 : there.some((e) => owner(e) === c) ? (dx + dy > 0 ? 1 : 0) : (dx + dy > 0 ? 0 : -1);
-    return Math.min(FAR, Math.max(0, bad + edge));
+    const found = bad + edge;
+    const near = edges.map((r) => (dx ? ((dx > 0 ? r.right : r.left) - x) * dx : ((dy > 0 ? r.bottom : r.top) - y) * dy)).filter((d) => Math.abs(d - found) <= 0.52).sort((p, q) => Math.abs(p - found) - Math.abs(q - found));
+    return Math.min(FAR, Math.max(0, near[0] ?? found));
   };
 
   async function probe(c, part) {
@@ -177,7 +180,9 @@ function install() {
       }
       [x, y] = start;
     }
-    return { box, width: round(reach(c, x, y, -1, 0) + reach(c, x, y, 1, 0)), height: round(reach(c, x, y, 0, -1) + reach(c, x, y, 0, 1)) };
+    const edges = [...new Set([at.of, ...c.parts])].flatMap((e) => [...e.getClientRects()]);
+    const go = (dx, dy) => reach(c, x, y, dx, dy, edges);
+    return { box, width: round(go(-1, 0) + go(1, 0)), height: round(go(0, -1) + go(0, 1)) };
   }
 
   async function measureControls(from, count) {
@@ -438,6 +443,9 @@ function totals(entries, counted) {
   };
 }
 
+/** Half a pixel is as fine as two builds can be told apart: the browser rounds what lies over a control. Across the limit every tenth counts. */
+const alike = (a, b) => value(a) === value(b) || (a.kind === 'control' && a.state === 'measured' && b.state === 'measured' && isSmall(a) === isSmall(b) && Math.abs(a.width - b.width) <= 0.5 && Math.abs(a.height - b.height) <= 0.5);
+
 function compare(mine, older) {
   const key = (e) => JSON.stringify([e.kind, e.address, e.size, e.tag, e.words]);
   const waiting = new Map();
@@ -447,7 +455,7 @@ function compare(mine, older) {
     const was = waiting.get(key(e))?.shift();
     if (!was) { if (isNamed(e)) answer.new.push(e); continue; }
     if (!isNamed(e) && !isNamed(was)) continue;
-    if (value(e) === value(was)) answer.unchanged++;
+    if (alike(e, was)) answer.unchanged++;
     else answer.changed.push({ ...e, was: value(was), is: value(e), ...(was.selector === e.selector ? {} : { selectorWas: was.selector }) });
   }
   answer.gone = older.filter((e) => waiting.get(key(e))?.includes(e) && isNamed(e));

@@ -754,6 +754,8 @@ async function targets(folder, at) {
   const put = (name, ...page) => writeFileSync(`${site}/${name}.html`, sheet(name, ...page));
   put('sizes', '', '<p><button style="height:40px">Forty</button></p><p><button>Fortyfour</button></p>');
   put('halves', '.h { position: absolute; top: 10.5px }', '<button class="h" style="left:100px;height:43.5px">Under</button><button class="h" style="left:200px">Exact</button>');
+  // The browser rounds a box with round corners to whole pixels
+  put('round', '.r { position: absolute; border-radius: 4px }', [10.1, 10.3, 10.52, 10.7, 10.9].map((top, i) => `<button class="r" style="left:${100 + 70 * (i % 4)}px;top:${top + 60 * (i >> 2)}px">Round</button>`).join(''));
   // Flush below each other: the browser gives the last pixel of each to the one below it
   put('rows', '#rows button { display: block }', '<div id="rows"><button>One</button><button>Two</button><button style="height:43px">Three</button><button>Four</button></div>');
   put('larger', '#l { position: relative; height: 30px } #l::after { content: ""; position: absolute; inset: -7px 0 }', '<p style="padding:20px"><button id="l">Larger</button></p>');
@@ -789,6 +791,7 @@ async function targets(folder, at) {
   const places = [
     ['only the first of two buttons, 40 and 44 px high', 'sizes', ['Forty: 60 x 40'], 3],
     ['half a pixel too little, at half a pixel', 'halves', ['Under: 60 x 43.5'], 3],
+    ['none of five round-cornered buttons at fractions of a pixel', 'round', [], 6],
     ['the one row of four that is a pixel lower, though they touch', 'rows', ['Three: 60 x 43'], 5],
     ['nothing about a small button whose ::after makes it 44', 'larger', [], 2],
     ['what a fixed bar leaves of a button', 'bar', ['Half: 60 x 29'], 2],
@@ -855,11 +858,12 @@ async function targets(folder, at) {
     });
     await check('targets.mjs compares: nothing between copies, a new button by itself, a button that grew and changed its class', async () => {
       const row = (extra, css, cls) => ({ 'index.html': sheet('x', css, `<p>${extra}</p><p><button style="height:20px">Below</button></p><p><button class="${cls}">Grows</button></p>`) });
-      const css = '.s { height: 24px } .m { height: 38px }';
-      const [a, same, more, grown] = [['a', '', 's'], ['same', '', 's'], ['more', '<button style="height:40px">Added</button>', 's'], ['grown', '', 'm']].map(([n, extra, cls]) => build(`${at}/targets/cmp-${n}`, row(extra, css, cls)));
+      const css = '.s { height: 24px } .h { height: 24.4px } .m { height: 38px }';
+      const [a, same, more, grown, hair] = [['a', '', 's'], ['same', '', 's'], ['more', '<button style="height:40px">Added</button>', 's'], ['grown', '', 'm'], ['hair', '', 'h']].map(([n, extra, cls]) => build(`${at}/targets/cmp-${n}`, row(extra, css, cls)));
       const against = async (x) => (await measure('index', { a: x, b: a })).against;
       const none = { ends: [], new: [], gone: [], changed: [], unchanged: 2 };
       assert.deepEqual(await against(same), none);
+      assert.deepEqual(await against(hair), none, 'less than half a pixel was called a change');
       const added = await against(more);
       assert.deepEqual([added.new.map((e) => [e.words, e.height]), { ...added, new: [] }], [[['Added', 40]], none]);
       const changed = await against(grown);
