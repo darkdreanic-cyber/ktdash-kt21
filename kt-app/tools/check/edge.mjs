@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { cli, end, forget, isInside, look, record, say, scratch, sleep, stillThere, take, withChildren } from './common.mjs';
+import { browserProcesses, cli, end, forget, isInside, look, real, record, say, scratch, slashes, sleep, stillThere, take } from './common.mjs';
 
 /** When a browser may start: at most `processes` Edge processes on the PC and `memory` per cent of its memory promised. Looks again every `every` seconds, for `giveUp` seconds. */
 export const LIMITS = { processes: 40, memory: 75, every: 30, giveUp: 600 };
@@ -11,13 +11,18 @@ const AT_ONCE = 2;
 // The frames and workers of a page. Its offline worker is left out: the browser reports that one itself, and it belongs to no single page
 const BELOW_PAGE = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'service_worker', exclude: true }, {}] };
 const WORLD = 'ktdash-check';
-/** The flags of every start. Without the first three the throwaway profile signs in to the Windows account and syncs with Lawrence's own Edge. */
-const FLAGS = [
-  '--disable-sync', '--disable-features=msImplicitSignin,msEdgeImplicitSignin', '--no-first-run',
+/**
+ * The flags of every start. Without the first three the throwaway profile signs in to the Windows account and syncs with
+ * Lawrence's own Edge. The other three features turned off are what Edge itself did on the network past the host rule below:
+ * its library for accounts (OneAuth) held a connection to Microsoft open, and it listened for screens to cast to.
+ */
+export const FLAGS = [
+  '--disable-sync', '--disable-features=msImplicitSignin,msEdgeImplicitSignin,msOneAuthWAM,msForceOneAuthWAM,MediaRouter', '--no-first-run',
   '--headless=new', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update',
   // Edge's own built-in extensions: without them a browser is 8 processes, not 15
   '--disable-component-extensions-with-background-pages',
-  // Nothing but this PC can be reached: a request to another host fails, and is reported
+  // A page or worker that asks for another host by its name gets no answer, and the request is reported in `outside`. What Edge asks for
+  // by itself is not in `outside`; this rule stops only the part of it that goes through the web engine
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1', '--force-color-profile=srgb', '--remote-debugging-pipe',
 ];
 
@@ -28,17 +33,30 @@ export function findEdge() {
   return found;
 }
 
+/** The limits of a start: the usual ones, with those the caller gives in their place. An error when one is not a number. */
+export function readLimits(limits = {}) {
+  const l = { ...LIMITS };
+  for (const [k, v] of Object.entries(limits)) if (v !== undefined) l[k] = v === '' || v === null ? NaN : Number(v);
+  for (const [k, v] of Object.entries(l)) if (!(k in LIMITS) || !Number.isFinite(v)) throw new Error(`"${k}: ${v}" is not a limit`);
+  return l;
+}
+
+/** In what way a start is guarded less than usual; empty when it is not. */
+export const loosened = (limits, measure = look) => [
+  ...(limits.processes > LIMITS.processes ? [`up to ${limits.processes} Edge processes instead of ${LIMITS.processes}`] : []),
+  ...(limits.memory > LIMITS.memory ? [`up to ${limits.memory}% of the memory instead of ${LIMITS.memory}%`] : []),
+  ...(measure === look ? [] : ['the PC was looked at by a function of the caller, not by this tool']),
+];
+
 /**
  * Waits until the PC has room for a browser and gives back what it saw, with `release()` to call once the browser is up:
  * until then no other start on this PC gets past here, so two starts cannot both count the room the other is about to take.
  */
-export async function waitForRoom(limits = {}, measure = look) {
-  const l = { ...LIMITS };
-  for (const [k, v] of Object.entries(limits)) if (v !== undefined) l[k] = Number(v);
-  for (const [k, v] of Object.entries(l)) if (!(k in LIMITS) || !Number.isFinite(v)) throw new Error(`"${k}: ${v}" is not a limit`);
+export async function waitForRoom(limits = {}, measure = look, gate = 'start') {
+  const l = readLimits(limits);
   const start = performance.now();
   for (let looks = 1; ; looks++) {
-    const release = await take('start');
+    const release = await take(gate);
     let why = ['another check is starting its browser'];
     let next = 0.5;
     if (release) {
@@ -98,6 +116,21 @@ export function accountIn(profile) {
 }
 
 const matcher = (pattern) => (pattern instanceof RegExp ? (url) => pattern.test(url) : (url) => url.includes(pattern));
+/** An error when the profile is signed in to an account, or when a file that would show it is missing. */
+export function checkClean(profile) {
+  const { signs, missing } = accountIn(profile);
+  if (signs.length) throw Object.assign(new Error(`The throwaway profile was signed in to an account: ${signs.join('; ')}`), { signed: true });
+  if (missing.length) throw new Error(`Whether the profile was signed in is not known: Edge left no ${missing.join(' and no ')}`);
+}
+
+/** The full path of the profile to use: a new one, or the caller's own, which must lie inside the scratch folder. */
+export function profileFolder(folder, profile) {
+  if (profile === undefined) return `${folder}/profiles/throwaway-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  if (typeof profile !== 'string' || !profile.trim()) throw new Error('The profile has no name: give a folder inside the scratch folder, or leave it out');
+  if (!isInside(profile, folder)) throw new Error(`The profile ${profile} is not inside the scratch folder ${folder}. A check never touches another profile, least of all Lawrence's own.`);
+  return slashes(real(profile));
+}
+
 const fromHere = (url) => !/^(https?|wss?):/i.test(url) || new URL(url).hostname === '127.0.0.1';
 
 /**
@@ -106,17 +139,20 @@ const fromHere = (url) => !/^(https?|wss?):/i.test(url) || new URL(url).hostname
  */
 export async function startEdge({ scratch: label, limits = {}, profile, args = [], measure } = {}) {
   const folder = scratch(label);
-  const dir = profile ?? `${folder}/profiles/throwaway-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-  const flag = args.find((a) => /^-+(user-data-dir|profile-directory|remote-debugging|enable-features|disable-features|enable-sync|host-(resolver-)?rules|no-headless|headless)/i.test(a) || !/^--?\w/.test(a));
+  const dir = profileFolder(folder, profile);
+  const wanted = readLimits(limits);
+  const flag = args.find((a) => /^-+(user-data-dir|profile-directory|remote-debugging|enable-features|disable-features|enable-sync|host-(resolver-)?rules|no-headless|headless|proxy|no-proxy|app=)/i.test(a) || !/^--?\w/.test(a));
   if (flag) throw new Error(`The flag ${flag} is not allowed: the profile, the sign-in and the way to the network are set by this tool`);
-  if (!isInside(dir, folder)) throw new Error(`The profile ${dir} is not inside the scratch folder ${folder}. A check never touches another profile, least of all Lawrence's own.`);
   const edge = findEdge();
-  const giveBack = await takeSlot(folder, limits.giveUp ?? LIMITS.giveUp);
+  const giveBack = await takeSlot(folder, wanted.giveUp);
   let room;
   try {
-    room = await waitForRoom(limits, measure);
+    room = await waitForRoom(wanted, measure);
+    const loose = loosened(wanted, measure);
+    if (loose.length) say(`WARNING: the guard that keeps this PC from freezing is loosened for this browser: ${loose.join('; ')}.`);
+    const guard = { limits: { processes: wanted.processes, memory: wanted.memory }, saw: { processes: room.browsers, memory: room.memory }, waited: room.waited, ...(loose.length ? { LOOSENED: loose } : {}) };
     mkdirSync(dir, { recursive: true });
-    const browser = new Browser({ folder, dir, keep: Boolean(profile), room, giveBack });
+    const browser = new Browser({ folder, dir, keep: profile !== undefined, guard, giveBack });
     await browser.start(edge, args);
     return browser;
   } catch (e) {
@@ -286,12 +322,11 @@ class Browser {
     clearInterval(this.watch);
     const entry = await this.listed?.catch(() => undefined);
     const seen = await look();
-    const root = seen.processes.find((p) => p.pid === this.pid && (!entry || p.started === entry.started));
-    // Its processes: what it started, and any other that names its profile
-    const all = new Map((root ? withChildren(root, seen.processes) : []).map((p) => [p.pid, p]));
-    for (const p of seen.processes) if (p.command.replaceAll('\\', '/').toLowerCase().includes(this.dir.toLowerCase())) all.set(p.pid, p);
-    const list = [...all.values()];
-    const gone = this.child.exitCode !== null || this.child.signalCode !== null ? true : new Promise((done) => { this.child.once('exit', () => done(true)); });
+    const over = this.child.exitCode !== null || this.child.signalCode !== null;
+    // Not on the list yet when its start failed: its number is its own only as long as it runs
+    const started = entry?.started ?? (over ? undefined : seen.processes.find((p) => p.pid === this.pid)?.started);
+    const list = browserProcesses({ pid: this.pid, started, dir: this.dir }, seen.processes);
+    const gone = over ? true : new Promise((done) => { this.child.once('exit', () => done(true)); });
     const problem = this.#over;
     if (gone !== true) {
       this.send('Browser.close').catch(() => {});
@@ -303,12 +338,13 @@ class Browser {
     if (left.length) throw new Error(`These processes of the browser could not be stopped: ${left.map((p) => p.pid).join(', ')}`);
     forget(this.folder, this.pid);
     await this.giveBack();
-    const { signs, missing } = accountIn(this.dir);
+    let account;
+    try { checkClean(this.dir); } catch (e) { account = e; }
     if (!this.keep) rmSync(this.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-    if (signs.length) throw new Error(`The throwaway profile was signed in to an account: ${signs.join('; ')}`);
+    if (account?.signed) throw account;
     if (problem) throw problem;
-    if (missing.length) throw new Error(`Whether the profile was signed in is not known: Edge left no ${missing.join(' and no ')}`);
-    return { processes: list.map((p) => p.pid).sort((a, b) => a - b), left: 0, account: 'none', outside: this.outside };
+    if (account) throw account;
+    return { processes: list.map((p) => p.pid).sort((a, b) => a - b), left: 0, account: 'none', guard: this.guard, outside: this.outside };
   }
 }
 
@@ -355,6 +391,9 @@ export class Page {
       if (!child && p.context.name === WORLD && p.context.auxData.frameId === this.id) this.world = p.context.id;
     } else if (method === 'Runtime.executionContextsCleared') {
       if (!child) this.world = undefined;
+    } else if (method === 'Page.frameNavigated') {
+      // Another document has taken the place of the last one (a page may send the visitor on while it loads): nobody answers for what the old one still asked for
+      if (!child && p.frame.id === this.id) for (const id of this.#busy) if (this.requests.get(id)?.loader !== p.frame.loaderId) this.#busy.delete(id);
     } else if (method === 'Network.requestWillBeSent') {
       const { url } = p.request;
       if (!/^http/.test(url)) return;
@@ -450,7 +489,7 @@ export class Page {
 
   /** Opens an address as a new visit (also when only the part after # differs) and waits until it is quiet. An error when it does not load. */
   async open(address, options = {}) {
-    if (!fromHere(address)) throw new Error(`${address} is not on 127.0.0.1`);
+    if (!URL.canParse(address) || new URL(address).protocol !== 'http:' || new URL(address).hostname !== '127.0.0.1') throw new Error(`${address} is not an address on http://127.0.0.1: a check opens nothing else`);
     await this.send('Page.navigate', { url: 'about:blank' });
     await this.#loaded('about:blank');
     this.errors.length = this.outside.length = 0;

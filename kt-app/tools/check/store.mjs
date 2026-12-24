@@ -136,6 +136,7 @@ await cli(import.meta, async (args) => {
   }
   if (what !== 'dump' || !one || !values.out) throw new Error('node store.mjs dump <address> --out <file.json>, or node store.mjs diff <a.json> <b.json>');
   const browser = await startEdge({ scratch: values.scratch, limits: limitsFrom(values) });
+  let answer;
   try {
     const page = await browser.page({ width: 390, height: 844, touch: true });
     await page.open(one);
@@ -143,6 +144,7 @@ await cli(import.meta, async (args) => {
     await page.workerSettled();
     const { data, counts } = await dump(page);
     writeFileSync(values.out, JSON.stringify(data, null, 1));
-    return { tool: 'store', address: page.at, out: values.out, counts };
-  } finally { await browser.close(); }
+    answer = { tool: 'store', address: page.at, out: values.out, counts };
+  } finally { const { account, guard, outside } = await browser.close(); answer = { ...answer, account, guard, outside }; }
+  return answer;
 });
