@@ -10,6 +10,7 @@ window.KT21SOURCES = {
  "CHAOS/DAEM": "Kill Team: Compendium",
  "CHAOS/DG": "Kill Team: Compendium",
  "CHAOS/TS": "Kill Team: Compendium",
+ "CHAOS/WC": "White Dwarf 469",
  "IMP/ECC": "Kill Team: Compendium",
  "IMP/FW": "Kill Team: Compendium",
  "IMP/GK": "Kill Team: Compendium",
