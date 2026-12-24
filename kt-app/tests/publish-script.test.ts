@@ -118,6 +118,18 @@ function place(): Place {
   return p;
 }
 
+/** Every branch, tag and remote branch with its commit. Read from the files: starting git for each would take most of this test's time. */
+function refs(gitDir: string): Record<string, string> {
+  const all: Record<string, string> = {};
+  const packed = join(gitDir, 'packed-refs');
+  if (existsSync(packed)) for (const [, commit, name] of readFileSync(packed, 'utf8').matchAll(/^([0-9a-f]{40}) (\S+)$/gm)) all[name] = commit;
+  for (const f of readdirSync(join(gitDir, 'refs'), { recursive: true, withFileTypes: true })) {
+    const path = join(f.parentPath, f.name);
+    if (f.isFile()) all[path.slice(gitDir.length + 1).replaceAll('\\', '/')] = readFileSync(path, 'utf8').trim();
+  }
+  return all;
+}
+
 /** Everything a release could disturb: the state of the checkout, every file in it, every ref here and on the remotes, the worktrees */
 function picture(p: Place) {
   const files: Record<string, string> = {};
@@ -126,11 +138,10 @@ function picture(p: Place) {
     if (f.isFile() && !path.startsWith('.git/')) files[path] = createHash('sha256').update(readFileSync(join(p.repo, path))).digest('hex');
   }
   return {
-    head: git(p.repo, 'symbolic-ref', 'HEAD'), commit: git(p.repo, 'rev-parse', 'HEAD'),
-    status: git(p.repo, 'status', '--porcelain', '--ignored', '--untracked-files=all'),
+    status: git(p.repo, 'status', '--porcelain=v2', '--branch', '--ignored', '--untracked-files=all'), // with the branch and commit checked out
     merging: existsSync(join(p.repo, '.git/MERGE_HEAD')),
-    refs: git(p.repo, 'for-each-ref'), worktrees: git(p.repo, 'worktree', 'list'),
-    remotes: ['origin', 'backup', 'disk'].map((r) => git(join(p.dir, `${r}.git`), 'for-each-ref')),
+    refs: refs(join(p.repo, '.git')), worktrees: readdirSync(join(p.repo, '.git/worktrees')),
+    remotes: ['origin', 'backup', 'disk'].map((r) => refs(join(p.dir, `${r}.git`))),
     files,
   };
 }
@@ -161,7 +172,7 @@ async function stops(p: Place, sentence: RegExp, args: string[] = [], ask: Recor
   return r;
 }
 
-describe('the publish script', { concurrency: 3 }, () => {
+describe('the publish script', { concurrency: 6 }, () => {
   test('a clean rehearsal runs to the end and leaves the checkout exactly as before', async () => {
     const p = place();
     put(p.repo, { 'kt-app/node_modules/y.js': 'kept', 'kt-app/public/data/mine.json': 'kept' });
