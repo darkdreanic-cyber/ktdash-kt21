@@ -36,15 +36,18 @@ import { startEdge } from 'file:///G:/Claude Code Environment/wt/<your worktree>
 const browser = await startEdge();
 try {
   const page = await browser.page({ width: 390, height: 844, touch: true });
-  await page.before('delete Array.prototype.at');         // an old browser: take a feature away
   await page.bypassWorker();                              // past the offline worker, straight to the server
   const packs = await page.hold('data/kt24');             // also page.fail(pattern); packs.hits says how many it met
   await page.open('http://127.0.0.1:5743/app/index.html#kt24/rosters').catch(() => {});  // "Loading..." never ends while held
   await packs.release();
   await page.quiet();
-  await page.click('button.btn-primary');                 // a tap on a touch window; refuses a covered button
+  await page.click("[...document.querySelectorAll('button')].find((b) => /new roster/i.test(b.textContent))"); // a tap; refuses a covered button
+  await page.click('dialog[open] input[type=text]');
   await page.type('Kasrkin');                             // real key events into what has the focus
   console.log(await page.evaluate(() => document.title), page.errors, browser.outside);
+  const old = await browser.page({ width: 390, height: 844, touch: true });
+  await old.before('delete Array.prototype.at');          // an old browser: take a feature away
+  await old.open('http://127.0.0.1:5743/app/index.html#kt24/rosters');
 } finally { console.log(await browser.close()); }          // the processes it stopped; an error if one is left
 ```
 
