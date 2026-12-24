@@ -21,6 +21,23 @@
 .rules-buttons .btn {
 	margin-right: 0.25em;
 }
+/* A finger needs 44px. These three look as before: only the place that takes the tap is larger */
+label.rules-itd-toggle, .rules-itd-toggle > label {
+	display: inline-block;
+	padding: 10px 0;
+	margin: -10px 0;
+}
+.rpop-goto, .rules-buttons .btn {
+	position: relative;
+}
+.rules-buttons .btn::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -8px;
+	bottom: -8px;
+}
 
 body:not(.rules-itd) .ritd-only {
 	display: none !important;
@@ -335,6 +352,10 @@ body:not(.rules-itd) .ritd-only {
 .rflow-answer {
 	min-width: 6em;
 }
+/* Used at the table: 44px high on every screen */
+.rflow-answer, .rflow-tools .btn, .rdraw .btn {
+	min-height: 44px;
+}
 .rflow-result {
 	padding: 0.4em 0.7em;
 	border-radius: 3px;
@@ -436,6 +457,16 @@ body:not(.rules-itd) .ritd-only {
 	font-size: 1.3em;
 	line-height: 1;
 }
+/* The cross is drawn as before; a tap within 44px of it closes the box. The square leaves the box at the top and on
+   the right, by less than the 8px the box keeps from the edge of the screen, and covers no link inside it */
+.rpop-close::after {
+	content: '';
+	position: absolute;
+	top: -10px;
+	right: -12px;
+	width: 44px;
+	height: 44px;
+}
 .rpop-foot {
 	font-size: 0.8em;
 	margin-top: 0.3em;
@@ -446,6 +477,16 @@ body:not(.rules-itd) .ritd-only {
 }
 .rpop-goto {
 	color: var(--maincolor);
+}
+/* Reaches down to the edge of the box and into the gap the box keeps from its words, and not above the line, where a
+   link can be. A box that opens above its words stands 6px above them, and the words keep their own tap */
+.rpop-goto::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -2px;
+	bottom: -12px;
 }
 
 /* Search and links into the page */

@@ -310,6 +310,19 @@
 	];
 
 	var ITD_KEY = 'ktdash21.rules.itd';
+	// The new Rules page is taking this visitor over: js/kt21-pages.js, the first script of the page, has asked the
+	// browser for it. Until the browser gets there this page goes on building itself, and nothing it does by itself
+	// in that time is the visitor's choice. isNew and pageOf are that script's own answers; an address with old=1 is
+	// the one it never hands over. Asked once, when this file is read.
+	var LEAVING = (function () {
+		var pages = window.KT21Pages;
+		try {
+			return !!pages && pages.isNew(pages.pageOf(location.pathname)) === true &&
+				location.search.replace(/^\?/, '').split('&').indexOf('old=1') < 0;
+		} catch (e) {
+			return false;
+		}
+	})();
 	var byKey = {};
 	var sectionOf = {};
 	SECTIONS.forEach(function (s) {
@@ -618,7 +631,43 @@
 		pop.querySelector('.rpop-close').focus();
 	}
 
-	function reveal(key) {
+	// Without the smooth movement where the browser knows the word; an old browser takes the plain call
+	function show(el, block, smooth) {
+		try {
+			el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: block });
+		} catch (e) {
+			el.scrollIntoView(block === 'start');
+		}
+	}
+
+	// Whoever arrives at a rule from another page gets a page that is still being laid out. The fonts come after the first
+	// drawing and make the text above the rule 120 to 430px shorter (measured), while a glide ends where the rule stood
+	// when it began: with fonts that came during the glide the page went that much too far. So it goes to the rule at
+	// once, and finds the place again when the fonts are in and when the page has loaded, but never once the visitor
+	// has moved the page himself.
+	function settle(el, block) {
+		var moved = false;
+		// The browser goes to the rule of the address by itself as well. The style sheet made that a glide, and what was
+		// left of it moved the page after the last look below. Links inside the page ask for their glide themselves (show).
+		document.documentElement.style.scrollBehavior = 'auto';
+		['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (type) {
+			window.addEventListener(type, function () { moved = true; }, { capture: true, passive: true });
+		});
+		function again() {
+			if (!moved) {
+				show(el, block, false);
+			}
+		}
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(again);
+		}
+		if (document.readyState !== 'complete') {
+			window.addEventListener('load', again);
+		}
+	}
+
+	// arriving: from another page or a bookmark, when the page opens
+	function reveal(key, arriving) {
 		var el = document.getElementById(key);
 		if (!el) {
 			return;
@@ -638,7 +687,10 @@
 		}
 		// a section, or anything taller than half the window, starts at its top (below the nav)
 		var tall = el.classList.contains('rsection') || el.offsetHeight > window.innerHeight / 2;
-		el.scrollIntoView({ behavior: 'smooth', block: tall ? 'start' : 'center' });
+		show(el, tall ? 'start' : 'center', !arriving);
+		if (arriving) {
+			settle(el, tall ? 'start' : 'center');
+		}
 		el.classList.remove('rflash');
 		void el.offsetWidth;
 		el.classList.add('rflash');
@@ -651,15 +703,18 @@
 		return document.body.classList.contains('rules-itd');
 	}
 
-	function setItd(on) {
+	// own: the visitor ticked the box himself
+	function setItd(on, own) {
 		document.body.classList.toggle('rules-itd', !!on);
 		var box = document.getElementById('rulesItd');
 		if (box) {
 			box.checked = !!on;
 		}
-		try {
-			localStorage.setItem(ITD_KEY, on ? '1' : '0');
-		} catch (e) { /* private mode */ }
+		if (own || !LEAVING) {
+			try {
+				localStorage.setItem(ITD_KEY, on ? '1' : '0');
+			} catch (e) { /* private mode */ }
+		}
 		filter();
 	}
 
@@ -729,7 +784,7 @@
 		} catch (e) { /* private mode */ }
 		setItd(saved !== '0');
 
-		document.getElementById('rulesItd').addEventListener('change', function () { setItd(this.checked); });
+		document.getElementById('rulesItd').addEventListener('change', function () { setItd(this.checked, true); });
 		document.getElementById('rulesSearch').addEventListener('input', filter);
 		document.getElementById('rulesOpenAll').addEventListener('click', function () {
 			Array.prototype.forEach.call(document.querySelectorAll('.rsection'), function (d) { d.open = true; });
@@ -773,7 +828,7 @@
 		});
 		window.addEventListener('resize', closePop);
 		if (location.hash.length > 1) {
-			reveal(decodeURIComponent(location.hash.slice(1)));
+			reveal(decodeURIComponent(location.hash.slice(1)), true);
 		}
 	}
 
