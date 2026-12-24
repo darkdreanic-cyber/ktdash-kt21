@@ -90,16 +90,32 @@ function sameWeapon(rows: TableWeapon[], profiles: Raw[]): boolean {
   });
 }
 
+/** What the file prints bold: strong and b, and its headings h2 to h5. None is inside a table. */
+const BOLD = /<(strong|b|h[2-5])\b[^>]*>([\s\S]*?)<\/\1>/gi;
+const LINE_BREAK = /(\n|<br\s*\/?>)/i;
+
+/**
+ * The bold words and headings of a text between pairs of `**`, as boldParts (core/text.ts) reads them: a pair on one line, no
+ * space just inside it. The file often closes bold after a line break: every line of the words gets its own pair, and spaces
+ * and breaks keep their place. A heading starts a line, and keeps its end tag, which htmlToText turns into the break after it.
+ */
+function marked(html: string): string {
+  return html.replace(BOLD, (_, tag: string, inner: string) => {
+    const lines = inner.split(LINE_BREAK).map((part, i) => (i % 2 ? part : part.replace(/\S(?:[\s\S]*\S)?/, '**$&**'))).join('');
+    return /^h/i.test(tag) ? `<br/>${lines}</${tag}>` : lines;
+  });
+}
+
 /**
  * A rules text of the file as plain words. A table becomes lines: one per weapon ("Slugga: A 4, BS 5+, D 3/4. Rng [PENT]"),
  * or one per row, its cells joined with " - ". `weapon` is the item's own weapon, which the page draws below the text:
- * tables that say the same are left out, tables that differ stay.
+ * tables that say the same are left out, tables that differ stay. Headings and bold words stand between pairs of `**` (see `marked`).
  */
 function rulesText(html: string | undefined, weapon?: Raw): string {
-  const clean = (html ?? '')
+  const clean = marked((html ?? '')
     .replace(/&nbsp;/g, ' ')
     .replace(/<br\/(?=\s*<)/gi, '<br/>') // one lacks its end
-    .replace(/<([A-Z][A-Z' -]*)>/g, '&lt;$1&gt;'); // a keyword such as <MARK OF CHAOS>: the file's HTML is all in small letters
+    .replace(/<([A-Z][A-Z' -]*)>/g, '&lt;$1&gt;')); // a keyword such as <MARK OF CHAOS>: the file's HTML is all in small letters
   const tables = (clean.match(TABLE) ?? []).map(readTable);
   const drawn = !!weapon && tables.length > 0 && tables.every((t) => t.weapons)
     && sameWeapon(tables.flatMap((t) => t.weapons!), weapon.profiles ?? []);

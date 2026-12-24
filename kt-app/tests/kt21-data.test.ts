@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { convertKtdash21, htmlToText, parseKt21Data } from '../src/data/ktdash21.ts';
-import { decodeEntities } from '../src/core/text.ts';
+import { boldParts, decodeEntities } from '../src/core/text.ts';
 import { fireteamsRequired, kt21 } from '../src/rulesets/kt21/index.ts';
 import type { EquipmentItem, Kt21Operative, Kt21Team, Kt21WeaponProfile, Ploy, RuleText, Weapon } from '../src/core/types.ts';
 
@@ -180,16 +180,20 @@ const unlisted = (pack.unlisted ?? []) as Item[];
 
 // ---------- the rules texts: every word and every table ----------
 
-interface Text { where: string; html: string; text: string; weapon?: Raw; unlisted?: boolean }
+/** `text` is the app's text without its bold marks, `marked` is the text as the app holds it. */
+interface Text { where: string; html: string; text: string; marked: string; weapon?: Raw; unlisted?: boolean }
+/** The words of a text with its pairs of bold marks taken out. A mark without a partner stays, and fails the tests below. */
+const unmarked = (s: string) => boldParts(s).map((p) => p.text).join('');
 /** Every rules text of the file beside what the app holds for it. Descriptions (lore) are compared above. */
 const TEXTS: Text[] = (() => {
-  const byRaw = (list: Item[], raw: Raw[], where: string, unlisted = false): Text[] => {
+  type Found = Omit<Text, 'marked'>;
+  const byRaw = (list: Item[], raw: Raw[], where: string, unlisted = false): Found[] => {
     assert.equal(list.length, raw.length, where);
     return raw.map((e, i) => ({ where: `${where}: ${e.eqname}`, html: e.eqdescription, text: list[i].text, weapon: e.weapon, unlisted }));
   };
-  const tacOp = (id: string, text: string, where: string): Text => ({ where: `${where}: ${data.tacops[id].title}`, html: data.tacops[id].description, text });
-  return [
-    ...(data.killteams as Raw[]).flatMap((k, i): Text[] => {
+  const tacOp = (id: string, text: string, where: string): Found => ({ where: `${where}: ${data.tacops[id].title}`, html: data.tacops[id].description, text });
+  const found: Found[] = [
+    ...(data.killteams as Raw[]).flatMap((k, i): Found[] => {
       const t = teams[i];
       const name = k.killteamname;
       return [
@@ -206,6 +210,7 @@ const TEXTS: Text[] = (() => {
     ...byRaw(unlisted, shared.filter((e) => e.eqcategory === UNLISTED), 'unlisted', true),
     ...pack.tacOps!.map((o) => tacOp(o.id, o.text, 'archetype')),
   ];
+  return found.map((x) => ({ ...x, marked: x.text, text: unmarked(x.text) }));
 })();
 
 /** A table runs to its end tag, or to the end of the text when it has none (Hunter Scarab*). */
@@ -334,9 +339,69 @@ test('kt21: a table that is left to the weapon is read as well as any other', ()
   assert.deepEqual(missing, []);
 });
 
-test('kt21: no text holds marks for bold', () => {
+/** What the file prints bold: strong and b, and the headings h2 to h5. None is inside a table. */
+const BOLD_TAG = /<(strong|b|h[2-5])\b[^>]*>([\s\S]*?)<\/\1>/gi;
+/** The bold words of a text of the file, one entry per line of each: a mark never spans a line break. */
+const boldOf = (html: string) => [...html.replace(/<br\/(?=\s*<)/g, '<br/>').matchAll(BOLD_TAG)].flatMap((m) => m[2].split(/\n|<br\s*\/?>/i)
+  .map((line) => ({ heading: /^h/i.test(m[1]), words: decodeEntities(line.replace(/<[^>]*>/g, '')).replace(/[ \t]+/g, ' ').trim() }))
+  .filter((x) => x.words));
+
+test('kt21: the headings and bold words of the file are bold in the app, and nothing else is', () => {
+  const count = { texts: 0, bold: 0, headings: 0 };
+  const wrong: string[] = [];
+  for (const { where, html, marked } of TEXTS) {
+    const now = boldParts(marked).filter((p) => p.bold).map((p) => p.text);
+    const old = boldOf(html);
+    if ((html.match(TABLE) ?? []).some((table) => boldOf(table).length)) wrong.push(`${where}: bold inside a table`);
+    if (now.join('|') !== old.map((x) => x.words).join('|')) wrong.push(`${where}: ${now.join('|')} instead of ${old.map((x) => x.words).join('|')}`);
+    const lines = marked.split('\n');
+    for (const h of old.filter((x) => x.heading)) if (!lines.includes(`**${h.words}**`)) wrong.push(`${where}: the heading "${h.words}" has no line of its own`);
+    if (now.length) count.texts++;
+    count.bold += now.length;
+    count.headings += old.filter((x) => x.heading).length;
+  }
+  assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
+  // In the pack, where a Tac Op is in every team that has it. The file itself has 796 bold elements and 91 headings in 460 texts
+  assert.deepEqual(count, { texts: 522, bold: 949, headings: 91 });
+});
+
+test('kt21: every bold mark has its partner on its line, so that no star shows', () => {
+  // A mark without a partner is drawn as two stars: boldParts leaves it in the words around the bold ones
+  assert.deepEqual(TEXTS.filter((x) => x.text.includes('**')).map((x) => x.where), []);
+  assert.deepEqual(TEXTS.filter((x) => boldParts(x.marked).map((p) => (p.bold ? `**${p.text}**` : p.text)).join('') !== x.marked).map((x) => x.where), []);
+  // Lore is printed as plain words (Factions.tsx): three home-brew teams have bold in theirs, and it stays plain
   const lore = [...teams, ...pack.factions].map((x) => ({ where: `${x.name}: lore`, text: x.description ?? '' }));
-  assert.deepEqual([...TEXTS, ...lore].filter((x) => x.text.includes('**')).map((x) => x.where), []);
+  assert.deepEqual(lore.filter((x) => x.text.includes('**')).map((x) => x.where), []);
+  // Nothing but a rules text holds a mark: no name, no keyword, no weapon rule
+  let marked = 0;
+  JSON.stringify(pack, (key, value: unknown) => {
+    if (typeof value === 'string' && value.includes('**')) {
+      assert.ok(key === 'text' || key === 'composition', `${key}: ${value.slice(0, 60)}`);
+      marked++;
+    }
+    return value;
+  });
+  assert.equal(marked, 522);
+});
+
+test('kt21: bold in rules texts, letter for letter', () => {
+  const markedOf = (where: string) => {
+    const found = TEXTS.filter((x) => x.where === where);
+    assert.equal(found.length, 1, where);
+    return found[0].marked;
+  };
+  // The file closes these two after the line break ("...(1 AP):<br/></strong>"): the mark closes before it. 72 Tac Ops of 46 teams are so
+  assert.equal(markedOf('Kasrkin: Plant Transponder').split('\n')[7], '**Plant Transponder (1 AP):**');
+  assert.equal(markedOf('Scout Squad: Scout Hunter: Grapnel Launcher').split('\n')[2], '**Climbing Equipment:**');
+  // Three stars: the mark, then the star of the rule's own name
+  assert.equal(markedOf('Pathfinders: EMP Grenade*').split('\n').at(-1)!.slice(0, 22), '***EMP:** Each time a ');
+  // No space after the bold words in the file, and none here
+  assert.equal(markedOf('Inquisitorial Agents: Refractor Field*').split('\n').at(-1), '**Refractor Field:**This operative has a 4+ Invulnerable Save for the battle');
+  // Headings, each on its line
+  const techniques = markedOf('Blades of Khaine: Dire Avenger Exarch: Dire Avenger Aspect Techniques').split('\n');
+  assert.equal(techniques[0], '**Dire Avenger Aspect Techniques**');
+  assert.deepEqual(techniques.filter((l) => l.startsWith('**')).length, 6);
+  assert.ok(techniques.includes('**The Slicing Hurricane**'));
 });
 
 test('kt21: the roster check reads the same number of fire teams from the composition as from its plain words', () => {

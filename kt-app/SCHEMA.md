@@ -44,9 +44,10 @@ On the published site it is made when needed and never stored. These fields are 
 | `FireTeam.composition` | Who is in it, as text |
 | `blank` (stats and weapon profile), `hitText` | Which numbers are printed as `-` (they are 0 here, but not every 0 is a dash), and a to-hit printed as `*` |
 
-A KT21 rules text (abilities, actions, ploys, equipment, Tac Ops, compositions) is plain words with line breaks and `•` bullets. It may also hold:
+A KT21 rules text (abilities, actions, ploys, equipment, Tac Ops, compositions) is words with line breaks and `•` bullets. It may also hold:
 one line per weapon of a table, `Name: A n, BS n+, D n/n. rules` (`BS`, `WS` or `BS/WS`, as printed); the rows of any other table, one per line,
 the cells joined with ` - `; and bracketed keywords such as `<MARK OF CHAOS>`. An item whose table says the same as its `weapon` has no such line: draw the weapon.
+A heading or bold words of the file stand between a pair of `**`: the pair on one line, no space just inside it, a heading on a line of its own. Cut a text at them with `boldParts` (`src/core/text.ts`) and draw it with `richText` (`src/ui/components/ui.tsx`), as `RulesText` does; printed as it is, a text shows its stars. This is not the markup of the Rules pages (`src/core/markup.ts`). The KT18 and KT24 packs hold no such mark.
 Descriptions (lore) hold none of this.
 
 ## Rosters (Dexie `rosters`)
