@@ -65,6 +65,8 @@ function build(folder, changes = {}) {
 /* ---- The frame ---- */
 
 const results = [];
+// What Edge itself reached for, seen by netstat. Lawrence has accepted that it calls Microsoft (decision M61), so this is told and is no fault
+let edgeItself = [];
 const sums = {};
 async function check(name, act) {
   const start = performance.now();
@@ -392,8 +394,8 @@ async function guard(folder) {
     } finally { await one.close(); }
     assert.equal(await on(profile), 0);
     assert.deepEqual(recorded(folder).map((e) => e.pid).filter((p) => !before.includes(p)), []);
-    assert.deepEqual(await network.of(closed.processes), [], 'Edge itself reached for the network');
-    return 'no connection of its own seen by netstat';
+    edgeItself = await network.of(closed.processes);
+    return edgeItself.length ? `Edge itself reached for ${edgeItself.join(', ')}` : 'netstat saw no connection of Edge itself';
   });
 
   await check('a profile that is signed in, or cannot be read, stops the browser', async () => {
@@ -599,7 +601,7 @@ async function driver(folder, at) {
       const other = createServer((request, response) => {
         asked.push(request.url);
         if (request.url === '/on.html') html(response, "<p>On</p><img src=\"never.png\"><script>setTimeout(() => location.replace('end.html'), 500)</script>");
-        else if (request.url === '/end.html') html(response, '<p>End</p><img src="late.png">');
+        else if (request.url === '/end.html') html(response, "<p>End</p><script>fetch('late.png')</script>");
         else if (request.url === '/late.png') late.push(response);
       });
       await new Promise((done) => { other.listen(0, '127.0.0.1', done); });
@@ -659,21 +661,22 @@ async function driver(folder, at) {
 /* ---- update.mjs ---- */
 
 async function update(folder, at) {
+  const first = build(`${at}/update/a`);
   const next = { 'index.html': ['First page', 'First page, new'], 'sw.js': ['fixture-1', 'fixture-2'] };
   await check('update.mjs: an update that keeps the data: first load old, second load new, no difference', async () => {
-    const r = await updatePhone({ first: build(`${at}/update/a`), second: build(`${at}/update/b`, next), at: 'index.html', script: "localStorage.setItem('mine', 'kept')", port: 5780, out: 'selftest-update', scratch: folder });
+    const r = await updatePhone({ first, second: build(`${at}/update/b`, next), at: 'index.html', script: "localStorage.setItem('mine', 'kept')", port: 5780, out: 'selftest-update', scratch: folder });
     assert.deepEqual(r.loads.map((l) => l.build), ['first', 'first', 'second']);
     assert.deepEqual([r.differences, r.wrong, r.outside, r.stored.localStorage, r.caches], [[], [], [], 3, [['fixture-1'], ['fixture-2'], ['fixture-2']]]);
     count({ storedValues: r.compared });
     return r.loads.map((l) => l.build).join(', ');
   });
   await check('update.mjs: an update that changes and removes what was stored is found', async () => {
-    const r = await updatePhone({ first: `${at}/update/a`, second: build(`${at}/update/c`, { ...next, 'extra.js': "localStorage.removeItem('mine'); localStorage.setItem('last', 'kt18')", 'app/assets/index-AAAA_aaa.js': ["localStorage.setItem('last', 'kt24');", ''] }), at: 'index.html', script: "localStorage.setItem('mine', 'kept')", port: 5780, out: 'selftest-update', scratch: folder });
+    const r = await updatePhone({ first, second: build(`${at}/update/c`, { ...next, 'extra.js': "localStorage.removeItem('mine'); localStorage.setItem('last', 'kt18')", 'app/assets/index-AAAA_aaa.js': ["localStorage.setItem('last', 'kt24');", ''] }), at: 'index.html', script: "localStorage.setItem('mine', 'kept')", port: 5780, out: 'selftest-update', scratch: folder });
     assert.deepEqual(r.differences.map((d) => `${d.load}: ${d.path} ${d.before} ${d.after}`).sort(), ['second load after the update: localStorage/last "kt24" "kt18"', 'second load after the update: localStorage/mine "kept" (not there)']);
     assert.deepEqual(r.wrong, ['2 stored values changed']);
   });
   await check('update.mjs: an update that does not arrive, arrives in part, or waits is wrong', async () => {
-    const to = async (name, changes) => { const r = await updatePhone({ first: `${at}/update/a`, second: build(`${at}/update/${name}`, { ...next, ...changes }), at: 'index.html', port: 5780, out: 'selftest-update', patience: 20, scratch: folder }); return [r.loads.slice(1).map((l) => l.build), r.wrong]; };
+    const to = async (name, changes) => { const r = await updatePhone({ first, second: build(`${at}/update/${name}`, { ...next, ...changes }), at: 'index.html', port: 5780, out: 'selftest-update', patience: 20, scratch: folder }); return [r.loads.slice(1).map((l) => l.build), r.wrong]; };
     // The old sw.js came with the new files: no phone ever sees them
     assert.deepEqual(await to('same-worker', { 'sw.js': undefined }), [['first', 'first'], ['second load after the update: the build is first, not the second']]);
     // The new worker takes one file over from the old cache
@@ -758,5 +761,5 @@ await cli(import.meta, async (args) => {
   if (!failed.length) rmSync(at, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   if (groups.length < Object.keys(GROUPS).length) say(`Only the groups ${groups.join(', ')} were run.`);
   say(`${results.length - failed.length} of ${results.length} checks passed in ${Math.round((performance.now() - start) / 1000)} seconds. Compared: ${Object.entries(sums).map(([k, v]) => `${v} ${k}`).join(', ')}.`);
-  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), compared: sums, code: failed.length ? 1 : 0 };
+  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), compared: sums, edgeItself, code: failed.length ? 1 : 0 };
 });
