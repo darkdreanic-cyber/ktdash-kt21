@@ -22,6 +22,7 @@ var CORE = [
  "css/styles.css",
  "dashboard.html",
  "data/kt21.js",
+ "data/kt21-sources.js",
  "data/maps.js",
  "faction.html",
  "gallery.html",
