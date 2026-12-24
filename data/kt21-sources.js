@@ -46,8 +46,10 @@ window.KT21SOURCES = {
  "TAU/FSKB": "Kill Team: Into the Dark",
  "TAU/HC": "Kill Team: Compendium",
  "TAU/PF": "Kill Team: Chalnath",
+ "TYR/BBRO": "Kill Team: Termination",
  "TYR/BC": "Kill Team: Compendium",
  "TYR/HF": "Kill Team: Compendium",
  "TYR/WB": "White Dwarf 472",
- "VOT/HKS": "Kill Team: Gallowfall"
+ "VOT/HKS": "Kill Team: Gallowfall",
+ "VOT/HKY": "Kill Team: Termination"
 };

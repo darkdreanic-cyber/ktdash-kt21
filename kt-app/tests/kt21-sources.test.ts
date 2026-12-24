@@ -28,6 +28,7 @@ const BOOKS: string[] = [
   'Kill Team: Salvation',
   'Kill Team: Shadowvaults',
   'Kill Team: Soulshackle',
+  'Kill Team: Termination',
 ];
 /** A White Dwarf by its issue number, and nothing after it: no month, no page. */
 const ISSUE = /^White Dwarf [1-9]\d\d$/;
@@ -36,8 +37,6 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
 const NONE: string[] = [
   'IMP/INTS', 'IMP/SFJ',
   'SPEC/ATP',
-  'TYR/BBRO',
-  'VOT/HKY',
 ];
 
 interface Team { factionid: string; killteamid: string }
