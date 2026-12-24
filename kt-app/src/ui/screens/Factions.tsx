@@ -235,7 +235,7 @@ export function Composition({ team }: { team: AnyKillTeam }) {
   );
 }
 
-function CompendiumHeading({ op, onEdit }: { op: AnyOperative; onEdit?: () => void }) {
+export function CompendiumHeading({ op, onEdit }: { op: AnyOperative; onEdit?: () => void }) {
   const facts = [op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
   return (
     <>
