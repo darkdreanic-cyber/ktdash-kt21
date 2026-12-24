@@ -1,6 +1,6 @@
 // Look-ups in an edition's rules summaries, for the Rules page and its tests.
 import { plainText } from '../core/markup.ts';
-import type { RuleBook, RuleGrid, RuleItem, RuleSection } from './types.ts';
+import type { RuleAddOn, RuleBook, RuleGrid, RuleItem, RuleSection } from './types.ts';
 
 export interface RuleHit {
   section: RuleSection;
@@ -47,4 +47,15 @@ export function matches(i: RuleItem, words: string[], addOns: ReadonlySet<string
   const shown = i.extra && !addOns.has(i.extra.addOn) ? { ...i, extra: undefined } : i;
   const text = [i.cost ?? '', ...ruleLines(shown)].map(plainText).join(' ').toLowerCase();
   return words.every((w) => text.includes(w));
+}
+
+/** What a search would also find in the sections that start off and are off, so that no rule looks missing. */
+export function hiddenMatches(book: RuleBook, words: string[], addOns: ReadonlySet<string>): { addOn: RuleAddOn; found: number }[] {
+  if (!words.length) return [];
+  return book.addOns.filter((a) => a.startsOff && !addOns.has(a.id)).flatMap((addOn) => {
+    const found = book.sections.filter((s) => s.addOn === addOn.id).reduce((n, s) => (
+      n + s.items.filter((i) => (!i.addOn || addOns.has(i.addOn)) && (titled(s, words) || matches(i, words, addOns))).length
+    ), 0);
+    return found ? [{ addOn, found }] : [];
+  });
 }

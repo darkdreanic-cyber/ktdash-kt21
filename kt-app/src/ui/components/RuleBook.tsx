@@ -59,7 +59,7 @@ export function Marked({ text, plain }: { text: string; /** No links or symbols,
 
 function AddOnBadge({ id }: { id?: string }) {
   const addOn = useBook().book.addOns.find((a) => a.id === id);
-  return addOn ? <span className="rbadge-itd" title={addOn.label}>{addOn.badge}</span> : null;
+  return addOn?.badge ? <span className="rbadge-itd" title={addOn.label}>{addOn.badge}</span> : null;
 }
 
 function Lines({ item }: { item: RuleItem }) {

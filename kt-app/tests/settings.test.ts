@@ -142,6 +142,42 @@ test('a backup carries the settings, and an older one leaves them alone', async 
   assert.deepEqual(s.exportSettings(), backup);
 });
 
+test('KT21: the six extra sections are hidden until their own key says 1, and nothing is written by asking', async () => {
+  const kept = new Map<string, string>();
+  const written: string[] = [];
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void (written.push(k), kept.set(k, v)) },
+  });
+  const s = await import('../src/store/settings.ts');
+  const SIX = ['sentries', 'killzone-register', 'jungle', 'spec-ops', 'allied-games', 'house-rules'];
+  for (const id of SIX) {
+    const key = `kt-app.rules.kt21.${id}`;
+    for (const [stored, shown] of [[undefined, false], ['1', true], ['0', false], ['x', false], ['', false]] as const) {
+      kept.clear();
+      if (stored !== undefined) kept.set(key, stored);
+      assert.equal(s.addOnShown('kt21', id), shown, `${id} ${stored}`);
+    }
+    // No other key reaches it: not the Into the Dark choice of either page, not another section's, not another edition's
+    kept.clear();
+    for (const other of ['kt-app.rules.kt21.itd', 'ktdash21.rules.itd', `ktdash21.rules.${id}`, `kt-app.rules.kt18.${id}`, `kt-app.rules.kt24.${id}`, ...SIX.filter((x) => x !== id).map((x) => `kt-app.rules.kt21.${x}`)]) kept.set(other, '1');
+    assert.equal(s.addOnShown('kt21', id), false, id);
+    // The same name in another edition is no add-on there, and is read as any unknown one was before
+    assert.equal(s.addOnShown('kt18', id), true, id);
+  }
+  assert.deepEqual(written, []);
+  kept.clear();
+  s.showAddOn('kt21', 'jungle', true);
+  assert.deepEqual([...kept], [['kt-app.rules.kt21.jungle', '1']]);
+  assert.equal(s.addOnShown('kt21', 'jungle'), true);
+  assert.equal(s.addOnShown('kt21', 'itd'), true);
+  s.showAddOn('kt21', 'jungle', false);
+  assert.deepEqual([...kept], [['kt-app.rules.kt21.jungle', '0']]);
+  // They are not in the backup file, like every choice of the Rules page
+  assert.deepEqual(Object.keys(s.exportSettings()), ['editions', 'playerName']);
+  assert.ok(!JSON.stringify(s.exportSettings()).includes('jungle'));
+});
+
 test('KT21: Into the Dark starts as the old Rules page left it, and the old choice is never written', async () => {
   const OLD = 'ktdash21.rules.itd', OWN = 'kt-app.rules.kt21.itd';
   const kept = new Map<string, string>();
@@ -183,4 +219,5 @@ test('KT21: Into the Dark starts as the old Rules page left it, and the old choi
   // Keep this last in the file: it leaves a storage that refuses
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => { throw new Error('refused'); } } });
   assert.equal(s.addOnShown('kt21', 'itd'), true);
+  assert.equal(s.addOnShown('kt21', 'jungle'), false, 'storage refused: the extra sections stay off');
 });
