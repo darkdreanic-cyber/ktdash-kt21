@@ -11,7 +11,7 @@ import { placeName } from '../../data/schemes.ts';
 import { updateScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { Guide, PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch } from '../components/Paint.tsx';
+import { Guide, PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch, Techniques, isExplained } from '../components/Paint.tsx';
 import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, useDraft } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
@@ -244,6 +244,7 @@ function StepDialog(props: { step: PaintStep; zone: string; onChange: (fn: (s: P
             </button>
           ))}
         </div>
+        {isExplained(s.techniques) && <p className="kt-wordsof small">What it means: <Techniques tags={s.techniques} /></p>}
         <label className="d-block">
           <span className="h6 cinzel">Note</span>
           <input type="text" className="form-control" placeholder="e.g. 1:1 with Lahmian Medium" {...note} />

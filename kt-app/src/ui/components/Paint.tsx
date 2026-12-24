@@ -1,14 +1,19 @@
 // Building blocks of the painting pages: swatches, the palette bar, the paint picker, Find Similar Paint and the painting guide.
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { colourFamily, inkOn } from '../../core/colour.ts';
-import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep, type PaintType } from '../../core/paint.ts';
+import { pieces, wordsFor, type GlossaryWord } from '../../core/glossary.ts';
+import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, type PaintRangeId, type PaintStep, type PaintType, type Technique } from '../../core/paint.ts';
+import type { Edition } from '../../core/types.ts';
+import { GLOSSARY } from '../../data/glossary.ts';
 import { alternatives, type Alternative } from '../../data/paints/alternatives.ts';
 import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
 import { plateOf } from '../../data/paints/plate.ts';
 import type { Photo } from '../../data/presets/photos.ts';
 import { ROOT } from '../../site.ts';
+import { useEdition } from '../../store/appStore.ts';
+import { routeHref } from '../../store/route.ts';
 import { showTiles, useTiles } from '../../store/settings.ts';
-import { Badge, Button, Checkbox, Icon, Modal, Select, TextInput, cx } from './ui.tsx';
+import { Badge, Button, Checkbox, Icon, Modal, PopupButton, Select, TextInput, cx } from './ui.tsx';
 
 /** Lower case without accents and apostrophes, so "vashya" finds "Vash'ya". */
 export function plain(s: string): string {
@@ -17,6 +22,11 @@ export function plain(s: string): string {
 
 export function finds(text: string, query: string): boolean {
   return plain(query).split(/\s+/).every((word) => text.includes(word));
+}
+
+/** The painting words a search finds: by the word, its other names and its meaning. */
+export function wordsFound(rows: readonly GlossaryWord[], query: string): readonly GlossaryWord[] {
+  return query.trim() ? rows.filter((r) => finds(plain(`${r.word} ${r.also} ${r.means}`), query.trim())) : rows;
 }
 
 export function RangeBadge({ paint }: { paint: Paint }) {
@@ -143,9 +153,65 @@ export function ExamplePhoto({ photo, name, className }: { photo: Photo; name: s
   );
 }
 
-/** The recipe zone by zone, to paint from. */
-export function Guide({ zones }: { zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[] }) {
+/** The address of the Painting Words page. */
+export const wordsHref = (edition: Edition) => routeHref({ edition, page: 'paint', id: 'words' });
+
+/** A meaning. A painting word in it opens its own meaning: from the page in a box, in a box in place of what the box shows. */
+export function Meaning({ row, shown, all }: { row: GlossaryWord; shown: readonly string[]; all?: boolean }) {
+  return pieces(row.means, shown).map((p, i) => {
+    const to = typeof p === 'string' ? undefined : GLOSSARY.find((r) => r.word === p.word);
+    if (typeof p === 'string' || !to) return typeof p === 'string' ? p : p.text;
+    return <PopupButton key={i} inline title={to.word} body={<Meanings rows={[to]} box={to.word} all={all} />} className="kt-wordin dottedline">{p.text}</PopupButton>;
+  });
+}
+
+/**
+ * Painting words with their meanings. `box`: the title of the box they stand in; none on the Painting Words page. `all`: that box, and
+ * every box opened from it, ends with the way to the page; a box opened on the page has none.
+ */
+export function Meanings({ rows, box, all }: { rows: readonly GlossaryWord[]; box?: string; all?: boolean }) {
+  const edition = useEdition();
+  const list = useRef<HTMLDListElement>(null);
+  // Another word in the same box: React keeps the box, so nothing else brings it to its top or keeps the focus that stood on the tapped word
+  useLayoutEffect(() => {
+    const dialog = list.current?.closest('dialog');
+    if (!dialog) return;
+    dialog.scrollTop = 0;
+    dialog.querySelector<HTMLElement>('.btn-close')?.focus({ preventScroll: true });
+  }, [rows]);
+  const named = rows.length === 1 && rows[0].word.toLowerCase() === box?.toLowerCase(); // the title says the word already
   return (
+    <>
+      <dl className="kt-words" ref={list}>
+        {rows.map((r) => (
+          <div key={r.word}>
+            <dt>{named ? <span className="visually-hidden">{r.word}</span> : r.word}{r.also && <span className="small greytext"> Also called: {r.also}</span>}</dt>
+            <dd><Meaning row={r} shown={box === undefined ? [r.word] : rows.map((x) => x.word)} all={all} /></dd>
+          </div>
+        ))}
+      </dl>
+      {all && <a className="kt-wordslink" href={wordsHref(edition)}>All painting words</a>}
+    </>
+  );
+}
+
+/** Whether the glossary explains any of these tags. */
+export const isExplained = (tags: readonly Technique[], words: readonly GlossaryWord[] = GLOSSARY) => tags.some((t) => wordsFor(words, t).length > 0);
+
+/** The technique tags of a step. A tag the glossary explains opens its meaning; any other is plain words, as before. */
+export function Techniques({ tags, words = GLOSSARY }: { tags: readonly Technique[]; words?: readonly GlossaryWord[] }) {
+  return tags.map((t, i) => {
+    const rows = wordsFor(words, t);
+    return <Fragment key={t}>{i > 0 && ' + '}{rows.length ? <PopupButton inline title={t} body={<Meanings rows={rows} box={t} all />} className="kt-word dottedline">{t}</PopupButton> : t}</Fragment>;
+  });
+}
+
+/** The recipe zone by zone, to paint from. `words`: the glossary, which a test may leave empty. */
+export function Guide({ zones, words = GLOSSARY }: { zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[]; words?: readonly GlossaryWord[] }) {
+  const explained = zones.some((z) => z.steps.some((s) => isExplained(s.techniques, words)));
+  return (
+    <>
+    {explained && <p className="small greytext noprint m-0 pb-1">Tap an underlined word to see what it means.</p>}
     <div className="kt-guide">
       {zones.filter((z) => z.steps.length || z.notes.trim()).map((z, n) => (
         <section key={n} className="line-top-light">
@@ -155,7 +221,7 @@ export function Guide({ zones }: { zones: { name: string; steps: Omit<PaintStep,
               <li key={i}>
                 <StepSwatch step={s} />
                 <div>
-                  {s.techniques.length > 0 && <span className="orangetext">{s.techniques.join(' + ')}: </span>}
+                  {s.techniques.length > 0 && <span className="orangetext"><Techniques tags={s.techniques} words={words} />: </span>}
                   <StepNames step={s} kind />
                   {s.note && <div className="small">{s.note}</div>}
                 </div>
@@ -166,6 +232,7 @@ export function Guide({ zones }: { zones: { name: string; steps: Omit<PaintStep,
         </section>
       ))}
     </div>
+    </>
   );
 }
 

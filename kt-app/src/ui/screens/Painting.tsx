@@ -5,7 +5,9 @@ import { db } from '../../core/db.ts';
 import {
   CUSTOM, SOURCE_KINDS, newScheme, palette, parseSelector, selectorKey, type ColourScheme, type Paint, type PaintStep, type PaintFaction, type Place, type Preset, type SchemeSource, type SourceKind, type Subfaction,
 } from '../../core/paint.ts';
+import { EVERYDAY, type GlossaryWord } from '../../core/glossary.ts';
 import type { Edition } from '../../core/types.ts';
+import { GLOSSARY } from '../../data/glossary.ts';
 import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
 import { ARMY_SCHEMES, GUIDES, TOPICS, zonesOn, type Topic } from '../../data/presets/models.ts';
 import { photoOf } from '../../data/presets/photos.ts';
@@ -13,12 +15,12 @@ import { FACTIONS, factionOf, isUnder, partsByName, placeFor, placeName, presetG
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { ExamplePhoto, Guide, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, type Choice } from '../components/Paint.tsx';
+import { ExamplePhoto, Guide, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
 import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 
-type Tab = 'factions' | 'guides' | 'saved' | 'paints';
+type Tab = 'factions' | 'guides' | 'saved' | 'paints' | 'words';
 const PART = 'Subfaction / Kill Team';
 
 export const schemeHref = (edition: Edition, id: string, guide = false) => routeHref({ edition, page: 'scheme', id, ...(guide && { view: 'guide' }) });
@@ -39,8 +41,8 @@ export function schemeMenu(s: ColourScheme, edition: Edition) {
 
 export function PaintingScreen({ edition, id }: { edition: Edition; id?: string }) {
   const guides = id?.match(/^guides(?:\.(.+))?$/);
-  const tab: Tab = guides ? 'guides' : id === 'saved' || id === 'paints' ? id : 'factions';
-  useTitle('Painting');
+  const tab: Tab = guides ? 'guides' : id === 'saved' || id === 'paints' || id === 'words' ? id : 'factions';
+  useTitle(tab === 'words' ? 'Painting Words' : 'Painting');
   return (
     <>
       <TitleBar icon="palette">Painting</TitleBar>
@@ -48,11 +50,38 @@ export function PaintingScreen({ edition, id }: { edition: Edition; id?: string 
         label="Painting" value={tab} onChange={(t) => go({ edition, page: 'paint', id: t === 'factions' ? undefined : t })}
         options={[{ value: 'factions', label: 'Factions' }, { value: 'guides', label: 'Painting Guides' }, { value: 'saved', label: 'My Schemes' }, { value: 'paints', label: 'Paint Library' }]}
       />
+      {tab !== 'words' && <p className="px-2 m-0 noprint"><a className="kt-wordslink" href={wordsHref(edition)}><Icon name="far question-circle" /> Painting words explained</a></p>}
+      {tab === 'words' && <Words />}
       {tab === 'factions' && <Factions edition={edition} selected={id} />}
       {guides && <Guides edition={edition} selected={guides[1]} />}
       {tab === 'saved' && <MySchemes edition={edition} />}
       {tab === 'paints' && <Library />}
     </>
+  );
+}
+
+const isEveryday = (r: GlossaryWord) => EVERYDAY.includes(r.word);
+
+/** Every painting word of the glossary, in its order, with a search: the Home Screen app has no "find on page". */
+function Words() {
+  const [query, setQuery] = useState('');
+  const found = wordsFound(GLOSSARY, query);
+  return (
+    <div className="kt-wordspage">
+      <h4 className="m-0">Painting Words</h4>
+      <p className="m-0 pb-1">What the words of a painting recipe mean. Tap an underlined word, here or in a recipe, to read its meaning.</p>
+      <TextInput type="search" label="Search painting words" hideLabel placeholder="Search: wash, primer, flock..." value={query} onChange={setQuery} />
+      {query.trim() ? <Meanings rows={found} /> : (
+        <>
+          <Meanings rows={GLOSSARY.filter(isEveryday)} />
+          <details className="kt-wordsmore">
+            <summary>{GLOSSARY.length - EVERYDAY.length} more painting words</summary>
+            <Meanings rows={GLOSSARY.filter((r) => !isEveryday(r))} />
+          </details>
+        </>
+      )}
+      {!found.length && <Empty>No word matches. <button type="button" className="kt-plain text-decoration-underline" onClick={() => setQuery('')}>Show all</button></Empty>}
+    </div>
   );
 }
 

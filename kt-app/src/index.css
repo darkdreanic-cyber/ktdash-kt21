@@ -688,6 +688,19 @@ button.kt-clear:focus-visible {
 	white-space: pre-line;
 	overflow-wrap: anywhere;
 }
+.kt-word { position: relative; white-space: nowrap; }
+.kt-word::after { content: ''; position: absolute; inset: -12px -6px; }
+.kt-word:focus-visible, .kt-wordin:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.kt-wordslink { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 44px; }
+.kt-words { margin: 0; padding: 0.25rem; }
+.kt-words > div { break-inside: avoid; padding-bottom: 0.6rem; }
+.kt-words dt .small { font-weight: 400; }
+.kt-words dd { margin: 0; }
+.kt-wordspage { max-width: 80rem; margin: 0 auto; padding: 0.5rem; }
+.kt-wordspage .kt-words { columns: 3 22rem; column-gap: 2rem; }
+.kt-wordsmore > summary { min-height: 44px; padding: 0.75rem 0.25rem; cursor: pointer; }
+.kt-wordsof { margin: 0; padding: 0.75rem 0; }
+@media print { .kt-word::after { display: none; } }
 .kt-steps li {
 	display: flex;
 	align-items: flex-start;
