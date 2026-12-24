@@ -1,0 +1,98 @@
+// A server for one folder on 127.0.0.1, which answers as the live site does: right content types, exact upper and lower case.
+//   node serve.mjs <folder> <port>          serves until it is stopped (run it in the background; stop it with stop.mjs)
+//   node serve.mjs --swap <folder> <port>   from now on the server on that port serves this folder: the site was updated
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { connect, createServer as createPipe } from 'node:net';
+import { extname, join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { cli, forget, record, scratch, slashes } from './common.mjs';
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.pdf': 'application/pdf',
+};
+
+const realFolder = (folder) => {
+  if (!folder || !existsSync(folder) || !statSync(folder).isDirectory()) throw new Error(`There is no folder ${folder}`);
+  return slashes(realpathSync.native(folder)).replace(/\/$/, '');
+};
+
+/** The file an address stands for, or why there is none. */
+export function fileFor(root, address) {
+  let path;
+  try { path = decodeURIComponent(new URL(address, 'http://x').pathname); } catch { return { status: 400 }; }
+  const file = join(root, path);
+  if (path.includes('\0') || !`${slashes(file)}/`.startsWith(`${root}/`) || !existsSync(file)) return { status: 404 };
+  const real = slashes(realpathSync.native(file));
+  // Windows finds IMG/A.png for img/a.png; the live site does not, so neither does this server. It also hands out nothing from outside the folder.
+  if (real !== slashes(file).replace(/\/$/, '')) return { status: 404 };
+  if (!statSync(file).isDirectory()) return path.endsWith('/') ? { status: 404 } : { status: 200, file: real };
+  return path.endsWith('/') ? fileFor(root, `${encodeURI(path)}index.html`) : { status: 301, to: `${encodeURI(path)}/` };
+}
+
+/** Serves a folder from this process. `port` is tried first, then the next free ones when `next` is set. */
+export async function serve(folder, port = 5743, { next = false } = {}) {
+  let root = realFolder(folder);
+  const requests = [];
+  const server = createServer((request, response) => {
+    const { status, file, to } = fileFor(root, request.url);
+    requests.push({ path: request.url, status });
+    // No header about caching, no date and no tag: the browser has nothing to keep a file by
+    const answer = (code, headers, body = '') => { response.sendDate = false; response.writeHead(code, { ...headers, 'content-length': Buffer.byteLength(body) }); response.end(request.method === 'HEAD' ? undefined : body); };
+    if (!['GET', 'HEAD'].includes(request.method)) return answer(405, {});
+    if (status === 301) return answer(301, { location: to });
+    if (status !== 200) return answer(status, { 'content-type': TYPES['.html'] }, `<!doctype html><title>${status}</title><p>${status}: this address has no file`);
+    try { answer(200, { 'content-type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream' }, readFileSync(file)); } catch { answer(500, {}); }
+  });
+  for (let at = port; ; at++) {
+    const error = await new Promise((done) => { server.once('error', done); server.listen(at, '127.0.0.1', () => { server.off('error', done); done(); }); });
+    if (!error) break;
+    if (error.code !== 'EADDRINUSE') throw error;
+    if (!next || at > port + 50) throw new Error(`Port ${at} is taken: another server is on it. Take the next free one, and never stop a server you did not start.`);
+  }
+  return {
+    port: server.address().port,
+    address: `http://127.0.0.1:${server.address().port}/`,
+    requests,
+    get folder() { return root; },
+    swap(other) { root = realFolder(other); },
+    close: () => new Promise((done) => { server.close(done); server.closeAllConnections(); }),
+  };
+}
+
+const wire = (port) => `\\\\.\\pipe\\ktdash-check-serve-${port}`;
+
+/** Tells a server started from the command line to serve another folder. */
+export function swap(folder, port) {
+  const root = realFolder(folder);
+  return new Promise((done, no) => {
+    const pipe = connect(wire(port), () => pipe.write(`${JSON.stringify({ folder: root })}\n`));
+    pipe.on('error', () => no(new Error(`No server of this toolkit is on port ${port}`)));
+    pipe.on('data', (data) => { const answer = JSON.parse(data); pipe.destroy(); answer.error ? no(new Error(answer.error)) : done(answer); });
+  });
+}
+
+const readPort = (text) => {
+  const port = Number(text);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error(`"${text}" is not a port (1024 to 65535)`);
+  return port;
+};
+
+await cli(import.meta, async (args) => {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, scratch: { type: 'string' } } });
+  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(positionals[0])) };
+  const [folder, port] = positionals;
+  const place = scratch(values.scratch);
+  const server = await serve(folder, readPort(port));
+  const control = createPipe((pipe) => pipe.on('error', () => {}).on('data', (data) => {
+    try { server.swap(JSON.parse(data).folder); pipe.write(JSON.stringify({ pid: process.pid, address: server.address, folder: server.folder })); } catch (e) { pipe.write(JSON.stringify({ error: e.message })); }
+  }));
+  await new Promise((done, no) => { control.once('error', no); control.listen(wire(server.port), done); });
+  await record(place, process.pid, `serve ${server.address}`);
+  process.on('exit', () => forget(place, process.pid));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(0));
+  return { tool: 'serve', pid: process.pid, address: server.address, folder: server.folder, stay: true };
+});
