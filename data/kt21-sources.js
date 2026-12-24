@@ -3,6 +3,7 @@
    of a book. A team has a line only when the page that proves it was seen as a picture; a team without a line shows
    nothing. kt-app/tests/kt21-sources.test.ts holds the form, and names the teams without a line. */
 window.KT21SOURCES = {
+ "AEL/BOK": "Kill Team: Salvation",
  "AEL/COM": "Kill Team: Compendium",
  "AEL/COR": "Kill Team: Nachmund",
  "AEL/CW": "Kill Team: Compendium",
@@ -31,6 +32,7 @@ window.KT21SOURCES = {
  "IMP/KAS": "Kill Team: Shadowvaults",
  "IMP/NOV": "Kill Team: Chalnath",
  "IMP/PHO": "Kill Team: Moroch",
+ "IMP/SCT": "Kill Team: Salvation",
  "IMP/SM": "Kill Team: Compendium",
  "IMP/TOE": "Kill Team: Compendium",
  "IMP/VG": "Kill Team: Octarius",

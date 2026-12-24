@@ -24,6 +24,7 @@ const BOOKS: string[] = [
   'Kill Team: Moroch',
   'Kill Team: Nachmund',
   'Kill Team: Octarius',
+  'Kill Team: Salvation',
   'Kill Team: Shadowvaults',
   'Kill Team: Soulshackle',
 ];
@@ -32,9 +33,9 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
 /** The kill teams without a line, in order. It starts with all 52. A key leaves this list in the same edit that writes its row,
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
-  'AEL/BOK', 'AEL/MND',
+  'AEL/MND',
   'CHAOS/NC',
-  'IMP/INTS', 'IMP/SCT', 'IMP/SFJ',
+  'IMP/INTS', 'IMP/SFJ',
   'SPEC/ATP',
   'TYR/BBRO',
   'VOT/HKY',
