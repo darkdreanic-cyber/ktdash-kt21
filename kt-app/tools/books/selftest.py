@@ -80,6 +80,26 @@ def slanted() -> Path:
     return file
 
 
+def squeezed() -> Path:
+    """Three lines too narrow to read, which come back as a letter or so each; then twice two sentences printed over each other, which come back as nonsense."""
+    from PIL import Image, ImageDraw, ImageFilter
+    ink, paper = (25, 25, 25), (236, 234, 230)
+    top, under = 'The invisible gardener waters every tulip twice before the kettle boils.', 'Seven sleepy badgers carry a purple piano up the hill on every Monday.'
+    img = Image.new('RGB', (2480, 3508), paper)
+    d = ImageDraw.Draw(img)
+    d.text((300, 300), 'The kettle page has one clear line.', font=font(60), fill=ink)
+    for i, (width, blur) in enumerate([(425, 0), (425, 1.5), (595, 0)]):
+        line = Image.new('RGB', (1700, 60), paper)
+        ImageDraw.Draw(line).text((5, 3), top, font=font(42), fill=ink)
+        img.paste(line.resize((width, 60), Image.LANCZOS).filter(ImageFilter.GaussianBlur(blur)), (300, 900 + i * 400))
+    for y in (2200, 2600):
+        d.text((300, y), top, font=font(42), fill=ink)
+        d.text((300, y + 16), under, font=font(42), fill=ink)
+    file = WORK / 'books' / 'Kill Team 2018' / 'Kettles (squeezed).pdf'
+    img.save(file, resolution=300, quality=95)
+    return file
+
+
 def large() -> Path:
     """A page of 7,000 dots at 300 dpi: too large for the card, so it is drawn smaller."""
     from PIL import Image, ImageDraw
@@ -121,6 +141,7 @@ def main() -> None:
     from common import OUT, numbers, printed_pages
     from find import pattern
     from measure import compare
+    from read import bad_lines
     said = []
 
     def check(what: str, ok: bool, detail='') -> None:
@@ -139,20 +160,26 @@ def main() -> None:
     wrong = [a for a in ways if pattern(a).search('10ap') or pattern(a).search('soap') or pattern(a).search('0 apples') or pattern(a).search('1ap')]
     check('find.py: 0AP, OAP and 0 AP find each other, and not 10AP, 1AP, soap or 0 apples', not miss and not wrong, (miss, wrong))
 
+    # Which wide lines count as not read, and which as badly read: a line 1,000 wide and 50 high has room for 20 signs and more
+    def kind(text: str, score: float, width=1000) -> tuple:
+        return bad_lines([[0, 0, width, 50, text, score]])
+    got = [kind('gde', 0.6), kind('a      gd      e', 0.6), kind('Thc kettlc bqils agoin and agoin', 0.6), kind('The kettle boils again and again', 0.95), kind('+++++++', 0.6), kind('++4+++', 0.6), kind('S AP D', 0.95), kind('gde', 0.6, 200)]
+    check('a scrap of a wide line is a line not read, nonsense of full length a badly read one; a row of plus signs, a sure line and a short one are neither', got == [(1, 0), (1, 0), (0, 1), *[(0, 0)] * 5], got)
+
     # Printed page numbers of a scan that lacks two pages: right on both sides of the gap, none for a cover, none where in doubt
     pages = {1: set(), 2: set(), **{n: {n - 2} for n in range(3, 14)}, **{n: {n} for n in range(14, 26)}, 26: {3}}
     pages[6], pages[13] = set(), set()
     said_pages = printed_pages(pages)
     check('printed page numbers: right on both sides of missing pages, none for a cover or in doubt', said_pages == {**{n: n - 2 for n in range(3, 13)}, **{n: n for n in range(14, 26)}}, said_pages)
 
-    scan(), printed('Teapots', 0), printed('Old scan', 3), slanted(), large()
+    scan(), printed('Teapots', 0), printed('Old scan', 3), slanted(), squeezed(), large()
     script('survey.py')
     books = {b['book']: b for b in json.loads((OUT / 'books.json').read_text(encoding='utf8'))['books']}
     kinds = {k: b['kinds'] for k, b in books.items()}
-    check('the survey tells a picture, a printed layer and an old hidden OCR layer apart', kinds == {'Gardeners (scan)': ['none'], 'Teapots': ['text'], 'Old scan': ['hidden'], 'Pond (photographed)': ['none', 'none'], 'Pumpkins': ['none']}, kinds)
+    check('the survey tells a picture, a printed layer and an old hidden OCR layer apart', kinds == {'Gardeners (scan)': ['none'], 'Teapots': ['text'], 'Old scan': ['hidden'], 'Pond (photographed)': ['none', 'none'], 'Pumpkins': ['none'], 'Kettles (squeezed)': ['none']}, kinds)
 
     first = script('read.py')
-    check('the first run reads the 6 pages', '6 pages read' in first, first)
+    check('the first run reads the 7 pages', '7 pages read' in first, first)
     lines = (OUT / 'kt21' / 'Gardeners (scan)' / 'p0001.txt').read_text(encoding='utf8').splitlines()
     want = 0
     for row in TABLE:
@@ -174,6 +201,21 @@ def main() -> None:
     check('lines nobody can read are counted, and the page says so in its first line', about[1]['dropped_lines'] > 0 and 'could not be read' in texts[1].splitlines()[0] and 'is clear' in texts[1], (about[1], texts[1]))
     low = [x.split('\t') for x in (OUT / 'low-confidence.tsv').read_text(encoding='utf8').splitlines()]
     check('that page is on low-confidence.tsv, with the lines not read and the lines badly read in columns of their own', any(x[1:3] == ['Pond (photographed)', '2'] and x[5:] == [str(about[1]['weak_lines']), str(about[1]['dropped_lines'])] for x in low[1:]) and low[0][5:] == ['lines read below 0.8', 'lines not read'], low)
+    kettles = OUT / 'kt18' / 'Kettles (squeezed)'
+    record, text = (kettles / 'pages.jsonl').read_text(encoding='utf8'), (kettles / 'p0001.txt').read_text(encoding='utf8')
+    about = json.loads(record)
+    row = next((x for x in low if x[1:3] == ['Kettles (squeezed)', '1']), [])
+    check('wide lines read as a scrap are counted as not read, in the first line and on low-confidence.tsv', about['scraps'] > 0 and about['dropped_lines'] >= about['scraps'] and f"MISSING: {about['dropped_lines']} line" in text.splitlines()[0] and row[6:] == [str(about['dropped_lines'])], (about, text))
+    check('a wide line read as nonsense is counted as badly read, and is on low-confidence.tsv', about['weak_lines'] > 0 and row[5:6] == [str(about['weak_lines'])], (about, text))
+    # Records as they were before scraps were counted: a recount puts them right without reading, and a second one changes nothing
+    older = {k: v for k, v in about.items() if k != 'scraps'} | {'weak_lines': 0, 'dropped_lines': about['dropped_lines'] - about['scraps']}
+    (kettles / 'pages.jsonl').write_text(json.dumps(older) + '\n', encoding='utf8')
+    (kettles / 'p0001.txt').write_text(text.split('. MISSING', 1)[0] + '\n' + text.split('\n', 1)[1], encoding='utf8', newline='\n')
+    again = []
+    for _ in range(2):
+        script('read.py', '--recount')
+        again.append(json.loads((kettles / 'pages.jsonl').read_text(encoding='utf8')) == about and (kettles / 'p0001.txt').read_text(encoding='utf8') == text)
+    check('a recount from the stored page gives the same counts and the same first line, twice', again == [True, True], again)
     big = next((s for s in json.loads((OUT / 'kt18' / 'Pumpkins' / 'p0001.json').read_text(encoding='utf8')) if 'pumpkin' in s[4]), [0, 0, 0, 0, ''])
     check('a page too large for the card: its places are at 300 dpi all the same', abs(big[0] - WHERE[0]) < 30 and abs(big[1] - WHERE[1]) < 40 and numbers(big[4]) == ['47', '3'], big)
 

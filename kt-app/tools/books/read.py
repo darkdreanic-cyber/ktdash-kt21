@@ -3,6 +3,7 @@
     read.py                                    everything survey.py listed that is not read yet
     read.py --only Compendium --limit 10       the first ten unread pages of the books with that in their name
     read.py --only Shadowvaults --pages 37,60  these PDF pages
+    read.py --recount                          reads nothing: counts the lines not read again, from the stored pages
 
 A page with a printed text layer keeps that text as it is; what the picture shows and the layer lacks is added under a
 heading of its own. Every other page is drawn at 300 dpi and read on the graphics card. p0001.json holds the same
@@ -12,6 +13,7 @@ import argparse
 import ctypes
 import json
 import os
+import re
 import time
 
 from common import OUT, be_kind, edge_numbers, layer, load_books, no_network, numbers, printed_pages, rows, write_json
@@ -99,6 +101,27 @@ def touches(s: list, others: list) -> bool:
     return any(min(s[2], o[2]) > max(s[0], o[0]) and min(s[3], o[3]) - max(s[1], o[1]) > 0.2 * (s[3] - s[1]) for o in others)
 
 
+def bad_lines(sure: list) -> tuple[int, int]:
+    """Of the wide lines (more than 5 times as wide as high) read below LOW: how many are only a scrap of the line, and how many are read badly.
+
+    A scrap has fewer signs, spaces not counted, than its width holds line heights. Print has more, but for a table's
+    header, and that is read surely. A row of plus signs is neither: it is a pattern in the margin of Kill Team 2024 pages."""
+    scraps = weak = 0
+    for x0, y0, x1, y1, text, score, *_ in sure:
+        signs = ''.join(text.split())
+        if score >= LOW or x1 - x0 <= 5 * (y1 - y0) or 3 * signs.count('+') >= 2 * len(signs):
+            continue
+        if len(signs) * (y1 - y0) < x1 - x0:
+            scraps += 1
+        else:
+            weak += 1
+    return scraps, weak
+
+
+def missing(lost: int) -> str:
+    return f'. MISSING: {lost} line{"s" if lost > 1 else ""} on this page could not be read' if lost else ''
+
+
 def save(folder, book: dict, n: int, kind: str, printed: list, got: list | None, lost: list, reader: str, seconds: float) -> dict:
     added = [s for s in got or [] if not touches(s, printed)] if kind == 'text' else []
     main = printed if kind == 'text' else got or []
@@ -106,18 +129,18 @@ def save(folder, book: dict, n: int, kind: str, printed: list, got: list | None,
     lost = [s for s in lost if not touches(s, printed)]
     sure = [s for s in read if s[5] is not None]
     chars = sum(len(s[4]) for s in sure)
+    scraps, weak = bad_lines(sure)
     about = {
         'page': n, 'method': 'text layer' if kind == 'text' else 'reader' if got is not None else 'not drawn', 'reader': reader if sure else None,
         'confidence': round(sum(s[5] * len(s[4]) for s in sure) / chars, 3) if chars else None,
         'weak_numbers': sum(s[5] < LOW and bool(numbers(s[4])) for s in sure),
-        'weak_lines': sum(s[5] < LOW and len(s[4]) >= 12 and s[2] - s[0] > 5 * (s[3] - s[1]) for s in sure), 'lines': len(main), 'added': len(added), 'dropped_lines': len(lost),
+        'weak_lines': weak, 'lines': len(main), 'added': len(added), 'dropped_lines': len(lost) + scraps, 'scraps': scraps,
         'seconds': round(seconds, 2), 'rule': RULE, 'sha256': book['sha256'],
     }
     how = 'its own text layer' if kind == 'text' else f'{reader}, confidence {about["confidence"]}'
     if kind in ('hidden', 'garbled'):
         how += f' (the {"old OCR" if kind == "hidden" else "garbled"} layer of the file was not used)'
-    if lost:
-        how += f'. MISSING: {len(lost)} line{"s" if len(lost) > 1 else ""} on this page could not be read'
+    how += missing(about['dropped_lines'])
     text = [f'# {book["book"]}, PDF page {n}, read from {how}', *rows(main)]
     if added:
         text += [ADDED, *rows(added)]
@@ -132,6 +155,32 @@ def finish(folder, book: dict) -> None:
     """When the last page of a book is read: which printed page is which, from the numbers at the edges of its pages."""
     pages = {n: edge_numbers(json.loads((folder / f'p{n:04}.json').read_text(encoding='utf8'))) for n in range(1, book['pages'] + 1)}
     write_json(folder / 'printed.json', printed_pages(pages))
+
+
+def recount(books: list[dict]) -> None:
+    """After a change of `bad_lines`: its counts anew from the stored pages, in pages.jsonl and in the first line of each text."""
+    changed: dict[str, int] = {}
+    for b in books:
+        folder = OUT / b['edition'] / b['book']
+        have = done_pages(folder, b['sha256'])
+        before = json.dumps(have)
+        for n, p in have.items():
+            old = p['dropped_lines'], p['weak_lines']
+            stored = json.loads((folder / f'p{n:04}.json').read_text(encoding='utf8'))
+            scraps, p['weak_lines'] = bad_lines([s for s in stored if s[5] is not None])
+            p['dropped_lines'] += scraps - p.get('scraps', 0)
+            p['scraps'] = scraps
+            changed[b['edition']] = changed.get(b['edition'], 0) + (old != (p['dropped_lines'], p['weak_lines']))
+            if old[0] != p['dropped_lines']:
+                file = folder / f'p{n:04}.txt'
+                first, rest = file.read_text(encoding='utf8').split('\n', 1)
+                first = re.sub(r'\. MISSING: \d+ lines? on this page could not be read$', '', first) + missing(p['dropped_lines'])
+                file.write_text(f'{first}\n{rest}', encoding='utf8', newline='\n')
+        if json.dumps(have) != before:
+            part = folder / 'pages.part'
+            part.write_text(''.join(json.dumps(p) + '\n' for p in have.values()), encoding='utf8', newline='\n')
+            os.replace(part, folder / 'pages.jsonl')
+    print('counted again, pages with other counts:', ', '.join(f'{e} {k}' for e, k in changed.items()))
 
 
 def low_list(books: list[dict]) -> set[tuple]:
@@ -153,6 +202,7 @@ def main() -> None:
     ap.add_argument('--only', help='books with this in their name')
     ap.add_argument('--limit', type=int, help='read at most this many pages')
     ap.add_argument('--pages', help='only these PDF pages, such as 37,54-56')
+    ap.add_argument('--recount', action='store_true', help='read nothing, count the lines not read again')
     ap.add_argument('--batch', type=int, default=4)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -163,6 +213,11 @@ def main() -> None:
 
     from readers import full_size
     books = [b for b in load_books() if 'same_as' not in b]
+    if a.recount:
+        recount(books)
+        print(f'{len(low_list(books))} pages on low-confidence.tsv')
+        (OUT / 'read.pid').unlink(missing_ok=True)
+        return
     chosen = [b for b in books if not a.only or a.only.lower() in b['book'].lower()]
     if not chosen:
         raise SystemExit(f'no book has "{a.only}" in its name')
