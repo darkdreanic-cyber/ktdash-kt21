@@ -40,6 +40,15 @@ function menuOf(file: string): OldEntry[] | undefined {
 
 const HTML = readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
 const MENUS = new Map(HTML.flatMap((f) => { const m = menuOf(f); return m ? [[f, m] as const] : []; }));
+/** What to do when the two sides differ: printed with the first difference. */
+const BOTH = 'The Kill Team 2021 menu is written by hand in thirteen root pages (index.html and its neighbours) and once in the app (kt-app/src/ui/nav.ts): change an entry on both sides in one commit.';
+function sameMenu(actual: unknown, expected: unknown, where: string) {
+  try {
+    assert.deepEqual(actual, expected);
+  } catch (e) {
+    throw new Error(`${BOTH}\nThey differ in ${where}. ${(e as Error).message}`);
+  }
+}
 const words = (entries: readonly { label: string; icon: string; title?: string }[]) => entries.map((e) => [e.label, e.icon, e.title]);
 
 test('old pages: thirteen carry the menu, and it is the same list in every one', () => {
@@ -52,7 +61,7 @@ test('old pages: thirteen carry the menu, and it is the same list in every one',
   const model = MENUS.get('index.html')!;
   assert.deepEqual(model.map((e) => e.label), ['Factions', 'Dashboard', 'My Rosters', 'Maps', 'Rules', 'Names', 'Painting', 'Dice', 'Settings']);
   for (const [file, menu] of MENUS) {
-    assert.deepEqual(words(menu), words(model), file);
+    sameMenu(words(menu), words(model), `${file} (+) and index.html (-)`);
     // The Maps page names its own edition; without one the map tool shows Kill Team 2021 (fromHash in js/maptool.js)
     assert.deepEqual(menu.map((e) => e.href), model.map((e) => (file === 'maps.html' && e.href === 'maps.html' ? 'maps.html#kt21' : e.href)), file);
   }
@@ -83,7 +92,7 @@ const alone = { hosted: false, root: './', href: (to: Route) => addressOf(to, { 
 test('kt21: the menu of the app is the menu of the old pages: the same entries, order, words and icons', () => {
   const model = MENUS.get('index.html')!;
   for (const page of PAGES) {
-    assert.deepEqual(words(navLinks({ edition: 'kt21', page }, hosted())), words(model), page);
+    sameMenu(words(navLinks({ edition: 'kt21', page }, hosted())), words(model), 'the app (+) and index.html (-)');
   }
   // A build without KTDash's own pages has no Names page: the same list without it
   assert.deepEqual(words(navLinks({ edition: 'kt21', page: 'dice' }, alone)), words(model.filter((e) => e.label !== 'Names')));
@@ -219,4 +228,18 @@ test('kt18 and kt24 on the Maps page: the map tool sends each entry to the app p
     assert.deepEqual(menu.filter((e) => e.page !== 'names').map((e) => e.label).sort(), navOf(edition).map((e) => e.label).sort());
     for (const e of navOf(edition)) assert.ok(e.page && (PAGES as readonly string[]).includes(e.page) && !e.old && !e.title, e.label);
   }
+});
+
+// ---- A phone held sideways: the menu scrolls by itself (css/offline.css)
+
+test('the longest menu and the bar are lower than the screens on which the menu does not scroll by itself', () => {
+  const css = read('css/offline.css');
+  const rule = /@media \(max-width: 991\.98px\) and \(max-height: (\d+)em\) \{\s*\.navbar-collapse \{([^}]*)\}\s*\.navbar-collapse\.show \{([^}]*)\}/.exec(css);
+  assert.ok(rule, 'the rule for a low screen');
+  assert.match(rule[2], /max-height: calc\(100vh - ([^;]+)\);\s*max-height: calc\(100dvh - \1\);/, 'dvh last, after a line for browsers without it');
+  assert.match(rule[3], /overflow-y: auto;/);
+  const row = 1.5 + 2 * Number(/\n\.navbar-nav \.nav-link \{\s*padding-top: ([\d.]+)rem;/.exec(css)?.[1]); // a line of text and its padding, in rem
+  const bar = 2.6875 + 0.0225 * 991.98 / 16; // the widest screen that has the menu button
+  const rows = Math.max(...[...MENUS.values()].map((m) => m.length), ...(['kt18', 'kt21', 'kt24'] as const).map((e) => navOf(e).length));
+  assert.ok(rows * row + bar < Number(rule[1]), `${rows} rows of ${row}rem and a bar of ${bar}rem on a screen of ${rule[1]}em`);
 });

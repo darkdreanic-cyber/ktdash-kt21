@@ -1,6 +1,9 @@
-// The menu, as one list for each edition. It holds no JSX and does not touch the browser or site.ts, so that
-// tests/nav.test.ts can compare it with the menu KTDash's own pages carry: thirteen copies, written by hand
-// (../../../index.html and its neighbours). For Kill Team 2021 those pages are the model: the app follows them.
+// The Kill Team 2021 menu is written by hand in thirteen root pages and once here. kt-app/tests/nav.test.ts holds them
+// together: change an entry on both sides in one commit.
+//
+// The menu, as one list for each edition. It holds no JSX and does not touch the browser or site.ts, so that the test
+// can compare it with the menu of KTDash's own pages (../../../index.html and its neighbours). For Kill Team 2021 those
+// pages are the model: the app follows them.
 import type { Edition } from '../core/types.ts';
 import type { Page, Route } from '../store/route.ts';
 
