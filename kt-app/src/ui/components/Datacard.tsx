@@ -8,6 +8,7 @@ import { ruleset } from '../../rulesets/index.ts';
 import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
 import { printedCells } from '../../rulesets/kt21/shown.ts';
 import { ROOT } from '../../site.ts';
+import { pageHref } from '../../store/links.ts';
 import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
 import { Icon, OpPortrait, PopupButton, cx, drawn, portraitUrl, richText } from './ui.tsx';
@@ -46,32 +47,42 @@ function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative
   );
 }
 
-/** What a weapon rule means: the pack's list of rules, else a rule of the same name on the datacard. */
-function explain(rule: string, op?: AnyOperative, pack?: DataPack): string | undefined {
-  const bare = rule.replace(/\*$/, '');
-  const own = op?.abilities.find((a) => a.name.replace(/\*$/, '').toLowerCase() === bare.toLowerCase())?.text;
-  if (own) return own;
+const noStar = (name: string) => name.replace(/^\*|\*$/g, '');
+
+/** What a weapon rule means: a rule of the same name on the datacard, else the edition's own text, else the pack's list of rules. */
+export function explain(edition: Edition, rule: string, op?: AnyOperative, pack?: DataPack): { text: string; key?: string } | undefined {
+  const bare = noStar(rule.replace(/^!/, ''));
+  const own = op?.abilities.find((a) => noStar(a.name).toLowerCase() === bare.toLowerCase())?.text;
+  if (own) return { text: own };
+  const known = ruleset(edition).explainWeaponRule?.(bare);
+  if (known) return known;
   for (const r of pack?.weaponRules ?? []) {
     const [before, after] = r.name.split('_');
     const re = new RegExp(`^${before.replace(/[()*+?.]/g, '\\$&')}${after === undefined ? '' : `(\\S+)${after}`}$`, 'i');
     const m = bare.match(re);
-    if (m) return r.text.replaceAll('_', m[1] ?? '_');
+    if (m) return { text: r.text.replaceAll('_', m[1] ?? '_') };
   }
   return undefined;
 }
 
-function WeaponRules({ title, rules, op, pack }: { title: string; rules: string[]; op?: AnyOperative; pack?: DataPack }) {
+/** The way to a rule on the Rules page. A component of its own, so that the address is worked out when the box opens and not with the card. */
+function RuleLink({ edition, id }: { edition: Edition; id: string }) {
+  return <div className="pb-2"><a className="rpop-goto d-inline-block py-1" href={pageHref({ edition, page: 'rules', id })}><Icon name="arrow-right" /> Show in the rules</a></div>;
+}
+
+export function WeaponRules({ edition, title, rules, op, pack }: { edition: Edition; title: string; rules: string[]; op?: AnyOperative; pack?: DataPack }) {
   if (!rules.length) return null;
-  const body = rules.map((rule) => ({ rule, text: explain(rule, op, pack) }));
+  const body = rules.map((rule) => ({ rule, ...explain(edition, rule, op, pack) }));
   return (
     <em>
       {' ('}
       <PopupButton
         title={title} inline className="dottedline fst-italic"
-        body={body.map(({ rule, text }) => (
+        body={body.map(({ rule, text, key }) => (
           <div key={rule} className="p-1">
             <h6 className="m-0">{drawn(rule)}</h6>
             <div className="kt-rules">{text ? richText(text) : <span className="small greytext">See your rulebook.</span>}</div>
+            {key && <RuleLink edition={edition} id={key} />}
           </div>
         ))}
       >
@@ -102,12 +113,12 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
   }
   if (edition === 'kt21') {
     const p = profile as Kt21WeaponProfile;
-    return { cells: printedCells(p), extra: <WeaponRules title={title} rules={[...p.SR, ...(p.crit ?? []).map((c) => `!${c}`)]} op={op} pack={pack} /> };
+    return { cells: printedCells(p), extra: <WeaponRules edition={edition} title={title} rules={[...p.SR, ...(p.crit ?? []).map((c) => `!${c}`)]} op={op} pack={pack} /> };
   }
   const p = profile as Kt24WeaponProfile;
   return {
     cells: [p.atk ? String(p.atk) : '-', p.hit ? `${p.hit}+` : '-', p.crit ? `${p.dmg}/${p.crit}` : p.atk ? '*' : '-'],
-    extra: <WeaponRules title={title} rules={p.wr} op={op} pack={pack} />,
+    extra: <WeaponRules edition={edition} title={title} rules={p.wr} op={op} pack={pack} />,
   };
 }
 
