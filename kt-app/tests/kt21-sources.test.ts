@@ -17,6 +17,7 @@ const TEXT = read(FILE);
 const BOOKS: string[] = [
   'Kill Team: Chalnath',
   'Kill Team: Compendium',
+  'Kill Team: Moroch',
   'Kill Team: Nachmund',
   'Kill Team: Octarius',
 ];
@@ -26,8 +27,8 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
   'AEL/BOK', 'AEL/HOTA', 'AEL/MND',
-  'CHAOS/BLD', 'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/NC',
-  'IMP/AES', 'IMP/ESS', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ',
+  'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/NC',
+  'IMP/AES', 'IMP/ESS', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/SCT', 'IMP/SFJ',
   'NEC/HIER',
   'SPEC/ATP',
   'TAU/FSKB',
