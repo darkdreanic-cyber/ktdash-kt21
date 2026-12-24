@@ -93,6 +93,7 @@ The texts of tags that were renamed or split are still read, in schemes of any v
 | What | File | To add one |
 | :-- | :-- | :-- |
 | Paints | `src/data/paints/<range>.ts` | One line per paint, `#2d437c Macragge Blue`, or with a light and a dark tone `#48342b #bd9a82>#241917 Agrax Earthshade`, under its type. A new range also needs its id in `PaintRangeId` and a place in `paints/index.ts` |
+| How a paint lies on a plate of raised tiles | `src/data/paints/surface.ts` (what the numbers are, `surfaceOf(paintId)`), `surface-numbers.ts` | Nothing by hand: `scripts/import/paint-surface.ts` writes the numbers, from measurements that are not in this repository. A paint without them is not on Stahly's charts |
 | Factions, subfactions, kill teams | `src/data/factions.ts` | Its name in the list; kill teams come last, each with the other places whose schemes suit it too. The app sorts them by name |
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
 | Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |
