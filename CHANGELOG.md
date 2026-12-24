@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **23 December 2026, fourteenth release:** On an iPhone or iPad older than iOS 15.4 the Kill Team 2021 Rules and the newer part of KTDash (Kill Team 2018 and 2024, Painting, the dice calculator) showed an empty page. Rules is the old page there again, and the rest says what it needs and leads back to the Kill Team 2021 pages. Nothing changes on a newer device.
 - **23 December 2026, thirteenth release:** Nothing changes for visitors yet. Behind the scenes, the Kill Team 2021 datacards of the new app now show what the old cards show, with drawn range shapes and the inches of a Move; those pages stay off for now.
 - **23 December 2026, twelfth release:** Kill Team 2021: the Novitiate Hospitaller and the Plasmacyte Reanimator now give their medic re-roll after a Spec Ops battle, and 21 keyword lines, four weapon profiles, one weapon name and one team text match the printed books. Saved rosters keep everything they hold and show the corrected values. A returning visitor gets this on the second visit.
 - **23 December 2026, eleventh release:** Nothing changes for visitors yet. Behind the scenes, the coming Kill Team 2021 team pages show the headings and key words of a rule in bold, as the current pages do.

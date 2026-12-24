@@ -15,10 +15,61 @@
     <link rel="stylesheet" href="../css/styles.css" />
     <link rel="stylesheet" href="../css/offline.css" />
     <link rel="stylesheet" href="../css/rules.css" />
-    <script type="module" crossorigin src="./assets/index-C8K3I19i.js"></script>
+    <script type="module" crossorigin src="./assets/index-DhC5ux38.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-mXdwkAPj.css">
   </head>
   <body>
     <div id="root"></div>
+    <div id="cannot-start" hidden>
+      <h1 class="orange cinzel px-2">KTDash</h1>
+      <div class="container center py-4">
+        <p data-why="old">This part of KTDash needs newer iPhone or iPad software (iOS 15.4 or later). The Kill Team 2021 pages still work here.</p>
+        <p data-why="failed">This part of KTDash could not start. Check your connection, then load the page again. The Kill Team 2021 pages still work.</p>
+        <p>
+          <a class="btn btn-primary btn-lg m-1" data-to="rules" href="../rules.html?old=1" hidden>Kill Team 2021 Rules</a>
+          <a class="btn btn-primary btn-lg m-1" href="../index.html">Kill Team 2021 home</a>
+        </p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var box = document.getElementById('cannot-start');
+        var root = document.getElementById('root');
+
+        function show(why) {
+          if (!box.hidden) return;
+          var lines = box.querySelectorAll('[data-why]');
+          for (var i = 0; i < lines.length; i++) lines[i].hidden = lines[i].getAttribute('data-why') !== why;
+          // A Kill Team 2021 rule keeps its place on the old page; old=1 keeps an older copy of the script from sending them back
+          var rule = /^#kt21\/rules(?:\/([\w-]+))?$/.exec(window.location.hash);
+          var link = box.querySelector('[data-to]');
+          if (rule) {
+            link.setAttribute('href', '../rules.html?old=1' + (rule[1] ? '#' + rule[1] : ''));
+            link.hidden = false;
+          }
+          root.hidden = true;
+          box.hidden = false;
+        }
+
+        var pages = window.KT21Pages;
+        if (pages && typeof pages.canRunApp === 'function' && !pages.canRunApp()) return show('old');
+        // The app's own file, as the build names it: a browser extension may have put a module script of its own in front
+        var app = document.querySelector('script[type="module"][src^="./assets/"]');
+        if (!app) return;
+        app.addEventListener('error', function () { show('failed'); });
+        app.addEventListener('load', function () { if (window.KTAppStarted !== true) show('failed'); });
+        // The app sets this mark when it has started. If the sentence shows by then, the app takes its place
+        var started = false;
+        Object.defineProperty(window, 'KTAppStarted', {
+          get: function () { return started; },
+          set: function (value) {
+            started = value;
+            if (value !== true || !box || box.hidden) return;
+            box.hidden = true;
+            if (root) root.hidden = false;
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
