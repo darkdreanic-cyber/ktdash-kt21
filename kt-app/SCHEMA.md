@@ -95,7 +95,10 @@ Preset       { id; name; for: string[] ('space-marines.ultramarines', 'necrons')
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
 | Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |
 
-- Saved schemes keep the ids of paints, factions and subfactions: never change one. A paint that is no longer sold gets `retired`, it is not removed.
+- Saved schemes keep the ids of paints, factions, subfactions and recipes (`presetId`): never change one. `tests/fixtures/painting-ids.json` lists every id a published version had and `tests/saved-schemes.test.ts` fails when one is gone; a new one is added by `node tests/fixtures/painting-freeze.ts` in the commit that adds it. A paint that is no longer sold gets `retired`, it is not removed.
+- A recipe's id is made from its name and the title of its source. To change either, give `preset()` the old id as its last argument: its photo, its entry in `MODEL_GUIDES` and every saved copy go by that id.
+- A step's `techniques` stay in the order they were saved in, through a restore and an import too; a word twice, or one that is not in `TECHNIQUES`, is dropped. A word that is renamed or split must still be read from older schemes: the list holds the words by scheme version.
+- `tests/paint-drawn.test.ts` holds a mark of what every recipe and the Painting pages draw. A package that means to change a screen takes the marks again (`--pin`) in a commit of its own.
 - `guides-*.ts` hold the schemes from the painters' own guides (Elminiaturista, NRM Paint). They name the paints the guide names, whoever makes them; the app adds the closest Citadel paint and others (`src/data/paints/alternatives.ts`).
 - `src/data/presets/models.ts` tells the painting guides of single models (Painting Guides) from the schemes of armies (Factions). Painters' guides are always the former; list the id of any other preset for one model in `MODEL_GUIDES`. `TOPICS` are the parts and effects a guide is found by, from the names of its zones.
 - `source.title` names the issue or book and the page; `standard` is for the usual colours of an army, without a recipe behind them.
