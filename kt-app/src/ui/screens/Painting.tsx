@@ -13,7 +13,7 @@ import { FACTIONS, factionOf, isUnder, partsByName, placeFor, placeName, presetG
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { ExamplePhoto, Guide, PaintBrowser, PaintHead, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, Swatch, finds, paintFill, plain, type Choice } from '../components/Paint.tsx';
+import { ExamplePhoto, Guide, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, type Choice } from '../components/Paint.tsx';
 import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
@@ -371,7 +371,7 @@ function ZoneList({ zones }: { zones: { name: string; steps: Pick<PaintStep, 'pa
   return (
     <ul className="kt-zonelist">
       {zones.filter((z) => z.steps.length).map((z, i) => (
-        <li key={i}><span>{z.name}</span><span>{palette([z]).map((p) => <Swatch key={p.paintId} fill={paintFill(paintById(p.paintId))} className="kt-small" />)}</span></li>
+        <li key={i}><span>{z.name}</span><span>{palette([z]).map((p) => <PaintSwatch key={p.paintId} paints={[paintById(p.paintId)]} className="kt-small" />)}</span></li>
       ))}
     </ul>
   );

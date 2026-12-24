@@ -1,4 +1,5 @@
 // The choices made on the Settings page, kept in this browser per edition.
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { settingsFrom, type SettingKey, type Settings } from '../core/settings.ts';
 import { EDITIONS, type Edition } from '../core/types.ts';
@@ -44,11 +45,30 @@ interface SettingsStore {
 }
 const useStore = create<SettingsStore>(() => ({ saved: stored(), playerName: read(NAME)?.trim() ?? '' }));
 
+// ---------- swatches as raised tiles, in Painting: for every edition, so not among the settings above ----------
+
+const TILES = 'kt-app.paint.tiles';
+let tiles = read(TILES) !== '0';
+const drawnWith = new Set<() => void>();
+const tilesNow = () => tiles;
+const watchTiles = (on: () => void) => { drawnWith.add(on); return () => { drawnWith.delete(on); }; };
+function setTiles(on: boolean): void {
+  tiles = on;
+  for (const draw of drawnWith) draw();
+}
+// Not in the store above: that one draws a page in a test with what it held at the start
+export const useTiles = (): boolean => useSyncExternalStore(watchTiles, tilesNow, tilesNow);
+export function showTiles(on: boolean): void {
+  write(TILES, on ? '1' : '0');
+  setTiles(on);
+}
+
 // Changed in another tab. The tests, which run without a page, have no such event.
 const page = globalThis as { addEventListener?: (type: 'storage', on: (e: { key: string | null }) => void) => void };
 page.addEventListener?.('storage', ({ key }) => {
   if (key === KEY || key === null) useStore.setState({ saved: stored() });
   if (key === NAME || key === null) useStore.setState({ playerName: read(NAME)?.trim() ?? '' });
+  if (key === TILES || key === null) setTiles(read(TILES) !== '0');
 });
 
 export function useSettings(edition: Edition): Settings {

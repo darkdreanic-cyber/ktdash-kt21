@@ -163,6 +163,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | IndexedDB `kt-app` (Dexie, version 4) | `packs`, `maps`, `rosters`, `matches`, `overrides`, `schemes`; `settings` is unused, kept for old databases | KT18 and KT24 packs, rosters, games and datacard edits; colour schemes | `src/core/db.ts` |
 | localStorage | `kt-app.settings` | Settings per edition | `src/store/settings.ts` |
 | localStorage | `kt-app.rules.<edition>.<add-on id>` | Which expansions the Rules page shows: `1` or `0`. With nothing stored an add-on is shown, except one that starts off (Kill Team 2021's six extra sections, whose add-on id is the section id, for example `kt-app.rules.kt21.jungle`), which is hidden. Not in the backup file | `src/store/settings.ts` |
+| localStorage | `kt-app.paint.tiles` | `0` when a paint's swatch is drawn flat; `1` or nothing: as raised tiles. For every edition. Not in the backup file | `src/store/settings.ts` |
 | localStorage | `kt-app.edition` | The edition last opened, KT18 or KT24 | `src/store/appStore.ts` |
 | localStorage | `ktdash.backup.kt-app`, `ktdash.backup.kt21` | Date of the last backup, for the reminder | `src/ui/components/Keep.tsx`, `../js/local-api.js` |
 | localStorage | `ktdash.home-screen-hint` | The Home Screen hint was closed | `src/ui/components/Keep.tsx`, `../js/offline-boot.js` |
