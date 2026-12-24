@@ -53,8 +53,18 @@ function el(attrs: Record<string, string> = {}, hidden = false): FakeEl {
   return e;
 }
 
-/** Opens the app's page at `hash`. `can`: what canRunApp answers; 'no script': js/kt21-pages.js did not load; 'old script': a copy from before it had canRunApp. */
-function openApp(hash: string, can: boolean | 'no script' | 'old script' = true, { entry = true } = {}) {
+/** The app's own file, as the build writes it into the page. */
+const OWN = 'script[type="module"][src^="./assets/"]';
+/** Whether an element with these attributes answers to a selector such as OWN. */
+const answers = (attrs: Record<string, string>, selector: string) => [...selector.matchAll(/\[([\w-]+)(?:(\^?=)"([^"]*)")?\]/g)]
+  .every(([, name, how, value]) => name in attrs && (!how || (how === '=' ? attrs[name] === value : attrs[name].startsWith(value))));
+
+/**
+ * Opens the app's page at `hash`. `can`: what canRunApp answers; 'no script': js/kt21-pages.js did not load; 'old script': a copy
+ * from before it had canRunApp. `foreign`: a browser extension has put a module script of its own in front of the app's.
+ * `without`: an element that is missing from the page.
+ */
+function openApp(hash: string, can: boolean | 'no script' | 'old script' = true, { entry = true, foreign = false, without = '' } = {}) {
   const root = el();
   const old = el({ 'data-why': 'old' });
   const failed = el({ 'data-why': 'failed' });
@@ -62,11 +72,13 @@ function openApp(hash: string, can: boolean | 'no script' | 'old script' = true,
   const lines = [old, failed];
   const box = { hidden: true, querySelectorAll: (s: string) => { assert.equal(s, '[data-why]'); return lines; }, querySelector: (s: string) => { assert.equal(s, '[data-to]'); return rules; } };
   const app = el({ type: 'module', src: './assets/index.js' });
+  const other = el({ type: 'module', src: 'chrome-extension://abc/m.js' });
+  const scripts = [...(foreign ? [other] : []), ...(entry ? [app] : [])];
   const page: Record<string, unknown> = {
     location: { hash },
     document: {
-      getElementById: (id: string) => ({ 'cannot-start': box, root })[id] ?? null,
-      querySelector: (s: string) => { assert.equal(s, 'script[type="module"][src]'); return entry ? app : null; },
+      getElementById: (id: string) => (id === without ? null : ({ 'cannot-start': box, root })[id] ?? null),
+      querySelector: (s: string) => { assert.equal(s, OWN); return scripts.find((e) => answers(e.attrs, s)) ?? null; },
     },
     // Any timer would be a guess at how slow a phone may be
     setTimeout: () => { throw new Error('no timer'); }, setInterval: () => { throw new Error('no timer'); }, requestAnimationFrame: () => { throw new Error('no timer'); },
@@ -77,7 +89,7 @@ function openApp(hash: string, can: boolean | 'no script' | 'old script' = true,
   vm.createContext(page);
   vm.runInContext(ownScript(), page);
   const shown = () => (box.hidden ? null : { why: lines.filter((l) => !l.hidden).map((l) => l.attrs['data-why']), rules: rules.hidden ? null : rules.attrs.href, root: root.hidden });
-  return { page, app, shown, started: () => { page.KTAppStarted = true; } };
+  return { page, app, other, root, shown, started: () => { vm.runInContext("'use strict'; window.KTAppStarted = true;", page); } };
 }
 
 const KT21 = (id?: string): Route => ({ edition: 'kt21', page: 'rules', id });
@@ -132,6 +144,63 @@ test('cannot start: a browser that can run the app never reads it, however slow,
   assert.equal(openApp('', true, { entry: false }).shown(), null);
 });
 
+test('cannot start: the page watches the app\'s own file, not a module script that a browser extension put in front', () => {
+  // The built page has the app's file under the address the script looks for: a change of the build must not switch the net off unseen
+  const tags = [...read('app/index.html').matchAll(/<script\b([^>]*)>/g)]
+    .map(([, attrs]) => Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])));
+  const own = tags.filter((attrs) => answers(attrs, OWN));
+  assert.equal(own.length, 1, 'one module script under ./assets/ in app/index.html');
+  assert.ok(existsSync(new URL(`../../app/${own[0].src}`, import.meta.url)), own[0].src);
+
+  for (const event of ['load', 'error']) {
+    const { app, other, shown, started } = openApp('#kt24/rules', true, { foreign: true });
+    other.heard[event]?.(); // before the app's own file has run
+    assert.equal(shown(), null, event);
+    started();
+    app.heard.load();
+    assert.equal(shown(), null, event);
+  }
+  // The net still holds beside such a script
+  const broken = openApp('#kt24/rules', true, { foreign: true });
+  broken.app.heard.error();
+  assert.deepEqual(broken.shown()?.why, ['failed']);
+  // The selector is read here the way a browser reads it
+  assert.ok(answers({ type: 'module', src: 'x.js' }, 'script[type="module"][src]') && !answers({ type: 'module', src: 'x.js' }, OWN) && !answers({ src: './assets/x.js' }, OWN));
+});
+
+test('cannot start: the second sentence goes away when the app starts after all, and stays when it does not', () => {
+  for (const event of ['load', 'error']) {
+    const { page, app, root, shown, started } = openApp('#kt21/rules/cover');
+    assert.notEqual(page.KTAppStarted, true, 'not started yet');
+    app.heard[event]();
+    assert.deepEqual(shown()?.why, ['failed'], event);
+    assert.notEqual(page.KTAppStarted, true, 'the sentence is not the mark');
+    started();
+    assert.equal(shown(), null, event);
+    assert.equal(root.hidden, false, 'the app is visible');
+    assert.equal(page.KTAppStarted, true, 'the mark still reads true');
+    app.heard.load();
+    assert.equal(shown(), null, 'and it does not come back');
+  }
+  // Only the app's own mark takes it away
+  const stopped = openApp('');
+  stopped.app.heard.load();
+  for (const value of [undefined, false, 1, 'true']) {
+    stopped.page.KTAppStarted = value;
+    assert.deepEqual(stopped.shown(), { why: ['failed'], rules: null, root: true }, String(value));
+  }
+  // The mark is set inside the app's first file: setting it never throws, whatever is missing from the page
+  for (const without of ['cannot-start', 'root']) {
+    const { page, started } = openApp('', true, { without });
+    started();
+    assert.equal(page.KTAppStarted, true, without);
+  }
+  // The first sentence is not touched by the mark: such a browser cannot run the app
+  const old = openApp('#kt24/rules', false);
+  old.started();
+  assert.deepEqual(old.shown()?.why, ['old']);
+});
+
 test('cannot start: the sentence is in the page of the published build only, hidden, after the app\'s own element', () => {
   const page = (mode: string) => {
     const { plugins } = viteConfig({ mode, command: 'build' }) as { plugins: unknown[] };
@@ -148,6 +217,8 @@ test('cannot start: the sentence is in the page of the published build only, hid
   // Hidden as written: both sentences and the link to the rule show only when the script says so
   assert.match(FRAGMENT, /<a class="[^"]*" data-to="rules" href="\.\.\/rules\.html\?old=1" hidden>/);
   assert.equal(FRAGMENT.split('data-why=').length, 3);
+  // The title is set in from the edge of the screen, as the other page titles are
+  assert.match(FRAGMENT, /<h1 class="orange cinzel px-2">KTDash<\/h1>/);
   // The sentence names the oldest iOS the list stands for
   assert.match(FRAGMENT, new RegExp(`<p data-why="old">[^<]*\\(iOS ${FLOOR.replace('.', '\\.')} or later\\)[^<]*</p>`));
 });

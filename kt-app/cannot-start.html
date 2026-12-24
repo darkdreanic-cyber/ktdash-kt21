@@ -1,9 +1,9 @@
 <!-- What a visitor reads where the app cannot start (the published site only: vite.config.ts puts this into index.html).
      Old syntax on purpose, and no timer: the sentence shows only when the browser lacks what the app needs
      (canRunApp in ../js/kt21-pages.js, the one list), or when the app's script failed to load or stopped before
-     src/main.tsx had finished. -->
+     src/main.tsx had finished. If the app starts after all, that second sentence goes away again. -->
     <div id="cannot-start" hidden>
-      <h1 class="orange cinzel">KTDash</h1>
+      <h1 class="orange cinzel px-2">KTDash</h1>
       <div class="container center py-4">
         <p data-why="old">This part of KTDash needs newer iPhone or iPad software (iOS 15.4 or later). The Kill Team 2021 pages still work here.</p>
         <p data-why="failed">This part of KTDash could not start. Check your connection, then load the page again. The Kill Team 2021 pages still work.</p>
@@ -35,9 +35,21 @@
 
         var pages = window.KT21Pages;
         if (pages && typeof pages.canRunApp === 'function' && !pages.canRunApp()) return show('old');
-        var app = document.querySelector('script[type="module"][src]');
+        // The app's own file, as the build names it: a browser extension may have put a module script of its own in front
+        var app = document.querySelector('script[type="module"][src^="./assets/"]');
         if (!app) return;
         app.addEventListener('error', function () { show('failed'); });
         app.addEventListener('load', function () { if (window.KTAppStarted !== true) show('failed'); });
+        // The app sets this mark when it has started. If the sentence shows by then, the app takes its place
+        var started = false;
+        Object.defineProperty(window, 'KTAppStarted', {
+          get: function () { return started; },
+          set: function (value) {
+            started = value;
+            if (value !== true || !box || box.hidden) return;
+            box.hidden = true;
+            if (root) root.hidden = false;
+          }
+        });
       })();
     </script>
