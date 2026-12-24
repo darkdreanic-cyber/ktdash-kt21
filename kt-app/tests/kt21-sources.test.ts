@@ -15,6 +15,7 @@ const TEXT = read(FILE);
 /** The books a line may name: 'Kill Team: <Name>' as the cover says, or 'Kill Team Annual <year>', in order. It starts empty:
  *  a name goes in here only with its cover seen as a picture, in the edit that writes the first row naming it. */
 const BOOKS: string[] = [
+  'Kill Team Annual 2022',
   'Kill Team: Chalnath',
   'Kill Team: Compendium',
   'Kill Team: Moroch',
@@ -27,8 +28,8 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
   'AEL/BOK', 'AEL/HOTA', 'AEL/MND',
-  'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/NC',
-  'IMP/AES', 'IMP/ESS', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/SCT', 'IMP/SFJ',
+  'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/NC',
+  'IMP/AES', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/SCT', 'IMP/SFJ',
   'NEC/HIER',
   'SPEC/ATP',
   'TAU/FSKB',
