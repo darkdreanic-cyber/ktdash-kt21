@@ -112,7 +112,7 @@ test('rules: no edition uses the terms of another', () => {
   };
   /** Shown too, but without markup. */
   const labels = (b: RuleBook) => [
-    ...b.addOns.flatMap((x) => [x.label, x.badge, x.hint]),
+    ...b.addOns.flatMap((x) => [x.label, x.badge ?? '', x.hint]),
     ...b.sections.flatMap((s) => [s.hint, s.draw ?? '', s.check?.tally ?? '', ...s.items.map((i) => i.cost ?? ''), ...Object.values(s.check?.nodes ?? {}).flatMap((n) => ('q' in n ? n.answers.map((x) => x.label) : [n.title]))]),
   ];
   for (const e of EDITIONS) {

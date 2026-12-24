@@ -21,7 +21,9 @@ const PAGE_LINKS: Record<string, string> = {
   'maps.html#search=Sentries': 'page:maps/search=Sentries',
   'dashboard.html': 'page:dashboard',
 };
-/** The only differences there may be: these two were drawn as icons, and now have a picture. */
+/** The six sections that are off until ticked: each is its own add-on. The old page shows them always. */
+const EXTRAS = ['sentries', 'killzone-register', 'jungle', 'spec-ops', 'allied-games', 'house-rules'];
+/** The only other differences there may be: these two were drawn as icons, and now have a picture. */
 const ORDER_PICTURES: Record<string, string[]> = { 'order-conceal': ['conceal-ready'], 'order-engage': ['engage-ready'] };
 
 interface Line {
@@ -78,7 +80,7 @@ function newEntry({ key, name, text, cost, img, addOn, extra, noDraw, ...rest }:
 function oldHead({ id, title, icon, kind, intro, note, itdOnly, draw, flow, items: _, ...rest }: OldSection) {
   return {
     id, title, icon: icon.replace('fa-', ''), kind: id === 'orders' && kind === 'orders' ? 'tokens' : kind, intro: one(intro, oldLine), note: one(note, oldLine),
-    addOn: itdOnly && 'itd', draw, check: flow !== undefined, rest,
+    addOn: itdOnly ? 'itd' : EXTRAS.includes(id) ? id : undefined, draw, check: flow !== undefined, rest,
   };
 }
 function newHead({ id, title, icon, kind, intro, note, addOn, draw, check, hint: _, items: __, ...rest }: RuleSection) {

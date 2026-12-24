@@ -85,9 +85,13 @@ export interface RuleAddOn {
   id: string;
   /** Next to its checkbox. */
   label: string;
-  /** Marks its rules in the text; a few letters. */
-  badge: string;
+  /** Marks its rules in the text; a few letters. None when it is one whole section. */
+  badge?: string;
   hint: string;
+  /** Where its tick stands: in the folded line "Extra rules" instead of beside the search. */
+  underExtras?: true;
+  /** Off until ticked: a section a newcomer does not need. Without it, shown until unticked. */
+  startsOff?: true;
 }
 
 /** Everything on an edition's Rules page. */

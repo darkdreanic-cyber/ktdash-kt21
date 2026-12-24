@@ -85,10 +85,11 @@ export function restoreSettings(x: { editions?: unknown; playerName?: unknown } 
 // ---------- expansions on the Rules page ----------
 
 const addOnKey = (edition: Edition, id: string) => `kt-app.rules.${edition}.${id}`;
-/** Shown until switched off. Until that is chosen here, what was chosen on the old page holds. */
+/** Shown until switched off, or hidden until switched on when it starts off. Until that is chosen here, what was chosen on the old page holds. */
 export function addOnShown(edition: Edition, id: string): boolean {
   const key = addOnKey(edition, id);
   const old = OLD_ADD_ON[key];
-  return (read(key) ?? (old ? read(old) : null)) !== '0';
+  const kept = read(key) ?? (old ? read(old) : null);
+  return ruleset(edition).rules.addOns.find((a) => a.id === id)?.startsOff ? kept === '1' : kept !== '0';
 }
 export const showAddOn = (edition: Edition, id: string, show: boolean): void => write(addOnKey(edition, id), show ? '1' : '0');

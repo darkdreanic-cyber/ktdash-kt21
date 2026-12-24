@@ -771,3 +771,67 @@ button.kt-score-open {
   min-width: 3.4rem;
   text-align: center;
 }
+
+/* The Rules page: the ticks for the extra rules, folded under the list of contents */
+.rules-extras {
+  margin-bottom: .5em;
+}
+.rules-extras > summary {
+  display: inline-block;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.rules-extras > summary::before {
+  content: '\25B8';
+  display: inline-block;
+  width: 1em;
+}
+.rules-extras[open] > summary::before {
+  content: '\25BE';
+}
+/* As light as the small grey lines around it */
+.rules-extras > summary > .greytext {
+  color: var(--greytext);
+}
+.rules-extras > ul {
+  list-style: none;
+  margin: 0;
+  padding: .25em 0;
+}
+.rules-extras li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: .75em;
+}
+.rules-extras li > label, .rules-extras li > a {
+  padding: 3px 0;
+}
+/* Long words wrap beside their tick, not under it */
+.rules-extras li > span {
+  flex: 1 1 8em;
+  max-width: max-content;
+}
+/* What a search finds in those rules while they are off */
+.rules-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5em;
+  margin-bottom: .5em;
+}
+/* A finger needs 44px */
+@media (max-width: 991.98px), (pointer: coarse) {
+  .rules-extras > ul {
+    padding: 0;
+  }
+  .rules-extras li > label, .rules-extras li > a {
+    padding: 10px 0;
+  }
+  .rules-extras li > a {
+    min-width: 44px;
+  }
+  .rules-hidden .btn {
+    min-height: 44px;
+  }
+}
