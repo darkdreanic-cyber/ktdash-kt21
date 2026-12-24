@@ -68,7 +68,7 @@ test('specops: the 17 operatives of Warp Coven and Hierotek Circle get the book\
   assert.equal(SEVENTEEN.length, [...p.KT21DATA.killteams].filter((k) => /^(WC|HIER)$/.test(k.killteamid)).reduce((n, k) => n + k.fireteams[0].operatives.length, 0));
 });
 
-test('specops: 354 kill team tables for 553 operatives; outside the two teams one at most, headed with the team\'s name', () => {
+test('specops: 354 kill team tables for 540 operatives; outside the two teams one at most, headed with the team\'s name', () => {
   let ops = 0;
   const sizes: Record<number, number> = {};
   for (const k of [...p.KT21DATA.killteams]) {
@@ -80,7 +80,7 @@ test('specops: 354 kill team tables for 553 operatives; outside the two teams on
       if (key !== 'CHAOS/WC' && key !== 'NEC/HIER') assert.ok(tables.length === 0 || (tables.length === 1 && tables[0][0] === k.killteamname), `${key} ${o.opid}`);
     }
   }
-  assert.equal(ops, 553);
+  assert.equal(ops, 540);
   assert.deepEqual(sizes, { 3: 20, 6: 334 });
 });
 

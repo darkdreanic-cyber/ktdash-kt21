@@ -168,8 +168,8 @@ test('kt21: the totals of the pack are those of data/kt21.js', () => {
     ploys: sum((x) => x.ploys.length),
     tacOps: sum((x) => x.tacOps!.length),
   }, {
-    factions: 10, teams: 55, fireteams: 99, compositions: 91, operatives: 553, weapons: 1636, profiles: 1776,
-    abilities: 884, actions: 290, ploys: 419, tacOps: 1058,
+    factions: 9, teams: 52, fireteams: 96, compositions: 90, operatives: 540, weapons: 1589, profiles: 1727,
+    abilities: 857, actions: 275, ploys: 396, tacOps: 1004,
   });
   assert.deepEqual(pack.factions.map((f) => [f.id, f.name, words(f.description)]), data.factions.map((f: Raw) => [f.factionid, f.factionname, words(f.description)]));
 });
@@ -252,7 +252,7 @@ function saysTheSame(e: Text, rows: TableRow[]): boolean {
 }
 
 test('kt21: every word of every rules text is in the app', () => {
-  assert.equal(TEXTS.length, 55 + 99 + 884 + 290 + 419 + 455 + 379 + 42 + 12 + 1058 + 27);
+  assert.equal(TEXTS.length, 52 + 96 + 857 + 275 + 396 + 432 + 379 + 42 + 12 + 1004 + 27);
   const wrong = TEXTS.filter(({ html, text }) => {
     const now = letters(text);
     const old = pieces(html);
@@ -297,7 +297,7 @@ test('kt21: a table in a rules text reads as lines, or is left to the weapon the
   }
   assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
   // 86 and 42 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
-  assert.deepEqual(count, { texts: 164, tables: 196, weaponTables: 170, leftToWeapon: 86, itemsThatDiffer: 42 });
+  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 83, itemsThatDiffer: 38 });
 });
 
 test('kt21: rules texts, letter for letter', () => {
@@ -362,14 +362,14 @@ test('kt21: the headings and bold words of the file are bold in the app, and not
   }
   assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
   // In the pack, where a Tac Op is in every team that has it. The file itself has 796 bold elements and 91 headings in 460 texts
-  assert.deepEqual(count, { texts: 522, bold: 949, headings: 91 });
+  assert.deepEqual(count, { texts: 492, bold: 871, headings: 91 });
 });
 
 test('kt21: every bold mark has its partner on its line, so that no star shows', () => {
   // A mark without a partner is drawn as two stars: boldParts leaves it in the words around the bold ones
   assert.deepEqual(TEXTS.filter((x) => x.text.includes('**')).map((x) => x.where), []);
   assert.deepEqual(TEXTS.filter((x) => boldParts(x.marked).map((p) => (p.bold ? `**${p.text}**` : p.text)).join('') !== x.marked).map((x) => x.where), []);
-  // Lore is printed as plain words (Factions.tsx): three home-brew teams have bold in theirs, and it stays plain
+  // Lore is printed as plain words (Factions.tsx), and holds no mark
   const lore = [...teams, ...pack.factions].map((x) => ({ where: `${x.name}: lore`, text: x.description ?? '' }));
   assert.deepEqual(lore.filter((x) => x.text.includes('**')).map((x) => x.where), []);
   // Nothing but a rules text holds a mark: no name, no keyword, no weapon rule
@@ -381,7 +381,7 @@ test('kt21: every bold mark has its partner on its line, so that no star shows',
     }
     return value;
   });
-  assert.equal(marked, 522);
+  assert.equal(marked, 492);
 });
 
 test('kt21: bold in rules texts, letter for letter', () => {
@@ -407,7 +407,7 @@ test('kt21: bold in rules texts, letter for letter', () => {
 test('kt21: the roster check reads the same number of fire teams from the composition as from its plain words', () => {
   const now = teams.map(fireteamsRequired);
   assert.deepEqual(now, teams.map((t, i) => fireteamsRequired({ ...t, composition: htmlToText(data.killteams[i].killteamcomp) })));
-  assert.deepEqual([1, 2, undefined].map((n) => now.filter((x) => x === n).length), [1, 15, 39]);
+  assert.deepEqual([1, 2, undefined].map((n) => now.filter((x) => x === n).length), [1, 15, 36]);
 });
 
 test('kt21: shared equipment is in the pack once, the items with Kill Team 2024 rules apart', () => {
@@ -427,7 +427,7 @@ test('kt21: every item is in exactly one list', () => {
   assert.deepEqual({
     equipment: teams.flatMap((x) => x.equipment).length, campaign: teams.flatMap((x) => x.campaign ?? []).length,
     sharedCampaign: campaign.length, unlisted: unlisted.length,
-  }, { equipment: 455, campaign: 379, sharedCampaign: 42, unlisted: 12 });
+  }, { equipment: 432, campaign: 379, sharedCampaign: 42, unlisted: 12 });
   const isShared = new Set(shared.map((e) => e.eqid));
   const sameId: string[] = [];
   for (const [i, x] of teams.entries()) {
@@ -482,8 +482,8 @@ test('kt21: each operative knows which equipment of its team it may take', () =>
       assert.deepEqual(o.equipmentIds, has ? all.filter((_, j) => forOp(op, own[j])) : undefined, `${k.killteamname}: ${o.name}`);
     });
   });
-  assert.equal(limited.length, 45);
-  assert.equal(operatives, 497);
+  assert.equal(limited.length, 42);
+  assert.equal(operatives, 484);
   assert.ok(shared.every((e) => !e.fireteamid && !e.opid && !('onlyfor' in e)), 'a shared item with a limit needs a place to say so');
   // One team with one fire team, where the pack does not name the fire team of an operative, and one with several
   const mayTake = (team: string, op: string) => {
@@ -500,7 +500,7 @@ test('kt21: each operative knows which equipment of its team it may take', () =>
 
 // ---------- equipment that says who it is for ----------
 
-/** 55 items that state one fire team or one operative, and the limit they carry for it: item, fire team/operative. */
+/** 53 items that state one fire team or one operative, and the limit they carry for it: item, fire team/operative. */
 const LIMITS: Record<string, string> = {
   'IMP/INB': 'RE-RC INB/SGT, RE-NC INB/SGT, RE-EEC INB/GNR',
   'IMP/INQ': 'ABS INQ/, RF INQ/, SS INQ/, MCAP INQ/, PK INQ/, RE-DL INQ/, RE-TSW INQ/',
@@ -520,12 +520,11 @@ const LIMITS: Record<string, string> = {
   'CHAOS/WC': 'RE-WFM WC/SOR, RE-FH WC/SOR',
   'TYR/WB': 'RE-SBI WB/IB',
   'NEC/HIER': 'PO HIER/DM',
-  'HBR/SHV': 'NAR SHV/WAR, SOTA SHV/WAR',
   'TYR/BC': 'HWB NH/HGNR, MTR AH/FTR',
   'CHAOS/CSM': 'BF CSM/, BFHB CSM/, GT CSM/, MR CSM/, SUS CSM/', // the book opens the other four to Chaos Cultists
 };
 
-test('kt21: 55 items carry the limit their own words state', () => {
+test('kt21: 53 items carry the limit their own words state', () => {
   let n = 0;
   for (const [team, limits] of Object.entries(LIMITS)) {
     const k = data.killteams.find((x: Raw) => `${x.factionid}/${x.killteamid}` === team) as Raw;
@@ -538,7 +537,7 @@ test('kt21: 55 items carry the limit their own words state', () => {
       n++;
     }
   }
-  assert.equal(n, 55);
+  assert.equal(n, 53);
 });
 
 /**
@@ -710,13 +709,12 @@ test('kt21: the nine Battle Honour lists are the ones in this file', () => {
 /** Items that say who they are for and carry no limit, by the reason why. */
 const NO_LIMIT: Record<string, Record<string, string>> = {
   'for whoever has a weapon that other equipment hands to anyone': { 'TAU/FSKB': 'PS TS', 'VOT/HKY': 'SS' }, // Kroot Pistol, Bolt Shotgun
-  'for a keyword every operative of the team has': { 'HBR/SHV': 'IOFTM' },
   'for all but one operative, or all without another item': { 'IMP/INQ': 'FG KG SG SMK RE-TG', 'IMP/SCT': 'CAM', 'CHAOS/NC': 'FS GT', 'VOT/HKY': 'FBS' },
   'no limit by the book: every HIEROTEK CIRCLE operative may take it (SVA 64, A23 75)': { 'NEC/HIER': 'BH-HIER-END BH-HIER-REV BH-HIER-UNR' },
 };
 /** How the file words it, and how many items without a limit still do. */
 const SAYS_WHO: [(text: string) => boolean, number][] = [
-  [(x) => /^[^.]{0,220}?\bonly\b( \([^)]*\))?\./i.test(x) && !/^(Each time|For the)/.test(x), 4],
+  [(x) => /^[^.]{0,220}?\bonly\b( \([^)]*\))?\./i.test(x) && !/^(Each time|For the)/.test(x), 3],
   [(x) => /^(Not available for|Excludes) /.test(x) || /\(excluding [A-Z]{3,}/.test(x.slice(0, 80)), 9],
   [(x) => /^(Rubric Marine|Tzaangor|Sorcerer) Specialist|^- (Cryptek|Hierotek)/.test(x), 3],
   [(x) => /\bthe [A-Z]{3,}[A-Z' -]* operative is equipped with/.test(x), 0],
@@ -777,7 +775,7 @@ const FIELDS: Record<string, { rows: Raw[]; read: string[]; leftOut: string[] }>
   const equipment = [...kts.flatMap(ownItems), ...shared];
   const weapons = [...ops.flatMap((o) => o.weapons), ...equipment.filter((e) => e.weapon).map((e) => e.weapon)] as Raw[];
   return {
-    file: { rows: [data], read: ['source', 'factions', 'killteams', 'universaleq', 'tacops', 'portraits', 'portraitRenames'], leftOut: ['edition', 'captures', 'bookOrder'] },
+    file: { rows: [data], read: ['source', 'factions', 'killteams', 'universaleq', 'tacops', 'portraits', 'portraitRenames'], leftOut: ['edition', 'captures', 'bookOrder', 'setaside'] },
     faction: { rows: data.factions, read: ['factionname', 'description'], leftOut: ['seq'] },
     killteam: { rows: kts, read: ['killteamname', 'description', 'customkeyword', 'killteamcomp', 'ploys', 'equipments', 'fireteams', 'tacopids'], leftOut: ['edition'] },
     fireteam: { rows: kts.flatMap((k) => k.fireteams), read: ['fireteamname', 'archetype', 'killteammax', 'fireteamcomp', 'operatives'], leftOut: ['seq', 'description'] },

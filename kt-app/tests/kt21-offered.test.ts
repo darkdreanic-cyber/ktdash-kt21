@@ -28,7 +28,7 @@ const API_JS = new vm.Script(read('js/local-api.js'));
 const APP_JS = new vm.Script(read('js/app.js'));
 const STORE = 'ktdash21.db';
 const UNIVERSAL = 'Universal Equipment';
-const SIX = ['CHAOS/CSM', 'HBR/SHV', 'NEC/HIER', 'ORK/GSK', 'TAU/PF', 'TYR/BC'];
+const FIVE = ['CHAOS/CSM', 'NEC/HIER', 'ORK/GSK', 'TAU/PF', 'TYR/BC'];
 
 /** One page: data, local store and controller. $http answers from `rosters`, as roster.php would. */
 function page(store = new Map<string, string>()) {
@@ -93,14 +93,14 @@ function eachOp(key: string, eqids: string, check: (offered: Equipment[], before
   }
 }
 
-test('these six teams, and no other, reference the twelve items', () => {
+test('these five teams, and no other, reference the twelve items', () => {
   assert.equal(TWELVE.length, 12);
   const teams = [...data.killteams].filter((k) => k.equipments?.some((e) => e.u && TWELVE.includes(e.u)));
-  assert.deepEqual(teams.map((k) => `${k.factionid}/${k.killteamid}`).sort(), SIX);
+  assert.deepEqual(teams.map((k) => `${k.factionid}/${k.killteamid}`).sort(), FIVE);
 });
 
 test('Edit Operative offers none of the twelve, and everything else as before', () => {
-  for (const key of SIX) {
+  for (const key of FIVE) {
     eachOp(key, '', (offered, before, who) => {
       assert.deepEqual(ids(offered), before.filter((id) => !TWELVE.includes(id)), who);
       assert.equal(before.length - offered.length, 12, who);
@@ -109,7 +109,7 @@ test('Edit Operative offers none of the twelve, and everything else as before', 
 });
 
 test('an operative that has the Frag Grenade is offered that one, ticked, and not the other eleven', () => {
-  for (const key of SIX) {
+  for (const key of FIVE) {
     eachOp(key, 'UE-XG-FRAG', (offered, before, who) => {
       assert.deepEqual(ids(offered), before.filter((id) => !TWELVE.includes(id) || id === 'UE-XG-FRAG'), who);
       assert.deepEqual(ids(offered.filter((e) => e.isselected)), ['UE-XG-FRAG'], who);

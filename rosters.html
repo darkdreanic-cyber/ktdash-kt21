@@ -950,6 +950,12 @@
 				<strong>Add to Home Screen</strong>, and open KTDash from there.
 				<a href="about.html#home-screen">How it works</a> &middot; <a href="#" id="homeScreenHintHide">Hide</a>
 			</div>
+			<div ng-if="kept"><p class="offline-box m-2" ng-repeat="r in myRosters | filter: { rosterid: kept.rosterid }: true">
+				<strong ng-bind="r.rostername"></strong> is kept, but it cannot be opened:
+				<span ng-if="kept.killteamname">its home-made kill team, <span ng-bind="kept.killteamname"></span>, has been taken off KTDash for now.</span>
+				<span ng-if="!kept.killteamname">its kill team is not on KTDash.</span>
+				It stays in this list and in every backup file, and you can still delete it.
+			</p></div>
 			<p class="small m-0 p-2" ng-if="myRosters.length > 0">
 				<i class="fas fa-exclamation-triangle fa-fw text-warning" ng-if="ui.backupAge() < 0 || ui.backupAge() > 30"></i>
 				<span ng-if="ui.backupAge() < 0">No backup yet.</span>

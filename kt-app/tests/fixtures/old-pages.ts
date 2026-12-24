@@ -1,9 +1,10 @@
 // The storage code of the old Kill Team 2021 pages, run as a page runs it: data/kt21.js, js/local-api.js and js/fill-team.js
 // in a browser that is a Map, a fixed clock and fixed "random" ids. AngularJS, jQuery and IndexedDB are not there, so
 // photos are not either. kt21-storage.test.ts pins with it what those pages store; the move runs the same cases on the new code.
-// The second half makes ktdash21-db.json, the frozen store: made-up rosters of all 55 kill teams, ids and names only.
+// The second half makes ktdash21-db.json, the frozen store: made-up rosters of all 55 kill teams of the day it was frozen, ids and names only.
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { parse, putBack, readKept, write } from '../../scripts/import/kt21-set-aside.ts';
 
 export const STORE = 'ktdash21.db';
 export const NAME = 'ktdash21.username';
@@ -45,7 +46,7 @@ export interface KTLocal {
 export interface Page {
   KTLocal: KTLocal;
   KT21DATA: { killteams: Team[]; universaleq: Record<string, { eqid: string }> };
-  KTFill: { starter(factionid: string, killteamid: string): { parts: { ops: { op: Kind; weapons: Weapon[] }[] }[] } | null };
+  KTFill: { STARTERS: Record<string, string>; starter(factionid: string, killteamid: string): { parts: { ops: { op: Kind; weapons: Weapon[] }[] }[] } | null };
   [name: string]: unknown;
 }
 
@@ -69,8 +70,15 @@ export function browser(saved?: string | object): Browser {
   return { store, written: [], errors: [], full: false, now: '2026-01-10T10:00:00.000Z', seed: 20210821 };
 }
 
-/** One visit to a page: the store is the browser's, everything in memory is new. `also` names more old scripts to run, in order. */
-export function visit(b: Browser, also: string[] = []): Page {
+/** data/kt21.js as it was before the home-made teams were taken out (M47): the file of today with kt21-set-aside.json put back. */
+export const BEFORE = 'data/kt21.js, before M47';
+const before = (): vm.Script => new vm.Script(write(putBack(parse(read('data/kt21.js')), readKept())), { filename: 'OLD/data/kt21.js (before M47)' });
+
+/**
+ * One visit to a page: the store is the browser's, everything in memory is new. `also` names more old scripts to run, in order.
+ * `then` is 'before' for a visit before the home-made teams were taken off: the data and "Fill my team" have them again.
+ */
+export function visit(b: Browser, also: string[] = [], then: 'now' | 'before' = 'now'): Page {
   const noop = () => { /* nothing to do */ };
   class Clock extends Date {
     constructor(...at: [] | [string | number]) { super(...(at.length ? at : [b.now]) as [string]); }
@@ -107,9 +115,11 @@ export function visit(b: Browser, also: string[] = []): Page {
   page.self = page;
   vm.createContext(page);
   for (const p of [...SCRIPTS, ...also]) {
-    if (!loaded.has(p)) loaded.set(p, script(p));
-    loaded.get(p)!.runInContext(page);
+    const name = then === 'before' && p === 'data/kt21.js' ? BEFORE : p;
+    if (!loaded.has(name)) loaded.set(name, name === BEFORE ? before() : script(p));
+    loaded.get(name)!.runInContext(page);
   }
+  if (then === 'before') Object.assign((page as Page).KTFill.STARTERS, readKept().starters);
   return page as Page;
 }
 
@@ -156,13 +166,14 @@ export const frozen = (): Store => JSON.parse(readFileSync(FROZEN, 'utf8')) as S
 
 /**
  * Makes the frozen store with the old code, by the requests the old pages send: a roster for each of the 55 kill teams
+ * of the day it was frozen
  * (New Roster, then "Fill my team", then one operative of every kind the ready-made team leaves out), each changed as the
  * roster page, the Dashboard and Spec Ops change it; one roster of a kill team that is not in the data, which only
  * "Import Roster File" can bring in; and one operative as the site wrote it before it saved maxW.
  */
 export async function buildStore(): Promise<Store> {
   const b = browser();
-  const page = visit(b);
+  const page = visit(b, [], 'before');
   const { KTLocal: local, KT21DATA: data, KTFill: fill } = page;
   const shared = Object.keys(data.universaleq);
   const teams = data.killteams;

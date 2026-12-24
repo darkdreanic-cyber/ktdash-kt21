@@ -84,6 +84,17 @@
 	var portraitFiles = {};
 	(DATA.portraits || []).forEach(function (p) { portraitFiles[p] = true; });
 
+	// A roster whose kill team is not in the data: one of the home-made teams that were taken off for now (their names are in
+	// DATA.setaside), or a roster file from another site. It stays stored, listed and in every backup, and can be deleted.
+	// No page opens it: its cards would be empty, and the Dashboard would save Wounds of 0 for it
+	function teamless(r) {
+		return !ktByKey[r.factionid + '/' + r.killteamid];
+	}
+
+	function setAsideName(r) {
+		return (DATA.setaside || {})[r.factionid + '/' + r.killteamid] || '';
+	}
+
 	function portraitFile(path) {
 		// Another file: a photo of the miniature (MINIS/), or a name Windows doesn't reserve (CON, AUX, ...)
 		var file = (DATA.portraitRenames || {})[path] || path;
@@ -299,7 +310,7 @@
 			tacopids: r.tacopids,
 			spotlight: 0,
 			factionname: f ? f.factionname : r.factionid,
-			killteamname: k ? k.killteamname : r.killteamid + ' (not in this app)',
+			killteamname: k ? k.killteamname : setAsideName(r) ? setAsideName(r) + ' (taken off for now)' : r.killteamid + ' (not in this app)',
 			edition: k ? k.edition : EDITION,
 			killteamcustomkeyword: k ? k.customkeyword : '',
 			killteamdescription: k ? k.description : '',
@@ -753,13 +764,15 @@
 				return fail(404, 'Not available offline');
 			}
 			if (q.rid) {
-				var one = getRoster(q.rid, q.loadrosterdetail === '1');
+				// With detail it is the Dashboard's Opponent tab, which can remember a roster that has no kill team any more (see teamless)
+				var one = q.loadrosterdetail === '1' && rosterById[q.rid] && teamless(rosterById[q.rid]) ? null : getRoster(q.rid, q.loadrosterdetail === '1');
 				return one ? json(one) : fail(404, 'Roster not found');
 			}
 			var uid = q.uid || USERID;
 			if (uid !== USERID) return json([]);
 			var detail = q.loadrosterdetail === '1';
-			return json(rostersOfUser().map(function (x) {
+			// With detail it is the Dashboard that asks: it gets no roster without a kill team (see teamless)
+			return json(rostersOfUser().filter(function (x) { return !detail || !teamless(x); }).map(function (x) {
 				return detail ? getRoster(x.rosterid, true) : rosterView(x);
 			}));
 		}
@@ -1187,6 +1200,7 @@
 			$rootScope.factionPortraitUrl = factionPortraitUrl;
 			$rootScope.offline = api;
 			$rootScope.ui = ui;
+			$rootScope.kept = keptRoster(safeId(qs('kept')));
 
 			// Helpers for the print pages (the original built these with PHP)
 			var ranges = {};
@@ -1225,6 +1239,13 @@
 
 	function setAttr(name, value) {
 		preloaded[name] = value;
+	}
+
+	// The roster the list was sent back from (?kept=), for its notice: its id, and the name of its kill team if that was set aside
+	function keptRoster(rid) {
+		loadDb();
+		var r = rosterById[rid];
+		return r && teamless(r) ? { rosterid: rid, killteamname: setAsideName(r) } : null;
 	}
 
 	function safeId(v) {
@@ -1291,10 +1312,17 @@
 		background: function (url) {
 			if (url) document.body.style.backgroundImage = "url('" + url + "')";
 		},
+		// A roster that no page opens (see teamless) goes back to the roster list, which says why
+		kept: function (rid) {
+			if (!rosterById[rid] || !teamless(rosterById[rid])) return false;
+			global.location.replace('rosters.html?kept=' + rid);
+			return true;
+		},
 		// Roster and gallery pages: load the roster named in ?rid=, or go back to the roster list
 		rosterPage: function (initFn, rid) {
 			preload.user();
 			rid = safeId(rid);
+			if (preload.kept(rid)) return false;
 			if (!rid || !preload.roster(rid)) {
 				global.location.replace('rosters.html');
 				return false;
@@ -1306,6 +1334,7 @@
 		printPage: function (kind) {
 			preload.user();
 			var rid = safeId(qs('rid'));
+			if (preload.kept(rid)) return false;
 			if (!rid || !preload.roster(rid)) {
 				global.location.replace('rosters.html');
 				return false;

@@ -61,9 +61,6 @@ export const KT21_STARTERS: Record<string, string> = {
   'VOT-HKS': 'Theyn; Dozr; Field Medic; Grenadier; Hearthkyn Gunner; Jump Pack Warrior; Kinlynk; Kognitaar; Lokatr; Lugger',
   'VOT-HKY': 'Theyn; Bladekyn; Bombast; Gunner; Ironbraek; Riflekyn; Tracker; 3 Warrior',
   'SPEC-ATP': 'Prisoner = all; 6 Thrall = Firearm, Gun Butt; 4 Thrall = Pistol, Crude Melee Weapon',
-  'HBR-AEF': 'Vindicare Assassin; Culexus Assassin; Eversor Assassin; Callidus Assassin',
-  'HBR-SHV': 'Veteran Sergeant; Veteran Gunner; Veteran Fighter; Veteran Warrior',
-  'HBR-WDR': '2 Warpdiver Veteran; Breacher; Marksman; Specialist; 3 Trooper',
 };
 
 /**
@@ -131,9 +128,6 @@ export const KT21_SIZES: Record<string, Record<string, number>> = {
   'VOT-HKS': { HKS: 10 },
   'VOT-HKY': { HKY: 10 },
   'SPEC-ATP': { ATP: 11 },
-  'HBR-AEF': { AEF: 4 },
-  'HBR-SHV': { SHV: 4 },
-  'HBR-WDR': { WDR: 8 },
 };
 
 /** Operatives that count as more or less than one selection, by team id and operative id. Half a selection: two of them count as one. */

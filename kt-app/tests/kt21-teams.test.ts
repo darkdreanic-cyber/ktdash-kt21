@@ -67,7 +67,7 @@ test('kt21 teams: a file that cannot be read fails, and the next try reads it ag
   online = false;
   await assert.rejects(packs.loadKtdash21());
   online = true;
-  assert.equal((await packs.loadKtdash21()).teams.length, 55);
+  assert.equal((await packs.loadKtdash21()).teams.length, 52);
   assert.deepEqual(fetched, ['../data/kt21.js', '../data/kt21.js']);
 });
 
@@ -78,31 +78,31 @@ test('kt21 teams: borrowed means Kill Team 2021 on the published site, and nothi
   assert.deepEqual(editions.map((e) => packs.isBorrowed(e)), [false, true, false]);
 });
 
-test('kt21 teams: 10 factions, 55 kill teams and 553 kinds of operative, from one copy in memory', async () => {
+test('kt21 teams: 9 factions, 52 kill teams and 540 kinds of operative, from one copy in memory', async () => {
   quiet();
   const pack = await packs.loadKtdash21();
   const all = packs.teamsOf(pack);
   assert.equal(all.packs.length, 1);
   assert.equal(all.packs[0], pack);
-  assert.equal(all.teams.length, 55);
+  assert.equal(all.teams.length, 52);
   assert.ok(all.teams.every((t) => t.packId === 'kt21-ktdash'));
-  assert.equal(all.teams.reduce((n, t) => n + t.team.operatives.length, 0), 553);
+  assert.equal(all.teams.reduce((n, t) => n + t.team.operatives.length, 0), 540);
   assert.deepEqual(all.teams.map((t) => t.team.id), pack.teams.map((t) => t.id));
   const factions = new Set(pack.factions.map((f) => f.id));
-  assert.equal(pack.factions.length, 10);
+  assert.equal(pack.factions.length, 9);
   assert.ok(all.teams.every((t) => factions.has(t.team.factionId)));
   assert.equal(await packs.loadKtdash21(), pack);
   assert.deepEqual(fetched, []);
 });
 
-test('kt21 teams: each of the 55 is found by the id in its address, and a wrong id finds none', async () => {
+test('kt21 teams: each of the 52 is found by the id in its address, and a wrong id finds none', async () => {
   const pack = await packs.loadKtdash21();
   for (const team of pack.teams) assert.deepEqual(packs.teamIn(pack, team.id), { pack, team });
-  assert.equal(new Set(pack.teams.map((t) => t.id)).size, 55);
+  assert.equal(new Set(pack.teams.map((t) => t.id)).size, 52);
   const kasrkin = packs.teamIn(pack, 'IMP-KAS').team;
   assert.equal(kasrkin?.name, 'Kasrkin');
   assert.equal(kasrkin?.operatives.length, 8);
-  for (const id of ['NOPE', 'imp-kas', 'IMP-KAS/kt21-ktdash', '', undefined]) {
+  for (const id of ['NOPE', 'imp-kas', 'IMP-KAS/kt21-ktdash', '', undefined, 'HBR-AEF', 'HBR-SHV', 'HBR-WDR']) {
     assert.deepEqual(packs.teamIn(pack, id), { pack, team: undefined }, String(id));
   }
 });
@@ -123,10 +123,10 @@ test('kt21 teams: reading and finding them asks nothing of the database and writ
   assert.deepEqual(written, []);
 });
 
-test('kt21 teams: the pictures to save ahead are the 65 of the Factions page and a kill team\'s own', async () => {
+test('kt21 teams: the pictures to save ahead are the 61 of the Factions page and a kill team\'s own', async () => {
   const pack = await packs.loadKtdash21();
   const index = indexPictures(packs.teamsOf(pack).packs);
-  assert.equal(index.length, 65);
+  assert.equal(index.length, 61);
   for (const p of index) assert.ok(existsSync(at(`img/portraits/${p}`)), String(p));
   const own = (id: string) => teamPictures(packs.teamIn(pack, id).team!).length;
   assert.equal(own('IMP-KAS'), 8);

@@ -1,4 +1,4 @@
-// "Fill my team" and the "X of X" counts of Kill Team 2021, against the old roster pages (../js/fill-team.js) for all 55 kill teams.
+// "Fill my team" and the "X of X" counts of Kill Team 2021, against the old roster pages (../js/fill-team.js) for all 52 kill teams.
 // Where the old page counts wrong, the composition texts decide: see the ninth test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,14 +53,14 @@ const fillIds = (t: Kt21Team, ids: string[]) => kt21.fillTeam(roster(ids), t).ma
 const readyIds = (id: string) => copy(ready(oldTeam(id)).map((o) => typeId(o.op)));
 
 
-test("kt21 starters: the 55 texts are the old page's, under the app's team ids", () => {
-  assert.equal(teams.length, 55);
+test("kt21 starters: the 52 texts are the old page's, under the app's team ids", () => {
+  assert.equal(teams.length, 52);
   assert.deepEqual(Object.keys(KT21_STARTERS), teams.map((t) => t.id));
   for (const k of old) assert.equal(KT21_STARTERS[`${k.factionid}-${k.killteamid}`], fill.STARTERS[`${k.factionid}/${k.killteamid}`] ?? fill.STARTERS[k.killteamname]);
   assert.equal(Object.values(KT21_STARTERS).filter((x) => / = all\b/.test(x)).length, 11);
 });
 
-test('kt21 starters: Fill my team gives the operatives and weapons of the old page, for all 55', () => {
+test('kt21 starters: Fill my team gives the operatives and weapons of the old page, for all 52', () => {
   let n = 0;
   for (const k of old) {
     const t = team(`${k.factionid}-${k.killteamid}`);
@@ -74,14 +74,14 @@ test('kt21 starters: Fill my team gives the operatives and weapons of the old pa
     }
     n += got.length;
   }
-  assert.equal(n, 529);
+  assert.equal(n, 513);
   const ess = team('IMP-ESS');
   const first = kt21.fillTeam({ settings: {}, operatives: [] }, ess)[0];
   assert.equal(first.typeId, 'ESS-EV');
   assert.deepEqual(first.weaponIds, ess.operatives.find((o) => o.id === 'ESS-EV')!.weapons.map((w) => w.id));
 });
 
-test("kt21 starters: a new operative starts with the old page's usual weapons, for all 553", () => {
+test("kt21 starters: a new operative starts with the old page's usual weapons, for all 540", () => {
   let n = 0; const differ: string[] = [];
   const names = (type: Kt21Operative) => kt21.newRosterOperative(type).weaponIds.map((id) => type.weapons.find((w) => w.id === id)!.name);
   for (const k of old) for (const op of allOps(k)) {
@@ -94,8 +94,8 @@ test("kt21 starters: a new operative starts with the old page's usual weapons, f
     if (JSON.stringify([...got].sort()) !== JSON.stringify([...startingWeaponIds(type)].sort())) differ.push(type.id);
     n++;
   }
-  assert.equal(n, 553);
-  assert.deepEqual(differ, ['AES-GNR', 'ANC-TS-TSGUN', 'ANC-AES-GNR', 'HOTA-KGNR', 'HOTA-KHGNR', 'GPI-GM', 'NC-GNR', 'NC-HGNR', 'BBRO-GNR', 'HKS-GNR', 'HKS-KL', 'HKS-KOG', 'HKS-LOK', 'HKS-LUG', 'HKS-WAR', 'WDR-WDT', 'WDR-WDB', 'WDR-WDS']);
+  assert.equal(n, 540);
+  assert.deepEqual(differ, ['AES-GNR', 'ANC-TS-TSGUN', 'ANC-AES-GNR', 'HOTA-KGNR', 'HOTA-KHGNR', 'GPI-GM', 'NC-GNR', 'NC-HGNR', 'BBRO-GNR', 'HKS-GNR', 'HKS-KL', 'HKS-KOG', 'HKS-LOK', 'HKS-LUG', 'HKS-WAR']);
   assert.deepEqual(names(team('IMP-AES').operatives.find((o) => o.id === 'AES-GNR')!), ['Repression Baton', 'Grenade Launcher']);
   assert.deepEqual(names(team('CHAOS-GPI').operatives.find((o) => o.id === 'GPI-GM')!), ['Heavy Axe']);
   assert.deepEqual(kt21.newRosterOperative(SAMPLE_KT21.operatives[0]).weaponIds, startingWeaponIds(SAMPLE_KT21.operatives[0]));
@@ -117,7 +117,7 @@ test('kt21 starters: Fill the Rest adds what the old page adds, for a team that 
     assert.equal(check(all.slice(0, 2)), all.length - 2);
     all.forEach((_, i) => { check(all.filter((_x, j) => j !== i)); check(all.slice(0, i + 1)); });
   }
-  assert.equal(n, 1223);
+  assert.equal(n, 1182);
 });
 
 test('kt21 starters: a second Leader is not added, and a fire team is added only while there is room for one', () => {
@@ -134,7 +134,7 @@ test('kt21 starters: every fire team has the size its text gives', () => {
   assert.deepEqual(Object.keys(KT21_SIZES), teams.map((t) => t.id));
   let n = 0;
   for (const t of teams) for (const id of Object.keys(KT21_SIZES[t.id])) { n++; assert.ok(t.fireteams!.some((f) => f.id === id), id); }
-  assert.equal(n, 97);
+  assert.equal(n, 94);
   const WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   let read = 0; const unread: string[] = [];
   for (const t of teams) {
@@ -154,7 +154,7 @@ test('kt21 starters: every fire team has the size its text gives', () => {
   for (const [id, x] of Object.entries(KT21_ALSO)) for (const o of x) assert.ok(team(id).operatives.some((y) => y.id === o), o);
 });
 
-test('kt21 starters: each of the 55 ready-made teams is complete, and counts as on the old page', () => {
+test('kt21 starters: each of the 52 ready-made teams is complete, and counts as on the old page', () => {
   let n = 0;
   for (const k of old) {
     const t = team(`${k.factionid}-${k.killteamid}`);
@@ -163,7 +163,7 @@ test('kt21 starters: each of the 55 ready-made teams is complete, and counts as 
     for (const r of got) { n++; assert.ok(r.limit); assert.equal(r.value, r.limit, t.id); }
     assert.deepEqual(got.map((r) => [r.id, r.name, r.value, r.limit]), copy(fill.counts(oldRoster(k, ready(k).map((o) => o.op))).map((r) => [r.id, r.name, r.n, r.size])), t.id);
   }
-  assert.equal(n, 70);
+  assert.equal(n, 67);
 });
 
 test('kt21 starters: the lines of the roster pages, "X of X"', () => {
@@ -214,7 +214,7 @@ test('kt21 starters: where the old page counts wrong, the app follows the text',
   both('CHAOS-GPI', ['MV-CM'], 'GPI 0 of 11, MV 1', 'GPI 0 of 11, MV 1');
 });
 
-test("kt21 starters: in the other 48 teams the counts and Fill the Rest are the old page's, whatever is taken", () => {
+test("kt21 starters: in the other 45 teams the counts and Fill the Rest are the old page's, whatever is taken", () => {
   let n = 0;
   for (const k of old) {
     const t = team(`${k.factionid}-${k.killteamid}`);
@@ -230,7 +230,7 @@ test("kt21 starters: in the other 48 teams the counts and Fill the Rest are the 
       }
     }
   }
-  assert.equal(n, 2240);
+  assert.equal(n, 2144);
 });
 
 test("kt21 starters: no ready-made team, and no error, when the cards don't fit its text", () => {

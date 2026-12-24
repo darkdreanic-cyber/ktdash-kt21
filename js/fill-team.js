@@ -42,11 +42,8 @@
 		'NEC/HIER': 'Chronomancer; Plasmacyte Accelerator; Plasmacyte Reanimator; Apprentek; Immortal Despotek; Deathmark; 2 Immortal Guardian',
 		'VOT/HKS': 'Theyn; Dozr; Field Medic; Grenadier; Hearthkyn Gunner; Jump Pack Warrior; Kinlynk; Kognitaar; Lokatr; Lugger',
 		'VOT/HKY': 'Theyn; Bladekyn; Bombast; Gunner; Ironbraek; Riflekyn; Tracker; 3 Warrior',
-		// Mission and home-brew teams
+		// Mission teams
 		'SPEC/ATP': 'Prisoner = all; 6 Thrall = Firearm, Gun Butt; 4 Thrall = Pistol, Crude Melee Weapon',
-		'HBR/AEF': 'Vindicare Assassin; Culexus Assassin; Eversor Assassin; Callidus Assassin',
-		'HBR/SHV': 'Veteran Sergeant; Veteran Gunner; Veteran Fighter; Veteran Warrior',
-		'HBR/WDR': '2 Warpdiver Veteran; Breacher; Marksman; Specialist; 3 Trooper',
 		// Compendium kill teams, by fire team
 		'Ecclesiarchy': 'Battle Sisters: Superior; Icon Bearer; Battle Sister Gunner; 2 Battle Sister Warrior | Repentia: 5 Sister Repentia',
 		'Forge World (Outdated)': 'Skitarii Rangers: Alpha; Gunner; 4 Trooper | Skitarii Vanguard: Gunner; 4 Trooper',

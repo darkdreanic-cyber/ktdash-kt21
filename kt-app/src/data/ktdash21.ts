@@ -2,11 +2,12 @@
 // dice calculator on the published site, where KT21 stays on KTDash's pages.
 //
 // Left out on purpose (tests/kt21-data.test.ts fails when the file has a field that is neither read nor listed here):
-// - basesize: 32 for all 553 operatives, from a Kroot Hound to a Custodian Guard: a filler, not a fact.
+// - basesize: 32 for all 540 operatives, from a Kroot Hound to a Custodian Guard: a filler, not a fact.
 // - lore of operatives and fire teams (their `description`): no page of KTDash shows it. That of kill teams and factions is read.
 // - opseq, wepseq, eqseq, tacopseq and the seq of factions and fire teams: the pages use the order of the lists, and so does this.
 //   opseq even contradicts it in places. A Tac Op's number ("Security 3") is its place among the team's Tac Ops of that archetype.
 // - captures, bookOrder: about how the file was made.
+// - setaside: the names of kill teams taken off the site for now (kt21-set-aside.json), for the old roster list. The app has none of them.
 // - edition: always kt21. ploytype: the list a ploy is in says it. profileid: nothing refers to it. eqvar3, eqvar4: always empty.
 // Equipment goes by its eqcategory: Battle Honours, Battle Scars and Rare Equipment to `campaign` (a team's own to the team, the shared
 // ones once to the pack), the shared "Universal Equipment", which has Kill Team 2024 rules, to `unlisted`, the rest to the team's `equipment`.

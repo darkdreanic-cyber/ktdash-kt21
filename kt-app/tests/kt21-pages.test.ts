@@ -343,11 +343,11 @@ test('kt21 pages: every rule, faction and kill team has its own address in the a
   for (const key of keys) check(appAddress('/rules.html', '', `#${key}`), `kt21/rules/${key}`, { page: 'rules', id: key });
   check(appAddress('/rules.html', '', ''), 'kt21/rules', { page: 'rules' });
 
-  assert.equal(factions.length, 10);
+  assert.equal(factions.length, 9);
   for (const { factionid: fa } of factions) check(appAddress('/faction.html', `?fa=${fa}`, ''), `kt21/faction/${fa}`, { page: 'faction', id: fa });
   check(appAddress('/compendium.html', '', ''), 'kt21/factions', { page: 'factions' });
 
-  assert.equal(teams.length, 55);
+  assert.equal(teams.length, 52);
   for (const { fa, kt } of teams) {
     check(appAddress('/killteam.html', `?fa=${fa}&kt=${kt}`, ''), `kt21/team/${fa}-${kt}`, { page: 'team', id: `${fa}-${kt}` });
     // The id must split back into the same two at its first "-", which is how the way back will read it
@@ -559,7 +559,7 @@ test('kt21 pages in the app: every rule, faction and kill team has the same addr
     assert.equal(addressOf(route, hosted(ALL_NEW, 'old')), `../${old}`);
   };
   const keys = ruleKeys();
-  assert.deepEqual([keys.length, factions.length, teams.length], [181, 10, 55]);
+  assert.deepEqual([keys.length, factions.length, teams.length], [181, 9, 52]);
   for (const key of keys) check(kt21('rules', key), `rules.html#${key}`);
   for (const { factionid: fa } of factions) check(kt21('faction', fa), `faction.html?fa=${fa}`);
   for (const { fa, kt } of teams) check(kt21('team', `${fa}-${kt}`), `killteam.html?fa=${fa}&kt=${kt}`);

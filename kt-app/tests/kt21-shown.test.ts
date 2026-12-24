@@ -133,8 +133,8 @@ const FOR_ANOTHER: Record<string, number> = {
 /** The four profiles whose only rule is "Storm Shield": the old page reads "tor" in it and adds Lethal 5+. */
 const STORM = ['IMP-SM DW-SGT', 'IMP-SM DW-FTR', 'IMP-TOE CG-LDR', 'IMP-TOE CG-WAR'];
 
-test('kt21 shown: with no item and Close Quarters off, each of the 553 cards is its datacard', () => {
-  assert.equal(cards.length, 553);
+test('kt21 shown: with no item and Close Quarters off, each of the 540 cards is its datacard', () => {
+  assert.equal(cards.length, 540);
   for (const c of cards) {
     const card = kt21Card(c.type, []);
     assert.deepEqual(card, { type: c.type, move: undefined, itemWeapons: [] }, c.name);
@@ -178,7 +178,7 @@ test('kt21 shown: one item on one card gives what the old page gives, for every 
   assert.deepEqual(differ, NAMED);
   assert.deepEqual([...items].filter(([key]) => !everShown.has(key)).map(([, name]) => name), NO_EFFECT);
   assert.deepEqual(another, FOR_ANOTHER);
-  assert.deepEqual({ pairs, items: items.size, changedOld, changedNew }, { pairs: 11072, items: 185, changedOld: 9005, changedNew: 9087 });
+  assert.deepEqual({ pairs, items: items.size, changedOld, changedNew }, { pairs: 10851, items: 185, changedOld: 8803, changedNew: 8885 });
   assert.equal(worseSave, 0, 'no item in the file sets a Save worse than the card\'s');
 });
 
@@ -194,7 +194,7 @@ test('kt21 shown: all the items of a card at once give what the old page gives, 
       }
     }
   }
-  assert.equal(runs, 4 * 553 - 2 * STORM.length);
+  assert.equal(runs, 4 * 540 - 2 * STORM.length);
 });
 
 test('kt21 shown: two items that change the same line give what the old page gives, in both orders', () => {
@@ -214,7 +214,7 @@ test('kt21 shown: two items that change the same line give what the old page giv
       }
     }
   }
-  assert.deepEqual({ pairs, orderCounts }, { pairs: 54498, orderCounts: 19154 });
+  assert.deepEqual({ pairs, orderCounts }, { pairs: 53384, orderCounts: 18750 });
 });
 
 test('kt21 shown: the order of the items decides when one sets a hit roll and another changes it', () => {
@@ -241,7 +241,7 @@ test('kt21 shown: a weapon that comes with an item is listed with the card, unch
       pairs++;
     }
   }
-  assert.equal(pairs, 1591);
+  assert.equal(pairs, 1552);
 });
 
 test('kt21 shown: Close Quarters adds Lethal 5+ to Blast, Splash and Torrent, and not to a Storm Shield', () => {
@@ -265,11 +265,11 @@ test('kt21 shown: Close Quarters adds Lethal 5+ to Blast, Splash and Torrent, an
     assert.equal(was.replace('[Storm Shield, Lethal 5+ (CQ)]', '[Storm Shield]'), newLines(card).join('\n'), c.name);
   }
   assert.deepEqual(storm, STORM);
-  assert.equal(added, 137);
+  assert.equal(added, 131);
 
   const withWeapon = [...new Set(cards.flatMap((c) => c.list.filter((e) => e.raw.weapon).map((e) => e.item)))];
   const profiles = kt21Card(cards[0].type, withWeapon, true).itemWeapons.flatMap((w) => w.profiles);
-  assert.deepEqual([profiles.length, profiles.filter((p) => p.SR.includes(CQ_RULE)).length], [125, 46]);
+  assert.deepEqual([profiles.length, profiles.filter((p) => p.SR.includes(CQ_RULE)).length], [122, 45]);
 });
 
 test('kt21 shown: a rule that an item adds counts for Close Quarters, and Close Quarters comes last', () => {

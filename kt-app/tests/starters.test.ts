@@ -109,7 +109,7 @@ test('kt21: every kill team has a ready-made team that reads, with one leader an
     assert.ok(s, k.killteamname);
     const all = s.parts.flatMap((p) => p.ops);
     assert.ok(all.filter((o) => /\bLEADER\b/.test(o.op.keywords))
-      .length <= (k.killteamname === 'Warpdivers' ? 2 : 1), `${k.killteamname}: leaders`);
+      .length <= 1, `${k.killteamname}: leaders`);
     for (const o of all) {
       const base = k.fireteams.flatMap((f) => f.operatives).find((x) => x === (o.op as unknown))!;
       assert.equal(new Set(o.weapons.map((w) => w.weptype)).size > 0, base.weapons.length > 0, `${k.killteamname}: ${o.op.opname}`);
