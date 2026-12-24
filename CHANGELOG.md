@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **23 December 2026, sixteenth release:** The Homebrew faction and its three kill teams (Assassin Execution Force, Space Hulk Veterans, Warpdivers) are off the Kill Team 2021 pages for now. A roster you saved for one of them is kept in My Rosters and in your backups, and says why it cannot be opened.
 - **23 December 2026, fifteenth release:** Links to a rule on the old Kill Team 2021 Rules page now stop at that rule. On the Rules pages of all three editions the buttons of the shooting checks and the card draws are taller, and the small cross of a rule box is easier to tap.
 - **23 December 2026, fourteenth release:** On an iPhone or iPad older than iOS 15.4 the Kill Team 2021 Rules and the newer part of KTDash (Kill Team 2018 and 2024, Painting, the dice calculator) showed an empty page. Rules is the old page there again, and the rest says what it needs and leads back to the Kill Team 2021 pages. Nothing changes on a newer device.
 - **23 December 2026, thirteenth release:** Nothing changes for visitors yet. Behind the scenes, the Kill Team 2021 datacards of the new app now show what the old cards show, with drawn range shapes and the inches of a Move; those pages stay off for now.
