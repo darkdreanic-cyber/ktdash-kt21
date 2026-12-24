@@ -79,6 +79,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     folder: undefined,
   };
   let browser = given;
+  const contexts = [];
   const save = (name, data) => { mkdirSync(folder, { recursive: true }); report.folder = folder; writeFileSync(`${folder}/${name}`, data); };
   try {
     const bases = [];
@@ -98,7 +99,8 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       return ends.map((e) => e.value);
     };
     for (const base of bases) {
-      const page = await browser.page({ context: await browser.newContext() });
+      contexts.push(await browser.newContext());
+      const page = await browser.page({ context: contexts.at(-1) });
       if (before) await page.before(before);
       await page.bypassWorker(bypass);
       sides.push({ base, page });
@@ -157,7 +159,9 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     if (workers[0].join('\n') !== workers[1].join('\n')) report.differences.push({ address: 'offline worker', size: 'all visits', kind: 'console error', ...listDiff(...workers) });
     report.outside = [...new Map(browser.outside.map((o) => [`${o.by} ${o.url}`, o])).values()];
   } finally {
-    if (!given) report.browser = await browser?.close();
+    // A browser of the caller goes on, so what was opened in it is closed here: each side holds several processes, and the guard for the PC looks only when a browser starts
+    if (given) for (const c of contexts) await browser.closeContext(c).catch((e) => say(`Not closed in the browser that was given: ${e.message}`));
+    else report.browser = await browser?.close();
     for (const s of servers) await s.close();
   }
   report.guard = browser.guard;

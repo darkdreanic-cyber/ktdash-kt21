@@ -311,6 +311,12 @@ class Browser {
 
   async newContext() { return (await this.send('Target.createBrowserContext')).browserContextId; }
 
+  /** Ends a context: its pages, its offline worker, what it stored and the processes of all that. Closing its pages alone keeps the rest until the browser closes. */
+  async closeContext(context) {
+    await this.send('Target.disposeBrowserContext', { browserContextId: context });
+    for (const p of this.pages) if (p.context === context) this.pages.delete(p);
+  }
+
   /** Closes the browser and makes sure of it: gives back the numbers of its processes; an error when one is left, or when the profile was signed in. */
   async close() {
     if (this.closed) return this.closed;
