@@ -7,7 +7,7 @@ import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../d
 import { plateOf } from '../../data/paints/plate.ts';
 import type { Photo } from '../../data/presets/photos.ts';
 import { ROOT } from '../../site.ts';
-import { useTiles } from '../../store/settings.ts';
+import { showTiles, useTiles } from '../../store/settings.ts';
 import { Badge, Button, Checkbox, Icon, Modal, Select, TextInput, cx } from './ui.tsx';
 
 /** Lower case without accents and apostrophes, so "vashya" finds "Vash'ya". */
@@ -294,6 +294,7 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
   const [finish, setFinish] = useState('');
   const [retired, setRetired] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const tiles = useTiles();
   const top = useRef<HTMLDivElement>(null);
   // Type at once; on a touch screen that would only bring up the keyboard
   useEffect(() => { if (matchMedia('(pointer: fine)').matches) top.current?.querySelector('input')?.focus({ preventScroll: true }); }, []);
@@ -316,6 +317,7 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
         <div className="d-flex flex-wrap gap-3">
           <span className="small greytext" role="status">{found.length} paint{found.length === 1 ? '' : 's'}</span>
           <span className="small"><Checkbox checked={retired} onChange={filter(setRetired)}>Also paints no longer sold</Checkbox></span>
+          <span className="small"><Checkbox checked={tiles} onChange={showTiles}>Draw swatches as tiles</Checkbox></span>
         </div>
       </div>
       <div className="kt-paints p-1">

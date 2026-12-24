@@ -48,7 +48,7 @@ const useStore = create<SettingsStore>(() => ({ saved: stored(), playerName: rea
 // ---------- swatches as raised tiles, in Painting: for every edition, so not among the settings above ----------
 
 const TILES = 'kt-app.paint.tiles';
-let tiles = read(TILES) === '1';
+let tiles = read(TILES) !== '0';
 const drawnWith = new Set<() => void>();
 const tilesNow = () => tiles;
 const watchTiles = (on: () => void) => { drawnWith.add(on); return () => { drawnWith.delete(on); }; };
@@ -68,7 +68,7 @@ const page = globalThis as { addEventListener?: (type: 'storage', on: (e: { key:
 page.addEventListener?.('storage', ({ key }) => {
   if (key === KEY || key === null) useStore.setState({ saved: stored() });
   if (key === NAME || key === null) useStore.setState({ playerName: read(NAME)?.trim() ?? '' });
-  if (key === TILES || key === null) setTiles(read(TILES) === '1');
+  if (key === TILES || key === null) setTiles(read(TILES) !== '0');
 });
 
 export function useSettings(edition: Edition): Settings {
