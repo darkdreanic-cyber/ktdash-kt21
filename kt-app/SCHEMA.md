@@ -31,7 +31,8 @@ importers give repeats a `-2`, `-3` suffix (`uniqueIds`) and the first keeps its
 
 ### Only in KT21
 
-`src/data/ktdash21.ts` makes the KT21 pack from `../data/kt21.js`; `tests/kt21-data.test.ts` compares it with the old pages for all 55 teams.
+`src/data/ktdash21.ts` makes the KT21 pack from `../data/kt21.js`; `tests/kt21-data.test.ts` compares it with the old pages for all 52 teams.
+Three home-made teams (faction `HBR`) were taken out of `../data/kt21.js` in December 2026 and are kept in `scripts/import/kt21-set-aside.json`, which no page loads; `setaside` in the data file holds their names for the old roster list, and their ids are never given to anything else.
 On the published site it is made when needed and never stored. These fields are all optional, and only KT21 has them:
 
 | Field | Holds |

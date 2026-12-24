@@ -8,7 +8,7 @@ It began as a Kill Team 2021 copy of vjosset's KTDash.
 
 Factions, My Rosters, Dashboard, Names, Spec Ops and Rules below are the Kill Team 2021 pages.
 
-- **Factions**: browse 55 kill teams with their operatives, weapons, abilities, ploys,
+- **Factions**: browse 52 kill teams with their operatives, weapons, abilities, ploys,
   equipment and Tac Ops.
 - **My Rosters**: build rosters and add photos of your models; print datacards or a plain list.
 - **Dashboard**: play a game. Track wounds, orders, activations, Tac Ops, ploys, CP, VP and

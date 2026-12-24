@@ -37,7 +37,7 @@ const MOVED = 'data/kt21.js, js/local-api.js or js/fill-team.js now makes anothe
   + 'If something was only added, and that was meant: node tests/fixtures/old-pages.ts --freeze, then correct the counts of tests 1 and 2. '
   + 'If nothing was meant to change, the change is wrong.';
 
-test('kt21 storage: the frozen store is what the old pages write today', async () => {
+test('kt21 storage: the frozen store is what the old pages wrote before the home-made teams were taken off, and write again with them put back', async () => {
   const built = await buildStore();
   // The first line that differs, so that the message is what is read, not 290,000 characters
   const now = lines(built).split('\n');
@@ -59,13 +59,17 @@ test('kt21 storage: the frozen store is what the old pages write today', async (
 test('kt21 storage: the frozen store has every kill team, every kind of operative and every item, and the old page lists it', () => {
   const b = browser(FROZEN);
   const page = visit(b);
-  const data = page.KT21DATA;
+  // The 55 kill teams of the day the store was frozen: three of them were taken off the site since (M47)
+  const then = visit(browser(FROZEN), [], 'before');
+  const data = then.KT21DATA;
   const list = [...page.KTLocal.listRosters()];
   // The list is in the order of seq, which is not the order of the stored array
   assert.deepEqual(list.slice(0, 55).map((r) => `${r.factionid}/${r.killteamid}`), [...data.killteams].map((k) => `${k.factionid}/${k.killteamid}`));
+  assert.deepEqual(list.slice(0, 52).map((r) => `${r.factionid}/${r.killteamid}`), [...page.KT21DATA.killteams].map((k) => `${k.factionid}/${k.killteamid}`));
   assert.deepEqual(list.map((r) => r.seq), Array.from({ length: 56 }, (_, i) => i));
   assert.equal(FROZEN.rosters[0].killteamid, 'WDR', 'the array is in the order the rosters were made');
-  assert.equal(list[55].killteamname, 'NOPE (not in this app)');
+  assert.deepEqual(list.slice(52).map((r) => r.killteamname), ['Assassin Execution Force (taken off for now)', 'Space Hulk Veterans (taken off for now)', 'Warpdivers (taken off for now)', 'NOPE (not in this app)']);
+  assert.deepEqual(plain([...then.KTLocal.listRosters()]).slice(0, 52), plain(list).slice(0, 52), 'the other 52 are listed as before');
   const kinds = [...data.killteams].flatMap((k) => [...k.fireteams].flatMap((ft) => [...ft.operatives].map((o) => `${k.factionid}/${k.killteamid}/${ft.fireteamid}/${o.opid}`)));
   const have = new Set(FROZEN.operatives.map((o) => `${o.factionid}/${o.killteamid}/${o.fireteamid}/${o.opid}`));
   assert.equal(kinds.length, 553);
@@ -81,7 +85,7 @@ test('kt21 storage: the frozen store has every kill team, every kind of operativ
   assert.deepEqual(Object.keys(data.universaleq).filter((id) => !all.has(id)), []);
   // The other way round: every weapon and item stored for the 55 kill teams is still one of the data
   for (const r of list.slice(0, 55)) {
-    for (const o of [...page.KTLocal.getRoster(r.rosterid)!.operatives]) {
+    for (const o of [...(list.indexOf(r) < 52 ? page : then).KTLocal.getRoster(r.rosterid)!.operatives]) {
       assert.deepEqual(String(o.wepids).split(',').filter((id) => id && ![...o.weapons].some((w) => w.wepid === id)), [], `${r.killteamid}/${o.opid}`);
       assert.deepEqual(String(o.eqids).split(',').filter((id) => id && ![...o.equipments].some((e) => e.eqid === id)), [], `${r.killteamid}/${o.opid}`);
     }
@@ -318,7 +322,7 @@ test('kt21 storage: a backup is the store plus a date and the photos, and "Repla
   const { b, page, rid } = await kasrkin();
   await call(page, 'POST', `roster.php?rid=${rid}&clone=1`);
   b.now = '2026-04-01T00:00:00.000Z';
-  assert.deepEqual(plain(await page.KTLocal.importData(backup, true)), { added: 56, missingKillteams: 1 });
+  assert.deepEqual(plain(await page.KTLocal.importData(backup, true)), { added: 56, missingKillteams: 4 });
   const restored = stored(b);
   assert.deepEqual(records(restored), records(reread(FROZEN)), 'every roster, operative and Tac Op, with its ids, its date and its place in the list');
   // The one difference: a maxW of 0 is gone
@@ -371,7 +375,7 @@ test('kt21 storage: "Import Roster File" adds copies with new ids after the rost
   const page = visit(b);
   const backup = plain(await page.KTLocal.exportData(null));
   b.now = '2026-04-01T00:00:00.000Z';
-  assert.deepEqual(plain(await page.KTLocal.importData(backup, false)), { added: 56, missingKillteams: 1 });
+  assert.deepEqual(plain(await page.KTLocal.importData(backup, false)), { added: 56, missingKillteams: 4 });
   const s = stored(b);
   assert.deepEqual([s.rosters.length, s.operatives.length, s.tacops.length], [112, 1446, 46]);
   assert.equal(new Set(s.rosters.map((r) => r.rosterid)).size, 112);
@@ -443,7 +447,7 @@ test('kt21 storage: with storage full a restore fails and the old rosters stay',
   assert.equal(b.store.get(STORE), before);
   assert.equal(b.errors.length, 1);
   b.full = false;
-  assert.deepEqual(plain(await page.KTLocal.importData(backup, true)), { added: 56, missingKillteams: 1 });
+  assert.deepEqual(plain(await page.KTLocal.importData(backup, true)), { added: 56, missingKillteams: 4 });
 });
 
 test('kt21 storage: KNOWN FAULT: a store that cannot be read counts as empty, and the next save overwrites it', async () => {
@@ -533,7 +537,7 @@ test('kt21 storage: a file with a photo gives its records back, and one photo th
     assert.throws(() => page.KTLocal.importData(withPhoto('data:image/jpeg;base64,@@@'), replace), { name: 'InvalidCharacterError' });
     assert.equal(b.store.get(STORE), before);
   }
-  assert.deepEqual(plain(await page.KTLocal.importData(withPhoto('data:image/jpeg;base64,/9j/4AAQ'), true)), { added: 56, missingKillteams: 1 });
+  assert.deepEqual(plain(await page.KTLocal.importData(withPhoto('data:image/jpeg;base64,/9j/4AAQ'), true)), { added: 56, missingKillteams: 4 });
   assert.deepEqual(records(stored(b)), records(reread(FROZEN)));
   // Without IndexedDB the page holds the photo until it is closed. Take no backup in this page: node has no FileReader
   assert.equal(page.KTLocal.stats().portraits, 1);

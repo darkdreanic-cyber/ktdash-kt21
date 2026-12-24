@@ -65,7 +65,7 @@ test("kt21 book: fifteen keyword lines are the datacards', on the old pages and 
     try { assert.deepEqual(is, [line, line, leader, leader]); } catch { wrong.push(`${id}: ${card.old.keywords}`); }
   }
   assert.deepEqual(wrong, []);
-  assert.equal(cards.length, 553);
+  assert.equal(cards.length, 540);
 });
 
 // A card with one of these words in its name leads a kill team, unless it is on the list below
@@ -74,13 +74,13 @@ const LEADS = /\b(LEADER|SERGEANT|SERGEANT-AT-ARMS|CHAMPION|ALPHA|SUPERIOR|EXARC
 // a Stealth Battlesuit team is led by its Shas'vre, and the Tzaangor Champion of a Warp Coven leads nobody
 const NAMED_NOT_LEADER = ['SFJ-CAP', 'SFJ-SGT', 'SBS-SU', 'WC-SOR', 'WC-TZC'];
 // A Leader whose name does not say so
-const LEADER_NOT_NAMED = ['TS-SGT', 'SPE-SPN', 'PH-IR', 'LEG-CHO', 'TZA-TB', 'ATP-PRI', 'WDR-WDV'];
+const LEADER_NOT_NAMED = ['TS-SGT', 'SPE-SPN', 'PH-IR', 'LEG-CHO', 'TZA-TB', 'ATP-PRI'];
 
 test('kt21 book: a card named Sergeant, Champion, Alpha and the like has LEADER, and no other card has', () => {
   const leads = (o: OldOp) => list(o).includes('LEADER');
   assert.deepEqual(cards.filter((c) => LEADS.test(caps(c.old.opname)) && !leads(c.old)).map((c) => c.id), NAMED_NOT_LEADER);
   assert.deepEqual(cards.filter((c) => !LEADS.test(caps(c.old.opname)) && leads(c.old)).map((c) => c.id), LEADER_NOT_NAMED);
-  assert.equal(cards.filter((c) => leads(c.old)).length, 99);
+  assert.equal(cards.filter((c) => leads(c.old)).length, 97);
   // The app and the old page agree on who leads
   for (const c of cards) assert.equal(isLeader(team(c.team).operatives.find((o) => o.id === c.id)), /\bLEADER\b/.test(c.old.keywords), c.id);
 });
@@ -112,12 +112,11 @@ test("kt21 book: the last keyword of a card is never another card's name", () =>
   assert.deepEqual(shared, []);
 });
 
-test('kt21 book: three kill teams have no Leader card, and every other ready-made team has one Leader', () => {
-  assert.deepEqual(teams.filter((t) => !t.operatives.some(isLeader)).map((t) => t.id), ['IMP-SFJ', 'CHAOS-WC', 'HBR-AEF']);
+test('kt21 book: two kill teams have no Leader card, and every other ready-made team has one Leader', () => {
+  assert.deepEqual(teams.filter((t) => !t.operatives.some(isLeader)).map((t) => t.id), ['IMP-SFJ', 'CHAOS-WC']);
   const count: Record<string, number> = {};
   for (const t of teams) { const n = ready(t.id).filter((o) => /\bLEADER\b/.test(o.op.keywords)).length; if (n !== 1) count[t.id] = n; }
-  // Warpdivers is a home-made team whose two Veterans both lead
-  assert.deepEqual(count, { 'IMP-SFJ': 0, 'CHAOS-WC': 0, 'HBR-AEF': 0, 'HBR-WDR': 2 });
+  assert.deepEqual(count, { 'IMP-SFJ': 0, 'CHAOS-WC': 0 });
   // Traitor Space Marines: the ready-made team has its Leader, no warning, and a Cultist Champion is not given a second one
   const csm = team('CHAOS-CSM');
   const full = kt21.fillTeam(roster([]), csm).map((o) => o.typeId);
@@ -248,7 +247,7 @@ test("kt21 book: 21 more keyword lines are the datacards', on the old pages and 
   // In the whole file a comma in a keyword line is followed by a space, and the two misspelt keywords are gone
   assert.deepEqual(cards.filter((c) => /,(?! )|ALEDARI|TERMAGAUNT/.test(c.old.keywords)).map((c) => c.id), []);
   // Who is a Leader did not move: the Battle Sister Superior and the Primus had LEADER before
-  assert.equal(cards.filter((c) => list(c.old).includes('LEADER')).length, 99);
+  assert.equal(cards.filter((c) => list(c.old).includes('LEADER')).length, 97);
 });
 
 // The seventeen cards with MEDIC. Spec Ops (js/specops.js, isMedic) gives one re-roll of a Casualty test for each that was deployed and not incapacitated

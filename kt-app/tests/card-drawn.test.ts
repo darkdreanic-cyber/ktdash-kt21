@@ -162,7 +162,7 @@ function newCard(html: string): Reading {
   };
 }
 
-test('kt21 card: all 553 datacards show what the old kill team page shows, field by field, and nothing else', () => {
+test('kt21 card: all 540 datacards show what the old kill team page shows, field by field, and nothing else', () => {
   const wrong: string[] = [];
   let cards = 0;
   (data.killteams as Raw[]).forEach((raw, i) => {
@@ -179,7 +179,7 @@ test('kt21 card: all 553 datacards show what the old kill team page shows, field
       if (before.all.toUpperCase() !== after.all) wrong.push(`${team.name}, ${o.opname}: the card has other words than these fields: ${after.all}`);
     });
   });
-  assert.equal(cards, 553);
+  assert.equal(cards, 540);
   assert.equal(wrong.length, 0, `${wrong.length} differences, for example\n${wrong.slice(0, 8).join('\n')}`);
 });
 
