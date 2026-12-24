@@ -828,7 +828,7 @@ describe('the publish script', { concurrency: 10 }, () => {
       ...['raw:<html>busy</html>', 'raw:', 'raw:null', 'raw:{}', 'raw:{"status":"completed"}'].map((a) => [{ watch: ['error'], view: [a] }, view] as const),
     ]).map(async ([answers, sentence]) => {
       const p = await place();
-      const r = await online(p, answers as Meanwhile['online']);
+      const r = await online(p, answers as unknown as Meanwhile['online']);
       assert.equal(r.code, 1);
       assert.match(r.err, sentence, JSON.stringify(answers));
       assert.doesNotMatch(r.err, /undefined|unexpected|\n +at /);
