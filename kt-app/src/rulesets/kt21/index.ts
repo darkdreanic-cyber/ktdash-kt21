@@ -6,6 +6,7 @@ import type { CostLine, RulesetAdapter } from '../types.ts';
 import { kt21Counts, kt21Fill, kt21Starter, kt21Weighted, usualWeaponIds } from './fill.ts';
 import { formatMove } from './gauges.ts';
 import { KT21_RULES } from './rules.ts';
+import { explainWeaponRule } from './weapon-rules.ts';
 
 export const KT21_EP_LIMIT = 10;
 export const KT21_LEADER_CP = 2;
@@ -166,4 +167,5 @@ export const kt21: RulesetAdapter<Kt21Team> = {
     return VP.reduce((a, c) => a + Math.min(c.max ?? Infinity, vp[c.key] ?? 0), 0);
   },
   rules: KT21_RULES,
+  explainWeaponRule,
 };
