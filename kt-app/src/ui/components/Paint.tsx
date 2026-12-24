@@ -50,17 +50,18 @@ export function paintFill(p: Paint | undefined, direction = '135deg'): string {
   return p.tones ? `linear-gradient(${direction}, ${p.tones[0]} 10%, ${p.hex}, ${p.tones[1]} 90%)` : p.hex;
 }
 
-export function Swatch({ fill, className }: { fill: string; className?: string }) {
+/** The box of colour of a paint, or side by side those of a mix. A saved scheme can hold a paint that is gone: its place stays empty. */
+export function PaintSwatch({ paints, className }: { paints: (Paint | undefined)[]; className?: string }) {
+  const hexes = paints.map((p) => p?.hex ?? 'transparent');
+  const fill = paints.length === 1 ? paintFill(paints[0]) : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`;
   return <span className={cx('kt-swatch', className)} style={{ background: fill }} aria-hidden="true" />;
 }
 
 type StepPaints = Pick<PaintStep, 'paintId' | 'mix'>;
 
-/** The colour of a step's paint, or side by side those of a mix. */
+/** The colour of a step's paint, or those of its mix. */
 export function StepSwatch({ step, className }: { step: StepPaints; className?: string }) {
-  const paints = paintsOf(step).map(paintById);
-  const hexes = paints.map((p) => p?.hex ?? 'transparent');
-  return <Swatch className={className} fill={paints.length === 1 ? paintFill(paints[0]) : `linear-gradient(90deg, ${hexes.map((h, i) => `${h} ${(i / hexes.length) * 100}% ${((i + 1) / hexes.length) * 100}%`).join(', ')})`} />;
+  return <PaintSwatch paints={paintsOf(step).map(paintById)} className={className} />;
 }
 
 /** "Mephiston Red + Abaddon Black", each with its range; with `kind` also the type where it matters, with `tags` always. */
@@ -309,7 +310,7 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
       <div className="kt-paints p-1">
         {found.slice(0, limit).map((p) => (
           <button key={p.id} type="button" className={cx('kt-plain kt-paint', picked.includes(p.id) && 'kt-picked')} title={`${verb} ${p.name}`} onClick={() => onPick(p)}>
-            <Swatch fill={paintFill(p)} />
+            <PaintSwatch paints={[p]} />
             <span><strong>{p.name}</strong><br /><PaintTags paint={p} /></span>
           </button>
         ))}
@@ -329,7 +330,7 @@ export function PaintPicker(props: { title: string; onPick: (p: Paint) => void; 
       footer={added && (
         <>
           <span className="flex-grow-1 d-flex flex-wrap align-items-center gap-1" role="status">
-            {added.length ? <>Added: {added.map((id, i) => <Swatch key={i} fill={paintFill(paintById(id))} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
+            {added.length ? <>Added: {added.map((id, i) => <PaintSwatch key={i} paints={[paintById(id)]} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
           </span>
           <Button kind="primary" onClick={props.onClose}>Done</Button>
         </>
@@ -373,7 +374,7 @@ export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Pain
 export function PaintHead({ paint, children }: { paint: Paint; children?: ReactNode }) {
   return (
     <div className="d-flex align-items-center gap-2 p-1">
-      <Swatch fill={paintFill(paint)} className="kt-large" />
+      <PaintSwatch paints={[paint]} className="kt-large" />
       <div><strong>{paint.name}</strong> <span className="small greytext">{paint.hex.toUpperCase()}</span><br /><PaintTags paint={paint} />{children}</div>
     </div>
   );
