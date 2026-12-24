@@ -11,17 +11,19 @@ import { diff, dump } from './store.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-/** Waits until the offline worker of the page is installed and in charge, and no other one is on its way. */
-async function workerReady(page, { control = true, timeout = 60_000 } = {}) {
-  const state = () => page.read(`(async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? { active: r.active?.state, coming: (r.installing ?? r.waiting)?.state, control: !!navigator.serviceWorker.controller } : {}; })()`);
+/**
+ * Waits until the offline worker of the page is installed and in charge, and no other one is on its way. `asked(path)` tells
+ * whether the browser has asked the server for the worker's file since the page opened: it does so once, about two seconds later.
+ */
+async function workerReady(page, { control = true, patience = 45, asked = () => true } = {}) {
+  const state = () => page.read(`(async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? { script: (r.active ?? r.installing ?? r.waiting)?.scriptURL, active: r.active?.state, coming: (r.installing ?? r.waiting)?.state, control: !!navigator.serviceWorker.controller } : {}; })()`);
   const start = performance.now();
   for (let s, calm = 0; ;) {
     s = await state();
-    // Twice in a row, half a second apart: the browser looks for a new worker a moment after the page has opened
-    calm = s.active === 'activated' && !s.coming && (s.control || !control) ? calm + 1 : 0;
+    calm = s.active === 'activated' && !s.coming && (s.control || !control) && asked(new URL(s.script).pathname) ? calm + 1 : 0;
     if (calm === 3) return;
     if (s.coming === 'installed' && performance.now() - start > 10_000) return s;
-    if (performance.now() - start > timeout) throw new Error(`The offline worker did not take charge of ${page.address}: ${s.active || s.coming ? JSON.stringify(s) : 'the page has none, so this is no test of an update'}`);
+    if (performance.now() - start > patience * 1000) throw new Error(`The offline worker did not take charge of ${page.address}: ${s.active || s.coming ? JSON.stringify(s) : 'the page has none, so this is no test of an update'}${s.script && !asked(new URL(s.script).pathname) ? '; the browser never asked for its file again' : ''}`);
     await new Promise((done) => { setTimeout(done, 500); });
   }
 }
@@ -44,8 +46,9 @@ async function answeredBy(page, folders) {
   return { build, files: files.length, byWorker: files.filter((f) => f.worker).length, ...(build === 'MIXED' ? { first, second, neither } : {}), ...(unread.length ? { unread } : {}) };
 }
 
-/** Options: `first`, `second` (folders), `at` (the address), `script` (run in the page to store data), `ignore` (paths of stored data), `size`, `port`, `out`. */
-export async function updatePhone({ first, second, at = 'app/index.html', script, ignore = [], size = '390x844', port = 5743, out = 'update', scratch: label, limits }) {
+/** Options: `first`, `second` (folders), `at` (the address), `script` (run in the page to store data), `ignore` (paths of stored data), `size`, `port`, `out`,
+ * `patience` (how many seconds to wait for an offline worker). */
+export async function updatePhone({ first, second, at = 'app/index.html', script, ignore = [], size = '390x844', port = 5743, out = 'update', patience, scratch: label, limits }) {
   for (const f of [first, second]) if (!f || !existsSync(f)) throw new Error(`There is no folder ${f}`);
   const folder = `${scratch(label)}/out/${out}`;
   const server = await serve(first, port, { next: true });
@@ -57,20 +60,26 @@ export async function updatePhone({ first, second, at = 'app/index.html', script
     const page = await browser.page(readSize(size));
     const address = new URL(at, server.address).href;
     await page.open(address);
-    await workerReady(page, { control: false });
-    await page.open(address);
-    await workerReady(page);
+    await workerReady(page, { control: false, patience });
+    const open = async () => {
+      const from = server.requests.length;
+      await page.open(address);
+      return { patience, asked: (path) => server.requests.slice(from).some((q) => q.path === path) };
+    };
+    // Also here until the browser has looked for a new worker: if it looked only after the swap, the update would come before the first load
+    const ready = await open();
     const loads = [{ load: 'before the update', ...await answeredBy(page, [first, second]), errors: [...page.errors] }];
+    await workerReady(page, ready);
     if (loads[0].build !== 'first') throw new Error(`Before the update the page is not the first folder's: ${loads[0].build}`);
     if (script) { await page.evaluate(script); await page.quiet(); }
     const stored = [(await dump(page))];
     server.swap(second);
     folders.push(server.folder);
     for (const load of ['first load after the update', 'second load after the update']) {
-      await page.open(address);
+      const ready = await open();
       // Told before the wait: a new worker may load the page anew, or take over the files, while it is waited for
       const by = await answeredBy(page, folders);
-      const waiting = await workerReady(page);
+      const waiting = await workerReady(page, ready);
       loads.push({ load, ...by, ...(waiting ? { waiting: 'a new offline worker is installed but waits until every page is closed' } : {}), errors: [...page.errors] });
       stored.push(await dump(page));
       say(`${load}: ${by.build} (${by.files} files, ${by.byWorker} from the offline worker)`);

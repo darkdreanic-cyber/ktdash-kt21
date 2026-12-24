@@ -1,5 +1,6 @@
 // Stops a process that a tool of this folder started, with everything that process started. Never another one.
 //   node stop.mjs <pid>     node stop.mjs --all     node stop.mjs --list
+import { readdirSync, rmSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { cli, end, forget, look, recorded, scratch, withChildren } from './common.mjs';
 
@@ -16,6 +17,14 @@ export async function stop(folder, pid) {
   return { pid, what: entry.what, stopped: list.map((p) => p.pid), ...(root ? {} : { note: 'it had ended already' }) };
 }
 
+/** Removes the throwaway profiles that a cut-off run left behind; those of a running browser stay. */
+export async function sweep(folder) {
+  const { processes } = await look();
+  const old = readdirSync(`${folder}/profiles`).filter((f) => f.startsWith('throwaway-') && !processes.some((p) => p.command.includes(f)));
+  for (const f of old) rmSync(`${folder}/profiles/${f}`, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  return old.length;
+}
+
 /** What is on the list, and whether it still runs. */
 export async function list(folder) {
   const { processes } = await look();
@@ -29,5 +38,5 @@ await cli(import.meta, async (args) => {
   if (!values.all && !positionals.length) throw new Error('Which process? node stop.mjs <pid>, --all or --list');
   const done = [];
   for (const pid of values.all ? recorded(folder).map((e) => e.pid) : positionals.map(Number)) done.push(await stop(folder, pid));
-  return { tool: 'stop', done };
+  return { tool: 'stop', done, ...(values.all ? { profilesRemoved: await sweep(folder) } : {}) };
 });

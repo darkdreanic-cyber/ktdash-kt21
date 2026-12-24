@@ -25,10 +25,10 @@ const listDiff = (a, b) => {
   return { a: without(a, b).join(' | '), b: without(b, a).join(' | ') };
 };
 
-async function visit(page, base, at) {
-  await page.open(new URL(at, base).href);
+async function visit(page, base, at, quiet) {
+  await page.open(new URL(at, base).href, quiet);
   await page.scrollThrough();
-  await page.quiet();
+  await page.quiet(quiet);
   const own = (text) => text.replaceAll(base, '');
   const [text, html, unseen] = await page.read(() => [document.body.innerText, document.documentElement.outerHTML, [...document.images].filter((i) => i.checkVisibility() && i.getClientRects().length && !(i.complete && i.naturalWidth)).map((i) => i.currentSrc || i.src)]);
   if (!text.trim()) throw new Error('the page shows no text at all');
@@ -52,9 +52,10 @@ const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} 
 
 /**
  * Options: `a`, `b` (folders or addresses), `at` (addresses below them), `sizes`, `before` (a script to run before the pages'
- * own), `out` (a name in out/ of the scratch folder for the texts and pictures that differ), `bypass` (default: past the offline worker).
+ * own), `out` (a name in out/ of the scratch folder for the texts and pictures that differ), `bypass` (default: past the offline worker),
+ * `quiet` (see `Page.quiet`), `browser` (one that is open already).
  */
-export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, scratch: label, limits, browser: given }) {
+export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given }) {
   if (!at?.length || !sizes?.length) throw new Error('Nothing to compare: give at least one address (--at) and one window size (--size)');
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
@@ -93,7 +94,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       const both = (act) => Promise.all(sides.map(async ({ page, base }, i) => { try { return await act(page, base); } catch (e) { throw new Error(`on ${'ab'[i]}: ${e.message}`); } }));
       const label = { address, size: w.name };
       try {
-        const look = () => both(async (page, base) => { await page.size(w.width, w.height, w); return visit(page, base, address); });
+        const look = () => both(async (page, base) => { await page.size(w.width, w.height, w); return visit(page, base, address, quiet); });
         const [x, y] = await look();
         report.compared.visits++;
         const file = `${String(report.compared.visits).padStart(3, '0')}-${address.replace(/\W+/g, '-').slice(0, 60)}-${w.width}x${w.height}`;
@@ -128,7 +129,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     }
     // What the visits left in storage. The names of the offline caches change with every release, so they are a kind of their own
     try {
-      const [x, y] = await Promise.all(sides.map(({ page }) => dump(page)));
+      const [x, y] = await Promise.all(sides.map(async ({ page }) => { await page.workerSettled(); return dump(page); }));
       const d = diff(x.data, y.data);
       report.compared.storedValues = d.compared;
       report.stored = x.counts;

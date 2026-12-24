@@ -8,6 +8,8 @@ import { cli, end, forget, isInside, look, record, say, scratch, sleep, stillThe
 /** When a browser may start: at most `processes` Edge processes on the PC and `memory` per cent of its memory promised. Looks again every `every` seconds, for `giveUp` seconds. */
 export const LIMITS = { processes: 40, memory: 75, every: 30, giveUp: 600 };
 const AT_ONCE = 2;
+// The frames and workers of a page. Its offline worker is left out: the browser reports that one itself, and it belongs to no single page
+const BELOW_PAGE = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'service_worker', exclude: true }, {}] };
 const WORLD = 'ktdash-check';
 /** The flags of every start. Without the first three the throwaway profile signs in to the Windows account and syncs with Lawrence's own Edge. */
 const FLAGS = [
@@ -104,7 +106,7 @@ const fromHere = (url) => !/^(https?|wss?):/i.test(url) || new URL(url).hostname
  */
 export async function startEdge({ scratch: label, limits = {}, profile, args = [], measure } = {}) {
   const folder = scratch(label);
-  const dir = profile ?? `${folder}/profiles/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  const dir = profile ?? `${folder}/profiles/throwaway-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   const flag = args.find((a) => /^-+(user-data-dir|profile-directory|remote-debugging|enable-features|disable-features|enable-sync|host-(resolver-)?rules|no-headless|headless)/i.test(a) || !/^--?\w/.test(a));
   if (flag) throw new Error(`The flag ${flag} is not allowed: the profile, the sign-in and the way to the network are set by this tool`);
   if (!isInside(dir, folder)) throw new Error(`The profile ${dir} is not inside the scratch folder ${folder}. A check never touches another profile, least of all Lawrence's own.`);
@@ -242,12 +244,13 @@ class Browser {
       });
       this.workers.set(sessionId, { send, context: browserContextId });
     }
-    const optional = (method, params) => send(method, params).catch(() => { /* this kind of target has no such part */ });
-    await optional('Runtime.enable');
-    await optional('Network.enable');
-    if (owner) await optional('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
-    if ((owner ? [owner] : [...this.pages].filter((p) => p.context === browserContextId)).some((p) => p.rules.length)) await optional('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-    await optional('Runtime.runIfWaitingForDebugger');
+    // Sent in order but not waited for: an offline worker that is held at its start answers only once it runs
+    const optional = (method, params) => { send(method, params).catch(() => { /* this kind of target has no such part */ }); };
+    optional('Runtime.enable');
+    optional('Network.enable');
+    if (owner) optional('Target.setAutoAttach', BELOW_PAGE);
+    if ((owner ? [owner] : [...this.pages].filter((p) => p.context === browserContextId)).some((p) => p.rules.length)) optional('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+    optional('Runtime.runIfWaitingForDebugger');
   }
 
   workers = new Map();
@@ -339,7 +342,7 @@ export class Page {
 
   async prepare() {
     for (const part of ['Page', 'Runtime', 'Log', 'Network']) await this.send(`${part}.enable`);
-    await this.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
+    await this.send('Target.setAutoAttach', BELOW_PAGE);
     await this.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH, worldName: WORLD });
     await this.send('Runtime.runIfWaitingForDebugger');
     this.ready = true;
@@ -498,6 +501,11 @@ export class Page {
       if (performance.now() - start > timeout) throw new Error(`${this.address} did not become quiet in ${timeout / 1000} seconds: ${why}`);
       await sleep(60);
     }
+  }
+
+  /** Waits until no offline worker is being installed (it fills its cache then). Nothing to wait for when the page has none. */
+  workerSettled() {
+    return this.until('(async () => !(await navigator.serviceWorker?.getRegistrations() ?? []).some((r) => r.installing))()', { world: true, timeout: 60_000 });
   }
 
   /** Waits until an expression is true in the page; an error when it does not become true. */

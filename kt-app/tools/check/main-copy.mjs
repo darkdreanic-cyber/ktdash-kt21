@@ -22,7 +22,7 @@ export async function mainCopy(commit, name, { scratch: label, repo = REPO } = {
   mkdirSync(dest, { recursive: true });
   try {
     await git('archive', '--format=tar', `--output=${pack}`, id);
-    await run(join(process.env.SystemRoot ?? 'C:/Windows', 'System32/tar.exe'), ['-xf', pack, '-C', dest]);
+    await run(join(process.env.SystemRoot ?? 'C:/Windows', 'System32/tar.exe'), ['--options', 'hdrcharset=UTF-8', '-xf', pack, '-C', dest]);
   } finally {
     rmSync(pack, { force: true });
   }

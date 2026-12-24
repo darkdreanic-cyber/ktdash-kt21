@@ -140,6 +140,7 @@ await cli(import.meta, async (args) => {
     const page = await browser.page({ width: 390, height: 844, touch: true });
     await page.open(one);
     if (values.script) { await page.evaluate(readFileSync(values.script, 'utf8')); await page.quiet(); }
+    await page.workerSettled();
     const { data, counts } = await dump(page);
     writeFileSync(values.out, JSON.stringify(data, null, 1));
     return { tool: 'store', address: page.at, out: values.out, counts };
