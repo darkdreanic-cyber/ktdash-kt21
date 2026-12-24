@@ -225,4 +225,9 @@ test('kt21 rules: the points corrected against the books stay corrected (WP-24)'
   }
   const incover = check.nodes.incover;
   assert.ok('q' in incover && incover.q.includes('a point where a cover line crosses'));
+  // WP-60: Core Rules, PDF page 144
+  assert.match(words('rule-torrent'), /other valid targets, each within x of the original target and of all the others/);
+  assert.doesNotMatch(words('rule-torrent'), /previous target/);
+  assert.match(words('rule-reap'), /visible to the bearer and within 1" of the bearer or the target/);
+  assert.match(words('rule-splash'), /any other operative visible to the target and within 2" of it/);
 });

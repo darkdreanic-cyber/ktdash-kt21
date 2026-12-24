@@ -134,7 +134,11 @@ export const ACTIONS: RuleSection[] = [
       { key: 'rule-mwx', name: 'MWx', text: ['For each critical hit retained do x mortal wounds to target.'] },
       { key: 'rule-no-cover', name: 'No Cover', text: ['Target can\'t retain autosuccess for [cover], must roll all defence dice.'] },
       { key: 'rule-px', name: 'Px', text: ['Weapon gains [APx|rule-apx] rule if you retain a crit, where x is your weapon\'s Px.'] },
-      { key: 'rule-reap', name: 'Reap x', text: ['For each successful crit strike, inflict [MWx|rule-mwx] on each other enemy within {triangle|1"} of target.'] },
+      {
+        key: 'rule-reap',
+        name: 'Reap x',
+        text: ['For each successful crit strike, inflict [MWx|rule-mwx] on each other enemy visible to the bearer and within {triangle|1"} of the bearer or the target.'],
+      },
       { key: 'rule-relentless', name: 'Relentless', text: ['Can re-roll any or all attack dice.'] },
       { key: 'rule-rending', name: 'Rending', text: ['If you retain any crits retain 1 normal hit as crit too.'] },
       { key: 'rule-rng', name: 'Rng x', text: ['Range limit of the weapon.'] },
@@ -142,7 +146,7 @@ export const ACTIONS: RuleSection[] = [
       {
         key: 'rule-splash',
         name: 'Splash x',
-        text: ['For each crit inflict [MWx|rule-mwx] to the target and any other operative within {circle|2"} of the target.'],
+        text: ['For each crit inflict [MWx|rule-mwx] to the target and any other operative visible to the target and within {circle|2"} of it.'],
         extra: { addOn: 'itd', text: ['Attacks gain [Lethal 5+|rule-lethal].'] },
       },
       { key: 'rule-stun-shoot', name: 'Stun (shoot)', text: ['For each crit subtract 1 from APL of target (max 1 per operative).'] },
@@ -150,7 +154,7 @@ export const ACTIONS: RuleSection[] = [
       {
         key: 'rule-torrent',
         name: 'Torrent x',
-        text: ['Make additional attacks against enemy operatives within x of the previous target.'],
+        text: ['Then you can attack other valid targets, each within x of the original target and of all the others you attack.'],
         extra: { addOn: 'itd', text: ['Attacks gain [Lethal 5+|rule-lethal].'] },
       },
       { key: 'rule-unwieldy', name: 'Unwieldy', text: ['Shooting costs +1 AP, no [Overwatch|action-overwatch].'] },
