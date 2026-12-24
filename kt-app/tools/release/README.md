@@ -9,7 +9,7 @@ It is for the architect session, for a package whose review and second look both
 - **Rehearsal** (as it stands): everything up to and including the build and the checks, in the checkout itself. It prints what it would commit and push, and then puts the checkout back as it was. Nothing is pushed. It takes about a minute.
 - **For real** (with `--publish`): the same, and then the commit, the push and the rest.
 
-While either runs, `main` in this checkout holds a release that is not out yet. Start no worktree from `main` and change nothing in the checkout until it has ended.
+While either runs, `main` in this checkout holds a release that is not out yet. Start no worktree from `main` and change nothing in the checkout until it has ended. The script notices a commit on `main`, another branch checked out, and files changed outside `app/` and `sw.js`. It does **not** notice a file somebody puts into `app/` meanwhile: that would be published as if the build had made it, or cleared away with the build.
 
 ## Example
 
@@ -40,16 +40,16 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 | `--release-name` | Goes after the date in that line, such as `fourteenth release`. Without it the line has the date only |
 | `--commit` | The commit that was reviewed: the branch must be exactly there. Needed with `--publish` |
 | `--trailer` | The last line of the rebuild commit, such as `Co-Authored-By: ...`. Needed with `--publish` |
-| `--worktree` | The worktree the branch is checked out in, removed at the end. Needed with `--publish` when there is one |
-| `--expect-tests` | The number of tests the reviewers saw |
-| `--expect-cache` | The cache name the reviewers saw. The same name means the same files |
+| `--worktree` | The worktree the branch is checked out in, removed at the end. Needed with `--publish` when there is one. A relative path counts from the folder you stand in |
+| `--expect-tests` | The number of tests the reviewers saw. Needed with `--publish`; a rehearsal without it says that nothing was compared |
+| `--expect-cache` | The cache name the reviewers saw. Needed with `--publish`, as above. The same name means the same files in the offline list; it says nothing about files outside it, such as other pictures and maps |
 | `--publish` | For real |
 | `--repo` | The checkout to publish from. Without it: the one this script is in |
 | `--offline` | Skips what needs GitHub (the runs, the live site, and the fetch when origin is on the web) and says so. Together with `--publish` it only works when every remote is a folder on this computer: it is for the test |
 
 ## The steps
 
-1. The checkout is on `main` and clean, `main` is the same as `origin/main`, no other release is under way (a tag `before-...`), the branch is at `--commit`, and nothing that git ignores would be lost in the merge, in the build or with the worktree.
+1. The checkout is on `main` and clean, `main` is the same as `origin/main`, no other release is under way (a tag `before-...`), the branch is at `--commit`, nothing that git ignores would be lost in the merge, in the build or with the worktree, and the worktree is not locked. With `--publish` it also asks `gh` once whether it can read GitHub's runs.
 2. The tag `before-<id>` marks where `main` was.
 3. The reviewed commit is merged with `--no-ff`.
 4. `npm run check`, with the number of tests.
@@ -59,10 +59,10 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 8. Nothing changed outside `app/` and `sw.js`. A rehearsal ends here.
 9. The changelog line and the commit "Rebuild the site for <id>".
 10. A trial push (`--dry-run`) to every remote, then `main` to `origin`, then all branches to `backup` and `disk`.
-11. The GitHub runs `check` and `pages build and deployment` of that commit.
+11. The GitHub runs `check` and `pages build and deployment` of that commit: up to four minutes for both to start, up to twenty for each to end. A lost connection is tried again; a run counts as failed only when GitHub says so.
 12. The live `sw.js` shows the new cache name, within five minutes. A release that changes no published file keeps its cache name, and then only step 11 says that it is out.
 13. The tag, the worktree and the branch (here, on `backup` and on `disk`) are removed.
-14. One line of JSON: `id`, `mode`, `mergeCommit`, `releaseCommit`, `tests`, `cache`, `files`, `links`, `runs`. After a rehearsal `releaseCommit` and `runs` are null, and `mergeCommit` names a commit that is gone again.
+14. One line of JSON: `id`, `mode`, `mergeCommit`, `releaseCommit`, `tests`, `cache`, `files`, `links`, `runs`, `left` (what the tidying left behind, normally nothing). After a rehearsal `releaseCommit` and `runs` are null, and `mergeCommit` names a commit that is gone again.
 
 ## What it never does
 
@@ -76,21 +76,48 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 
 ## When it stops
 
-The last line starts with `STOPPED.` and says why, whether anything was pushed, and how the checkout was left.
+It prints a line that starts with `STOPPED.` and says why, whether anything was pushed, and how the checkout was left.
 
-**Before the push** there is nothing to do but to mend the cause: the checkout is as it was. Ctrl+C counts as such a stop.
+**Before the push** there is nothing to do but to mend the cause: the checkout is as it was, unless the line says otherwise (the two headings below).
+
+**Ctrl+C** ends the tests or the build that is running and stops the script the same way, up to the moment right before the push. Give it a few seconds to put the checkout back. After the push it changes nothing: the script goes on to the end. A script that runs in the background gets no Ctrl+C, and stopping its task is a hard end: see "When the computer or the window went down".
 
 **When it stops after the push** the release is on its way or out, and nothing is undone. The tag `before-<id>` stays until the live site is confirmed, and as long as it is there no other release can start. Read the sentence, look at the runs and the live site, do the steps that are left by hand (the list above), and end with `git tag -d before-<id>`.
 
-**When the computer or the window went down in the middle**, the tag is still there. First ask what is live: `git fetch origin`, then `git rev-parse origin/main before-<id>`. Two times the same commit: nothing was pushed. Look at `git status`: only `app/`, `sw.js` and `CHANGELOG.md` may be changed. Then put the checkout back:
+**When it says `NOT TIDIED UP.`** the release is out, and confirmed unless `--offline` was given; only step 13 is unfinished. The line and `left` in the JSON say what is still there. Most often somebody stands in the worktree's folder or has written something in it. Look at that first, then by hand, as far as it is left:
+
+```
+git worktree remove <worktree>
+git branch -d <branch>
+git push backup --delete <branch>
+git push disk --delete <branch>
+git tag -d before-<id>
+```
+
+### When the computer or the window went down in the middle
+
+The tag is still there. First ask what is live: `git fetch origin`, then `git rev-parse origin/main before-<id>`. Two different commits: it was pushed, so go on as after a stop after the push. Two times the same commit: nothing was pushed. Look at `git status`: only `app/`, `sw.js` and `CHANGELOG.md` may be changed. If anything else is, it is somebody's work: save it first. Then put the checkout back:
 
 ```
 git merge --abort                          # only when git status speaks of a merge
+git reset -q                               # it may have stopped between git add and git commit
 git checkout HEAD -- app sw.js CHANGELOG.md
 git clean -fd app/assets
 git reset --keep before-<id>
 git tag -d before-<id>
 ```
+
+### When the checkout could not be put back
+
+Another git program held the lock for more than ten seconds, or somebody changed a file that would have to go back. The line quotes git's reason. For a file: save that work elsewhere first. For a lock (`index.lock`): wait until no other git program is running in this checkout; only then, if `.git/index.lock` is still there, delete that one file. Then do the steps above, from `git reset -q` on.
+
+### When somebody worked in the checkout meanwhile
+
+The line says what was found: another branch checked out, a commit on `main` that is not the script's, a merge under way, or `main` moved. Nothing was undone, nothing was pushed, and that work is untouched. Ask whose it is first. Then:
+
+- **Another branch is checked out:** `git status`. What is changed in `app/`, `sw.js` and `CHANGELOG.md` is the script's build: `git reset -q`, `git checkout HEAD -- app sw.js CHANGELOG.md`, `git clean -fd app/assets`. Then `git checkout main`, `git reset --keep before-<id>`, `git tag -d before-<id>`.
+- **A commit on `main`:** keep it under a name first, `git branch saved-work main`. Then the steps under "When the computer or the window went down", from `git reset -q` on. The commit goes back onto `main` with `git cherry-pick <commit>`, when its owner wants it there.
+- **A merge, cherry-pick or revert under way:** its owner finishes it or takes it back first; then as above.
 
 ## Taking a release back
 
