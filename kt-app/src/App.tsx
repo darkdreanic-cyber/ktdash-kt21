@@ -11,6 +11,7 @@ import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
 import { Empty, Icon, Loading, PopupHost, cx } from './ui/components/ui.tsx';
+import { navLinks } from './ui/nav.ts';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
 import { HomeScreen } from './ui/screens/Home.tsx';
@@ -27,24 +28,13 @@ const lateScreen = <P,>(load: () => Promise<React.ComponentType<P>>) => lazy<Rea
 const PaintingScreen = lateScreen(() => import('./ui/screens/Painting.tsx').then((m) => m.PaintingScreen));
 const SchemeScreen = lateScreen(() => import('./ui/screens/Scheme.tsx').then((m) => m.SchemeScreen));
 
-const NAV: { page: Page; also?: Page[]; label: string; icon: string }[] = [
-  { page: 'factions', also: ['faction', 'team'], label: 'Factions', icon: 'book-dead' },
-  { page: 'dashboard', label: 'Dashboard', icon: 'dice' },
-  { page: 'rosters', also: ['roster'], label: 'My Rosters', icon: 'users' },
-  { page: 'paint', also: ['scheme'], label: 'Painting', icon: 'palette' },
-  { page: 'maps', label: 'Maps', icon: 'map' },
-  { page: 'rules', label: 'Rules', icon: 'book' },
-  { page: 'dice', label: 'Dice', icon: 'dice-d6' },
-  { page: 'settings', label: 'Settings', icon: 'cogs' },
-];
-
 function Nav({ route }: { route: Route }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [route]);
-  const { edition, page } = route;
+  const { edition } = route;
   const match = useMatch((s) => s.match);
   // The dashboard link goes back to the game you were playing
-  const hrefOf = (p: Page) => pageHref({ edition, page: p, id: p === 'dashboard' && page !== p && match?.edition === edition ? match.id : undefined });
+  const links = navLinks(route, { hosted: HOSTED, root: ROOT, href: pageHref }, match?.edition === edition ? match.id : undefined);
   return (
     <nav className="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
       <a className="navbar-brand" href={HOSTED && edition === 'kt21' ? KTDASH.home : routeHref({ edition, page: 'home' })}>
@@ -62,16 +52,13 @@ function Nav({ route }: { route: Route }) {
       </button>
       <div className={cx('navbar-collapse collapse', open && 'show')} id="navbarNav">
         <ul className="navbar-nav ms-auto">
-          {NAV.map((n) => {
-            const active = n.page === page || !!n.also?.includes(page);
-            return (
-              <li key={n.page} className="nav-item">
-                <a className={cx('nav-link', active && 'active')} aria-current={active ? 'page' : undefined} href={hrefOf(n.page)} onClick={() => setOpen(false)}>
-                  <Icon name={n.icon} />&nbsp;{n.label}
-                </a>
-              </li>
-            );
-          })}
+          {links.map((n) => (
+            <li key={n.key} className="nav-item">
+              <a className={cx('nav-link', n.active && 'active')} aria-current={n.active ? 'page' : undefined} title={n.title} href={n.href} onClick={() => setOpen(false)}>
+                <Icon name={n.icon} />&nbsp;{n.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </nav>
