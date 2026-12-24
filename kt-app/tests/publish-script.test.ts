@@ -123,6 +123,7 @@ function stranger(file, args, cwd) {
   const a = answer(kind);
   appendFileSync(process.env.FAKE_LOG, kind + ' ' + a + '\n');
   if (a === 'error') return fails('no network');
+  if (a.startsWith('raw:')) return says(a.slice(4)); // exit 0, and this text for an answer
   if (kind === 'ask') return says('[]');
   // Only the fields named after --json, as the real gh does
   const fields = args[args.indexOf('--json') + 1]?.split(',') ?? [];
@@ -801,6 +802,29 @@ describe('the publish script', { concurrency: 10 }, () => {
       assert.match(r.err, /was sent to origin, so nothing was taken back and the tag before-WP-90 was kept/);
       assert.equal(git(p.repo, 'tag'), 'before-WP-90');
       assert.ok(existsSync(p.worktree) && git(p.repo, 'rev-parse', BRANCH));
+    }));
+  });
+
+  test('an answer of gh that is not what was asked for is asked again', async () => {
+    const p = await place();
+    const r = await online(p, { list: ['raw:<html>busy</html>', 'both'], watch: ['error'], view: ['raw:<html>busy</html>', 'completed success'] });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.deepEqual(last(r).runs, { check: 11, pages: 12 });
+  });
+
+  test('an answer of gh that stays unreadable ends in a sentence with its reason, never in a stack trace', async () => {
+    const list = /For four minutes GitHub's list of runs could not be read \(the answer of gh was not a list of runs\), so it is not known/;
+    const view = /"check" \(11\) was not seen to end within twenty minutes \(the answer of gh could not be read\)\. It may still pass/;
+    await Promise.all(([
+      ...['raw:<html>busy</html>', 'raw:', 'raw:null', 'raw:{}'].map((a) => [{ list: [a] }, list] as const),
+      ...['raw:<html>busy</html>', 'raw:', 'raw:null', 'raw:{}', 'raw:{"status":"completed"}'].map((a) => [{ watch: ['error'], view: [a] }, view] as const),
+    ]).map(async ([answers, sentence]) => {
+      const p = await place();
+      const r = await online(p, answers as Meanwhile['online']);
+      assert.equal(r.code, 1);
+      assert.match(r.err, sentence, JSON.stringify(answers));
+      assert.doesNotMatch(r.err, /undefined|unexpected|\n +at /);
+      assert.match(r.err, /was sent to origin, so nothing was taken back and the tag before-WP-90 was kept/);
     }));
   });
 

@@ -436,14 +436,22 @@ async function release(argv) {
   }
 
   function gh(...args) { return run('gh', args, { timeout: 60_000 }); }
+  /** The answer of gh as data, when it is what was asked for, or else null: then it counts as not read, and is asked again */
+  function answered(text, fits) {
+    try {
+      const data = JSON.parse(text);
+      return fits(data) ? data : null;
+    } catch { return null; }
+  }
 
   async function waitForRuns(repository, commit) {
     let runs = null, err = null;
     for (const end = Date.now() + 4 * 60 * 1000; ; wait(10)) {
       await look();
       const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,name,headSha');
-      err = r.ok ? null : r.err;
-      if (r.ok) runs = pickRuns(JSON.parse(r.out), commit);
+      const list = r.ok ? answered(r.out, Array.isArray) : null;
+      err = !r.ok ? r.err || 'gh gave no reason' : list ? null : 'the answer of gh was not a list of runs';
+      if (list) runs = pickRuns(list, commit);
       if (runs) break;
       if (Date.now() + 10_000 > end) {
         stop(err ? `For four minutes GitHub's list of runs could not be read (${err}), so it is not known whether the runs passed.`
@@ -457,10 +465,14 @@ async function release(argv) {
         if (run('gh', ['run', 'watch', String(id), '--repo', repository, '--exit-status', '--interval', '10'], { timeout: Math.max(1000, end - Date.now()) }).ok) break;
         // The run failed, or only the watching did: ask what GitHub itself says
         const r = gh('run', 'view', String(id), '--repo', repository, '--json', 'status,conclusion');
-        const { status, conclusion } = r.ok ? JSON.parse(r.out) : {};
-        if (status === 'completed' && conclusion === 'success') break;
-        if (status === 'completed') stop(`${what} did not pass: GitHub calls it "${conclusion}".`);
-        if (Date.now() + 10_000 > end) stop(`${what} was not seen to end within twenty minutes (${r.ok ? `GitHub calls it "${status}"` : `GitHub could not be asked: ${r.err}`}). It may still pass.`);
+        // A run that has ended has a conclusion: without one the answer is not what was asked for
+        const seen = r.ok ? answered(r.out, (v) => Boolean(v?.status && (v.status !== 'completed' || v.conclusion))) : null;
+        if (seen?.status === 'completed' && seen.conclusion === 'success') break;
+        if (seen?.status === 'completed') stop(`${what} did not pass: GitHub calls it "${seen.conclusion}".`);
+        if (Date.now() + 10_000 > end) {
+          const why = !r.ok ? `GitHub could not be asked: ${r.err || 'gh gave no reason'}` : seen ? `GitHub calls it "${seen.status}"` : 'the answer of gh could not be read';
+          stop(`${what} was not seen to end within twenty minutes (${why}). It may still pass.`);
+        }
       }
     }
     return runs;
