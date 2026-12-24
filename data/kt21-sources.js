@@ -4,11 +4,13 @@
    nothing. kt-app/tests/kt21-sources.test.ts holds the form, and names the teams without a line. */
 window.KT21SOURCES = {
  "AEL/COM": "Kill Team: Compendium",
+ "AEL/COR": "Kill Team: Nachmund",
  "AEL/CW": "Kill Team: Compendium",
  "AEL/TRP": "Kill Team: Compendium",
  "CHAOS/CSM": "Kill Team: Compendium",
  "CHAOS/DAEM": "Kill Team: Compendium",
  "CHAOS/DG": "Kill Team: Compendium",
+ "CHAOS/LEG": "Kill Team: Nachmund",
  "CHAOS/TS": "Kill Team: Compendium",
  "CHAOS/WC": "White Dwarf 469",
  "IMP/ECC": "Kill Team: Compendium",

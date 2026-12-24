@@ -17,6 +17,7 @@ const TEXT = read(FILE);
 const BOOKS: string[] = [
   'Kill Team: Chalnath',
   'Kill Team: Compendium',
+  'Kill Team: Nachmund',
   'Kill Team: Octarius',
 ];
 /** A White Dwarf by its issue number, and nothing after it: no month, no page. */
@@ -24,8 +25,8 @@ const ISSUE = /^White Dwarf [1-9]\d\d$/;
 /** The kill teams without a line, in order. It starts with all 52. A key leaves this list in the same edit that writes its row,
  *  after the cover and the first page of the team's rules were seen as pictures. Never change it only to make a test green. */
 const NONE: string[] = [
-  'AEL/BOK', 'AEL/COR', 'AEL/HOTA', 'AEL/MND', 'AEL/VDT',
-  'CHAOS/BLD', 'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/LEG', 'CHAOS/NC',
+  'AEL/BOK', 'AEL/HOTA', 'AEL/MND', 'AEL/VDT',
+  'CHAOS/BLD', 'CHAOS/CULT', 'CHAOS/FELL', 'CHAOS/GPI', 'CHAOS/NC',
   'IMP/AES', 'IMP/ESS', 'IMP/INB', 'IMP/INQ', 'IMP/INTS', 'IMP/KAS', 'IMP/PHO', 'IMP/SCT', 'IMP/SFJ',
   'NEC/HIER',
   'SPEC/ATP',
