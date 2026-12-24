@@ -30,7 +30,7 @@ const NONE: string[] = [
   'NEC/HIER',
   'SPEC/ATP',
   'TAU/FSKB',
-  'TYR/BBRO', 'TYR/WB',
+  'TYR/BBRO',
   'VOT/HKS', 'VOT/HKY',
 ];
 

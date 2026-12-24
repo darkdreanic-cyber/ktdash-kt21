@@ -27,5 +27,6 @@ window.KT21SOURCES = {
  "TAU/HC": "Kill Team: Compendium",
  "TAU/PF": "Kill Team: Chalnath",
  "TYR/BC": "Kill Team: Compendium",
- "TYR/HF": "Kill Team: Compendium"
+ "TYR/HF": "Kill Team: Compendium",
+ "TYR/WB": "White Dwarf 472"
 };
