@@ -200,6 +200,7 @@ async function place(): Promise<Place> {
   await cp(template, dir, { recursive: true });
   const p = { dir, repo: join(dir, 'repo'), log: join(dir, 'log.txt'), worktree: join(dir, 'wt-90') };
   writeFileSync(p.log, '');
+  writeFileSync(`${p.log}.hidden`, '');
   await gitAside(p.repo, 'worktree', 'add', '-q', p.worktree, BRANCH);
   await gitAside(p.repo, 'worktree', 'add', '-q', join(dir, 'wt-91'), OTHER);
   put(p.worktree, { 'node_modules/x.js': '' });
