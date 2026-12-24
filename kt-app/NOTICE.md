@@ -37,6 +37,12 @@ A colour on a screen only comes near a paint. Paint names are trademarks of thei
   in our own words. The photos on them show their painters' models and belong to them.
 - The other recipes name the book or issue they come from. The photos on them come from there, or from the book named under the photo, and belong to Games Workshop.
 
+## Painting words
+
+The meanings on the Painting Words page (`src/data/glossary.ts`) are our own wording. They were written after comparing painting books and guides
+by Games Workshop, by other paint makers and by independent painters, and public pages; where these differ, we took the reading most of them
+share. A few describe how our own recipes use a word. No sentence is quoted from any of them. Product names belong to their makers.
+
 ## Community maps
 
 The Maps page names the maker under each of these maps.

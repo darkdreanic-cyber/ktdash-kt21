@@ -110,5 +110,5 @@ test('painting drawn: the drawings hold what they are there to guard', () => {
   assert.ok(all['scheme paint-that-is-gone, guide'].includes('Unknown paint') && all['My Schemes card recipe-loaded'].includes('Orks: Goffs'));
   assert.ok(all['paint picker'].includes('Add Paints: Skin'));
   // The words of a step are drawn in the order they are saved in
-  assert.ok(draw(Guide, { zones: migrateScheme(structuredClone(SAVED['techniques-in-saved-order'].saved)).zones }).includes('Airbrush + Basecoat: '));
+  assert.ok(draw(Guide, { zones: migrateScheme(structuredClone(SAVED['techniques-in-saved-order'].saved)).zones }).replace(/<[^>]+>/g, '').includes('Airbrush + Basecoat: '));
 });

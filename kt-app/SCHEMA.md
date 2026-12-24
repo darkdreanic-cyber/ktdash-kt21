@@ -97,6 +97,7 @@ The texts of tags that were renamed or split are still read, in schemes of any v
 | Factions, subfactions, kill teams | `src/data/factions.ts` | Its name in the list; kill teams come last, each with the other places whose schemes suit it too. The app sorts them by name |
 | Preset schemes | `src/data/presets/*.ts` | A `preset(...)`, written like a recipe (see `presets/define.ts`) |
 | Example photos | `src/data/presets/photos.ts`, `../img/painting/<preset id>.webp` | A line with the id of the preset, and a credit when the photo is not from the source of the recipe |
+| Painting words | `src/data/glossary.ts` | Not by hand: `node scripts/import/glossary.ts <the owner's painting-glossary.md>` writes it and prints the numbers for `tests/glossary.test.ts`. Which words stand open on the page: `EVERYDAY` in `src/core/glossary.ts`. Which words inside a meaning are links: `LINKS`, in the same file |
 
 - Saved schemes keep the ids of paints, factions, subfactions and recipes (`presetId`): never change one. `tests/fixtures/painting-ids.json` lists every id the version of 24 Dec 2026 had, and those added since, and `tests/saved-schemes.test.ts` fails when one is gone; a new one is added by `node tests/fixtures/painting-freeze.ts` in the commit that adds it. A paint that is no longer sold gets `retired`, it is not removed.
 - A recipe's id is made from its name and the title of its source. To change either, give `preset()` the old id as its last argument: its photo, its entry in `MODEL_GUIDES` and every saved copy go by that id.
