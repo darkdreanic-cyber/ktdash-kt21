@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **24 December 2026, nineteenth release:** Restore Backup now brings back every good roster, game and datacard edit and names the damaged ones it leaves out; before, one bad record stopped the whole file or was stored as it was. A damaged game opens on a page that says so and leads on, a damaged datacard edit is set aside for the kill team's own card, and nothing on your device is changed or deleted.
 - **24 December 2026, eighteenth release:** Nothing changes for visitors. Behind the scenes, one script now publishes a checked package, always in the same order.
 - **23 December 2026, seventeenth release:** Every Kill Team 2021 page now has the same menu, with Names in it. In all three editions the edition buttons, the menu and the Rules search are easier to hit with a finger, and the menu scrolls on a phone held sideways.
 - **23 December 2026, sixteenth release:** The Homebrew faction and its three kill teams (Assassin Execution Force, Space Hulk Veterans, Warpdivers) are off the Kill Team 2021 pages for now. A roster you saved for one of them is kept in My Rosters and in your backups, and says why it cannot be opened.
