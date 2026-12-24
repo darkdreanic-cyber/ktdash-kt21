@@ -35,6 +35,7 @@ SPOOL = OUT / 'spool'  # finished pictures wait here until it is known whether t
 
 _seen: set[tuple[str, str]] = set()
 _open: dict = {}
+_made: dict[str, tuple[str, bool, str]] = {}  # what came out before of the same picture: every book has the same backgrounds
 
 
 def begin(known: list[tuple[str, str]]) -> None:
@@ -142,12 +143,12 @@ def nearest_way(cmyk, seen) -> tuple[bool, float]:
     return off[1] < off[0], min(off)
 
 
-def finished(pdf, page, obj, w: int, h: int):
-    """The picture as it is written, and which way its colour was made."""
+def finished(seen, raw: bytes | None):
+    """The picture as it is written, and which way its colour was made: from pdfium's picture and the stored CMYK JPEG, if it is one."""
     from PIL import Image, ImageChops
-    seen = from_pdfium(pdf, page, obj, w, h)
+    w, h = seen.size
     how, img, alpha = 'pdfium', seen.convert('RGB'), seen.getchannel('A')
-    if raw := cmyk_jpeg(page, obj):
+    if raw:
         try:
             cmyk = Image.open(io.BytesIO(raw))
             cmyk.load()
@@ -199,9 +200,14 @@ def page_job(file: str, source: str, n: int, have: set[int], scans: bool) -> tup
                 if scans and covers(page, m):
                     records.append(about | {'covers_page': True})
                     continue
-                img, how = finished(pdf, page, obj, w, h)
-                digest = hashlib.sha256(f'{img.mode} {w} {h} '.encode() + img.tobytes()).hexdigest()
-                about.update(transparent=img.mode == 'RGBA', colour=how, digest=digest)
+                seen, raw = from_pdfium(pdf, page, obj, w, h), cmyk_jpeg(page, obj)
+                key = hashlib.sha256(f'{w} {h} '.encode() + seen.tobytes() + (raw or b'')).hexdigest()
+                img = None
+                if key not in _made or (source, _made[key][0]) not in _seen:
+                    img, how = finished(seen, raw)
+                    _made[key] = hashlib.sha256(f'{img.mode} {w} {h} '.encode() + img.tobytes()).hexdigest(), img.mode == 'RGBA', how
+                digest, clear, how = _made[key]
+                about.update(transparent=clear, colour=how, digest=digest)
                 if (source, digest) not in _seen:
                     waiting = SPOOL / f'{digest}-{os.getpid()}.png'
                     part = waiting.with_suffix('.part')
@@ -243,7 +249,7 @@ def draw_sheets(folder: str, name: str, items: list[tuple[str, list[str]]]) -> i
             (end if late else first).append((img, lines))
     cells = first + end
     font, head = ImageFont.load_default(13), ImageFont.load_default(20)
-    high = CELL + 54
+    high = CELL + 72
     sheets = [cells[i:i + PER_SHEET] for i in range(0, len(cells), PER_SHEET)]
     for k, some in enumerate(sheets, 1):
         sheet = Image.new('RGB', (ACROSS * CELL, 40 + -(-len(some) // ACROSS) * high), (128, 128, 128))
