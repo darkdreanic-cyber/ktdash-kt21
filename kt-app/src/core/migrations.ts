@@ -316,10 +316,9 @@ export function migrateScheme(s: ColourScheme): ColourScheme {
   if (!Object.keys(SOURCE_KINDS).includes(out.source?.kind as string) || !text(out.source?.title)) delete out.source;
   const step = (p: Partial<PaintStep>): PaintStep => {
     const mix = Array.isArray(p.mix) ? p.mix.filter((m) => text(m)) : [];
-    return {
-      id: text(p.id) || uid('step'), paintId: text(p.paintId), ...(mix.length && { mix }),
-      techniques: TECHNIQUES.filter((t) => Array.isArray(p.techniques) && p.techniques.includes(t)), note: text(p.note),
-    };
+    // In the order they were saved: a recipe may name them in another order than the list. A word twice, or one that is no technique, is dropped
+    const techniques = Array.isArray(p.techniques) ? [...new Set(p.techniques)].filter((t) => TECHNIQUES.includes(t)) : [];
+    return { id: text(p.id) || uid('step'), paintId: text(p.paintId), ...(mix.length && { mix }), techniques, note: text(p.note) };
   };
   const zone = (z: Partial<SchemeZone>): SchemeZone => ({
     id: text(z.id) || uid('zone'), name: text(z.name) || 'Zone', steps: uniqueIds(list(z.steps).map(step).filter((p) => p.paintId)), notes: text(z.notes),

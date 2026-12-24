@@ -378,7 +378,7 @@ function ZoneList({ zones }: { zones: { name: string; steps: Pick<PaintStep, 'pa
 }
 
 /** With a topic, only the zones that show it. */
-function PresetCard({ preset: p, suits, topic, actions, onPreview }: { preset: Preset; suits?: string; topic?: Topic; actions: React.ReactNode; onPreview: () => void }) {
+export function PresetCard({ preset: p, suits, topic, actions, onPreview }: { preset: Preset; suits?: string; topic?: Topic; actions: React.ReactNode; onPreview: () => void }) {
   const photo = photoOf(p.id);
   const zones = topic ? zonesOn(p, topic) : p.zones;
   return (
@@ -465,7 +465,7 @@ function MySchemes({ edition }: { edition: Edition }) {
   );
 }
 
-function SchemeCard({ scheme: s, edition, onDetails }: { scheme: ColourScheme; edition: Edition; onDetails: () => void }) {
+export function SchemeCard({ scheme: s, edition, onDetails }: { scheme: ColourScheme; edition: Edition; onDetails: () => void }) {
   const href = schemeHref(edition, s.id);
   return (
     <div className="card darkcard">

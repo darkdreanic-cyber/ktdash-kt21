@@ -6,6 +6,8 @@
 //     ['primary: blue armour', ['Macragge Blue | Basecoat', 'Nuln Oil | Wash / Recess Shade | in the recesses only'], 'Two thin coats.'],
 //     ['Eye lenses', ['Mephiston Red']],
 //   ]),
+//
+// A name or a source that changes keeps its old id, as the last argument: preset('Goffs', [...], { ..., title: '..., pp. 30-32' }, [...], 'goffs-white-dwarf-454-may-2020-pp-30-31')
 import { slug } from '../../core/ids.ts';
 import { TECHNIQUES, ZONES, type PaintStep, type Preset, type SchemeSource, type Technique } from '../../core/paint.ts';
 import { paintNamed } from '../paints/index.ts';
@@ -37,11 +39,12 @@ function zoneName(text: string): string {
   return part ? `${standard} (${part.replace(/ \((.*?)\)/g, ', $1')})` : standard;
 }
 
-/** `name` is what the card shows; it and the source make the id, so two schemes for the same army need different sources. */
-export function preset(name: string, keys: string[], source: SchemeSource, zones: ZoneText[]): Preset {
+/** `name` is what the card shows; it and the source make the id, so two schemes for the same army need different sources.
+ *  `was` is the id the recipe had before its name or source changed: its photo, MODEL_GUIDES and every saved copy go by that id. */
+export function preset(name: string, keys: string[], source: SchemeSource, zones: ZoneText[], was?: string): Preset {
   try {
     return {
-      id: slug(`${name} ${source.kind === 'standard' ? '' : source.title}`), name, for: keys, source,
+      id: was ?? slug(`${name} ${source.kind === 'standard' ? '' : source.title}`), name, for: keys, source,
       zones: zones.map(([zone, steps, notes]) => ({ name: zoneName(zone), steps: steps.map(readStep), notes: notes ?? '' })),
     };
   } catch (e) {
