@@ -21,7 +21,7 @@ const { PaintingScreen } = await load<{ PaintingScreen: unknown }>('ui/screens/P
 
 /** What scripts/import/glossary.ts printed when it last wrote the data file. */
 const ROWS = 53;
-const SUM = '22b8de68ee329ba9cffd757970c5285150260b874fc464b253ac694bf3290f10';
+const SUM = '02834cc98995274b6c5836a5c77b44ca375cb1428284e69a8560dcc7e3c4ea6f';
 /** Tags the glossary does not explain. A tag is here or has a row, never both. */
 const WITHOUT: Technique[] = [];
 
@@ -51,6 +51,8 @@ test('painting words: every technique tag has a row, or is on the list of tags w
   for (const t of TECHNIQUES) assert.notEqual(wordsFor(GLOSSARY, t).length > 0, WITHOUT.includes(t), `${t}: explained and on the list, or neither`);
   for (const w of EVERYDAY) assert.ok(GLOSSARY.some((r) => r.word === w), `${w} is open on the page and not in the glossary`);
   assert.deepEqual(WITHOUT.filter((t) => !TECHNIQUES.includes(t)), []);
+  assert.deepEqual(wordsFor(GLOSSARY, 'Texture').map((r) => r.word), ['Texture paint']);
+  assert.deepEqual(wordsFor(GLOSSARY, 'Effect').map((r) => r.word), ['Effect', 'Technical paint']);
 });
 
 test('painting words: the script copies, and stops at what it would have to guess', () => {
