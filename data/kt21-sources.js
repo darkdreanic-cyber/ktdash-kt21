@@ -7,6 +7,7 @@ window.KT21SOURCES = {
  "AEL/COR": "Kill Team: Nachmund",
  "AEL/CW": "Kill Team: Compendium",
  "AEL/TRP": "Kill Team: Compendium",
+ "AEL/VDT": "White Dwarf 474",
  "CHAOS/CSM": "Kill Team: Compendium",
  "CHAOS/DAEM": "Kill Team: Compendium",
  "CHAOS/DG": "Kill Team: Compendium",
