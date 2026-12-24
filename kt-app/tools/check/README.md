@@ -10,7 +10,7 @@ Run them from this folder. First, once per shell:
 node env.mjs wp43            makes G:/Claude Code Environment/wt/_scratch/wp43 and prints the lines to set (bash and PowerShell)
 ```
 
-Set what it prints. `KTDASH_CHECK` is how the other tools find your folder; `--scratch <label>` does the same for one command. Environment variables do not last from one Bash call of an agent to the next: save the lines in a file in your scratch folder and load it each time.
+The lines to set come on stderr, not on stdout. Set what it prints. `KTDASH_CHECK` is how the other tools find your folder; `--scratch <label>` does the same for one command. Environment variables do not last from one Bash call of an agent to the next: save the lines in a file in your scratch folder and load it each time.
 
 ## One example per tool
 
@@ -65,14 +65,26 @@ node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/in
 Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds pictures that differed in at most 500 points on the first take and not when taken again; they are saved too, and the progress line says so. Only the number of points counts, not how strongly they differ: 400 points of full red pass as noise, so look at the pictures it saved. More points than that count as a difference, "picture, the first time only". Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
 
 ```text
-node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
+node targets.mjs "<scratch>/after" --against "<scratch>/before" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1024x1366:touch
 ```
-A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
+Finger size and contrast, measured on the first side (the branch) and compared with the older one (`main`). It does not judge: `main` has small targets too, so what counts is what is `new`, `gone` or `changed` under `against`; `unchanged` is a count. Without `--against` it lists what it found on one side, and the exit code is 0 however much that is. Write `:touch` for an iPad: `1024x1366` alone is measured with a mouse, and the site makes controls larger for a finger (`coarse` in `pages` says which it was).
+
+- **Tap places:** the area that answers to a finger, found by asking the browser what lies at a point, so a place made larger by an `::after` counts and one partly under something else does not. `width` and `height` stop at 60 pixels each way from the middle, so 120 means "120 or more". `box` is the drawn box. Under 44 in either is `under44`. A tick box and its label are one control. `covered` names what lies over the middle: often a bar that a visitor can scroll away from, so look.
+- **Contrast:** each piece of text against the colour behind it, half-transparent layers and opacity worked in. The limit is 4.5, and 3 for large text (24 pixels, or 18.66 in bold). Over a picture, a gradient, a filter and the like it is **not measured**, with the reason; it is never guessed.
+- **The same entry** on both sides means: address, window size, kind of element and words. A new class is "changed" only when the size or the contrast is. A new wording shows as one gone and one new. Up to half a pixel is no change, unless it crosses 44.
+- `--script` runs at every address once it is quiet, for a state behind a tap; it must not load another document. `Planning/handoffs/WP-48/kt24-game.js` starts a Kill Team 2024 game from `app/index.html#kt24/rosters`. `--before` runs before the page's own scripts.
+- The last line holds at most 25 entries of each list; all of them are in `<scratch>/out/targets/` (`--out` gives another name): `lists.json`, and every control and text in `a.json` and `b.json`.
+- A page that did not load, has no control or no text, keeps moving, or gives two different answers when measured twice in a row is an error, and the exit code is 2.
 
 ```text
-npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; two to three minutes
+node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
 ```
-It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, commands).
+A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
+
+```text
+npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about three minutes
+```
+It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands).
 
 ## The guard for the PC
 
@@ -91,6 +103,9 @@ Closing a browser ends the processes it started and those with exactly its profi
 - **They are not an iPhone.** They drive Edge with a phone's window and a finger. Safari's drawing, its storage limits, the Home Screen app, the notch, the on-screen keyboard and iOS 16 are not tested by anyone here. `page.before` can take a feature away, which shows how the site copes without it, not how old Safari behaves.
 - `pages.mjs` goes past the offline worker (`--worker` keeps it), does not click, and does not compare what is typed into fields, drawn only after a tap, or inside a closed menu or box, except in the HTML. Every state behind a tap needs a script of your own.
 - A box that scrolls inside a page is pictured only as far as it shows, such as the list on `maps.html`: what is further down in it is compared as text and HTML only.
+- What a page does more than a moment after it went quiet is not seen: wait for it with `page.until` in a script of your own.
+- A data file that differs but shows on no page is not reported by `pages.mjs`: for a package that changes data, compare the files themselves.
+- `targets.mjs` does not see signs drawn by the style sheet or the icon font, words in pictures and in `svg` (listed as not measured), tokens on the map, or any state behind a tap without a script. It finds a control by its tag, its role, `ng-click`, `onclick`, `data-bs-toggle` or the hand of the mouse, not by its click handler: React and some old scripts (`js/rules.js`, `js/maptool.js`) listen higher up. A shadow or an outline of letters is not counted in the contrast. Safari has a way of its own to find what a finger meant, often kinder than this measure.
 - `name.html` makes a new name on every visit, so it always differs from itself.
 - A page that calls a numeric address by WebRTC is neither stopped nor reported. No page of the site uses WebRTC.
 - `store.mjs` gives the names of the offline caches, not their contents.
