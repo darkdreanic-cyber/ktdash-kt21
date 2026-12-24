@@ -1,0 +1,108 @@
+# Check tools
+
+Scripts every builder and reviewer needs, written and tested once. They gather and compare; you judge. Node's built-ins only. Each runs from the command line (the last line of its output, on stdout, is one JSON object; notes go to stderr) and can be imported.
+
+**Exit code:** 0 done, and for a comparison nothing differed; 1 something differed, or an update did not go as it should; 2 it could not do its work or could not look at everything. Read the counts in `compared` before you write "the same".
+
+Run them from this folder. First, once per shell:
+
+```text
+node env.mjs wp43            makes G:/Claude Code Environment/wt/_scratch/wp43 and prints the lines to set (bash and PowerShell)
+```
+
+Set what it prints. `KTDASH_CHECK` is how the other tools find your folder; `--scratch <label>` does the same for one command. Environment variables do not last from one Bash call of an agent to the next: save the lines in a file in your scratch folder and load it each time.
+
+## One example per tool
+
+```text
+node main-copy.mjs ab23501 before              a copy of that commit in <scratch>/before, checked byte for byte
+```
+A commit of `main` holds its built `app/`. A branch holds source only: in its copy run `npm ci` and `npm run build:site` in `kt-app`.
+
+```text
+node serve.mjs "<scratch>/before" 5743         serves until stopped: start it in the background; prints its process id
+node serve.mjs --swap "<scratch>/after" 5743   the same address serves the other folder from now on
+node stop.mjs <pid>                            also --list, and --all to clear up after a run that was cut off
+```
+The port you give is the one it takes: when that is taken it stops and says so, and you give the next free one. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
+The server is strict where the live site is: `Img/a.jpg` does not find `img/a.jpg`. It sends no header about caching.
+
+```text
+node edge.mjs "http://127.0.0.1:5743/app/index.html#kt24" --size 390x844 --picture "<scratch>/out/home.png"
+```
+One look: title, errors, sideways scroll, requests of the page to other hosts. Only addresses on `http://127.0.0.1` are opened. For more, use the driver in a script of your own. With several tabs, `click`, `type`, `key` and `scrollThrough` bring their page to the front first (a tap in a tab behind another never gets an answer); that hides the tab that was in front, which its page can notice. If you send input with `page.send` yourself, call `page.front()` before it.
+
+```js
+import { startEdge } from 'file:///G:/Claude Code Environment/wt/<your worktree>/kt-app/tools/check/edge.mjs';
+const browser = await startEdge();
+try {
+  const page = await browser.page({ width: 390, height: 844, touch: true });
+  await page.bypassWorker();                              // past the offline worker, straight to the server
+  const packs = await page.hold('data/kt24');             // also page.fail(pattern); packs.hits says how many it met
+  await page.open('http://127.0.0.1:5743/app/index.html#kt24/rosters').catch(() => {});  // "Loading..." never ends while held
+  await packs.release();
+  await page.quiet();
+  await page.click("[...document.querySelectorAll('button')].find((b) => /new roster/i.test(b.textContent))"); // a tap; refuses a covered button
+  await page.click('dialog[open] input[type=text]');
+  await page.type('Kasrkin');                             // real key events into what has the focus
+  console.log(await page.evaluate(() => document.title), page.errors, browser.outside);
+  const old = await browser.page({ width: 390, height: 844, touch: true });
+  await old.before('delete Array.prototype.at');          // an old browser: take a feature away
+  await old.open('http://127.0.0.1:5743/app/index.html#kt24/rosters');
+  // const own = await browser.newContext(), then page({ context: own }): storage of its own. End it with browser.closeContext(own): closing its pages is not enough
+} finally { console.log(await browser.close()); }          // the processes it stopped; an error if one is left
+```
+
+```text
+node store.mjs dump "http://127.0.0.1:5743/app/index.html" --out a.json --script fill.js
+node store.mjs diff a.json b.json --ignore "indexedDB/kt-app/tables/*/rows/*/updatedAt"
+```
+In a path `*` is one step, `**` any number. `ignored` lists what your paths hid, `unused` the paths that hid nothing (a slip of the pen).
+
+```text
+node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1366x1024
+```
+Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds pictures that differed in at most 500 points on the first take and not when taken again; they are saved too, and the progress line says so. Only the number of points counts, not how strongly they differ: 400 points of full red pass as noise, so look at the pictures it saved. More points than that count as a difference, "picture, the first time only". Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
+
+```text
+node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
+```
+A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
+
+```text
+npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; two to three minutes
+```
+It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, commands).
+
+## The guard for the PC
+
+The PC froze on 23 December 2026 with about ten agents running browsers. So `edge.mjs` starts nothing while more than 40 Edge processes run or more than 75% of the memory Windows can promise is in use; it looks again every 30 seconds and gives up after ten minutes (`--max-edge`, `--max-memory`, `--give-up`). One start at a time gets through on the whole PC, and one scratch folder never has more than two browsers, whichever script starts them. A browser ends when the script that drives it ends, also when that is cut off. A wait is not a fault: do not raise the limits to get past it. A start with higher limits, or with a look at the PC of your own (`measure`), prints a warning and carries `guard.LOOSENED` in the JSON answer.
+
+Closing a browser ends the processes it started and those with exactly its profile, compared by the full path. A profile of your own (`startEdge({ profile })`) must lie in your scratch folder; a relative name is made a full path first.
+
+## Edge itself and the network
+
+`outside` lists what **pages and workers** asked of other hosts. It does not cover Edge itself, which may call Microsoft on its own at every start; Lawrence has accepted that (decision M61). With only the flags the brief used to prescribe a reviewer saw it open connections to eight addresses, with the first version of this tool to one. That one came from Edge's library for accounts, which does not go through the web engine and so past the host rule; since 24 December 2026 it is turned off by a start flag, and so is the listening for screens to cast to (UDP port 5353). With that, `netstat` showed no connection of any process of the browser, from before its start until after its end (Edge 159). An update of Edge can bring one back, which is no fault: `npm run check:tools` looks with `netstat` and names what it saw under `edgeItself`.
+
+## What these tools do not do
+
+- **They do not judge.** A difference may be what the package asked for; "no difference" covers only the addresses, sizes and states you gave.
+- **They do not replace a look by eye.** Two builds can be equally wrong.
+- **They are not an iPhone.** They drive Edge with a phone's window and a finger. Safari's drawing, its storage limits, the Home Screen app, the notch, the on-screen keyboard and iOS 16 are not tested by anyone here. `page.before` can take a feature away, which shows how the site copes without it, not how old Safari behaves.
+- `pages.mjs` goes past the offline worker (`--worker` keeps it), does not click, and does not compare what is typed into fields, drawn only after a tap, or inside a closed menu or box, except in the HTML. Every state behind a tap needs a script of your own.
+- A box that scrolls inside a page is pictured only as far as it shows, such as the list on `maps.html`: what is further down in it is compared as text and HTML only.
+- `name.html` makes a new name on every visit, so it always differs from itself.
+- A page that calls a numeric address by WebRTC is neither stopped nor reported. No page of the site uses WebRTC.
+- `store.mjs` gives the names of the offline caches, not their contents.
+- `hold` and `fail` meet only requests that go to the network: a file the offline worker already has is not one. `hits: 0` means the rule did nothing.
+- They look for a signed-in account when the browser starts, while it runs and when it closes. Edge writes the file that would show it only after some ten seconds or at the end, so a short run is known to be clean only once it has closed.
+
+## Why it is done this way
+
+The scripts of 23 December did some things in several ways. Chosen here:
+
+- **A private pipe to Edge**, not a debugging port: no port to collide on, and Edge ends with its driver.
+- **Every picture point counts**, no tolerance. A picture that differs is taken again after opening the page afresh, up to twice; if the two sides then match it is listed under `noise`, or as a difference of its own kind when it was more than 500 points. The pages do not get a fixed clock or fixed random numbers: give `--before` a script for that when a page needs it.
+- **Only Vite's letters in built file names are levelled** (`assets/index-DRgxyD_L.js`). Some earlier scripts also levelled times, ids and spaces, which hides real differences.
+- **Quiet means** complete, fonts there, no request under way, nothing changing for 0.4 seconds and no "Loading ..." line. When that does not come it is an error, not a guess.
+- **Stored data is read whole**, every database and kind of value, in a script world the page cannot reach. Earlier dumps named the tables they knew.
