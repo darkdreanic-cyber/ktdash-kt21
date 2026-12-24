@@ -15,6 +15,8 @@ The paint lists in `src/data/paints/` were put together from:
   numbers, none of his pictures. Two Thin Coats, P3, Ionic, the TTCombat washes, Speedpaint, Xpress Color, Quick Gen and Deep Shade come from him alone.
   His dark tones are lightened a little and all are slightly less strong, as measured paint asks for; Citadel's pots, dry and Contrast paints and
   part of Quick Gen are halfway between his colour and the older one. Shades and one-coat paints also have the light and the dark tone of his swatch.
+  For each paint on his charts the app also holds how it lies on his plate of raised tiles: how dark the grooves are beside the raised faces, how coarse
+  the grain is, for shades and one-coat paints how far they cover the faces, and for metallics how they shine. Numbers only here too.
 - **Corrections, December 2026**: all ranges were compared with the makers' current charts and pictures, other databases and painted samples.
   Citadel followed Games Workshop's 2026 chart, except where measured paint is closer to the old colour. In the other ranges a colour was
   replaced where the maker and another source agreed against it; a few single paints were set by hand from the maker's pictures. Used for this:
