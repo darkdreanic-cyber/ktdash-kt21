@@ -330,7 +330,9 @@ function install() {
       const why = between ? `a ${veil(between)} with a ground of its own` : strange(l, s, x, y);
       if (why) throw new Not(why);
       // Words that run out of their box: the browser names the box all the same, but its ground ends at its edge
-      if (l !== last && ![...l.getClientRects()].some((b) => b.left <= x && b.right > x && b.top <= y && b.bottom > y)) continue;
+      // A row is painted in its cells, also where a cell spans further down than the row itself
+      const drawn = /^table-(row|header|footer)/.test(s.display) ? list.filter((o) => l.contains(o) && getComputedStyle(o).display === 'table-cell') : [l];
+      if (l !== last && !drawn.flatMap((o) => [...o.getClientRects()]).some((b) => b.left <= x && b.right > x && b.top <= y && b.bottom > y)) continue;
       const c = colour(s.backgroundColor);
       if (!c) throw new Not('a colour that is not plain rgb');
       if (!c.a) continue;

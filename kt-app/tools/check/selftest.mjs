@@ -808,6 +808,7 @@ async function targets(folder, at) {
   put('row-veil', `.in { position: relative } tr { background: #222 } td { position: relative; color: #eee } ${veil('.in::before', 'background: #fff')}`, '<div class="in"><table><tbody><tr><td id="t">P</td></tr></tbody></table></div>');
   put('row-sunk', 'table { position: relative; z-index: 1; isolation: isolate } tr { background: #5e9 } td { position: relative; z-index: -1 }', '<table><tbody><tr><td id="t">Q</td></tr></tbody></table>');
   put('row-plain', 'tr { background: #222 } td { color: #333 }', '<table><tbody><tr><td id="t">R</td></tr></tbody></table>');
+  put('row-span', 'tr:first-child { background: #222 } td { height: 40px; color: #333; vertical-align: bottom }', '<table><tbody><tr><td id="t" rowspan="2">V</td><td></td></tr><tr><td></td></tr></tbody></table>');
   put('contents', '.in { display: contents; opacity: 0.5 } #t { color: #767676 }', '<div class="in"><p id="t">S</p></div>');
   put('no-taps', '.in { position: relative } .none { pointer-events: none !important; position: absolute; inset: 0; background: #222 }', '<div class="in"><p id="t">U</p><div class="none"></div></div>');
   // Words that wrap run out of a box of fixed height, and stand on what is behind it
@@ -873,6 +874,7 @@ async function targets(folder, at) {
     ['a cell taken out of the plain order, something between it and its coloured row: not measured', 'row-veil', ['P: a row of a table that may lie apart from its cell']],
     ['a cell sunk behind its coloured row: not measured', 'row-sunk', ['Q: a row of a table that may lie apart from its cell']],
     ['a plain cell in a coloured row: the ground of the row', 'row-plain', ['R: 1.26']],
+    ['a cell that spans further down than its coloured row: the ground of the row', 'row-span', ['V: 1.26']],
     ['nothing about good text in a box that is not drawn itself, whatever its opacity', 'contents', []],
     ['text under a box that a page keeps from taps with !important: covered', 'no-taps', ['U: covered']],
     ['words that run out of their own box: the ground behind it', 'out-of-own', ['Words here: 1.26']],
