@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **25 December 2026, thirty-ninth release:** Kill Team 2024: two cards of the Hernkyn Yaegirs are now spelt as printed, Yaegir Theyn and Yaegir Riflekyn, so a search for "yaegir" in a roster finds all eight. Saved rosters keep everything they hold; a game already started and a card you edited yourself keep the old spelling.
 - **24 December 2026, thirty-eighth release:** Kill Team 2021: in a roster made before 23 December, the Ork Spanner and the Neophyte Hybrid Leader now show the right Wounds on the Dashboard without a tap, and are no longer marked injured by mistake. If you used such a roster since the evening of 24 December, or the operative has the honour Resilient, check its Wounds once and tap plus or minus if they are wrong.
 - **24 December 2026, thirty-seventh release:** Kill Team 2021 Rules: Fly, Stun in a fight, Inv. Save, APx, Barrage and Limited now say what the book says, and the boxes for Barrage and Limited on the old cards have new words too. The ticks for sets of rules stand under "Extra rules" in all three editions, the 2018 and 2024 pages say that their sets are on until you untick them, and your own ticks stay as they were.
 - **24 December 2026, thirty-sixth release:** Nothing changes for visitors. Behind the scenes, a new tool collects the pictures from the free rule PDFs, so that photographs of miniatures can be chosen for the factions.
