@@ -6,6 +6,8 @@
 // - lore of operatives and fire teams (their `description`): no page of KTDash shows it. That of kill teams and factions is read.
 // - opseq, wepseq, eqseq, tacopseq and the seq of factions and fire teams: the pages use the order of the lists, and so does this.
 //   opseq even contradicts it in places. A Tac Op's number ("Security 3") is its place among the team's Tac Ops of that archetype.
+// - oldW: the Wounds of a corrected card on 23 December 2026, for rosters saved before that day (settleWounds in ../js/app.js). The app
+//   has no such rosters: a game in progress does not move into it (M34).
 // - captures, bookOrder: about how the file was made.
 // - setaside: the names of kill teams taken off the site for now (kt21-set-aside.json), for the old roster list. The app has none of them.
 // - edition: always kt21. ploytype: the list a ploy is in says it. profileid: nothing refers to it. eqvar3, eqvar4: always empty.
