@@ -51,6 +51,16 @@ addEventListener('fetch', (e) => { if (new URL(e.request.url).origin === locatio
   'extra.js': '',
 };
 
+// Rows that grow only when they come into the window: a place measured once, before they grew, is a row or four too high
+const LATE = `<!doctype html><meta name="viewport" content="width=device-width"><title>Late</title><link rel="icon" href="data:,"><style>body{margin:0}.row{display:block;width:100%;height:52px;overflow-anchor:none}#list{overflow-anchor:none}.row.big{height:90px}</style>
+<p id="said">none</p><div id="list"></div><script>const see=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting)e.target.classList.add('big')});for(let n=0;n<450;n++){const b=document.createElement('button');b.className='row';b.id='r'+n;b.textContent='Row '+n;b.onclick=()=>{said.textContent=(said.textContent==='none'?'':said.textContent+',')+n};list.append(b);see.observe(b)}</script>`;
+const PLAIN = '<!doctype html><meta name="viewport" content="width=device-width"><title>Tap</title><link rel="icon" href="data:,">';
+// Never stands still: at an even speed, because with the usual easing it rests long enough at each turn to be tapped
+const MOVING = `${PLAIN}<style>@keyframes go { from { transform: translateX(0) } to { transform: translateX(150px) } } #t { animation: go 1s linear infinite alternate }</style><button id="t">Moving</button>`;
+// Another button takes its place as soon as a finger comes down
+const SWAP = `${PLAIN}<button id="t" style="width:200px;height:60px">First</button><script>document.querySelector('#t').addEventListener('pointerdown', (e) => { const u = document.createElement('button'); u.textContent = 'Other'; u.style.cssText = 'width:200px;height:60px'; e.target.replaceWith(u); })</script>`;
+const DEAD = `${PLAIN}<button id="t" disabled style="width:200px;height:60px">Off</button><p><a id="away" href="two.html" style="display:inline-block;height:60px">Away</a></p>`;
+
 /** Writes the site, with changes: { file: [text, new text] } or { file: whole text } or { file: null }. */
 function build(folder, changes = {}) {
   for (const [name, text] of Object.entries(SITE)) {
@@ -592,9 +602,47 @@ async function driver(folder, at) {
       await page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div id=\"over\" style=\"position:fixed;inset:0\"></div>')");
       await refuses(() => page.click('#go'), /something lies over it: <div id="over"/);
       await refuses(() => page.click('#none'), /it is not there/);
+      await page.evaluate("document.body.insertAdjacentHTML('beforeend', '<button id=\"gone\" style=\"display:none\">x</button>')");
+      await refuses(() => page.click('#gone'), /it is not visible/);
       await page.evaluate('setTimeout(() => { window.sure = confirm("Sure?"); }, 0)');
       assert.equal(await page.until("window.sure === undefined ? '' : String(sure)"), 'true');
       assert.deepEqual(page.dialogs, ['Sure?']);
+    });
+    await check('edge.mjs: a click hits the row asked for and gives its words back, refuses what keeps moving, names a wrong hit, says when no click was seen, and leaves nothing behind', async () => {
+      for (const [name, text] of [['late', LATE], ['moving', MOVING], ['swap', SWAP], ['off', DEAD]]) writeFileSync(`${site}/${name}.html`, text);
+      const p = await browser.page({ context: await browser.newContext() });
+      const left = async () => assert.equal(await p.evaluate("Symbol.for('ktdash-check') in globalThis"), false, 'the mark of click is still there');
+      const heard = async (act) => {
+        const lines = [];
+        const { error } = console;
+        console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+        try { return [await act(), lines]; } finally { console.error = error; }
+      };
+      for (const size of ['390x844', '1366x1024']) {
+        await p.size(...Object.values(readSize(size)).slice(0, 2), readSize(size));
+        for (const n of [40, 250, 444]) {
+          await p.open(`${server.address}late.html`);
+          assert.equal(await p.click(n === 250 ? () => document.querySelector('#r250') : `#r${n}`), `Row ${n}`, size);
+          assert.equal(await p.evaluate("document.querySelector('#said').textContent"), String(n), size);
+          await left();
+        }
+      }
+      await p.size(390, 844, readSize('390x844'));
+      await p.open(`${server.address}moving.html`);
+      await refuses(() => p.click('#t'), /it keeps moving/);
+      await left();
+      await p.open(`${server.address}swap.html`);
+      await refuses(() => p.click('#t'), /Clicked something else than #t: "Other"/);
+      await left();
+      await p.open(`${server.address}off.html`);
+      const [off, lines] = await heard(() => p.click('#t'));
+      assert.equal(off, undefined);
+      assert(lines.includes('No click was seen on #t: not known whether it was hit. Look at the page.'), lines.join('\n'));
+      await left();
+      await p.click('#away');
+      await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
+      await left();
+      await browser.closeContext(p.context);
     });
     await check('edge.mjs: a tap, a key and a scroll in a tab that lies behind another one', async () => {
       // Both in one window: opening the second hides the first. Without an answer in 20 seconds it hangs, as it did before
