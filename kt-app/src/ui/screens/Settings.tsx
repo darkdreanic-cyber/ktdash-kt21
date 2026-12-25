@@ -263,7 +263,8 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
             <p className="pt-3">
               The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app">KTDash</a>. The KT18 data comes from the BattleScribe
               catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads and its books, the other portraits from
-              KTDash. Operatives without a picture of their own show the closest one. The paint colours are approximations, most of them measured
+              KTDash. The pictures of Imperium, Orks and Necrons are photos from Games Workshop's Novitiates and Wrecka Krew team rules and its
+              Joint Ops: Tomb World mission pack. Operatives without a picture of their own show the closest one. The paint colours are approximations, most of them measured
               from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}
               <a href="https://github.com/paintcommons/catalog">Paint Commons</a>, <a href="https://github.com/s10-steve/paintdex">Paintdex</a> and{' '}
               <a href="https://github.com/alexparlett/hobby-desk-data">Hobby Desk</a> by Alex Parlett (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,

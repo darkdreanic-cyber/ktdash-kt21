@@ -58,10 +58,25 @@ schemes, and a library of about 3,100 paints from 18 ranges. The factions, paint
 The pictures are in `../img/portraits/`:
 
 - `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads.
+- `MINIS/factions/`: the pictures of three factions, for all editions, from the same downloads. Cut with `tools/books/site_picture.py`; the table is below.
 - `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
 - the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
 
-KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative at another picture.
+KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative, or a faction (`IMP/IMP`), at another picture.
+
+| Faction | `MINIS/factions/` | PDF (its name begins with) | Page, picture | Frame (x, y, width, height) |
+| --- | --- | --- | --- | --- |
+| IMP | `imperium-novitiates.jpg` | `eng_28-10_kill_team_team_rules_novitiates` | 12, 2 | 480,700,1200,800 |
+| ORK | `orks-wrecka-krew.jpg` | `eng_17-06_kill_team_team_rules_wrecka_krew` | 9, 3 | 8,150,938,625 |
+| NEC | `necrons-tomb-world.jpg` | `eng_19-11_kt_mission_pack_tomb_world` | 5, 5 | 420,604,900,600 |
+
+To go back to the painted pictures (`IMP/IMP.jpg`, `ORK/ORK.jpg`, `NEC/NEC.jpg`, kept for this), for one faction or all three: put its line in
+`portraits.json` back, run `npm run import -- --portraits ../img --out ../data` (it sets a new date, without which no device fetches the packs
+again), take its entry out of `portraitRenames`, and change the credits (`../about.html`, `src/ui/screens/Settings.tsx`) and the tests with it.
+
+Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
+new pictures. After a revert, first `git checkout <the commit before the revert> -- data/kt18-battlescribe.json data/kt24-ktdash.json data/index.json`
+in the repository's root, then run the import with the old lines in `portraits.json`. Both dates in `../data/index.json` must be later than the published ones.
 
 ### Maps and terrain
 
