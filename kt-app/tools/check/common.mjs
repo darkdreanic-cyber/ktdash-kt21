@@ -142,7 +142,7 @@ export function words(command) {
 
 /** The profile an Edge process was started with, whole; nothing when its command line names none. */
 export const profileOf = (command) => words(command).findLast((w) => /^(--?|\/)user-data-dir=/i.test(w))?.replace(/^.*?=/, '');
-const plain = (path) => slashes(resolve(path)).toLowerCase().replace(/\/+$/, '');
+export const plain = (path) => slashes(resolve(path)).toLowerCase().replace(/\/+$/, '');
 
 /**
  * The processes of one browser: what it started, and every other that was started with exactly its profile. Both paths must be

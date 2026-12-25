@@ -363,6 +363,36 @@ async function guard(folder) {
     assert.match(loosened(readLimits({ processes: 1e9, memory: 76 }), () => {}).join('; '), /up to 1000000000 Edge processes instead of 40; up to 76% of the memory instead of 75%; the PC was looked at by a function of the caller/);
   });
 
+  await check('the guard says how many of the Edge processes are of this scratch folder, and how many of others', async () => {
+    const own = `${folder}/profiles/own`;
+    const edge = (pid, parent, command) => ({ pid, parent, started: '5', name: 'msedge.exe', command: `"C:\\msedge.exe" ${command}` });
+    const profile = (dir) => `"--user-data-dir=${dir}"`;
+    const processes = [
+      // 30 of this folder: one browser with a profile in it and its 29 children, which name none
+      edge(100, 1, profile(own)), ...Array.from({ length: 29 }, (_, i) => edge(101 + i, 100, '--type=renderer')),
+      // 20 of others: folders whose names begin like this one, one that names no profile, one a relative one, one of another program
+      ...Array.from({ length: 10 }, (_, i) => edge(200 + i, 1, profile(`${folder}b/profiles/x`))),
+      ...Array.from({ length: 8 }, (_, i) => edge(300 + i, 1, profile(`G:/elsewhere/${i}`))),
+      edge(400, 1, ''), edge(401, 1, '--user-data-dir=profiles/own'),
+      { pid: 500, parent: 100, started: '5', name: 'node.exe', command: '' },
+    ];
+    const gate = `selftest-counts-${process.pid}`;
+    const look = async () => ({ browsers: 50, memory: 10, processes });
+    const lines = [];
+    const { error } = console;
+    console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+    let said;
+    try { said = await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, look, gate, folder), /No browser was started/); } finally { console.error = error; }
+    const counted = 'Edge processes: 30 of this scratch folder, 20 of others.';
+    assert(said.endsWith(`see what is running. ${counted}`), said);
+    assert.match(lines[0], new RegExp(`^Waiting 0\\.05 seconds: 50 Edge processes are running \\(the limit is 40\\)\\. ${counted.replace('.', '\\.')}$`));
+    const room = await waitForRoom({ processes: 50 }, look, gate, folder);
+    await room.release();
+    assert.deepEqual([room.own, room.others], [30, 20]);
+    // Left out without a folder, and with a look that holds no processes
+    for (const [measured, from] of [[look, undefined], [async () => ({ browsers: 50, memory: 10 }), folder]]) assert(!/scratch folder/.test(await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, measured, gate, from), /No browser was started/)));
+  });
+
   await check('closing a browser means its own processes and no other, told by the whole profile path', () => {
     // Made-up processes, and only the list of what would be ended: nothing is ended here, whatever the answer is
     const edge = (pid, parent, profile, started = '5') => ({ pid, parent, started, name: 'msedge.exe', command: `"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --type=x ${profile}` });

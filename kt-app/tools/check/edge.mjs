@@ -3,7 +3,8 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { browserProcesses, cli, end, forget, isInside, look, real, record, say, scratch, slashes, sleep, stillThere, take } from './common.mjs';
+import { browserProcesses, cli, end, forget, isInside, look, plain, profileOf, real, record, say, scratch, slashes, sleep, stillThere, take, withChildren } from './common.mjs';
+import { isAbsolute } from 'node:path';
 
 /** When a browser may start: at most `processes` Edge processes on the PC and `memory` per cent of its memory promised. Looks again every `every` seconds, for `giveUp` seconds. */
 export const LIMITS = { processes: 40, memory: 75, every: 30, giveUp: 600 };
@@ -49,25 +50,43 @@ export const loosened = (limits, measure = look) => [
 ];
 
 /**
+ * How many of the Edge processes belong to browsers whose profile lies in the scratch folder, with their children, and how
+ * many do not. Nothing when the look holds no processes or no folder is given. The paths are compared as text, with a slash
+ * at the end of the folder, so that `WP-6` does not take the browsers of `WP-63`.
+ */
+function whose(processes, folder) {
+  if (!processes || !folder) return undefined;
+  const edges = processes.filter((p) => p.name.toLowerCase() === 'msedge.exe');
+  const base = `${plain(folder)}/`;
+  const roots = edges.filter((p) => { const at = profileOf(p.command); return at && isAbsolute(at) && plain(at).startsWith(base); });
+  const own = new Set(roots.flatMap((p) => withChildren(p, processes)).filter((p) => p.name.toLowerCase() === 'msedge.exe').map((p) => p.pid));
+  return { own: own.size, others: edges.length - own.size };
+}
+
+/**
  * Waits until the PC has room for a browser and gives back what it saw, with `release()` to call once the browser is up:
  * until then no other start on this PC gets past here, so two starts cannot both count the room the other is about to take.
+ * `gate` is the name of the lock all starts share. `folder` is the scratch folder, to say whose the Edge processes are.
  */
-export async function waitForRoom(limits = {}, measure = look, gate = 'start') {
+export async function waitForRoom(limits = {}, measure = look, gate = 'start', folder) {
   const l = readLimits(limits);
   const start = performance.now();
   for (let looks = 1; ; looks++) {
     const release = await take(gate);
     let why = ['another check is starting its browser'];
     let next = 0.5;
+    let counted = '';
     if (release) {
       try {
-        const { browsers, memory } = await measure();
+        const { browsers, memory, processes } = await measure();
         if (!Number.isFinite(browsers) || !Number.isFinite(memory)) throw new Error('The processes and the memory of this PC could not be read');
         why = [
           ...(browsers > l.processes ? [`${browsers} Edge processes are running (the limit is ${l.processes})`] : []),
           ...(memory > l.memory ? [`${memory}% of the memory Windows can promise is in use (the limit is ${l.memory}%)`] : []),
         ];
-        if (!why.length) return { looks, browsers, memory, waited: Math.round((performance.now() - start) / 1000), release };
+        const edges = whose(processes, folder);
+        if (!why.length) return { looks, browsers, memory, ...edges, waited: Math.round((performance.now() - start) / 1000), release };
+        if (edges) counted = ` Edge processes: ${edges.own} of this scratch folder, ${edges.others} of others.`;
         next = l.every;
       } catch (e) {
         await release();
@@ -75,8 +94,8 @@ export async function waitForRoom(limits = {}, measure = look, gate = 'start') {
       }
       await release();
     }
-    if ((performance.now() - start) / 1000 + next > l.giveUp) throw new Error(`No browser was started: ${why.join(' and ')}, and that did not change in ${l.giveUp} seconds. Try again later, or see what is running.`);
-    if (release) say(`Waiting ${next} seconds: ${why.join(' and ')}.`);
+    if ((performance.now() - start) / 1000 + next > l.giveUp) throw new Error(`No browser was started: ${why.join(' and ')}, and that did not change in ${l.giveUp} seconds. Try again later, or see what is running.${counted}`);
+    if (release) say(`Waiting ${next} seconds: ${why.join(' and ')}.${counted}`);
     await sleep(next * 1000);
   }
 }
@@ -147,10 +166,10 @@ export async function startEdge({ scratch: label, limits = {}, profile, args = [
   const giveBack = await takeSlot(folder, wanted.giveUp);
   let room;
   try {
-    room = await waitForRoom(wanted, measure);
+    room = await waitForRoom(wanted, measure, undefined, folder);
     const loose = loosened(wanted, measure);
     if (loose.length) say(`WARNING: the guard that keeps this PC from freezing is loosened for this browser: ${loose.join('; ')}.`);
-    const guard = { limits: { processes: wanted.processes, memory: wanted.memory }, saw: { processes: room.browsers, memory: room.memory }, waited: room.waited, ...(loose.length ? { LOOSENED: loose } : {}) };
+    const guard = { limits: { processes: wanted.processes, memory: wanted.memory }, saw: { processes: room.browsers, memory: room.memory, ...(room.own === undefined ? {} : { own: room.own, others: room.others }) }, waited: room.waited, ...(loose.length ? { LOOSENED: loose } : {}) };
     mkdirSync(dir, { recursive: true });
     const browser = new Browser({ folder, dir, keep: profile !== undefined, guard, giveBack });
     await browser.start(edge, args);
