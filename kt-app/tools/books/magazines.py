@@ -196,11 +196,17 @@ def make_list(key: str, pages: int, per_issue: int, around: bool, old: bool, sca
     issues = find_issues()
     read_lines = all_read(issues)
     enough = 'pictures' if key in MODELS else 'large'
-    found = []
+    found, left = [], {}
     for issue, lines in read_lines.items():
-        if is_old(issue) and not old or issue in SCANS and not scans:
-            continue
-        found += [(-score(key, lines, i), issue, line['page']) for i, line in enumerate(lines) if key in line.get('names', {}) and (around or line[enough])]
+        for i, line in enumerate(lines):
+            if key not in line.get('names', {}):
+                continue
+            why = 'before 400 (--old)' if is_old(issue) and not old else 'scanned (--scans)' if issue in SCANS and not scans else \
+                f'without a {"large " * (enough == "large")}picture (--around)' if not around and not line[enough] else None
+            if why:
+                left[why] = left.get(why, 0) + 1
+            else:
+                found.append((-score(key, lines, i), issue, line['page']))
     kept: dict[str, list[int]] = {}
     cut: dict[str, dict[str, int]] = {'--per-issue': {}, '--pages': {}}
     for _, issue, page in sorted(found):
@@ -215,7 +221,7 @@ def make_list(key: str, pages: int, per_issue: int, around: bool, old: bool, sca
             beside = {n + d for n in some for d in (-1, 1)} & set(range(1, len(read_lines[issue]) + 1))
             some += sorted(beside - set(some))
     write_json(wanted_file(key), [{'source': issues[i][0], 'book': i, 'path': issues[i][1].as_posix(), 'pages': some} for i, some in kept.items()])
-    print(f'{key}: {len(found)} pages name it, {best} kept' + (f', {sum(map(len, kept.values()))} with those beside them' if around else '') + f', in {len(kept)} issues')
+    print(f'{key}: {len(found) + sum(left.values())} pages name it, ' + ''.join(f'{n} left out as {why}, ' for why, n in left.items()) + f'{best} kept' + (f', {sum(map(len, kept.values()))} with those beside them' if around else '') + f', in {len(kept)} issues')
     for option, by_issue in cut.items():
         if by_issue:
             print(f'cut off by {option}: ' + ', '.join(f'{i} ({n})' for i, n in sorted(by_issue.items())))

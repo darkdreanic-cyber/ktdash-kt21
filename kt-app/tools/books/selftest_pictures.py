@@ -312,6 +312,7 @@ def magazines() -> None:
 
     got = [make_list('VOT', *x) for x in ((), ('--around',), ('--old',), ('--scans',))]
     check('a list: best page first, without pages that hold no large picture', got[0] == {'wd-401': [2, 3], 'wd-400': [2]}, (got[0], said_now))
+    check('a list says how many pages name it, and why some are left out', '6 pages name it, 1 left out as without a large picture (--around), 1 left out as scanned (--scans), 1 left out as before 400 (--old), 3 kept' in said_now[0][1], said_now[0])
     check('--around adds the pages beside, and those without a large picture', got[1] == {'wd-401': [2, 3, 1], 'wd-400': [4, 2, 1, 3, 5]}, got[1])
     check('--old adds the older issues, --scans the scanned ones', got[2] == got[0] | {'wd-284': [1]} and got[3] == got[0] | {'wd-500': [1]}, got[2:])
     got, (code, text) = make_list('VOT', '--per-issue', '1'), said_now[-1]
