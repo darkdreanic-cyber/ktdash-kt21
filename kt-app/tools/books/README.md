@@ -163,6 +163,31 @@ The script was committed first, then run on the data as it was before two packag
 - The gauges other than the circle are mostly not in the text, so a wrong triangle, square or pentagon is `shape not read`, not `differs`.
 - Strike Force Justian and Apprehend the Prisoner have no printed page here. Three replaced teams ("Outdated") have the Compendium only.
 
+## Pictures out of the PDFs: `pictures.py`
+
+Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`.
+
+| Command | What it does |
+|:--|:--|
+| `<py> pictures.py` | Both folders of free PDFs in full (`Kill Team 2024/`, `Warhammer 40,000/`). Stop it at any time and start it again: a second run pulls only what is missing or changed |
+| `<py> pictures.py --only nobz` | Only books with that in their name. The books on J: are looked at only this way; there a picture that covers the page (a scan) is listed, not written |
+| `<py> selftest_pictures.py` | 20 checks in under half a minute, invented pictures only. Run it after any change here |
+
+| In `books-pictures/<source>/<book>/` | What |
+|:--|:--|
+| `p0013-11.png` | PDF page 13, the 11th picture the page draws. Pictures that are left out are counted too, so the number never moves |
+| `pictures.jsonl` | One line for each picture of 300 pixels or more: PDF, sha256, page, number, size, `transparent`, `mirrored` and `turned` (how the page shows it; the PNG is as stored), `colour` (how it was made), `copy_of`. The last line is the book's own, with how many were smaller |
+| `sheet-1.jpg` ... | Every different picture of the book, 50 to a sheet, with page, number and size. `=` names the earlier book that has the file. Near-plain textures and long strips stand at the end; now and then a cropped figure is among them |
+
+`<source>` is `kt24-free` or `wh40k-free`, and `kt18`, `kt21` or `kt24` for a book on J:.
+
+- **Left out:** pictures under 300 pixels on the longer side (counted), and exact copies within a source (listed). Nothing else: not page-sized pictures, some of which are photographs. The counts at the end add up to the pictures found.
+- **The colour trap.** Most of these pictures are CMYK without a profile. Shown without a print profile, blues and greens come out neon; and Pillow turns every CMYK JPEG it opens into its negative, unless it was stored inverted, which these are not. So each is converted with the profile (Coated FOGRA39) both ways, and the one nearer to pdfium's own picture is kept. More than 25 of 255 apart, pdfium's picture is used, and its line says so.
+- **A clear ground is no sign of a photograph.** Painted art and computer-game renders stand in these PDFs cut out in the same way, often sharper than the miniatures. A photograph of a miniature shows its base, or the same model stands with its base on another page.
+- The miniatures were photographed on white, and their half-clear edges hold some of it: a thin pale rim can show on a dark ground. That is in the PDF.
+- Raise `RULE` in it when a picture would now come out otherwise. A PDF replaced under the same name is pulled again by itself, and so are the books with copies of its pictures. The folder of a PDF that is no longer there stays.
+- `KTDASH_PICTURE_SOURCES` and `KTDASH_BOOKS_PICTURES` move the sources and the output, for the self-test.
+
 ## What this text is not
 
 Use this text to find a page and a row, and for a first comparison. It never settles a value: between 1 in 16 (first measurement) and 1 in 27 (second) of the numbers it reads from a picture are not in the page's printed text, mostly print inside pictures and pictograms read as a digit, but some are plain misreadings.
