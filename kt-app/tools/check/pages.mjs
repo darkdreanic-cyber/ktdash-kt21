@@ -1,21 +1,32 @@
 // Compares the same addresses on two builds: visible text, HTML, pictures of the whole page, requests, errors, stored data.
-//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <folder>]
+//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>]
 // <a> and <b> are folders (served for the time of the run) or addresses such as http://127.0.0.1:5743/
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
-import { cli, say, scratch } from './common.mjs';
+import { checkOut, cli, say, scratch } from './common.mjs';
 import { pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { diff, dump } from './store.mjs';
 
-/** The one thing made level: the letters Vite puts into the names of the files it builds (`assets/index-DRgxyD_L.js`). */
+/**
+ * Makes level the letters Vite puts into the names of the files it builds (`assets/index-DRgxyD_L.js`). The address of the
+ * tool's own server, which differs from side to side, is taken out as well (see `visit`).
+ */
 export const level = (html) => html.replace(/(\bassets\/[\w.]+)-[\w-]{8}\.(js|css)\b/g, '$1-*.$2');
 
-/** The most points of a page that may differ on the first take alone and still be called noise of the drawing. The real site gave 32 of some millions. */
+/**
+ * The most points of a whole page that may be called noise of the drawing: those that differ on the first take alone, by
+ * however much, and those that differ on every take by no more than 1 of 255. The real site differs from itself by faint
+ * points: in the comparisons of older packages at most 321 a page, all by 1.
+ */
 export const NOISE = 500;
 
-/** 0: everything was looked at and nothing differs. 1: something differs. 2: something could not be looked at, whatever else was found. */
+/**
+ * 0: everything was looked at and nothing differs but what stands under `noise` and `notes`: read both. A real change by 1 of
+ * 255 on at most NOISE points, such as a small icon, is under `noise` too. 1: something differs. 2: something could not be
+ * looked at, whatever else was found.
+ */
 export const exitCode = (report) => (report.errors.length ? 2 : report.differences.length ? 1 : 0);
 
 /** Where two texts part, with a little before and after it. */
@@ -40,7 +51,7 @@ async function visit(page, base, at, quiet) {
   if (!text.trim()) throw new Error('the page shows no text at all');
   // Errors and requests in the order of their names: which comes first is chance
   return {
-    where: own(page.at), text, html: level(html), pictures: await page.wholePicture(), unseen: [...new Set(unseen.map(own))].sort(),
+    where: own(page.at), text, html: level(own(html)), pictures: await page.wholePicture(), unseen: [...new Set(unseen.map(own))].sort(),
     errors: page.errors.map((e) => level(own(e))).sort(), outside: [...page.outside].sort(),
     refused: [...new Set([...page.requests.values()].filter((r) => r.status >= 400 || (r.failed && r.failed !== 'net::ERR_ABORTED')).map((r) => `${own(r.url)} ${r.status ?? r.failed}`))].sort(),
   };
@@ -54,6 +65,9 @@ const picturesDiff = (a, b) => {
   }
   return parts.length ? parts : undefined;
 };
+const pointsOf = (parts) => parts.reduce((n, f) => n + (f.points ?? Infinity), 0);
+/** Differs by no more than 1 of 255 anywhere, on no more than NOISE points; a part of another size never does. */
+const faint = (parts) => parts.every((p) => !p.size && p.most <= 1) && pointsOf(parts) <= NOISE;
 const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} down: ${p.size}` : `the part from ${p.from} down: ${p.points} points differ in the box ${p.box.join(',')}, by up to ${p.most} of 255`)).join('; ');
 
 /**
@@ -63,6 +77,7 @@ const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} 
  */
 export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given }) {
   if (!at?.length || !sizes?.length) throw new Error('Nothing to compare: give at least one address (--at) and one window size (--size)');
+  checkOut(out);
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
   const servers = [];
@@ -70,11 +85,13 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     compared: { addresses: at.length, sizes: sizes.length, visits: 0, texts: 0, htmls: 0, pictures: 0, storedValues: 0, letters: 0 },
     // Each with its address, its window, its kind and a short piece of both sides
     differences: [],
-    // Pictures that differed in a few points at first (see NOISE) and were the same when taken again
+    // Pictures that differed in a few points at first (see NOISE) and were the same when taken again, and those marked `faint`:
+    // they still differ, but by no more than 1 of 255 (`first` then holds the words of a stronger first take)
     noise: [],
     // What could not be looked at: the comparison is not complete while this holds anything
     errors: [],
-    // What was the same on both sides but deserves a look: pictures that did not load, refused files, errors, requests to other hosts
+    // What deserves a look though it is no difference: pictures that did not load, refused files, errors and requests to other
+    // hosts that were the same on both sides, and the names of the offline caches when they differ but their number does not
     notes: [],
     folder: undefined,
   };
@@ -132,12 +149,20 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
         if (first) {
           let [p, q, d] = [x, y, first];
           for (let again = 0; d && again < 2; again++) { [p, q] = await look(); d = picturesDiff(p.pictures, q.pictures); }
-          for (const [side, v] of [['a', d ? p : x], ['b', d ? q : y]]) for (const { y: from, png } of v.pictures) save(`${file}-${side}${from ? `-from${from}` : ''}.png`, png);
+          const early = pointsOf(first);
+          const still = Boolean(d) && faint(d);
+          // The first take counts when it was large, also if the last one is faint: then its words and its pictures are kept
+          const keepFirst = !d || (still && early > NOISE);
+          for (const [side, v] of [['a', keepFirst ? x : p], ['b', keepFirst ? y : q]]) for (const { y: from, png } of v.pictures) save(`${file}-${side}${from ? `-from${from}` : ''}.png`, png);
           const files = { a: `${file}-a.png`, b: `${file}-b.png` };
-          const points = first.reduce((n, f) => n + (f.points ?? Infinity), 0);
-          if (d) differ('picture', { ...files, what: describe(d) });
-          else if (points > NOISE) differ('picture, the first time only', { ...files, what: describe(first) });
-          else { told.push(`drawing noise (${points} points, gone when taken again)`); report.noise.push({ ...label, points, ...files, what: describe(first) }); }
+          if (d && !still) differ('picture', { ...files, what: describe(d) });
+          else if (early > NOISE) differ('picture, the first time only', { ...files, what: describe(first) });
+          else if (still) {
+            const points = pointsOf(d);
+            const strong = first.some((part) => part.size || part.most > 1) ? describe(first) : undefined;
+            told.push(`faint drawing noise (${points} points by 1 of 255, still there when taken again)${strong ? `, and on the first take ${strong}` : ''}`);
+            report.noise.push({ ...label, faint: true, points, ...files, what: describe(d), ...(strong ? { first: strong } : {}) });
+          } else { told.push(`drawing noise (${early} points, gone when taken again)`); report.noise.push({ ...label, points: early, ...files, what: describe(first) }); }
         }
       } catch (e) {
         report.errors.push({ ...label, error: e.message });
@@ -146,13 +171,20 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       }
       say(`${address} at ${w.name}: ${told.join(', ') || 'no difference'}`);
     }
-    // What the visits left in storage. The names of the offline caches change with every release, so they are a kind of their own
+    // What the visits left in storage. The names of the offline caches change with every release: with the same number of them on
+    // both sides that is told under `notes`, with another number it is a difference of its own kind
     try {
       const [x, y] = await both(async (page) => { await page.workerSettled(); return dump(page); });
       const d = diff(x.data, y.data);
       report.compared.storedValues = d.compared;
       report.stored = x.counts;
-      for (const { path, ...values } of d.differences) report.differences.push({ address: path, size: 'after all visits', kind: path.startsWith('caches') ? 'cache name' : 'stored data', ...values });
+      const names = [x.data.caches, y.data.caches];
+      const renamed = names[0].length === names[1].length;
+      if (renamed && names[0].join('\n') !== names[1].join('\n')) report.notes.push({ address: 'stored data', size: 'after all visits', kind: 'cache name', a: names[0], b: names[1] });
+      for (const { path, ...values } of d.differences) {
+        const cache = path.startsWith('caches');
+        if (!cache || !renamed) report.differences.push({ address: path, size: 'after all visits', kind: cache ? 'cache name' : 'stored data', ...values });
+      }
     } catch (e) { report.errors.push({ address: 'stored data', size: 'after all visits', error: e.message }); }
     // The offline worker is shared by the pages, so its requests and errors cannot be given to one address
     const workers = sides.map(({ page }) => [...new Set(page.workerErrors.map(level))].sort());

@@ -15,6 +15,7 @@ import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { NOISE, comparePages, exitCode, level } from './pages.mjs';
+import { pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { diff, dump } from './store.mjs';
@@ -50,6 +51,16 @@ addEventListener('fetch', (e) => { if (new URL(e.request.url).origin === locatio
   'hidden.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>',
   'extra.js': '',
 };
+
+// Rows that grow only when they come into the window: a place measured once, before they grew, is a row or four too high
+const LATE = `<!doctype html><meta name="viewport" content="width=device-width"><title>Late</title><link rel="icon" href="data:,"><style>body{margin:0}.row{display:block;width:100%;height:52px;overflow-anchor:none}#list{overflow-anchor:none}.row.big{height:90px}</style>
+<p id="said">none</p><div id="list"></div><script>const see=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting)e.target.classList.add('big')});for(let n=0;n<450;n++){const b=document.createElement('button');b.className='row';b.id='r'+n;b.textContent='Row '+n;b.onclick=()=>{said.textContent=(said.textContent==='none'?'':said.textContent+',')+n};list.append(b);see.observe(b)}</script>`;
+const PLAIN = '<!doctype html><meta name="viewport" content="width=device-width"><title>Tap</title><link rel="icon" href="data:,">';
+// Never stands still: at an even speed, because with the usual easing it rests long enough at each turn to be tapped
+const MOVING = `${PLAIN}<style>@keyframes go { from { transform: translateX(0) } to { transform: translateX(150px) } } #t { animation: go 1s linear infinite alternate }</style><button id="t">Moving</button>`;
+// Another button takes its place as soon as a finger comes down
+const SWAP = `${PLAIN}<button id="t" style="width:200px;height:60px">First</button><script>document.querySelector('#t').addEventListener('pointerdown', (e) => { const u = document.createElement('button'); u.textContent = 'Other'; u.style.cssText = 'width:200px;height:60px'; e.target.replaceWith(u); })</script>`;
+const DEAD = `${PLAIN}<button id="t" disabled style="width:200px;height:60px">Off</button><p><a id="away" href="two.html" style="display:inline-block;height:60px">Away</a></p>`;
 
 /** Writes the site, with changes: { file: [text, new text] } or { file: whole text } or { file: null }. */
 function build(folder, changes = {}) {
@@ -128,7 +139,9 @@ const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.s
 async function plainTools(folder, at) {
   await check('env.mjs makes the scratch folder on G and refuses drive C and every other place', async () => {
     const env = prepare(folder);
-    for (const v of ['TEMP', 'TMP', 'npm_config_cache']) assert(env.set[v].startsWith(`${folder}/`) && existsSync(env.set[v]), v);
+    for (const v of ['TEMP', 'TMP']) assert(env.set[v].startsWith(`${folder}/`) && existsSync(env.set[v]), v);
+    assert.equal(env.set.npm_config_cache, `${ROOT}/npm-cache`);
+    assert(existsSync(env.set.npm_config_cache));
     assert.equal(env.set.GIT_CEILING_DIRECTORIES, ROOT);
     assert(env.freeGb.C > 0 && env.freeGb.G > 0);
     for (const path of ['C:/check-tools', 'c:\\check-tools', 'C:/Users/Lawrence/AppData/Local/Temp/x']) await refuses(() => prepare(path), /drive C, which is nearly full/);
@@ -137,6 +150,28 @@ async function plainTools(folder, at) {
     const { code, stdout } = await run(process.execPath, [tool('env'), 'C:/check-tools']).catch((e) => e);
     assert.equal(code, 2);
     assert.match(JSON.parse(stdout).error, /drive C/);
+  });
+
+  await check('env.mjs as a command writes env.sh and env.ps1; the file loads, also when the three old lines of the brief write it at the same time', async () => {
+    const own = `${at}/env`;
+    const BASH = 'C:/Program Files/Git/bin/bash.exe';
+    const clean = { ...process.env };
+    for (const k of Object.keys(clean)) if (k === 'KTDASH_CHECK' || /^npm_config_/i.test(k)) delete clean[k];
+    const loaded = async (file) => (await run(BASH, ['-c', '. "$1" && printf "%s|%s|%s" "$KTDASH_CHECK" "$npm_config_cache" "$npm_config_prefer_offline"', 'load', file], { env: clean })).stdout;
+    const r = await command('env', own);
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.answer.files, { sh: `${own}/env.sh`, ps1: `${own}/env.ps1` });
+    const want = `${own}|${ROOT}/npm-cache|true`;
+    assert.equal(await loaded(r.answer.files.sh), want);
+    // The file holds what is printed for bash, in the same order, and nothing else
+    const printed = r.notes.split('\n').filter((l) => l.startsWith('export '));
+    assert.equal(readFileSync(r.answer.files.sh, 'utf8'), `${printed.join('\n')}\n`);
+    assert.match(readFileSync(r.answer.files.ps1, 'utf8'), /^\$env:TEMP = '/);
+    assert.match(r.notes, /Load it in bash: \. ".*env\.sh"/);
+    // The old way of the brief, which other agents still use while this runs
+    const old = 'L="$1"; node "$2" "$1" 2>&1 >/dev/null | grep \'^export\' > "$L/env.sh"; echo \'export npm_config_update_notifier=false npm_config_audit=false npm_config_fund=false\' >> "$L/env.sh"';
+    await run(BASH, ['-c', old, 'old', own, tool('env')], { env: { ...clean, PATH: `${process.env.PATH};${join(process.execPath, '..')}` } });
+    assert.equal(await loaded(`${own}/env.sh`), want);
   });
 
   await check('serve.mjs: types, no word about caching, exact names, nothing from outside, --swap', async () => {
@@ -216,14 +251,30 @@ async function plainTools(folder, at) {
     await git('-c', 'core.autocrlf=false', 'add', '.');
     await git('commit', '-qm', 'one');
     await git('config', 'core.autocrlf', 'false');
+    writeFileSync(`${at}/copy.tar`, 'somebody else\'s file');
     const copy = await mainCopy('HEAD', `${at}/copy`, { scratch: folder, repo });
     assert.equal(copy.files, 2);
+    assert.equal(readFileSync(`${at}/copy.tar`, 'utf8'), 'somebody else\'s file');
+    // From the app's own repository HEAD is main, whatever branch was meant: refused, and nothing made
+    for (const commit of ['HEAD', 'head', '@', 'HEAD~1', 'head^', '@~2', 'HEAD@{0}']) await refuses(() => mainCopy(commit, `${at}/of-head`, { scratch: folder }), /is read in the main checkout, where it is main: give the branch's name or a commit/);
+    assert(!existsSync(`${at}/of-head`));
     await refuses(() => mainCopy('HEAD', `${at}/copy`, { scratch: folder, repo }), /is not empty/);
     await refuses(() => mainCopy('HEAD', `${ROOT}/check-tools-copy`, { scratch: folder, repo }), /not inside the scratch folder/);
     await refuses(() => mainCopy('no-such-commit', `${at}/copy2`, { scratch: folder, repo }), /no-such-commit/);
     // Git set to write Windows line ends: every byte must still be the commit's, so this copy is refused
     await git('config', 'core.autocrlf', 'true');
     await refuses(() => mainCopy('HEAD', `${at}/copy3`, { scratch: folder, repo }), /1 of 2 files differ, such as a\.txt/);
+  });
+
+  await check('--out wants a name, not a path: refused by pages, update and targets before they look at anything', async () => {
+    const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
+    for (const out of ['G:/x', '../x', '/x', 'a\\b', '']) {
+      for (const [name, ...args] of [['pages', one, two, '--at', 'index.html', '--size', '390x844'], ['update', one, two, '--at', 'index.html'], ['targets', one, '--at', 'index.html', '--size', '390x844']]) {
+        const r = await command(name, ...args, `--out=${out}`, '--scratch', folder);
+        assert.deepEqual([r.code, /is not a name for --out/.test(r.answer.error)], [2, true], `${name} ${out}: ${r.answer.error}`);
+      }
+    }
+    await refuses(() => comparePages({ a: one, b: two, at: ['x'], sizes: ['390x844'], out: '..', scratch: folder }), /is not a name for --out/);
   });
 
   await check('store.mjs: diff names every difference by its path, and hides only what it is told to', () => {
@@ -326,6 +377,36 @@ async function guard(folder) {
     assert.deepEqual(loosened(LIMITS), []);
     assert.deepEqual(loosened(readLimits({ processes: 1, memory: 1, every: 1, giveUp: 1 })), []);
     assert.match(loosened(readLimits({ processes: 1e9, memory: 76 }), () => {}).join('; '), /up to 1000000000 Edge processes instead of 40; up to 76% of the memory instead of 75%; the PC was looked at by a function of the caller/);
+  });
+
+  await check('the guard says how many of the Edge processes are of this scratch folder, and how many of others', async () => {
+    const own = `${folder}/profiles/own`;
+    const edge = (pid, parent, command) => ({ pid, parent, started: '5', name: 'msedge.exe', command: `"C:\\msedge.exe" ${command}` });
+    const profile = (dir) => `"--user-data-dir=${dir}"`;
+    const processes = [
+      // 30 of this folder: one browser with a profile in it and its 29 children, which name none
+      edge(100, 1, profile(own)), ...Array.from({ length: 29 }, (_, i) => edge(101 + i, 100, '--type=renderer')),
+      // 20 of others: folders whose names begin like this one, one that names no profile, one a relative one, one of another program
+      ...Array.from({ length: 10 }, (_, i) => edge(200 + i, 1, profile(`${folder}b/profiles/x`))),
+      ...Array.from({ length: 8 }, (_, i) => edge(300 + i, 1, profile(`G:/elsewhere/${i}`))),
+      edge(400, 1, ''), edge(401, 1, '--user-data-dir=profiles/own'),
+      { pid: 500, parent: 100, started: '5', name: 'node.exe', command: '' },
+    ];
+    const gate = `selftest-counts-${process.pid}`;
+    const look = async () => ({ browsers: 50, memory: 10, processes });
+    const lines = [];
+    const { error } = console;
+    console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+    let said;
+    try { said = await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, look, gate, folder), /No browser was started/); } finally { console.error = error; }
+    const counted = 'Edge processes: 30 of this scratch folder, 20 of others.';
+    assert(said.endsWith(`see what is running. ${counted}`), said);
+    assert.match(lines[0], new RegExp(`^Waiting 0\\.05 seconds: 50 Edge processes are running \\(the limit is 40\\)\\. ${counted.replace('.', '\\.')}$`));
+    const room = await waitForRoom({ processes: 50 }, look, gate, folder);
+    await room.release();
+    assert.deepEqual([room.own, room.others], [30, 20]);
+    // Left out without a folder, and with a look that holds no processes
+    for (const [measured, from] of [[look, undefined], [async () => ({ browsers: 50, memory: 10 }), folder]]) assert(!/scratch folder/.test(await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, measured, gate, from), /No browser was started/)));
   });
 
   await check('closing a browser means its own processes and no other, told by the whole profile path', () => {
@@ -482,16 +563,24 @@ async function pages(folder, at) {
       await comes('the processes of the comparisons end', async () => { after = await running(); return after <= before + 1; }).catch((e) => { throw new Error(`${e.message}: ${before} before, ${after} after`); });
       return `${before} processes before, at most ${most}, ${after} after`;
     });
+    // A box of a colour one step from the ground, so it differs by 1 of 255 and no more
+    const box = (width, height, place) => `content: ''; position: absolute; left: 0; ${place}; width: ${width}px; height: ${height}px; background: #111112`;
     const plants = [
       ['one word', { 'index.html': ['Seven', 'Eight'] }, ['text: index.html', 'html: index.html', 'picture: index.html'], (r) => assert.match(r.differences[0].b, /Eight operatives/)],
       ['one attribute nobody sees', { 'index.html': ['"plain"', '"plane"'] }, ['html: index.html'], (r) => assert.match(r.differences[0].b, /data-kind="plane"/)],
-      ['one point in a colour one step away', { 'app/style.css': ['#204060', '#204061'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/)],
+      ['one point in a colour one step away, as faint noise', { 'app/style.css': ['#204060', '#204061'] }, [], (r) => { assert.deepEqual([r.noise.length, r.noise[0].faint, r.noise[0].points, exitCode(r)], [1, true, 1, 0]); assert.match(r.noise[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/); }],
+      ['500 points in a colour one step away, as faint noise', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(250, 2, 'top: 400px')} }`] }, [], (r) => assert.deepEqual([r.noise.map((n) => [n.faint, n.points]), exitCode(r)], [[[true, 500]], 0])],
+      ['one point in a colour two steps away', { 'app/style.css': ['#204060', '#204062'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to 2 of 255/)],
+      ['501 points in a colour one step away', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(167, 3, 'top: 400px')} }`] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /501 points differ in the box [\d,]+, by up to 1 of 255/)],
+      ['300 faint points in each of two parts of a long page', { 'app/long.css': ['#204060 }', `#204060 } #tall::before { ${box(300, 1, 'top: 100px')} } #tall::after { ${box(300, 1, 'top: 4100px')} }`] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 0 down: 300 points .*; the part from 4000 down: 300 points /), 'long.html'],
+      ['another cache name, which is no difference', { 'sw.js': ["'fixture-1'", "'fixture-2'"] }, [], (r) => { assert.deepEqual(r.notes, [{ address: 'stored data', size: 'after all visits', kind: 'cache name', a: ['fixture-1'], b: ['fixture-2'] }]); assert.equal(exitCode(r), 0); }],
+      ['a cache on one side only', { 'sw.js': ['.then(() => clients.claim())', ".then(() => caches.open('extra')).then(() => clients.claim())"] }, ['cache name: caches/0', 'cache name: caches/1'], (r) => assert.equal(exitCode(r), 1)],
       ['a picture file far below the window', { 'low.svg': ['#336699', '#33669a'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /1600 points/)],
       ['one stored value', { 'app/assets/index-AAAA_aaa.js': ["'large'", "'small'"] }, ['stored data: localStorage/settings/size'], (r) => assert.deepEqual([r.differences[0].a, r.differences[0].b], ['"large"', '"small"'])],
       ['one extra key', { 'extra.js': "localStorage.setItem('more', '1')" }, ['stored data: localStorage/more']],
       ['a page one point longer', { 'app/long.css': ['8200px', '8201px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 8000 down: 390x200 against 390x201$/), 'long.html'],
       ['a page shorter by a whole picture', { 'app/long.css': ['8200px', '7990px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /the part from 8000 down: one page is longer$/), 'long.html'],
-      ['one point at the end of a long page', { 'app/long.css': ['#204060', '#214060'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 8000 down: 1 points differ in the box 100,100,100,100, by up to 1 of 255$/), 'long.html'],
+      ['one point at the end of a long page, as faint noise', { 'app/long.css': ['#204060', '#214060'] }, [], (r) => assert.match(r.noise[0].what, /^the part from 8000 down: 1 points differ in the box 100,100,100,100, by up to 1 of 255$/), 'long.html'],
       ['a page that sends the visitor on', { 'two.html': ['</body>', "<script>location.replace('long.html')</script></body>"] }, ['address: two.html', 'text: two.html', 'html: two.html', 'picture: two.html'], (r) => assert.deepEqual([r.differences[0].a, r.differences[0].b], ['two.html', 'long.html']), 'two.html'],
       ['a picture that does not load', { 'low.svg': 'this is no picture' }, ['picture that did not load: index.html', 'picture: index.html'], (r) => assert.equal(r.differences[0].b, 'low.svg')],
       ['an error of the offline worker', { 'sw.js': ["addEventListener('install'", "console.error('worker, oh dear'); addEventListener('install'"] }, ['console error: offline worker'], (r) => assert.equal(r.differences[0].b, 'worker, oh dear')],
@@ -536,6 +625,31 @@ async function pages(folder, at) {
       const long = await compared('#dot { background: #f00 }', 3);
       assert.deepEqual([kinds(long.r), long.r.noise], [['picture: index.html', 'stored data: localStorage/n'], []]);
       assert.match(long.line, /: picture$/);
+    });
+    await check('pages.mjs: a strong first take behind faint noise is told, and a large one keeps its words and its pictures', async () => {
+      // One point by 1 of 255 on every take, and red on the first visit of b only
+      const red = (rule) => ({ 'app/style.css': ['#204060', '#204061'], 'extra.js': `localStorage.n = Number(localStorage.n ?? 0) + 1; if (localStorage.n <= 1) document.styleSheets[0].insertRule('${rule}', document.styleSheets[0].cssRules.length);` });
+      const compared = async (changes) => {
+        const lines = [];
+        const { error } = console;
+        console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+        try { return { r: await compare(changes), line: lines.find((l) => l.startsWith('index.html at 390x844')) }; } finally { console.error = error; }
+      };
+      const few = await compared(red('#dot { background: #f00 }'));
+      assert.deepEqual([kinds(few.r), few.r.noise.length, few.r.noise[0].faint, few.r.noise[0].points], [['stored data: localStorage/n'], 1, true, 1]);
+      assert.match(few.r.noise[0].first, /1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+      assert.match(few.r.noise[0].what, /by up to 1 of 255/);
+      assert.match(few.line, /: faint drawing noise \(1 points by 1 of 255, still there when taken again\), and on the first take .*by up to \d{2,3} of 255$/);
+      const many = await compared(red(`#dot { background: #f00; width: 250px; height: 3px; left: 0 }`));
+      assert.deepEqual([kinds(many.r), many.r.noise], [['picture, the first time only: index.html', 'stored data: localStorage/n'], []]);
+      const [one, two] = [many.r.differences[0].a, many.r.differences[0].b].map((f) => readFileSync(`${many.r.folder}/${f}`));
+      const saved = pictureDiff(one, two);
+      assert(saved.points > NOISE && saved.most > 1, `the saved pictures do not show the red: ${JSON.stringify(saved)}`);
+    });
+    await check('pages.mjs: the address of its own server, held by a page, is no difference', async () => {
+      const held = { 'extra.js': "document.body.setAttribute('data-at', location.href)" };
+      const r = await compare(held, { a: build(`${at}/pages/held`, held) });
+      assert.deepEqual([r.differences, r.errors], [[], []]);
     });
     await check('pages.mjs: when one side fails, the other is waited for, and the next address is compared as if nothing had happened', async () => {
       // On a, slow.html keeps changing and at last asks for done.txt; b does not have it at all
@@ -592,9 +706,58 @@ async function driver(folder, at) {
       await page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div id=\"over\" style=\"position:fixed;inset:0\"></div>')");
       await refuses(() => page.click('#go'), /something lies over it: <div id="over"/);
       await refuses(() => page.click('#none'), /it is not there/);
+      await page.evaluate("document.body.insertAdjacentHTML('beforeend', '<button id=\"gone\" style=\"display:none\">x</button>')");
+      await refuses(() => page.click('#gone'), /it is not visible/);
       await page.evaluate('setTimeout(() => { window.sure = confirm("Sure?"); }, 0)');
       assert.equal(await page.until("window.sure === undefined ? '' : String(sure)"), 'true');
       assert.deepEqual(page.dialogs, ['Sure?']);
+    });
+    await check('edge.mjs: a click hits the row asked for and gives its words back, refuses what keeps moving, names a wrong hit, says when no click was seen, and leaves nothing behind', async () => {
+      for (const [name, text] of [['late', LATE], ['moving', MOVING], ['swap', SWAP], ['off', DEAD]]) writeFileSync(`${site}/${name}.html`, text);
+      const p = await browser.page({ context: await browser.newContext() });
+      const left = async () => assert.equal(await p.evaluate("Symbol.for('ktdash-check') in globalThis"), false, 'the mark of click is still there');
+      const heard = async (act) => {
+        const lines = [];
+        const { error } = console;
+        console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+        try { return [await act(), lines]; } finally { console.error = error; }
+      };
+      for (const size of ['390x844', '1366x1024']) {
+        await p.size(...Object.values(readSize(size)).slice(0, 2), readSize(size));
+        for (const n of [40, 250, 444]) {
+          await p.open(`${server.address}late.html`);
+          assert.equal(await p.click(n === 250 ? () => document.querySelector('#r250') : `#r${n}`), `Row ${n}`, size);
+          assert.equal(await p.evaluate("document.querySelector('#said').textContent"), String(n), size);
+          await left();
+        }
+      }
+      await p.size(390, 844, readSize('390x844'));
+      await p.open(`${server.address}moving.html`);
+      await refuses(() => p.click('#t'), /it keeps moving/);
+      await left();
+      await p.open(`${server.address}swap.html`);
+      await refuses(() => p.click('#t'), /Clicked something else than #t: "Other"/);
+      await left();
+      await p.open(`${server.address}off.html`);
+      const [off, lines] = await heard(() => p.click('#t'));
+      assert.equal(off, undefined);
+      assert(lines.includes('No click was seen on #t: not known whether it was hit. Look at the page.'), lines.join('\n'));
+      await left();
+      await p.click('#away');
+      await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
+      await left();
+      await browser.closeContext(p.context);
+    });
+    await check('edge.mjs: open asks the server again when only the part after # differs', async () => {
+      const p = await browser.page({ context: await browser.newContext() });
+      await p.bypassWorker();
+      const asked = () => server.requests.filter((q) => q.path === '/index.html').length;
+      await p.open(`${server.address}index.html#one`);
+      const before = asked();
+      await p.evaluate('window.kept = 1');
+      await p.open(`${server.address}index.html#two`);
+      assert.deepEqual([asked() - before, await p.evaluate('window.kept === undefined')], [1, true]);
+      await browser.closeContext(p.context);
     });
     await check('edge.mjs: a tap, a key and a scroll in a tab that lies behind another one', async () => {
       // Both in one window: opening the second hides the first. Without an answer in 20 seconds it hangs, as it did before

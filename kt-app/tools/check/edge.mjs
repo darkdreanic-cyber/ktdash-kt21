@@ -3,7 +3,8 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { browserProcesses, cli, end, forget, isInside, look, real, record, say, scratch, slashes, sleep, stillThere, take } from './common.mjs';
+import { browserProcesses, cli, end, forget, isInside, look, plain, profileOf, real, record, say, scratch, slashes, sleep, stillThere, take, withChildren } from './common.mjs';
+import { isAbsolute } from 'node:path';
 
 /** When a browser may start: at most `processes` Edge processes on the PC and `memory` per cent of its memory promised. Looks again every `every` seconds, for `giveUp` seconds. */
 export const LIMITS = { processes: 40, memory: 75, every: 30, giveUp: 600 };
@@ -49,25 +50,43 @@ export const loosened = (limits, measure = look) => [
 ];
 
 /**
+ * How many of the Edge processes belong to browsers whose profile lies in the scratch folder, with their children, and how
+ * many do not. Nothing when the look holds no processes or no folder is given. The paths are compared as text, with a slash
+ * at the end of the folder, so that `WP-6` does not take the browsers of `WP-63`.
+ */
+function whose(processes, folder) {
+  if (!processes || !folder) return undefined;
+  const edges = processes.filter((p) => p.name.toLowerCase() === 'msedge.exe');
+  const base = `${plain(folder)}/`;
+  const roots = edges.filter((p) => { const at = profileOf(p.command); return at && isAbsolute(at) && plain(at).startsWith(base); });
+  const own = new Set(roots.flatMap((p) => withChildren(p, processes)).filter((p) => p.name.toLowerCase() === 'msedge.exe').map((p) => p.pid));
+  return { own: own.size, others: edges.length - own.size };
+}
+
+/**
  * Waits until the PC has room for a browser and gives back what it saw, with `release()` to call once the browser is up:
  * until then no other start on this PC gets past here, so two starts cannot both count the room the other is about to take.
+ * `gate` is the name of the lock all starts share. `folder` is the scratch folder, to say whose the Edge processes are.
  */
-export async function waitForRoom(limits = {}, measure = look, gate = 'start') {
+export async function waitForRoom(limits = {}, measure = look, gate = 'start', folder) {
   const l = readLimits(limits);
   const start = performance.now();
   for (let looks = 1; ; looks++) {
     const release = await take(gate);
     let why = ['another check is starting its browser'];
     let next = 0.5;
+    let counted = '';
     if (release) {
       try {
-        const { browsers, memory } = await measure();
+        const { browsers, memory, processes } = await measure();
         if (!Number.isFinite(browsers) || !Number.isFinite(memory)) throw new Error('The processes and the memory of this PC could not be read');
         why = [
           ...(browsers > l.processes ? [`${browsers} Edge processes are running (the limit is ${l.processes})`] : []),
           ...(memory > l.memory ? [`${memory}% of the memory Windows can promise is in use (the limit is ${l.memory}%)`] : []),
         ];
-        if (!why.length) return { looks, browsers, memory, waited: Math.round((performance.now() - start) / 1000), release };
+        const edges = whose(processes, folder);
+        if (!why.length) return { looks, browsers, memory, ...edges, waited: Math.round((performance.now() - start) / 1000), release };
+        if (edges) counted = ` Edge processes: ${edges.own} of this scratch folder, ${edges.others} of others.`;
         next = l.every;
       } catch (e) {
         await release();
@@ -75,8 +94,8 @@ export async function waitForRoom(limits = {}, measure = look, gate = 'start') {
       }
       await release();
     }
-    if ((performance.now() - start) / 1000 + next > l.giveUp) throw new Error(`No browser was started: ${why.join(' and ')}, and that did not change in ${l.giveUp} seconds. Try again later, or see what is running.`);
-    if (release) say(`Waiting ${next} seconds: ${why.join(' and ')}.`);
+    if ((performance.now() - start) / 1000 + next > l.giveUp) throw new Error(`No browser was started: ${why.join(' and ')}, and that did not change in ${l.giveUp} seconds. Try again later, or see what is running.${counted}`);
+    if (release) say(`Waiting ${next} seconds: ${why.join(' and ')}.${counted}`);
     await sleep(next * 1000);
   }
 }
@@ -147,10 +166,10 @@ export async function startEdge({ scratch: label, limits = {}, profile, args = [
   const giveBack = await takeSlot(folder, wanted.giveUp);
   let room;
   try {
-    room = await waitForRoom(wanted, measure);
+    room = await waitForRoom(wanted, measure, undefined, folder);
     const loose = loosened(wanted, measure);
     if (loose.length) say(`WARNING: the guard that keeps this PC from freezing is loosened for this browser: ${loose.join('; ')}.`);
-    const guard = { limits: { processes: wanted.processes, memory: wanted.memory }, saw: { processes: room.browsers, memory: room.memory }, waited: room.waited, ...(loose.length ? { LOOSENED: loose } : {}) };
+    const guard = { limits: { processes: wanted.processes, memory: wanted.memory }, saw: { processes: room.browsers, memory: room.memory, ...(room.own === undefined ? {} : { own: room.own, others: room.others }) }, waited: room.waited, ...(loose.length ? { LOOSENED: loose } : {}) };
     mkdirSync(dir, { recursive: true });
     const browser = new Browser({ folder, dir, keep: profile !== undefined, guard, giveBack });
     await browser.start(edge, args);
@@ -608,15 +627,49 @@ export class Page {
     for (const type of ['mousePressed', 'mouseReleased']) await this.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
   }
 
-  /** Scrolls to what a selector (or an expression that gives an element) names and clicks its middle. An error when it is not there, or something lies over it. */
+  /**
+   * Scrolls to what a selector, an expression or a function names, waits until it stands still, and clicks its middle. Gives back
+   * the words of what the click landed on; nothing when no click was seen (another document, or a page that makes no click of the
+   * touch), and then says so. An error when it is not there, is not visible, keeps moving, something lies over it, or the click
+   * landed elsewhere.
+   */
   async click(what) {
-    const element = /^[(\[]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
-    const at = await this.evaluate(`(() => { const e = ${element}; if (!e) return { no: 'it is not there' }; e.scrollIntoView({ block: 'center', behavior: 'instant' });
-      const r = [...e.getClientRects()].find((r) => r.width && r.height); if (!r) return { no: 'it is not visible' };
+    const element = typeof what === 'function' ? `(${what})()` : /^[(\[]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
+    await this.front();
+    // Rows further up may take their real height only once they come near the window, so the place is measured until it is the same four times
+    const at = await this.evaluate(`(async () => {
+      const frame = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+      let e, r, last = '', calm = 0;
+      for (let i = 0; calm < 3; i++) {
+        if (i > 100) return { no: 'it keeps moving' };
+        e = ${element}; if (!e) return { no: 'it is not there' };
+        e.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await frame();
+        r = [...e.getClientRects()].find((r) => r.width && r.height); if (!r) return { no: 'it is not visible' };
+        const now = [r.x, r.y, r.width, r.height].map(Math.round).join(); calm = now === last ? calm + 1 : 0; last = now;
+      }
       const x = r.x + r.width / 2, y = r.y + r.height / 2, top = document.elementFromPoint(x, y);
-      return top && (e.contains(top) || top.contains(e)) ? { x, y } : { no: 'something lies over it: ' + (top ? top.outerHTML.slice(0, 100) : 'the edge of the window') }; })()`);
+      if (!top || !(e.contains(top) || top.contains(e))) return { no: 'something lies over it: ' + (top ? top.outerHTML.slice(0, 100) : 'the edge of the window') };
+      // A click on something that merely holds the target is a miss, unless that is what lay at the point before the click
+      const land = (c) => { const t = c.target, right = e.contains(t) || t === top, w = right ? e : t; seen.on = { right, words: (w.innerText || t.innerText || w.getAttribute?.('aria-label') || w.outerHTML || '').trim().slice(0, 80) }; };
+      const seen = globalThis[Symbol.for('ktdash-check')] = { stop: () => { removeEventListener('click', land, true); delete globalThis[Symbol.for('ktdash-check')]; } };
+      addEventListener('click', land, { capture: true, once: true });
+      return { x, y }; })()`);
     if (at.no) throw new Error(`Cannot click ${what}: ${at.no}`);
-    await this.clickAt(at.x, at.y);
+    const unknown = () => say(`No click was seen on ${what}: not known whether it was hit. Look at the page.`);
+    try {
+      await this.clickAt(at.x, at.y);
+      // Nothing to read when the click opened another document, or when the page made no click of the touch
+      for (let i = 0; i < 10; i++) {
+        const on = await this.evaluate("globalThis[Symbol.for('ktdash-check')]?.on ?? null").catch(() => undefined);
+        if (on && !on.right) throw new Error(`Clicked something else than ${what}: "${on.words}"`);
+        if (on) return on.words;
+        if (on === undefined) { unknown(); return undefined; }
+        await sleep(30);
+      }
+      unknown();
+      return undefined;
+    } finally { await this.evaluate("globalThis[Symbol.for('ktdash-check')]?.stop()").catch(() => { /* another document is there by now */ }); }
   }
 
   /** Types text with real key events into what has the focus. An error when nothing there takes text. */

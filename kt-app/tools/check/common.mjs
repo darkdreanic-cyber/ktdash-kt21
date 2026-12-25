@@ -30,23 +30,31 @@ export function isInside(path, folder) {
   return slashes(real(path)).toLowerCase().startsWith(`${base}/`);
 }
 
+/** Whether a text is a name, or names with "/" between them: no full path, no backslash, no "..", not empty. */
+export const isName = (text) => /^\w[\w.-]*(\/\w[\w.-]*)*$/.test(text) && !/\.(\/|$)/.test(text);
+
+/** An error when `--out` is not such a name. */
+export function checkOut(out) {
+  if (!isName(out)) throw new Error(`"${out}" is not a name for --out: write one such as "pages" or "wp63/pages" (letters, digits, "-", "_" and "."), not a path. It is made in out/ of the scratch folder.`);
+}
+
 /** The scratch folder for a label (`wp43`, `rc18/review-WP-43`) or a full path. Refuses every other place. Makes nothing. */
 export function scratchPath(where = process.env.KTDASH_CHECK) {
   if (!where) throw new Error('No scratch folder is set. Run `node env.mjs <label>` and set what it prints, or give --scratch <label>.');
   const path = resolve(ROOT, where);
   if (/^([a-z]:)?[\\/]/i.test(where) || isAbsolute(where)) {
     if (/^c:/i.test(path)) throw new Error(`${where} is on drive C, which is nearly full: Windows itself stops working when it runs out. Scratch folders go in ${ROOT}/<label>.`);
-  } else if (!/^\w[\w.-]*(\/\w[\w.-]*)*$/.test(where) || /\.(\/|$)/.test(where)) {
+  } else if (!isName(where)) {
     throw new Error(`"${where}" is not a label: use letters, digits, "-", "_" and "." with "/" between folders.`);
   }
   if (!isInside(path, ROOT)) throw new Error(`${where} is not a folder in ${ROOT}. Scratch folders go in ${ROOT}/<label>.`);
   return slashes(path);
 }
 
-/** The scratch folder, made ready: tmp/, npm/, profiles/, out/ and processes/ (the list of what was started). */
+/** The scratch folder, made ready: tmp/, profiles/, out/ and processes/ (the list of what was started). */
 export function scratch(where) {
   const path = scratchPath(where);
-  for (const part of ['tmp', 'npm', 'profiles', 'out', 'processes']) mkdirSync(`${path}/${part}`, { recursive: true });
+  for (const part of ['tmp', 'profiles', 'out', 'processes']) mkdirSync(`${path}/${part}`, { recursive: true });
   return path;
 }
 
@@ -142,7 +150,7 @@ export function words(command) {
 
 /** The profile an Edge process was started with, whole; nothing when its command line names none. */
 export const profileOf = (command) => words(command).findLast((w) => /^(--?|\/)user-data-dir=/i.test(w))?.replace(/^.*?=/, '');
-const plain = (path) => slashes(resolve(path)).toLowerCase().replace(/\/+$/, '');
+export const plain = (path) => slashes(resolve(path)).toLowerCase().replace(/\/+$/, '');
 
 /**
  * The processes of one browser: what it started, and every other that was started with exactly its profile. Both paths must be

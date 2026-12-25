@@ -1,11 +1,11 @@
 // A phone that has the site, while the site is updated: one profile and the real offline worker, on one address that serves
 // the first folder and then the second.
-//   node update.mjs <first folder> <second folder> [--at app/index.html] [--script <file.js>] [--ignore <path>]... [--out <folder>]
+//   node update.mjs <first folder> <second folder> [--at app/index.html] [--script <file.js>] [--ignore <path>]... [--out <name>]
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
-import { cli, say, scratch } from './common.mjs';
+import { checkOut, cli, say, scratch } from './common.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { diff, dump } from './store.mjs';
 
@@ -15,7 +15,7 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
  * Waits until the offline worker of the page is installed and in charge, and no other one is on its way. `asked(path)` tells
  * whether the browser has asked the server for the worker's file since the page opened: it does so once, about two seconds later.
  */
-async function workerReady(page, { control = true, patience = 45, asked = () => true } = {}) {
+export async function workerReady(page, { control = true, patience = 45, asked = () => true } = {}) {
   const state = () => page.read(`(async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? { script: (r.active ?? r.installing ?? r.waiting)?.scriptURL, active: r.active?.state, coming: (r.installing ?? r.waiting)?.state, control: !!navigator.serviceWorker.controller } : {}; })()`);
   const start = performance.now();
   for (let s, calm = 0; ;) {
@@ -68,6 +68,7 @@ export function whatIsWrong({ loads, differences, workerErrors, outside }) {
 /** Options: `first`, `second` (folders), `at` (the address), `script` (run in the page to store data), `ignore` (paths of stored data), `size`, `port`, `out`,
  * `patience` (how many seconds to wait for an offline worker). */
 export async function updatePhone({ first, second, at = 'app/index.html', script, ignore = [], size = '390x844', port = 5743, out = 'update', patience, scratch: label, limits }) {
+  checkOut(out);
   for (const f of [first, second]) if (!f || !existsSync(f)) throw new Error(`There is no folder ${f}`);
   const folder = `${scratch(label)}/out/${out}`;
   const server = await serve(first, port, { next: true });

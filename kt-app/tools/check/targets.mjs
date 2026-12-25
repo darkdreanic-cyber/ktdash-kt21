@@ -3,7 +3,7 @@
 // A side is a folder (served for the time of the run) or an address such as http://127.0.0.1:5743/
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { cli, say, scratch } from './common.mjs';
+import { checkOut, cli, say, scratch } from './common.mjs';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { level } from './pages.mjs';
 import { serve } from './serve.mjs';
@@ -497,6 +497,7 @@ function compare(mine, older) {
  * `out` (a name in out/ of the scratch folder for the full lists), `quiet` (see `Page.quiet`), `browser` (one that is open already).
  */
 export async function measureTargets({ a, b, at, sizes, before, script, out = 'targets', quiet, scratch: label, limits, browser: given }) {
+  checkOut(out);
   if (!a || !at?.length || !sizes?.length) throw new Error('Nothing to measure: give a side, at least one address (--at) and one window size (--size)');
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
