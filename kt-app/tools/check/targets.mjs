@@ -246,15 +246,17 @@ function install() {
       return near <= Math.max(Math.abs(dx), Math.abs(dy)) + blur + spread;
     });
   };
+  /** Which of an element's ::before and ::after has a ground of its own, if one has. */
+  const veil = (e) => ['::before', '::after'].find((p) => {
+    const q = getComputedStyle(e, p);
+    return q.content !== 'none' && q.content !== 'normal' && q.display !== 'none' && (q.backgroundImage !== 'none' || colour(q.backgroundColor)?.a !== 0);
+  });
   /** Why the ground a layer gives cannot be told, if so. */
   const strange = (e, s, x, y) => {
     if (e.matches(DRAWN)) return `over a picture (${e.localName})`;
     if (e.closest('svg')) return 'over a picture (svg)';
     if (s.backgroundImage !== 'none' && !(e.localName === 'select' && s.backgroundRepeat === 'no-repeat')) return /url\(/.test(s.backgroundImage) ? 'over a picture (background)' : 'over a gradient';
-    for (const p of ['::before', '::after']) {
-      const q = getComputedStyle(e, p);
-      if (q.content !== 'none' && q.content !== 'normal' && q.display !== 'none' && (q.backgroundImage !== 'none' || colour(q.backgroundColor)?.a !== 0)) return `a ${p} with a ground of its own`;
-    }
+    if (veil(e)) return `a ${veil(e)} with a ground of its own`;
     if (s.filter !== 'none' || (s.backdropFilter ?? 'none') !== 'none' || s.mixBlendMode !== 'normal') return 'a filter or blend mode';
     // Bootstrap's fields leave out only the border, and no text stands there
     if (!/^(border|padding)-box$/.test(s.backgroundClip) && colour(s.backgroundColor)?.a !== 0) return 'a ground that does not fill its box';
@@ -265,16 +267,21 @@ function install() {
   /** The colours of the text and of its ground at a point, everything half-transparent laid over what is behind it. An error of the kind Not when they cannot be told. */
   function colours(e, ink, x, y) {
     // The browser's list leaves out the rows of a table and the groups of rows, which often hold the colour of its cells
-    const list = document.elementsFromPoint(x, y).flatMap((l) => {
+    const named = document.elementsFromPoint(x, y).flatMap((l) => {
       const rows = [l];
       if (getComputedStyle(l).display === 'table-cell') for (let p = l.parentElement; p && getComputedStyle(p).display.startsWith('table-'); p = p.parentElement) rows.push(p);
       return rows;
-    }).filter((l, i, all) => all.lastIndexOf(l) === i);
+    });
+    const list = named.filter((l, i) => named.lastIndexOf(l) === i);
     if (!list.length) throw new Error(`the browser names nothing at a point inside the window (${name(e)})`);
     const own = list.indexOf(e);
     if (own < 0) throw new Not('covered');
     // Something with a ground of its own above the text hides it, though the list names the text as well
-    for (const o of list.slice(0, own)) {
+    // Asked before doubles are taken out: a box whose ::after lies over the text is named above the text and again below it, for itself
+    for (const o of new Set(named.slice(0, named.indexOf(e)))) {
+      if (veil(o)) throw new Not('covered');
+      // Named again below the text: its own box is there, and only the clear ::before or ::after is above
+      if (o.contains(e) && named.lastIndexOf(o) > named.indexOf(e)) continue;
       const s = getComputedStyle(o);
       if (o.matches(DRAWN) || strange(o, s, x, y) || colour(s.backgroundColor)?.a !== 0) throw new Not('covered');
     }
@@ -376,7 +383,7 @@ function install() {
     // For the pass over the texts: text that lets taps through is not in the browser's list of what lies at a point
     lift(on) {
       document.querySelector('#kt-targets-lift')?.remove();
-      if (on) document.head.append(Object.assign(document.createElement('style'), { id: 'kt-targets-lift', textContent: '* { pointer-events: auto !important }' }));
+      if (on) document.head.append(Object.assign(document.createElement('style'), { id: 'kt-targets-lift', textContent: '*, *::before, *::after { pointer-events: auto !important }' }));
     },
     // Movements that are under way and will end; an endless one (a spinner) is left out
     moving: () => document.getAnimations().filter((a) => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect?.getComputedTiming().endTime)).length,

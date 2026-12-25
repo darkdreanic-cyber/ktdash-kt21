@@ -776,6 +776,16 @@ async function targets(folder, at) {
   put('opacity', 'body { background: #202020; color: #eee }', '<div style="opacity:0.5"><p style="background:#c54c21;color:#fff">Half there</p></div>');
   put('cut', '.one { display: block; width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #777777 } .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; color: #ccc }', '<span class="one">A line that is much longer than the box it stands in, by far</span><span class="sr">For readers only</span>');
   put('lid', '#lid { position: absolute; inset: 0; background: #222 } #box { position: relative }', '<div id="box"><p>Under a lid</p><div id="lid"></div></div>');
+  // Veils and grounds drawn by a ::before or ::after that lets taps through: beside the text, and of a box around it
+  const veil = (which, more = '') => `${which} { content: ""; position: absolute; inset: 0; pointer-events: none; background: #222; ${more} }`;
+  put('veil-beside', `.in { position: relative } ${veil('#v::after')}`, '<div class="in"><p>Under a veil beside it</p><div id="v"></div></div>');
+  put('ground-beside', `.in { position: relative } #t { position: relative } ${veil('#v::before')}`, '<div class="in"><div id="v"></div><p id="t">Over a ground beside it</p></div>');
+  put('veil-parent', `.in { position: relative } #t { background: #fff } ${veil('.in::after')}`, '<div class="in"><p id="t">Under the veil of its parent</p></div>');
+  put('veil-above', `.in { position: relative } #t { background: #fff } ${veil('.in::after')}`, '<div class="in"><div id="t"><p>Under the veil of a box further up</p></div></div>');
+  put('veil-both', `.in { position: relative; height: 40px } #v { position: absolute; inset: 0; background: #eee } #t { position: relative; z-index: 1; margin: 0; background: #fff } ${veil('#v::after', 'z-index: 2')}`, '<div class="in"><div id="v"></div><p id="t">Between a box and its veil</p></div>');
+  put('sunk', '.in { background: #222 } #t { position: relative; z-index: -1 }', '<div class="in"><p id="t">Behind its own parent</p></div>');
+  // A clear one hides nothing: a link stretched over its card
+  put('clear', `.in { position: relative } #t { background: #fff; color: #777777 } ${veil('.in::after', 'background: none')}`, '<div class="in"><p id="t">Under a clear one</p></div>');
   put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
@@ -811,6 +821,13 @@ async function targets(folder, at) {
     ['a half-transparent box: text and ground both blended', 'opacity', ['Half there: 2.88']],
     ['a line that is cut off, and nothing about a label for screen readers', 'cut', ['A line that is much longer than the box it stands in, by far: 4.48']],
     ['text under something as covered, never as measured', 'lid', ['Under a lid: covered']],
+    ['text under the ::after of an element beside it as covered', 'veil-beside', ['Under a veil beside it: covered']],
+    ['text over the ::before of an element beside it as not measured', 'ground-beside', ['Over a ground beside it: a ::before with a ground of its own']],
+    ['text with a ground of its own under the ::after of its parent as covered', 'veil-parent', ['Under the veil of its parent: covered']],
+    ['text in a box with a ground under the ::after of a box further up as covered', 'veil-above', ['Under the veil of a box further up: covered']],
+    ['text between a box and the ::after of that box as covered', 'veil-both', ['Between a box and its veil: covered']],
+    ['text behind the ground of its own parent as covered', 'sunk', ['Behind its own parent: covered']],
+    ['weak text under an ::after without a ground, still measured', 'clear', ['Under a clear one: 4.48']],
     ['the words of a list beside its arrow', 'select', ['Kasrkin: 4.48']],
   ];
   // The pages that stand still are measured in one go, each case then reads its own
