@@ -165,7 +165,7 @@ The script was committed first, then run on the data as it was before two packag
 
 ## Pictures out of the PDFs: `pictures.py`
 
-Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`.
+Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`. The one exception is a picture that the owner has picked, made with `site_picture.py` (below).
 
 | Command | What it does |
 |:--|:--|
@@ -187,6 +187,14 @@ Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB
 - The miniatures were photographed on white, and their half-clear edges hold some of it: a thin pale rim can show on a dark ground. That is in the PDF.
 - Raise `RULE` in it when a picture would now come out otherwise. A PDF replaced under the same name is pulled again by itself, and so are the books with copies of its pictures. The folder of a PDF that is no longer there stays.
 - `KTDASH_PICTURE_SOURCES` and `KTDASH_BOOKS_PICTURES` move the sources and the output, for the self-test.
+
+### A picked picture for the site: `site_picture.py`
+
+```text
+<py> site_picture.py "<pulled png>" --frame 480,700,1200,800 --to "<new jpg>" --sheet "<scratch png>"
+```
+
+Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the ground of a card, scales it to 900x600 and saves a JPEG without notes in it. The same frame gives the same file, byte for byte (Pillow 13.0.0). `--sheet` draws what the site shows of it: the card on a phone and on a 3440 screen, and the strip on the faction's own page on both. It refuses a frame that is not 3:2, that reaches outside the picture or is under 900 wide, a result over 200,000 bytes, and a target that exists: a phone keeps the old picture under an old name. The frames in use are in `../../README.md`, "Operative pictures".
 
 ## What this text is not
 

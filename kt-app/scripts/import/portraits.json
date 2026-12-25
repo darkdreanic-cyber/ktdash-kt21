@@ -1,12 +1,12 @@
 {
  "factions": {
-  "IMP": "IMP/IMP.jpg",
+  "IMP": "MINIS/factions/imperium-novitiates.jpg",
   "CHAOS": "CHAOS/CHAOS.jpg",
   "AEL": "AEL/AEL.jpg",
-  "ORK": "ORK/ORK.jpg",
+  "ORK": "MINIS/factions/orks-wrecka-krew.jpg",
   "TAU": "TAU/TAU.jpg",
   "TYR": "TYR/TYR.jpg",
-  "NEC": "NEC/NEC.jpg",
+  "NEC": "MINIS/factions/necrons-tomb-world.jpg",
   "VOT": "VOT/VOT.jpg",
   "SPEC": "SPEC/SPEC.jpg"
  },
