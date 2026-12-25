@@ -329,6 +329,8 @@ function install() {
       const between = named.slice(0, l === last ? named.length : named.lastIndexOf(l)).find(veil);
       const why = between ? `a ${veil(between)} with a ground of its own` : strange(l, s, x, y);
       if (why) throw new Not(why);
+      // Words that run out of their box: the browser names the box all the same, but its ground ends at its edge
+      if (l !== last && ![...l.getClientRects()].some((b) => b.left <= x && b.right > x && b.top <= y && b.bottom > y)) continue;
       const c = colour(s.backgroundColor);
       if (!c) throw new Not('a colour that is not plain rgb');
       if (!c.a) continue;

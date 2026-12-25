@@ -810,6 +810,9 @@ async function targets(folder, at) {
   put('row-plain', 'tr { background: #222 } td { color: #333 }', '<table><tbody><tr><td id="t">R</td></tr></tbody></table>');
   put('contents', '.in { display: contents; opacity: 0.5 } #t { color: #767676 }', '<div class="in"><p id="t">S</p></div>');
   put('no-taps', '.in { position: relative } .none { pointer-events: none !important; position: absolute; inset: 0; background: #222 }', '<div class="in"><p id="t">U</p><div class="none"></div></div>');
+  // Words that wrap run out of a box of fixed height, and stand on what is behind it
+  put('out-of-own', '.in { background: #222; height: 90px } #t { margin: 0; background: #fff; color: #333; height: 30px; width: 80px; font: 20px/30px Arial }', '<div class="in"><p id="t">Words here</p></div>');
+  put('out-of-around', '.in { background: #222; height: 90px } #v { background: #fff; height: 30px; width: 80px } #t { color: #333; font: 20px/30px Arial }', '<div class="in"><div id="v"><b id="t">Words here</b></div></div>');
   put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
@@ -872,6 +875,8 @@ async function targets(folder, at) {
     ['a plain cell in a coloured row: the ground of the row', 'row-plain', ['R: 1.26']],
     ['nothing about good text in a box that is not drawn itself, whatever its opacity', 'contents', []],
     ['text under a box that a page keeps from taps with !important: covered', 'no-taps', ['U: covered']],
+    ['words that run out of their own box: the ground behind it', 'out-of-own', ['Words here: 1.26']],
+    ['words that run out of the box around them: the ground behind it', 'out-of-around', ['Words here: 1.26']],
     ['the words of a list beside its arrow', 'select', ['Kasrkin: 4.48']],
   ];
   // The pages that stand still are measured in one go, each case then reads its own
