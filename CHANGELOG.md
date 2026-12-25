@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **25 December 2026, forty-second release:** Imperium, Orks and Necrons now show photographs of painted miniatures on the Factions pages and on their own pages, in all three editions. About & Help and Settings name the Games Workshop downloads they come from.
 - **25 December 2026, forty-first release:** Kill Team 2021, corrected against the books: the weapons of seven equipment items, forty names (ten now with the star that means one per kill team), the ploy Split and a dozen other texts. The Brimstone Horrors show their second ability, Insignificant. Saved rosters keep everything they hold.
 - **25 December 2026, fortieth release:** Nothing changes for visitors. Behind the scenes, a new check measures how large every place to tap is and how well every text stands out, and compares both with the live site before a change goes out.
 - **25 December 2026, thirty-ninth release:** Kill Team 2024: two cards of the Hernkyn Yaegirs are now spelt as printed, Yaegir Theyn and Yaegir Riflekyn, so a search for "yaegir" in a roster finds all eight. Saved rosters keep everything they hold; a game already started and a card you edited yourself keep the old spelling.
