@@ -485,3 +485,124 @@ test('kt21 book: a roster saved before WP-61 keeps its ids and its lost Wounds, 
     }
   }
 });
+
+// ---- WP-67: the fourth set of corrections. The book pages are named in Planning/handoffs/WP-67-kt21-data-by-the-book-4.md
+
+interface OldItem { eqid: string; eqname: string; eqdescription: string; weapon?: { profiles: { A: string; BS: string; D: string; SR: string }[] } }
+interface OldWords { abilityid?: string; uniqueactionid?: string; title: string }
+type Whole = OldTeam & { equipments: OldItem[]; ploys: { strat: { ployid: string; ployname: string }[]; tac: { ployid: string; ployname: string }[] } };
+const whole = (id: string) => oldTeam(id) as Whole;
+const appItem = (id: string, eq: string) => [...team(id).equipment, ...(team(id).campaign ?? [])].find((e) => e.id === eq)!;
+
+/** The weapon of an item: [kill team, item, "A BS D SR"]. All seven stand in the frozen store */
+const ITEMS4: [string, string, string][] = [
+  ['TYR-WB', 'RE-SWK', '4 3+ 3/5 Rending'], ['TYR-WB', 'FG', '4 3+ 2/3 Rng [PENT], Blast [CIRCLE], Indirect, Limited'],
+  ['TYR-BC', 'BC', '4 3+ 2/3 Rng [PENT], Blast [CIRCLE], Indirect, Lim'], ['TYR-BC', 'DC', '4 3+ 5/6 Rng [PENT], Blast [CIRCLE], AP1, Indirect, Unwieldy, Lim'],
+  ['IMP-ESS', 'RE-AG', '4 3+ 2/2 Rng [PENT], Indirect, Lethal 4+, Lim, No Overwatch, MW3'], ['IMP-INQ', 'RE-DL', '4 3+ 0/0 Rng [SQUARE], Lethal 3+, Lim, MW2'],
+  // The page prints no Limited: the update of the Compendium adds it
+  ['AEL-COM', 'HG', '4 3+ 2/3 Rng [PENT], Blast [CIRCLE], Indirect, Lim, *Haywire, No Overwatch'],
+];
+
+test('kt21 book: seven weapons of equipment are as the books print them, in the table and in the weapon line', () => {
+  const wrong: string[] = [];
+  for (const [teamId, eq, line] of ITEMS4) {
+    const o = [...whole(teamId).equipments].find((e) => e.eqid === eq)!;
+    const p = o.weapon!.profiles[0];
+    if (`${p.A} ${p.BS} ${p.D} ${p.SR}` !== line) wrong.push(`${teamId} ${eq}: ${p.A} ${p.BS} ${p.D} ${p.SR}`);
+    // The cells of the table above the weapon: name, A, hit, D, and the rules in the last one
+    const cells = [...o.eqdescription.matchAll(/<td[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+    // Its own rule carries its star before the name in the weapon line and behind it in the table; "No Overwatch" stands only in some tables
+    const plain = (s: string) => s.replace(', No Overwatch', '').replace(/\*?Haywire\*?/, 'Haywire');
+    if (plain(`${cells.slice(1, 4).join(' ')} ${cells[4]}`) !== plain(line)) wrong.push(`${teamId} ${eq}, table: ${cells.join(' ')}`);
+    const a = appItem(teamId, eq).weapon!.profiles[0];
+    const rules = (s: string) => s.split(', ').sort().join(', ');
+    if (`${a.A} ${a.hit}+ ${a.D}/${a.DC} ${rules([...a.SR, ...(a.crit ?? [])].join(', '))}` !== line.replace(/^(\S+ \S+ \S+ )(.*)$/, (_all, head: string, r: string) => head + rules(r))) wrong.push(`${teamId} ${eq} in the app`);
+  }
+  assert.deepEqual(wrong, []);
+  // No item with rules in its table leaves them out of its weapon line
+  assert.deepEqual(old.flatMap((k) => [...(k as Whole).equipments].filter((e) => e.weapon && /Special Rules/.test(e.eqdescription) && [...e.weapon.profiles].some((p) => !p.SR.trim())).map((e) => `${k.killteamid} ${e.eqid}`)), []);
+});
+
+test("kt21 book: the Deathwatch Sergeant's Fists keep 3 attacks (DECISIONS M88)", () => {
+  // Lawrence's own ruling of 24 December 2026, after he looked at the book. The Compendium lists no Fists on this card (PDF page 28) and
+  // sends the reader to pages where they have 4 attacks on one card and 3 on another. The comparing tool may ask for 4: do not "correct" it
+  const { old: was, app } = wepOf('IMP-SM', 'DW-SGT', 'F');
+  assert.deepEqual([was.profiles[0].A, was.profiles[0].BS, was.profiles[0].D, app.profiles[0].A], ['3', '2+', '3/4', 3]);
+});
+
+/** Names printed in the books: [kill team, item, ploy, or "card ability or action", name] */
+const NAMES4: [string, 'item' | 'ploy' | 'card', string, string][] = [
+  ['IMP-AES', 'card', 'AES-MAL ACF', 'Acute Focus'], ['IMP-INQ', 'card', 'ANC-AES-MAL ACF', 'Acute Focus'], ['IMP-FW', 'item', 'OS', 'Omnispex*'],
+  ['IMP-GK', 'item', 'PA', 'Psybolt Ammunition*'], ['IMP-HC', 'ploy', 'AA', 'Accelerant Agents'], ['IMP-HC', 'item', 'BH-CC', 'Consecrated Cybernetics'],
+  ['IMP-HC', 'item', 'RE-TDW', 'Technodermic Weave'], ['IMP-INQ', 'item', 'MCAP', 'Master-Crafted Autopistol'], ['IMP-INQ', 'item', 'RE-PR', 'Promethium Rounds'],
+  ['IMP-INQ', 'card', 'ANC-TS-TSMED MP', 'Medipack'], ['VOT-HKS', 'card', 'HKS-MDC MED', 'Medipack'], ['IMP-NOV', 'ploy', 'EOTE', 'Eyes Of The Emperor'],
+  ['IMP-PHO', 'item', 'RE-EO', 'Enhanced Optic'], ['ORK-KOM', 'item', 'RE-SHSL', 'Shiny Slugz'], ['AEL-COR', 'ploy', 'OF', 'Opportunistic Fighters'],
+  ['AEL-HOTA', 'item', 'TC', 'Toxin Coating (Array Of Blades)'], ['AEL-HOTA', 'item', 'TC2', 'Toxin Coating'], ['AEL-TRP', 'item', 'WBT', 'Wraithbone Talisman'],
+  ['CHAOS-BLD', 'card', 'BLD-ENF GD', 'Gruelling Disciplinarian'], ['CHAOS-CULT', 'item', 'BH-DB', 'Dark Blessing'], ['CHAOS-CULT', 'card', 'CULT-DEMA IU', 'Incite Urgency'],
+  ['CHAOS-DAEM', 'card', 'BH-BLUE DAEM', 'Ephemeral Daemon'], ['CHAOS-DAEM', 'card', 'BH-BRIM DAEM', 'Ephemeral Daemon'],
+  ['CHAOS-FELL', 'card', 'FELL-SHA PP-AR', 'Apoplectic Rejuvenation'], ['CHAOS-GPI', 'card', 'GPI-FS HS', 'Horrifying Shrieking'], ['CHAOS-LEG', 'item', 'BH-FBH', 'Fuelled By Hate'],
+  ['TYR-HF', 'item', 'TS', 'Toxin Sacs'], ['TYR-WB', 'card', 'WB-KLM HS', 'Hypersense'], ['TYR-WB', 'item', 'RE-NS', 'Neural Shroud'], ['VOT-HKS', 'item', 'BH-RS', 'Rugged Survivalist'],
+  ['AEL-VDT', 'card', 'VDT-SDS HG', 'Hallucinogen Grenade'],
+  // The printed star: at most one of these in a kill team
+  ['IMP-ECC', 'item', 'POR', 'Phial Of Restoration*'], ['IMP-ECC', 'item', 'RS', 'Rosarius*'], ['IMP-FW', 'item', 'DT', 'Data-Tether*'], ['IMP-FW', 'item', 'SS', 'Servo-Skull*'],
+  ['IMP-IG', 'item', 'MK', 'Medikit*'], ['IMP-IG', 'item', 'RS', 'Regimental Standard*'],
+  ['IMP-SM', 'item', 'AUS', 'Auspex*'], ['IMP-SM', 'item', 'HM', 'Haywire Mine*'], ['IMP-SM', 'item', 'HG', 'Helix Gauntlet*'],
+];
+
+test('kt21 book: 40 names of items, ploys, abilities and actions are the books\'', () => {
+  const wrong: string[] = [];
+  for (const [teamId, kind, where, name] of NAMES4) {
+    let was: string | undefined; let app: string | undefined;
+    if (kind === 'item') { was = [...whole(teamId).equipments].find((e) => e.eqid === where)?.eqname; app = appItem(teamId, where)?.name; }
+    if (kind === 'ploy') {
+      was = [...whole(teamId).ploys.strat, ...whole(teamId).ploys.tac].find((p) => p.ployid === where)?.ployname;
+      app = team(teamId).ploys.find((p) => p.id.slice(2) === where)?.name;
+    }
+    if (kind === 'card') {
+      const [id, own] = where.split(' ');
+      const { o, app: type } = byId(teamId, id);
+      const c = o as unknown as { abilities: OldWords[]; uniqueactions: OldWords[] };
+      was = [...c.abilities, ...c.uniqueactions].find((a) => (a.abilityid ?? a.uniqueactionid) === own)?.title;
+      app = type.abilities.find((a) => a.id === own)?.name;
+    }
+    if (was !== name || app !== name) wrong.push(`${teamId} ${where}: ${was} and ${app}`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.doesNotMatch(source, /Accute|Omni Spex|Ammnunition|Thermodermic|Master-Crafter|Prometheum|Medipak|Opportunn|Tasliman|Grueling|Apopleptic|Horrifyingly|Fueled By|Toxin Sacks|Hypersence|Neutral Shroud|Suvivalist|Toxic Coating|Hallucinogenic Grenade/);
+});
+
+test('kt21 book: the ploy Split names the card as it is printed, and the misprints of other texts are gone', () => {
+  const texts = team('CHAOS-DAEM').ploys.find((p) => p.name === 'Split')!.text;
+  assert.match(texts, /set up one BRIMSTONE HORRORS operative/);
+  // The keyword the ploy names is the one on the card
+  assert.ok(byId('CHAOS-DAEM', 'BH-BRIM').app.keywords.includes('BRIMSTONE HORRORS'));
+  // M99: the card prints a second ability, which the data had left out
+  assert.deepEqual(byId('CHAOS-DAEM', 'BH-BRIM').app.abilities.map((a) => [a.id, a.name]), [['DAEM', 'Ephemeral Daemon'], ['INS', 'Insignificant']]);
+  assert.match(byId('CHAOS-DAEM', 'BH-BRIM').app.abilities[1].text, /1 AP more.*takes no equipment.*no datacard/);
+  assert.match(team('CHAOS-BLD').ploys.find((p) => p.name === 'Overcharge Lasguns')!.text, /gains the AP1 and Hot/);
+  assert.doesNotMatch(source, /BRIMSTONE HORROR\b|API1|DeathSpitter|orLash|worksen|onepoint|emrge|penintent|finely crafter|shielded frrom|Sslugga|HERNKY\b|FELLGOT|Hearhtkyn/);
+  // Brass Hooves carried the heading of the item before it
+  assert.match([...whole('CHAOS-FELL').equipments].find((e) => e.eqid === 'RE-BH')!.eqdescription, /<strong>Brass Hooves:<\/strong>/);
+  // Hive Fleet: the Bonesword after the semicolon goes with the Lash Whip, in both of the Fighter's lists as in the Heavy Gunner's and the Leader's. It is no choice of its own
+  const lists = [...oldTeam('TYR-HF').fireteams.find((f) => f.fireteamid === 'TW')!.fireteamcomp.matchAll(/<li>(Boneswords[^<]*)<\/li>/g)].map((m) => m[1]);
+  const two = ['Boneswords, Deathspitter, Devourer, Rending Claws, Scything Talons, Spinefists, or Lash Whip; Bonesword', 'Boneswords, Rending Claws, Scything Talons, or Lash Whip; Bonesword'];
+  assert.deepEqual(lists, [...two, two[1], ...two]);
+});
+
+test('kt21 book: a roster saved before WP-67 keeps its items, and shows the corrected weapon', () => {
+  const store = frozen();
+  const b = browser(store);
+  const local = visit(b).KTLocal;
+  for (const [teamId, eq, line] of ITEMS4) {
+    const [factionid, killteamid] = teamId.split('-');
+    const r = store.rosters.find((x) => x.factionid === factionid && x.killteamid === killteamid)!;
+    const record = store.operatives.find((o) => o.rosterid === r.rosterid && String(o.eqids).split(',').includes(eq))!;
+    assert.ok(record, `${teamId} ${eq} is in the frozen store`);
+    const op = [...local.getRoster(r.rosterid)!.operatives].find((o) => o.rosteropid === record.rosteropid)! as unknown as { eqids: string; curW: unknown; equipments: OldItem[] };
+    assert.equal(op.eqids, record.eqids);
+    assert.equal(op.curW, record.curW);
+    const p = [...op.equipments].find((e) => e.eqid === eq)!.weapon!.profiles[0];
+    assert.equal(`${p.A} ${p.BS} ${p.D} ${p.SR}`, line);
+  }
+  assert.deepEqual(b.written, []);
+});

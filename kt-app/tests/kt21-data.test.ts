@@ -169,7 +169,7 @@ test('kt21: the totals of the pack are those of data/kt21.js', () => {
     tacOps: sum((x) => x.tacOps!.length),
   }, {
     factions: 9, teams: 52, fireteams: 96, compositions: 90, operatives: 540, weapons: 1589, profiles: 1727,
-    abilities: 857, actions: 275, ploys: 396, tacOps: 1004,
+    abilities: 858, actions: 275, ploys: 396, tacOps: 1004,
   });
   assert.deepEqual(pack.factions.map((f) => [f.id, f.name, words(f.description)]), data.factions.map((f: Raw) => [f.factionid, f.factionname, words(f.description)]));
 });
@@ -252,7 +252,7 @@ function saysTheSame(e: Text, rows: TableRow[]): boolean {
 }
 
 test('kt21: every word of every rules text is in the app', () => {
-  assert.equal(TEXTS.length, 52 + 96 + 857 + 275 + 396 + 432 + 379 + 42 + 12 + 1004 + 27);
+  assert.equal(TEXTS.length, 52 + 96 + 858 + 275 + 396 + 432 + 379 + 42 + 12 + 1004 + 27);
   const wrong = TEXTS.filter(({ html, text }) => {
     const now = letters(text);
     const old = pieces(html);
@@ -296,8 +296,8 @@ test('kt21: a table in a rules text reads as lines, or is left to the weapon the
     if (left && letters(text) !== pieces(html).join('')) wrong.push(`${where}: something of the table is left`);
   }
   assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
-  // 86 and 42 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
-  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 83, itemsThatDiffer: 38 });
+  // 89 and 32 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
+  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 89, itemsThatDiffer: 32 });
 });
 
 test('kt21: rules texts, letter for letter', () => {
