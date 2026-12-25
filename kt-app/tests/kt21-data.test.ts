@@ -779,7 +779,7 @@ const FIELDS: Record<string, { rows: Raw[]; read: string[]; leftOut: string[] }>
     faction: { rows: data.factions, read: ['factionname', 'description'], leftOut: ['seq'] },
     killteam: { rows: kts, read: ['killteamname', 'description', 'customkeyword', 'killteamcomp', 'ploys', 'equipments', 'fireteams', 'tacopids'], leftOut: ['edition'] },
     fireteam: { rows: kts.flatMap((k) => k.fireteams), read: ['fireteamname', 'archetype', 'killteammax', 'fireteamcomp', 'operatives'], leftOut: ['seq', 'description'] },
-    operative: { rows: ops, read: ['opname', 'M', 'APL', 'GA', 'DF', 'SV', 'W', 'keywords', 'weapons', 'uniqueactions', 'abilities', 'fireteammax', 'specialisms'], leftOut: ['opseq', 'description', 'edition', 'basesize'] },
+    operative: { rows: ops, read: ['opname', 'M', 'APL', 'GA', 'DF', 'SV', 'W', 'keywords', 'weapons', 'uniqueactions', 'abilities', 'fireteammax', 'specialisms'], leftOut: ['opseq', 'description', 'edition', 'basesize', 'oldW'] },
     weapon: { rows: weapons, read: ['wepname', 'weptype', 'isdefault', 'isselected', 'profiles'], leftOut: ['wepseq'] },
     profile: { rows: weapons.flatMap((w) => w.profiles), read: ['name', 'A', 'BS', 'D', 'SR'], leftOut: ['profileid'] },
     ability: { rows: ops.flatMap((o) => o.abilities), read: ['abilityid', 'title', 'description'], leftOut: [] },

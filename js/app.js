@@ -415,9 +415,13 @@ var KTStats = (function() {
 		}
 		let cur = parseInt(op.curW) || 0;
 		let known = parseInt(op.maxW) > 0;
-		let lost = Math.max(0, (known ? parseInt(op.maxW) : max) - cur);
-		if (!known && cur == parseInt(op.baseoperative.W)) {
-			// Saved before maxW was: the datacard's Wounds meant "undamaged", with or without +Wounds equipment
+		// Saved before maxW was, so before 23 December 2026: counted on the datacard of that day. A card whose Wounds
+		// were corrected since then keeps the number of that day as oldW (data/kt21.js)
+		let card = parseInt(op.baseoperative.W);
+		let oldCard = parseInt(op.baseoperative.oldW) || card;
+		let lost = Math.max(0, (known ? parseInt(op.maxW) : max - card + oldCard) - cur);
+		if (!known && cur == oldCard) {
+			// The datacard's Wounds meant "undamaged", with or without +Wounds equipment
 			lost = 0;
 		}
 		// Equipment neither revives nor incapacitates an operative
@@ -3390,7 +3394,8 @@ var app = angular.module("kt", ['ngSanitize'])
 			// loadDashboardStats()
 			// Works out the stats of a roster that was just loaded.
 			// Rosters saved before the maximum Wounds were (maxW) hold the datacard's Wounds for an undamaged operative with
-			// +Wounds equipment: save the right number once, so that a Wound it loses from now on stays lost.
+			// +Wounds equipment, and Wounds counted on a datacard that was corrected since (oldW, see settleWounds):
+			// save the right number once, so that a Wound it loses from now on stays lost.
 			$scope.loadDashboardStats = function(roster) {
 				let old = roster.operatives.filter((op) => op.maxW == null).map((op) => ({ op: op, curW: op.curW }));
 				$scope.applyEqMods(roster);
