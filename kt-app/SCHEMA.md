@@ -173,7 +173,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | localStorage | `ktdash21.db` | KT21 rosters, their operatives and Tac Ops: `{ app, version: 1, rosters, operatives, tacops }`. A roster's `ployids` are its Strategic Ploys in play; an operative's `curW` and `maxW` together give the wounds lost. Without `maxW` (saved before 23 December 2026) they are counted from the card's `oldW`, or its `W` when it has none | `../js/local-api.js`, `../js/app.js` |
 | localStorage | `ktdash21.username` | The player's name, shared by both codebases | `../js/local-api.js`, `src/store/settings.ts` |
 | localStorage | `ktdash21.settings`, `ktdash21.dashboardrosterid`, `ktdash21.dashboardopponentrosterid` | KT21 settings; the Dashboard's two rosters | `../js/app.js` |
-| localStorage | `ktdash21.maptool.*`, `ktdash21.rules.itd` | The map tool; the Into the Dark switch of the old Rules page | `../js/maptool.js`, `../js/rules.js` |
+| localStorage | `ktdash21.maptool.*`, `ktdash21.rules.itd` | The map tool; the Into the Dark switch of the old Rules page, which the old Rules page writes each time it opens as the old page | `../js/maptool.js`, `../js/rules.js` |
 | localStorage | `ktdash21.myteams` | Rosters of a very early version: read once, converted and removed. Keep the converter | `importV1Teams` in `../js/app.js` |
 | IndexedDB `ktdash21` | `portraits` | Photos added to KT21 rosters and operatives | `../js/local-api.js` |
 

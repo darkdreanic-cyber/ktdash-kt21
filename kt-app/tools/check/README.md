@@ -17,7 +17,7 @@ The lines to set come on stderr, not on stdout. Environment variables do not las
 ```text
 node main-copy.mjs ab23501 before              a copy of that commit in <scratch>/before, checked byte for byte
 ```
-A commit of `main` holds its built `app/`. A branch holds source only: in its copy run `npm ci` and `npm run build:site` in `kt-app`.
+A commit of `main` holds its built `app/`. A branch holds source only: in its copy run `npm ci` and `npm run build:site` in `kt-app`. Give a branch by its name or commit: `HEAD` is refused, because it would be `main`.
 
 ```text
 node serve.mjs "<scratch>/before" 5743         serves until stopped: start it in the background; prints its process id
@@ -53,16 +53,28 @@ try {
 } finally { console.log(await browser.close()); }          // the processes it stopped; an error if one is left
 ```
 
+- `click` takes a selector, an expression that begins with `document`, `window` or a list, or a function (which cannot see your script's own variables). It gives back the words of what it hit; nothing given back means "not known": look at the page. A target that never stands still is refused ("it keeps moving"): name the button around it, not a turning icon in it.
+- Text from the page is what the style sheet makes of it: capitals by CSS, as in many headings, come as capitals. Compare without regard to case.
+- Give each download a name of its own. Read a control by its role, not by words on the page.
+- Scroll with `behavior: 'instant'` before you measure a place.
+- `page.picture` with a clip is taken without the scrollbar, so on a wide window the text can wrap anew, and an open box can lay itself out again: take the whole window and cut it.
+- A finger tap is moved by Edge to the nearest link, so show "a tap opens nothing" with a mouse or with `document.elementFromPoint`.
+
 ```text
 node store.mjs dump "http://127.0.0.1:5743/app/index.html" --out a.json --script fill.js
 node store.mjs diff a.json b.json --ignore "indexedDB/kt-app/tables/*/rows/*/updatedAt"
 ```
-In a path `*` is one step, `**` any number. `ignored` lists what your paths hid, `unused` the paths that hid nothing (a slip of the pen).
+In a path `*` is one step, `**` any number. `ignored` lists what your paths hid, `unused` the paths that hid nothing (a slip of the pen). `dump(page)` in a script gives `{ data, counts }`; `diff` and `store.mjs diff` want `data` alone.
 
 ```text
 node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1366x1024
 ```
 Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds two kinds of picture that are not counted as a difference; both are saved, and the progress line says so. Gone when taken again: at most 500 points on the first take, however strong (400 points of full red pass, so look at the saved pictures). `faint: true`: still there after the retakes, but no point differs by more than 1 of 255 and there are at most 500 of them in the whole page; when the first take was stronger, `first` says what it held. There is a tolerance because `main` differs from itself by such faint points. More than 500 points on the first take alone is "picture, the first time only". The names of the offline caches go under `notes` (`cache name`) while there are as many on both sides; another number is a difference. Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
+
+- Take both copies through the same steps at the same window sizes, or their pictures cannot be compared.
+- A long page pictured whole can hold cards the browser has not drawn yet: a page moved by one line then shows a false difference.
+- Opening an old page writes settings of its own: `ktdash21.settings` on the pages that load `js/app.js` (such as `index.html`), `ktdash21.rules.itd` on the old Rules page when it stays the old page (`rules.html?old=1`). Give both copies the same way in.
+- Two different builds without a `cache name` under `notes` are a fault: a returning visitor keeps the old files. `npm run check:sw` and `update.mjs` show it.
 
 ```text
 node targets.mjs "<scratch>/after" --against "<scratch>/before" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1024x1366:touch
@@ -71,8 +83,9 @@ Finger size and contrast, measured on the first side (the branch) and compared w
 
 - **Tap places:** the area that answers to a finger, found by asking the browser what lies at a point, so a place made larger by an `::after` counts and one partly under something else does not. `width` and `height` stop at 60 pixels each way from the middle, so 120 means "120 or more". `box` is the drawn box. Under 44 in either is `under44`. The size is measured along a cross through the middle, so a covered corner is not seen. A tick box and its label are one control. `covered` names what lies over the middle: often a bar that a visitor can scroll away from, so look.
 - **Contrast:** each piece of text against the colour behind it, half-transparent layers and opacity worked in, taken at the middle of each line. The limit is 4.5, and 3 for large text (24 pixels, or 18.66 in bold). What it promises to measure is text on ordinary boxes: grounds of one plain colour, however the boxes are nested or raised by `z-index`, as long as plain boxes do not run into each other.
-  - **Not measured**, with the reason: text over a picture, a gradient, a filter, a blend mode, a mask or a box's own inner shadow; near a coloured `::before` or `::after`; under something coloured (`covered`); over the veil behind a popup; in an `svg`; in a cell of a coloured table row when the cell, the row or its group is positioned, isolated, half-transparent, or has a `transform` or `will-change`. That can also befall text that is easy to read.
-  - **Not seen, so the text still gets a number, and it can be wrong:** a ground made only by a border, by the shadow or outline of another box, by the words of another text, by `col` or `colgroup`, by `::first-line`, or by a `::before` or `::after` with only a border, an inner shadow, a `backdrop-filter`, a picture or letters; anything marked `inert`, or kept from taps with `!important` in its own `style` or in a CSS layer; a box without a `position` of its own that runs over another one (a negative margin, a float, or a neighbour too high for its place): the words may get the ground of the wrong one of the two. The caption of a table with a ground gets that ground, though it stands outside it. A page that uses one of these behind words needs a look by eye.
+  - **Not measured**, with the reason: text over a picture, a gradient, a filter, a blend mode, a mask or a box's own inner shadow; near a coloured `::before` or `::after`; under something coloured, or running out sideways of a narrower box (`covered`); over the veil behind a popup; in an `svg`; in a cell of a coloured table row when the cell, the row or its group is positioned, isolated, half-transparent, or has a `transform` or `will-change`. That can also befall text that is easy to read.
+  - **Not seen, so the text still gets a number, and it can be wrong:** a ground made only by a border, by the shadow or outline of another box, by the words of another text, by `col` or `colgroup`, by `::first-line`, or by a `::before` or `::after` with only a border, an inner shadow, a `backdrop-filter`, a picture or letters; the ground of an inline element (a link, a span) around a block, or of one with padding whose own lines run over each other; anything marked `inert`, or kept from taps with `!important` in its own `style` or in a CSS layer; a box without a `position` of its own that runs over another one (a negative margin, a float, or a neighbour too high for its place): the words may get the ground of the wrong one of the two. The caption of a table with a ground gets that ground, though it stands outside it. A page that uses one of these behind words needs a look by eye.
+  - Words hidden behind an ellipsis are counted.
 - **The same entry** on both sides means: address, window size, kind of element and words. A new class is "changed" only when the size or the contrast is. A new wording shows as one gone and one new. Up to half a pixel is no change, unless it crosses 44. A control or text that was good and is now missing, hidden or disabled is in no list: compare the `totals` of the two sides.
 - `--script` runs at every address once it is quiet, for a state behind a tap; it must not load another document. `Planning/handoffs/WP-48/kt24-game.js` starts a Kill Team 2024 game from `app/index.html#kt24/rosters`. `--before` runs before the page's own scripts.
 - The last line holds at most 25 entries of each list; all of them are in `<scratch>/out/targets/` (`--out` gives another name): `lists.json`, and every control and text in `a.json` and `b.json`.
@@ -81,7 +94,7 @@ Finger size and contrast, measured on the first side (the branch) and compared w
 ```text
 node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
 ```
-A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
+`workerReady(page)` is exported: the wait for the offline worker in a script of your own. A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
 
 ```text
 npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about three minutes
@@ -105,7 +118,7 @@ Closing a browser ends the processes it started and those with exactly its profi
 - **They are not an iPhone.** They drive Edge with a phone's window and a finger. Safari's drawing, its storage limits, the Home Screen app, the notch, the on-screen keyboard and iOS 16 are not tested by anyone here. `page.before` can take a feature away, which shows how the site copes without it, not how old Safari behaves.
 - `pages.mjs` goes past the offline worker (`--worker` keeps it), does not click, and does not compare what is typed into fields, drawn only after a tap, or inside a closed menu or box, except in the HTML. Every state behind a tap needs a script of your own.
 - A box that scrolls inside a page is pictured only as far as it shows, such as the list on `maps.html`: what is further down in it is compared as text and HTML only.
-- What a page does more than a moment after it went quiet is not seen: wait for it with `page.until` in a script of your own.
+- What a page does more than a moment after it went quiet is not seen: wait for it with `page.until` in a script of your own. `quiet()` can be over before a game, a team or a tapped choice has gone into or come out of storage: wait for what should appear.
 - A data file that differs but shows on no page is not reported by `pages.mjs`: for a package that changes data, compare the files themselves.
 - `targets.mjs` does not see signs drawn by the style sheet or the icon font, words in pictures and in `svg` (listed as not measured), tokens on the map, or any state behind a tap without a script. It finds a control by its tag, its role, `ng-click`, `onclick`, `data-bs-toggle` or the hand of the mouse, not by its click handler: React and some old scripts (`js/rules.js`, `js/maptool.js`) listen higher up. A shadow or an outline of letters is not counted in the contrast. Safari has a way of its own to find what a finger meant, often kinder than this measure.
 - `name.html` makes a new name on every visit, so it always differs from itself.
