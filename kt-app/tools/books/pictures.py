@@ -39,6 +39,11 @@ _made: dict[str, tuple[str, bool, str]] = {}  # what came out before of the same
 
 
 def begin(known: list[tuple[str, str]]) -> None:
+    import multiprocessing
+    import threading
+    # When the main process is killed nobody tells its helpers: each waits for that itself, or it stays for good
+    main_process = multiprocessing.parent_process()
+    threading.Thread(target=lambda: (main_process.join(), os._exit(1)), daemon=True).start()
     be_kind()
     no_network()
     _seen.update(known)
@@ -474,7 +479,10 @@ def main() -> int:
     only_one()
     from concurrent.futures import ProcessPoolExecutor
     for old in SPOOL.iterdir():
-        old.unlink()
+        try:
+            old.unlink()
+        except PermissionError:  # a helper of a run that was killed a moment ago still holds it: the next run takes it away
+            pass
     start, said = time.time(), {'pulled': 0, 'bad': 0}
     sources = list(dict.fromkeys(b['source'] for b in books))
     stands, todo = {}, []

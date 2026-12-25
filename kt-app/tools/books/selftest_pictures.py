@@ -45,8 +45,9 @@ def blue(plain: bool) -> bytes:
     return data.replace(found[0], b' ' * len(found[0])) if plain else data
 
 
-def pdf(placed: list[tuple], forms: int = 0) -> bytes:
-    """One page of 600 x 800 with raw pictures, each (picture, matrix); RGBA gets its mask. With `forms`, they lie that many forms deep."""
+def pdf(placed: list[tuple], forms: int = 0, form_at: tuple = (1, 0, 0, 1, 0, 0)) -> bytes:
+    """One page of 600 x 800 with raw pictures, each (picture, matrix); RGBA gets its mask. With `forms`, they lie that many
+    forms deep, each placed by `form_at` where it is drawn: as a /Matrix in the form, pdfium would put it into the pictures' own."""
     import zlib
     objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '']
     names, body = [], ''
@@ -60,7 +61,7 @@ def pdf(placed: list[tuple], forms: int = 0) -> bytes:
         body += f'q {" ".join(map(str, m))} cm /P{len(objects)} Do Q\n'
     for _ in range(forms):
         objects.append(f'<< /Type /XObject /Subtype /Form /BBox [0 0 600 800] /Resources << /XObject << {" ".join(names)} >> >> /Length {len(body)} >>\nstream\n{body}\nendstream')
-        names, body = [f'/F{len(objects)} {len(objects)} 0 R'], f'/F{len(objects)} Do\n'
+        names, body = [f'/F{len(objects)} {len(objects)} 0 R'], f'q {" ".join(map(str, form_at))} cm /F{len(objects)} Do Q\n'
     objects.append(f'<< /Length {len(body)} >>\nstream\n{body}\nendstream')
     objects[2] = f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Contents {len(objects)} 0 R /Resources << /XObject << {" ".join(names)} >> >> >>'
     out, places = b'%PDF-1.4\n', []
@@ -72,14 +73,51 @@ def pdf(placed: list[tuple], forms: int = 0) -> bytes:
     return out + b'trailer << /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' % (len(objects) + 1, start)
 
 
-def run(*args: str) -> tuple[int, str]:
-    p = subprocess.run([sys.executable, str(HERE / 'pictures.py'), *args], capture_output=True, text=True, encoding='utf8')
+def run(*args: str, **env: str) -> tuple[int, str]:
+    p = subprocess.run([sys.executable, str(HERE / 'pictures.py'), *args], capture_output=True, text=True, encoding='utf8', stdin=subprocess.DEVNULL, env=os.environ | env)
     return p.returncode, p.stdout + p.stderr
 
 
 def lines(book: str, source='kt24-free') -> list[dict]:
     file = PULLED / source / book / 'pictures.jsonl'
     return [json.loads(x) for x in file.read_text(encoding='utf8').splitlines()] if file.exists() else []
+
+
+def many_pages(file: Path, pages: int, size=(1600, 1000), first=100) -> None:
+    """A PDF with one large picture on each page, so that a run over it takes some seconds."""
+    import pypdfium2 as pdfium
+    whole = pdfium.PdfDocument.new()
+    for i in range(pages):
+        one = pdfium.PdfDocument(pdf([(pattern(first + i, size), (300, 0, 0, 200, 50, 50))]))
+        whole.import_pages(one)
+        one.close()
+    whole.save(str(file))
+    whole.close()
+
+
+def killed(script: str, args: list[str], env: dict, ready) -> tuple[int, int]:
+    """Starts a script, kills only its main process as soon as `ready()`, and gives how many helpers it had and how many
+    of them are alive ten seconds later. Those are ended here."""
+    import time
+
+    import psutil
+    p = subprocess.Popen([sys.executable, str(HERE / script), *args], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding='utf8', env=os.environ | env)
+    # Its own word for its number: Popen knows only the starter of the venv
+    main_process = psutil.Process(int(re.search(r'process (\d+)', p.stdout.readline())[1]))
+    until = time.time() + 60
+    while not ready() and main_process.is_running() and time.time() < until:
+        time.sleep(0.02)
+    helpers = main_process.children()
+    main_process.kill()
+    until = time.time() + 10
+    while any(h.is_running() for h in helpers) and time.time() < until:
+        time.sleep(0.1)
+    alive = [h for h in helpers if h.is_running()]
+    for h in alive:
+        h.kill()
+    p.stdout.close()
+    p.wait()
+    return len(helpers), len(alive)
 
 
 def main() -> None:
@@ -99,8 +137,10 @@ def main() -> None:
 
     other = WORK / 'Warhammer 40,000'
     FREE.mkdir()
+    (FREE / 'Early.pdf').write_bytes(pdf([(pattern(10), (300, 0, 0, 200, 50, 50))]))
     code, text = run()
-    check('a missing source folder: exit code 1, and the folder is named', code == 1 and 'Warhammer' in text or 'Kill Team 2024' in text and code == 1, text)
+    check('a missing source folder: exit code 1, and the folder is named as missing', code == 1 and 'this folder is missing' in text and 'Warhammer 40,000' in text, text)
+    (FREE / 'Early.pdf').unlink()
     other.mkdir()
     (other / 'Snails.pdf').write_bytes(pdf([(pattern(9), (300, 0, 0, 200, 50, 50))]))
     code, text = run()
@@ -119,6 +159,7 @@ def main() -> None:
     (FREE / 'B second.pdf').write_bytes(pdf([(pattern(4), (-300, 0, 0, 200, 350, 50)), (twin, upright), (twin, (0, 300, -200, 0, 300, 50))]))
     (FREE / 'Veil.pdf').write_bytes(pdf([(veil, upright)]))
     (FREE / 'Deep.pdf').write_bytes(pdf([(pattern(5), upright)], forms=3))
+    (FREE / 'Turned form.pdf').write_bytes(pdf([(pattern(11), upright)], forms=1, form_at=(-1, 0, 0, 1, 600, 0)))
     (FREE / 'Broken.pdf').write_bytes(b'%PDF-1.4\nthis is no PDF')
     code, text = run()
     check('a PDF that cannot be opened is named, the others are pulled all the same, and the exit code says so', code == 1 and 'CANNOT BE OPENED Broken.pdf' in text and len(lines('Ring')) == 2, text)
@@ -130,10 +171,10 @@ def main() -> None:
     turn = ImageCms.buildTransform('C:/Windows/System32/spool/drivers/color/CoatedFOGRA39.icc', ImageCms.createProfile('sRGB'), 'CMYK', 'RGB', ImageCms.Intent.RELATIVE_COLORIMETRIC, ImageCms.Flags.BLACKPOINTCOMPENSATION)
     ink = Image.new('CMYK', (1, 1), CMYK)
     want, negative = (ImageCms.applyTransform(x, turn).getpixel((0, 0)) for x in (ink, ImageChops.invert(ink)))
-    for book, how in (('Blue inverted', 'as Pillow stores it'), ('Blue plain', 'stored plainly, as in the real PDFs')):
+    for book, how, way in (('Blue inverted', 'as Pillow stores it', 'profile, stored inverted'), ('Blue plain', 'stored plainly, as in the real PDFs', 'profile, stored plainly')):
         img = picture(book)
         got = img.convert('RGB').getpixel((img.width // 2, img.height // 2))
-        check(f'a CMYK picture {how}: {want} within 5, at its own size', off(got, want) <= 5 and img.size == (SIZE[0], SIZE[1] + 2 * (book == 'Blue plain')) and off(want, negative) > 60, (got, img.size, lines(book)[:1]))
+        check(f'a CMYK picture {how}: {want} within 5, at its own size, by the print profile', off(got, want) <= 5 and img.size == (SIZE[0], SIZE[1] + 2 * (book == 'Blue plain')) and off(want, negative) > 60 and lines(book)[0]['colour'].startswith(way), (got, img.size, lines(book)[:1]))
 
     img = picture('Ring')
     got = [img.convert('RGBA').getpixel(at) for at in ((320, 200), (600, 390))]
@@ -141,6 +182,8 @@ def main() -> None:
     check('half clear stays half clear, and the colour under it is not mixed with white or black', picture('Veil').mode == 'RGBA' and picture('Veil').tobytes() == veil.tobytes(), picture('Veil').getpixel((10, 10)))
     same = picture('Deep').convert('RGB')
     check('a picture three form objects deep is found, dot for dot', same.size == SIZE and same.tobytes() == pattern(5).tobytes(), same)
+    form, deep = lines('Turned form'), lines('Deep')
+    check('a picture in a form that is placed mirrored is recorded as mirrored', form[0]['mirrored'] and not deep[0]['mirrored'], (form, deep))
 
     a, b = lines('A first'), lines('B second')
     check('299 pixels on the longer side is left out and counted, 300 is pulled, and numbers do not move', [r.get('number') for r in a] == [2, 3, None] and a[-1]['small'] == 1 and a[-1]['found'] == 3 and a[-1]['done'] and picture('A first', 'p0001-3.png').size == (300, 20), a)
@@ -149,9 +192,9 @@ def main() -> None:
     check('the page shows it mirrored, upright, turned: each said in its line', [(r['mirrored'], r['turned']) for r in b[:3]] == [(True, False), (False, False), (False, True)], b)
     about = a[0]
     check('a line names the PDF, its sha256, the rule, the size and the way of the colour', all(about.get(k) for k in ('pdf', 'sha256', 'rule', 'page', 'number', 'width', 'height', 'colour')), about)
-    check('every book has a contact sheet', len(list(PULLED.glob('*/*/sheet-1.jpg'))) == 8, list(PULLED.glob('*/*/sheet-1.jpg')))
-    total = re.search(r'kt24-free: 7 books, (\d+) pictures found = (\d+) written \+ (\d+) under 300 pixels \+ (\d+) exact copy \+ (\d+) not readable', text)
-    check('the counts at the end are right, and add up', bool(total) and [int(x) for x in total.groups()] == [11, 8, 1, 2, 0] and 'DOES NOT ADD UP' not in text, text)
+    check('every book has a contact sheet', len(list(PULLED.glob('*/*/sheet-1.jpg'))) == 9, list(PULLED.glob('*/*/sheet-1.jpg')))
+    total = re.search(r'kt24-free: 8 books, (\d+) pictures found = (\d+) written \+ (\d+) under 300 pixels \+ (\d+) exact copy \+ (\d+) not readable', text)
+    check('the counts at the end are right, and add up', bool(total) and [int(x) for x in total.groups()] == [12, 9, 1, 2, 0] and 'DOES NOT ADD UP' not in text, text)
 
     # Cut off in the middle: half a last line, no end line, a picture whose line was never written
     file = PULLED / 'kt24-free' / 'B second' / 'pictures.jsonl'
@@ -180,6 +223,22 @@ def main() -> None:
     (PULLED / 'pictures.pid').write_text(str(os.getpid()))
     code, text = run()
     check('a second run beside a running one is refused', code == 1 and 'running already' in text, text)
+
+    # Only the main process killed, as the task manager does it. Folders of its own, or the counts above would move
+    long, books = WORK / 'long', {}
+    (long / 'Kill Team 2024').mkdir(parents=True)
+    (long / 'Warhammer 40,000').mkdir()
+    many_pages(long / 'Kill Team 2024' / 'Long.pdf', 60)
+    (long / 'Warhammer 40,000' / 'Snails.pdf').write_bytes(pdf([(pattern(9), upright)]))
+    for name in ('undisturbed', 'killed'):
+        env = {'KTDASH_PICTURE_SOURCES': str(long), 'KTDASH_BOOKS_PICTURES': str(long / name)}
+        file = long / name / 'kt24-free' / 'Long' / 'pictures.jsonl'
+        if name == 'killed':
+            helpers, alive = killed('pictures.py', [], env, lambda: file.exists() and file.read_bytes().count(b'\n') >= 5)
+            then = file.read_bytes().count(b'\n')
+        code, text = run(**env)
+        books[name] = file.read_bytes()
+    check('only the main process killed in the middle: its helpers end by themselves, and the next run ends with the same lines', helpers == 2 and alive == 0 and 5 <= then < 60 and code == 0 and books['killed'] == books['undisturbed'] and books['killed'].count(b'\n') == 61, (helpers, alive, then, text))
 
     print(f'{sum(said)} of {len(said)} checks passed')
     if all(said):
