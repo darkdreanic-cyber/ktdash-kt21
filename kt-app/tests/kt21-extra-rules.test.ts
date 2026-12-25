@@ -164,6 +164,9 @@ test('kt18 and kt24 rules pages: their ticks stand where Kill Team 2021 has them
   assert.deepEqual(kt24.ticks, ['Close quarters rules (on)']);
   assert.match(kt18.extras ?? '', /\(3 of 3 shown\)/);
   assert.match(kt24.extras ?? '', /\(1 of 1 shown\)/);
+  // Each says in the line that its sets are on from the start, behind the words all three editions share (M93)
+  assert.ok(kt18.extras?.includes('Not needed for a first game. Tick one to add it to this page, untick it to take it off. All of these are on until you untick them. What a link'), 'kt18');
+  assert.ok(kt24.extras?.includes('Not needed for a first game. Tick one to add it to this page, untick it to take it off. This is on until you untick it. What a link'), 'kt24');
   assert.deepEqual([kt18.hidden, kt18.contents.length, kt24.hidden, kt24.contents.length], [[], 24, [], 20]);
   assert.match(kt18.html, /The parts marked <span><span class="rbadge-itd">Elites<\/span><\/span><span>, <span class="rbadge-itd">Cmd<\/span><\/span><span> or <span class="rbadge-itd">Arena<\/span><\/span> can be switched off under &quot;Extra rules&quot;\./);
   // What a visitor ticked or unticked before is read from the same key as before, and looking writes nothing
