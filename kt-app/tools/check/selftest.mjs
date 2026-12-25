@@ -786,6 +786,24 @@ async function targets(folder, at) {
   put('sunk', '.in { background: #222 } #t { position: relative; z-index: -1 }', '<div class="in"><p id="t">Behind its own parent</p></div>');
   // A clear one hides nothing: a link stretched over its card
   put('clear', `.in { position: relative } #t { background: #fff; color: #777777 } ${veil('.in::after', 'background: none')}`, '<div class="in"><p id="t">Under a clear one</p></div>');
+  // The browser names a box again for each ::before and ::after. One page for each of: whose it is (the text's own, a box around it, a box beside it),
+  // over or under the text, clear or coloured; each in the arrangement where the second name misleads most
+  const nest = '.in, #t { position: relative } #t { color: #777777; margin: 0; height: 24px }';
+  const whole = 'position: absolute; inset: 0;';
+  put('own-over-clear', `${nest} ${veil('#t::after', 'background: none; z-index: 1')} #v { ${whole} background: #222 }`, '<div class="in"><p id="t">A</p><div id="v"></div></div>');
+  put('own-over-coloured', `${nest} ${veil('#t::after')}`, '<div class="in"><p id="t">B</p></div>');
+  put('own-under-clear', `${nest} .in { background: #222 } #t { color: #333 } ${veil('#t::after', 'background: none; z-index: -1')}`, '<div class="in"><p id="t">C</p></div>');
+  put('own-under-coloured', `${nest} ${veil('#t::before', 'z-index: -1')}`, '<div class="in"><p id="t">D</p></div>');
+  put('around-over-clear', `${nest} .in { height: 3px; background: #222 } ${veil('.in::after', 'background: none; bottom: -30px; z-index: 1')}`, '<div class="in"><p id="t" style="top:6px">E</p></div>');
+  put('around-over-coloured', `${nest} #t { background: #fff } ${veil('#t::after', 'background: none; z-index: 1')} ${veil('.in::after')}`, '<div class="in"><p id="t">F</p></div>');
+  put('around-under-clear', `${nest} .out { background: #222 } .in { background: #fff } #t { color: #eee } ${veil('.in::before', 'background: none; z-index: -1')}`, '<div class="out"><div class="in"><p id="t">G</p></div></div>');
+  put('around-under-sunk', `${nest} .out { isolation: isolate } .in { background: #222 } #t { color: #fff; z-index: -1 } ${veil('.in::before', 'background: none; z-index: -2')}`, '<div class="out"><div class="in"><p id="t">H</p></div></div>');
+  put('around-under-coloured', `${nest} #t { z-index: 1 } #w { background: #fff } ${veil('.in::after')}`, '<div class="in"><div id="w"><p id="t">I</p></div></div>');
+  put('around-under-body', `body { height: 200px } ${nest} .in { height: 3px } #t { color: #000 } ${veil('.in::after', 'z-index: -1; bottom: -30px')}`, '<div class="in"><p id="t">N</p></div>');
+  put('beside-over-clear', `${nest} #v { ${whole} background: #fff } ${veil('#v::after', 'background: none; z-index: 2')}`, '<div class="in"><div id="v"></div><p id="t" style="z-index:1">J</p></div>');
+  put('beside-over-coloured', `${nest} #v { ${whole} } ${veil('#t::after', 'background: none; z-index: 1')} ${veil('#v::after')}`, '<div class="in"><p id="t">K</p><div id="v"></div></div>');
+  put('beside-under-clear', `${nest} #v { position: absolute; width: 3px; height: 3px; background: #222 } ${veil('#v::before', 'background: none; right: -390px; bottom: -30px')}`, '<div class="in"><div id="v"></div><p id="t">L</p></div>');
+  put('beside-under-coloured', `${nest} #v, #w { ${whole} } #w { background: #fff } ${veil('#v::after', 'z-index: 1')}`, '<div class="in"><div id="v"></div><div id="w"></div><p id="t" style="z-index:2">M</p></div>');
   put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
@@ -828,6 +846,21 @@ async function targets(folder, at) {
     ['text between a box and the ::after of that box as covered', 'veil-both', ['Between a box and its veil: covered']],
     ['text behind the ground of its own parent as covered', 'sunk', ['Behind its own parent: covered']],
     ['weak text under an ::after without a ground, still measured', 'clear', ['Under a clear one: 4.48']],
+    // Where the text can be seen and its ground be told, the number must be the true one
+    ["the text's own clear ::after, under a box: covered", 'own-over-clear', ['A: covered']],
+    ["the text's own coloured ::after: not measured", 'own-over-coloured', ['B: a ::after with a ground of its own']],
+    ["the text's own clear ::after under the box around it: the ground of that box", 'own-under-clear', ['C: 1.26']],
+    ["the text's own coloured ::before under it: not measured", 'own-under-coloured', ['D: a ::before with a ground of its own']],
+    ['a clear ::after over the text, of a box around it that ends above the text: not the ground of that box', 'around-over-clear', ['E: 4.48']],
+    ['a coloured ::after of the box around, though the text has a clear one: covered', 'around-over-coloured', ['F: covered']],
+    ['a clear ::before under the box around the text: the ground of that box, not of the one behind', 'around-under-clear', ['G: 1.16']],
+    ['the same with the text behind the box around it: covered', 'around-under-sunk', ['H: covered']],
+    ['a coloured ::after between the text and a box with a ground: not measured', 'around-under-coloured', ['I: a ::after with a ground of its own']],
+    ['a coloured ::after of the box around, sunk behind the body: not measured', 'around-under-body', ['N: a ::after with a ground of its own']],
+    ['a clear ::after over the text, of a box beside it that lies under it: the ground of that box', 'beside-over-clear', ['J: 4.48']],
+    ['a coloured ::after of a box beside it, though the text has a clear one: covered', 'beside-over-coloured', ['K: covered']],
+    ['a clear ::before under the text, of a small box beside it: not the ground of that box', 'beside-under-clear', ['L: 4.48']],
+    ['a coloured ::after of a box beside it, between the text and another box: not measured', 'beside-under-coloured', ['M: a ::after with a ground of its own']],
     ['the words of a list beside its arrow', 'select', ['Kasrkin: 4.48']],
   ];
   // The pages that stand still are measured in one go, each case then reads its own

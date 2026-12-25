@@ -267,21 +267,32 @@ function install() {
   /** The colours of the text and of its ground at a point, everything half-transparent laid over what is behind it. An error of the kind Not when they cannot be told. */
   function colours(e, ink, x, y) {
     // The browser's list leaves out the rows of a table and the groups of rows, which often hold the colour of its cells
-    const named = document.elementsFromPoint(x, y).flatMap((l) => {
+    const look = () => document.elementsFromPoint(x, y).flatMap((l) => {
       const rows = [l];
       if (getComputedStyle(l).display === 'table-cell') for (let p = l.parentElement; p && getComputedStyle(p).display.startsWith('table-'); p = p.parentElement) rows.push(p);
       return rows;
     });
-    const list = named.filter((l, i) => named.lastIndexOf(l) === i);
-    if (!list.length) throw new Error(`the browser names nothing at a point inside the window (${name(e)})`);
-    const own = list.indexOf(e);
-    if (own < 0) throw new Not('covered');
+    // The browser names a box once more for each ::before and ::after, and does not say which place is whose. So it is asked twice:
+    // `named` has the places of all of them and is used only to find one with a ground of its own; `real` is asked without them, and all else is read from it
+    const named = look();
+    let real = named;
+    const more = [...new Set(named)].filter((o) => ['::before', '::after'].some((p) => !/^(none|normal)$/.test(getComputedStyle(o, p).content)));
+    if (more.length) {
+      const { sheet } = document.querySelector('#kt-targets-lift');
+      // Only these boxes are marked: a rule for the whole page would be worked out anew for every line of text
+      if (sheet.cssRules.length === 1) sheet.insertRule('[data-kt-targets-bare]::before, [data-kt-targets-bare]::after { pointer-events: none !important }', 1);
+      more.forEach((o) => o.setAttribute('data-kt-targets-bare', ''));
+      try { real = look(); } finally { more.forEach((o) => o.removeAttribute('data-kt-targets-bare')); }
+    }
+    // A box named twice even so: first for words of its own, last for the box itself
+    const list = real.filter((l, i) => real.lastIndexOf(l) === i);
+    if (!named.length) throw new Error(`the browser names nothing at a point inside the window (${name(e)})`);
+    const words = real.indexOf(e);
+    if (words < 0) throw new Not('covered');
     // Something with a ground of its own above the text hides it, though the list names the text as well
-    // Asked before doubles are taken out: a box whose ::after lies over the text is named above the text and again below it, for itself
-    for (const o of new Set(named.slice(0, named.indexOf(e)))) {
-      if (veil(o)) throw new Not('covered');
-      // Named again below the text: its own box is there, and only the clear ::before or ::after is above
-      if (o.contains(e) && named.lastIndexOf(o) > named.indexOf(e)) continue;
+    if (named.slice(0, named.lastIndexOf(e)).some((o) => o !== e && veil(o))) throw new Not('covered');
+    for (const o of new Set(real.slice(0, words))) {
+      if (real.lastIndexOf(o) > words) continue;
       const s = getComputedStyle(o);
       if (o.matches(DRAWN) || strange(o, s, x, y) || colour(s.backgroundColor)?.a !== 0) throw new Not('covered');
     }
@@ -305,12 +316,14 @@ function install() {
     const plain = (p) => { const s = getComputedStyle(p); return s.backgroundImage === 'none' && colour(s.backgroundColor)?.a === 0; };
     const last = plain(html) ? document.body : html;
     const box = e.closest('dialog:modal');
-    for (const l of [...list.slice(own).filter((o) => o !== last && o !== html), last]) {
+    for (const l of [...list.filter((o) => real.lastIndexOf(o) >= words && o !== last && o !== html), last]) {
       while (groups.length && !groups[0][0].contains(l)) leave();
       if (full()) { if (!groups.length) break; continue; }
       if (box && !box.contains(l)) throw new Not('over the veil behind a popup');
       const s = getComputedStyle(l);
-      const why = strange(l, s, x, y);
+      // Anything named before the last place of this box may have its ::before or ::after between the text and it. The last ground is painted behind everything, wherever it is named
+      const between = named.slice(0, l === last ? named.length : named.lastIndexOf(l)).find(veil);
+      const why = between ? `a ${veil(between)} with a ground of its own` : strange(l, s, x, y);
       if (why) throw new Not(why);
       const c = colour(s.backgroundColor);
       if (!c) throw new Not('a colour that is not plain rgb');
