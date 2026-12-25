@@ -166,7 +166,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
         {extras.length > 0 && (
           <details className="rules-extras noprint">
             <summary>Extra rules <span className="greytext">({extras.filter((a) => addOns.has(a.id)).length} of {extras.length} shown)</span></summary>
-            <p className="small greytext m-0">Not needed for a first game. Tick one to add it to this page, untick it to take it off. What a link or a search opens is here for this visit only.</p>
+            <p className="small greytext m-0">Not needed for a first game. Tick one to add it to this page, untick it to take it off. {book.extrasNote && `${book.extrasNote} `}What a link or a search opens is here for this visit only.</p>
             <ul>
               {extras.map((a) => ({ a, section: book.sections.find((s) => s.addOn === a.id)?.id })).map(({ a, section }) => (
                 <li key={a.id}>

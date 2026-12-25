@@ -121,7 +121,7 @@ fight estimate. KT18 maths is in `src/rulesets/kt18/combat.ts`.
 ## Rules pages (`src/rulesets/<edition>/rules.ts`, `rules/*.ts`)
 
 ```ts
-RuleBook    { sections: RuleSection[]; addOns: { id; label; badge?; hint; underExtras?; startsOff? }[]; source }
+RuleBook    { sections: RuleSection[]; addOns: { id; label; badge?; hint; underExtras?; startsOff? }[]; extrasNote?; source }
 RuleSection { id; title; icon; hint; kind: defs|steps|phases|actions|table|tokens|distances; intro?; note?; addOn?; folded?; draw?; check?; grid?; items: RuleItem[] }
 RuleItem    { key; name; text?: string[]; cost?; img?: string[]; grid?; addOn?; extra?: { addOn; text }; noDraw? }
 RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answers: { label; next; add? }[] } | result { result: yes|no; title; text }> }
@@ -134,7 +134,7 @@ RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answe
   - `{name|words}` is a named symbol: the page draws it (`ui/components/Shapes.tsx` has `triangle`, `circle`, `square` and `pentagon`; another name shows its words), with the words as its tooltip. Search and plain text use the words, so give it what it stands for, such as the inches. It can't go inside bold or a link's words.
   - A page link may name a part of the page: `[words|page:maps/random]`, `[words|page:maps/search=Sentries]`. On the published site the map tool reads it (`random`, `library`, `templates`, `search=words`, written unencoded). On any other page it becomes the id in the address, as in `[words|page:paint/orks]`; no rule uses that yet.
 - `distances` sections are one line of short entries, a name and its value; the entry with the key `engagement-range` gets a line of its own.
-- `addOn` marks what belongs to an expansion: the page has a checkbox for each, beside the search, or in the folded line "Extra rules" when it has `underExtras`. `extra` is what an expansion changes about a core rule.
+- `addOn` marks what belongs to an expansion: the page has a checkbox for each, in the folded line "Extra rules" when it has `underExtras` (all three editions today), else beside the search. `extrasNote` is one sentence of the edition's own in that line. `extra` is what an expansion changes about a core rule.
 - Where a tick stands and what holds before anyone ticks are two things. `startsOff` is a whole section that is hidden until ticked: Kill Team 2021's six (`KT21_EXTRAS` in `src/rulesets/kt21/rules.ts`). Into the Dark has `underExtras` without `startsOff`: with it, everybody who never chose would lose it. A link to a rule of an add-on that is off shows it for the visit without storing; so does the search, which names the add-ons with `underExtras`.
 - `tests/rules.test.ts` checks keys, links, tables, pictures and icons, and that no edition uses another's terms.
 - KT21's `rules/*.ts`, all but `rules/line-of-sight-check.ts`, are written by `scripts/import/kt21-rules.ts` from KTDash's Rules page (`../js/rules.js`): see `src/rulesets/kt21/CLAUDE.md` before you change a word.

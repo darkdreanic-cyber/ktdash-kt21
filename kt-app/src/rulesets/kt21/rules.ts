@@ -22,6 +22,7 @@ export const KT21_RULES: RuleBook = {
     { id: 'itd', label: 'Into the Dark rules', badge: 'ITD', hint: 'What changes in the Gallowdark killzone', underExtras: true },
     ...SECTIONS.filter((s) => KT21_EXTRAS.includes(s.id)).map((s) => ({ id: s.id, label: s.title, hint: s.hint, underExtras: true as const, startsOff: true as const })),
   ],
+  extrasNote: 'Into the Dark is on until you untick it.',
   source: 'From **The Kill Team \'21 Reference** (v1.1) and its **Into the Dark add-on** (v1.2), summaries of the Kill Team 2021 rules, updated with the '
     + 'Core Rules update 2.1 and the Q2 2024 Balance Dataslate; the community Critical Ops, Spec Ops quick reference, Allied Games and house rules sheets; '
     + 'the terrain keys of the Turning Point Tactics and CYRAC map packs; **L.O.S. rules for humans** (BoldlyRolling); and White Dwarf 476 (Sentries), '

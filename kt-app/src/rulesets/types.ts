@@ -98,6 +98,8 @@ export interface RuleAddOn {
 export interface RuleBook {
   sections: RuleSection[];
   addOns: RuleAddOn[];
+  /** One sentence of the edition's own under "Extra rules". */
+  extrasNote?: string;
   /** Where it comes from, at the foot of the page (markup). */
   source: string;
 }
