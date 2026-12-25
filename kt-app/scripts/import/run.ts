@@ -6,6 +6,7 @@
 //                     --kt24-ocr data-raw/kt24-ocr
 //                     --portraits <clone of vjosset/ktdash>   (copies the pictures this site lacks; also redoes those of the packs in the output)
 //                     --no-images   (map data without copying the map pictures)
+//                     --names   (puts the names of kt24-names.json right in the KT24 pack of the output folder, without a fresh import)
 //
 // Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,7 @@ import { importKtdash24 } from './ktdash24.ts';
 import { importKtdash21 } from './ktdash21.ts';
 import { importKt24Ocr } from './kt24ocr.ts';
 import { importKtdashMaps } from './maps.ts';
+import { withRightNames } from './kt24-names.ts';
 import { copyPictures, withPictures } from './portraits.ts';
 
 function arg(name: string): string | undefined {
@@ -74,8 +76,16 @@ if (ktdash) {
 
 const ktdash24 = arg('ktdash24');
 if (ktdash24) {
-  const pack = importKtdash24(ktdash24);
+  const pack = withRightNames(importKtdash24(ktdash24));
   savePack(pack);
+}
+
+const names = process.argv.includes('--names');
+if (names) {
+  const pack = JSON.parse(readFileSync(join(out, 'kt24-ktdash.json'), 'utf8')) as DataPack;
+  const next = withRightNames(pack);
+  if (JSON.stringify(next) === JSON.stringify(pack)) console.log('✔ names: nothing to put right');
+  else savePack({ ...next, source: { ...next.source, importedAt: new Date().toISOString() } });
 }
 
 const kt24 = arg('kt24-ocr');
@@ -95,7 +105,7 @@ if (portraits) {
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits) {
-  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder> and/or --portraits <folder>.');
+if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !names) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder> and/or --names.');
   process.exitCode = 1;
 }
