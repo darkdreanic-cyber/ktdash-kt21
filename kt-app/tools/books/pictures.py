@@ -1,7 +1,8 @@
 """Pulls every picture out of Lawrence's PDFs at its own size, into books-pictures/<source>/<book>/. Can be stopped and started again.
 
     pictures.py                 both folders of free PDFs, in full
-    pictures.py --only nobz     only books with that in their name; the books on J: are looked at only this way
+    pictures.py --only nobz     only books with that in their name; the rule books on J: are looked at only this way
+    pictures.py --wanted CHAOS  only the pages of the magazines that magazines.py --list CHAOS chose
 
 Each picture is a PNG in sRGB with its transparency; pictures.jsonl says where it stands and what it is a copy of;
 sheet-1.jpg and on show the whole book at a glance. The PDFs are only read. README.md has the rest.
@@ -28,6 +29,7 @@ FROM = Path(os.environ.get('KTDASH_PICTURE_SOURCES', WORKSPACE))
 OUT = Path(os.environ.get('KTDASH_BOOKS_PICTURES', WORKSPACE / 'books-pictures'))
 SOURCES = {'kt24-free': FROM / 'Kill Team 2024', 'wh40k-free': FROM / 'Warhammer 40,000'}
 LOCK = OUT / 'pictures.pid'
+MAGAZINES = {'white-dwarf', 'visions', 'weekly'}  # sources that are pulled by page, from the lists of magazines.py
 SPOOL = OUT / 'spool'  # finished pictures wait here until it is known whether they are a copy
 
 
@@ -241,23 +243,27 @@ def last_on_sheet(img) -> bool:
     return not solid.any() or float(a[..., :3][solid].std(axis=0).mean()) < 16
 
 
-def draw_sheets(folder: str, name: str, items: list[tuple[str, list[str]]]) -> int:
-    """`items`: the file of each picture, and the lines under it."""
+def draw_sheets(folder: str, name: str, items: list[tuple[str, list[str]]], at_the_end=last_on_sheet, foot: list[str] = []) -> int:
+    """`items`: the file of each picture, and the lines under it. `foot`: names that are written under the last sheet."""
     from PIL import Image, ImageDraw, ImageFont
     folder = Path(folder)
     first, end = [], []
     for file, lines in items:
         with Image.open(file) as img:
             img.load()
-            late = last_on_sheet(img)
+            late = at_the_end(img)
             img.thumbnail((CELL - 12, CELL - 12))
             (end if late else first).append((img, lines))
     cells = first + end
     font, head = ImageFont.load_default(13), ImageFont.load_default(20)
     high = CELL + 72
-    sheets = [cells[i:i + PER_SHEET] for i in range(0, len(cells), PER_SHEET)]
+    sheets = [cells[i:i + PER_SHEET] for i in range(0, len(cells), PER_SHEET)] or [[]] * bool(foot)
+    under = [', '.join(foot[i:i + 20]) for i in range(0, len(foot), 20)]
+    under = ['Scanned pages left out because of their shape:', *under] if foot else []
     for k, some in enumerate(sheets, 1):
-        sheet = Image.new('RGB', (ACROSS * CELL, 40 + -(-len(some) // ACROSS) * high), (128, 128, 128))
+        low = 40 + -(-len(some) // ACROSS) * high
+        below = under if k == len(sheets) else []
+        sheet = Image.new('RGB', (ACROSS * CELL, low + 18 * len(below)), (128, 128, 128))
         d = ImageDraw.Draw(sheet)
         d.text((8, 8), f'{name}, sheet {k} of {len(sheets)}', font=head, fill=(0, 0, 0))
         for i, (img, lines) in enumerate(some):
@@ -265,6 +271,8 @@ def draw_sheets(folder: str, name: str, items: list[tuple[str, list[str]]]) -> i
             sheet.paste(img, (x + (CELL - img.width) // 2, y + (CELL - img.height) // 2), img if img.mode == 'RGBA' else None)
             for j, line in enumerate(lines):
                 d.text((x + 4, y + CELL + j * 16), line, font=font, fill=(0, 0, 0))
+        for j, line in enumerate(below):
+            d.text((8, low + j * 18), line, font=font, fill=(0, 0, 0))
         part = folder / f'sheet-{k}.part'
         sheet.save(part, 'JPEG', quality=85)
         os.replace(part, folder / f'sheet-{k}.jpg')
@@ -281,8 +289,12 @@ def only_one() -> None:
     if LOCK.exists():
         old = int(LOCK.read_text() or 0)
         if old != os.getpid() and psutil.pid_exists(old) and 'python' in psutil.Process(old).name().lower():
-            raise SystemExit(f'pictures.py is running already, process {old}')
+            raise SystemExit(f'pictures.py or magazines.py is running already, process {old}')
     LOCK.write_text(str(os.getpid()))
+
+
+def unlock() -> None:
+    LOCK.unlink(missing_ok=True)
 
 
 def sha256(path: Path) -> str:
@@ -316,14 +328,41 @@ def find_books(only: str | None) -> list[dict]:
     return books
 
 
+def wanted_file(name: str) -> Path:
+    return OUT / 'magazines' / f'wanted-{name}.json'
+
+
+def all_wanted() -> dict[tuple[str, str], tuple[Path, set[int]]]:
+    """The file and the pages of each book in all lists together: so no list takes away what another one pulled."""
+    books: dict[tuple[str, str], tuple[Path, set[int]]] = {}
+    for file in sorted((OUT / 'magazines').glob('wanted-*.json')):
+        for b in json.loads(file.read_text(encoding='utf8')):
+            books.setdefault((b['source'], b['book']), (Path(b['path']), set()))[1].update(b['pages'])
+    return books
+
+
+def wanted(name: str) -> list[dict]:
+    """The books of one list. `scans` is False, or a photograph that fills a page would only be listed."""
+    if not wanted_file(name).exists():
+        raise SystemExit(f'{wanted_file(name)}: no such list. Make it with magazines.py --list {name}, or by hand')
+    paths = {(b['source'], b['book']): Path(b['path']) for b in json.loads(wanted_file(name).read_text(encoding='utf8'))}
+    for (source, book), path in paths.items():
+        if source not in MAGAZINES:
+            raise SystemExit(f'{source} is not one of {", ".join(sorted(MAGAZINES))}')
+        if not path.exists():
+            raise SystemExit(f'{path}: this file is missing')
+    every = all_wanted()
+    return [{'source': at[0], 'book': at[1], 'path': path, 'scans': False, 'pages': every[at][1], 'sha256': sha256(path)} for at, path in paths.items()]
+
+
 def file_name(r: dict) -> str:
     return f'p{r["page"]:04}-{r["number"]}.png'
 
 
-def load(folder: Path) -> list[dict]:
+def load(folder: Path, name='pictures.jsonl') -> list[dict]:
     records = []
-    if (folder / 'pictures.jsonl').exists():
-        for line in (folder / 'pictures.jsonl').read_text(encoding='utf8').splitlines():
+    if (folder / name).exists():
+        for line in (folder / name).read_text(encoding='utf8').splitlines():
             try:
                 records.append(json.loads(line))
             except ValueError:  # the last line of a run that was cut off
@@ -331,11 +370,11 @@ def load(folder: Path) -> list[dict]:
     return records
 
 
-def store(folder: Path, records: list[dict]) -> None:
+def store(folder: Path, records: list[dict], name='pictures.jsonl') -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    part = folder / 'pictures.part'
+    part = (folder / name).with_suffix('.part')
     part.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in records), encoding='utf8', newline='\n')
-    os.replace(part, folder / 'pictures.jsonl')
+    os.replace(part, folder / name)
 
 
 def what_stands(source: str, books: list[dict]) -> tuple[dict[str, list[dict]], set[str]]:
@@ -366,13 +405,16 @@ def what_stands(source: str, books: list[dict]) -> tuple[dict[str, list[dict]], 
 
 
 def pull(book: dict, records: list[dict], known: dict[str, str], pool, said: dict) -> list[dict]:
-    """Every page of a book that is not done, then its sheets, then its last line."""
+    """Every page of a book that is not done, then its sheets, then its last line. Of a book with `pages` those, and every
+    page looked at before: its last line then says which (`looked`), and the counts are those of these pages."""
     from collections import deque
 
     import pypdfium2 as pdfium
     folder = OUT / book['source'] / book['book']
     folder.mkdir(parents=True, exist_ok=True)
     stamp = {'pdf': book['path'].as_posix(), 'sha256': book['sha256'], 'rule': RULE}
+    before = {n for r in records for n in (r['looked'] if 'looked' in r else [r['page']] if 'page' in r else [])}
+    records = [r for r in records if 'done' not in r]  # the old last line: a new one is written when all is pulled
     store(folder, records)
     names = {file_name(r) for r in records if 'digest' in r and 'copy_of' not in r}
     for old in folder.glob('p[0-9]*-*.png'):  # what an earlier PDF of this name left behind
@@ -386,11 +428,12 @@ def pull(book: dict, records: list[dict], known: dict[str, str], pool, said: dic
         print(f'  CANNOT BE OPENED {book["path"].name}: {e}', flush=True)
         said['bad'] += 1
         return records
+    look = sorted(book['pages'] | before) if 'pages' in book else range(1, pages + 1)
     have: dict[int, set[int]] = {}
     for r in records:
         have.setdefault(r['page'], set()).add(r['number'])
     found = small = 0
-    waiting, rest = deque(), iter(range(1, pages + 1))
+    waiting, rest = deque(), iter(look)
 
     def more():
         while len(waiting) < 6 and (n := next(rest, None)) is not None:
@@ -437,7 +480,7 @@ def pull(book: dict, records: list[dict], known: dict[str, str], pool, said: dic
             items.append((str(OUT / book['source'] / at), lines))
     pool.submit(draw_sheets, str(folder), book['book'], items).result()
     if not bad_pages:  # a page that could not be read is tried again by the next run
-        records.append({**stamp, 'done': True, 'pages': pages, 'found': found, 'small': small})
+        records.append({**stamp, 'done': True, 'pages': pages, **({'looked': look} if 'pages' in book else {}), 'found': found, 'small': small})
     store(folder, records)
     return records
 
@@ -468,13 +511,15 @@ def totals(source: str, by_book: list[list[dict]]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--only', help='books with this in their name, those on J: included')
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument('--only', help='books with this in their name, those on J: included')
+    which.add_argument('--wanted', metavar='LIST', help='only the pages of a list that magazines.py made: wanted-LIST.json')
     a = ap.parse_args()
     be_kind()
     no_network()
     if not Path(PROFILE).exists():
         raise SystemExit(f'the print profile is missing: {PROFILE}')
-    books = find_books(a.only)
+    books = wanted(a.wanted) if a.wanted else find_books(a.only)
     SPOOL.mkdir(parents=True, exist_ok=True)
     only_one()
     from concurrent.futures import ProcessPoolExecutor
@@ -493,10 +538,14 @@ def main() -> int:
         known[source] = {r['digest']: f'{book}/{file_name(r)}' for book, records in stands[source].items() for r in records if 'digest' in r and 'copy_of' not in r}
         # A book outside --only that held copies of a picture that went is done again as well
         for book in sorted(lost - {b['book'] for b in mine}):
-            path = next((Path(r['pdf']) for r in stands[source][book]), None)
-            if path and path.exists() and (sha := sha256(path)) == stands[source][book][0]['sha256']:
-                mine.append({'source': source, 'book': book, 'path': path, 'sha256': sha, 'scans': not source.endswith('-free')})
-        todo += [b for b in sorted(mine, key=lambda b: b['path'].name) if not any('done' in r for r in stands[source].get(b['book'], []))]
+            stand = stands[source][book]
+            path, how = next((Path(r['pdf']) for r in stand), None), {'scans': not source.endswith('-free')}
+            if source in MAGAZINES:  # its wanted pages, or the whole issue would come; its file from the list, as no record may be left
+                path, pages = all_wanted().get((source, book), (path, set()))
+                how = {'scans': False, 'pages': pages}
+            if path and path.exists() and (sha := sha256(path)) and all(r['sha256'] == sha for r in stand):
+                mine.append({'source': source, 'book': book, 'path': path, 'sha256': sha, **how})
+        todo += [b for b in sorted(mine, key=lambda b: b['path'].name) if not any('done' in r and b.get('pages', set()) <= set(r.get('looked', [])) for r in stands[source].get(b['book'], []))]
     print(f'{len(books)} books, {len(todo)} to pull, process {os.getpid()}', flush=True)
     if todo:
         with ProcessPoolExecutor(2, initializer=begin, initargs=([(s, d) for s in sources for d in known[s]],)) as pool:
@@ -507,7 +556,7 @@ def main() -> int:
     for source in sources:
         print(totals(source, [stands[source].get(b['book'], []) for b in books if b['source'] == source]))
     print(f'{said["pulled"]} pictures pulled in this run, {(time.time() - start) / 60:.1f} minutes')
-    LOCK.unlink(missing_ok=True)
+    unlock()
     return 1 if said['bad'] else 0
 
 
