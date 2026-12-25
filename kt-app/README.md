@@ -40,6 +40,8 @@ To update the published KT24 data, import it there. The offline list follows whe
 npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosset's two repositories, see below
 ```
 
+`scripts/import/kt24-names.json` lists operative names that are misspelt in his data, with the name printed on the card; every import puts them right. After adding a line, without a fresh import: `npm run import -- --names --out ../data`.
+
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
