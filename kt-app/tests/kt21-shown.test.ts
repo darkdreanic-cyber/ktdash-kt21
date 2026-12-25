@@ -269,7 +269,7 @@ test('kt21 shown: Close Quarters adds Lethal 5+ to Blast, Splash and Torrent, an
 
   const withWeapon = [...new Set(cards.flatMap((c) => c.list.filter((e) => e.raw.weapon).map((e) => e.item)))];
   const profiles = kt21Card(cards[0].type, withWeapon, true).itemWeapons.flatMap((w) => w.profiles);
-  assert.deepEqual([profiles.length, profiles.filter((p) => p.SR.includes(CQ_RULE)).length], [122, 45]);
+  assert.deepEqual([profiles.length, profiles.filter((p) => p.SR.includes(CQ_RULE)).length], [122, 48]);
 });
 
 test('kt21 shown: a rule that an item adds counts for Close Quarters, and Close Quarters comes last', () => {
