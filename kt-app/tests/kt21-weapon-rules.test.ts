@@ -7,6 +7,7 @@ import { all, draw, has, parse, words } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import type { AnyOperative, DataPack, Edition, Kt21WeaponProfile, Kt24WeaponProfile, Weapon } from '../src/core/types.ts';
 import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
+import { plainText } from '../src/core/markup.ts';
 import { findRule } from '../src/rulesets/book.ts';
 import { KT21_RULES } from '../src/rulesets/kt21/rules.ts';
 
@@ -100,7 +101,7 @@ test('kt21 weapon rules: a general text is the words of the Rules page, and no m
   for (const { rule, text } of general) assert.doesNotMatch(text, /\b(AP|MW|P)?x\b|[[\]{}|]/, rule);
   for (const { rule, text } of texts) assert.doesNotMatch(text, /<|''|\*\*/, rule);
   const entry = (key: string) => findRule(KT21_RULES, key)!.item!.text!;
-  for (const [rule, key] of [['Barrage', 'rule-barrage'], ['Hot', 'rule-hot'], ['Limited', 'rule-limited'], ['Rending', 'rule-rending']]) assert.equal(said(rule), entry(key).join('\n'));
+  for (const [rule, key] of [['Barrage', 'rule-barrage'], ['Hot', 'rule-hot'], ['Limited', 'rule-limited'], ['Rending', 'rule-rending']]) assert.equal(said(rule), entry(key).map(plainText).join('\n'));
   // Into the Dark's part of an entry stays on the Rules page
   assert.ok(findRule(KT21_RULES, 'rule-blast')!.item!.extra);
   assert.doesNotMatch(said('Blast [CIRCLE]')!, /Lethal/);

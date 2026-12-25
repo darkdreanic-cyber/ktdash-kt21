@@ -1,6 +1,6 @@
 // Kill Team 2021's six extra sections are off until ticked, and Into the Dark, which is on, has its tick in the same folded line
 // (Lawrence, 24 December 2026): which they are, what a search says about them, and that the Rules pages of the other two editions are
-// drawn as before.
+// drawn with their ticks in that line too (M68), all on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { draw } from './fixtures/draw.ts';
@@ -59,13 +59,13 @@ test('kt21 extra rules: the six sections that start off, each an add-on with the
   assert.equal(KT21_RULES.sections.filter((s) => SIX.includes(s.id)).flatMap((s) => s.items).length, 33);
 });
 
-test('kt18 and kt24 rules: no add-on starts off or is folded away, and each has its badge', () => {
+test('kt18 and kt24 rules: no add-on starts off, each has its badge, and its tick stands under "Extra rules" (M68)', () => {
   assert.deepEqual(KT18_RULES.addOns, [
-    { id: 'elites', label: 'Elites rules', badge: 'Elites', hint: 'Show the rules of Kill Team: Elites' },
-    { id: 'commanders', label: 'Commanders rules', badge: 'Cmd', hint: 'Show the rules of Kill Team: Commanders' },
-    { id: 'arena', label: 'Arena rules', badge: 'Arena', hint: 'Show the rules of Kill Team: Arena' },
+    { id: 'elites', label: 'Elites rules', badge: 'Elites', hint: 'Show the rules of Kill Team: Elites', underExtras: true },
+    { id: 'commanders', label: 'Commanders rules', badge: 'Cmd', hint: 'Show the rules of Kill Team: Commanders', underExtras: true },
+    { id: 'arena', label: 'Arena rules', badge: 'Arena', hint: 'Show the rules of Kill Team: Arena', underExtras: true },
   ]);
-  assert.deepEqual(KT24_RULES.addOns, [{ id: 'cq', label: 'Close quarters rules', badge: 'CQ', hint: 'Show the rules for Gallowdark and Tomb World' }]);
+  assert.deepEqual(KT24_RULES.addOns, [{ id: 'cq', label: 'Close quarters rules', badge: 'CQ', hint: 'Show the rules for Gallowdark and Tomb World', underExtras: true }]);
 });
 
 test('kt21 extra rules: a search says what it would find in a section that is off', () => {
@@ -79,8 +79,11 @@ test('kt21 extra rules: a search says what it would find in a section that is of
   assert.deepEqual(said('zzz'), []);
   assert.deepEqual(said('the', SIX), []);
   assert.deepEqual(said('vp'), ['sentries 2', 'spec-ops 1', 'allied-games 1', 'house-rules 1'], 'in the order of the page');
-  // The other editions' boxes are in sight, beside the search
-  for (const book of [KT18_RULES, KT24_RULES]) assert.deepEqual(hiddenMatches(book, ['the'], NONE), []);
+  // The other editions' ticks are folded away too, so a search names them when they are off, and only then
+  const named = (book: typeof KT18_RULES, q: string, on: string[] = []) => hiddenMatches(book, [q], new Set(on)).map((h) => `${h.addOn.id} ${h.found} ${h.first}`);
+  assert.deepEqual(named(KT18_RULES, 'commander'), ['elites 2 elites', 'commanders 8 tok-wound']);
+  assert.deepEqual(named(KT24_RULES, 'hatchway'), ['cq 6 close-quarters']);
+  assert.deepEqual([...named(KT18_RULES, 'the', ['elites', 'commanders', 'arena']), ...named(KT24_RULES, 'the', ['cq'])], []);
 });
 
 test('kt21 extra rules: a search names Into the Dark when it is off, with the rules it adds anywhere on the page', () => {
@@ -118,6 +121,7 @@ test('kt21 rules page: with nothing stored the six are hidden, under one folded 
   assert.deepEqual(p.ticks, ['Into the Dark rules (on)', ...SIX.map((id) => KT21_RULES.sections.find((s) => s.id === id)!.title)]);
   assert.deepEqual([...p.extras.matchAll(/<a href="([^"]*)">Go to it<\/a>/g)].map((m) => m[1]), ['#kt21/rules/into-the-dark']);
   for (const s of KT21_RULES.sections.filter((x) => SIX.includes(x.id))) assert.ok(p.extras.includes(`/> ${s.title}</label> <span class="small greytext">${s.hint}</span>`), s.id);
+  assert.ok(p.extras.includes('untick it to take it off. Into the Dark is on until you untick it. What a link'), 'M68');
   assert.match(p.html, /The parts marked <span><span class="rbadge-itd">ITD<\/span><\/span> can be switched off under &quot;Extra rules&quot;\./);
   assert.equal(p.html.split('class="rbadge-itd"').length - 1, 14, 'no section or rule gets a new badge');
 });
@@ -153,16 +157,28 @@ test('kt21 rules page: Into the Dark is on until its own key, or without one the
   }
 });
 
-test('kt18 and kt24 rules pages: their boxes beside the search as before, and no "Extra rules"', () => {
-  const kt18 = page('kt18');
-  assert.deepEqual(kt18.boxes, ['Elites rules (on)', 'Commanders rules (on)', 'Arena rules (on)']);
-  assert.deepEqual([kt18.hidden, kt18.contents.length, kt18.extras], [[], 24, undefined]);
-  assert.match(kt18.html, /The parts marked <span><span class="rbadge-itd">Elites<\/span><\/span><span>, <span class="rbadge-itd">Cmd<\/span><\/span><span> or <span class="rbadge-itd">Arena<\/span><\/span> can be switched off above\./);
-  const kt24 = page('kt24');
-  assert.deepEqual(kt24.boxes, ['Close quarters rules (on)']);
-  assert.deepEqual([kt24.hidden, kt24.contents.length, kt24.extras], [[], 20, undefined]);
-  assert.deepEqual(page('kt18', { 'kt-app.rules.kt18.arena': '0' }).boxes, ['Elites rules (on)', 'Commanders rules (on)', 'Arena rules']);
-  for (const e of ['kt18', 'kt24']) assert.ok(!page(e).html.includes('rules-hidden'), e);
+test('kt18 and kt24 rules pages: their ticks stand where Kill Team 2021 has them, all on, and each keeps its own key (M68)', () => {
+  const kt18 = page('kt18'), kt24 = page('kt24');
+  assert.deepEqual([kt18.boxes, kt24.boxes], [[], []], 'none is left beside the search');
+  assert.deepEqual(kt18.ticks, ['Elites rules (on)', 'Commanders rules (on)', 'Arena rules (on)']);
+  assert.deepEqual(kt24.ticks, ['Close quarters rules (on)']);
+  assert.match(kt18.extras ?? '', /\(3 of 3 shown\)/);
+  assert.match(kt24.extras ?? '', /\(1 of 1 shown\)/);
+  // Each says in the line that its sets are on from the start, behind the words all three editions share (M93)
+  assert.ok(kt18.extras?.includes('Not needed for a first game. Tick one to add it to this page, untick it to take it off. All of these are on until you untick them. What a link'), 'kt18');
+  assert.ok(kt24.extras?.includes('Not needed for a first game. Tick one to add it to this page, untick it to take it off. This is on until you untick it. What a link'), 'kt24');
+  assert.deepEqual([kt18.hidden, kt18.contents.length, kt24.hidden, kt24.contents.length], [[], 24, [], 20]);
+  assert.match(kt18.html, /The parts marked <span><span class="rbadge-itd">Elites<\/span><\/span><span>, <span class="rbadge-itd">Cmd<\/span><\/span><span> or <span class="rbadge-itd">Arena<\/span><\/span> can be switched off under &quot;Extra rules&quot;\./);
+  // What a visitor ticked or unticked before is read from the same key as before, and looking writes nothing
+  for (const [e, id, label] of [['kt18', 'elites', 'Elites rules'], ['kt18', 'commanders', 'Commanders rules'], ['kt18', 'arena', 'Arena rules'], ['kt24', 'cq', 'Close quarters rules']]) {
+    for (const [value, on] of [['0', false], ['1', true]] as const) {
+      const stored = { [`kt-app.rules.${e}.${id}`]: value }, p = page(e, stored);
+      assert.deepEqual(p.ticks.filter((t) => t.startsWith(label)), [on ? `${label} (on)` : label], `${e} ${id} ${value}`);
+      assert.equal(p.ticks.filter((t) => !t.endsWith(' (on)')).length, on ? 0 : 1, `${e} ${id} ${value}`);
+      assert.deepEqual(Object.fromEntries(kept), stored);
+    }
+  }
+  for (const p of [kt18, kt24]) assert.ok(!p.html.includes('rules-hidden') && !p.html.includes('Into the Dark is on'));
 });
 
 test('rules page: a link or a search shows a hidden part for the visit and stores nothing; only a tick is kept', async () => {

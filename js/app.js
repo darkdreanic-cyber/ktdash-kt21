@@ -3928,7 +3928,7 @@ var app = angular.module("kt", ['ngSanitize'])
 						let rulename = weprules[i].trim().toUpperCase();
 						switch (rulename) {
 							case "BARRAGE":
-								rule.ruletext = "Cover is measured from above";
+								rule.ruletext = "The target can retain its automatic success for cover only if terrain hides any part of its base from directly above. Valid targets are chosen as usual.";
 								break;
 							case "BAL":
 							case "BALANCED":
@@ -4126,8 +4126,13 @@ var app = angular.module("kt", ['ngSanitize'])
 							if (num == "") {
 								num = 1;
 							}
-							rule.rulename = "Limited " + num;
-							rule.ruletext = "After an operative uses this weapon " + num + " times, they no longer have it. If it is used multiple times in one action (e.g. Blast) treat this as one use.";
+							if (edition == 'kt21') {
+								rule.rulename = "Limited";
+								rule.ruletext = "Can only be used once per battle, in one action. Extra attacks from a special rule of the weapon (e.g. Blast) are part of that use. A rule that repeats the attack can use it again; a second Shoot or Fight action can't, unless a card gives the weapon more uses.";
+							} else {
+								rule.rulename = "Limited " + num;
+								rule.ruletext = "After an operative uses this weapon " + num + " times, they no longer have it. If it is used multiple times in one action (e.g. Blast) treat this as one use.";
+							}
 						}
 						// KT2021
 						if (rulename.startsWith("AP")) {
@@ -4167,7 +4172,7 @@ var app = angular.module("kt", ['ngSanitize'])
 							rule.ruletext = "For each critical hit, inflict MW" + num + " to the target and any other operative visible to the target and within " + $scope.PlaceHolders["[CIRCLE]"] + " of it.";
 						} else if (rulename.startsWith("TOR")) {
 							let range = rulename.replace("TORRENT", "");
-							range = rulename.replace("TOR", "").toLowerCase();
+							range = range.replace("TOR", "").toLowerCase();
 							rule.rulename = "Torrent " + range;
 							switch (edition) {
 								case 'kt21':
