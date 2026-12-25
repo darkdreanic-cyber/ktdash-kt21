@@ -267,9 +267,12 @@ function install() {
   /** The colours of the text and of its ground at a point, everything half-transparent laid over what is behind it. An error of the kind Not when they cannot be told. */
   function colours(e, ink, x, y) {
     // The browser's list leaves out the rows of a table and the groups of rows, which often hold the colour of its cells
+    // A row is painted with its table. It lies directly behind its cell only while cell, row and group of rows are all in the plain order
+    const own = (s) => s.position !== 'static' || s.isolation !== 'auto' || s.opacity !== '1' || s.transform !== 'none' || s.willChange !== 'auto';
     const look = () => document.elementsFromPoint(x, y).flatMap((l) => {
       const rows = [l];
       if (getComputedStyle(l).display === 'table-cell') for (let p = l.parentElement; p && getComputedStyle(p).display.startsWith('table-'); p = p.parentElement) rows.push(p);
+      if (rows.slice(1).some((o) => { const s = getComputedStyle(o); return s.backgroundImage !== 'none' || colour(s.backgroundColor)?.a !== 0; }) && rows.some((o) => own(getComputedStyle(o)))) throw new Not('a row of a table that may lie apart from its cell');
       return rows;
     });
     // The browser names a box once more for each ::before and ::after, and does not say which place is whose. So it is asked twice:
@@ -280,7 +283,7 @@ function install() {
     if (more.length) {
       const { sheet } = document.querySelector('#kt-targets-lift');
       // Only these boxes are marked: a rule for the whole page would be worked out anew for every line of text
-      if (sheet.cssRules.length === 1) sheet.insertRule('[data-kt-targets-bare]::before, [data-kt-targets-bare]::after { pointer-events: none !important }', 1);
+      if (sheet.cssRules.length === 1) sheet.insertRule('[data-kt-targets-bare]:not(#kt-a#kt-a#kt-a#kt-a)::before, [data-kt-targets-bare]:not(#kt-a#kt-a#kt-a#kt-a)::after { pointer-events: none !important }', 1);
       more.forEach((o) => o.setAttribute('data-kt-targets-bare', ''));
       try { real = look(); } finally { more.forEach((o) => o.removeAttribute('data-kt-targets-bare')); }
     }
@@ -302,7 +305,8 @@ function install() {
       const s = getComputedStyle(p);
       if (s.filter !== 'none' || s.mixBlendMode !== 'normal') throw new Not('a filter or blend mode');
       if ((s.maskImage ?? 'none') !== 'none') throw new Not('a mask');
-      if (Number(s.opacity) < 1) groups.push([p, Number(s.opacity)]);
+      // The browser gives a box that is not drawn itself no opacity
+      if (Number(s.opacity) < 1 && s.display !== 'contents') groups.push([p, Number(s.opacity)]);
       const b = p.getBoundingClientRect();
       if (p !== document.body && p !== document.documentElement && !list.includes(p) && s.display !== 'contents' && (s.backgroundImage !== 'none' || colour(s.backgroundColor)?.a !== 0) && b.left < x && b.right > x && b.top < y && b.bottom > y) throw new Not('a ground the browser does not name');
     }
@@ -394,9 +398,10 @@ function install() {
     findControls, measureControls, findRuns,
     async measureRuns(from, count) { const out = []; for (const r of runs.slice(from, from + count)) out.push(await measureRun(r)); return out; },
     // For the pass over the texts: text that lets taps through is not in the browser's list of what lies at a point
+    // The id nobody has only makes the rule stronger than a page's own `pointer-events: none !important` (Bootstrap's pe-none)
     lift(on) {
       document.querySelector('#kt-targets-lift')?.remove();
-      if (on) document.head.append(Object.assign(document.createElement('style'), { id: 'kt-targets-lift', textContent: '*, *::before, *::after { pointer-events: auto !important }' }));
+      if (on) document.head.append(Object.assign(document.createElement('style'), { id: 'kt-targets-lift', textContent: ':not(#kt-a#kt-a#kt-a), :not(#kt-a#kt-a#kt-a)::before, :not(#kt-a#kt-a#kt-a)::after { pointer-events: auto !important }' }));
     },
     // Movements that are under way and will end; an endless one (a spinner) is left out
     moving: () => document.getAnimations().filter((a) => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect?.getComputedTiming().endTime)).length,

@@ -804,6 +804,12 @@ async function targets(folder, at) {
   put('beside-over-coloured', `${nest} #v { ${whole} } ${veil('#t::after', 'background: none; z-index: 1')} ${veil('#v::after')}`, '<div class="in"><p id="t">K</p><div id="v"></div></div>');
   put('beside-under-clear', `${nest} #v { position: absolute; width: 3px; height: 3px; background: #222 } ${veil('#v::before', 'background: none; right: -390px; bottom: -30px')}`, '<div class="in"><div id="v"></div><p id="t">L</p></div>');
   put('beside-under-coloured', `${nest} #v, #w { ${whole} } #w { background: #fff } ${veil('#v::after', 'z-index: 1')}`, '<div class="in"><div id="v"></div><div id="w"></div><p id="t" style="z-index:2">M</p></div>');
+  // A row is painted with its table, not with its cell
+  put('row-veil', `.in { position: relative } tr { background: #222 } td { position: relative; color: #eee } ${veil('.in::before', 'background: #fff')}`, '<div class="in"><table><tbody><tr><td id="t">P</td></tr></tbody></table></div>');
+  put('row-sunk', 'table { position: relative; z-index: 1; isolation: isolate } tr { background: #5e9 } td { position: relative; z-index: -1 }', '<table><tbody><tr><td id="t">Q</td></tr></tbody></table>');
+  put('row-plain', 'tr { background: #222 } td { color: #333 }', '<table><tbody><tr><td id="t">R</td></tr></tbody></table>');
+  put('contents', '.in { display: contents; opacity: 0.5 } #t { color: #767676 }', '<div class="in"><p id="t">S</p></div>');
+  put('no-taps', '.in { position: relative } .none { pointer-events: none !important; position: absolute; inset: 0; background: #222 }', '<div class="in"><p id="t">U</p><div class="none"></div></div>');
   put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
@@ -861,6 +867,11 @@ async function targets(folder, at) {
     ['a coloured ::after of a box beside it, though the text has a clear one: covered', 'beside-over-coloured', ['K: covered']],
     ['a clear ::before under the text, of a small box beside it: not the ground of that box', 'beside-under-clear', ['L: 4.48']],
     ['a coloured ::after of a box beside it, between the text and another box: not measured', 'beside-under-coloured', ['M: a ::after with a ground of its own']],
+    ['a cell taken out of the plain order, something between it and its coloured row: not measured', 'row-veil', ['P: a row of a table that may lie apart from its cell']],
+    ['a cell sunk behind its coloured row: not measured', 'row-sunk', ['Q: a row of a table that may lie apart from its cell']],
+    ['a plain cell in a coloured row: the ground of the row', 'row-plain', ['R: 1.26']],
+    ['nothing about good text in a box that is not drawn itself, whatever its opacity', 'contents', []],
+    ['text under a box that a page keeps from taps with !important: covered', 'no-taps', ['U: covered']],
     ['the words of a list beside its arrow', 'select', ['Kasrkin: 4.48']],
   ];
   // The pages that stand still are measured in one go, each case then reads its own
