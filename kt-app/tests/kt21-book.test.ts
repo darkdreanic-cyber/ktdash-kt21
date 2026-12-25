@@ -690,3 +690,15 @@ test('kt21 book: a roster saved before WP-70 keeps its items and shows their cor
   assert.equal(seen, 26);
   assert.deepEqual(b.written, []);
 });
+
+test('kt21 book: a name drawn for a new model reads Brimstone Horrors (M104), and a saved name stays as it is', () => {
+  const store = frozen();
+  const saved = store.operatives.find((o) => o.fireteamid === 'BH' && o.opid === 'BRIM')!;
+  saved.opname = 'Brimstone Horror';
+  const b = browser(store);
+  const page = visit(b, ['js/names.js']) as ReturnType<typeof visit> & { KTNames: { getName(q: object): string } };
+  const drawn = (opid: string) => page.KTNames.getName({ factionid: 'CHAOS', killteamid: 'DAEM', fireteamid: 'BH', opid });
+  assert.deepEqual([drawn('BRIM'), drawn('BLUE')], ['Brimstone Horrors', 'Blue Horror']);
+  assert.equal([...page.KTLocal.getRoster(saved.rosterid)!.operatives].find((o) => o.rosteropid === saved.rosteropid)!.opname, 'Brimstone Horror');
+  assert.deepEqual(b.written, []);
+});
