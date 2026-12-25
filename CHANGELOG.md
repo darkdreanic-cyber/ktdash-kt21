@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **25 December 2026, forty-fourth release:** Nothing changes for visitors. A tool on the PC can now find photographs of painted miniatures in the magazines, for Lawrence to choose from.
 - **25 December 2026, forty-third release:** Nothing changes for visitors. The tools that check the site before each release now tap the right place, and they no longer report a difference between two builds that look and store the same.
 - **25 December 2026, forty-second release:** Imperium, Orks and Necrons now show photographs of painted miniatures on the Factions pages and on their own pages, in all three editions. About & Help and Settings name the Games Workshop downloads they come from.
 - **25 December 2026, forty-first release:** Kill Team 2021, corrected against the books: the weapons of seven equipment items, forty names (ten now with the star that means one per kill team), the ploy Split and a dozen other texts. The Brimstone Horrors show their second ability, Insignificant. Saved rosters keep everything they hold.
