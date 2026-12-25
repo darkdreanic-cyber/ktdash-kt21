@@ -251,14 +251,30 @@ async function plainTools(folder, at) {
     await git('-c', 'core.autocrlf=false', 'add', '.');
     await git('commit', '-qm', 'one');
     await git('config', 'core.autocrlf', 'false');
+    writeFileSync(`${at}/copy.tar`, 'somebody else\'s file');
     const copy = await mainCopy('HEAD', `${at}/copy`, { scratch: folder, repo });
     assert.equal(copy.files, 2);
+    assert.equal(readFileSync(`${at}/copy.tar`, 'utf8'), 'somebody else\'s file');
+    // From the app's own repository HEAD is main, whatever branch was meant: refused, and nothing made
+    for (const commit of ['HEAD', 'head', '@', 'HEAD~1', 'head^', '@~2', 'HEAD@{0}']) await refuses(() => mainCopy(commit, `${at}/of-head`, { scratch: folder }), /is read in the main checkout, where it is main: give the branch's name or a commit/);
+    assert(!existsSync(`${at}/of-head`));
     await refuses(() => mainCopy('HEAD', `${at}/copy`, { scratch: folder, repo }), /is not empty/);
     await refuses(() => mainCopy('HEAD', `${ROOT}/check-tools-copy`, { scratch: folder, repo }), /not inside the scratch folder/);
     await refuses(() => mainCopy('no-such-commit', `${at}/copy2`, { scratch: folder, repo }), /no-such-commit/);
     // Git set to write Windows line ends: every byte must still be the commit's, so this copy is refused
     await git('config', 'core.autocrlf', 'true');
     await refuses(() => mainCopy('HEAD', `${at}/copy3`, { scratch: folder, repo }), /1 of 2 files differ, such as a\.txt/);
+  });
+
+  await check('--out wants a name, not a path: refused by pages, update and targets before they look at anything', async () => {
+    const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
+    for (const out of ['G:/x', '../x', '/x', 'a\\b', '']) {
+      for (const [name, ...args] of [['pages', one, two, '--at', 'index.html', '--size', '390x844'], ['update', one, two, '--at', 'index.html'], ['targets', one, '--at', 'index.html', '--size', '390x844']]) {
+        const r = await command(name, ...args, `--out=${out}`, '--scratch', folder);
+        assert.deepEqual([r.code, /is not a name for --out/.test(r.answer.error)], [2, true], `${name} ${out}: ${r.answer.error}`);
+      }
+    }
+    await refuses(() => comparePages({ a: one, b: two, at: ['x'], sizes: ['390x844'], out: '..', scratch: folder }), /is not a name for --out/);
   });
 
   await check('store.mjs: diff names every difference by its path, and hides only what it is told to', () => {
@@ -730,6 +746,17 @@ async function driver(folder, at) {
       await p.click('#away');
       await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
       await left();
+      await browser.closeContext(p.context);
+    });
+    await check('edge.mjs: open asks the server again when only the part after # differs', async () => {
+      const p = await browser.page({ context: await browser.newContext() });
+      await p.bypassWorker();
+      const asked = () => server.requests.filter((q) => q.path === '/index.html').length;
+      await p.open(`${server.address}index.html#one`);
+      const before = asked();
+      await p.evaluate('window.kept = 1');
+      await p.open(`${server.address}index.html#two`);
+      assert.deepEqual([asked() - before, await p.evaluate('window.kept === undefined')], [1, true]);
       await browser.closeContext(p.context);
     });
     await check('edge.mjs: a tap, a key and a scroll in a tab that lies behind another one', async () => {

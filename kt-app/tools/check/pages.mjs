@@ -1,10 +1,10 @@
 // Compares the same addresses on two builds: visible text, HTML, pictures of the whole page, requests, errors, stored data.
-//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <folder>]
+//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>]
 // <a> and <b> are folders (served for the time of the run) or addresses such as http://127.0.0.1:5743/
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
-import { cli, say, scratch } from './common.mjs';
+import { checkOut, cli, say, scratch } from './common.mjs';
 import { pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { diff, dump } from './store.mjs';
@@ -77,6 +77,7 @@ const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} 
  */
 export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given }) {
   if (!at?.length || !sizes?.length) throw new Error('Nothing to compare: give at least one address (--at) and one window size (--size)');
+  checkOut(out);
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
   const servers = [];
