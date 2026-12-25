@@ -170,8 +170,9 @@ Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB
 | Command | What it does |
 |:--|:--|
 | `<py> pictures.py` | Both folders of free PDFs in full (`Kill Team 2024/`, `Warhammer 40,000/`). Stop it at any time and start it again: a second run pulls only what is missing or changed |
-| `<py> pictures.py --only nobz` | Only books with that in their name. The books on J: are looked at only this way; there a picture that covers the page (a scan) is listed, not written |
-| `<py> selftest_pictures.py` | 20 checks in under half a minute, invented pictures only. Run it after any change here |
+| `<py> pictures.py --only nobz` | Only books with that in their name. The rule books on J: are looked at only this way; there a picture that covers the page (a scan) is listed, not written |
+| `<py> pictures.py --wanted CHAOS` | Only the pages of the magazines on J: that a list of `magazines.py` names (next section). Not together with `--only`. A page-sized picture is written here too |
+| `<py> selftest_pictures.py` | 43 checks in about 45 seconds, invented pictures, pages and issues only. Run it after any change here or in `magazines.py`; `<py> selftest_pictures.py magazines` (or `pictures`) runs one part |
 
 | In `books-pictures/<source>/<book>/` | What |
 |:--|:--|
@@ -179,7 +180,7 @@ Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB
 | `pictures.jsonl` | One line for each picture of 300 pixels or more: PDF, sha256, page, number, size, `transparent`, `mirrored` and `turned` (how the page shows it; the PNG is as stored), `colour` (how it was made), `copy_of`. The last line is the book's own, with how many were smaller |
 | `sheet-1.jpg` ... | Every different picture of the book, 50 to a sheet, with page, number and size. `=` names the earlier book that has the file. Near-plain textures and long strips stand at the end; now and then a cropped figure is among them |
 
-`<source>` is `kt24-free` or `wh40k-free`, and `kt18`, `kt21` or `kt24` for a book on J:.
+`<source>` is `kt24-free` or `wh40k-free`; `kt18`, `kt21` or `kt24` for a rule book on J:; `white-dwarf`, `visions` or `weekly` for a magazine. Of a magazine the last line of `pictures.jsonl` also says which pages were gone through (`looked`): only those are counted.
 
 - **Left out:** pictures under 300 pixels on the longer side (counted), and exact copies within a source (listed). Nothing else: not page-sized pictures, some of which are photographs. The counts at the end add up to the pictures found.
 - **The colour trap.** Most of these pictures are CMYK without a profile. Shown without a print profile, blues and greens come out neon; and Pillow turns every CMYK JPEG it opens into its negative, unless it was stored inverted, which these are not. So each is converted with the profile (Coated FOGRA39) both ways, and the one nearer to pdfium's own picture is kept. More than 25 of 255 apart, pdfium's picture is used, and its line says so.
@@ -195,6 +196,41 @@ Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB
 ```
 
 Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the ground of a card, scales it to 900x600 and saves a JPEG without notes in it. The same frame gives the same file, byte for byte (Pillow 13.0.0). `--sheet` draws what the site shows of it: the card on a phone and on a 3440 screen, and the strip on the faction's own page on both. It refuses a frame that is not 3:2, that reaches outside the picture or is under 900 wide, a result over 200,000 bytes, and a target that exists: a phone keeps the old picture under an old name. The frames in use are in `../../README.md`, "Operative pictures".
+
+## Magazines: `magazines.py`
+
+Finds the pages of the White Dwarf and Warhammer Visions issues in `J:/40k/Magazines/White Dwarf/` that name a faction or a model, so that only those are pulled: whole issues would be about 70 GB, mostly other games, backgrounds and art. The issues are only read. **Nothing of a magazine goes into a repository:** no page, picture or text, not in a test, a commit message or a report. An issue number, a page number and a size are fine.
+
+| Command, in this order | What it does |
+|:--|:--|
+| `<py> magazines.py --read` | Counts how often each name of its list stands on each page of 405 issues: White Dwarf 284 to 527, Visions 1 to 30, weekly 1 to 131. Nine to eleven minutes for all. Stop it at any time and start it again; a second run reads only what is new. It ends with exit code 1 as long as a page does not load: `visions-003`, pages 197 to 204, are damaged in the file, and no others |
+| `<py> magazines.py --list CHAOS` | Ranks the pages for one key into `wanted-CHAOS.json`. Says how many pages name it, why some are left out, and of which issues a limit cut pages off |
+| `<py> pictures.py --wanted CHAOS` | Pulls the pictures of those pages |
+| `<py> magazines.py --sheets CHAOS` | Draws the large ones of a fitting shape (900x600 or more, not much higher than wide), best pages first, 50 to a sheet |
+
+**Keys.** Factions: `CHAOS`, `AEL`, `TAU`, `TYR`, `VOT`, `IMP`, `ORK`, `NEC`. Models: `daemonette`, `plaguebearer`, `black-shield`, `deathwatch-terminator`, `deathwatch`, `cultist`, `sister-heavy`, `tactical`, `plague-marine`, `blue-horror`, `brimstone`, `sniper`, `gretchin`, `ripper`, `gadriel`, `chairon`, `loota`, `deathleaper`, `dalathrust`, `twinflame`. A name added to the list in the script makes every issue be read again.
+
+| Option | Meaning |
+|:--|:--|
+| `--list ... --pages 100 --per-issue 8` | The limits; these are the defaults |
+| `--list ... --around` | The page before and after each too, and pages without a large picture |
+| `--list ... --old` | White Dwarf 284 to 399 too |
+| `--list ... --scans` | The ten scanned issues too: `wd-500`, `wd-508`, `wd-520` to `wd-527` |
+| `--sheets ... --from 600` | Any shape with that many pixels or more on the longer side |
+
+| In `books-pictures/` | What |
+|:--|:--|
+| `magazines/pages.jsonl` | One line for each page: letters, pictures, large pictures, and how often each name stands on it. **No text of a page is stored** |
+| `magazines/wanted-CHAOS.json` | The list: `{source, book, path, pages}` for each issue. It may be written by hand, under any name |
+| `magazines/sheets-CHAOS/` | The shortlist sheets |
+| `white-dwarf/wd-468/`, `visions/visions-018/`, `weekly/weekly-007/` | The pictures, as above |
+
+- **How a page is ranked:** the times it names the faction (at most 5), 3 more if "kill team" stands on it or beside it, its large pictures (at most 3), 1 less for every other faction named. For a model nothing is taken off, and one picture of 300 pixels is enough.
+- **About half of what comes out is backgrounds,** many of them half black, as the page shows one half of a picture drawn over two. They stand at the end of the sheets. Among the rest are painted art, box art and people.
+- **A scanned issue gives whole pages,** print and all; upright ones are named under the last sheet instead of shown. `wd-525` to `wd-527` hold no text, so no name finds them: write their pages into a list by hand.
+- Lists do not take from each other: of an issue the pages of all lists together are pulled, and what is pulled stays.
+- Where there are several files of one issue the better copy is taken. It runs neither beside itself nor beside `pictures.py`.
+- `KTDASH_MAGAZINES` moves the source, for the self-test.
 
 ## What this text is not
 
