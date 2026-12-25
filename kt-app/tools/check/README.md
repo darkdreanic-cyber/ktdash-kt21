@@ -7,10 +7,10 @@ Scripts every builder and reviewer needs, written and tested once. They gather a
 Run them from this folder. First, once per shell:
 
 ```text
-node env.mjs wp43            makes G:/Claude Code Environment/wt/_scratch/wp43 and prints the lines to set (bash and PowerShell)
+node env.mjs wp43            makes G:/Claude Code Environment/wt/_scratch/wp43, writes env.sh and env.ps1 into it and prints the same lines
 ```
 
-The lines to set come on stderr, not on stdout. Set what it prints. `KTDASH_CHECK` is how the other tools find your folder; `--scratch <label>` does the same for one command. Environment variables do not last from one Bash call of an agent to the next: save the lines in a file in your scratch folder and load it each time.
+The lines to set come on stderr, not on stdout. Environment variables do not last from one Bash call of an agent to the next: load the file it wrote (`. "<scratch>/env.sh"`, in PowerShell `. "<scratch>/env.ps1"`) at the start of each call. `KTDASH_CHECK` is how the other tools find your folder; `--scratch <label>` does the same for one command. The store of downloaded npm packages, `wt/_scratch/npm-cache`, is shared by all labels, so a second copy installs with `npm ci --offline`: never use `npm-cache` as a label, and never remove it while anybody works.
 
 ## One example per tool
 

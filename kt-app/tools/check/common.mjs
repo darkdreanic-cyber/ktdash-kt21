@@ -43,10 +43,10 @@ export function scratchPath(where = process.env.KTDASH_CHECK) {
   return slashes(path);
 }
 
-/** The scratch folder, made ready: tmp/, npm/, profiles/, out/ and processes/ (the list of what was started). */
+/** The scratch folder, made ready: tmp/, profiles/, out/ and processes/ (the list of what was started). */
 export function scratch(where) {
   const path = scratchPath(where);
-  for (const part of ['tmp', 'npm', 'profiles', 'out', 'processes']) mkdirSync(`${path}/${part}`, { recursive: true });
+  for (const part of ['tmp', 'profiles', 'out', 'processes']) mkdirSync(`${path}/${part}`, { recursive: true });
   return path;
 }
 

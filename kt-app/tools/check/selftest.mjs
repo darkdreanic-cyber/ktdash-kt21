@@ -139,7 +139,9 @@ const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.s
 async function plainTools(folder, at) {
   await check('env.mjs makes the scratch folder on G and refuses drive C and every other place', async () => {
     const env = prepare(folder);
-    for (const v of ['TEMP', 'TMP', 'npm_config_cache']) assert(env.set[v].startsWith(`${folder}/`) && existsSync(env.set[v]), v);
+    for (const v of ['TEMP', 'TMP']) assert(env.set[v].startsWith(`${folder}/`) && existsSync(env.set[v]), v);
+    assert.equal(env.set.npm_config_cache, `${ROOT}/npm-cache`);
+    assert(existsSync(env.set.npm_config_cache));
     assert.equal(env.set.GIT_CEILING_DIRECTORIES, ROOT);
     assert(env.freeGb.C > 0 && env.freeGb.G > 0);
     for (const path of ['C:/check-tools', 'c:\\check-tools', 'C:/Users/Lawrence/AppData/Local/Temp/x']) await refuses(() => prepare(path), /drive C, which is nearly full/);
@@ -148,6 +150,28 @@ async function plainTools(folder, at) {
     const { code, stdout } = await run(process.execPath, [tool('env'), 'C:/check-tools']).catch((e) => e);
     assert.equal(code, 2);
     assert.match(JSON.parse(stdout).error, /drive C/);
+  });
+
+  await check('env.mjs as a command writes env.sh and env.ps1; the file loads, also when the three old lines of the brief write it at the same time', async () => {
+    const own = `${at}/env`;
+    const BASH = 'C:/Program Files/Git/bin/bash.exe';
+    const clean = { ...process.env };
+    for (const k of Object.keys(clean)) if (k === 'KTDASH_CHECK' || /^npm_config_/i.test(k)) delete clean[k];
+    const loaded = async (file) => (await run(BASH, ['-c', '. "$1" && printf "%s|%s|%s" "$KTDASH_CHECK" "$npm_config_cache" "$npm_config_prefer_offline"', 'load', file], { env: clean })).stdout;
+    const r = await command('env', own);
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.answer.files, { sh: `${own}/env.sh`, ps1: `${own}/env.ps1` });
+    const want = `${own}|${ROOT}/npm-cache|true`;
+    assert.equal(await loaded(r.answer.files.sh), want);
+    // The file holds what is printed for bash, in the same order, and nothing else
+    const printed = r.notes.split('\n').filter((l) => l.startsWith('export '));
+    assert.equal(readFileSync(r.answer.files.sh, 'utf8'), `${printed.join('\n')}\n`);
+    assert.match(readFileSync(r.answer.files.ps1, 'utf8'), /^\$env:TEMP = '/);
+    assert.match(r.notes, /Load it in bash: \. ".*env\.sh"/);
+    // The old way of the brief, which other agents still use while this runs
+    const old = 'L="$1"; node "$2" "$1" 2>&1 >/dev/null | grep \'^export\' > "$L/env.sh"; echo \'export npm_config_update_notifier=false npm_config_audit=false npm_config_fund=false\' >> "$L/env.sh"';
+    await run(BASH, ['-c', old, 'old', own, tool('env')], { env: { ...clean, PATH: `${process.env.PATH};${join(process.execPath, '..')}` } });
+    assert.equal(await loaded(`${own}/env.sh`), want);
   });
 
   await check('serve.mjs: types, no word about caching, exact names, nothing from outside, --swap', async () => {
