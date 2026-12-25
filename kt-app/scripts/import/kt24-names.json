@@ -1,4 +1,5 @@
 [
   { "id": "VOT-HKY-THEYN", "from": "Yeagir Theyn", "to": "Yaegir Theyn", "seen": "Hernkyn Yaegirs team rules (free PDF), page 1" },
-  { "id": "VOT-HKY-RFL", "from": "Yeaegir Riflekyn", "to": "Yaegir Riflekyn", "seen": "Hernkyn Yaegirs team rules (free PDF), page 2" }
+  { "id": "VOT-HKY-RFL", "from": "Yeaegir Riflekyn", "to": "Yaegir Riflekyn", "seen": "Hernkyn Yaegirs team rules (free PDF), page 2" },
+  { "id": "VOT-HKY", "in": "composition", "from": "Ironbreak", "to": "Ironbraek", "seen": "Hernkyn Yaegirs team rules (free PDF), page 3" }
 ]
