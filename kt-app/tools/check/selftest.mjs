@@ -15,6 +15,7 @@ import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { NOISE, comparePages, exitCode, level } from './pages.mjs';
+import { pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { diff, dump } from './store.mjs';
@@ -492,16 +493,24 @@ async function pages(folder, at) {
       await comes('the processes of the comparisons end', async () => { after = await running(); return after <= before + 1; }).catch((e) => { throw new Error(`${e.message}: ${before} before, ${after} after`); });
       return `${before} processes before, at most ${most}, ${after} after`;
     });
+    // A box of a colour one step from the ground, so it differs by 1 of 255 and no more
+    const box = (width, height, place) => `content: ''; position: absolute; left: 0; ${place}; width: ${width}px; height: ${height}px; background: #111112`;
     const plants = [
       ['one word', { 'index.html': ['Seven', 'Eight'] }, ['text: index.html', 'html: index.html', 'picture: index.html'], (r) => assert.match(r.differences[0].b, /Eight operatives/)],
       ['one attribute nobody sees', { 'index.html': ['"plain"', '"plane"'] }, ['html: index.html'], (r) => assert.match(r.differences[0].b, /data-kind="plane"/)],
-      ['one point in a colour one step away', { 'app/style.css': ['#204060', '#204061'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/)],
+      ['one point in a colour one step away, as faint noise', { 'app/style.css': ['#204060', '#204061'] }, [], (r) => { assert.deepEqual([r.noise.length, r.noise[0].faint, r.noise[0].points, exitCode(r)], [1, true, 1, 0]); assert.match(r.noise[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/); }],
+      ['500 points in a colour one step away, as faint noise', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(250, 2, 'top: 400px')} }`] }, [], (r) => assert.deepEqual([r.noise.map((n) => [n.faint, n.points]), exitCode(r)], [[[true, 500]], 0])],
+      ['one point in a colour two steps away', { 'app/style.css': ['#204060', '#204062'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to 2 of 255/)],
+      ['501 points in a colour one step away', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(167, 3, 'top: 400px')} }`] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /501 points differ in the box [\d,]+, by up to 1 of 255/)],
+      ['300 faint points in each of two parts of a long page', { 'app/long.css': ['#204060 }', `#204060 } #tall::before { ${box(300, 1, 'top: 100px')} } #tall::after { ${box(300, 1, 'top: 4100px')} }`] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 0 down: 300 points .*; the part from 4000 down: 300 points /), 'long.html'],
+      ['another cache name, which is no difference', { 'sw.js': ["'fixture-1'", "'fixture-2'"] }, [], (r) => { assert.deepEqual(r.notes, [{ address: 'stored data', size: 'after all visits', kind: 'cache name', a: ['fixture-1'], b: ['fixture-2'] }]); assert.equal(exitCode(r), 0); }],
+      ['a cache on one side only', { 'sw.js': ['.then(() => clients.claim())', ".then(() => caches.open('extra')).then(() => clients.claim())"] }, ['cache name: caches/0', 'cache name: caches/1'], (r) => assert.equal(exitCode(r), 1)],
       ['a picture file far below the window', { 'low.svg': ['#336699', '#33669a'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /1600 points/)],
       ['one stored value', { 'app/assets/index-AAAA_aaa.js': ["'large'", "'small'"] }, ['stored data: localStorage/settings/size'], (r) => assert.deepEqual([r.differences[0].a, r.differences[0].b], ['"large"', '"small"'])],
       ['one extra key', { 'extra.js': "localStorage.setItem('more', '1')" }, ['stored data: localStorage/more']],
       ['a page one point longer', { 'app/long.css': ['8200px', '8201px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 8000 down: 390x200 against 390x201$/), 'long.html'],
       ['a page shorter by a whole picture', { 'app/long.css': ['8200px', '7990px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /the part from 8000 down: one page is longer$/), 'long.html'],
-      ['one point at the end of a long page', { 'app/long.css': ['#204060', '#214060'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 8000 down: 1 points differ in the box 100,100,100,100, by up to 1 of 255$/), 'long.html'],
+      ['one point at the end of a long page, as faint noise', { 'app/long.css': ['#204060', '#214060'] }, [], (r) => assert.match(r.noise[0].what, /^the part from 8000 down: 1 points differ in the box 100,100,100,100, by up to 1 of 255$/), 'long.html'],
       ['a page that sends the visitor on', { 'two.html': ['</body>', "<script>location.replace('long.html')</script></body>"] }, ['address: two.html', 'text: two.html', 'html: two.html', 'picture: two.html'], (r) => assert.deepEqual([r.differences[0].a, r.differences[0].b], ['two.html', 'long.html']), 'two.html'],
       ['a picture that does not load', { 'low.svg': 'this is no picture' }, ['picture that did not load: index.html', 'picture: index.html'], (r) => assert.equal(r.differences[0].b, 'low.svg')],
       ['an error of the offline worker', { 'sw.js': ["addEventListener('install'", "console.error('worker, oh dear'); addEventListener('install'"] }, ['console error: offline worker'], (r) => assert.equal(r.differences[0].b, 'worker, oh dear')],
@@ -546,6 +555,31 @@ async function pages(folder, at) {
       const long = await compared('#dot { background: #f00 }', 3);
       assert.deepEqual([kinds(long.r), long.r.noise], [['picture: index.html', 'stored data: localStorage/n'], []]);
       assert.match(long.line, /: picture$/);
+    });
+    await check('pages.mjs: a strong first take behind faint noise is told, and a large one keeps its words and its pictures', async () => {
+      // One point by 1 of 255 on every take, and red on the first visit of b only
+      const red = (rule) => ({ 'app/style.css': ['#204060', '#204061'], 'extra.js': `localStorage.n = Number(localStorage.n ?? 0) + 1; if (localStorage.n <= 1) document.styleSheets[0].insertRule('${rule}', document.styleSheets[0].cssRules.length);` });
+      const compared = async (changes) => {
+        const lines = [];
+        const { error } = console;
+        console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+        try { return { r: await compare(changes), line: lines.find((l) => l.startsWith('index.html at 390x844')) }; } finally { console.error = error; }
+      };
+      const few = await compared(red('#dot { background: #f00 }'));
+      assert.deepEqual([kinds(few.r), few.r.noise.length, few.r.noise[0].faint, few.r.noise[0].points], [['stored data: localStorage/n'], 1, true, 1]);
+      assert.match(few.r.noise[0].first, /1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+      assert.match(few.r.noise[0].what, /by up to 1 of 255/);
+      assert.match(few.line, /: faint drawing noise \(1 points by 1 of 255, still there when taken again\), and on the first take .*by up to \d{2,3} of 255$/);
+      const many = await compared(red(`#dot { background: #f00; width: 250px; height: 3px; left: 0 }`));
+      assert.deepEqual([kinds(many.r), many.r.noise], [['picture, the first time only: index.html', 'stored data: localStorage/n'], []]);
+      const [one, two] = [many.r.differences[0].a, many.r.differences[0].b].map((f) => readFileSync(`${many.r.folder}/${f}`));
+      const saved = pictureDiff(one, two);
+      assert(saved.points > NOISE && saved.most > 1, `the saved pictures do not show the red: ${JSON.stringify(saved)}`);
+    });
+    await check('pages.mjs: the address of its own server, held by a page, is no difference', async () => {
+      const held = { 'extra.js': "document.body.setAttribute('data-at', location.href)" };
+      const r = await compare(held, { a: build(`${at}/pages/held`, held) });
+      assert.deepEqual([r.differences, r.errors], [[], []]);
     });
     await check('pages.mjs: when one side fails, the other is waited for, and the next address is compared as if nothing had happened', async () => {
       // On a, slow.html keeps changing and at last asks for done.txt; b does not have it at all

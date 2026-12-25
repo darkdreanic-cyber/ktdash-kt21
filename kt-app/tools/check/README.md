@@ -2,7 +2,7 @@
 
 Scripts every builder and reviewer needs, written and tested once. They gather and compare; you judge. Node's built-ins only. Each runs from the command line (the last line of its output, on stdout, is one JSON object; notes go to stderr) and can be imported.
 
-**Exit code:** 0 done, and for a comparison nothing differed; 1 something differed, or an update did not go as it should; 2 it could not do its work or could not look at everything. Read the counts in `compared` before you write "the same".
+**Exit code:** 0 done, and for a comparison nothing differed but what stands under `noise` and `notes` (read both: a real change by 1 of 255 on at most 500 points, such as a small icon, is under `noise`); 1 something differed, or an update did not go as it should; 2 it could not do its work or could not look at everything. Read the counts in `compared` before you write "the same".
 
 Run them from this folder. First, once per shell:
 
@@ -62,7 +62,7 @@ In a path `*` is one step, `**` any number. `ignored` lists what your paths hid,
 ```text
 node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1366x1024
 ```
-Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds pictures that differed in at most 500 points on the first take and not when taken again; they are saved too, and the progress line says so. Only the number of points counts, not how strongly they differ: 400 points of full red pass as noise, so look at the pictures it saved. More points than that count as a difference, "picture, the first time only". Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
+Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds two kinds of picture that are not counted as a difference; both are saved, and the progress line says so. Gone when taken again: at most 500 points on the first take, however strong (400 points of full red pass, so look at the saved pictures). `faint: true`: still there after the retakes, but no point differs by more than 1 of 255 and there are at most 500 of them in the whole page; when the first take was stronger, `first` says what it held. There is a tolerance because `main` differs from itself by such faint points. More than 500 points on the first take alone is "picture, the first time only". The names of the offline caches go under `notes` (`cache name`) while there are as many on both sides; another number is a difference. Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
 
 ```text
 node targets.mjs "<scratch>/after" --against "<scratch>/before" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1024x1366:touch
@@ -119,7 +119,7 @@ Closing a browser ends the processes it started and those with exactly its profi
 The scripts of 23 December did some things in several ways. Chosen here:
 
 - **A private pipe to Edge**, not a debugging port: no port to collide on, and Edge ends with its driver.
-- **Every picture point counts**, no tolerance. A picture that differs is taken again after opening the page afresh, up to twice; if the two sides then match it is listed under `noise`, or as a difference of its own kind when it was more than 500 points. The pages do not get a fixed clock or fixed random numbers: give `--before` a script for that when a page needs it.
-- **Only Vite's letters in built file names are levelled** (`assets/index-DRgxyD_L.js`). Some earlier scripts also levelled times, ids and spaces, which hides real differences.
+- **A picture point counts unless the drawing made it.** A picture that differs is taken again after opening the page afresh, up to twice; if the two sides then match, or still differ only by 1 of 255 on at most 500 points, it is listed under `noise`, or as a difference of its own kind when the first take held more than 500 points. The one exception to counting every point is for `main`, which differs from itself by such faint points. The pages do not get a fixed clock or fixed random numbers: give `--before` a script for that when a page needs it.
+- **Only Vite's letters in built file names are levelled** (`assets/index-DRgxyD_L.js`), and the address of the tool's own server is taken out of texts and HTML (the two sides are on two ports). Some earlier scripts also levelled times, ids and spaces, which hides real differences.
 - **Quiet means** complete, fonts there, no request under way, nothing changing for 0.4 seconds and no "Loading ..." line. When that does not come it is an error, not a guess.
 - **Stored data is read whole**, every database and kind of value, in a script world the page cannot reach. Earlier dumps named the tables they knew.
