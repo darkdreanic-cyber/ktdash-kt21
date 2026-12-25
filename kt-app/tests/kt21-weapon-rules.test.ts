@@ -28,7 +28,6 @@ const WITHOUT: Record<string, string> = {
   'combi-boltgun': 'the old page says it can be combined with a boltgun, the book that the operative also has one (Compendium, PDF pages 20, 26 and 56)',
   'combi-dwbg': 'as Combi-Boltgun',
   'kombi-shoota': 'the old page has no text; the same rule for a shoota (Compendium, PDF page 124)',
-  'psychic power': 'the old page has no text, and no book was found to have a rule of that name',
 };
 /** A spelling without its star, its number and its range shape. */
 const level = (rule: string) => rule.replace(/^[!*]+|\*$/g, '').replace(/\d/g, '#').replace(/\[(TRI|CIRCLE|SQUARE|PENT)\]/g, '[]').toLowerCase();
