@@ -233,7 +233,7 @@ test('kt21 rules: the points corrected against the books stay corrected (WP-24)'
   // WP-62, whole sentences: Core Rules, PDF pages 62 and 76 (Fly), 143 and 144 (the others); update 2.1, page 5 (Limited)
   for (const [key, said] of Object.entries({
     'rule-fly': 'Can cross terrain, gaps and other operatives in any kind of move, not only a Normal Move. Height has no cost and no limit: only the horizontal distance counts. Must end where that move allows, never on another operative.',
-    'rule-stun-fight': '1st crit strike: discard 1 normal hit of the enemy. 2nd crit strike: subtract 1 from APL of target.',
+    'rule-stun-fight': '1st strike with a critical hit: discard 1 normal hit of the enemy. 2nd strike with a critical hit: subtract 1 from APL of target.',
     'rule-invuln': "Can use x+ instead of normal Sv. While you do, changes to Sv don't count and APx removes no defence dice.",
     'rule-apx': "Remove x defence dice from target before roll. Two AP values don't add up: the attacker picks one.",
     'rule-barrage': 'Target can retain the autosuccess for cover only if terrain hides any part of its base from directly above. Valid targets are chosen as usual.',

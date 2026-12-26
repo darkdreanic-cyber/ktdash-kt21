@@ -88,6 +88,14 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     gone: ['After an enemy action', 'loses the ability', 'ends when an enemy is within'],
   },
   'action-operate-hatch': { has: ['whose access point is within {tri}', 'Not within engagement range', "you can't close it while an enemy is within {tri} of the access point", 'during a Move or Dash', 'if opening it puts you within engagement range, that move ends'], gone: ['Hatchway within {tri}'] },
+  'rule-brutal': { has: ['Opponent can only parry with critical hits.'], gone: ['crits'] },
+  'rule-lethal': { has: ['Inflict critical hits with x+ instead of 6+.'], gone: ['crits'] },
+  'rule-px': { has: ["if you retain a critical hit, where x is your weapon's Px"], gone: ['crit,'] },
+  'rule-reap': { has: ['For each successful strike with a critical hit', 'visible to the bearer and within {tri} of the bearer or the target'], gone: ['crit strike'] },
+  'rule-rending': { has: ['If you retain any critical hits retain 1 normal hit as a critical hit too.'], gone: ['crits', 'crit too'] },
+  'rule-splash': { has: ['For each critical hit inflict MWx', 'visible to the target and within {circle} of it'], gone: ['crit inflict'] },
+  'rule-stun-shoot': { has: ['For each critical hit subtract 1 from APL of target', 'max 1 per operative'], gone: ['crit subtract'] },
+  'rule-stun-fight': { has: ['1st strike with a critical hit: discard 1 normal hit of the enemy.', '2nd strike with a critical hit: subtract 1 from APL of target.'], gone: ['crit strike'] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
