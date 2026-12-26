@@ -64,7 +64,7 @@ export function pictureDiff(one, two) {
  * One part of a page, taken several times: `as` by the older build (its takes, then those of the control), `bs` by the newer one.
  * `change`: points where no take of b has a colour that a drew there, as strong as on the last take. `flash`: points where one
  * take of b was further from a's colours than that: the strongest take (`take`, from 1), and in `each` how strong every take of b
- * was. `seen`: points that differed and are drawing noise, because a drew every colour that b drew there. One point can stand
+ * was. A take of another size than the last one gives a `flash` with `size`, the first such take (`take`) and all of them (`takes`). `seen`: points that differed and are drawing noise, because a drew every colour that b drew there. One point can stand
  * under `change` and under `flash`.
  */
 export function compareTakes(as, bs) {
@@ -72,8 +72,8 @@ export function compareTakes(as, bs) {
   const size = (p) => `${p.width}x${p.height}`;
   const now = b.at(-1);
   if (!a.some((p) => size(p) === size(now))) return { change: { size: `${size(a[0])} against ${size(now)}` } };
-  const odd = b.findIndex((p) => size(p) !== size(now));
-  if (odd >= 0) return { flash: { take: odd + 1, size: `${size(now)} against ${size(b[odd])}` } };
+  const unlike = b.flatMap((p, k) => (size(p) === size(now) ? [] : [k + 1]));
+  if (unlike.length) return { flash: { take: unlike[0], takes: unlike, size: `${size(now)} against ${size(b[unlike[0] - 1])}` } };
   const drawn = a.filter((p) => size(p) === size(now));
   const value = (p, i, c) => (c < p.step ? p.points[i * p.step + c] : 255);
   const by = (p, q, i) => { let most = 0; for (let c = 0; c < 4; c++) most = Math.max(most, Math.abs(value(p, i, c) - value(q, i, c))); return most; };
