@@ -384,7 +384,7 @@ export const MISSIONS: RuleSection[] = [
         key: 'exp-fortress',
         name: 'Into the Fortress',
         text: [
-          'Battles on Blackstone Fortress tiles. Purple lines and the outlines of chambers are [walls|arena-walls]; a thick white line between two models makes the target obscured.',
+          'Battles on Blackstone Fortress tiles. Purple lines are [walls|arena-walls], and so are the edges of a chamber, except where it touches another chamber. A thick white line between two models makes the target obscured.',
           'Set up within 3" of your portal. Whoever doesn\'t fit comes out later, or is out of action when round 3 starts.',
           'Two missions, no Scouting phase.',
         ],
@@ -412,7 +412,7 @@ export const MISSIONS: RuleSection[] = [
         text: [
           'Two Necron tomb [boards|kz-pariah]. No Scouting phase, at most 14 models.',
           'Markers go to the higher total of Wounds characteristics within 2", without shaken models.',
-          'No penalty for [long range|long-range]. Random numbers of attacks: roll one more die and drop one.',
+          'No penalty for [long range|long-range]. Random numbers of attacks: roll one more dice and drop one.',
           '**Command Node**: a marker worth 1 CP a round from round 2 on. It lets you open one door as the Movement phase ends (1 CP).',
         ],
       },
@@ -420,8 +420,10 @@ export const MISSIONS: RuleSection[] = [
         key: 'exp-pariah-missions',
         name: 'Pariah Nexus: matched play',
         text: [
-          '2 players, 4 rounds. After each, 1 VP for controlling a marker, 1 VP for controlling more than your opponent, 1 VP if an enemy went out. 9 VP at most.',
-          'Plus three secret objectives, most of them [Arena Objectives|arena-objectives]. Tie: more markers, then a draw.',
+          '2 players, 4 rounds. After each, 1 VP for controlling a marker, 1 VP for controlling more than your opponent, 1 VP if an enemy went out of action or all enemies are out of action. 9 VP at most.',
+          'Plus three secret objectives from the book\'s own list, 3 VP at most each; the mission\'s own one can replace one of them. In the Crypt of Cynosure missions you can\'t choose Domination, in the Translocum Chamber missions not Recon Sweep. Nine have the names of [Arena Objectives|arena-objectives], but Death From Afar counts shooting at any distance, once at the end of the Shooting phase, and for Engage On All Fronts the models can\'t be within 3" of the centre.',
+          'Two are new. **Area Secured**: at the end of the battle, 1 VP for each marker you control. **Break Them**: 3 VP if the enemy is [broken] by the end of round 3, or 2 VP by the end of round 4. Proximity Alert, Scout the Field and Thin Their Ranks are not in the list.',
+          'Tie: more markers, then a draw.',
         ],
       },
       {

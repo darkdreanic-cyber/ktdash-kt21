@@ -219,7 +219,7 @@ export const TEAM: RuleSection[] = [
         key: 'cmd-psychic',
         name: 'Psychic powers',
         text: [
-          'A COMMANDER PSYKER can swap [Psybolt|psybolt] and other powers it knows for these: choose, or roll for each (duplicates again).',
+          'A COMMANDER PSYKER can swap [Psybolt|psybolt] and other powers it knows for these: choose, or roll for each (re-roll duplicates).',
           'They last until the next Psychic phase. 4 to 6 target a visible enemy within 12".',
         ],
         grid: {
@@ -239,7 +239,7 @@ export const TEAM: RuleSection[] = [
         name: 'Commanders in campaigns',
         text: [
           'At most one of each Commander model on the roster. No experience.',
-          'Taking out an enemy one: +1 experience for the specialist or fire team.',
+          'Taking out an enemy one: +1 experience for the specialist or fire team. A specialist that a Commander took out also gets Hard Knocks on an 8.',
           'Yours goes out of action: -1 Morale ([resources]), and roll here instead of the Casualty roll.',
         ],
         grid: {
