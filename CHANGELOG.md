@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **25 December 2026, forty-seventh release:** Faction, kill team and roster pictures now keep the same shape on every screen, so a wide window no longer cuts them to a thin strip. Very wide screens show five cards in a row, and rows that are not full stand in the middle.
 - **25 December 2026, forty-sixth release:** Kill Team 2021: misspelt keywords, the team lists of several kill teams and rules that a misprint had changed now read as in the books, for example Contagion, which works within a distance. The Bolas of the Cadre Mercenaries lose a star the book does not print, and a new Brimstone Horrors model gets that name; saved rosters and names stay as they are.
 - **25 December 2026, forty-fifth release:** Kill Team 2024, Hernkyn Yaegirs: the team list now says Ironbraek, as printed, and a roster with more than one of him gets a warning, because the list allows one. It only warns: saved rosters keep everything they hold.
 - **25 December 2026, forty-fourth release:** Nothing changes for visitors. A tool on the PC can now find photographs of painted miniatures in the magazines, for Lawrence to choose from.
