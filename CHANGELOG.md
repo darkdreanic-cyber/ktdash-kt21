@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **26 December 2026, fifty-eighth release:** The Kill Team 2024 Rules page was held against the books: 50 entries now give their rule in full and in whole sentences, among them Counteract, Steal Intelligence, the Armageddon bunkers and searchlight, the Tomb World threat level and how NPOs choose.
 - **26 December 2026, fifty-seventh release:** The Kill Team 2018 Rules page now follows the books in 47 places: conditions that were missing are there, five wrong lines are put right, and shortened lines are written out in full.
 - **26 December 2026, fifty-sixth release:** Nothing changes for visitors. The tool that compares pages before a release now tells the browser's drawing noise from real changes.
 - **26 December 2026, fifty-fifth release:** Kill Team 2018 now charges the right points for wargear: 441 prices in 17 factions follow the books, among them those of the T'au Commander, the Warboss and the Terminator Captain, and the Wargear tab names the models that pay another price. Saved rosters keep everything they hold and show their new total; one that is now over its limit, such as a ready-made Deathwatch team, says so and can still be played.
