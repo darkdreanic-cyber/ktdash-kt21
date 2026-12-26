@@ -59,3 +59,56 @@ export function pictureDiff(one, two) {
   }
   return points ? { points, box: [left, top, right, bottom], most } : undefined;
 }
+
+/**
+ * One part of a page, taken several times: `as` by the older build (its takes, then those of the control), `bs` by the newer one.
+ * `change`: points where no take of b has a colour that a drew there, as strong as on the last take. `flash`: points where one
+ * take of b was further from a's colours than that: the strongest take (`take`, from 1), and in `each` how strong every take of b
+ * was. `seen`: points that differed and are drawing noise, because a drew every colour that b drew there. One point can stand
+ * under `change` and under `flash`.
+ */
+export function compareTakes(as, bs) {
+  const [a, b] = [as.map(decode), bs.map(decode)];
+  const size = (p) => `${p.width}x${p.height}`;
+  const now = b.at(-1);
+  if (!a.some((p) => size(p) === size(now))) return { change: { size: `${size(a[0])} against ${size(now)}` } };
+  const odd = b.findIndex((p) => size(p) !== size(now));
+  if (odd >= 0) return { flash: { take: odd + 1, size: `${size(now)} against ${size(b[odd])}` } };
+  const drawn = a.filter((p) => size(p) === size(now));
+  const value = (p, i, c) => (c < p.step ? p.points[i * p.step + c] : 255);
+  const by = (p, q, i) => { let most = 0; for (let c = 0; c < 4; c++) most = Math.max(most, Math.abs(value(p, i, c) - value(q, i, c))); return most; };
+  const tally = () => ({ points: 0, most: 0, box: [now.width, now.height, -1, -1] });
+  const add = (t, i, most) => {
+    const [x, y] = [i % now.width, Math.floor(i / now.width)];
+    t.points++;
+    t.most = Math.max(t.most, most);
+    if (x < t.box[0]) t.box[0] = x;
+    if (y < t.box[1]) t.box[1] = y;
+    if (x > t.box[2]) t.box[2] = x;
+    if (y > t.box[3]) t.box[3] = y;
+  };
+  const [change, seen, flashes] = [tally(), tally(), b.map(tally)];
+  const all = [...drawn, ...b];
+  const far = [];
+  for (let i = 0; i < now.width * now.height; i++) {
+    let same = true;
+    for (let k = 1; same && k < all.length; k++) for (let c = 0; c < 3; c++) if (all[k].points[i * all[k].step + c] !== all[0].points[i * all[0].step + c]) { same = false; break; }
+    if (same) continue;
+    // How far each take of b is from the nearest colour a drew at this point: 0 when a drew it too. Plain loops: a page can differ in millions of points
+    let [met, all0] = [false, true];
+    for (let k = 0; k < b.length; k++) {
+      let near = 256;
+      for (let n = 0; near && n < drawn.length; n++) near = Math.min(near, by(drawn[n], b[k], i));
+      far[k] = near;
+      if (near) all0 = false; else met = true;
+    }
+    if (all0) { let most = 0; for (const p of all) most = Math.max(most, by(p, all[0], i)); add(seen, i, most); continue; }
+    // Never a's colour: a change, as strong as on the last take. A take that was further off than the last one is a flash as well
+    const rest = met ? 0 : far[b.length - 1];
+    if (!met) add(change, i, rest);
+    for (let k = 0; k < b.length; k++) if (far[k] > rest) add(flashes[k], i, far[k]);
+  }
+  const worst = flashes.map((f, k) => ({ take: k + 1, ...f })).sort((p, q) => q.most - p.most || q.points - p.points)[0];
+  worst.each = flashes.map((f) => f.most);
+  return Object.fromEntries(Object.entries({ change, flash: worst, seen }).filter(([, t]) => t.points));
+}

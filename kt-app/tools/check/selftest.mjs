@@ -10,12 +10,13 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createServer, get } from 'node:http';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { NOISE, comparePages, exitCode, level } from './pages.mjs';
-import { pictureDiff } from './picture.mjs';
+import { compareTakes, pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { diff, dump } from './store.mjs';
@@ -60,7 +61,7 @@ const PLAIN = '<!doctype html><meta name="viewport" content="width=device-width"
 const MOVING = `${PLAIN}<style>@keyframes go { from { transform: translateX(0) } to { transform: translateX(150px) } } #t { animation: go 1s linear infinite alternate }</style><button id="t">Moving</button>`;
 // Another button takes its place as soon as a finger comes down
 const SWAP = `${PLAIN}<button id="t" style="width:200px;height:60px">First</button><script>document.querySelector('#t').addEventListener('pointerdown', (e) => { const u = document.createElement('button'); u.textContent = 'Other'; u.style.cssText = 'width:200px;height:60px'; e.target.replaceWith(u); })</script>`;
-const DEAD = `${PLAIN}<button id="t" disabled style="width:200px;height:60px">Off</button><p><a id="away" href="two.html" style="display:inline-block;height:60px">Away</a></p>`;
+const DEAD = `${PLAIN}<button id="t" disabled style="width:200px;height:60px">Off</button><button id="wipe" style="width:200px;height:60px" onclick="delete globalThis[Symbol.for('ktdash-check')]">Wipe</button><p><a id="away" href="two.html" style="display:inline-block;height:60px">Away</a></p>`;
 
 /** Writes the site, with changes: { file: [text, new text] } or { file: whole text } or { file: null }. */
 function build(folder, changes = {}) {
@@ -256,7 +257,7 @@ async function plainTools(folder, at) {
     assert.equal(copy.files, 2);
     assert.equal(readFileSync(`${at}/copy.tar`, 'utf8'), 'somebody else\'s file');
     // From the app's own repository HEAD is main, whatever branch was meant: refused, and nothing made
-    for (const commit of ['HEAD', 'head', '@', 'HEAD~1', 'head^', '@~2', 'HEAD@{0}']) await refuses(() => mainCopy(commit, `${at}/of-head`, { scratch: folder }), /is read in the main checkout, where it is main: give the branch's name or a commit/);
+    for (const commit of ['HEAD', 'head', '@', 'HEAD~1', 'head^', '@~2', 'HEAD@{0}', '@{0}']) await refuses(() => mainCopy(commit, `${at}/of-head`, { scratch: folder }), /is read in the main checkout, where it is main: give the branch's name or a commit/);
     assert(!existsSync(`${at}/of-head`));
     await refuses(() => mainCopy('HEAD', `${at}/copy`, { scratch: folder, repo }), /is not empty/);
     await refuses(() => mainCopy('HEAD', `${ROOT}/check-tools-copy`, { scratch: folder, repo }), /not inside the scratch folder/);
@@ -275,6 +276,40 @@ async function plainTools(folder, at) {
       }
     }
     await refuses(() => comparePages({ a: one, b: two, at: ['x'], sizes: ['390x844'], out: '..', scratch: folder }), /is not a name for --out/);
+  });
+
+  await check('picture.mjs: compareTakes names a change and a flash, and only calls noise what the older build drew itself', () => {
+    const chunk = (kind, data) => { const o = Buffer.alloc(12 + data.length); o.writeUInt32BE(data.length, 0); o.write(kind, 4, 'latin1'); data.copy(o, 8); o.writeUInt32BE(crc32(o.subarray(4, 8 + data.length)), 8 + data.length); return o; };
+    // A picture 8 wide, of one ground, with the points named painted: [x, y, colour]
+    const png = (painted = [], height = 8) => {
+      const head = Buffer.alloc(13);
+      head.writeUInt32BE(8, 0);
+      head.writeUInt32BE(height, 4);
+      [head[8], head[9]] = [8, 2];
+      const raw = Buffer.alloc((8 * 3 + 1) * height, 0);
+      for (const [x, y, colour] of painted) raw.writeUIntBE(colour, y * 25 + 1 + x * 3, 3);
+      return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+    };
+    const [X, Y, Z, RED] = [0x204060, 0x2c4c6c, 0x305070, 0xff0000];
+    const one = (colour) => png([[1, 1, colour]]);
+    const judge = (a, b) => compareTakes(a, b);
+    const keys = (r) => Object.keys(r).sort();
+    assert.deepEqual(keys(judge([one(X), one(Y)], [one(Y), one(X)])), ['seen']);
+    assert.deepEqual(keys(judge([one(X), one(X), one(X)], [one(Y), one(Y), one(Y)])), ['change']);
+    assert.deepEqual(keys(judge([one(X), one(X), one(X), one(Y)], [one(Y), one(Y), one(Y)])), ['seen']);
+    const two = (first, second) => png([[1, 1, first], [5, 5, second]]);
+    assert.deepEqual(keys(judge([two(X, X), two(Y, Y)], [two(X, Y), two(Y, X)])), ['seen']);
+    const third = judge([two(X, X), two(Y, Y)], [two(Z, X), two(Z, Y), two(Z, X)]);
+    assert.deepEqual([keys(third), third.change.points, third.change.box], [['change', 'seen'], 1, [1, 1, 1, 1]]);
+    const once = judge([one(X), one(Y)], [one(X), one(Z), one(Y)]);
+    assert.deepEqual([keys(once), once.flash.take, once.flash.points], [['flash'], 2, 1]);
+    const gone = judge([one(X), one(X), one(X)], [one(RED), one(RED), one(X)]);
+    assert.deepEqual([keys(gone), gone.flash.each.map((m) => m > 24)], [['flash'], [true, true, false]]);
+    const both = judge([one(X), one(X), one(X)], [one(RED), one(X + 1), one(X + 1)]);
+    assert.deepEqual([keys(both), both.change.most, both.flash.take], [['change', 'flash'], 1, 1]);
+    const tall = png([], 9);
+    assert.match(judge([png(), png()], [tall, tall]).change.size, /8x8 against 8x9/);
+    assert.deepEqual(judge([png(), png()], [tall, png()]).flash, { take: 1, size: '8x8 against 8x9' });
   });
 
   await check('store.mjs: diff names every difference by its path, and hides only what it is told to', () => {
@@ -743,7 +778,14 @@ async function driver(folder, at) {
       assert.equal(off, undefined);
       assert(lines.includes('No click was seen on #t: not known whether it was hit. Look at the page.'), lines.join('\n'));
       await left();
-      await p.click('#away');
+      // A page that has lost the mark of click stands for another document, without a race
+      const [wiped, said] = await heard(() => p.click('#wipe'));
+      assert.equal(wiped, undefined);
+      assert.deepEqual(said, [`After the click on #wipe another document is there: ${server.address}off.html. Look whether it is the right one.`]);
+      await left();
+      // A real link: the words when they were read before the new document came, else the sentence that says it is there
+      const [word, after] = await heard(() => p.click('#away'));
+      assert(word === 'Away' ? !after.length : word === undefined && /^After the click on #away another document is there: (.*two\.html|not readable yet)\./.test(after.join()), `${word}: ${after.join()}`);
       await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
       await left();
       await browser.closeContext(p.context);
