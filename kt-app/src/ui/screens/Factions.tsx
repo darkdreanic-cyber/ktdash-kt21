@@ -277,7 +277,7 @@ export function PloyColumns({ team, children }: { team: AnyKillTeam; children: (
 /** The Equipment tab of a kill team page: the edition's line about marked items, if it has one, and the list. */
 export function EquipmentTab({ team, ...list }: { edition: Edition; team: AnyKillTeam; items: EquipmentItem[]; pack?: DataPack }) {
   const note = ruleset(list.edition).equipmentNote?.(team);
-  return <>{note && <p className="px-2 pt-2 m-0">{note}</p>}<EquipmentList {...list} /></>;
+  return <>{note && <p className="p-2 m-0">{note}</p>}<EquipmentList {...list} /></>;
 }
 
 export function EquipmentList({ edition, items, pack }: { edition: Edition; items: EquipmentItem[]; pack?: DataPack }) {

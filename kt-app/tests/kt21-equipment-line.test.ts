@@ -56,7 +56,7 @@ const page = oldPage();
 
 test('kt21 equipment line: the old page and the app give the same kill teams the same line, those with a marked item on the tab', () => {
   assert.equal(raw.length, 52);
-  const app = (t: AnyKillTeam) => /^<p class="px-2 pt-2 m-0">([^<]*)<\/p>/.exec(draw(EquipmentTab, { edition: 'kt21', team: t, items: equipmentFor(t, pack), pack }))?.[1] ?? '';
+  const app = (t: AnyKillTeam) => /^<p class="p-2 m-0">([^<]*)<\/p>/.exec(draw(EquipmentTab, { edition: 'kt21', team: t, items: equipmentFor(t, pack), pack }))?.[1] ?? '';
   assert.deepEqual(Object.fromEntries(raw.map((k) => [id(k), page.KTOnce.of(k)])), Object.fromEntries(pack.teams.map((t) => [t.id, app(t)])));
   assert.equal(raw.filter((k) => page.KTOnce.of(k) === LINE).length, 44);
   assert.deepEqual(raw.filter((k) => !k.equipments.some((e) => e.eqcategory === 'Equipment' && e.eqname.endsWith('*'))).map(id).sort(), UNMARKED);
@@ -88,7 +88,7 @@ test('kt21 equipment line: killteam.html draws it once, first on the Equipment t
 test('kt21 equipment line: in the app it stands once, before the list; Kill Team 2018 and 2024 have none', () => {
   for (const t of pack.teams) {
     const [tab, list] = [EquipmentTab, EquipmentList].map((c) => draw(c, { edition: 'kt21', team: t, items: equipmentFor(t, pack), pack }));
-    assert.equal(tab, lineOf(t.id) ? `<p class="px-2 pt-2 m-0">${lineOf(t.id)}</p>${list}` : list, t.id);
+    assert.equal(tab, lineOf(t.id) ? `<p class="p-2 m-0">${lineOf(t.id)}</p>${list}` : list, t.id);
   }
   for (const file of ['kt18-battlescribe', 'kt24-ktdash']) {
     const other = JSON.parse(read(`data/${file}.json`)) as DataPack;
