@@ -1542,6 +1542,7 @@
 
 				<!-- Equipment -->
 				<div class="tab-pane" id="eqs" role="tabpanel">
+					<p class="p-2 m-0 ng-cloak" ng-if="onceNote(killteam)" ng-bind="onceNote(killteam)"></p>
 					<div class="row p-0 m-0">
 						<div ng-repeat="eq in killteam.equipments track by $index" class="col-12 col-lg-6 col-xl-4" ng-if="eq.eqcategory == 'Equipment' && (settings['shownarrative'] == 'y' || (eq.eqcategory != 'Battle Honour' && eq.eqcategory != 'Battle Scar' && eq.eqcategory != 'Rare Equipment'))">
 							<h4 class="text-center line-top-light" ng-if="$index > 0 && killteam.equipments[$index].eqcategory != killteam.equipments[$index - 1].eqcategory">

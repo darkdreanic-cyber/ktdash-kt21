@@ -162,4 +162,6 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   rules: RuleBook;
   /** What a weapon's special rule means, when the edition has a text for it; `key` is its entry on the Rules page. */
   explainWeaponRule?(rule: string): { text: string; key?: string } | undefined;
+  /** A line at the top of a kill team's Equipment tab, when its items need one. */
+  equipmentNote?(team: T): string | undefined;
 }

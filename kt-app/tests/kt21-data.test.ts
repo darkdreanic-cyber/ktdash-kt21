@@ -320,7 +320,7 @@ test('kt21: rules texts, letter for letter', () => {
   // Faulty markup: cells without their end, a table without its end. The page draws the weapon of the last two, so their text holds no line
   assert.equal(textOf('Thousand Sons (Outdated): Aspiring Sorcerer: Doombolt').split('\n')[3], 'Doombolt: A 4, BS 3+, D 3/3. Lethal 5+, MW2');
   assert.equal(textOf('Hierotek Circle: Hunter Scarab*'), 'Rare Equipment\n\nThe operative is equipped with the following ranged weapon for the battle:');
-  assert.equal(textOf('Brood Brother: Frag Grenade'), 'The operative is equipped with the following ranged weapon for the battle:');
+  assert.equal(textOf('Brood Brother: Frag Grenade*'), 'The operative is equipped with the following ranged weapon for the battle:');
 });
 
 test('kt21: a table that is left to the weapon is read as well as any other', () => {
@@ -330,7 +330,7 @@ test('kt21: a table that is left to the weapon is read as well as any other', ()
   const bareTeams = convertKtdash21(bare).teams as Kt21Team[];
   const lineOf = (team: string, item: string) => items(bareTeams.find((t) => t.name === team)!).find((e) => e.name === item)!.text.split('\n').at(-1);
   assert.equal(lineOf('Hierotek Circle', 'Hunter Scarab*'), 'Hunter Scarab: A 5, BS 3+, D 1/1. Indirect, Limited, No Cover, MW1');
-  assert.equal(lineOf('Brood Brother', 'Frag Grenade'), 'Frag Grenade: A 4, BS 3+, D 2/3. Rng [PENT], Blast [CIRCLE], Indirect, Limited');
+  assert.equal(lineOf('Brood Brother', 'Frag Grenade*'), 'Frag Grenade: A 4, BS 3+, D 2/3. Rng [PENT], Blast [CIRCLE], Indirect, Limited');
   const missing = (data.killteams as Raw[]).flatMap((k, i) => oldItems(k).flatMap((e, n) => {
     const lines = items(bareTeams[i])[n].text.split('\n');
     const rows = (e.eqdescription.match(TABLE) ?? []).flatMap((t: string) => weaponRows(tableRows(t)) ?? []) as TableRow[];

@@ -9,6 +9,13 @@ import { KT21_RULES } from './rules.ts';
 import { explainWeaponRule } from './weapon-rules.ts';
 
 export const KT21_EP_LIMIT = 10;
+/** What the asterisk behind an item's name means (DECISIONS M140), and in the three kill teams whose book gives it another meaning (M144). The old page has the same lines: KTOnce in js/app.js, with the pages */
+const MARK = '* You can select this equipment only once per battle. An operative that already carries it counts as that selection.';
+const OWN_MARK: Record<string, string> = {
+  'AEL-COM': '* An operative can have only one of the marked items that are not grenades. Each marked grenade can be selected only once per battle.',
+  'IMP-NOV': '* You can select this equipment up to twice, but a Frag Grenade or a Krak Grenade only once per battle.',
+  'ORK-KOM': '* You can select this equipment up to twice, but a Stikkbomb or Dynamite only once per battle.',
+};
 export const KT21_LEADER_CP = 2;
 export const KT21_CP_PER_TP = 1;
 const PHASES = ['Initiative', 'Strategy', 'Firefight'];
@@ -168,4 +175,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   },
   rules: KT21_RULES,
   explainWeaponRule,
+  equipmentNote(team) {
+    return team.equipment.some((e) => e.category === 'Equipment' && e.name.endsWith('*')) ? OWN_MARK[team.id] ?? MARK : undefined;
+  },
 };
