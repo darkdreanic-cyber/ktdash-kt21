@@ -14,7 +14,7 @@ export const KILLZONES: RuleSection[] = [
         key: 'kz-octarius',
         name: 'Octarius',
         text: [
-          'Ramshackle walls [Heavy|terrain-heavy] with [Light|terrain-light], [traversable|terrain-traversable] battlements, platform a [Vantage Point|terrain-vantage]; doors and hatches can be moved through. Barricades light, traversable. Oil pump heavy, platform a vantage point, tap [Insignificant|terrain-insignificant].',
+          'Ramshackle walls [Heavy|terrain-heavy], with [Light|terrain-light], [Traversable|terrain-traversable] battlements; platform a [Vantage Point|terrain-vantage]. Barricades Light, Traversable. Oil pump Heavy, platform a Vantage Point. Doors and hatches: agree before the battle whether operatives can move through them (the book doesn\'t say).',
           'Scrap piles are [Light|terrain-light] and can\'t be climbed. Within {triangle|1"} of one: Scramble Over (1AP, a [Move|action-move] that may cross but not end in [engagement range]) or Charge Over (1AP, a [Charge|action-charge]; [Dash|action-dash] still allowed), moving as if [FLY|rule-fly] with unlimited Movement, over no other terrain, to end within {triangle|1"} of the pile. Not from within [engagement range].',
         ],
       },
@@ -22,33 +22,45 @@ export const KILLZONES: RuleSection[] = [
         key: 'kz-chalnath',
         name: 'Chalnath',
         text: [
-          'Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.',
+          'Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Punishing Vantage Point|kr-punishing]; ruined walls Heavy; doors and hatches can be moved through.',
         ],
       },
       {
         key: 'kz-nachmund',
         name: 'Nachmund',
         text: [
-          'Furnace [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]; regulator heavy, platform a vantage point with [Light|terrain-light] railings; crane, reservoirs, smog stacks heavy; pipes and vents light, [traversable|terrain-traversable].',
-          'Exhaust vents: smoke {circle|2"} from their centre, unlimited height, hides what is beyond; inside it an operative is in [cover]. Close Vent (1AP, within {triangle|1"}, not within [engagement range]) stops it.',
+          'Furnace [Heavy|terrain-heavy], its top a [Vantage Point|terrain-vantage], its ladders Heavy and [Scalable|terrain-scalable]. Regulator Heavy, its platform a Vantage Point. Ramparts on both are [Light|terrain-light] and [Traversable|terrain-traversable]. Crane, reservoirs and smog stacks Heavy; pipes and vents Light and Traversable.',
+          'Exhaust vents: smoke reaches {circle|2"} out from the vent, with no limit upwards. An operative is not [visible] if a cover line goes into the smoke and out again; inside it, it is in [cover]. Close Vent (1AP, within {triangle|1"}, not within [engagement range]) stops it for the rest of the battle.',
+          'Smog stacks: at the start of each Turning Point, a stack that isn\'t smoking starts on a 5+. Operatives within {square|3"} of a smoking stack have 1 less DF. Shut Off Stack (1AP, within {triangle|1"}, not within engagement range) stops it for the rest of the battle.',
+          'Ground hatches: operatives can move across them as if they weren\'t there, but can\'t be set up on them or end a move on them.',
+          'The power relay substation is Light and Traversable. Salvage Power Core (1AP, within {triangle|1"} of its power cores, not within engagement range): roll a D6. On a 3+ you gain 1 CP, and that substation has no more to give.',
         ],
       },
       {
         key: 'kz-moroch',
         name: 'Moroch',
         text: [
-          'All [Heavy|terrain-heavy] but handrails and the antenna console ([Insignificant|terrain-insignificant]); roofs and platforms are [Vantage Points|terrain-vantage]; hab-bunker doors can be moved through. Landing pad is Low: climbing on or dropping off counts as {circle|2"}.',
+          'Everything here is [Heavy|terrain-heavy] unless a line below says otherwise.',
+          '**Landing pad:** its roof is a [Vantage Point|terrain-vantage]. Climbing on or dropping off counts as {circle|2"}. Its steps are [Light|terrain-light], and climbing them costs no height; their handrails are [Insignificant|terrain-insignificant].',
+          '**Hab-bunker:** its roof is a Vantage Point. Agree before the battle whether operatives can move through its doors (the book doesn\'t say).',
+          '**Auspex shrine:** its base is Insignificant, and its pipe is Light and [Traversable|terrain-traversable].',
+          '**Vox-antenna:** its platform is a Vantage Point that holds only one operative. Its ladder is Heavy and [Scalable|terrain-scalable], and its handrails are Insignificant.',
+          '**Stockades:** climbing over one costs 2{circle|2"} ({circle|2"} up and {circle|2"} down). They don\'t [obscure|obscured] if the base of the shooter or of the target is higher than their top. They are [Defendable|kr-defendable].',
         ],
       },
       {
         key: 'kz-bheta-decima',
         name: 'Bheta-Decima',
         text: [
+          '**Hazardous area:** no part of an operative\'s base can touch it. An operative with [FLY|rule-fly] can cross it, also with two moves together (such as a [Dash|action-dash] and a [Normal Move|action-move]), but its base can\'t touch it at the start or at the end.',
+          '**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {triangle|1"} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed.',
+          '**Furnace:** its roof is a Vantage Point, the battlements on the roof are [Light|terrain-light] and [Traversable|terrain-traversable], and all the rest is Heavy and [Scalable|terrain-scalable]. An operative can move up or down through the roof as through a gantry floor, but not through the battlements. From a gantry floor it can start a climb to the roof as it would to a gantry; from the killzone floor it must climb the furnace itself.',
           'Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle|2"} of a hazardous area.',
           'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
           'Vantage Point to Vantage Point: neither applies.',
           'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle|2"} of it.',
           'Barricades can be set up on [Vantage Points|terrain-vantage] here.',
+          'On this killzone\'s mission maps, objective markers on terrain go on its Vantage Points, not underneath them.',
         ],
       },
       {

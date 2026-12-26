@@ -109,7 +109,14 @@ export const TERRAIN: RuleSection[] = [
         ],
       },
       { key: 'itd-actions', name: 'New actions', text: ['[Guard|action-guard], [Hatchway Fight|action-hatchway-fight] and [Operate Hatch|action-operate-hatch].'] },
-      { key: 'itd-terrain', name: 'New terrain', text: ['[Wall|terrain-wall], [Hatchway|terrain-hatchway] and [Accessible|terrain-accessible].'] },
+      {
+        key: 'itd-terrain',
+        name: 'New terrain',
+        text: [
+          '[Wall|terrain-wall], [Hatchway|terrain-hatchway] and [Accessible|terrain-accessible].',
+          'Ancient Apparatus is [Heavy|terrain-heavy] and [Traversable|terrain-traversable]. Overhead pipes are [Insignificant|terrain-insignificant]. Broken pipes are [Light|terrain-light] and Traversable.',
+        ],
+      },
       {
         key: 'itd-setup-ploys',
         name: 'Set-up ploys',

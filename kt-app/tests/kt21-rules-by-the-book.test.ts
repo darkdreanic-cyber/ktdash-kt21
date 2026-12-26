@@ -106,7 +106,30 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     has: ["Core Book Tac Ops: don't use Seize Ground, Hold the Line, Sabotage or Vantage.", "If you can't fill your six, take the missing cards from one other of your own archetypes.", 'Only in matched play, and only if you have no other, take them from any one other archetype.', 'Critical Ops cards: Seize Access Point replaces Seize Ground, and Secure Unexplored Rooms replaces Secure Vantage.'],
     gone: ['Seize Ground for Seize', 'missing cards from one other archetype'],
   },
-  'kz-bheta-decima': { has: ['Barricades can be set up on Vantage Points here.', 'wholly within 2{circle} of it'], gone: [] },
+  'kz-bheta-decima': {
+    has: ["no part of an operative's base can touch it", 'An operative with FLY can cross it', 'also with two moves together', "its base can't touch it at the start or at the end", 'their floors are Vantage Points and their pillars are Heavy', 'can start a climb to a floor when its base is within {tri} of that floor, measured across, at any height', 'it need not be near a pillar', "move up or down through a floor as if it weren't there", 'must end where it can be placed', 'its roof is a Vantage Point', 'the battlements on the roof are Light and Traversable', 'all the rest is Heavy and Scalable', 'up or down through the roof as through a gantry floor, but not through the battlements', 'From a gantry floor it can start a climb to the roof', 'from the killzone floor it must climb the furnace itself', 'objective markers on terrain go on its Vantage Points, not underneath them', 'crosses 2{circle} of a hazardous area', 'the footprint of a gantry that neither operative is on', 'Vantage Point to Vantage Point: neither applies.', 'Barricades can be set up on Vantage Points here.', 'wholly within 2{circle} of it'],
+    gone: [],
+  },
+  'kz-octarius': {
+    has: ['Ramshackle walls Heavy, with Light, Traversable battlements; platform a Vantage Point.', 'Barricades Light, Traversable.', 'Oil pump Heavy, platform a Vantage Point.', 'Doors and hatches: agree before the battle', "the book doesn't say", 'Scrap piles are Light', 'to end within {tri} of the pile'],
+    gone: ['tap Insignificant', 'doors and hatches can be moved through'],
+  },
+  'kz-chalnath': {
+    has: ['Ruined buildings Heavy and Scalable', 'roof a Punishing Vantage Point', 'ruined walls Heavy', 'doors and hatches can be moved through'],
+    gone: ['roof a Vantage Point'],
+  },
+  'kz-nachmund': {
+    has: ['Furnace Heavy, its top a Vantage Point, its ladders Heavy and Scalable.', 'Regulator Heavy, its platform a Vantage Point.', 'Ramparts on both are Light and Traversable.', 'Crane, reservoirs and smog stacks Heavy; pipes and vents Light and Traversable.', 'smoke reaches {circle} out from the vent, with no limit upwards', 'not visible if a cover line goes into the smoke and out again', 'inside it, it is in cover', 'Close Vent (1AP, within {tri}, not within engagement range) stops it for the rest of the battle.', 'at the start of each Turning Point', "a stack that isn't smoking starts on a 5+", 'within {square} of a smoking stack have 1 less DF', 'Shut Off Stack (1AP, within {tri}, not within engagement range) stops it for the rest of the battle.', "move across them as if they weren't there", "can't be set up on them or end a move on them", 'The power relay substation is Light and Traversable.', 'Salvage Power Core (1AP, within {tri} of its power cores, not within engagement range)', 'On a 3+ you gain 1 CP', 'that substation has no more to give'],
+    gone: ['from their centre', 'ladders Insignificant', 'Furnace Heavy, Scalable', 'stops it.', 'once per battle'],
+  },
+  'kz-moroch': {
+    has: ['Everything here is Heavy unless a line below says otherwise.', 'Landing pad: its roof is a Vantage Point.', 'Climbing on or dropping off counts as {circle}.', 'Its steps are Light, and climbing them costs no height', 'their handrails are Insignificant', 'Hab-bunker: its roof is a Vantage Point.', 'Agree before the battle whether operatives can move through its doors', "the book doesn't say", 'Auspex shrine: its base is Insignificant, and its pipe is Light and Traversable.', 'Vox-antenna: its platform is a Vantage Point that holds only one operative.', 'Its ladder is Heavy and Scalable, and its handrails are Insignificant.', 'climbing over one costs 2{circle} ({circle} up and {circle} down)', "They don't obscure if the base of the shooter or of the target is higher than their top.", 'They are Defendable.'],
+    gone: ['antenna console', 'doors can be moved through'],
+  },
+  'itd-terrain': {
+    has: ['Wall, Hatchway and Accessible.', 'Ancient Apparatus is Heavy and Traversable.', 'Overhead pipes are Insignificant.', 'Broken pipes are Light and Traversable.'],
+    gone: [],
+  },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
