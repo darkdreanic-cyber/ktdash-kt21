@@ -104,7 +104,7 @@ node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" 
 A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts. `workerReady(page)` is exported: the wait for the offline worker in a script of your own.
 
 ```text
-npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about nine minutes, so run it in the background
+npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about nine minutes, and up to seventeen on a busy PC, so run it in the background
 ```
 It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands).
 
