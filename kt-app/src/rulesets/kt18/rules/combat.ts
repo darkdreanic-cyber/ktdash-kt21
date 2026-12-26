@@ -80,7 +80,7 @@ export const COMBAT: RuleSection[] = [
         text: [
           'At 0 wounds roll a D6: **3 or less** is a [flesh wound|flesh-wound], **4+** is [out of action|out-of-action].',
           'One dice per point of Damage (random: the number rolled); the highest counts. A single one for [mortal wounds|mortal-wounds].',
-          'Wounds ignored by an ability don\'t remove dice.',
+          'An ability that ignores lost wounds doesn\'t remove dice; one that lowers the attack\'s Damage does.',
           'Rolled by the player whose model caused it. If none did, as with [dangerous terrain|terrain-dangerous], by the owner.',
         ],
       },
@@ -164,7 +164,7 @@ export const COMBAT: RuleSection[] = [
       {
         key: 'dice-measuring',
         name: 'Measuring',
-        text: ['Any time, between the closest points of the bases, diagonally if they are at different heights.'],
+        text: ['You can measure at any time, between the closest points of the bases (or of the model, if it has no base), diagonally if they are at different heights.', '"Within" a distance means that distance or less.'],
       },
       {
         key: 'dice-rolls',
@@ -178,7 +178,7 @@ export const COMBAT: RuleSection[] = [
       {
         key: 'roll-off',
         name: 'Roll-off',
-        text: ['Everyone rolls a D6 (2D6 with three or more players). Highest wins, ties again.'],
+        text: ['Everyone rolls a D6 (2D6 with three or more players). Highest wins. Players who tie roll again.'],
       },
       {
         key: 're-rolls',
@@ -191,6 +191,7 @@ export const COMBAT: RuleSection[] = [
         text: [
           'All add up. Characteristics: multiply or divide first, then add or subtract.',
           'Strength, Toughness and Leadership never drop below 1.',
+          'A characteristic of "-" never changes: with a WS of "-" a model can\'t make close combat attacks, with a BS of "-" it can\'t shoot.',
         ],
       },
       {
@@ -306,7 +307,7 @@ export const COMBAT: RuleSection[] = [
         name: 'Using a killzone',
         text: [
           'Agree on one after the mission, or [roll off|roll-off].',
-          'Before any model is set up, one player rolls a D6 on its environment table. The result lasts all battle.',
+          'Once the battlefield is set up, but before the [Scouting phase|scouting] and before any model is set up, one player rolls a D6 on its environment table. The result lasts all battle.',
           'Tactics made for a killzone only work there.',
           'The killzones of Rogue Trader, Arena and Pariah Nexus are [ultra-close confines|arena], with terrain as on the map in the book.',
         ],
@@ -317,7 +318,7 @@ export const COMBAT: RuleSection[] = [
             ['The Truehawk, Ministorum Shrine', 'Rogue Trader'],
             ['Generatorium, Catacombs, Armorium Stockpile, Garrison Vault', 'Arena'],
             ['Crypt of Cynosure, Translocum Chamber', 'Pariah Nexus, with narrative effects for any indoor mission'],
-            ['All others', 'None'],
+            ['Sectors Mechanicus, Munitorum, Fronteris and Sanctoris, Death World Forest, Wall of Martyrs', 'On the killzone\'s own card; Sector Sanctoris\'s also has a rule for its shrine wall'],
           ],
         },
       },
@@ -331,8 +332,7 @@ export const COMBAT: RuleSection[] = [
             ['2', 'One more model per kill team can fire a [Grenade|wt-grenade] each round'],
             ['3', '-1 to hit in the Shooting phase'],
             ['4', 'Upper floors of ruins are [dangerous terrain|terrain-dangerous]'],
-            ['5', '**Tunnels**. In: unshaken models that start your Movement phase turn within 1" of a manhole, but not of an enemy. Below they count as [out of action|out-of-action]'],
-            ['', 'Out: at the end of that turn next round, within 1" of a manhole up to 24" from the first one, but not of an enemy'],
+            ['5', '**Tunnels**. At the start of your turn in the Movement phase, a model that is not [shaken], is within 1" of a manhole and is more than 1" from all enemies can go into the tunnels: take it off the battlefield. At the end of your turn in the next round\'s Movement phase you can put it back within 1" of any manhole up to 24" from the first, more than 1" from all enemies. That counts as a [normal move|move-normal]. While below, it counts as [out of action|out-of-action] for [Nerve tests|nerve-test] and for whether your kill team is [broken]; if it is still there when the battle ends, it is out of action'],
             ['6', 'In a campaign the winner gains 1 Materiel ([resources])'],
           ],
         },
@@ -350,10 +350,12 @@ export const COMBAT: RuleSection[] = [
         name: 'Pariah Nexus boards',
         text: [
           '**Doors**: Infantry can open one within 1" at any point of a normal move or Fall Back; take it off the board. An enemy within 1" behind it ends the move, without a charge.',
+          'If an opened door leaves an enemy within 1" of your model, your model can still [Fall Back|move-fall-back] when you pick it to move that round, unless a different enemy charged it that phase.',
           '**Firing point**: +1 to hit when shooting from it, along its marked arc.',
-          '**Pitfall**: stops movement like a wall, but FLY can cross it. Doesn\'t block sight or measuring.',
+          '**Pitfall**: stops movement like a wall. A model with FLY can cross it, but can\'t end a move in it. Doesn\'t block sight or measuring.',
           '**No Escape**: +1 to melee Injury rolls if a wall, door, pitfall or terrain is within 1" right behind the target.',
-          'What else changes: see [Pariah Nexus|exp-pariah].',
+          '**Point-blank Overwatch** (1 CP) is different here: if your model could have reacted to a charge but didn\'t, it can fire [Overwatch|react-overwatch] at the charger once the charge has ended within 1" of it.',
+          'What else changes: see [Pariah Nexus|exp-pariah]. The book has five more Tactics for indoor boards.',
         ],
       },
     ],
