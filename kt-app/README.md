@@ -42,6 +42,12 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 
 `scripts/import/kt24-names.json` lists operative names that are misspelt in his data, with the name printed on the card, and a misspelt word of a kill team's composition; every import puts them right. After adding a line, without a fresh import: `npm run import -- --names --out ../data`.
 
+`scripts/import/kt18-texts.json`, `kt21-texts.json` and `kt24-texts.json` list the words of the kill team texts that are typed or read wrongly in the sources, with the right words and where they were read. Every import of the Kill Team 2018 and 2024 packs puts them right, and stops where a text no longer has the words the list expects. After changing a row, without a fresh import (and always for Kill Team 2021, whose `../data/kt21.js` no import of ours writes):
+
+```bash
+npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
+```
+
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
