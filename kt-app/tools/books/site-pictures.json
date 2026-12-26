@@ -471,6 +471,192 @@
   "sha256": "b41d99978798cac2cf85743aa6291ddb59b4aa609e412f1f82a7b324f5191faf"
  },
  {
+  "file": "MINIS/kill-teams/kommandos.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "ORK-KOM", "was": "ORK/KOM/KOM.jpg", "wasSha256": "17d776996d43962d7f5426832fd46527cc4ecbf1d2895d061c9ae553b5ed196a" },
+   { "edition": "kt21", "id": "ORK/KOM", "was": "ORK/KOM/KOM.jpg", "wasSha256": "17d776996d43962d7f5426832fd46527cc4ecbf1d2895d061c9ae553b5ed196a" },
+   { "edition": "kt21", "id": "ORK/GSK", "was": "ORK/GSK/GSK.jpg", "wasSha256": "f82097340abb7d093d90f039ec95aa6990db7e27112cdd7382e6cecba880054e" },
+   { "edition": "kt18", "id": "orks", "was": "ORK/GSK/GSK.jpg", "wasSha256": "f82097340abb7d093d90f039ec95aa6990db7e27112cdd7382e6cecba880054e" }
+  ],
+  "number": "K38",
+  "book": "Kommandos",
+  "source": "kt24-free/eng_17-06_kill_team_team_rules_kommandos_online_rules-ova8v1kjds-ds3ouz4k04/p0011-2.png",
+  "sourceSha256": "826d9b6949f0409f808de0ed021a890fef2d042fb6cc0ebf0876ddb12951cf92",
+  "frame": [605, 555, 1335, 890],
+  "quality": 85,
+  "sha256": "eac0f3bb86b051a2de08ced82e1fd93187d75aa248015e700120c2cc5c4bd967"
+ },
+ {
+  "file": "MINIS/kill-teams/nobz-mob.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "ORK-NOB", "was": "ORK/WK24/WK24.jpg", "wasSha256": "de3d7b86abfb9e30f666be4d97740ad9835b2f8a838081b9798c8aebc601060e" }
+  ],
+  "number": "K39",
+  "book": "Nobz Mob",
+  "source": "kt24-free/eng_09-12_kill_team_team_rules_nobz_mob-vlroswi1qu-kypyw8wxyg/p0015-2.png",
+  "sourceSha256": "68acd580431992615a4cf2c24ed9ea6a1f3c7598bc3930620483ac6494000906",
+  "frame": [385, 488, 1875, 1250],
+  "quality": 90,
+  "sha256": "eae4d5fa2bde0041ea0382f58d0f85e9f8170dc6c7d67269c46242112fce8996"
+ },
+ {
+  "file": "MINIS/kill-teams/wrecka-krew.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "ORK-WK", "was": "ORK/WK24/WK24.jpg", "wasSha256": "de3d7b86abfb9e30f666be4d97740ad9835b2f8a838081b9798c8aebc601060e" }
+  ],
+  "number": "K41",
+  "book": "Wrecka Krew",
+  "source": "kt24-free/eng_17-06_kill_team_team_rules_wrecka_krew_online_rules-1o31d0dshf-1p2z1ugswl/p0010-4.png",
+  "sourceSha256": "df062c3499fc5ef4ae72300da31fd72533f8ab7990f3f88ce78341d8a2fbcf7c",
+  "frame": [4, 150, 945, 630],
+  "quality": 90,
+  "sha256": "4e43f06fb2e9155348e6d41b2c59886ee11257c14b1be9c5d774a0ccbecfbfd1"
+ },
+ {
+  "file": "MINIS/kill-teams/farstalker-kinband.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TAU-FSKB", "was": "TAU/FSKB/FSKB.jpg", "wasSha256": "c6a095cfe841f34d4871984ec6e66cd38d0cf09e5cc70d3b49569c4cbb565056" },
+   { "edition": "kt21", "id": "TAU/FSKB", "was": "TAU/FSKB/FSKB.jpg", "wasSha256": "c6a095cfe841f34d4871984ec6e66cd38d0cf09e5cc70d3b49569c4cbb565056" },
+   { "edition": "kt21", "id": "TAU/CM", "was": "TAU/CM/CM.jpg", "wasSha256": "3b298ebe0d3d8f46fc3d44cbcafcb999b91ccae699a343d10cf4f6369153c399" },
+   { "edition": "kt18", "id": "kroot", "was": "TAU/CM/CM.jpg", "wasSha256": "3b298ebe0d3d8f46fc3d44cbcafcb999b91ccae699a343d10cf4f6369153c399" }
+  ],
+  "number": "K43",
+  "book": "Farstalker Kinband",
+  "source": "kt24-free/eng_22-07_kill_team_team_rules_farstalker_kinband-d5j2c72vs0-mulu2ghc6b/p0012-2.png",
+  "sourceSha256": "e9c28f5ee79f8aa4cf6a971227b29bb75722a88ff75ecd912a3d6e7697519f5d",
+  "frame": [285, 368, 1290, 860],
+  "quality": 90,
+  "sha256": "c0d6f92485cac1c069d16628d1710e9d4d50525a5e58532df30eaea9651d6e9c"
+ },
+ {
+  "file": "MINIS/kill-teams/pathfinders.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TAU-PF", "was": "TAU/PF/PF.jpg", "wasSha256": "de499d0b21684b4be5d33afb213ad5d74ef39b8127e14272a67ee06355075d86" },
+   { "edition": "kt21", "id": "TAU/PF", "was": "TAU/PF/PF.jpg", "wasSha256": "de499d0b21684b4be5d33afb213ad5d74ef39b8127e14272a67ee06355075d86" },
+   { "edition": "kt21", "id": "TAU/HC", "was": "TAU/HC/HC.jpg", "wasSha256": "bc36afc3b1911c294de8894f4ed1149f53f9de72ac643ea21c798b6e226d0ee0" },
+   { "edition": "kt18", "id": "tau-empire", "was": "TAU/HC/HC.jpg", "wasSha256": "bc36afc3b1911c294de8894f4ed1149f53f9de72ac643ea21c798b6e226d0ee0" }
+  ],
+  "number": "K45",
+  "book": "Pathfinders",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_pathfinders-ug3fvofagp-lttqfgjtmo/p0014-2.png",
+  "sourceSha256": "1d2a1eaf3f0ba6a301bf89b8f87f64cff1d296dbd0198ba04f6542c0db829009",
+  "frame": [575, 745, 1680, 1120],
+  "quality": 85,
+  "sha256": "c97fe4ffa0046582845631fed00914103acdbc795a0913fe4397c4ff3031df68"
+ },
+ {
+  "file": "MINIS/kill-teams/vespid-stingwings.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TAU-VESP", "was": "TAU/VESP/VESP.jpg", "wasSha256": "7ed38a91d2a2508669cad05f3333325a472cf4efa1ca3c9f9e1857f2be598786" }
+  ],
+  "number": "K46",
+  "book": "Vespid Stingwings",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_vespid_stingwings-nlzpwv7uek-hi7rw05vox/p0012-2.png",
+  "sourceSha256": "93914b6181aff3980a7552bed225a074268628549c7c640a2cc2b27ed18fb806",
+  "frame": [6, 205, 1350, 900],
+  "quality": 90,
+  "sha256": "c38f3144e9423bcf4b28ee746ea4b6062ed1da16e7965a4d3da270328377a4d5"
+ },
+ {
+  "file": "MINIS/kill-teams/xv26-stealth-battlesuits.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TAU-XV26", "was": "TAU/HC/SBS/SU.jpg", "wasSha256": "f9bcbcbbce8abde8ad8619f629f11d972dba7eaf0a657d26b25f878edd11667d" }
+  ],
+  "number": "K48",
+  "book": "XV26 Stealth Battlesuits",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_xv26_stealth_battlesuits-mb2kbsidpq-tuh1yilji3/p0011-2.png",
+  "sourceSha256": "95ecc27572c9d95d0c05ee38ad0e12507c44b52b7dd0c73634f86f8291d4a6b3",
+  "frame": [4, 7, 936, 624],
+  "quality": 90,
+  "sha256": "a23ce04da7884634c695012d8459c4428ff5ec171a527a2bb1d9b771ed3dd12f"
+ },
+ {
+  "file": "MINIS/kill-teams/brood-brothers.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TYR-BBRO", "was": "TYR/BBRO/BBRO.jpg", "wasSha256": "0f659024ae13e32b321a10b596144dfaf83e3197aea7364ee97ed76707496065" },
+   { "edition": "kt21", "id": "TYR/BBRO", "was": "TYR/BBRO/BBRO.jpg", "wasSha256": "0f659024ae13e32b321a10b596144dfaf83e3197aea7364ee97ed76707496065" }
+  ],
+  "number": "K49",
+  "book": "Brood Brothers",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi/p0015-2.png",
+  "sourceSha256": "05563010e0c40e612c95a94046db96b9dc1162eac8841955fdc23cac7533d8ed",
+  "frame": [40, 190, 1875, 1250],
+  "quality": 90,
+  "sha256": "14d8f7481dde1cfbb5065e2c016228ee80125d3a29d93123d60206db92de2d6e"
+ },
+ {
+  "file": "MINIS/kill-teams/wyrmblade.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TYR-WB", "was": "TYR/WB/WB.jpg", "wasSha256": "08dfaf1f786324f3af476bf6850f93dc86a07ccfe2f390c8f935c34a48c0430d" },
+   { "edition": "kt21", "id": "TYR/WB", "was": "TYR/WB/WB.jpg", "wasSha256": "08dfaf1f786324f3af476bf6850f93dc86a07ccfe2f390c8f935c34a48c0430d" },
+   { "edition": "kt21", "id": "TYR/BC", "was": "TYR/BC/BC.jpg", "wasSha256": "7526ca153f8c4998b1e8392f31b5d038c88dfb23a03136cd139db1fddfb9f2cc" },
+   { "edition": "kt18", "id": "genestealer-cults", "was": "TYR/WB/WB.jpg", "wasSha256": "08dfaf1f786324f3af476bf6850f93dc86a07ccfe2f390c8f935c34a48c0430d" }
+  ],
+  "number": "K50",
+  "book": "Wyrmblade",
+  "source": "kt24-free/eng_17-12_killteam_wyrmblade_online_rules-nzx8yswdj0-9lcmzodiqo/p0014-11.png",
+  "sourceSha256": "827325cd4fb6ea3e25a2bc1fdd0e48ed92cebb84f508424890c2fb490bbe9fdc",
+  "frame": [1145, 372, 1425, 950],
+  "quality": 90,
+  "sha256": "4ebe0085ce32a69c38c86b36dda3c65f384773335f66c4f0e626e8b183ad3b16"
+ },
+ {
+  "file": "MINIS/kill-teams/canoptek-circle.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "NEC-CAN", "was": "NEC/HIER/HIER.jpg", "wasSha256": "b221e03890e163e21e6159e2b0346f77fb302dbfe93f67a96299dbeda9e3ad17" }
+  ],
+  "number": "K51",
+  "book": "Canoptek Circle",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_canoptek_circle-bycd4gthzi-muwxpurwyi/p0011-3.png",
+  "sourceSha256": "2ae70e7fcd04810bb29a4215ef8afcce4691c1a38049158bcae61b7b44102d69",
+  "frame": [96, 6, 1796, 1197],
+  "quality": 90,
+  "sha256": "620003b31aff8784de6d6ddcdc67ac1d73ff743511a710067e4e422f5f8baee0"
+ },
+ {
+  "file": "MINIS/kill-teams/hierotek-circle.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "NEC-HIER", "was": "NEC/HIER/HIER.jpg", "wasSha256": "b221e03890e163e21e6159e2b0346f77fb302dbfe93f67a96299dbeda9e3ad17" },
+   { "edition": "kt21", "id": "NEC/HIER", "was": "NEC/HIER/HIER.jpg", "wasSha256": "b221e03890e163e21e6159e2b0346f77fb302dbfe93f67a96299dbeda9e3ad17" },
+   { "edition": "kt18", "id": "necrons", "was": "NEC/TW/TW.jpg", "wasSha256": "f19b143aa859ce89b4135098f43ed43ad08fe57b706af6cc0c897ef22f851791" }
+  ],
+  "number": "K52",
+  "book": "Hierotek Circle",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_hierotek_circle-hvibgju874-tpilpli4bp/p0015-2.png",
+  "sourceSha256": "5c893e086664dcae624023b7f2c20381c9f6eaca71522e3c4f2070ad73933edf",
+  "frame": [40, 135, 1875, 1250],
+  "quality": 85,
+  "sha256": "20325425608d4d6ef4fe230772b4346824cae0b5b61bbcb6bbe12c0c9f800881"
+ },
+ {
+  "file": "MINIS/kill-teams/hearthkyn-salvagers.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "VOT-HKS", "was": "VOT/VOT.jpg", "wasSha256": "fe13803ba1a14bf3601d28c624cc0b9738d38dcd7d83d37229f7ff3cc8f47a35" },
+   { "edition": "kt21", "id": "VOT/HKS", "was": "VOT/HKS/HKS.jpg", "wasSha256": "fe13803ba1a14bf3601d28c624cc0b9738d38dcd7d83d37229f7ff3cc8f47a35" }
+  ],
+  "number": "K53",
+  "book": "Hearthkyn Salvagers",
+  "source": "kt24-free/eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi/p0014-2.png",
+  "sourceSha256": "00f6ac94ef3dbfb314a1e36690b377f3997e9a1f16cdc2d773fd61191de990aa",
+  "frame": [640, 470, 1293, 862],
+  "quality": 80,
+  "sha256": "150731a2a30ad6f5e08853d404a42e2cc1d161aa4f30d8140660479d612f2155"
+ },
+ {
+  "file": "MINIS/kill-teams/hernkyn-yaegirs.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "VOT-HKY", "was": "VOT/HKY/HKY.jpg", "wasSha256": "467db5a2bc6a045daa602efcf2c32f2b3cd5d5b82b2b919d5d9550d9913412b0" },
+   { "edition": "kt21", "id": "VOT/HKY", "was": "VOT/HKY/HKY.jpg", "wasSha256": "467db5a2bc6a045daa602efcf2c32f2b3cd5d5b82b2b919d5d9550d9913412b0" }
+  ],
+  "number": null,
+  "book": "Hernkyn Yaegirs",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb/p0011-2.png",
+  "sourceSha256": "f83a1142596a99e15a4051cfadabc730d5c28de51b20bed60edd989b2ee51135",
+  "frame": [650, 565, 1250, 833],
+  "quality": 90,
+  "sha256": "1865da6b35fd0b84e6c21a407dcad7c26024c473c22c92b4fb3c6d5df3059738"
+ },
+ {
   "file": "MINIS/factions/imperium-novitiates.jpg",
   "shows": [
    { "edition": "kt24", "id": "IMP", "was": "IMP/IMP.jpg", "wasSha256": "052767acb7d954dc5e588fd518769544e16b4e98525274b67118fcdb4c843f19" },
@@ -544,5 +730,49 @@
   "frame": [25, 165, 906, 604],
   "quality": 85,
   "sha256": "315742b6ce927a96d5d858d42db2826417f9a96b0c348b7da581ff1ea73342b0"
+ },
+ {
+  "file": "MINIS/factions/tau-warhammer-visions-22.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TAU", "was": "TAU/TAU.jpg", "wasSha256": "4d72a3d5805108d9f1b312a7a7359ef0434d57adfe0b80c69a4b5306aff79155" },
+   { "edition": "kt21", "id": "TAU", "was": "TAU/TAU.jpg", "wasSha256": "4d72a3d5805108d9f1b312a7a7359ef0434d57adfe0b80c69a4b5306aff79155" },
+   { "edition": "kt18", "id": "TAU", "was": "TAU/TAU.jpg", "wasSha256": "4d72a3d5805108d9f1b312a7a7359ef0434d57adfe0b80c69a4b5306aff79155" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 22",
+  "source": "visions/visions-022/p0046-2.png",
+  "sourceSha256": "da7ed2ad17710a01e7be90b2f737fe6980cb51722b34f09df870cb6848b475b1",
+  "frame": [4, 85, 978, 652],
+  "quality": 85,
+  "sha256": "1ab5e91c5f56b069375772b8a44c5dd81265152c7975aee84d9ff07ead568123"
+ },
+ {
+  "file": "MINIS/factions/tyranids-warhammer-visions-27.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "TYR", "was": "TYR/TYR.jpg", "wasSha256": "25b624b15b359d03ae96157486d79174be40d37fbd660df0a6cdf7427c55af28" },
+   { "edition": "kt21", "id": "TYR", "was": "TYR/TYR.jpg", "wasSha256": "25b624b15b359d03ae96157486d79174be40d37fbd660df0a6cdf7427c55af28" },
+   { "edition": "kt18", "id": "TYR", "was": "TYR/TYR.jpg", "wasSha256": "25b624b15b359d03ae96157486d79174be40d37fbd660df0a6cdf7427c55af28" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 27",
+  "source": "visions/visions-027/p0012-2.png",
+  "sourceSha256": "6f86504b80c717d34b6b87e4bde149f3a2a09ce1a6ed66399f8905c1a85e613e",
+  "frame": [4, 3, 1154, 769],
+  "quality": 80,
+  "sha256": "ddcfd259c6bb74d56085287eea7c2b08a3d8588e24582a47c2eb4eef1804a0a6"
+ },
+ {
+  "file": "MINIS/factions/votann-white-dwarf-516.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "VOT", "was": "VOT/VOT.jpg", "wasSha256": "fe13803ba1a14bf3601d28c624cc0b9738d38dcd7d83d37229f7ff3cc8f47a35" },
+   { "edition": "kt21", "id": "VOT", "was": "VOT/VOT.jpg", "wasSha256": "fe13803ba1a14bf3601d28c624cc0b9738d38dcd7d83d37229f7ff3cc8f47a35" }
+  ],
+  "number": null,
+  "book": "White Dwarf 516",
+  "source": "white-dwarf/wd-516/p0082-2.png",
+  "sourceSha256": "345bb04c8620b8e318d85a9cb59c011178813efd74559299e503df6308a4e892",
+  "frame": [31, 830, 1168, 779],
+  "quality": 85,
+  "sha256": "addb2f63aadd706683406759276f2416c2ab5b333fa1b2a9e744e85d1daed132"
  }
 ]

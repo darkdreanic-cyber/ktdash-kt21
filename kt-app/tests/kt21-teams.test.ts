@@ -123,10 +123,10 @@ test('kt21 teams: reading and finding them asks nothing of the database and writ
   assert.deepEqual(written, []);
 });
 
-test('kt21 teams: the pictures to save ahead are the 55 of the Factions page and a kill team\'s own', async () => {
+test('kt21 teams: the pictures to save ahead are the 51 of the Factions page and a kill team\'s own', async () => {
   const pack = await packs.loadKtdash21();
   const index = indexPictures(packs.teamsOf(pack).packs);
-  assert.equal(index.length, 55);
+  assert.equal(index.length, 51);
   for (const p of index) assert.ok(existsSync(at(`img/portraits/${p}`)), String(p));
   const own = (id: string) => teamPictures(packs.teamIn(pack, id).team!).length;
   assert.equal(own('IMP-KAS'), 8);

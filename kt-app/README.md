@@ -57,8 +57,8 @@ schemes, and a library of about 3,100 paints from 18 ranges. The factions, paint
 `scripts/import/portraits.json` says which picture each KT18 and KT24 operative gets; the importer puts it on the datacards.
 The pictures are in `../img/portraits/`:
 
-- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, and two from White Dwarf (Chaos, Aeldari).
-- `MINIS/factions/`: the pictures of five factions, for all editions: Imperium, Orks and Necrons from the same downloads, Chaos and Aeldari from White Dwarf 469 and 498.
+- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, and five from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann).
+- `MINIS/factions/`: the pictures of eight factions, for all editions: Imperium, Orks and Necrons from the same downloads, Chaos, Aeldari and Votann from White Dwarf 469, 498 and 516, T'au and Tyranids from Warhammer Visions 22 and 27.
 - `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads.
 - For both folders `tools/books/site-pictures.json` says for each file which factions or kill teams show it, where it was cut from and which picture each had before (`was`);
   `tools/books/site_picture.py` cuts it.
@@ -67,7 +67,7 @@ The pictures are in `../img/portraits/`:
 
 KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative, a kill team (`IMP/KAS/KAS`) or a faction (`IMP/IMP`) at another picture.
 
-To go back to a faction's painted picture (its `was`, such as `IMP/IMP.jpg`, kept for this), for one faction or all five: put its line in
+To go back to a faction's painted picture (its `was`, such as `IMP/IMP.jpg`, kept for this), for one faction or all eight: put its line in
 `portraits.json` back, run `npm run import -- --portraits ../img --out ../data` (it sets a new date, without which no device fetches the packs
 again), take its entry out of `portraitRenames`, and change the credits (`../about.html`, `src/ui/screens/Settings.tsx`), `site-pictures.json` and the tests with it.
 
