@@ -629,9 +629,9 @@ export class Page {
 
   /**
    * Scrolls to what a selector, an expression or a function names, waits until it stands still, and clicks its middle. Gives back
-   * the words of what the click landed on; nothing when no click was seen (another document, or a page that makes no click of the
-   * touch), and then says so. An error when it is not there, is not visible, keeps moving, something lies over it, or the click
-   * landed elsewhere.
+   * the words of what the click landed on; nothing when another document was there before they were read, or when no click was
+   * seen (a page that makes no click of the touch), and then says which of the two. An error when it is not there, is not visible,
+   * keeps moving, something lies over it, or the click landed elsewhere.
    */
   async click(what) {
     const element = typeof what === 'function' ? `(${what})()` : /^[(\[]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
@@ -659,12 +659,13 @@ export class Page {
     const unknown = () => say(`No click was seen on ${what}: not known whether it was hit. Look at the page.`);
     try {
       await this.clickAt(at.x, at.y);
-      // Nothing to read when the click opened another document, or when the page made no click of the touch
+      // Nothing to read when the click opened another document, or when the page made no click of the touch. A document that
+      // has lost the mark of click, or that cannot be read, is another one: its address is read now, `page.at` still holds the old one
       for (let i = 0; i < 10; i++) {
-        const on = await this.evaluate("globalThis[Symbol.for('ktdash-check')]?.on ?? null").catch(() => undefined);
-        if (on && !on.right) throw new Error(`Clicked something else than ${what}: "${on.words}"`);
-        if (on) return on.words;
-        if (on === undefined) { unknown(); return undefined; }
+        const now = await this.evaluate("(() => { const seen = globalThis[Symbol.for('ktdash-check')]; return { gone: !seen, on: seen?.on ?? null, at: location.href }; })()").catch(() => undefined);
+        if (now?.on && !now.on.right) throw new Error(`Clicked something else than ${what}: "${now.on.words}"`);
+        if (now?.on) return now.on.words;
+        if (!now || now.gone) { say(`After the click on ${what} another document is there: ${now?.at ?? 'not readable yet'}. Look whether it is the right one.`); return undefined; }
         await sleep(30);
       }
       unknown();
