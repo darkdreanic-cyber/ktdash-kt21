@@ -24,8 +24,8 @@ const PICTURES: Record<string, string> = {
 };
 /** Each file and its sha256. */
 const NEW: Record<string, string> = {
-  'aeldari-white-dwarf-498.jpg': '9f9c0816970191b8e066e5bde12adf2de226ea9597119fc87e94aff4d7642ae2',
-  'chaos-white-dwarf-469.jpg': 'f168b73da5d10cce92fdb5771c1fe7cc9ed65118edf43ce332ed9d0b58ac5dbc',
+  'aeldari-white-dwarf-498.jpg': '315742b6ce927a96d5d858d42db2826417f9a96b0c348b7da581ff1ea73342b0',
+  'chaos-white-dwarf-469.jpg': 'f955392edb6bdb23c4cb8c452e769909dc6153aedf1877bc59f335e84e03121e',
   'imperium-novitiates.jpg': 'f446bcf29bde6527fe7ae015abdee03234fb8161a0224fb952048ef1ab7f8fcb',
   'necrons-tomb-world.jpg': '912fcafc004eb6938cde4baf06edd469f5720a71ba918da59b47be3c72a08990',
   'orks-wrecka-krew.jpg': '4ebd57d5e5daae763a35516602cb988c45eb5f8d6745c1430879c0093d7786e7',

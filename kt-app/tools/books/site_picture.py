@@ -1,9 +1,10 @@
 """Cuts a faction's or a kill team's picture for the site out of a picture that pictures.py pulled from a PDF.
 
-    <py> site_picture.py "<pulled png>" --frame x,y,width,height --to "<new jpg>" [--quality 80..95] [--sheet "<scratch png>"]
+    <py> site_picture.py "<pulled png>" --frame x,y,width,height --to "<new jpg>" [--turn 4] [--quality 80..95] [--sheet "<scratch png>"]
     <py> site_picture.py --table site-pictures.json
 
-The frame is in the pulled picture's own pixels, 3:2. The same frame gives the same file, byte for byte (Pillow 13.0.0).
+The frame is in the pulled picture's own pixels, 3:2. --turn straightens a crooked photograph first: degrees clockwise
+about its middle, the picture keeps its size, and the frame counts in the turned picture. The same frame gives the same file, byte for byte (Pillow 13.0.0).
 The table makes the pictures that are missing and compares those that are there; any difference ends with 1.
 Only for a picture that the owner has picked. Frames in use: site-pictures.json.
 """
@@ -21,6 +22,7 @@ SIZE = (900, 600)
 GROUND = (32, 32, 32, 255)  # #202020, the ground of a card
 MOST = 200_000  # bytes
 QUALITY = range(80, 96)
+TURN = 10  # degrees, either way
 # Where the site shows it, always 3:2: the card on a phone, on an upright iPad and on a wide screen, then beside the description
 PLACES = [(380, 253), (502, 335), (625, 417), (640, 427)]
 PICTURES = Path(os.environ.get("KTDASH_BOOKS_PICTURES", "G:/Claude Code Environment/books-pictures"))
@@ -50,14 +52,24 @@ def check(frame: tuple[int, ...], quality: int) -> None:
         raise Refused(f"the frame is {w} wide, under {SIZE[0]}: it would be enlarged")
 
 
-def make(source: Path, frame: tuple[int, ...], quality: int) -> tuple[Image.Image, bytes]:
+def turned(picture: Image.Image, frame: tuple[int, ...], turn: float) -> Image.Image:
+    if not -TURN <= turn <= TURN:
+        raise Refused(f"turned by {turn}, over {TURN} degrees")
+    x, y, w, h = frame
+    full = Image.new("L", picture.size, 255).rotate(-turn, Image.BICUBIC).crop((x, y, x + w, y + h))
+    if full.getextrema()[0] < 255:
+        raise Refused("the frame reaches into a corner that the turning leaves empty")
+    return picture.convert("RGBA").rotate(-turn, Image.BICUBIC)
+
+
+def make(source: Path, frame: tuple[int, ...], quality: int, turn: float = 0) -> tuple[Image.Image, bytes]:
     """The picture for the site, and the bytes of its file."""
     check(frame, quality)
     x, y, w, h = frame
     with Image.open(source) as picture:
         if x < 0 or y < 0 or x + w > picture.width or y + h > picture.height:
             raise Refused(f"the frame reaches outside the picture, which is {picture.width}x{picture.height}")
-        site = cut(picture, frame)
+        site = cut(turned(picture, frame, turn) if turn else picture, frame)
     data = io.BytesIO()
     site.save(data, "JPEG", quality=quality, optimize=True)
     if data.tell() > MOST:
@@ -97,7 +109,7 @@ def row(r: dict) -> str:
         raise Refused(f"the source is missing: {r['source']}")
     if hashlib.sha256(source.read_bytes()).hexdigest() != r["sourceSha256"]:
         raise Refused(f"the source has another sha256: {r['source']}")
-    _, data = make(source, tuple(r["frame"]), r["quality"])
+    _, data = make(source, tuple(r["frame"]), r["quality"], r.get("turn", 0))
     sha = hashlib.sha256(data).hexdigest()
     if sha != r["sha256"]:
         raise Refused(f"differs: the cut has sha256 {sha}, the table says {r['sha256']}")
@@ -128,13 +140,14 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("picture", type=Path, nargs="?")
     p.add_argument("--frame", type=lambda s: tuple(int(n) for n in s.split(",")))
+    p.add_argument("--turn", type=float)
     p.add_argument("--to", type=Path)
     p.add_argument("--quality", type=int)
     p.add_argument("--sheet", type=Path)
     p.add_argument("--table", type=Path)
     a = p.parse_args()
     if a.table:
-        if a.picture or a.frame or a.to or a.sheet or a.quality is not None:
+        if a.picture or a.frame or a.to or a.sheet or a.quality is not None or a.turn is not None:
             p.error("--table stands alone: its rows say the rest")
         sys.exit(table(a.table))
     if not (a.picture and a.frame and a.to):
@@ -144,7 +157,7 @@ def main() -> None:
         check(a.frame, quality)
         if a.to.exists():
             raise Refused(f"{a.to.name} exists. A phone keeps the old picture under an old name: give a new one")
-        site, data = make(a.picture, a.frame, quality)
+        site, data = make(a.picture, a.frame, quality, a.turn or 0)
     except Refused as why:
         sys.exit(f"Refused: {why}")
     a.to.parent.mkdir(parents=True, exist_ok=True)

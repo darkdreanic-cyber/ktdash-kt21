@@ -259,9 +259,9 @@
   "book": "Blooded",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_blooded-gdy0cjfayg-voc72l44ot/p0012-2.png",
   "sourceSha256": "e0b47fee18a5fe558dce27e0f25b36d2c9f050eaddadd670d1ba273f9032fd8b",
-  "frame": [400, 180, 1500, 1000],
+  "frame": [8, 115, 1935, 1290],
   "quality": 90,
-  "sha256": "280aa47bf11602dc63dbfb7698533ef1f33174f7fe3da4c3333681bd2799f594"
+  "sha256": "5178737a576808bd84d3e751a1fa7767402edd6b9c0fbc3cbcb1615fcac8f605"
  },
  {
   "file": "MINIS/kill-teams/chaos-cult.jpg",
@@ -273,9 +273,9 @@
   "book": "Chaos Cult",
   "source": "kt24-free/eng_02-12_kt_team_rules_chaos_cult-klbi4z9dd8-w1mltgicbg/p0012-2.png",
   "sourceSha256": "e0fb72e66a6db92514995b493b7b2c8f551efa43269077b13f4b914077cfb541",
-  "frame": [500, 580, 1600, 1067],
+  "frame": [8, 116, 2286, 1524],
   "quality": 90,
-  "sha256": "c6758ceafc07984cb58ed38c77895bb534d062ceb26b36710aac5e95d4fb531b"
+  "sha256": "40af486c266f3c0d07f0aee390bb3ccbb5c27993accc9dd4035556343684fed1"
  },
  {
   "file": "MINIS/kill-teams/fellgor-ravagers.jpg",
@@ -287,9 +287,9 @@
   "book": "Fellgor Ravagers",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_fellgor_ravagers-fqibsrozih-vevv8hkwbg/p0011-2.png",
   "sourceSha256": "98a7fd65522eac34577f29db5d583ededb0630bcbbf0d89941babf7342569462",
-  "frame": [560, 340, 1330, 887],
+  "frame": [90, 30, 1830, 1220],
   "quality": 90,
-  "sha256": "308929dddef4b19ab1d83284513d99f76fac6d6152bc7640468c7aefa43eeb20"
+  "sha256": "585bb27a7d8ad8c1a6e4d961ffe2d13bc5f73723ef44dae69ae47355e46a0d05"
  },
  {
   "file": "MINIS/kill-teams/gellerpox-infected.jpg",
@@ -302,9 +302,10 @@
   "book": "Gellerpox Infected",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_gellerpox_infected-evq8uo0plg-qpmkhqzr3n/p0012-2.png",
   "sourceSha256": "15b710f8f05612c61226f0b3a75396e5fe3549c107199541fc5f9fd9cf3e784a",
-  "frame": [370, 380, 1450, 967],
-  "quality": 80,
-  "sha256": "eec957e040e6bd58d2f58841389f421fb01a64977f3c421600f9ac55c732eb33"
+  "turn": 4,
+  "frame": [125, 130, 1935, 1290],
+  "quality": 85,
+  "sha256": "390466054814c30c8e1dc4c912fbb174ae17c21a2648a88a377c1ba6afd9ca3a"
  },
  {
   "file": "MINIS/kill-teams/legionaries.jpg",
@@ -318,9 +319,9 @@
   "book": "Legionaries",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg/p0013-2.png",
   "sourceSha256": "e5939858b24d8ef62edeaeb5c6ea33e1133c037ded5e31de57991d4898164475",
-  "frame": [420, 750, 1270, 847],
+  "frame": [20, 170, 1920, 1280],
   "quality": 90,
-  "sha256": "da07b31c2609d3f7d475a81260508f3d6bca772158c91ec42789ebe9e97bfaaa"
+  "sha256": "9dfda58f7a269de31b75d964fbb2891ae4e0f5d283d0e59e43d591ffdfaf4634"
  },
  {
   "file": "MINIS/kill-teams/murderwing.jpg",
@@ -331,9 +332,9 @@
   "book": "Murderwing",
   "source": "kt24-free/eng_02-12_kill_team_team_rules_murderwing-zxllmaqp3f-lgnyy66vvq/p0014-5.png",
   "sourceSha256": "b3f070d803a550a1e10c1836c72fa7074248af1c0021b6b6519e05a034e8ce68",
-  "frame": [100, 90, 1000, 667],
+  "frame": [1000, 0, 954, 636],
   "quality": 90,
-  "sha256": "83434b3a0ac5f84bdfe765393c4c79c970fe06797fc34966ae379674352d5996"
+  "sha256": "ff12ab1b2ad9d565cc8477e062de5bd73b7ae30e81d1deefec706232ceb1612e"
  },
  {
   "file": "MINIS/kill-teams/nemesis-claw.jpg",
@@ -345,9 +346,9 @@
   "book": "Nemesis Claw",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_nemesis_claw-ybccnd9qcw-2c6utdqxa5/p0012-2.png",
   "sourceSha256": "3fc8ff4842722084bbb7b0c84b8b8b9d6e15de243a100e4d04c2a2b0fe732d63",
-  "frame": [540, 672, 1080, 720],
+  "frame": [25, 85, 1902, 1268],
   "quality": 90,
-  "sha256": "0e505a29f17eda820d679b11008b008f00871f29108ff4b11b0b6e56219f9810"
+  "sha256": "28dcd44952624fe005a0b4949b5b373a9414919148d632c7d7aaec660476cfd7"
  },
  {
   "file": "MINIS/kill-teams/warp-coven.jpg",
@@ -361,9 +362,10 @@
   "book": "Warp Coven",
   "source": "kt24-free/eng_02-12_kill_team_team_rules_warpcoven-i14kodeunw-u2jzvy7oef/p0014-2.png",
   "sourceSha256": "1a462a9e5b4484be1d3b9313c4654ad1d4313d6a897c9b38b05afa12ad7cb77f",
-  "frame": [390, 870, 1300, 867],
+  "turn": 2.5,
+  "frame": [95, 685, 1710, 1140],
   "quality": 85,
-  "sha256": "4b7b49539245822cf4f59c6f1cacae717616b58162587dc9da7526303ffc59c6"
+  "sha256": "def3ee3809c40e65cc7df6db03458e1a570f79c60562b6f19b658ee8139f60c9"
  },
  {
   "file": "MINIS/kill-teams/plague-marines.jpg",
@@ -376,9 +378,9 @@
   "book": "Angels of Death",
   "source": "kt24-free/eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg/p0014-6.png",
   "sourceSha256": "7a37c6f01efaefc99dcdb0cd37637d32574009c2ed3715472912a6c3c04e3bfb",
-  "frame": [750, 303, 900, 600],
+  "frame": [730, 190, 1005, 670],
   "quality": 85,
-  "sha256": "35ff884d5bcc87a93d75ebdc05ad65ac3cadcb72a7fdbc7dc6de0a11016cbabb"
+  "sha256": "7affa359673bdd9a5b6e1de395faa7a2fa0adc89e173e30074d2c34a25549dc3"
  },
  {
   "file": "MINIS/kill-teams/blades-of-khaine.jpg",
@@ -391,9 +393,9 @@
   "book": "Blades of Khaine",
   "source": "kt24-free/eng_29-04_killl_team_team_rules_blades_of_khaine-p7jsqt6jno-y4kh2lus1f/p0014-2.png",
   "sourceSha256": "4ae81c77db2fe3c1a3b38b9262a39754c55fe6a8b4878a359bd83b7663135b59",
-  "frame": [680, 630, 1120, 747],
+  "frame": [40, 110, 1872, 1248],
   "quality": 90,
-  "sha256": "5d0f6f7bdf2fd83b68d455b2ae36f2a1b36dcf2b59889ddb64928d11cd483c60"
+  "sha256": "234c1f3599a39deb807f7d413499c0a08f92a4e2dca53cbf89b55bbe44674369"
  },
  {
   "file": "MINIS/kill-teams/corsair-voidscarred.jpg",
@@ -405,9 +407,9 @@
   "book": "Corsair Voidscarred",
   "source": "kt24-free/eng_28-01_kill_team_team_rules_corsair_voidscarred-3war9i1i61-vjohvdpcb9/p0013-2.png",
   "sourceSha256": "d2c7a55bf3f38ca050f0e5cb64b736eed561058830280e62512352763e2e42e1",
-  "frame": [500, 785, 1070, 713],
+  "frame": [6, 100, 1938, 1292],
   "quality": 90,
-  "sha256": "4635dbd15fd4f067cf11a4b2f1fcfa5ad7c66ba310f6f678b4e43c9e8cb0b664"
+  "sha256": "b60495757201ee3f44344f1a7f993b10dc6096eb2d4c42aac56b28781941825c"
  },
  {
   "file": "MINIS/kill-teams/exodite-dragon-masters.jpg",
@@ -418,9 +420,9 @@
   "book": "Exodite Dragon Masters",
   "source": "kt24-free/eng_02-12_kt_team_rules_exodite_dragon_masters-keb0dy4o25-yphc7eh2ct/p0017-2.png",
   "sourceSha256": "4d01f2a6ab66d3b4d02de36ba726236124ce13d87fb894f5b8dbcc4bf3abdd35",
-  "frame": [40, 182, 1340, 893],
+  "frame": [5, 60, 1413, 942],
   "quality": 90,
-  "sha256": "e5f20b5cce674dbec3b046bc643823303edf9608ba5a83cd3985aae40ee5f83c"
+  "sha256": "585b915af035c254cbd6cd0dab45abec3230bab0df3374fc8af75f9eedd057ec"
  },
  {
   "file": "MINIS/kill-teams/hand-of-the-archon.jpg",
@@ -434,9 +436,9 @@
   "book": "Hand of the Archon",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_hand_of_the_archon-1pzipa9jpj-tgfmqz67em/p0012-2.png",
   "sourceSha256": "9c1c4c23cccabed64bf81e549d6716608c4b7a9e33e718f4512a70202cab1d28",
-  "frame": [500, 480, 1300, 867],
+  "frame": [50, 110, 1800, 1200],
   "quality": 85,
-  "sha256": "a9e368460fa437353914cc790b335e718bf79d8210cb01af31dc425754dcbd50"
+  "sha256": "8b099a3fc1f6ed9c0b50c7fc5c785d3a2d46368fd5d4c5d97aa5dd0eec1fd03c"
  },
  {
   "file": "MINIS/kill-teams/mandrakes.jpg",
@@ -448,9 +450,9 @@
   "book": "Mandrakes",
   "source": "kt24-free/eng_02-12_kill_team_team_rules_mandrakes-4r3ce9lvn0-2y6g3camgx/p0013-2.png",
   "sourceSha256": "b4a7f5ee8d835980e1b03cb9ea3c6579a0cfd4f10c1dcc787969026143696570",
-  "frame": [450, 690, 1150, 767],
+  "frame": [60, 150, 1860, 1240],
   "quality": 90,
-  "sha256": "0d898c51c08df0a77ed9a1331a17ef3a4e553b8003aaf3a9ff45d6449722aa80"
+  "sha256": "33718836addd352bb241f49cacb3af9af2c2375551a23c752c14a6d95deecfb3"
  },
  {
   "file": "MINIS/kill-teams/void-dancer-troupe.jpg",
@@ -464,9 +466,9 @@
   "book": "Void-Dancer Troupe",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_void-dancer_troupe-ssx3dictyj-wqetugnbsb/p0010-2.png",
   "sourceSha256": "3454a71b510343b3df818ffb85767fe5d06c888f47797febce4af10ef9940336",
-  "frame": [620, 160, 1100, 733],
+  "frame": [813, 50, 1116, 744],
   "quality": 90,
-  "sha256": "95b7ca3cb2f00f3248bd9a465890ac4d93ce56f1f7c28e31a0ff5503a3b24462"
+  "sha256": "b41d99978798cac2cf85743aa6291ddb59b4aa609e412f1f82a7b324f5191faf"
  },
  {
   "file": "MINIS/factions/imperium-novitiates.jpg",
@@ -524,9 +526,9 @@
   "book": "White Dwarf 469",
   "source": "white-dwarf/wd-469/p0102-7.png",
   "sourceSha256": "5256b1955ba400377bab3a973516e009926685463a14018d259375771c4402cc",
-  "frame": [250, 178, 900, 600],
+  "frame": [310, 3, 900, 600],
   "quality": 85,
-  "sha256": "f168b73da5d10cce92fdb5771c1fe7cc9ed65118edf43ce332ed9d0b58ac5dbc"
+  "sha256": "f955392edb6bdb23c4cb8c452e769909dc6153aedf1877bc59f335e84e03121e"
  },
  {
   "file": "MINIS/factions/aeldari-white-dwarf-498.jpg",
@@ -539,8 +541,8 @@
   "book": "White Dwarf 498",
   "source": "white-dwarf/wd-498/p0068-1.png",
   "sourceSha256": "11506cef2f3aaa43151ce0e80956b662655020d901e3f69acf4594becd5bc02a",
-  "frame": [60, 255, 900, 600],
+  "frame": [25, 165, 906, 604],
   "quality": 85,
-  "sha256": "9f9c0816970191b8e066e5bde12adf2de226ea9597119fc87e94aff4d7642ae2"
+  "sha256": "315742b6ce927a96d5d858d42db2826417f9a96b0c348b7da581ff1ea73342b0"
  }
 ]

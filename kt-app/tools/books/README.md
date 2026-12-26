@@ -195,7 +195,7 @@ Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB
 <py> site_picture.py "<pulled png>" --frame 480,700,1200,800 --to "<new jpg>" --sheet "<scratch png>"
 ```
 
-Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the ground of a card, scales it to 900x600 and saves a JPEG without notes in it. The same frame gives the same file, byte for byte (Pillow 13.0.0). `--sheet` draws what the site shows of it: the card on a phone, on an upright iPad and on a wide screen, and the picture beside a description on a wide screen. It refuses a frame that is not 3:2, that reaches outside the picture or is under 900 wide, a result over 200,000 bytes, a quality outside 80 to 95, and a target that exists: a phone keeps the old picture under an old name. `--quality` is 90 unless you say otherwise; take 85 or 80 only for a picture that is too large.
+Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the ground of a card, scales it to 900x600 and saves a JPEG without notes in it. The same frame gives the same file, byte for byte (Pillow 13.0.0). `--sheet` draws what the site shows of it: the card on a phone, on an upright iPad and on a wide screen, and the picture beside a description on a wide screen. It refuses a frame that is not 3:2, that reaches outside the picture or is under 900 wide, a result over 200,000 bytes, a quality outside 80 to 95, and a target that exists: a phone keeps the old picture under an old name. `--turn 4` straightens a crooked photograph before the cut: degrees clockwise about its middle, at most 10 either way (a minus turns the other way). The picture keeps its size and the frame counts in the turned picture; a frame that reaches into an empty corner is refused. `--quality` is 90 unless you say otherwise; take 85 or 80 only for a picture that is too large.
 
 ```text
 <py> site_picture.py --table site-pictures.json
@@ -210,6 +210,7 @@ Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the
 | `number` | Its number on the sheets the owner picked from, or `null` |
 | `book` | The download or the magazine issue, as the credits name it |
 | `source`, `sourceSha256` | The pulled picture, under `books-pictures/` (`KTDASH_BOOKS_PICTURES` moves it). Its name is the PDF page and the picture's number |
+| `turn` | Only in a row whose photograph was straightened: degrees clockwise, before the cut |
 | `frame`, `quality`, `sha256` | How it was cut and saved, and the result |
 
 ## Magazines: `magazines.py`
