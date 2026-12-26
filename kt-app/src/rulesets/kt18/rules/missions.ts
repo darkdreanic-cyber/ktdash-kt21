@@ -229,18 +229,18 @@ export const MISSIONS: RuleSection[] = [
         grid: {
           head: ['Objective', 'Scored if'],
           rows: [
-            ['Attrition', 'More enemies than friends out this round'],
-            ['Bounty Hunters', 'You end a move touching the token of an enemy that went out; remove it'],
+            ['Attrition', 'More enemies than friends went out of action this round'],
+            ['Bounty Hunters', 'You end a move touching the token of an enemy that went out of action; remove it'],
             ['Cut Apart', 'End of a Fight phase in which you took out an enemy'],
-            ['Cut Off the Head', 'Enemy Leader out: 5 VP minus the round'],
+            ['Cut Off the Head', 'Enemy Leader out of action: 5 VP minus the round'],
             ['Death From Afar', 'Enemy taken out by shooting at [long range|long-range]'],
             ['Domination', 'More unshaken models than the enemy within 3" of the centre'],
             ['Engage On All Fronts', 'Unshaken model wholly within each board quarter'],
-            ['High-Profile Targets', 'Enemy specialist out, other than the Leader'],
+            ['High-Profile Targets', 'Enemy specialist out of action, other than the Leader'],
             ['Proximity Alert', 'Enemy within 2" of two or more of your unshaken models'],
             ['Recon Sweep', 'Unshaken model wholly within the enemy zone'],
             ['Scout the Field', 'Unshaken models within 1" of three edges; in your own zone only an edge entirely in it counts'],
-            ['Thin Their Ranks', 'Two or more enemies out this round'],
+            ['Thin Their Ranks', 'Two or more enemies went out of action this round'],
           ],
         },
       },
@@ -278,7 +278,7 @@ export const MISSIONS: RuleSection[] = [
         grid: {
           head: ['2D6', '2 players', '3+ players'],
           rows: [
-            ['2', 'Most total resources chooses', 'Same'],
+            ['2', 'Most total resources chooses (if tied, those players roll off)', 'Same'],
             ['3-4', 'Disrupt Supply Lines', 'Take Prisoners'],
             ['5', 'Ambush', 'Recover Intelligence'],
             ['6', 'Feint', 'Terror Tactics'],
@@ -286,19 +286,19 @@ export const MISSIONS: RuleSection[] = [
             ['8', 'Take Prisoners', 'Same'],
             ['9', 'Recover Intelligence', 'Same'],
             ['10-11', 'Terror Tactics', 'Same'],
-            ['12', 'Fewest total resources chooses', 'Same'],
+            ['12', 'Fewest total resources chooses (if tied, those players roll off)', 'Same'],
           ],
         },
       },
       {
         key: 'campaign-withdrawal',
         name: 'Strategic withdrawal',
-        text: ['After round 3 or later, before the roll for battle length: take your models off and lose the mission. Roll for [flesh wounds|exp-casualties] at once.'],
+        text: ['After round 3 or later, before the roll for battle length, you can take your models off and lose the mission. Players decide in initiative order; if only one other player is left, that player wins. Roll for [flesh wounds|exp-casualties] at once.'],
       },
       {
         key: 'exp-casualties',
         name: 'Casualties',
-        text: ['D6 for each model left with [flesh wounds|flesh-wound]: on a 4+ it goes out of action. Then a D10 for each of yours that is out of action:'],
+        text: ['D6 for each model left with [flesh wounds|flesh-wound]: on a 4+ it goes out of action. Then a D10 for each of yours that is out of action, on the table below.', 'After these rolls, remove all flesh wounds.'],
         grid: {
           head: ['D10', 'Casualty roll'],
           rows: [
@@ -322,13 +322,13 @@ export const MISSIONS: RuleSection[] = [
         name: 'Experience: fire teams',
         text: [
           'All non-specialists from one datasheet share their experience, even those left at home. Not Drones and DS8 turrets.',
-          '**+1** if two or more were in the kill team and survived, **+1** if one of them took an enemy out.',
+          '**+1** if two or more were in the kill team and are not Dead after the [Casualty rolls|exp-casualties], **+1** if one of them took an enemy out.',
         ],
       },
       {
         key: 'fire-advances',
         name: 'Fire team levels',
-        text: ['As for specialists. Each new level: an advance for all its models (repeats again), and +1 point each.'],
+        text: ['As for specialists. Each new level: an advance for all its models (re-roll an advance the fire team already has), and +1 point each.'],
         grid: {
           head: ['D6', 'Advance'],
           rows: [
@@ -344,14 +344,14 @@ export const MISSIONS: RuleSection[] = [
       {
         key: 'fire-recruits',
         name: 'New recruits',
-        text: ['One for each experienced member of the fire team in the same kill team. No advances in the first mission, then a full member. If all members die, the experience is lost.'],
+        text: ['One for each experienced member of the fire team in the same kill team. No advances in the first mission, though it already costs the extra points; then a full member. If all members die, the experience is lost.', 'After a mission you can disband a fire team: take all its models off the roster. You can then start a new one from the same datasheet.'],
       },
       {
         key: 'campaign-end',
         name: 'Winning the campaign',
         text: [
           'The last player who isn\'t a guerrilla faction wins, unless you agreed on another goal.',
-          '**Sudden death**: the last ones turn guerrilla after the same mission. All play one mission together; its winner wins the campaign.',
+          '**Sudden death**: the last ones turn guerrilla after the same mission. All play one mission together; its winner wins the campaign. If nobody wins it, play another.',
         ],
       },
       {
