@@ -154,6 +154,22 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     has: ['As the Scalable rule under Terrain.'],
     gone: ['As Scalable'],
   },
+  'co-scouting': {
+    has: ['ATTACKER resolves first.', "Fortify's barricade goes wholly within your territory", 'can stand on a Vantage Point', "Recon's Dash can use FLY"],
+    gone: ['barricade can go'],
+  },
+  'sen-patrol': {
+    has: ['Each round has two parts', 'the rounds go on until the alarm is raised', 'Sentry phase: for each sentry, the players roll off.', 'On a tie it does a Pass', 'the winner makes a Normal Move with it of up to D6 × {tri}', 'Intruder phase: the intruder stays on Conceal', 'can only Dash, Move, Pass or do mission actions (not Tac Op ones)'],
+    gone: ['moves it D6'],
+  },
+  'sen-alarm': {
+    has: ['The alarm is raised when any of these happens:', "the intruder is in a sentry's line of sight", 'visible to a sentry and within {square} of it', "within {pent} of the DEFENDER's drop zone", 'the ATTACKER chooses to raise it', "the mission's own trigger happens", 'Then set up the rest (no set-up elsewhere), roll off for initiative', 'may change order in Turning Point 1'],
+    gone: ['Intruder in a'],
+  },
+  'sen-missions': {
+    has: ['Every mission action: while controlling the objective marker.', 'Secure Approach (1AP) activates a marker.', '1 VP per active marker controlled each Turning Point (4 max)', 'Alarm: at three active markers.', 'first the DEFENDER and then the ATTACKER picks an Alpha marker (not the same one) and moves it {circle} towards their own edge', 'After drop zones', 'moves a marker up to {circle} towards your edge', 'once per Intruder phase and once per Turning Point', 'Claim Asset (1AP, not in a patrol)', 'until the next Turning Point starts or the enemy claims it', 'at the end of each Turning Point, and again at the end of the battle, you score 1 VP for each', 'you have claimed at least one marker', 'you have claimed more markers than your opponent', "you have claimed your opponent's Alpha marker", 'Alarm: after three Secure Assets.', 'Access Terminal (1AP), once per marker per Turning Point.', "The ATTACKER's Breach Defence Layer (1AP) makes a marker the alpha terminal.", 'Access Terminal scores 1 VP, or 2 VP on the alpha terminal.', 'Alarm: after Breach Defence Layer.', 'At the end of the first Initiative phase the DEFENDER designates more markers until there are three, and the rest are removed.', 'the intruder designates a marker (1AP)', '1 VP per marker controlled at the end of each Turning Point, and again at the end of the battle.', 'Alarm: at three designated markers', "within 2{circle} of the DEFENDER's drop zone (instead of {pent})", "the ATTACKER's Sabotage Supplies (1AP) sabotages a marker for the battle", 'Secure Supplies (1AP, or 2AP if the marker is sabotaged), once per marker per Turning Point.', 'Secure Supplies scores 1 VP (4 max a Turning Point)', 'Initiate Transmission (1AP) makes a marker transmit for you', 'Amplify (1AP, two markers at most) doubles what a marker scores', '1 VP per marker you control that transmits for you, or 2 VP if it is amplified, each Turning Point (4 max)', 'Alarm: after one Amplify or two Initiates.'],
+    gone: ['their Alpha.', 'any claim, more claims', 'different Alpha'],
+  },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
