@@ -369,7 +369,7 @@ test('kt21: the Factions pictures and those of a team, each once and each there'
   const { KTLocal } = oldPages();
   const index = own(KTLocal.picturesOf());
   const kasrkin = own(KTLocal.picturesOf('IMP', 'KAS'));
-  assert.equal(index.length, 59);
+  assert.equal(index.length, 55);
   assert.equal(kasrkin.length, 8);
   for (const list of [index, kasrkin]) {
     assert.equal(new Set(list).size, list.length);
@@ -442,12 +442,12 @@ async function boot(name: string, { onLine = true, protocol = 'http:', serviceWo
   return { KTLocal, sent, pass, happens, start: async () => { vm.runInContext(read('js/offline-boot.js'), page); await pass(100); } };
 }
 
-test('kt21: a Kill Team 2021 page asks for the 59 Factions pictures; shared and print pages do not', async () => {
+test('kt21: a Kill Team 2021 page asks for the 55 Factions pictures; shared and print pages do not', async () => {
   for (const name of ['index.html', 'compendium.html', 'roster.html', 'rules.html', '']) {
     const p = await boot(name);
     await p.start();
     assert.equal(p.sent.length, 1, name);
-    assert.equal(p.sent[0].urls.length, 59);
+    assert.equal(p.sent[0].urls.length, 55);
     assert.ok(p.sent[0].urls.every((u) => u.startsWith(`${SITE}img/portraits/`)));
   }
   for (const name of ['maps.html', 'about.html', 'about', 'name.html', 'printcards.html', 'printroster.html']) {
@@ -486,7 +486,7 @@ test('kt21: nothing is asked for offline, from disk, or without a service worker
 // ---------- which pictures the app asks for ----------
 
 test('the app: the pictures of the Factions page, each once and each there', () => {
-  for (const [name, count] of [['kt18-battlescribe', 32], ['kt24-ktdash', 58]] as const) {
+  for (const [name, count] of [['kt18-battlescribe', 32], ['kt24-ktdash', 59]] as const) {
     const pack = JSON.parse(read(`data/${name}.json`)) as DataPack;
     const index = indexPictures([pack]);
     assert.equal(index.length, count);
@@ -519,7 +519,7 @@ test('every picture of an edition, each once, spelled as on disk, and its size a
     kt24: allPictures([packOf('kt24')]).map((p) => `img/portraits/${p}`),
     kt21: own(oldPages().KTLocal.picturesOf('all')),
   };
-  assert.deepEqual(Object.values(lists).map((l) => l.length), [454, 583, 488]);
+  assert.deepEqual(Object.values(lists).map((l) => l.length), [454, 584, 484]);
   for (const list of Object.values(lists)) {
     assert.equal(new Set(list).size, list.length);
     for (const p of list) assert.ok(portraits.has(p.replace('img/portraits/', '')), p);
@@ -606,7 +606,7 @@ async function oldSettings({ onLine = true, estimate = { usage: 0, quota: 1e10 }
 test('kt21 Settings: Save All sends every picture, counts what is kept, and offers what is missing again', async () => {
   const p = await oldSettings();
   assert.equal(p.box.hidden, false);
-  assert.equal(p.parts.status.textContent, '0 of 488 saved');
+  assert.equal(p.parts.status.textContent, '0 of 484 saved');
   p.jobs.length = 0; // the Factions pictures
   await p.press('save');
   assert.equal(p.jobs.length, 1);
@@ -614,16 +614,16 @@ test('kt21 Settings: Save All sends every picture, counts what is kept, and offe
   assert.equal(p.parts.save.disabled, true);
   assert.equal(p.parts.remove.disabled, true);
   p.all.slice(0, 132).forEach((u) => p.store.add(u));
-  await p.tell(p.jobs[0], { done: 132, total: 488, failed: 0 });
-  assert.equal(p.parts.status.textContent, '132 of 488 saved');
-  p.all.slice(0, 476).forEach((u) => p.store.add(u));
-  await p.tell(p.jobs[0], { done: 476, total: 488, failed: 12, finished: true });
+  await p.tell(p.jobs[0], { done: 132, total: 484, failed: 0 });
+  assert.equal(p.parts.status.textContent, '132 of 484 saved');
+  p.all.slice(0, 472).forEach((u) => p.store.add(u));
+  await p.tell(p.jobs[0], { done: 472, total: 484, failed: 12, finished: true });
   assert.equal(p.parts.status.textContent, '12 could not be saved. Check your connection and the free space on this device, then try again.');
   assert.equal(p.parts.save.textContent, 'Try Again');
   await p.press('save');
   assert.deepEqual(p.jobs[1].urls, p.all);
   p.all.forEach((u) => p.store.add(u));
-  await p.tell(p.jobs[1], { done: 488, total: 488, failed: 0, finished: true });
+  await p.tell(p.jobs[1], { done: 484, total: 484, failed: 0, finished: true });
   assert.equal(p.parts.status.textContent, 'All saved');
   assert.equal(p.parts.save.disabled, true);
 });
@@ -636,15 +636,15 @@ test('kt21 Settings: a save that goes quiet is "stopped", and goes on when the w
   await p.pass(29000);
   assert.equal(p.parts.save.disabled, true);
   await p.pass(5000); // 30 seconds after the picture was seen to arrive
-  assert.equal(p.parts.status.textContent, 'Stopped at 1 of 488.');
+  assert.equal(p.parts.status.textContent, 'Stopped at 1 of 484.');
   assert.equal(p.parts.save.textContent, 'Try Again');
   p.store.add(p.all[1]);
-  await p.tell(job, { done: 2, total: 488, failed: 0 });
-  assert.equal(p.parts.status.textContent, '2 of 488 saved');
+  await p.tell(job, { done: 2, total: 484, failed: 0 });
+  assert.equal(p.parts.status.textContent, '2 of 484 saved');
   // Back from another app: a few seconds are enough to see whether the worker still lives
   await p.happens('visibilitychange');
   await p.pass(6000);
-  assert.equal(p.parts.status.textContent, 'Stopped at 2 of 488.');
+  assert.equal(p.parts.status.textContent, 'Stopped at 2 of 484.');
 });
 
 test('kt21 Settings: no save without room or a connection, and no buttons without a worker', async () => {
@@ -657,7 +657,7 @@ test('kt21 Settings: no save without room or a connection, and no buttons withou
   assert.equal(over.jobs.length, 0);
   assert.equal(over.parts.status.textContent, 'Not enough room on this device: about 25 MB needed.');
   const offline = await oldSettings({ onLine: false });
-  assert.equal(offline.parts.status.textContent, '0 of 488 saved. Needs a connection.');
+  assert.equal(offline.parts.status.textContent, '0 of 484 saved. Needs a connection.');
   assert.ok(offline.parts.save.disabled && offline.parts.remove.disabled);
   const none = await oldSettings({ ready: false, register: async () => { throw new Error('refused'); } });
   assert.equal(none.parts.status.textContent, "Pictures can't be saved in this browser.");
@@ -671,7 +671,7 @@ test('kt21 Settings: Remove asks first, and leaves maps alone', async () => {
   await p.press('remove');
   assert.match(p.asked[0], /of all editions and Painting\? Maps you have opened, rosters, games and schemes stay\.$/);
   assert.deepEqual([...p.store], [`${SITE}maps/1.jpg`]);
-  assert.equal(p.parts.status.textContent, '0 of 488 saved');
+  assert.equal(p.parts.status.textContent, '0 of 484 saved');
 });
 
 test('kt21 Settings: a device that refuses to store is told apart from a bad connection, and nothing is downloaded for it again', async () => {
@@ -679,7 +679,7 @@ test('kt21 Settings: a device that refuses to store is told apart from a bad con
   p.jobs.length = 0;
   await p.press('save');
   p.device.full = true;
-  await p.tell(p.jobs[0], { done: 0, total: 488, failed: 488, finished: true });
+  await p.tell(p.jobs[0], { done: 0, total: 484, failed: 484, finished: true });
   assert.equal(p.parts.status.textContent, 'Not enough room on this device.');
   await p.press('save');
   assert.equal(p.jobs.length, 1);
@@ -695,16 +695,16 @@ test('kt21 Settings: the number follows a save this page did not start, also aft
   const p = await oldSettings();
   p.store.add(p.all[0]);
   await p.pass(4000);
-  assert.equal(p.parts.status.textContent, '1 of 488 saved');
+  assert.equal(p.parts.status.textContent, '1 of 484 saved');
   await p.pass(20000); // quiet: it stops looking
   p.store.add(p.all[1]);
   await p.pass(20000);
-  assert.equal(p.parts.status.textContent, '1 of 488 saved');
+  assert.equal(p.parts.status.textContent, '1 of 484 saved');
   p.asked.push('cancelled before');
   await p.press('remove');
-  assert.equal(p.parts.status.textContent, '0 of 488 saved');
+  assert.equal(p.parts.status.textContent, '0 of 484 saved');
   for (let i = 0; i < 6; i += 1) { p.store.add(p.all[i]); await p.pass(7000); }
-  assert.equal(p.parts.status.textContent, '6 of 488 saved');
+  assert.equal(p.parts.status.textContent, '6 of 484 saved');
 });
 
 test('kt21 Settings: a save that waits behind one of the app is not "stopped" while pictures keep coming', async () => {
@@ -712,10 +712,10 @@ test('kt21 Settings: a save that waits behind one of the app is not "stopped" wh
   await p.pass(20000);
   await p.press('save');
   for (let i = 0; i < 4; i += 1) { p.store.add(`${SITE}img/painting/${i}.webp`); await p.pass(25000); }
-  assert.equal(p.parts.status.textContent, '0 of 488 saved');
+  assert.equal(p.parts.status.textContent, '0 of 484 saved');
   assert.equal(p.parts.save.disabled, true);
   await p.pass(40000);
-  assert.equal(p.parts.status.textContent, 'Stopped at 0 of 488.');
+  assert.equal(p.parts.status.textContent, 'Stopped at 0 of 484.');
 });
 
 test('kt21 Settings: "can\'t be saved" only once the worker has failed, not while it is being installed', async () => {
@@ -743,6 +743,6 @@ test('kt21 Settings: a screen reader is not read every number during a save', as
   assert.equal(p.parts.status.live, 'polite');
   await p.press('save');
   assert.equal(p.parts.status.live, 'off');
-  await p.tell(p.jobs.at(-1)!, { done: 0, total: 488, failed: 488, finished: true });
+  await p.tell(p.jobs.at(-1)!, { done: 0, total: 484, failed: 484, finished: true });
   assert.equal(p.parts.status.live, 'polite');
 });
