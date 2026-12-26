@@ -32,11 +32,11 @@ export const OPS: RuleSection[] = [
         key: 'op-kill',
         name: 'Kill Op',
         text: [
-          '**1VP** at once for each grade you reach by [incapacitating|incapacitated] enemies.',
+          '**1VP** at once for each new grade you reach as enemy operatives are [incapacitated].',
           '**1VP** at the end of turning point 4 if your grade is higher than your opponent\'s.',
         ],
         grid: {
-          caption: 'Enemies incapacitated, by what they started with',
+          caption: 'Find the row for the number of operatives the enemy started with. Each number is how many of them must be incapacitated for you to reach that grade.',
           head: ['Enemy team', 'Grade 1', '2', '3', '4', '5'],
           rows: [
             ['5', '1', '2', '3', '4', '5'],
@@ -56,8 +56,8 @@ export const OPS: RuleSection[] = [
         key: 'op-ignored',
         name: 'Operatives That Don\'t Count',
         text: [
-          'Expendable and the like: ignored for the kill op, also in the number the enemy started with.',
-          'They give nothing for [Confirm Kill|tac-confirm-kill], [Sweep & Clear|tac-sweep-clear], [Dominate|tac-dominate], [Martyrs|tac-martyrs], [Rout|tac-rout] and [Steal Intelligence|tac-steal-intelligence].',
+          'Operatives marked Expendable, and others their rules exclude, don\'t count for the kill op: not as kills, and not in the number the enemy started with.',
+          'They give nothing for [Confirm Kill|tac-confirm-kill], [Overrun|tac-overrun], [Champion|tac-champion], [Sweep & Clear|tac-sweep-clear], [Dominate|tac-dominate], [Martyrs|tac-martyrs], [Rout|tac-rout] and [Steal Intelligence|tac-steal-intelligence].',
         ],
       },
       {
@@ -135,7 +135,7 @@ export const OPS: RuleSection[] = [
         name: 'Energy Cells (2025)',
         text: [
           'Markers can be [picked up|action-pick-up]: for 2AP more in TP2, 1AP more in TP3, the normal cost in TP4. While it costs extra it can\'t be free or cheaper.',
-          'A carrier can\'t be removed and set up more than 6" away.',
+          'A rule that removes the carrier and sets it up again can\'t place it more than 6" away.',
           '**End TP2-4**: **1VP** if you control more markers than the enemy.',
           'End of the battle: **1VP** for each one carried.',
         ],
@@ -161,7 +161,7 @@ export const OPS: RuleSection[] = [
         key: 'crit-reboot',
         name: 'Reboot (2025)',
         text: [
-          'Start of each Gambit step: both secretly pick a marker, then reveal. The same one is inert this TP; with two different ones, the third is.',
+          'Start of each Gambit step: both secretly pick a marker, then reveal. If both picked the same marker, it is inert this TP. If they picked different ones, the third marker is.',
           '**Reboot (2AP)**: the marker is no longer inert.',
           '**End TP2-4**: **1VP** for each marker you control that isn\'t inert.',
         ],
@@ -171,7 +171,7 @@ export const OPS: RuleSection[] = [
         name: 'Upload (2024)',
         noDraw: true,
         text: [
-          '**Upload**: take your opponent\'s Upload points off the marker and add one of yours. None if it gained one of yours this TP, or has paid you before.',
+          '**Upload**: take your opponent\'s Upload points off the marker and add one of yours. It gets none if it gained one of yours this TP, or if you have already scored from it.',
           '**End TP2-4**: take your points off any markers you like, controlled or not, for **1VP** each. Each marker pays you once per battle.',
         ],
       },
@@ -191,7 +191,7 @@ export const OPS: RuleSection[] = [
         noDraw: true,
         text: [
           '**Search**, each marker once per battle: at once **1VP** for the first and the third, **2VP** for the second.',
-          'The third becomes the extraction marker and can be [picked up|action-pick-up]. Its carrier has Hit 1 worse, can\'t Charge or Dash, nor be removed and set up more than 6" away.',
+          'The third becomes the extraction marker and can be [picked up|action-pick-up]. Its carrier has Hit 1 worse and can\'t Charge or Dash. A rule that removes the carrier and sets it up again can\'t place it more than 6" away.',
           '**End TP2-4**: **1VP** if you control the extraction marker, **2VP** in TP4.',
         ],
       },
@@ -235,8 +235,7 @@ export const OPS: RuleSection[] = [
     kind: 'defs',
     folded: true,
     intro:
-      'Max 2VP per turning point (**TP**) unless stated. **End TP2-4** is the end of each. '
-      + 'Mission actions cost **1AP**; not in TP1 or enemy [control range|control-range]. Revealed by its first action, gambit, marker, token or VP, unless there is a **Reveal**.',
+      'Max 2VP per turning point (**TP**) unless stated. **End TP2-4** is the end of each. Mission actions cost **1AP**; not in TP1 or enemy [control range|control-range]. Your tac op stays secret until you first use its action, gambit, marker or token, or score from it. A few say when to reveal them instead (**Reveal**).',
     items: [
       {
         key: 'tac-plant-devices',
@@ -252,15 +251,15 @@ export const OPS: RuleSection[] = [
         text: [
           'Each incapacitated enemy leaves an Intelligence marker in its control range.',
           'Yours can [pick them up|action-pick-up], and carry two, or one and another marker.',
-          '**End TP2-4**: **1VP** if any of yours carries one. End of the battle: **1VP** per one carried, no limit.',
+          '**End TP2-4**: **1VP** if any of yours carries one. End of the battle: **1VP** for each one carried, up to the 6VP an op can give.',
         ],
       },
       {
         key: 'tac-track-enemy',
         name: 'Infiltration: Track Enemy (2025)',
         text: [
-          'One of yours on Conceal, in no enemy\'s control range, tracks an enemy within 6" that is a [valid target|valid-target] for it, but not the other way round.',
-          '**End TP2-4**: **1VP** for one (**2VP** in TP4), **2VP** for two or more.',
+          '**End TP2-4**: an enemy is tracked if one of your operatives is within 6" of it and it is a [valid target|valid-target] for that operative. Your operative must be on Conceal, must not be a valid target for that same enemy, and must not be in any enemy\'s control range.',
+          'One tracked enemy gives **1VP** (**2VP** in TP4), two or more give **2VP**.',
         ],
       },
       {
@@ -275,9 +274,11 @@ export const OPS: RuleSection[] = [
         key: 'tac-implant',
         name: 'Infiltration: Implant (2024)',
         text: [
-          'From TP2, implant an enemy with a success, once each: in Fight (not retaliating) instead of a strike or block, in Shoot within 6" instead of its damage (not Dmg 0).',
-          'First implant each TP: **1VP**.',
-          '**End TP2-4**: **1VP** if any implanted enemy remains.',
+          'From TP2, your operatives can implant enemies. Each enemy can be implanted once.',
+          '**Fight**: when you would use a success, implant the enemy instead of striking or blocking, and discard that dice. This doesn\'t work while retaliating.',
+          '**Shoot**: if the target is within 6", a success can implant it instead of doing its damage. This doesn\'t work with a weapon whose Dmg is 0.',
+          'First enemy you implant each TP: **1VP**.',
+          '**End TP2-4**: **1VP** if any implanted enemy is still in the killzone.',
         ],
       },
       {
@@ -376,7 +377,7 @@ export const OPS: RuleSection[] = [
         name: 'Security: Take Ground (2024)',
         text: [
           '**End TP2-4**: **1VP** per feature with [Heavy|terrain-heavy] terrain you control in enemy territory. [Volkus|kz-volkus] instead: **2VP** for a stronghold, **1VP** per ruin.',
-          'The higher total [APL|apl] controls: wholly within a stronghold; others in control range or from under their Vantage terrain.',
+          'To see who controls a feature, add up the [APL|apl] of each side\'s operatives that contest it: the higher total controls it. Operatives contest a stronghold only if they are wholly within it. They contest any other feature if it is in their control range, or if they are underneath its Vantage terrain.',
         ],
         extra: { addOn: 'cq', text: ['[Gallowdark|kz-gallowdark] instead: 1VP per access point you control on the centreline or in enemy territory.'] },
       },
@@ -441,13 +442,14 @@ export const OPS: RuleSection[] = [
     hint: 'Solo and co-operative play: how non-player operatives think and act',
     kind: 'defs',
     folded: true,
-    intro: 'Solo or co-operative play against non-player operatives (NPOs). The mission gives the total Wounds to pick them from.',
+    intro: 'Solo or co-operative play against non-player operatives (NPOs). The mission gives the total Wounds to pick them from. In the missions of the Core Book and of the [Volkus Compound|game-compound] they can also have [universal equipment|equipment], such as light barricades or an ammo cache: set it up as seems right. Most other packs give them none.',
     items: [
       {
         key: 'npo-team',
         name: 'The Players\' Side',
         text: [
           'One kill team, however many play: split it, or each take half of a team (round up).',
+          'If the two halves come from different kill teams, a rule that names a keyword works only on operatives with that keyword, so the rules of one half may not work on the other.',
           'Together you are one player, with one lot of CP, [equipment|eq-selecting] and [ploys].',
         ],
       },
@@ -463,11 +465,11 @@ export const OPS: RuleSection[] = [
         key: 'npo-activation',
         name: 'Activating NPOs',
         text: [
-          'In turns with the players. Of several ready ones, activate the first here:',
-          '1. It can Fight or Shoot; of those, the most threatening.',
-          '2. It isn\'t in cover from a player operative.',
-          '3. It is closer to a player operative.',
-          'It performs the first possible action of its behaviour\'s list each time. NPOs also [counteract] that way.',
+          'NPOs take turns with the players. When more than one NPO is ready, pick which one activates like this, going to the next line only if there is still a tie:',
+          '1. One that can Fight or Shoot. If several can, the most threatening of them.',
+          '2. One that isn\'t in cover from a player operative.',
+          '3. The one closest to a player operative.',
+          'It performs the first possible action of its behaviour\'s list each time. If it can do none of them, it is expended. NPOs also [counteract] that way, or pass.',
         ],
         extra: { addOn: 'cq', text: ['They [operate hatchways|action-operate-hatch] when their behaviour needs it.'] },
       },
@@ -475,10 +477,11 @@ export const OPS: RuleSection[] = [
         key: 'npo-threat',
         name: 'Threat Principle',
         text: [
-          'Decide for an NPO what is worst for you, or at random if unclear.',
-          '**Shoot**, in this order: not obscured, not in cover, objective marker in control range, closest, wounded, ready.',
-          '**Fight**, in this order: wounded, objective marker in control range, ready.',
-          '**Move** to cover with a valid target.',
+          'Decide for an NPO what is worst for you. The lists here and under [Activating NPOs|npo-activation] are a guide: if another choice would be worse for you, take that one. If you can\'t decide, pick at random.',
+          '**Shoot**: if it has several valid targets, go down this list until one is left: 1. It isn\'t obscured. 2. It isn\'t in cover. 3. It has an objective marker in its control range. 4. It is the closest. 5. It is wounded (has lost any wounds). 6. It is ready.',
+          '**Fight**: the same with this list: 1. It is wounded. 2. It has an objective marker in its control range. 3. It is ready.',
+          'Newer mission packs have lists of their own: use those.',
+          '**Move** to cover with a valid target. If there are several such places, pick by the best target, as for Shoot.',
         ],
       },
       {
@@ -486,8 +489,8 @@ export const OPS: RuleSection[] = [
         name: 'Behaviour: Brawler',
         text: [
           'Engage if it can Fight or Charge, otherwise Conceal.',
-          '1. **Fight**. 2. **Charge** the closest. 3. **Reposition** and 4. **Dash** towards the closest, into cover if possible.',
-          'A Heavy one can Fight twice.',
+          '1. **Fight**. 2. **Charge** the closest, by the shortest route possible. 3. **Reposition** and 4. **Dash** towards the closest, into cover if possible.',
+          'An NPO called Heavy can perform two Fight actions in its activation.',
         ],
       },
       {
@@ -495,22 +498,24 @@ export const OPS: RuleSection[] = [
         name: 'Behaviour: Marksman',
         text: [
           'Engage if it can Shoot, otherwise Conceal.',
-          '1. **Fall Back** into cover. 2. **Shoot**. 3. **Reposition** and 4. **Dash** into cover, with a valid target or else in sight of an objective marker.',
-          'A Heavy one can Shoot twice.',
+          '1. **Fall Back** into cover. 2. **Shoot**. 3. **Reposition** and 4. **Dash** into cover. Each move goes where it has a valid target that isn\'t [obscured], or else where it can see an objective marker. If the NPO\'s own card has another list, use that.',
+          'An NPO called Heavy can perform two Shoot actions in its activation.',
         ],
       },
       {
         key: 'npo-cards',
         name: 'NPO Activation Cards',
-        text: ['Some packs use 13 cards instead: on each NPO turn draw one and do what the mission\'s table says, as far as possible. No [counteract]. Reshuffle in each Ready step.'],
+        text: ['Some packs use 13 cards instead: on each NPO turn draw one, even if all NPOs are expended, and do what the mission\'s table says, as far as possible. If none of it can be done, that turn is skipped. The turning point still ends once all player operatives and NPOs are expended. No [counteract]. Reshuffle in each Ready step, and when you must draw and the deck is empty.'],
       },
       {
         key: 'npo-adversary',
         name: 'Adversary Ops',
         text: [
           'Two players fight each other with NPOs in between.',
-          'NPOs act first in the Gambit step. One activates after the last player has; they don\'t [counteract].',
-          'An NPO goes for the closest player operative it could act against. That player\'s opponent controls it.',
+          'NPOs act first in the Gambit step. One activates after the last player has; if several are ready, roll off to decide which. They don\'t [counteract].',
+          'An NPO goes for the closest player operative it could act against (roll off if equal). That player\'s opponent controls it.',
+          'In Typhon and Shadowhunt it goes for the closest one it can see, and for the closest of all only if it sees none.',
+          'In Typhon, NPOs do nothing until they are damaged, shot at, or see a player operative within 5" of their objective marker.',
           'In Typhon and Tomb World, NPOs give no VP by being incapacitated or incapacitating.',
         ],
       },
@@ -550,12 +555,12 @@ export const OPS: RuleSection[] = [
       {
         key: 'game-airborne',
         name: 'Hivestorm',
-        text: ['Airborne Assault: six missions in [Volkus|kz-volkus] in which Offence drops in on Defence. The Great Gun Fires: Transmission under fire from one board edge.'],
+        text: ['Airborne Assault: six missions in [Volkus|kz-volkus] between Offence and Defence. In four of them Offence drops in from above. The Great Gun Fires: Transmission under fire from one board edge.'],
       },
       {
         key: 'game-compound',
         name: 'Volkus Compound',
-        text: ['Attack or defend a [walled compound|kz-compound], against a player or NPOs. Wipe out the other team, or control the marker in the compound after four turning points.'],
+        text: ['Attack or defend a [walled compound|kz-compound], against a player or NPOs. Wipe out the other team, or control the marker in the compound after four turning points. If nobody does, the higher [kill grade|op-kill] wins, and equal grades are a draw.'],
       },
       {
         key: 'game-typhon',
@@ -566,7 +571,14 @@ export const OPS: RuleSection[] = [
         key: 'game-tomb-world',
         name: 'Tomb World',
         addOn: 'cq',
-        text: ['Joint Ops with a **threat level**: shooting (unless Silent), fighting and opening doors raise it, and more NPOs arrive. Also Adversary Ops.'],
+        text: [
+          'Joint Ops with a **threat level** from 0 to 15: the higher it is, the more NPOs arrive.',
+          'It goes up by 1 when one of yours shoots (unless the weapon is [Silent|wr-silent]), fights (unless that incapacitates the NPO and no other enemy can see your operative) or damages an NPO with any other action, and each time an NPO shoots or fights.',
+          'When one of yours performs [Operate Hatch|action-operate-hatch], roll a D6: on a 4+ it goes up by 1. When one of yours performs [Breach|kz-tomb-breach-action], it goes up by 1, and by 1 more on a 4+.',
+          'While the threat level is 0, the players automatically have initiative, and all NPOs are expended and can\'t be readied. Once it is no longer 0, all NPOs are readied.',
+          'In the Gambit step of each turning point after the first, more NPOs arrive: 1 if the threat level is then 1 to 5, 2 if it is 6 to 10, 3 if it is 11 to 15. The mission pack says which ones and where, and advises no more than 10 NPOs in the killzone at once.',
+          'Also [Adversary Ops|npo-adversary].',
+        ],
       },
       {
         key: 'game-shadowhunt',
@@ -593,14 +605,14 @@ export const OPS: RuleSection[] = [
         name: 'Nemesis Operatives',
         text: [
           'A walker or monster you build yourself. Of 10 operatives, 7 can join a small one, 5 a medium one, 3 a large one.',
-          'It activates twice per turning point, the second time once all other friendlies are expended.',
+          'It activates twice per turning point, the second time once all other friendlies are expended. In the whole turning point it can spend 5AP and move 12" at most.',
           'One more defence dice unless injured, never on Conceal in the Firefight phase, no equipment actions or weapons, no mission actions except Operate Hatch and Breach.',
         ],
       },
       {
         key: 'game-nemesis-ops',
         name: 'Nemesis Ops',
-        text: ['Two players with a nemesis operative each, no tac, kill or primary op: **2VP** for incapacitating the enemy\'s, **1VP** if it is only injured. Also four Joint Ops missions.'],
+        text: ['Four missions for two players with a nemesis operative each, without tac, kill or primary op. You score the mission\'s own goals and, at the end of the battle, **2VP** if the enemy\'s nemesis is incapacitated or **1VP** if it is only injured. Also four Joint Ops missions.'],
       },
       {
         key: 'game-ambull',

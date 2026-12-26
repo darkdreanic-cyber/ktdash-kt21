@@ -12,7 +12,14 @@ export const TERRAIN: RuleSection[] = [
     items: [
       { key: 'terrain-heavy', name: 'Heavy', text: ['Gives [cover] close to the target, [obscured] further away.'] },
       { key: 'terrain-light', name: 'Light', text: ['Gives [cover], never obscures.'] },
-      { key: 'terrain-blocking', name: 'Blocking', text: ['Gaps nobody can see through. [Intervening] like the terrain around them.'] },
+      {
+        key: 'terrain-blocking',
+        name: 'Blocking',
+        text: [
+          'Gaps nobody can see through. [Intervening] like the terrain around them.',
+          'If an operative\'s base is partly under such a gap, the gap is intervening only where a line crosses it before reaching the base.',
+        ],
+      },
       { key: 'terrain-exposed', name: 'Exposed', text: ['Ladders, chains, very open parts: never [intervening], so no cover or obscured.'] },
       {
         key: 'terrain-insignificant',
@@ -119,7 +126,7 @@ export const TERRAIN: RuleSection[] = [
         cost: '1AP',
         text: [
           'Mission action: open or close a hatchway, access point in [control range|control-range]. Not with an enemy in control range.',
-          'Possible partway through a [Reposition|action-reposition] or [Dash|action-dash]. That move ends if opening puts the operative in an enemy\'s control range.',
+          'Possible partway through a [Reposition|action-reposition] or [Dash|action-dash]. That move ends if opening puts the operative in an enemy\'s control range, unless a rule lets it move there.',
           'Can\'t close it while an enemy has the access point in control range.',
         ],
       },
@@ -135,6 +142,8 @@ export const TERRAIN: RuleSection[] = [
         text: [
           'Go [on guard|cq-on-guard]. Counts as [Shoot|action-shoot], so not both in one activation.',
           'Needs [Engage|order-engage] and no enemy in control range. Not while counteracting. [Heavy|wr-heavy] weapons don\'t prevent it.',
+          'If a rule says an operative must Shoot with a certain weapon, it can still go on guard. If it then Shoots when interrupting, it must use that weapon.',
+          'Some operatives can perform two Shoot actions, but pay extra AP to use the same weapon for both. Guard still costs them 1AP. When interrupting, they can use that weapon again only if they had the extra AP left in their activation.',
           'Ends when the operative does any action, moves, is set up or changes order, or the next turning point starts.',
           'Also when an enemy ends an action in its control range and you don\'t interrupt.',
         ],
@@ -191,6 +200,8 @@ export const TERRAIN: RuleSection[] = [
           'Stronghold parts under 2" high are ignored for [control range|control-range].',
           'For [intervening], the large ruins\' upper level is as high as the strongholds\' first.',
           'Top level of stronghold B: one operative per player, on one side, never in the middle.',
+          'If an operative\'s base is too big for that top level, it must still move (or be set up) onto it as far as possible, or it can\'t complete that move. Then put it to one side and treat it as being there, whatever the usual rules for bases say. When it matters, for example for control range, visibility or a distance, hold it there, as far onto the level as possible.',
+          'No base can stand over the small pieces of terrain at the edge of a stronghold\'s upper levels.',
         ],
         grid: {
           head: ['Part', 'Type'],
@@ -229,6 +240,7 @@ export const TERRAIN: RuleSection[] = [
           'Gantry floors and the condenser\'s roof are [Accessible|terrain-accessible] and [Vantage|terrain-vantage], its battlements [Light|terrain-light], its inner ledge [Insignificant|terrain-insignificant] and [Exposed|terrain-exposed], the rest [Heavy|terrain-heavy].',
           'No base can touch the hazardous area.',
           '[Equipment] can go on Vantage terrain, also within 2" of Accessible terrain.',
+          'Gantries whose floors touch each other count as one piece of terrain.',
         ],
       },
       {
@@ -279,6 +291,8 @@ export const TERRAIN: RuleSection[] = [
           'The one on it and those touching it are in each other\'s [control range|control-range]. No equipment terrain within 2".',
           'From turning point 2, once per activation: [Reposition|action-reposition], [Charge|action-charge] or [Fall Back|action-fall-back] from a pad to the other one instead of moving. The action\'s other conditions apply.',
           'Anyone on the other pad swaps places.',
+          'If that is an enemy, its own player sets it up.',
+          'If a rule says an operative can\'t end a move closer to something, such as an enemy or a drop zone, it can\'t do so by teleporting either.',
         ],
       },
       {
@@ -289,24 +303,28 @@ export const TERRAIN: RuleSection[] = [
           'Bunker windows and gaps are [Blocking|terrain-blocking], the ruin\'s window above the fan [Barred|terrain-barred].',
           'Light wrecks and debris are [Light|terrain-light], the rest [Heavy|terrain-heavy].',
           'No [equipment] terrain or markers from set-up within 2" of a bunker\'s entrance or windows.',
+          'The lowest part of the rampart on a bunker\'s roof is also [Insignificant|terrain-insignificant].',
+          '**Searchlight:** while an operative on a bunker\'s roof touches the inside of the rampart, visibility to or from it can be checked to or from the searchlight instead. It is never [obscured], and nobody is obscured from it. A base over 32mm has this only if it touches both low parts of the rampart and no other operative there has it.',
         ],
       },
       {
         key: 'kz-armageddon-bunker',
         name: 'Armageddon: in a bunker',
         text: [
-          'In at the end of a Reposition, Dash or Fall Back, out at the start of a move. Not both in one activation.',
-          'Either way with the entrance in control range, or touching the inside of the rampart.',
-          'One per window, bases up to 50mm or 60x35mm, not with enemies inside. Or move to another free window.',
-          'See and measure from the window. No visibility or control range to and from the roof.',
-          'One more [cover save|cover-save], or one as a crit. Retaliating through a window, it resolves first.',
+          'An operative can enter at the end of a Reposition, Dash or Fall Back, and can leave at the start of any action in which it moves. It can\'t do both in the same activation or counteraction.',
+          'It goes in from, and comes out at, a place where the entrance is in its control range or it touches the inside of the rampart.',
+          'If there is no room for it at such a place, it can\'t come out, and that action is cancelled.',
+          'Each window has room for one, four in all, with bases up to 50mm or 60x35mm. Nobody can enter with enemies inside. An operative inside can use a move to change to another free window, but rules like FLY don\'t work there.',
+          'An operative that doesn\'t fit under its window is put to one side and treated as being there. A marker the size of its base shows the place, to measure distances from.',
+          'Visibility to or from it can be checked to or from the open part of its window, but whether something is [intervening] still goes by the bases. Distances to or from it, control range included, go by the window\'s alcove if that is closer. There is no visibility or control range between it and the roof.',
+          'If it gets a [cover save|cover-save], it can keep one more, or make one a crit. This doesn\'t add to the better cover save against a shot from [Vantage|terrain-vantage-effects] terrain. Retaliating through a window, it resolves first.',
         ],
       },
       {
         key: 'kz-armageddon-fight',
         name: 'Armageddon: Bunker Fight',
         cost: '1AP',
-        text: ['A [Fight|action-fight] into a bunker with its entrance in control range, or out of it within 2" of the entrance. Not with an enemy in control range.'],
+        text: ['A [Fight|action-fight] between an operative in a bunker and one outside on the killzone floor. From outside, the entrance must be in your control range. From inside, the enemy must be within 2" of the entrance. It can\'t be done with an enemy in control range.'],
       },
       {
         key: 'kz-hivesprawl',
@@ -344,7 +362,10 @@ export const TERRAIN: RuleSection[] = [
         name: 'Descent (Shadowhunt)',
         text: [
           'Two small boards, one with [Close Quarters|close-quarters] rules, linked by **Entryway markers**.',
-          'With one in control range: climb through for 3" of the move, or [Shoot|action-shoot] an enemy at the matching marker, ignoring Range, cover and obscured.',
+          'With one in control range, an operative can climb through for 3" of its move. It comes out with the matching marker in control range, or as close as possible, and not in an enemy\'s control range unless the action allows that (as Charge does).',
+          'With one in control range, it can also [Shoot|action-shoot] an enemy at the matching marker, ignoring Range, cover and obscured, but not an enemy with one of yours in its control range.',
+          'A target on the close quarters board is shot with [Lethal 5+|cq-condensed] for Blast and the like, even from the other board.',
+          'Rules like FLY can\'t take an operative from one board to the other.',
         ],
       },
     ],

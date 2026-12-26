@@ -13,7 +13,7 @@ export const FIRST_GAME: RuleSection = {
       key: 'first-goal',
       name: 'The goal',
       text: [
-        'Have the most **victory points** after four [turning points|turning-point].',
+        'Have the most **victory points** after four [turning points|turning-point] (rounds).',
         'You score by holding [objectives|markers], doing your [tac op|op-tac] and taking out [enemies|op-kill].',
       ],
     },
@@ -21,8 +21,8 @@ export const FIRST_GAME: RuleSection = {
       key: 'first-turn',
       name: 'A turning point',
       text: [
-        '**1.** Roll off: the winner decides who has [initiative].',
-        '**2.** Both gain [CP|cp] and ready all operatives.',
+        '**1.** Roll off: the winner decides who has [initiative] (goes first).',
+        '**2.** Both gain [CP|cp] (command points, which pay for ploys) and ready all operatives.',
         '**3.** Take turns using [strategy ploys|ploys], or pass.',
         '**4.** Take turns [activating|activation] one operative until all have gone.',
       ],
@@ -30,7 +30,7 @@ export const FIRST_GAME: RuleSection = {
     {
       key: 'first-activation',
       name: 'Your operative\'s turn',
-      text: ['Choose its order, then spend its [APL|apl] on different [actions].'],
+      text: ['Choose its order, then spend action points (AP) on different [actions]. Its [APL|apl] is how many AP it can spend each activation.'],
       grid: {
         head: ['Action', 'AP', 'What it does'],
         rows: [
@@ -57,7 +57,7 @@ export const FIRST_GAME: RuleSection = {
       text: [
         '**1.** Can your operative\'s head [see|visible] any part of the miniature, within the weapon\'s [Range|wr-range] if it has one? If not, no.',
         '**2.** Is one of yours within 1" of it? Then no.',
-        '**3.** Is it on Conceal **and** in [cover] (terrain between you, within 1" of it, and you are over 2" away)? Then no.',
+        '**3.** Is it on Conceal **and** in [cover]? Then no. In cover means: terrain is between you and within 1" of it, and you are more than 2" away.',
         'Otherwise yes. Not sure? [Step through the check|targeting].',
       ],
     },
@@ -86,8 +86,8 @@ export const FIRST_GAME: RuleSection = {
       text: [
         '[Ploys] cost CP, and you get CP every turning point: use them.',
         '[Command Re-roll|command-reroll]: 1CP to re-roll one dice.',
-        'Below half its wounds an operative is [injured]: slower and a worse shot.',
-        'All of yours done, some of theirs not? You can [counteract].',
+        'Below half its wounds an operative is [injured]: it is slower, and it shoots and fights worse.',
+        '[Counteract]: all of yours done, some of theirs not? One of yours on Engage may do one more 1AP action for free, moving no more than 2".',
       ],
     },
   ],
