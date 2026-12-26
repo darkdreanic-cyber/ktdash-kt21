@@ -7,7 +7,7 @@
     "file": "kt18-battlescribe.json",
     "teams": 25,
     "operatives": 436,
-    "importedAt": "2026-12-26T05:01:49.977Z"
+    "importedAt": "2026-12-26T06:48:10.943Z"
   },
   {
     "id": "kt24-ktdash",
@@ -17,6 +17,6 @@
     "file": "kt24-ktdash.json",
     "teams": 56,
     "operatives": 577,
-    "importedAt": "2026-12-26T05:01:50.043Z"
+    "importedAt": "2026-12-26T06:48:11.000Z"
   }
 ]

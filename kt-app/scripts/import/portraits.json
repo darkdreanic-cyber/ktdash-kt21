@@ -1,8 +1,8 @@
 {
  "factions": {
   "IMP": "MINIS/factions/imperium-novitiates.jpg",
-  "CHAOS": "CHAOS/CHAOS.jpg",
-  "AEL": "AEL/AEL.jpg",
+  "CHAOS": "MINIS/factions/chaos-white-dwarf-469.jpg",
+  "AEL": "MINIS/factions/aeldari-white-dwarf-498.jpg",
   "ORK": "MINIS/factions/orks-wrecka-krew.jpg",
   "TAU": "TAU/TAU.jpg",
   "TYR": "TYR/TYR.jpg",
@@ -178,7 +178,7 @@
   "asuryani": {
    "faction": "AEL",
    "description": "AEL/CW",
-   "portrait": "AEL/CW/CW.jpg",
+   "portrait": "MINIS/kill-teams/blades-of-khaine.jpg",
    "operatives": {
     "74a1-6b5c-0980-9c59": "BOOKS/asuryani/guardian-defender.jpg",
     "50aa-37f7-ff1c-c4fb": "BOOKS/asuryani/heavy-weapons-platform.jpg",
@@ -227,7 +227,7 @@
   "death-guard": {
    "faction": "CHAOS",
    "description": "CHAOS/DG",
-   "portrait": "CHAOS/DG/DG.jpg",
+   "portrait": "MINIS/kill-teams/plague-marines.jpg",
    "operatives": {
     "a65e-bbc9-67a2-46d5": "MINIS/plague-marines/warrior.jpg",
     "2f21-de32-6db6-39c9": "MINIS/plague-marines/champion.jpg",
@@ -307,7 +307,7 @@
   "drukhari": {
    "faction": "AEL",
    "description": "AEL/COM",
-   "portrait": "AEL/COM/COM.jpg",
+   "portrait": "MINIS/kill-teams/hand-of-the-archon.jpg",
    "operatives": {
     "c1d2-af01-5600-9f40": "BOOKS/drukhari/vysa-kharavyxis.jpg",
     "7f12-9d40-1248-f67a": "BOOKS/drukhari/hekatrix.jpg",
@@ -347,7 +347,7 @@
   "gellerpox-infected": {
    "faction": "CHAOS",
    "description": "CHAOS/GPI",
-   "portrait": "CHAOS/GPI/GPI.jpg",
+   "portrait": "MINIS/kill-teams/gellerpox-infected.jpg",
    "operatives": {
     "6ceb-ab72-7a43-f671": "MINIS/gellerpox-infected/fleshscreamer.jpg",
     "7e83-7a37-79ec-47a6": "MINIS/gellerpox-infected/lumberghast.jpg",
@@ -411,7 +411,7 @@
   "harlequins": {
    "faction": "AEL",
    "description": "AEL/VDT",
-   "portrait": "AEL/VDT/VDT.jpg",
+   "portrait": "MINIS/kill-teams/void-dancer-troupe.jpg",
    "operatives": {
     "853e-b6de-ea60-b17e": "MINIS/void-dancer-troupe/player.jpg",
     "ab2e-c78c-e6ed-fe1c": "MINIS/void-dancer-troupe/lead-player.jpg",
@@ -422,7 +422,7 @@
   "heretic-astartes": {
    "faction": "CHAOS",
    "description": "CHAOS/CSM",
-   "portrait": "CHAOS/CSM/CSM.jpg",
+   "portrait": "MINIS/kill-teams/legionaries.jpg",
    "operatives": {
     "9254-c2fe-8376-2bfd": "MINIS/legionaries/aspiring-champion.jpg",
     "f9df-0d10-d7d2-8f3c": "BOOKS/heretic-astartes/chaos-cultist.jpg",
@@ -577,7 +577,7 @@
   "thousand-sons": {
    "faction": "CHAOS",
    "description": "CHAOS/TS",
-   "portrait": "CHAOS/WC/WC.jpg",
+   "portrait": "MINIS/kill-teams/warp-coven.jpg",
    "operatives": {
     "8f6f-6cd3-fe43-a89d": "MINIS/warpcoven/rubric-marine-warrior.jpg",
     "a8ad-53cd-c639-802f": "MINIS/warpcoven/rubric-marine-gunner-2.jpg",
@@ -625,7 +625,7 @@
  },
  "kt24": {
   "AEL-BOK": {
-   "portrait": "AEL/BOK/BOK.jpg",
+   "portrait": "MINIS/kill-teams/blades-of-khaine.jpg",
    "operatives": {
     "AEL-BOK-DAX": "MINIS/blades-of-khaine/dire-avenger-exarch.jpg",
     "AEL-BOK-HBX": "MINIS/blades-of-khaine/howling-banshee-exarch.jpg",
@@ -636,7 +636,7 @@
    }
   },
   "AEL-COR": {
-   "portrait": "AEL/COR/COR.jpg",
+   "portrait": "MINIS/kill-teams/corsair-voidscarred.jpg",
    "operatives": {
     "AEL-COR-FEL": "MINIS/corsair-voidscarred/voidscarred-felarch.jpg",
     "AEL-COR-GNR": "MINIS/corsair-voidscarred/voidscarred-gunner.jpg",
@@ -652,7 +652,7 @@
    }
   },
   "AEL-EXO": {
-   "portrait": "AEL/COR/COR/SR.jpg",
+   "portrait": "MINIS/kill-teams/exodite-dragon-masters.jpg",
    "operatives": {
     "AEL-EXO-CB": "BOOKS/exodite-dragon-masters/clanblade.jpg",
     "AEL-EXO-LS": "BOOKS/exodite-dragon-masters/leystalker.jpg",
@@ -661,7 +661,7 @@
    }
   },
   "AEL-HOTA": {
-   "portrait": "AEL/HOTA/HOTA.jpg",
+   "portrait": "MINIS/kill-teams/hand-of-the-archon.jpg",
    "operatives": {
     "AEL-HOTA-KAS": "MINIS/hand-of-the-archon/kabalite-archsybarite.jpg",
     "AEL-HOTA-KAG": "MINIS/hand-of-the-archon/kabalite-agent.jpg",
@@ -675,7 +675,7 @@
    }
   },
   "AEL-MND": {
-   "portrait": "AEL/MND/MND.jpg",
+   "portrait": "MINIS/kill-teams/mandrakes.jpg",
    "operatives": {
     "AEL-MND-NF": "MINIS/mandrakes/mandrake-nightfiend.jpg",
     "AEL-MND-COTF": "MINIS/mandrakes/mandrake-chooser-of-the-flesh.jpg",
@@ -686,7 +686,7 @@
    }
   },
   "AEL-VDT": {
-   "portrait": "AEL/VDT/VDT.jpg",
+   "portrait": "MINIS/kill-teams/void-dancer-troupe.jpg",
    "operatives": {
     "AEL-VDT-LPL": "MINIS/void-dancer-troupe/lead-player.jpg",
     "AEL-VDT-DJS": "MINIS/void-dancer-troupe/death-jester.jpg",
@@ -695,7 +695,7 @@
    }
   },
   "CHAOS-BLD": {
-   "portrait": "CHAOS/BLD/BLD.jpg",
+   "portrait": "MINIS/kill-teams/blooded.jpg",
    "operatives": {
     "CHAOS-BLD-CHF": "MINIS/blooded/chieftain.jpg",
     "CHAOS-BLD-GRN": "MINIS/blooded/brimstone-grenadier.jpg",
@@ -713,7 +713,7 @@
    }
   },
   "CHAOS-CULT": {
-   "portrait": "CHAOS/CULT/CULT.jpg",
+   "portrait": "MINIS/kill-teams/chaos-cult.jpg",
    "operatives": {
     "CHAOS-CULT-DEMA": "MINIS/chaos-cult/cult-demagogue.jpg",
     "CHAOS-CULT-BLBL": "MINIS/chaos-cult/blessed-blade.jpg",
@@ -725,7 +725,7 @@
    }
   },
   "CHAOS-FELL": {
-   "portrait": "CHAOS/FELL/FELL.jpg",
+   "portrait": "MINIS/kill-teams/fellgor-ravagers.jpg",
    "operatives": {
     "CHAOS-FELL-IH": "MINIS/fellgor-ravagers/ironhorn.jpg",
     "CHAOS-FELL-DK": "MINIS/fellgor-ravagers/deathknell.jpg",
@@ -753,7 +753,7 @@
    }
   },
   "CHAOS-GPI": {
-   "portrait": "CHAOS/GPI/GPI.jpg",
+   "portrait": "MINIS/kill-teams/gellerpox-infected.jpg",
    "operatives": {
     "CHAOS-GPI-VTC": "MINIS/gellerpox-infected/vulgrar-thrice-cursed.jpg",
     "CHAOS-GPI-BS": "MINIS/gellerpox-infected/bloatspawn.jpg",
@@ -767,7 +767,7 @@
    }
   },
   "CHAOS-LEG": {
-   "portrait": "CHAOS/LEG/LEG.jpg",
+   "portrait": "MINIS/kill-teams/legionaries.jpg",
    "operatives": {
     "CHAOS-LEG-AC": "MINIS/legionaries/aspiring-champion.jpg",
     "CHAOS-LEG-CHO": "MINIS/legionaries/chosen.jpg",
@@ -782,7 +782,7 @@
    }
   },
   "CHAOS-MW": {
-   "portrait": "CHAOS/NC/NC.jpg",
+   "portrait": "MINIS/kill-teams/murderwing.jpg",
    "operatives": {
     "CHAOS-MW-CL": "BOOKS/murderwing/chaos-lord.jpg",
     "CHAOS-MW-CHP": "BOOKS/murderwing/champion.jpg",
@@ -796,7 +796,7 @@
    }
   },
   "CHAOS-NC": {
-   "portrait": "CHAOS/NC/NC.jpg",
+   "portrait": "MINIS/kill-teams/nemesis-claw.jpg",
    "operatives": {
     "CHAOS-NC-VIS": "MINIS/nemesis-claw/visionary.jpg",
     "CHAOS-NC-FRM": "MINIS/nemesis-claw/fearmonger.jpg",
@@ -809,7 +809,7 @@
    }
   },
   "CHAOS-PM": {
-   "portrait": "CHAOS/DG/DG.jpg",
+   "portrait": "MINIS/kill-teams/plague-marines.jpg",
    "operatives": {
     "CHAOS-PM-CHAMP": "MINIS/plague-marines/champion.jpg",
     "CHAOS-PM-MAL": "MINIS/plague-marines/malignant-plaguecaster.jpg",
@@ -821,7 +821,7 @@
    }
   },
   "CHAOS-WC": {
-   "portrait": "CHAOS/WC/WC.jpg",
+   "portrait": "MINIS/kill-teams/warp-coven.jpg",
    "operatives": {
     "CHAOS-WC-SOD": "MINIS/warpcoven/sorcerer.jpg",
     "CHAOS-WC-SOT": "BOOKS/warp-coven/sorcerer-of-tempyrion.jpg",

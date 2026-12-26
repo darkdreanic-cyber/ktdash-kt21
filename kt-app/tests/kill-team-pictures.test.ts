@@ -18,10 +18,11 @@ interface Row {
 }
 
 const PICTURES = JSON.parse(read('kt-app/tests/fixtures/kill-team-pictures.json')) as Record<Edition, Record<string, string>>;
-const FOLDER = 'MINIS/kill-teams/';
-const ROWS = (JSON.parse(read('kt-app/tools/books/site-pictures.json')) as Row[]).filter((r) => r.file.startsWith(FOLDER));
+const FOLDER = 'MINIS/kill-teams/', FACTIONS = 'MINIS/factions/';
+const ALL = JSON.parse(read('kt-app/tools/books/site-pictures.json')) as Row[];
+const ROWS = ALL.filter((r) => r.file.startsWith(FOLDER));
 /** `importedAt` in data/index.json before the pictures changed: a device with these packs has the old pictures. */
-const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-25T19:37:06.228Z', 'kt24-ktdash': '2026-12-25T23:32:28.745Z' };
+const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T05:01:49.977Z', 'kt24-ktdash': '2026-12-26T05:01:50.043Z' };
 
 const bytes = (p: string) => readFileSync(new URL(`../../img/portraits/${p}`, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(bytes(p)).digest('hex');
@@ -65,16 +66,22 @@ test('kill team pictures: the import list says the same', () => {
 });
 
 test('kill team pictures: the table and the folder', () => {
-  assert.deepEqual(readdirSync(new URL(`../../img/portraits/${FOLDER}`, import.meta.url)).sort(), ROWS.map((r) => r.file.slice(FOLDER.length)).sort());
-  assert.equal(new Set(ROWS.map((r) => r.sha256)).size, ROWS.length, 'no two are the same');
-  for (const r of ROWS) {
+  const onDisk = [FOLDER, FACTIONS].flatMap((f) => readdirSync(new URL(`../../img/portraits/${f}`, import.meta.url)).map((name) => f + name));
+  assert.deepEqual(onDisk.sort(), ALL.map((r) => r.file).sort());
+  assert.equal(new Set(ALL.map((r) => r.sha256)).size, ALL.length, 'no two are the same');
+  const shownBy = (e: Edition): [string, string | undefined][] => {
+    const factions = e === 'kt21' ? convertKtdash21(parseKt21Data(read('data/kt21.js'))).factions : pack(e === 'kt18' ? 'kt18-battlescribe' : 'kt24-ktdash').factions;
+    return [...Object.entries(PICTURES[e]), ...factions.map((f): [string, string | undefined] => [f.id, f.portrait])];
+  };
+  const shows = { kt18: shownBy('kt18'), kt21: shownBy('kt21'), kt24: shownBy('kt24') };
+  for (const r of ALL) {
     const b = bytes(r.file);
     const { markers, size } = jpeg(b);
     assert.deepEqual(size, [900, 600], r.file);
     assert.ok(b.length <= 200_000, `${r.file}: ${b.length} bytes`);
     assert.deepEqual(markers.filter((m) => m === 0xe1 || m === 0xfe), [], `${r.file}: Exif or a comment`);
     assert.equal(sha(r.file), r.sha256, `${r.file} is not the picture of its row`);
-    const teams = (['kt18', 'kt21', 'kt24'] as const).flatMap((e) => Object.keys(PICTURES[e]).filter((id) => PICTURES[e][id] === r.file).map((id) => `${e} ${id}`));
+    const teams = (['kt18', 'kt21', 'kt24'] as const).flatMap((e) => shows[e].filter(([, p]) => p === r.file).map(([id]) => `${e} ${id}`));
     assert.deepEqual(r.shows.map((s) => `${s.edition} ${s.id}`).sort(), teams.sort(), `${r.file}: who shows it`);
   }
   const files = new Set(ROWS.map((r) => r.file));
@@ -82,7 +89,7 @@ test('kill team pictures: the table and the folder', () => {
 });
 
 test('kill team pictures: the way back stays', () => {
-  for (const s of ROWS.flatMap((r) => r.shows)) assert.equal(sha(s.was), s.wasSha256, `${s.edition} ${s.id}: ${s.was}`);
+  for (const s of ALL.flatMap((r) => r.shows)) assert.equal(sha(s.was), s.wasSha256, `${s.edition} ${s.id}: ${s.was}`);
 });
 
 test('kill team pictures: devices fetch the packs again', () => {
