@@ -458,7 +458,7 @@ export const BATTLE: RuleSection[] = [
         name: 'Choosing targets',
         text: [
           'Within Range, [visible], and not within 1" of your own models.',
-          '**Splitting**: a weapon can divide its attacks between a first target and others within 2" of that one. Declare it before rolling to hit.',
+          '**Splitting**: a weapon can divide its attacks between a first target and others within 2" of that one, if it could target those too. Declare it before rolling to hit. The two halves of a combi-weapon share one first target in the same way.',
         ],
       },
       {
@@ -517,7 +517,7 @@ export const BATTLE: RuleSection[] = [
         name: 'Saving throw',
         text: [
           'D6 modified by the weapon\'s AP: the Save characteristic or more stops the attack. An unmodified 1 always fails.',
-          '**Invulnerable save**: instead of the normal one, not as well. AP doesn\'t change it.',
+          '**Invulnerable save**: you may use it in place of the normal save, never in addition to it. AP doesn\'t change it, and nothing else does unless it says so. A model with several uses only one of them.',
         ],
       },
       {
@@ -569,7 +569,7 @@ export const BATTLE: RuleSection[] = [
         key: 'wt-pistol',
         name: 'Pistol',
         text: [
-          'Can be fired with an enemy within 1", but only at the closest one; your own models near it don\'t matter.',
+          'Can be fired with an enemy within 1", but only at the closest one (your choice if two are equally close); your own models near it don\'t matter.',
           'Not if the model was charged this battle round.',
         ],
       },
