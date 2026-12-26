@@ -105,6 +105,8 @@ published site's packs are written with `--out ../data` and committed (see "The 
 ```bash
 # Kill Team 2018 — BattleScribe (BSData) catalogues
 npm run import -- --kt18 "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill Team (2018)"
+# Only the points of the published pack, everything else in it stays
+npm run import -- --prices "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill Team (2018)" --out ../data
 
 # Kill Team 2021 + killzone maps — KTDash offline build (reads data/kt21.js, data/maps.js, copies maps/)
 npm run import -- --ktdash "C:\Users\<you>\Downloads\ktdash-2\ktdash-offline"   # add --no-images to skip the pictures

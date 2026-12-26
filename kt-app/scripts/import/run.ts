@@ -6,17 +6,20 @@
 //                     --kt24-ocr data-raw/kt24-ocr
 //                     --portraits <clone of vjosset/ktdash>   (copies the pictures this site lacks; also redoes those of the packs in the output)
 //                     --no-images   (map data without copying the map pictures)
+//                     --prices <BattleScribe KT2018 folder>   (only the points of the KT18 pack in the output folder, without a fresh import)
 //                     --names   (puts the names of kt24-names.json right in the KT24 pack of the output folder, without a fresh import)
 //
 // Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import type { DataPack, MapsPack, PackIndexEntry } from '../../src/core/types.ts';
 import { importKt18Catalogs } from './battlescribe18.ts';
 import { importKtdash24 } from './ktdash24.ts';
 import { importKtdash21 } from './ktdash21.ts';
 import { importKt24Ocr } from './kt24ocr.ts';
 import { importKtdashMaps } from './maps.ts';
+import { withPricesOf, withRightPrices } from './kt18-prices.ts';
 import { withRightNames } from './kt24-names.ts';
 import { copyPictures, withPictures } from './portraits.ts';
 
@@ -59,8 +62,16 @@ function savePack(p: DataPack) {
 
 const kt18 = arg('kt18');
 if (kt18) {
-  const pack = importKt18Catalogs(kt18);
+  const pack = withRightPrices(importKt18Catalogs(kt18));
   savePack(pack);
+}
+
+const prices = arg('prices');
+if (prices) {
+  const pack = JSON.parse(readFileSync(join(out, 'kt18-battlescribe.json'), 'utf8')) as DataPack;
+  const next = withPricesOf(pack, withRightPrices(importKt18Catalogs(prices)));
+  if (isDeepStrictEqual(next, pack)) console.log('✔ prices: nothing to put right');
+  else savePack({ ...next, source: { ...next.source, importedAt: new Date().toISOString() } });
 }
 
 const ktdash = arg('ktdash');
@@ -105,7 +116,7 @@ if (portraits) {
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !names) {
-  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder> and/or --names.');
+if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !names && !prices) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder>, --prices <BattleScribe KT2018 folder> and/or --names.');
   process.exitCode = 1;
 }

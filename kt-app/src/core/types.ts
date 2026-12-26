@@ -185,6 +185,8 @@ export interface OperativeType<S, P> {
    * `campaign` is for everyone). Undefined = any.
    */
   equipmentIds?: string[];
+  /** KT18: what an item of the team's equipment costs this model, where that is not the item's own `cost`. By the item's id. */
+  equipmentCosts?: Record<string, number>;
   needsReview?: boolean;
   notes?: string;
   portrait?: Portrait;

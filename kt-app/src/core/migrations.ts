@@ -303,6 +303,7 @@ export function migrateOverride(o: DatacardEdit, edition?: Edition): DatacardEdi
   exact(card, isTexts, ['specialisms', 'equipmentIds'], bad, true);
   exact(card, isCount, ['cost'], bad, of !== 'kt18');
   exact(card, isCount, ['max', 'baseSize'], bad, true);
+  exact(card, has({}, {}, isCount), ['equipmentCosts'], bad, true);
   exact(card, isFlag, ['isLeader', 'needsReview'], bad, true);
   exact(card, isText, ['fireteamId', 'notes', 'portrait'], bad, true);
   return { ...x, id: `${packId}/${teamId}/${opId}`, packId, teamId, operative: card, updatedAt: str(x.updatedAt) ?? '' } as unknown as DatacardEdit;
