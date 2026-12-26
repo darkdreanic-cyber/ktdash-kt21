@@ -219,7 +219,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
         </>
       )}
       {tab === 'ploys' && <PloyColumns team={team}>{(p) => <RuleEntry key={p.id} name={p.name} right={<>{p.needsReview && <Unchecked />} <span className="h5 cinzel">{p.cp} CP</span></>} text={p.text} />}</PloyColumns>}
-      {tab === 'equipment' && <EquipmentList edition={edition} items={equipment} pack={pack} />}
+      {tab === 'equipment' && <EquipmentTab edition={edition} team={team} items={equipment} pack={pack} />}
       {tab === 'rules' && <Columns>{team.rules.map((r) => <RuleEntry key={r.id} name={r.name} text={r.text} />)}</Columns>}
       {tab === 'tacops' && <Columns>{(team.tacOps ?? []).map((t) => <RuleEntry key={t.id} name={t.name} right={<em>{t.archetype}</em>} text={t.text} />)}</Columns>}
       <p className="small greytext p-2 m-0">Source: <SourceLink source={pack.source} />{edits && <> · imported {pack.source.importedAt.slice(0, 10)}</>}</p>
@@ -272,6 +272,12 @@ export function PloyColumns({ team, children }: { team: AnyKillTeam; children: (
       ))}
     </div>
   );
+}
+
+/** The Equipment tab of a kill team page: the edition's line about marked items, if it has one, and the list. */
+export function EquipmentTab({ team, ...list }: { edition: Edition; team: AnyKillTeam; items: EquipmentItem[]; pack?: DataPack }) {
+  const note = ruleset(list.edition).equipmentNote?.(team);
+  return <>{note && <p className="px-2 pt-2 m-0">{note}</p>}<EquipmentList {...list} /></>;
 }
 
 export function EquipmentList({ edition, items, pack }: { edition: Edition; items: EquipmentItem[]; pack?: DataPack }) {

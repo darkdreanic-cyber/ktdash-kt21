@@ -545,6 +545,24 @@ var KTPrinted = {
 	}
 };
 
+// KTOnce: what the asterisk behind an item's name means (DECISIONS M140 and M144). killteam.html draws the line at the top of the
+// Equipment tab when that tab has a marked item; for any other kill team it is '' and nothing is drawn. In three kill teams
+// the book gives the mark another meaning, so they have a line of their own: Commorrites (Compendium, PDF page 118),
+// Novitiates (Chalnath, 50) and Kommandos (Octarius, 67).
+// The app has the same lines (equipmentNote in kt-app/src/rulesets/kt21/index.ts); kt21-equipment-line.test.ts compares them.
+var KTOnce = {
+	line: '* You can select this equipment only once per battle. An operative that already carries it counts as that selection.',
+	own: {
+		'AEL/COM': '* An operative can have only one of the marked items that are not grenades. Each marked grenade can be selected only once per battle.',
+		'IMP/NOV': '* You can select this equipment up to twice, but a Frag Grenade or a Krak Grenade only once per battle.',
+		'ORK/KOM': '* You can select this equipment up to twice, but a Stikkbomb or Dynamite only once per battle.'
+	},
+	of: function(killteam) {
+		var marked = ((killteam && killteam.equipments) || []).some(function(eq) { return eq.eqcategory === 'Equipment' && /\*$/.test(eq.eqname); });
+		return marked ? KTOnce.own[killteam.factionid + '/' + killteam.killteamid] || KTOnce.line : '';
+	}
+};
+
 var app = angular.module("kt", ['ngSanitize'])
 	// Controller for main app/pages
 	.controller("ktCtrl", function($scope, $rootScope, $http) {
@@ -3047,6 +3065,8 @@ var app = angular.module("kt", ['ngSanitize'])
 		{
 			// The line under a kill team's description: where its rules were printed (KTPrinted, above)
 			$scope.printedIn = KTPrinted.of;
+			// The line at the top of the Equipment tab: what the asterisk means (KTOnce, above)
+			$scope.onceNote = KTOnce.of;
 
 			// initCompendium()
 			// Loads all factions

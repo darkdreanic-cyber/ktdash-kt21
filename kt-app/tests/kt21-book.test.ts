@@ -797,3 +797,69 @@ test('kt21 book: a roster saved before WP-74 keeps its items and shows their cor
   assert.equal(items.size, 20);
   assert.deepEqual(b.written, []);
 });
+
+// ---- WP-76: kill team texts brought up to the publisher's updates. The pages are named in Planning/handoffs/WP-76-kt21-texts-up-to-the-updates.md
+
+/** Words each corrected text has now, on every copy, and words none has any more. The last number: how many copies */
+const WORDS7: [string, 'comp' | 'item' | 'name' | 'ploy' | 'own', string, string, string, number][] = [
+  ['CHAOS-LEG', 'own', 'CB', '(Chaos Blessing) equipments.', 'If your roster', 10], ['CHAOS-FELL', 'own', 'VB', 'during this activation, this weapon gains the Ceaseless', 'Relentless', 1],
+  ['VOT-HKS', 'own', 'ED', 'cannot move until the Firefight phase of the first Turning Point (although', 'before the battle begins', 1],
+  ['IMP-VG', 'item', 'BH-FL', 'Ballistic Skill characteristic of its ranged weapons to 2+', 'Weapon Skill', 1],
+  ['IMP-SCT', 'own', 'GRL', 'only needs to be within [TRI] horizontally', 'does not need', 1], ['IMP-SCT', 'own', 'GRL', 'This operative is equipped', 'oeprative', 1],
+  ['IMP-SCT', 'ploy', 'BA', 're-roll any or all of your attack dice results of one result', 're-roll one of', 1], ['IMP-SCT', 'own', 'FORSCT', 'On a 4+, that enemy', '4-6', 6],
+  ['IMP-SCT', 'name', 'FG', 'Frag Grenade*', '**', 1], ['IMP-SCT', 'name', 'KG', 'Krak Grenade*', '**', 1], ['AEL-BOK', 'name', 'PG', 'Plasma Grenade*', '**', 1], ['AEL-COM', 'name', 'HG', 'Haywire Grenade*', '**', 1],
+  ['TYR-BBRO', 'name', 'FG', 'Frag Grenade*', '**', 1], ['TYR-BBRO', 'name', 'KG', 'Krak Grenade*', '**', 1], ['TYR-WB', 'name', 'FG', 'Frag Grenade*', '**', 1], ['VOT-HKY', 'name', 'GCG', 'Gravitic Concussion Grenade*', '**', 1],
+  ['IMP-INQ', 'own', 'CHAS', "Until the end of that enemy operative's next activation, it", 'Until the end of the Turning Point', 1],
+  ['NEC-HIER', 'own', 'RAP', 'after resolving the Living Metal ability, roll 1D6', 'Turning Point, roll', 9],
+  ['IMP-ESS', 'ploy', 'UDE', 'against each friendly', 'against a friendly', 1], ['IMP-AES', 'ploy', 'DJ', 'results of one result (e.g.', 'instead', 1], ['CHAOS-GPI', 'ploy', 'RE', 'Range of a friendly NIGHTMARE HULK', 'friendly a', 1],
+  ['NEC-HIER', 'item', 'QR', 'Quantum Reanimytes:', 'Cryptek', 1], ['IMP-SM', 'comp', 'DW', 'WARRIOR each separately equipped with one of the following options: Deathwatch Boltgun; Power Weapon', 'Deathwatch Boltgun, Power', 1],
+  ['IMP-INQ', 'own', 'ELITE', 'This ability has no effect in an INQUISITORIAL AGENT kill team.', '**', 1], ['IMP-INQ', 'own', 'RO', 'This ability has no effect in an INQUISITORIAL AGENT kill team.', '**', 1],
+  ['IMP-INQ', 'own', 'REFF', 'of another friendly INQUISITORIAL AGENT operative', 'EXACTION SQUAD', 11],
+];
+
+test('kt21 book: the texts corrected with WP-76 say what the updates say, on every copy, on the old pages and in the app', () => {
+  const wrong: string[] = [];
+  const flat = (s: string) => plain(s).replace(/[•*](?=\s)/g, '').replace(/\s+/g, ' ');
+  for (const [teamId, kind, where, now, gone, copies] of WORDS7) {
+    const k = oldTeam(teamId) as Whole; const t = team(teamId);
+    const [was, app] = {
+      comp: () => [[...k.fireteams].filter((f) => f.fireteamid === where).map((f) => f.fireteamcomp), [t.fireteams!.find((f) => f.id === where)!.composition!]],
+      item: () => [[...k.equipments].filter((e) => e.eqid === where).map((e) => e.eqdescription), [appItem(teamId, where).text]],
+      name: () => [[...k.equipments].filter((e) => e.eqid === where).map((e) => e.eqname), [appItem(teamId, where).name]],
+      ploy: () => [[...k.ploys.strat, ...k.ploys.tac].filter((p) => p.ployid === where).map((p) => (p as Texts).description!), [t.ploys.find((p) => p.id.slice(2) === where)!.text]],
+      own: () => [ops6(k).filter((a) => a.id === where).map((a) => a.text), t.operatives.flatMap((o) => o.abilities).filter((a) => a.id === where).map((a) => a.text)],
+    }[kind]();
+    for (const [side, texts] of [['old pages', was], ['app', app]] as const) {
+      const right = texts.map((s) => (kind === 'name' ? s : flat(s))).filter((s) => (kind === 'name' ? s === now : s.includes(now)) && !s.includes(gone)).length;
+      if (texts.length !== copies || right !== copies) wrong.push(`${teamId} ${where}, ${side}: ${right} right of ${texts.length}, ${copies} expected`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test("kt21 book: the Scout Hunter's card and the item say the same about Climbing Equipment", () => {
+  const points = (s: string) => [...s.matchAll(/<li>([^]*?)<\/li>/g)].map((m) => m[1].trim());
+  const [card, item] = [ops6(oldTeam('IMP-SCT')).find((a) => a.id === 'GRL')!.text, [...whole('IMP-SCT').equipments].find((e) => e.eqid === 'CEQ')!.eqdescription].map(points);
+  assert.equal(card.length, 4);
+  assert.deepEqual(card, item);
+});
+
+test('kt21 book: a roster saved before WP-76 keeps its items and shows their corrected names and texts, and nothing is written', () => {
+  const store = frozen();
+  const b = browser(store);
+  const local = visit(b).KTLocal;
+  const items = new Set(WORDS7.filter((w) => w[1] === 'item' || w[1] === 'name').map((w) => `${w[0]} ${w[2]}`));
+  for (const one of items) {
+    const [teamId, eq] = one.split(' ');
+    const [factionid, killteamid] = teamId.split('-');
+    const r = store.rosters.find((x) => x.factionid === factionid && x.killteamid === killteamid)!;
+    const record = store.operatives.find((o) => o.rosterid === r.rosterid && String(o.eqids).split(',').includes(eq))!;
+    assert.ok(record, `${one} is in the frozen store`);
+    const op = [...local.getRoster(r.rosterid)!.operatives].find((o) => o.rosteropid === record.rosteropid)! as unknown as { eqids: string; equipments: OldItem[] };
+    assert.equal(op.eqids, record.eqids);
+    const [has, is] = [[...op.equipments], [...whole(teamId).equipments]].map((l) => l.find((e) => e.eqid === eq)!);
+    assert.deepEqual([has.eqname, has.eqdescription], [is.eqname, is.eqdescription]);
+  }
+  assert.equal(items.size, 10);
+  assert.deepEqual(b.written, []);
+});
