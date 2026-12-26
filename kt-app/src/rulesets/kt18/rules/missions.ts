@@ -24,7 +24,7 @@ export const MISSIONS: RuleSection[] = [
         name: '2. Plant Traps',
         text: [
           'Before set-up, secretly note up to D3 terrain pieces, not impassable.',
-          'An enemy that moves within 1" of one, or starts a move there, springs it: roll as for [dangerous terrain|terrain-dangerous].',
+          'An enemy that moves within 1" of one, or starts a move there, springs it: roll as for [dangerous terrain|terrain-dangerous]. With [FLY|move-fly], only if it starts or ends its move there.',
           'After that move the trap is spent, but for enemies the piece and open ground within 1" are now dangerous terrain.',
         ],
       },
@@ -56,7 +56,7 @@ export const MISSIONS: RuleSection[] = [
     icon: 'map-marked-alt',
     hint: 'Objective markers, types of play and how each mission is won',
     kind: 'defs',
-    intro: 'The core missions and how to win them. VP are victory points. "Taken out" means by your models\' attacks or psychic powers.',
+    intro: 'The core missions and how to win them. VP are victory points. "Taken out" means by your models\' attacks or psychic powers. Where models can leave over an edge, the move must take them wholly over it; they take no further part, but are not out of action.',
     note: 'Maps, mission Tactics and campaign losses: see the mission in its book.',
     items: [
       {
@@ -81,7 +81,7 @@ export const MISSIONS: RuleSection[] = [
         name: 'Types of play',
         text: [
           '**Open**: any models, with one of them as [Leader|leader]. 5 rounds, but [variable length|step-end] in Lines of Battle. Scouting phase only in Search and Rescue and Lines of Battle, or in Covert War if all agree.',
-          '**Narrative**: 2 players in different roles, [Battle-forged|battle-forged] kill teams. Scouting phase, variable length. Tie: defender.',
+          '**Narrative**: 2 players in different roles, [Battle-forged|battle-forged] kill teams. Scouting phase, variable length. If VP are tied, the defender wins.',
           '**Matched**: 2-4 players, each with a [command roster|roster]. Scouting phase, variable length.',
         ],
       },
@@ -89,7 +89,7 @@ export const MISSIONS: RuleSection[] = [
         key: 'mission-covert-war',
         name: 'Open: Covert War',
         text: [
-          'Scored at the end, by a D3 rolled before the battle. **1**: 2 VP per marker you control. **2**: 6 VP for the only marker left. **3**: 2 VP per marker you control in an enemy zone.',
+          'Scored at the end, by a D3 rolled before the battle. **1**: 2 VP per marker you control. **2**: as round 1 starts, keep one marker at random and remove the others; it is worth 6 VP to whoever controls it. **3**: 2 VP per marker you control in an enemy zone.',
           'Tie: least strategic advantage.',
         ],
       },
@@ -99,15 +99,15 @@ export const MISSIONS: RuleSection[] = [
         text: [
           'Attacker: 2 VP per marker destroyed (as a round ends, D6 for each of its models within 1": a 5+ destroys it).',
           'Defender: 2 VP per marker left. Tie: defender.',
-          'Both: 1 VP per enemy specialist out.',
+          'Both: 1 VP for each enemy specialist [out of action|out-of-action] at the end.',
         ],
       },
       {
         key: 'mission-rescue',
         name: 'Open: Search and Rescue',
         text: [
-          'Most models within 2" of the target at the end. Tie or not found: rescuer.',
-          'Find it with a 6: as a Movement phase ends, D6 per marker with your models but no enemy within 1".',
+          'The player with more models within 2" of the target at the end wins. If it is a tie, or the target was not found, the rescuer wins.',
+          'To find it, roll a D6 as each Movement phase ends for each marker with one of your models, but no enemy, within 1". If both players can roll, they take turns in initiative order. The first 6 finds the target: remove the other markers and roll no more.',
         ],
       },
       {
@@ -120,36 +120,37 @@ export const MISSIONS: RuleSection[] = [
         name: 'Narrative: Disrupt Supply Lines',
         text: [
           'Both: 3 VP per marker you control at the end, 1 VP if the enemy is [broken].',
-          'Attacker: 1 VP per marker destroyed. After a round, 1 CP destroys one they control.',
+          'Attacker: 1 VP per marker destroyed. As a battle round ends, they can pay 1 CP to destroy one they control, once per round.',
         ],
       },
       {
         key: 'mission-ambush',
         name: 'Narrative: Ambush',
-        text: ['Defender (20 more points), if more of their models escape than don\'t.'],
+        text: ['The defender may spend 20 more points, and wins if more of their models have escaped off the marked edge, in the Movement phase, than have not. Otherwise the attacker wins.', 'The battle also ends after a round in which every defending model is [shaken], [out of action|out-of-action] or escaped.'],
       },
       {
         key: 'mission-feint',
         name: 'Narrative: Feint',
         text: [
           'Defender: 2 VP per marker left.',
-          'Attacker: 1 VP per marker destroyed (as in [Disrupt Supply Lines|mission-supply-lines]), per enemy specialist out, and if the enemy is broken.',
+          'Attacker: 1 VP per marker destroyed, 1 VP for each enemy specialist [out of action|out-of-action] at the end, and 1 VP if the enemy is [broken].',
+          'As a battle round ends, the attacker can pay 1 CP to destroy a marker they control. Here they can do it more than once per round.',
         ],
       },
       {
         key: 'mission-assassinate',
         name: 'Narrative: Assassinate',
-        text: ['Attacker, at once when the enemy Leader is out of action; otherwise the defender.'],
+        text: ['The battle ends at once if the defender\'s [Leader|leader] goes out of action. The attacker wins if they took the Leader out; otherwise the defender wins.'],
       },
       {
         key: 'mission-sweep',
         name: 'Matched: Sweep and Clear',
-        text: ['The only unbroken kill team as a round ends. Otherwise 3 VP per marker you control at the end, 1 VP per enemy taken out.'],
+        text: ['You win at once if yours is the only unbroken kill team when a battle round ends. Otherwise, when the battle ends: 3 VP for each marker you control, 1 VP for each enemy taken out. Most VP wins.'],
       },
       {
         key: 'mission-prisoners',
         name: 'Matched: Take Prisoners',
-        text: ['3 VP per captured Leader, 1 VP per other captured enemy: one that goes out of action within 1" of your unshaken model that has no other unshaken enemy within 2".'],
+        text: ['3 VP per captured Leader, 1 VP per other captured enemy: one that goes out of action during the battle, whatever the cause, within 1" of your unshaken model that has no other unshaken enemy within 2".'],
       },
       {
         key: 'mission-intelligence',
@@ -159,7 +160,7 @@ export const MISSIONS: RuleSection[] = [
       {
         key: 'mission-terror',
         name: 'Matched: Terror Tactics',
-        text: ['2 VP per model moved off the edge opposite your zone (it isn\'t out of action), 1 VP per enemy taken out.'],
+        text: ['2 VP per model moved off the edge opposite your zone in the Movement phase, 1 VP per enemy taken out.', 'A model that has left is still part of your kill team when you check if it is [broken], but not as a model with a flesh wound or out of action.'],
       },
     ],
   },
