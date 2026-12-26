@@ -13,7 +13,7 @@ const run = promisify(execFile);
 export async function mainCopy(commit, name, { scratch: label, repo = REPO } = {}) {
   if (!commit || !name) throw new Error('Which commit, and which folder? node main-copy.mjs ab23501 before');
   // HEAD is read in the main checkout, which holds main: a branch would be compared with main itself and look unchanged
-  if (plain(repo) === plain(REPO) && /^(head|@)($|[~^]|@\{)/i.test(commit)) throw new Error(`${commit} is read in the main checkout, where it is main: give the branch's name or a commit.`);
+  if (plain(repo) === plain(REPO) && /^(head|@)($|[~^{]|@\{)/i.test(commit)) throw new Error(`${commit} is read in the main checkout, where it is main: give the branch's name or a commit.`);
   const folder = scratch(label);
   const dest = slashes(resolve(folder, name));
   if (!isInside(dest, folder)) throw new Error(`${name} is not inside the scratch folder ${folder}`);
