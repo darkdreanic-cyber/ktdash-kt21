@@ -32,11 +32,11 @@ export const OPS: RuleSection[] = [
         key: 'op-kill',
         name: 'Kill Op',
         text: [
-          '**1VP** at once for each grade you reach by [incapacitating|incapacitated] enemies.',
+          '**1VP** at once for each new grade you reach as enemy operatives are [incapacitated].',
           '**1VP** at the end of turning point 4 if your grade is higher than your opponent\'s.',
         ],
         grid: {
-          caption: 'Enemies incapacitated, by what they started with',
+          caption: 'Find the row for the number of operatives the enemy started with. Each number is how many of them must be incapacitated for you to reach that grade.',
           head: ['Enemy team', 'Grade 1', '2', '3', '4', '5'],
           rows: [
             ['5', '1', '2', '3', '4', '5'],
@@ -56,8 +56,8 @@ export const OPS: RuleSection[] = [
         key: 'op-ignored',
         name: 'Operatives That Don\'t Count',
         text: [
-          'Expendable and the like: ignored for the kill op, also in the number the enemy started with.',
-          'They give nothing for [Confirm Kill|tac-confirm-kill], [Sweep & Clear|tac-sweep-clear], [Dominate|tac-dominate], [Martyrs|tac-martyrs], [Rout|tac-rout] and [Steal Intelligence|tac-steal-intelligence].',
+          'Operatives marked Expendable, and others their rules exclude, don\'t count for the kill op: not as kills, and not in the number the enemy started with.',
+          'They give nothing for [Confirm Kill|tac-confirm-kill], [Overrun|tac-overrun], [Champion|tac-champion], [Sweep & Clear|tac-sweep-clear], [Dominate|tac-dominate], [Martyrs|tac-martyrs], [Rout|tac-rout] and [Steal Intelligence|tac-steal-intelligence].',
         ],
       },
       {
@@ -135,7 +135,7 @@ export const OPS: RuleSection[] = [
         name: 'Energy Cells (2025)',
         text: [
           'Markers can be [picked up|action-pick-up]: for 2AP more in TP2, 1AP more in TP3, the normal cost in TP4. While it costs extra it can\'t be free or cheaper.',
-          'A carrier can\'t be removed and set up more than 6" away.',
+          'A rule that removes the carrier and sets it up again can\'t place it more than 6" away.',
           '**End TP2-4**: **1VP** if you control more markers than the enemy.',
           'End of the battle: **1VP** for each one carried.',
         ],
@@ -161,7 +161,7 @@ export const OPS: RuleSection[] = [
         key: 'crit-reboot',
         name: 'Reboot (2025)',
         text: [
-          'Start of each Gambit step: both secretly pick a marker, then reveal. The same one is inert this TP; with two different ones, the third is.',
+          'Start of each Gambit step: both secretly pick a marker, then reveal. If both picked the same marker, it is inert this TP. If they picked different ones, the third marker is.',
           '**Reboot (2AP)**: the marker is no longer inert.',
           '**End TP2-4**: **1VP** for each marker you control that isn\'t inert.',
         ],
@@ -171,7 +171,7 @@ export const OPS: RuleSection[] = [
         name: 'Upload (2024)',
         noDraw: true,
         text: [
-          '**Upload**: take your opponent\'s Upload points off the marker and add one of yours. None if it gained one of yours this TP, or has paid you before.',
+          '**Upload**: take your opponent\'s Upload points off the marker and add one of yours. It gets none if it gained one of yours this TP, or if you have already scored from it.',
           '**End TP2-4**: take your points off any markers you like, controlled or not, for **1VP** each. Each marker pays you once per battle.',
         ],
       },
@@ -191,7 +191,7 @@ export const OPS: RuleSection[] = [
         noDraw: true,
         text: [
           '**Search**, each marker once per battle: at once **1VP** for the first and the third, **2VP** for the second.',
-          'The third becomes the extraction marker and can be [picked up|action-pick-up]. Its carrier has Hit 1 worse, can\'t Charge or Dash, nor be removed and set up more than 6" away.',
+          'The third becomes the extraction marker and can be [picked up|action-pick-up]. Its carrier has Hit 1 worse and can\'t Charge or Dash. A rule that removes the carrier and sets it up again can\'t place it more than 6" away.',
           '**End TP2-4**: **1VP** if you control the extraction marker, **2VP** in TP4.',
         ],
       },
@@ -235,8 +235,7 @@ export const OPS: RuleSection[] = [
     kind: 'defs',
     folded: true,
     intro:
-      'Max 2VP per turning point (**TP**) unless stated. **End TP2-4** is the end of each. '
-      + 'Mission actions cost **1AP**; not in TP1 or enemy [control range|control-range]. Revealed by its first action, gambit, marker, token or VP, unless there is a **Reveal**.',
+      'Max 2VP per turning point (**TP**) unless stated. **End TP2-4** is the end of each. Mission actions cost **1AP**; not in TP1 or enemy [control range|control-range]. Your tac op stays secret until you first use its action, gambit, marker or token, or score from it. A few say when to reveal them instead (**Reveal**).',
     items: [
       {
         key: 'tac-plant-devices',
@@ -252,15 +251,15 @@ export const OPS: RuleSection[] = [
         text: [
           'Each incapacitated enemy leaves an Intelligence marker in its control range.',
           'Yours can [pick them up|action-pick-up], and carry two, or one and another marker.',
-          '**End TP2-4**: **1VP** if any of yours carries one. End of the battle: **1VP** per one carried, no limit.',
+          '**End TP2-4**: **1VP** if any of yours carries one. End of the battle: **1VP** for each one carried, up to the 6VP an op can give.',
         ],
       },
       {
         key: 'tac-track-enemy',
         name: 'Infiltration: Track Enemy (2025)',
         text: [
-          'One of yours on Conceal, in no enemy\'s control range, tracks an enemy within 6" that is a [valid target|valid-target] for it, but not the other way round.',
-          '**End TP2-4**: **1VP** for one (**2VP** in TP4), **2VP** for two or more.',
+          '**End TP2-4**: an enemy is tracked if one of your operatives is within 6" of it and it is a [valid target|valid-target] for that operative. Your operative must be on Conceal, must not be a valid target for that same enemy, and must not be in any enemy\'s control range.',
+          'One tracked enemy gives **1VP** (**2VP** in TP4), two or more give **2VP**.',
         ],
       },
       {
@@ -275,9 +274,11 @@ export const OPS: RuleSection[] = [
         key: 'tac-implant',
         name: 'Infiltration: Implant (2024)',
         text: [
-          'From TP2, implant an enemy with a success, once each: in Fight (not retaliating) instead of a strike or block, in Shoot within 6" instead of its damage (not Dmg 0).',
-          'First implant each TP: **1VP**.',
-          '**End TP2-4**: **1VP** if any implanted enemy remains.',
+          'From TP2, your operatives can implant enemies. Each enemy can be implanted once.',
+          '**Fight**: when you would use a success, implant the enemy instead of striking or blocking, and discard that dice. This doesn\'t work while retaliating.',
+          '**Shoot**: if the target is within 6", a success can implant it instead of doing its damage. This doesn\'t work with a weapon whose Dmg is 0.',
+          'First enemy you implant each TP: **1VP**.',
+          '**End TP2-4**: **1VP** if any implanted enemy is still in the killzone.',
         ],
       },
       {
@@ -376,7 +377,7 @@ export const OPS: RuleSection[] = [
         name: 'Security: Take Ground (2024)',
         text: [
           '**End TP2-4**: **1VP** per feature with [Heavy|terrain-heavy] terrain you control in enemy territory. [Volkus|kz-volkus] instead: **2VP** for a stronghold, **1VP** per ruin.',
-          'The higher total [APL|apl] controls: wholly within a stronghold; others in control range or from under their Vantage terrain.',
+          'To see who controls a feature, add up the [APL|apl] of each side\'s operatives that contest it: the higher total controls it. Operatives contest a stronghold only if they are wholly within it. They contest any other feature if it is in their control range, or if they are underneath its Vantage terrain.',
         ],
         extra: { addOn: 'cq', text: ['[Gallowdark|kz-gallowdark] instead: 1VP per access point you control on the centreline or in enemy territory.'] },
       },
