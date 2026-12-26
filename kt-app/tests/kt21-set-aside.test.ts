@@ -44,7 +44,7 @@ test('set aside: the three kill teams are kept whole, each with its checksum, an
 });
 
 test('set aside: the published data has 9 factions and 52 kill teams, and names none of the three but in the list of their names', () => {
-  assert.deepEqual([NOW.factions.length, NOW.killteams.length, Object.keys(NOW.tacops).length, Object.keys(NOW.captures).length, NOW.portraits.length, Object.keys(NOW.portraitRenames).length], [9, 52, 120, 52, 600, 534]);
+  assert.deepEqual([NOW.factions.length, NOW.killteams.length, Object.keys(NOW.tacops).length, Object.keys(NOW.captures).length, NOW.portraits.length, Object.keys(NOW.portraitRenames).length], [9, 52, 120, 52, 600, 546]);
   assert.deepEqual(NOW.setaside, NAMES);
   const { setaside: _, ...rest } = NOW;
   const text = JSON.stringify(rest);

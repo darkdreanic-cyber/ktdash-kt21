@@ -59,10 +59,12 @@ The pictures are in `../img/portraits/`:
 
 - `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads.
 - `MINIS/factions/`: the pictures of three factions, for all editions, from the same downloads. Cut with `tools/books/site_picture.py`; the table is below.
+- `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads. `tools/books/site-pictures.json` says for each file
+  which teams show it, where it was cut from and which picture each team had before (`was`).
 - `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
 - the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
 
-KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative, or a faction (`IMP/IMP`), at another picture.
+KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative, a kill team (`IMP/KAS/KAS`) or a faction (`IMP/IMP`) at another picture.
 
 | Faction | `MINIS/factions/` | PDF (its name begins with) | Page, picture | Frame (x, y, width, height) |
 | --- | --- | --- | --- | --- |
@@ -73,6 +75,10 @@ KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an ope
 To go back to the painted pictures (`IMP/IMP.jpg`, `ORK/ORK.jpg`, `NEC/NEC.jpg`, kept for this), for one faction or all three: put its line in
 `portraits.json` back, run `npm run import -- --portraits ../img --out ../data` (it sets a new date, without which no device fetches the packs
 again), take its entry out of `portraitRenames`, and change the credits (`../about.html`, `src/ui/screens/Settings.tsx`) and the tests with it.
+
+A kill team goes back the same way: put its `was` back in `portraits.json` (KT18, KT24) and run the import, take its entry out of `portraitRenames` (KT21),
+then change `tests/fixtures/kill-team-pictures.json` and take the team out of `shows`. When no team shows a file any more, take out its row, the file and its
+book in the credits too.
 
 Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
 new pictures. After a revert, first `git checkout <the commit before the revert> -- data/kt18-battlescribe.json data/kt24-ktdash.json data/index.json`

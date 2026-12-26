@@ -34,7 +34,7 @@
   "adeptus-astartes": {
    "faction": "IMP",
    "description": "IMP/SM",
-   "portrait": "IMP/AOD/AOD.jpg",
+   "portrait": "MINIS/kill-teams/phobos-strike-team.jpg",
    "operatives": {
     "91dc-d7a1-ba17-61b6": "MINIS/phobos-strike-team/incursor-warrior.jpg",
     "2b01-d779-3708-a858": "MINIS/phobos-strike-team/incursor-sergeant.jpg",
@@ -111,7 +111,7 @@
   "adeptus-mechanicus": {
    "faction": "IMP",
    "description": "IMP/FW",
-   "portrait": "IMP/HC/HC.jpg",
+   "portrait": "MINIS/kill-teams/hunter-clade.jpg",
    "operatives": {
     "bdd7-ead3-b45c-6db0": "BOOKS/characters/x-101.jpg",
     "6e18-ecd1-65da-b7d1": "MINIS/battleclade/technoarcheologist.jpg",
@@ -250,7 +250,7 @@
   "deathwatch": {
    "faction": "IMP",
    "description": "IMP/SM",
-   "portrait": "HBR/DW24/DW24.jpg",
+   "portrait": "MINIS/kill-teams/deathwatch.jpg",
    "operatives": {
     "d0f4-7192-a424-abc8": "BOOKS/deathwatch/gaius-acastian.jpg",
     "91dc-d7a1-ba17-61b6": "BOOKS/deathwatch/incursor.jpg",
@@ -332,7 +332,7 @@
   "elucidian-starstriders": {
    "faction": "IMP",
    "description": "IMP/ESS",
-   "portrait": "IMP/ESS/ESS.jpg",
+   "portrait": "MINIS/kill-teams/elucidian-starstriders.jpg",
    "operatives": {
     "a859-19b1-7e47-58db": "MINIS/elucidian-starstriders/elucia-vhane.jpg",
     "7d6d-820e-9e83-75e0": "MINIS/elucidian-starstriders/voidmaster.jpg",
@@ -836,7 +836,7 @@
    }
   },
   "IMP-AES": {
-   "portrait": "IMP/AES/AES.jpg",
+   "portrait": "MINIS/kill-teams/exaction-squad.jpg",
    "operatives": {
     "IMP-AES-PE": "MINIS/exaction-squad/proctor-exactant.jpg",
     "IMP-AES-CAST": "MINIS/exaction-squad/castigator.jpg",
@@ -853,7 +853,7 @@
    }
   },
   "IMP-AOD": {
-   "portrait": "IMP/AOD/AOD.jpg",
+   "portrait": "MINIS/kill-teams/angels-of-death.jpg",
    "operatives": {
     "IMP-AOD-CPT": "MINIS/angels-of-death/space-marine-captain.jpg",
     "IMP-AOD-ASGT": "MINIS/angels-of-death/assault-intercessor-sergeant.jpg",
@@ -879,7 +879,7 @@
    }
   },
   "IMP-CI": {
-   "portrait": "IMP/ECC/ECC.jpg",
+   "portrait": "MINIS/kill-teams/celestian-insidiants.jpg",
    "operatives": {
     "IMP-CI-SUP": "BOOKS/celestian-insidiants/superior.jpg",
     "IMP-CI-ABJ": "BOOKS/celestian-insidiants/abjuror.jpg",
@@ -892,7 +892,7 @@
    }
   },
   "IMP-DKK": {
-   "portrait": "IMP/VG/VG.jpg",
+   "portrait": "MINIS/kill-teams/death-korps.jpg",
    "operatives": {
     "IMP-DKK-WM": "MINIS/death-korps/watchmaster.jpg",
     "IMP-DKK-BRU": "MINIS/death-korps/bruiser.jpg",
@@ -909,7 +909,7 @@
    }
   },
   "IMP-DW": {
-   "portrait": "HBR/DW24/DW24.jpg",
+   "portrait": "MINIS/kill-teams/deathwatch.jpg",
    "operatives": {
     "IMP-DW-SGT": "MINIS/deathwatch/watch-sergeant.jpg",
     "IMP-DW-AEG": "MINIS/deathwatch/aegis.jpg",
@@ -925,7 +925,7 @@
    }
   },
   "IMP-ESS": {
-   "portrait": "IMP/ESS/ESS.jpg",
+   "portrait": "MINIS/kill-teams/elucidian-starstriders.jpg",
    "operatives": {
     "IMP-ESS-EV": "MINIS/elucidian-starstriders/elucia-vhane.jpg",
     "IMP-ESS-CAN": "MINIS/elucidian-starstriders/canid.jpg",
@@ -937,7 +937,7 @@
    }
   },
   "IMP-HC": {
-   "portrait": "IMP/HC/HC.jpg",
+   "portrait": "MINIS/kill-teams/hunter-clade.jpg",
    "operatives": {
     "IMP-HC-SRSP": "MINIS/hunter-clade/sicarian-ruststalker-princeps.jpg",
     "IMP-HC-SIP": "MINIS/hunter-clade/sicarian-infiltrator-princeps.jpg",
@@ -956,7 +956,7 @@
    }
   },
   "IMP-INB": {
-   "portrait": "IMP/INB/INB.jpg",
+   "portrait": "MINIS/kill-teams/imperial-navy-breachers.jpg",
    "operatives": {
     "IMP-INB-SGT": "MINIS/imperial-navy-breachers/sergeant-at-arms.jpg",
     "IMP-INB-ARM": "MINIS/imperial-navy-breachers/armsman.jpg",
@@ -972,7 +972,7 @@
    }
   },
   "IMP-INQ": {
-   "portrait": "IMP/INQ/INQ.jpg",
+   "portrait": "MINIS/kill-teams/inquisitorial-agents.jpg",
    "operatives": {
     "IMP-INQ-INQ24-INT": "MINIS/inquisitorial-agents/interrogator.jpg",
     "IMP-INQ-INQ24-TS": "MINIS/inquisitorial-agents/tome-skull.jpg",
@@ -1033,7 +1033,7 @@
    }
   },
   "IMP-KAS": {
-   "portrait": "IMP/KAS/KAS.jpg",
+   "portrait": "MINIS/kill-teams/kasrkin.jpg",
    "operatives": {
     "IMP-KAS-SGT": "MINIS/kasrkin/sergeant.jpg",
     "IMP-KAS-MDC": "MINIS/kasrkin/combat-medic.jpg",
@@ -1046,7 +1046,7 @@
    }
   },
   "IMP-LOTD": {
-   "portrait": "IMP/PHO/PHO/INCWAR.jpg",
+   "portrait": "MINIS/kill-teams/legion-of-the-damned.jpg",
    "operatives": {
     "IMP-LOTD-SGT": "BOOKS/legion-of-the-damned/legionnaire-sergeant.jpg",
     "IMP-LOTD-ANC": "BOOKS/legion-of-the-damned/legionnaire-ancient.jpg",
@@ -1056,7 +1056,7 @@
    }
   },
   "IMP-NOV": {
-   "portrait": "IMP/NOV/NOV.jpg",
+   "portrait": "MINIS/kill-teams/novitiates.jpg",
    "operatives": {
     "IMP-NOV-SUP": "MINIS/novitiates/superior.jpg",
     "IMP-NOV-CON": "MINIS/novitiates/condemnor.jpg",
@@ -1073,7 +1073,7 @@
    }
   },
   "IMP-PHO": {
-   "portrait": "IMP/PHO/PHO.jpg",
+   "portrait": "MINIS/kill-teams/phobos-strike-team.jpg",
    "operatives": {
     "IMP-PHO-INFSGT": "MINIS/phobos-strike-team/infiltrator-sergeant.jpg",
     "IMP-PHO-INFCOM": "MINIS/phobos-strike-team/infiltrator-commsman.jpg",
@@ -1091,7 +1091,7 @@
    }
   },
   "IMP-RAT": {
-   "portrait": "IMP/RAT24/RAT24.jpg",
+   "portrait": "MINIS/kill-teams/ratlings.jpg",
    "operatives": {
     "IMP-RAT-FIX": "MINIS/ratlings/fixer.jpg",
     "IMP-RAT-BIG": "MINIS/ratlings/big-shot.jpg",
@@ -1125,7 +1125,7 @@
    }
   },
   "IMP-SCT": {
-   "portrait": "IMP/SCT/SCT.jpg",
+   "portrait": "MINIS/kill-teams/scout-squad.jpg",
    "operatives": {
     "IMP-SCT-SGT": "MINIS/scout-squad/sergeant.jpg",
     "IMP-SCT-HGNR": "MINIS/scout-squad/heavy-gunner-2.jpg",
@@ -1148,7 +1148,7 @@
    }
   },
   "IMP-SPECT": {
-   "portrait": "IMP/KAS/KAS.jpg",
+   "portrait": "MINIS/kill-teams/spectre-squad.jpg",
    "operatives": {
     "IMP-SPECT-SGT": "BOOKS/spectre-squad/veteran-sergeant.jpg",
     "IMP-SPECT-MED": "BOOKS/spectre-squad/field-medicae.jpg",
@@ -1165,7 +1165,7 @@
    }
   },
   "IMP-TEMPAQ": {
-   "portrait": "IMP/TEMPAQ/TEMPAQ.jpg",
+   "portrait": "MINIS/kill-teams/tempestus-aquilon.jpg",
    "operatives": {
     "IMP-TEMPAQ-TEMP": "MINIS/tempestus-aquilons/tempestor.jpg",
     "IMP-TEMPAQ-GRN": "MINIS/tempestus-aquilons/grenadier.jpg",
@@ -1178,7 +1178,7 @@
    }
   },
   "IMP-WS": {
-   "portrait": "IMP/SCT/SCT.jpg",
+   "portrait": "MINIS/kill-teams/wolf-scouts.jpg",
    "operatives": {
     "IMP-WS-LDR": "MINIS/wolf-scouts/pack-leader.jpg",
     "IMP-WS-FB": "MINIS/wolf-scouts/fangbearer.jpg",
