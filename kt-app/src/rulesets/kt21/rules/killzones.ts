@@ -14,7 +14,7 @@ export const KILLZONES: RuleSection[] = [
         key: 'kz-octarius',
         name: 'Octarius',
         text: [
-          'Ramshackle walls [Heavy|terrain-heavy] with [Light|terrain-light], [traversable|terrain-traversable] battlements, platform a [Vantage Point|terrain-vantage]; doors and hatches can be moved through. Barricades light, traversable. Oil pump heavy, platform a vantage point, tap [Insignificant|terrain-insignificant].',
+          'Ramshackle walls [Heavy|terrain-heavy], with [Light|terrain-light], [Traversable|terrain-traversable] battlements; platform a [Vantage Point|terrain-vantage]. Barricades Light, Traversable. Oil pump Heavy, platform a Vantage Point. Doors and hatches: agree before the battle whether operatives can move through them (the book doesn\'t say).',
           'Scrap piles are [Light|terrain-light] and can\'t be climbed. Within {triangle|1"} of one: Scramble Over (1AP, a [Move|action-move] that may cross but not end in [engagement range]) or Charge Over (1AP, a [Charge|action-charge]; [Dash|action-dash] still allowed), moving as if [FLY|rule-fly] with unlimited Movement, over no other terrain, to end within {triangle|1"} of the pile. Not from within [engagement range].',
         ],
       },
@@ -22,33 +22,45 @@ export const KILLZONES: RuleSection[] = [
         key: 'kz-chalnath',
         name: 'Chalnath',
         text: [
-          'Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.',
+          'Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Punishing Vantage Point|kr-punishing]; ruined walls Heavy; doors and hatches can be moved through.',
         ],
       },
       {
         key: 'kz-nachmund',
         name: 'Nachmund',
         text: [
-          'Furnace [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]; regulator heavy, platform a vantage point with [Light|terrain-light] railings; crane, reservoirs, smog stacks heavy; pipes and vents light, [traversable|terrain-traversable].',
-          'Exhaust vents: smoke {circle|2"} from their centre, unlimited height, hides what is beyond; inside it an operative is in [cover]. Close Vent (1AP, within {triangle|1"}, not within [engagement range]) stops it.',
+          'Furnace [Heavy|terrain-heavy], its top a [Vantage Point|terrain-vantage], its ladders Heavy and [Scalable|terrain-scalable]. Regulator Heavy, its platform a Vantage Point. Ramparts on both are [Light|terrain-light] and [Traversable|terrain-traversable]. Crane, reservoirs and smog stacks Heavy; pipes and vents Light and Traversable.',
+          'Exhaust vents: smoke reaches {circle|2"} out from the vent, with no limit upwards. An operative is not [visible] if a cover line goes into the smoke and out again; inside it, it is in [cover]. Close Vent (1AP, within {triangle|1"}, not within [engagement range]) stops it for the rest of the battle.',
+          'Smog stacks: at the start of each Turning Point, a stack that isn\'t smoking starts on a 5+. Operatives within {square|3"} of a smoking stack have 1 less DF. Shut Off Stack (1AP, within {triangle|1"}, not within engagement range) stops it for the rest of the battle.',
+          'Ground hatches: operatives can move across them as if they weren\'t there, but can\'t be set up on them or end a move on them.',
+          'The power relay substation is Light and Traversable. Salvage Power Core (1AP, within {triangle|1"} of its power cores, not within engagement range): roll a D6. On a 3+ you gain 1 CP, and that substation has no more to give.',
         ],
       },
       {
         key: 'kz-moroch',
         name: 'Moroch',
         text: [
-          'All [Heavy|terrain-heavy] but handrails and the antenna console ([Insignificant|terrain-insignificant]); roofs and platforms are [Vantage Points|terrain-vantage]; hab-bunker doors can be moved through. Landing pad is Low: climbing on or dropping off counts as {circle|2"}.',
+          'Everything here is [Heavy|terrain-heavy] unless a line below says otherwise.',
+          '**Landing pad:** its roof is a [Vantage Point|terrain-vantage]. Climbing on or dropping off counts as {circle|2"}. Its steps are [Light|terrain-light], and climbing them costs no height; their handrails are [Insignificant|terrain-insignificant].',
+          '**Hab-bunker:** its roof is a Vantage Point. Agree before the battle whether operatives can move through its doors (the book doesn\'t say).',
+          '**Auspex shrine:** its base is Insignificant, and its pipe is Light and [Traversable|terrain-traversable].',
+          '**Vox-antenna:** its platform is a Vantage Point that holds only one operative. Its ladder is Heavy and [Scalable|terrain-scalable], and its handrails are Insignificant.',
+          '**Stockades:** climbing over one costs 2{circle|2"} ({circle|2"} up and {circle|2"} down). They don\'t [obscure|obscured] if the base of the shooter or of the target is higher than their top. They are [Defendable|kr-defendable].',
         ],
       },
       {
         key: 'kz-bheta-decima',
         name: 'Bheta-Decima',
         text: [
-          'Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle|2"} of a hazardous area.',
-          'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
+          '**Hazardous area:** no part of an operative\'s base can touch it. An operative with [FLY|rule-fly] can cross it, also with two moves together (such as a [Dash|action-dash] and a [Normal Move|action-move]), but its base can\'t touch it at the start or at the end.',
+          '**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {triangle|1"} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed.',
+          '**Furnace:** its roof is a Vantage Point, the battlements on the roof are [Light|terrain-light] and [Traversable|terrain-traversable], and all the rest is Heavy and [Scalable|terrain-scalable]. An operative can move up or down through the roof as through a gantry floor, but not through the battlements. From a gantry floor it can start a climb to the roof as it would to a gantry; from the killzone floor it must climb the furnace itself.',
+          'Restricted line of sight, both on the killzone floor: the target is [obscured] if a cover line crosses 2{circle|2"} of a hazardous area.',
+          'Between a [Vantage Point|terrain-vantage] and the killzone floor: the target is obscured if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
           'Vantage Point to Vantage Point: neither applies.',
           'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle|2"} of it.',
           'Barricades can be set up on [Vantage Points|terrain-vantage] here.',
+          'On this killzone\'s mission maps, objective markers on terrain go on its Vantage Points, not underneath them.',
         ],
       },
       {
@@ -68,19 +80,31 @@ export const KILLZONES: RuleSection[] = [
     kind: 'table',
     intro: 'Traits for your own killzones (White Dwarf 478); agree them before the battle. Your operatives control a part while within {triangle|1"} of it with the greater total APL.',
     items: [
-      { key: 'kr-volatile', name: 'Volatile', text: ['Shots at operatives within a set distance of it gain [Lethal 5+|rule-lethal] (Lethal x improves by 1).'] },
+      {
+        key: 'kr-volatile',
+        name: 'Volatile',
+        text: [
+          'Before the battle, agree a distance from it, such as {triangle|1"} for a barrel or up to {square|3"} for machinery. A shooting attack against an operative within that distance gains [Lethal 5+|rule-lethal]. If the weapon already has Lethal x, x improves by 1 instead (5+ becomes 4+).',
+        ],
+      },
       {
         key: 'kr-punishing',
         name: 'Punishing Vantage',
         text: [
-          'A [Vantage Point|terrain-vantage]. Shooting from it at a target not in [cover]: retain one attack dice as a normal hit without rolling. On it, in cover and 2{circle|2"} higher than the shooter: one extra cover save.',
+          'It is a [Vantage Point|terrain-vantage]. When an operative on it shoots at a target that is not in [cover], it can retain one attack dice as a normal hit without rolling it. When an operative on it is shot at while in cover and at least 2{circle|2"} higher than the shooter, it can retain one extra dice as a normal save from cover.',
         ],
       },
       { key: 'kr-inaccessible', name: 'Inaccessible', text: ['No set-up on it; no moving over or through it without [FLY|rule-fly].'] },
       { key: 'kr-dense', name: 'Dense', text: ['A cover line crossing two or more makes the target [obscured].'] },
       { key: 'kr-inspiring', name: 'Inspiring', text: ['Within {triangle|1"} of it: ignore each lost wound on a 5+.'] },
       { key: 'kr-fortified', name: 'Fortified', text: ['In [cover] from it: re-roll one defence dice.'] },
-      { key: 'kr-protection', name: 'Protection', text: ['Protected by it: 4+ [invulnerable save|rule-invuln] against shooting.'] },
+      {
+        key: 'kr-protection',
+        name: 'Protection',
+        text: [
+          'Before the battle, agree which area it protects: standing on it, or being within a set distance, such as {square|3"}. An operative in that area has a 4+ [invulnerable save|rule-invuln] against shooting.',
+        ],
+      },
       { key: 'kr-smoke-haze', name: 'Smoke Haze', text: ['Smoke {circle|2"} around it, unlimited height: [obscured] if every cover line crosses smoke.'] },
       { key: 'kr-noxious', name: 'Noxious', text: ['Within {square|3"} of it: [injured] (loses {circle|2"} Movement only if activated within {square|3"}).'] },
       {
@@ -93,9 +117,17 @@ export const KILLZONES: RuleSection[] = [
       {
         key: 'kr-dangerous',
         name: 'Dangerous',
-        text: ['First time in an activation it is activated or moves within {triangle|1"} of it: roll D6, 3-4 one mortal wound, 5-6 three.'],
+        text: [
+          'When an operative is activated within {triangle|1"} of this terrain, or moves within {triangle|1"} of it, roll a D6: 1-2 nothing, 3-4 it suffers 1 mortal wound, 5-6 it suffers 3. Roll only once in each activation.',
+        ],
       },
-      { key: 'kr-gun-emplacement', name: 'Gun Emplacement', text: ['In it and not moving this activation: re-roll one attack dice when shooting.'] },
+      {
+        key: 'kr-gun-emplacement',
+        name: 'Gun Emplacement',
+        text: [
+          'Before the battle, agree which area counts as in it. When an operative in it makes a shooting attack ([Overwatch|action-overwatch] included), it can re-roll one attack dice if it hasn\'t moved and won\'t move in the current activation.',
+        ],
+      },
       {
         key: 'kr-defendable',
         name: 'Defendable',
@@ -103,7 +135,7 @@ export const KILLZONES: RuleSection[] = [
       },
       { key: 'kr-ingress', name: 'Ingress / Door', text: ['Move through it as if it weren\'t there.'] },
       { key: 'kr-strategic', name: 'Strategic', text: ['Control it: +1 CP when generating Command Points.'] },
-      { key: 'kr-scalable', name: 'Scalable', text: ['As [Scalable|terrain-scalable].'] },
+      { key: 'kr-scalable', name: 'Scalable', text: ['As the [Scalable|terrain-scalable] rule under Terrain.'] },
     ],
   },
 ];
