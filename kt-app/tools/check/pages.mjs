@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { checkOut, cli, say, scratch } from './common.mjs';
-import { pictureDiff } from './picture.mjs';
+import { compareTakes, pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { diff, dump } from './store.mjs';
 
@@ -16,16 +16,34 @@ import { diff, dump } from './store.mjs';
 export const level = (html) => html.replace(/(\bassets\/[\w.]+)-[\w-]{8}\.(js|css)\b/g, '$1-*.$2');
 
 /**
- * The most points of a whole page that may be called noise of the drawing: those that differ on the first take alone, by
- * however much, and those that differ on every take by no more than 1 of 255. The real site differs from itself by faint
- * points: in the comparisons of older packages at most 321 a page, all by 1.
+ * The most points of a whole page that may differ on every take, by no more than 1 of 255, and still be called noise of the
+ * drawing (`faint`). The real site differs from itself by faint points: in the comparisons of older packages at most 321 a
+ * page, all by 1. Any other point is noise only when the older build itself was seen to draw it that way (see `compareTakes`).
  */
 export const NOISE = 500;
 
 /**
- * 0: everything was looked at and nothing differs but what stands under `noise` and `notes`: read both. A real change by 1 of
- * 255 on at most NOISE points, such as a small icon, is under `noise` too. 1: something differs. 2: something could not be
- * looked at, whatever else was found.
+ * The strongest flash, of 255, that is still noise when it is gone on another take. Measured on 26 Dec 2026 on the twelve
+ * pages of the real site's noise list: at most 19 between any two takes, 17 as a flash. In five later runs one spot differed
+ * by 23, drawn both ways by the older build, where this limit plays no part. The release check of 26 Dec 2026 saw 32 on the
+ * Space Marines page at every size tried. The limit stays 24 all the same, because a higher one lets more real changes pass,
+ * and the second look at the older build explained those 32 whenever it was made.
+ */
+export const FLASH = 24;
+
+/**
+ * The most points of one page, changed and flashing together, for which the older build is looked at again; more is a
+ * difference at once. Twice the most noise seen on one page, `main` against `main`, on 26 Dec 2026: 311,768 points on
+ * `faction.html?fa=IMP` at 390x844 (also seen: 187,827 on `killteam.html?fa=IMP&kt=SM` at 3440 wide, 171,012 on
+ * `app/index.html#kt18/faction/SPEC` at 1366x1024). It only decides whether the older build is looked at again, so a high number hides nothing.
+ */
+export const LARGE = 623_536;
+
+/**
+ * 0: everything was looked at and nothing differs but what stands under `noise` and `notes`: read both. `noise` also holds a
+ * lasting change by 1 of 255 on at most NOISE points (`faint: true`, such as a small icon), a flash of up to FLASH of 255
+ * that was gone on another take (on any number of points), and a lasting change of up to STRONG (picture.mjs) that the older
+ * build drew at some time itself. 1: something differs. 2: something could not be looked at, whatever else was found.
  */
 export const exitCode = (report) => (report.errors.length ? 2 : report.differences.length ? 1 : 0);
 
@@ -47,11 +65,11 @@ async function visit(page, base, at, quiet) {
   await page.scrollThrough();
   await page.quiet(quiet);
   const own = (text) => text.replaceAll(base, '');
-  const [text, html, unseen] = await page.read(() => [document.body.innerText, document.documentElement.outerHTML, [...document.images].filter((i) => i.checkVisibility() && i.getClientRects().length && !(i.complete && i.naturalWidth)).map((i) => i.currentSrc || i.src)]);
+  const [text, html, unseen, fields] = await page.read(() => [document.body.innerText, document.documentElement.outerHTML, [...document.images].filter((i) => i.checkVisibility() && i.getClientRects().length && !(i.complete && i.naturalWidth)).map((i) => i.currentSrc || i.src), JSON.stringify([...document.querySelectorAll('input, select, textarea')].map((e) => [e.checked, e.value]))]);
   if (!text.trim()) throw new Error('the page shows no text at all');
   // Errors and requests in the order of their names: which comes first is chance
   return {
-    where: own(page.at), text, html: level(own(html)), pictures: await page.wholePicture(), unseen: [...new Set(unseen.map(own))].sort(),
+    where: own(page.at), text, html: level(own(html)), fields, pictures: await page.wholePicture(), unseen: [...new Set(unseen.map(own))].sort(),
     errors: page.errors.map((e) => level(own(e))).sort(), outside: [...page.outside].sort(),
     refused: [...new Set([...page.requests.values()].filter((r) => r.status >= 400 || (r.failed && r.failed !== 'net::ERR_ABORTED')).map((r) => `${own(r.url)} ${r.status ?? r.failed}`))].sort(),
   };
@@ -65,6 +83,8 @@ const picturesDiff = (a, b) => {
   }
   return parts.length ? parts : undefined;
 };
+/** How high the whole page of a take is: a PNG says its height in bytes 20 to 23. */
+const highOf = (parts) => parts.reduce((n, { png }) => n + png.readUInt32BE(20), 0);
 const pointsOf = (parts) => parts.reduce((n, f) => n + (f.points ?? Infinity), 0);
 /** Differs by no more than 1 of 255 anywhere, on no more than NOISE points; a part of another size never does. */
 const faint = (parts) => parts.every((p) => !p.size && p.most <= 1) && pointsOf(parts) <= NOISE;
@@ -82,11 +102,11 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
   const folder = `${scratch(label)}/out/${out}`;
   const servers = [];
   const report = {
-    compared: { addresses: at.length, sizes: sizes.length, visits: 0, texts: 0, htmls: 0, pictures: 0, storedValues: 0, letters: 0 },
+    compared: { addresses: at.length, sizes: sizes.length, visits: 0, texts: 0, htmls: 0, pictures: 0, storedValues: 0, letters: 0, controls: 0 },
     // Each with its address, its window, its kind and a short piece of both sides
     differences: [],
-    // Pictures that differed in a few points at first (see NOISE) and were the same when taken again, and those marked `faint`:
-    // they still differ, but by no more than 1 of 255 (`first` then holds the words of a stronger first take)
+    // Pictures that differ only where the older build drew the newer one's colour too, or by a weak flash that was gone on another
+    // take, and those marked `faint`: a lasting change by no more than 1 of 255 on at most NOISE points
     noise: [],
     // What could not be looked at: the comparison is not complete while this holds anything
     errors: [],
@@ -147,22 +167,70 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
         const first = picturesDiff(x.pictures, y.pictures);
         report.compared.pictures += x.pictures.length;
         if (first) {
-          let [p, q, d] = [x, y, first];
-          for (let again = 0; d && again < 2; again++) { [p, q] = await look(); d = picturesDiff(p.pictures, q.pictures); }
-          const early = pointsOf(first);
-          const still = Boolean(d) && faint(d);
-          // The first take counts when it was large, also if the last one is faint: then its words and its pictures are kept
-          const keepFirst = !d || (still && early > NOISE);
-          for (const [side, v] of [['a', keepFirst ? x : p], ['b', keepFirst ? y : q]]) for (const { y: from, png } of v.pictures) save(`${file}-${side}${from ? `-from${from}` : ''}.png`, png);
-          const files = { a: `${file}-a.png`, b: `${file}-b.png` };
-          if (d && !still) differ('picture', { ...files, what: describe(d) });
-          else if (early > NOISE) differ('picture, the first time only', { ...files, what: describe(first) });
-          else if (still) {
-            const points = pointsOf(d);
-            const strong = first.some((part) => part.size || part.most > 1) ? describe(first) : undefined;
-            told.push(`faint drawing noise (${points} points by 1 of 255, still there when taken again)${strong ? `, and on the first take ${strong}` : ''}`);
-            report.noise.push({ ...label, faint: true, points, ...files, what: describe(d), ...(strong ? { first: strong } : {}) });
-          } else { told.push(`drawing noise (${early} points, gone when taken again)`); report.noise.push({ ...label, points: early, ...files, what: describe(first) }); }
+          // All takes are kept: as[k] and bs[k] are the parts of take k of each side, control the parts of more looks at the older build
+          const [as, bs, control] = [[x.pictures], [y.pictures], []];
+          for (let d = first, again = 0; d && again < 2; again++) { const [p, q] = await look(); as.push(p.pictures); bs.push(q.pictures); d = picturesDiff(p.pictures, q.pictures); }
+          // Part by part, one after the other: a long page holds many millions of points
+          const judge = () => {
+            const all = [];
+            for (let i = 0; i < Math.max(...[...as, ...bs].map((t) => t.length)); i++) {
+              const from = i * 4000;
+              const [l, r] = [as.at(-1)[i], bs.at(-1)[i]];
+              if (!l !== !r) { all.push({ from, change: { size: `one page is longer: ${highOf(as.at(-1))} against ${highOf(bs.at(-1))} high` } }); continue; }
+              const unlike = bs.flatMap((t, k) => (!t[i] !== !r ? [k + 1] : []));
+              if (unlike.length) { all.push({ from, flash: { take: unlike[0], takes: unlike, size: 'one page is longer' } }); continue; }
+              if (!r) continue;
+              const [older, newer] = [[...as, ...control].filter((t) => t[i]).map((t) => t[i].png), bs.map((t) => t[i].png)];
+              if ([...older, ...newer].every((v) => v.equals(older[0]))) continue;
+              all.push({ from, ...compareTakes(older, newer, as.filter((t) => t[i]).length) });
+            }
+            const of = (k) => all.filter((o) => o[k]).map((o) => ({ from: o.from, ...o[k] }));
+            return { change: of('change'), flash: of('flash'), seen: of('seen') };
+          };
+          // The control, the older build against itself: two new pages at its address, in storage of their own, each visited as
+          // often as the sides were taken, so that a choice the browser makes anew, also only on a later visit, has a chance to
+          // show. A look counts only when it is the same page as the first one: address, text, HTML and what the fields hold.
+          // Otherwise a newer build that lost a setting would pass as noise
+          const strong = (f) => Boolean(f.size) || f.most > FLASH;
+          const same = ['where', 'text', 'html'].every((k) => x[k] === y[k]);
+          let j = judge();
+          const needed = () => { const c = [...j.change, ...j.flash]; return same && !c.some((f) => f.size) && pointsOf(c) <= LARGE && ((j.change.length && !faint(j.change)) || j.flash.some(strong)); };
+          let rounds = 0;
+          for (; rounds < 3 && needed(); j = judge()) {
+            rounds++; report.compared.controls++;
+            const opened = [];
+            try {
+              for (const g of await Promise.allSettled([0, 1].map(async () => {
+                const context = await browser.newContext(); opened.push(context);
+                const page = await browser.page({ context });
+                if (before) await page.before(before);
+                await page.bypassWorker(bypass);
+                await page.size(w.width, w.height, w);
+                const looks = [];
+                for (let v = 0; v < as.length; v++) looks.push(await visit(page, bases[0], address, quiet));
+                return looks;
+              }))) {
+                if (g.status === 'rejected') { if (/^Edge|closed or crashed/.test(g.reason.message)) throw g.reason; say(`${address} at ${w.name}: a control could not be taken: ${g.reason.message}`); }
+                else for (const look of g.value) if (['where', 'text', 'html', 'fields'].every((k) => look[k] === x[k])) control.push(look.pictures);
+              }
+            } finally { for (const c of opened) await browser.closeContext(c).catch((e) => say(`A context of the control was not closed: ${e.message}`)); }
+          }
+          const pics = (k) => { for (const [side, v] of [['a', as.at(k)], ['b', bs.at(k)]]) for (const { y: from, png } of v) save(`${file}-${side}${from ? `-from${from}` : ''}.png`, png); return { a: `${file}-a.png`, b: `${file}-b.png` }; };
+          const loud = j.flash.filter(strong);
+          if (j.change.length && !faint(j.change)) differ('picture', { ...pics(-1), what: describe(j.change), noisePoints: pointsOf(j.seen) });
+          else if (loud.length) {
+            const worst = loud.reduce((p, q) => (q.size || (!p.size && q.most > p.most) ? q : p));
+            const takes = new Set(loud.flatMap((f) => (f.size ? f.takes : f.each.flatMap((m, k) => (m > FLASH ? [k + 1] : [])))));
+            differ(takes.size === 1 && takes.has(1) ? 'picture, the first time only' : 'picture, not every time', { ...pics(worst.take - 1), what: describe(loud) });
+          } else if (j.change.length) { const points = pointsOf(j.change); told.push(`faint drawing noise (${points} points by 1 of 255, still there when taken again)`); report.noise.push({ ...label, faint: true, points, ...pics(-1), what: describe(j.change) }); }
+          else {
+            const all = [...j.seen, ...j.flash];
+            const [points, most] = [pointsOf(all), Math.max(0, ...all.map((f) => f.most))];
+            told.push(`drawing noise (${points} points by up to ${most} of 255, ${j.flash.length ? 'some of them gone on another take' : 'drawn both ways by the older build'})`);
+            // The saved pair is the take on which the two sides differ most, so that the pictures show what the entry counts
+            const rank = as.map((p, k) => (picturesDiff(p, bs[k]) ?? []).reduce((n, f) => Math.max(n, (f.size ? 256 : f.most) * 1e9) + (f.points ?? 0), 0));
+            report.noise.push({ ...label, points, most, control: rounds, ...pics(rank.indexOf(Math.max(...rank))), what: describe(all) || 'a part that only some takes of the older build have' });
+          }
         }
       } catch (e) {
         report.errors.push({ ...label, error: e.message });

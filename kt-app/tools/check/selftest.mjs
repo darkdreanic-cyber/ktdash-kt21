@@ -10,13 +10,14 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createServer, get } from 'node:http';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
-import { NOISE, comparePages, exitCode, level } from './pages.mjs';
-import { pictureDiff } from './picture.mjs';
-import { serve } from './serve.mjs';
+import { LARGE, NOISE, comparePages, exitCode, level } from './pages.mjs';
+import { compareTakes, pictureDiff } from './picture.mjs';
+import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { diff, dump } from './store.mjs';
 import { measureTargets } from './targets.mjs';
@@ -60,7 +61,7 @@ const PLAIN = '<!doctype html><meta name="viewport" content="width=device-width"
 const MOVING = `${PLAIN}<style>@keyframes go { from { transform: translateX(0) } to { transform: translateX(150px) } } #t { animation: go 1s linear infinite alternate }</style><button id="t">Moving</button>`;
 // Another button takes its place as soon as a finger comes down
 const SWAP = `${PLAIN}<button id="t" style="width:200px;height:60px">First</button><script>document.querySelector('#t').addEventListener('pointerdown', (e) => { const u = document.createElement('button'); u.textContent = 'Other'; u.style.cssText = 'width:200px;height:60px'; e.target.replaceWith(u); })</script>`;
-const DEAD = `${PLAIN}<button id="t" disabled style="width:200px;height:60px">Off</button><p><a id="away" href="two.html" style="display:inline-block;height:60px">Away</a></p>`;
+const DEAD = `${PLAIN}<button id="t" disabled style="width:200px;height:60px">Off</button><button id="wipe" style="width:200px;height:60px" onclick="delete globalThis[Symbol.for('ktdash-check')]">Wipe</button><p><a id="away" href="two.html" style="display:inline-block;height:60px">Away</a></p>`;
 
 /** Writes the site, with changes: { file: [text, new text] } or { file: whole text } or { file: null }. */
 function build(folder, changes = {}) {
@@ -256,7 +257,7 @@ async function plainTools(folder, at) {
     assert.equal(copy.files, 2);
     assert.equal(readFileSync(`${at}/copy.tar`, 'utf8'), 'somebody else\'s file');
     // From the app's own repository HEAD is main, whatever branch was meant: refused, and nothing made
-    for (const commit of ['HEAD', 'head', '@', 'HEAD~1', 'head^', '@~2', 'HEAD@{0}']) await refuses(() => mainCopy(commit, `${at}/of-head`, { scratch: folder }), /is read in the main checkout, where it is main: give the branch's name or a commit/);
+    for (const commit of ['HEAD', 'head', '@', 'HEAD~1', 'head^', '@~2', 'HEAD@{0}', '@{0}']) await refuses(() => mainCopy(commit, `${at}/of-head`, { scratch: folder }), /is read in the main checkout, where it is main: give the branch's name or a commit/);
     assert(!existsSync(`${at}/of-head`));
     await refuses(() => mainCopy('HEAD', `${at}/copy`, { scratch: folder, repo }), /is not empty/);
     await refuses(() => mainCopy('HEAD', `${ROOT}/check-tools-copy`, { scratch: folder, repo }), /not inside the scratch folder/);
@@ -275,6 +276,61 @@ async function plainTools(folder, at) {
       }
     }
     await refuses(() => comparePages({ a: one, b: two, at: ['x'], sizes: ['390x844'], out: '..', scratch: folder }), /is not a name for --out/);
+  });
+
+  await check('picture.mjs: compareTakes names a change and a flash, and only calls noise what the older build drew itself', () => {
+    const chunk = (kind, data) => { const o = Buffer.alloc(12 + data.length); o.writeUInt32BE(data.length, 0); o.write(kind, 4, 'latin1'); data.copy(o, 8); o.writeUInt32BE(crc32(o.subarray(4, 8 + data.length)), 8 + data.length); return o; };
+    // A picture 8 wide, of one ground, with the points named painted: [x, y, colour]
+    const png = (painted = [], height = 8) => {
+      const head = Buffer.alloc(13);
+      head.writeUInt32BE(8, 0);
+      head.writeUInt32BE(height, 4);
+      [head[8], head[9]] = [8, 2];
+      const raw = Buffer.alloc((8 * 3 + 1) * height, 0);
+      for (const [x, y, colour] of painted) raw.writeUIntBE(colour, y * 25 + 1 + x * 3, 3);
+      return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+    };
+    const [X, Y, Z, RED] = [0x204060, 0x2c4c6c, 0x305070, 0xff0000];
+    const one = (colour) => png([[1, 1, colour]]);
+    const judge = (a, b) => compareTakes(a, b);
+    const keys = (r) => Object.keys(r).sort();
+    assert.deepEqual(keys(judge([one(X), one(Y)], [one(Y), one(X)])), ['seen']);
+    assert.deepEqual(keys(judge([one(X), one(X), one(X)], [one(Y), one(Y), one(Y)])), ['change']);
+    assert.deepEqual(keys(judge([one(X), one(X), one(X), one(Y)], [one(Y), one(Y), one(Y)])), ['seen']);
+    const two = (first, second) => png([[1, 1, first], [5, 5, second]]);
+    assert.deepEqual(keys(judge([two(X, X), two(Y, Y)], [two(X, Y), two(Y, X)])), ['seen']);
+    const third = judge([two(X, X), two(Y, Y)], [two(Z, X), two(Z, Y), two(Z, X)]);
+    assert.deepEqual([keys(third), third.change.points, third.change.box], [['change', 'seen'], 1, [1, 1, 1, 1]]);
+    const once = judge([one(X), one(Y)], [one(X), one(Z), one(Y)]);
+    assert.deepEqual([keys(once), once.flash.take, once.flash.points], [['flash'], 2, 1]);
+    const gone = judge([one(X), one(X), one(X)], [one(RED), one(RED), one(X)]);
+    assert.deepEqual([keys(gone), gone.flash.each.map((m) => m > 24)], [['flash'], [true, true, false]]);
+    const both = judge([one(X), one(X), one(X)], [one(RED), one(X + 1), one(X + 1)]);
+    assert.deepEqual([keys(both), both.change.most, both.flash.take], [['change', 'flash'], 1, 1]);
+    const tall = png([], 9);
+    assert.match(judge([png(), png()], [tall, tall]).change.size, /8x8 against 8x9/);
+    assert.deepEqual(judge([png(), png()], [tall, png()]).flash, { take: 1, takes: [1], size: '8x8 against 8x9' });
+    assert.deepEqual(judge([png(), png()], [tall, tall, png()]).flash.takes, [1, 2]);
+    // Three colours at one point, as some pages draw: all of them the older build's own, then one it never drew
+    assert.deepEqual(keys(judge([one(X), one(Y), one(Z)], [one(Z), one(X), one(Y)])), ['seen']);
+    const fourth = judge([one(X), one(Y), one(Z)], [one(RED), one(RED), one(RED)]);
+    assert.deepEqual([keys(fourth), fourth.change.points], [['change'], 1]);
+    // A lasting fault of the newer build that the older one showed on its first take only is a change, not noise: the older build's
+    // own last take (its takes, not the control's) and the newer one's are further apart than STRONG
+    const lasting = judge([one(RED), one(X), one(X)], [one(RED), one(RED), one(RED)]);
+    assert.deepEqual([keys(lasting), lasting.change.points, lasting.change.most], [['change'], 1, 223]);
+    assert.deepEqual(keys(judge([one(Y), one(X), one(X)], [one(Y), one(Y), one(Y)])), ['seen']);
+    assert.deepEqual(keys(judge([one(RED), one(X), one(X)], [one(X), one(X), one(X)])), ['seen']);
+    assert.deepEqual(keys(compareTakes([one(RED), one(X), one(X), one(RED)], [one(RED), one(RED), one(RED)], 3)), ['change']);
+    assert.deepEqual(keys(judge([one(RED), one(X), one(X)], [one(X), one(RED), one(RED)])), ['change']);
+    // The same when the fault makes the page longer or shorter, although the older build had the newer one's height on its first
+    // take; also when the newer build had another height on a take of its own. Both heights are named
+    assert.match(judge([tall, png(), png()], [tall, tall, tall]).change.size, /8x8 against 8x9/);
+    assert.match(judge([png(), tall, tall], [png(), png(), png()]).change.size, /8x9 against 8x8/);
+    assert.match(judge([png(), png(), png()], [png(), tall, tall]).change.size, /8x8 against 8x9/);
+    assert.deepEqual(keys(judge([tall, two(X, X), two(Y, Y)], [two(Y, Y), two(X, X), two(X, X)])), ['seen']);
+    const at = (red) => judge([one(X + red * 0x10000), one(X), one(X)], [one(X + red * 0x10000), one(X + red * 0x10000), one(X + red * 0x10000)]);
+    assert.deepEqual([keys(at(40)), keys(at(41))], [['seen'], ['change']]);
   });
 
   await check('store.mjs: diff names every difference by its path, and hides only what it is told to', () => {
@@ -579,7 +635,7 @@ async function pages(folder, at) {
       ['one stored value', { 'app/assets/index-AAAA_aaa.js': ["'large'", "'small'"] }, ['stored data: localStorage/settings/size'], (r) => assert.deepEqual([r.differences[0].a, r.differences[0].b], ['"large"', '"small"'])],
       ['one extra key', { 'extra.js': "localStorage.setItem('more', '1')" }, ['stored data: localStorage/more']],
       ['a page one point longer', { 'app/long.css': ['8200px', '8201px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /^the part from 8000 down: 390x200 against 390x201$/), 'long.html'],
-      ['a page shorter by a whole picture', { 'app/long.css': ['8200px', '7990px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /the part from 8000 down: one page is longer$/), 'long.html'],
+      ['a page shorter by a whole picture', { 'app/long.css': ['8200px', '7990px'] }, ['picture: long.html'], (r) => assert.match(r.differences[0].what, /the part from 8000 down: one page is longer: 8200 against 7990 high$/), 'long.html'],
       ['one point at the end of a long page, as faint noise', { 'app/long.css': ['#204060', '#214060'] }, [], (r) => assert.match(r.noise[0].what, /^the part from 8000 down: 1 points differ in the box 100,100,100,100, by up to 1 of 255$/), 'long.html'],
       ['a page that sends the visitor on', { 'two.html': ['</body>', "<script>location.replace('long.html')</script></body>"] }, ['address: two.html', 'text: two.html', 'html: two.html', 'picture: two.html'], (r) => assert.deepEqual([r.differences[0].a, r.differences[0].b], ['two.html', 'long.html']), 'two.html'],
       ['a picture that does not load', { 'low.svg': 'this is no picture' }, ['picture that did not load: index.html', 'picture: index.html'], (r) => assert.equal(r.differences[0].b, 'low.svg')],
@@ -606,7 +662,7 @@ async function pages(folder, at) {
       const r = await comparePages({ a, b, at: ['index.html'], sizes: ['390x844'], scratch: folder, browser });
       assert.deepEqual([r.differences, r.errors], [[], []]);
     });
-    await check('pages.mjs: a picture that differs only the first time: a few points are noise and said so, many are a difference, and it is retaken twice, not more', async () => {
+    await check('pages.mjs: a picture that differs only the first time: a strong one is a difference, few points or many, and it is retaken twice, not more', async () => {
       // Red on the first visits only, counted in what the page stores
       const red = (rule, visits) => ({ 'extra.js': `localStorage.n = Number(localStorage.n ?? 0) + 1; if (localStorage.n <= ${visits}) document.styleSheets[0].insertRule('${rule}', document.styleSheets[0].cssRules.length);` });
       const compared = async (...how) => {
@@ -616,9 +672,9 @@ async function pages(folder, at) {
         try { return { r: await compare(red(...how)), line: lines.find((l) => l.startsWith('index.html at 390x844')) }; } finally { console.error = error; }
       };
       const few = await compared('#dot { background: #f00 }', 1);
-      assert.deepEqual([kinds(few.r), few.r.noise.length, few.r.noise[0].points], [['stored data: localStorage/n'], 1, 1]);
-      assert.match(few.line, /: drawing noise \(1 points, gone when taken again\)$/);
-      assert(existsSync(`${few.r.folder}/${few.r.noise[0].b}`), 'the picture was not saved');
+      assert.deepEqual([kinds(few.r), few.r.noise, exitCode(few.r)], [['picture, the first time only: index.html', 'stored data: localStorage/n'], [], 1]);
+      assert.match(few.line, /: picture, the first time only$/);
+      assert(existsSync(`${few.r.folder}/${few.r.differences[0].b}`), 'the picture was not saved');
       const many = await compared(`#dot { background: #f00; width: ${NOISE + 1}px; left: 0 }`, 1);
       assert.deepEqual([kinds(many.r), many.r.noise], [['picture, the first time only: index.html', 'stored data: localStorage/n'], []]);
       assert.match(many.line, /: picture, the first time only$/);
@@ -636,10 +692,9 @@ async function pages(folder, at) {
         try { return { r: await compare(changes), line: lines.find((l) => l.startsWith('index.html at 390x844')) }; } finally { console.error = error; }
       };
       const few = await compared(red('#dot { background: #f00 }'));
-      assert.deepEqual([kinds(few.r), few.r.noise.length, few.r.noise[0].faint, few.r.noise[0].points], [['stored data: localStorage/n'], 1, true, 1]);
-      assert.match(few.r.noise[0].first, /1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
-      assert.match(few.r.noise[0].what, /by up to 1 of 255/);
-      assert.match(few.line, /: faint drawing noise \(1 points by 1 of 255, still there when taken again\), and on the first take .*by up to \d{2,3} of 255$/);
+      assert.deepEqual([kinds(few.r), few.r.noise], [['picture, the first time only: index.html', 'stored data: localStorage/n'], []]);
+      assert.match(few.r.differences[0].what, /1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+      assert.match(few.line, /: picture, the first time only$/);
       const many = await compared(red(`#dot { background: #f00; width: 250px; height: 3px; left: 0 }`));
       assert.deepEqual([kinds(many.r), many.r.noise], [['picture, the first time only: index.html', 'stored data: localStorage/n'], []]);
       const [one, two] = [many.r.differences[0].a, many.r.differences[0].b].map((f) => readFileSync(`${many.r.folder}/${f}`));
@@ -650,6 +705,138 @@ async function pages(folder, at) {
       const held = { 'extra.js': "document.body.setAttribute('data-at', location.href)" };
       const r = await compare(held, { a: build(`${at}/pages/held`, held) });
       assert.deepEqual([r.differences, r.errors], [[], []]);
+    });
+    // Noise: a box of 150x140 in one of two colours 12 steps apart, by odd and even visits. Painted by a rule, so the HTML stays
+    // the same and a control can be made. Side b begins with the other colour, so the two sides differ on every take
+    const count1 = 'localStorage.n = Number(localStorage.n ?? 0) + 1;';
+    const paint = (rule) => `document.styleSheets[0].insertRule(${JSON.stringify(rule)}, document.styleSheets[0].cssRules.length);`;
+    const block = (colour, top = 450, width = 150, height = 140, pseudo = 'before') => `body::${pseudo} { content: ''; position: absolute; left: 0; top: ${top}px; width: ${width}px; height: ${height}px; background: ${colour} }`;
+    const [X, Y] = ['#204060', '#2c4c6c'];
+    const noisy = (flip) => `${count1} if ((localStorage.n % 2 === 1) !== ${flip}) { ${paint(block(X))} } else { ${paint(block(Y))} }`;
+    const both = (more = {}, extra = '') => [{ 'extra.js': noisy(false) }, { 'extra.js': `${noisy(true)}${extra}`, ...more }];
+    const noised = async ([one, two], options = {}) => {
+      const lines = [];
+      const { error } = console;
+      console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+      try { return { r: await compare(two, { a: build(`${at}/pages/a${++n}`, one), ...options }), lines }; } finally { console.error = error; }
+    };
+    const pictures = (r) => r.differences.filter((d) => /^picture($|,)/.test(d.kind));
+    const boxOf = (what) => what.match(/box (\d+),(\d+),(\d+),(\d+)/).slice(1).map(Number);
+    await check('pages.mjs: what the browser draws both ways is noise, not faint, and no difference', async () => {
+      const { r, lines } = await noised(both());
+      assert.deepEqual([kinds(r), r.noise.length, r.noise[0].faint, r.noise[0].points, r.noise[0].most, exitCode(r)], [[], 1, undefined, 21000, 12, 0]);
+      assert.match(lines.join('\n'), /: drawing noise \(21000 points by up to 12 of 255, drawn both ways by the older build\)/);
+      assert(existsSync(`${r.folder}/${r.noise[0].a}`), 'the picture was not saved');
+    });
+    await check('pages.mjs: noise that only a second look at the older build explains', async () => {
+      // The older build draws X on its first five visits (three takes and the first visit of each of the control's two pages) and
+      // Y from then on; the newer one always Y. So one control round is enough only when each of its pages is visited again
+      const worker = { 'sw.js': '' };
+      const site = build(`${at}/pages/turn`, { ...worker, 'extra.js': '' });
+      let asked = 0;
+      const server = createServer((q, res) => {
+        const { status, file } = fileFor(site, q.url);
+        if (q.url.startsWith('/extra.js')) { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(paint(block(++asked <= 5 ? X : Y))); return; }
+        if (status !== 200) { res.writeHead(status); res.end(); return; }
+        res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'image/svg+xml' });
+        res.end(readFileSync(file));
+      });
+      await new Promise((done) => server.listen(0, '127.0.0.1', done));
+      try {
+        const r = await compare({ ...worker, 'extra.js': paint(block(Y)) }, { a: `http://127.0.0.1:${server.address().port}/` });
+        assert.deepEqual([kinds(r), r.errors, r.noise.length, exitCode(r)], [[], [], 1, 0]);
+        assert.deepEqual([r.noise[0].control, r.compared.controls], [1, 1], JSON.stringify(r.noise));
+        assert.deepEqual((await browser.send('Target.getBrowserContexts')).browserContextIds, [], 'a context of the control stayed open');
+        return `${r.noise[0].control} control round`;
+      } finally { server.closeAllConnections(); await new Promise((done) => server.close(done)); }
+    });
+    await check('pages.mjs: with the same noise on both sides, a real change is still named', async () => {
+      const word = await noised(both({ 'index.html': ['Seven', 'Eight'] }));
+      assert.deepEqual(kinds(word.r), ['text: index.html', 'html: index.html', 'picture: index.html']);
+      const drawing = await noised(both({ 'low.svg': ['</svg>', '<rect x="10" y="10" width="20" height="20" fill="#996633"/></svg>'] }));
+      assert.deepEqual(kinds(drawing.r), ['picture: index.html']);
+      assert(boxOf(pictures(drawing.r)[0].what)[1] > 1000, pictures(drawing.r)[0].what);
+      const button = await noised(both({ 'app/style.css': ['#204060 }', `#204060 } ${block('#111112', 700, 120, 44, 'after')}`] }));
+      assert.deepEqual(kinds(button.r), ['picture: index.html']);
+      assert.deepEqual(boxOf(pictures(button.r)[0].what), [0, 700, 119, 743]);
+      const moved = await noised(both({ 'app/style.css': ['#204060 }', '#204060 } img[alt=low] { position: relative; left: 1px }'] }));
+      assert.deepEqual(kinds(moved.r), ['picture: index.html']);
+      assert(boxOf(pictures(moved.r)[0].what)[1] > 1000, pictures(moved.r)[0].what);
+      const missing = await noised(both({ 'low.svg': null }));
+      assert(kinds(missing.r).includes('file that did not load: index.html') && pictures(missing.r).length === 1, kinds(missing.r).join('; '));
+      return `missing drawing: ${kinds(missing.r).join('; ')}`;
+    });
+    const red = (visit, rule = '#dot { background: #f00 }') => `if (Number(localStorage.n) === ${visit}) { ${paint(rule)} }`;
+    await check('pages.mjs: one red point on the second of three visits is named', async () => {
+      const { r } = await noised(both({}, red(2)));
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture, not every time: index.html'], 1]);
+      assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+    });
+    await check('pages.mjs: a lasting fault that the older build showed on its first visit only is a difference', async () => {
+      const [one, two] = both();
+      const { r } = await noised([{ 'extra.js': `${one['extra.js']} ${red(1)}` }, { 'extra.js': `${two['extra.js']} ${paint('#dot { background: #f00 }')}` }]);
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture: index.html'], 1]);
+      assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+    });
+    // The older build shows the newer one's height on its first visit only, so the takes differ and the last ones must decide
+    const bar = 'body { padding-bottom: 60px }';
+    for (const [name, older, newer] of [['longer', red(1, bar), paint(bar)], ['shorter', `if (Number(localStorage.n) > 1) { ${paint(bar)} }`, '']]) {
+      await check(`pages.mjs: a lasting fault that makes the page ${name}, with the older build like that on its first visit only, is a difference`, async () => {
+        const [one, two] = both();
+        const { r } = await noised([{ 'extra.js': `${one['extra.js']} ${older}` }, { 'extra.js': `${two['extra.js']} ${newer}` }]);
+        assert.deepEqual([kinds(r), exitCode(r)], [['picture: index.html'], 1]);
+        assert.match(r.differences[0].what, /: \d+x\d+ against \d+x\d+/);
+      });
+    }
+    await check('pages.mjs: a page longer by a whole part, lasting, names both heights', async () => {
+      const long = { 'long.html': ['</body>', '<script src="extra.js"></script></body>'] };
+      const { r } = await noised([{ ...long, 'extra.js': count1 }, { ...long, 'extra.js': `${count1} ${paint('#tall { height: 12200px }')}` }], { at: ['long.html'] });
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture: long.html'], 1]);
+      assert.match(r.differences[0].what, /one page is longer: \d+ against \d+ high/);
+    });
+    await check('pages.mjs: a weak flash on the first visit is noise, a strong one is a difference', async () => {
+      const flash = (colour) => `${count1} ${red(1, block(colour, 700, 120, 44, 'after'))}`;
+      const weak = await noised([{ 'extra.js': count1 }, { 'extra.js': flash('#1a1a1a') }]);
+      assert.deepEqual([kinds(weak.r), weak.r.noise.length, weak.r.noise[0].points, weak.r.noise[0].most, exitCode(weak.r)], [[], 1, 5280, 9, 0]);
+      assert.match(weak.lines.join('\n'), /: drawing noise \(5280 points by up to 9 of 255, some of them gone on another take\)/);
+      // The pictures saved for a noise entry are those of the take that differs most, here the second
+      const [one, two] = both();
+      const later = await noised([one, { 'extra.js': `${two['extra.js']} ${red(2, block('#232323', 700, 120, 44, 'after'))}` }]);
+      const saved = pictureDiff(...['a', 'b'].map((side) => readFileSync(`${later.r.folder}/${later.r.noise[0][side]}`)));
+      assert(exitCode(later.r) === 0 && saved.most > 12, `the saved pictures are not of the take that differs most: ${JSON.stringify(saved)}`);
+      const strong = await noised([{ 'extra.js': count1 }, { 'extra.js': flash('#393939') }]);
+      assert.deepEqual([kinds(strong.r), exitCode(strong.r)], [['picture, the first time only: index.html'], 1]);
+    });
+    await check('pages.mjs: a page longer by a whole part on the first visit only is a difference', async () => {
+      const tall = { 'long.html': ['</body>', '<script src="extra.js"></script></body>'] };
+      const { r } = await noised([{ ...tall, 'extra.js': count1 }, { ...tall, 'extra.js': `${count1} ${red(1, '#tall { height: 12200px }')}` }], { at: ['long.html'] });
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture, the first time only: long.html'], 1]);
+      assert.match(r.differences[0].what, /one page is longer/);
+    });
+    await check('pages.mjs: a part of another size on two takes of three is not "the first time only"', async () => {
+      const tall = { 'long.html': ['</body>', '<script src="extra.js"></script></body>'] };
+      const { r } = await noised([{ ...tall, 'extra.js': count1 }, { ...tall, 'extra.js': `${count1} if (localStorage.n <= 2) { ${paint('#tall { height: 12200px }')} }` }], { at: ['long.html'] });
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture, not every time: long.html'], 1]);
+    });
+    await check('pages.mjs: more points than LARGE are a difference at once, with no control', async () => {
+      const { r } = await noised(both({ 'app/style.css': ['#204060 }', `#204060 } ${block('#cc3300', 700, 300, Math.ceil(LARGE / 300) + 33, 'after')}`] }));
+      assert.deepEqual([kinds(r), r.compared.controls, exitCode(r)], [['picture: index.html'], 0, 1]);
+    });
+    // Two addresses; on two.html the builds are alike. On index.html the older build is drawn like the newer one only when it is
+    // fresh, and a fresh one differs in its HTML or in what a field holds: such a look is not "before"
+    const second = { 'two.html': ['</body>', '<script src="extra.js"></script></body>'] };
+    const colours = (rule) => `if (localStorage.n == 1) { ${paint(block(Y))} } else { ${rule} }`;
+    const refused = async (fresh, later, b) => {
+      const { r } = await noised([{ ...second, 'extra.js': `${count1} ${fresh} ${colours(`${paint(block(X))} ${later}`)}` }, { ...second, 'extra.js': `${count1} ${b} ${paint(block(Y))}` }], { at: ['two.html', 'index.html'] });
+      assert.deepEqual([kinds(r), r.compared.controls, exitCode(r)], [['picture: index.html'], 3, 1]);
+      assert.deepEqual((await browser.send('Target.getBrowserContexts')).browserContextIds, []);
+    };
+    await check('pages.mjs: a look at the older build with another HTML does not count', async () => {
+      const mark = "if (localStorage.n == 1) document.body.setAttribute('data-new', '');";
+      await refused(mark, '', mark);
+    });
+    await check('pages.mjs: a look at the older build with other things in its fields does not count', async () => {
+      await refused('', "const f = document.querySelector('#name'); if (f) f.value = 'a';", '');
     });
     await check('pages.mjs: when one side fails, the other is waited for, and the next address is compared as if nothing had happened', async () => {
       // On a, slow.html keeps changing and at last asks for done.txt; b does not have it at all
@@ -743,7 +930,14 @@ async function driver(folder, at) {
       assert.equal(off, undefined);
       assert(lines.includes('No click was seen on #t: not known whether it was hit. Look at the page.'), lines.join('\n'));
       await left();
-      await p.click('#away');
+      // A page that has lost the mark of click stands for another document, without a race
+      const [wiped, said] = await heard(() => p.click('#wipe'));
+      assert.equal(wiped, undefined);
+      assert.deepEqual(said, [`After the click on #wipe another document is there: ${server.address}off.html. Look whether it is the right one.`]);
+      await left();
+      // A real link: the words when they were read before the new document came, else the sentence that says it is there
+      const [word, after] = await heard(() => p.click('#away'));
+      assert(word === 'Away' ? !after.length : word === undefined && /^After the click on #away another document is there: (.*two\.html|not readable yet)\./.test(after.join()), `${word}: ${after.join()}`);
       await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
       await left();
       await browser.closeContext(p.context);
