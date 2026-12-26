@@ -11,7 +11,11 @@ export const TERRAIN: RuleSection[] = [
     items: [
       { key: 'terrain-heavy', name: 'Heavy', text: ['Provides [cover], is obscuring.'] },
       { key: 'terrain-light', name: 'Light', text: ['Provides [cover].'] },
-      { key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle|2"} to move through.'] },
+      {
+        key: 'terrain-traversable',
+        name: 'Traversable',
+        text: ['Costs {circle|2"} to cross, and you can\'t end on top of it. On terrain, operatives can end a move only on a [Vantage Point|terrain-vantage].'],
+      },
       { key: 'terrain-insignificant', name: 'Insignificant', text: ['No effects.'] },
       { key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
       {
@@ -22,7 +26,13 @@ export const TERRAIN: RuleSection[] = [
           'When you are shot at on it, its floor and the parts of it lower than you neither give cover nor obscure.',
         ],
       },
-      { key: 'terrain-climb', name: 'Climb', text: ['Within {triangle|1"} of climbable part of terrain. Round vertical distance UP to nearest {circle|2"}.'] },
+      {
+        key: 'terrain-climb',
+        name: 'Climb',
+        text: [
+          'Within {triangle|1"} of climbable part of terrain. Round vertical distance UP to nearest {circle|2"}, then add the distance across. You can\'t stop partway, but can [Dash|action-dash] during it.',
+        ],
+      },
       {
         key: 'terrain-scalable',
         name: 'Scalable',
@@ -35,13 +45,19 @@ export const TERRAIN: RuleSection[] = [
           'Within {triangle|1"} of the edge, landing no more than 3{circle|2"} lower. Round vertical distance DOWN to nearest {circle|2"}; can [Dash|action-dash] during it.',
         ],
       },
-      { key: 'terrain-jump', name: 'Jump', text: ['Between two terrain features up to {square|3"} apart horizontally and {circle|2"} vertically. No roll needed.'] },
+      {
+        key: 'terrain-jump',
+        name: 'Jump',
+        text: [
+          'From within {triangle|1"} of the edge, straight across a gap between two terrain features, up to {square|3"} horizontally and {circle|2"} vertically. Only the horizontal distance counts. No roll needed.',
+        ],
+      },
       {
         key: 'terrain-wall',
         name: 'Wall',
         addOn: 'itd',
         text: [
-          '[Heavy|terrain-heavy], but provides obscuring or [cover] only when the cover line crosses the end or corner of the wall.',
+          '[Heavy|terrain-heavy]. You can\'t see through it, and an operative can\'t be targeted if every cover line to it crosses a wall. Gives [cover] or obscures only where a cover line crosses its end or corner.',
           'Cannot be moved over or through, regardless of other rules. Measure around it, except to areas such as the killzone centre or drop zones.',
         ],
       },
@@ -49,13 +65,19 @@ export const TERRAIN: RuleSection[] = [
         key: 'terrain-hatchway',
         name: 'Hatchway',
         addOn: 'itd',
-        text: ['Is a [Wall|terrain-wall] when the hatch is closed.', 'Access point is [Accessible|terrain-accessible] when the hatch is open.'],
+        text: [
+          'Is a [Wall|terrain-wall] when the hatch is closed.',
+          'Starts the battle closed. When open, the access point is [Accessible|terrain-accessible], and the opened hatch itself still counts as a Wall.',
+        ],
       },
       {
         key: 'terrain-accessible',
         name: 'Accessible',
         addOn: 'itd',
-        text: ['Move through a [Wall|terrain-wall] up to {triangle|1"} adjacent.', 'Part of the base must move through the accessible feature.'],
+        text: [
+          'Move through the opening and up to {triangle|1"} of the [wall|terrain-wall] beside it. You can\'t end in the opening.',
+          'Part of the base must move through the accessible feature.',
+        ],
       },
     ],
   },
@@ -68,8 +90,15 @@ export const TERRAIN: RuleSection[] = [
     addOn: 'itd',
     intro: 'Changes for games in the Gallowdark killzone (Into the Dark). Its terrain, actions and changed weapon rules are also shown in their sections above.',
     items: [
-      { key: 'itd-tac-ops', name: 'Tac Ops to swap', text: ['Seize Ground for Seize Access Point, and Secure Vantage for Secure Unexplored Rooms.'] },
-      { key: 'itd-barricades', name: 'Barricades', text: ['Can be set up only in your territory, and must be {circle|2"} from access points and from other barricades.'] },
+      {
+        key: 'itd-tac-ops',
+        name: 'Tac Ops to swap',
+        text: [
+          'Core Book Tac Ops: don\'t use Seize Ground, Hold the Line, Sabotage or Vantage. If you can\'t fill your six, take the missing cards from one other of your own archetypes. Only in matched play, and only if you have no other, take them from any one other archetype.',
+          '[Critical Ops|critical-ops] cards: Seize Access Point replaces Seize Ground, and Secure Unexplored Rooms replaces Secure Vantage.',
+        ],
+      },
+      { key: 'itd-barricades', name: 'Barricades', text: ['In close quarters they are [set up by rules of their own|step-barricades].'] },
       { key: 'itd-shooting', name: 'Shooting', text: ['[Shooting past large operatives|itd-large-operatives] costs an attack dice.'] },
       {
         key: 'itd-modified',

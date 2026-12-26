@@ -7,7 +7,7 @@ const fireCone = (order: 'engage' | 'conceal', clear: string): Record<string, Ch
   [`cone-${order}`]: {
     short: 'Heavy terrain in the fire cone?',
     q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?',
-    help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target.',
+    help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target. Into the Dark: count a [wall|terrain-wall] only where the cone crosses its end or corner. If the whole cone crosses a wall, the target can\'t be shot.',
     answers: [{ label: 'No', next: clear }, { label: 'Yes', next: `far-${order}` }],
   },
   [`far-${order}`]: {

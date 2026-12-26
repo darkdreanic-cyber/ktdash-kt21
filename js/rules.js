@@ -6,6 +6,8 @@
  * the Turning Point Tactics and CYRAC map packs, "L.O.S. rules for humans" (BoldlyRolling), and
  * White Dwarf 476 (Sentries), 478 (Killzone Register) and 495 (Jungle Warfare). Where the sheet was
  * wrong, the line of sight check and the rules it leans on follow the Core Rules and update 2.1.
+ * The main rules and Into the Dark were held against the publisher's books line by line (WP-77): their
+ * conditions come from there, not from the sheets, and tests/kt21-rules-by-the-book.test.ts keeps them.
  *
  * Text markup: {tri} {circle} {square} {pent} are the range symbols, **bold** is bold, and
  * [text|key] (or [key] when the text is the key) links to the rule with that key: clicking it
@@ -29,12 +31,12 @@
 			note: 'For a first game you can leave out Tac Ops, equipment and scouting. All of it, in order: [Matched Play Sequence|sequence].',
 			items: [
 				{ key: 'first-goal', name: 'The goal', text: ['Have the most **victory points** after four [Turning Points|turning-points].', 'You score by doing what the mission asks, mostly holding [objective markers|objective-control], and your Tac Ops.'] },
-				{ key: 'first-turn', name: 'A Turning Point', text: ['**1.** Ready all operatives and roll for [initiative|phase-initiative].', '**2.** Both gain 1 CP, then use [Strategic Ploys|phase-strategy].', '**3.** Take turns [activating|phase-firefight] one operative until all have gone.'] },
-				{ key: 'first-activation', name: 'Your operative\'s turn', text: ['Choose its order, then spend its APL on different [actions].', '[Move|action-move] (1AP): up to its Move.', '[Dash|action-dash] (1AP): up to {square}.', '[Charge|action-charge] (1AP): Move +{circle} into an enemy, on Engage.', '[Shoot|action-shoot] (1AP): on Engage, no enemy within {tri}.', '[Fight|action-fight] (1AP): an enemy within {tri}.', '[Fall Back|action-fall-back] (2AP): away from an enemy.'] },
+				{ key: 'first-turn', name: 'A Turning Point', text: ['**1.** Ready all operatives and roll for [initiative|phase-initiative]. In the first Turning Point don\'t roll: the Attacker decides who goes first.', '**2.** Both gain 1 CP, then use [Strategic Ploys|phase-strategy].', '**3.** Take turns [activating|phase-firefight] one operative until all have gone.'] },
+				{ key: 'first-activation', name: 'Your operative\'s turn', text: ['Choose its order (in the first Turning Point it keeps the one it was set up with), then spend its APL on different [actions].', '[Move|action-move] (1AP): up to its Move.', '[Dash|action-dash] (1AP): up to {square}.', '[Charge|action-charge] (1AP): Move +{circle} into an enemy, on Engage.', '[Shoot|action-shoot] (1AP): on Engage, no enemy within {tri}.', '[Fight|action-fight] (1AP): an enemy within {tri}.', '[Fall Back|action-fall-back] (2AP): away from an enemy.'] },
 				{ key: 'first-order', name: 'Engage or Conceal?', text: ['[Engage|order-engage] to shoot or charge. It can be shot back at, even in cover.', '[Conceal|order-conceal] to move up or hide. It can\'t be shot in cover, but can\'t shoot or charge.'] },
 				{ key: 'first-target', name: 'Can I shoot them?', text: ['**1.** Can the shooter\'s head [see|visible] any part of the model? If not, no.', '**2.** Is one of yours within {tri} of it? Then no.', '**3.** Is there heavy terrain in between, near neither of you ([obscured])? Then no.', '**4.** Is it on Conceal **and** in [cover]? Then no.', 'Otherwise yes. Not sure? [Step through the check|line-of-sight].'] },
 				{ key: 'first-shoot', name: 'Shooting', text: ['**1.** Roll the weapon\'s A in dice. Its BS or more is a hit, a 6 is a critical hit.', '**2.** The defender rolls its DF in dice against its SV. In cover, one is a save without rolling.', '**3.** Each save cancels a hit; a critical hit takes a critical save or two normal ones.', '**4.** Hits that are left do damage: the first number of D, or the second for a critical hit.'] },
-				{ key: 'first-fight', name: 'Fighting', text: ['**1.** Both roll their melee weapon\'s A in dice against its WS.', '**2.** Attacker first, take turns using one hit: **strike** for damage, or **parry** one of theirs.', '**3.** Go on until all are used or one of the two is out.'] },
+				{ key: 'first-fight', name: 'Fighting', text: ['**1.** Both roll their melee weapon\'s A in dice against its WS.', '**2.** Attacker first, take turns using one hit: **strike** for damage, or **parry** one of theirs (only a critical hit can parry a critical hit).', '**3.** Go on until all are used or one of the two is out.'] },
 				{ key: 'first-forget', name: 'Easy to forget', text: ['Ploys cost CP, and you get CP every Turning Point: use them.', '[Command Re-roll|command-reroll]: 1 CP to re-roll one dice.', 'Below half its wounds an operative is [injured]: slower and a worse shot.', 'All of yours done, some of theirs not? You can [Overwatch|action-overwatch].'] }
 			]
 		},
@@ -46,26 +48,26 @@
 				{ key: 'step-killzone', name: 'Determine killzone' },
 				{ key: 'step-objectives', name: 'Set up objective markers' },
 				{ key: 'step-setup-killzone', name: 'Set up the killzone' },
-				{ key: 'step-drop-zone', name: 'Select drop zone', text: ['Roll off, winner decides who is ATTACKER, then DEFENDER selects drop zone.'] },
-				{ key: 'step-kill-team', name: 'Select a kill team', text: ['Gain +2 CP if LEADER on team.'] },
-				{ key: 'step-tac-ops', name: 'Select Tac Ops', text: ['Choose six cards of same archetype, then three times draw two and pick one.'] },
+				{ key: 'step-drop-zone', name: 'Select drop zone', text: ['The players roll off. The winner decides who is the ATTACKER and who is the DEFENDER. The DEFENDER picks a drop zone. The ATTACKER has the other one.'] },
+				{ key: 'step-kill-team', name: 'Select a kill team', text: ['You gain 2 CP if your team has a LEADER.'] },
+				{ key: 'step-tac-ops', name: 'Select Tac Ops', text: ['In secret, build a deck of six: up to three of your faction\'s Tac Ops, the rest from one of your archetypes. Shuffle it. Three times, draw two, keep one and discard the other.'] },
 				{ key: 'step-equipment', name: 'Select equipment', text: ['Up to 10 points worth of equipment.', 'Each [Indirect|rule-indirect] equipment (e.g. krak grenade) can be selected only once; an operative already equipped with it counts.'] },
-				{ key: 'step-barricades', name: 'Set up barricades', text: ['Two [barricades|terrain-barricades] each, all within {pent} of drop zone. Alternate setting up, DEFENDER goes first.'],
-					itd: ['[Barricades|itd-barricades] can be set up only in your territory, and must be {circle} from access points and from other barricades.'] },
-				{ key: 'step-operatives', name: 'Set up operatives within drop zone', text: ['DEFENDER goes first, give all operatives an [order|orders].'] },
-				{ key: 'step-scouting', name: 'Scouting', text: ['Reveal scouting dice simultaneously:', '1 die: set up additional [barricade|terrain-barricades].', '2 dice: change an [order|orders] during Turning Point 1.', '3 dice: one free [Dash|action-dash] action.'] },
-				{ key: 'step-battle', name: 'Begin battle and play Turning Point 1', text: ['Decide initiative: 1>2, 2>3, 3>1 or attacker decides.'] },
+				{ key: 'step-barricades', name: 'Set up barricades', text: ['Two [barricades|terrain-barricades] each, within {pent} of your own drop zone and not on terrain ([Insignificant|terrain-insignificant] terrain is fine). Take turns, DEFENDER first.'],
+					itd: ['In close quarters, set them up by these rules instead: anywhere in the killzone that is more than {pent} from your opponent\'s drop zone, more than {circle} from [access points|terrain-hatchway], more than {circle} from other barricades, and not on terrain unless it is Insignificant.', 'With the [Critical Ops|critical-ops] cards, they go within your own territory in place of the distance to your opponent\'s drop zone; the other limits stay.', '[Fortify|step-scouting]\'s extra barricade follows the same rules.'] },
+				{ key: 'step-operatives', name: 'Set up operatives within drop zone', text: ['DEFENDER sets up all of theirs, then ATTACKER. Each operative goes wholly within your drop zone and gets an [order|orders].'] },
+				{ key: 'step-scouting', name: 'Scouting', text: ['Each player secretly picks Fortify, Infiltrate or Recon, and both reveal together. The DEFENDER carries out their choice first.', '**Fortify:** set up one more [barricade|terrain-barricades], within {pent} of your drop zone.', '**Infiltrate:** once during Turning Point 1, when you pick a ready operative to activate, you can change its [order|orders].', '**Recon:** one of your operatives that is wholly within your drop zone makes a free [Dash|action-dash].'] },
+				{ key: 'step-battle', name: 'Begin battle and play Turning Point 1', text: ['Your [scouting|step-scouting] choices settle Turning Point 1: Fortify beats Infiltrate, Infiltrate beats Recon, Recon beats Fortify. The winner decides who has the [initiative|phase-initiative]. If both chose the same, the ATTACKER decides.'] },
 				{ key: 'step-end', name: 'End battle' },
-				{ key: 'step-victor', name: 'Determine victor', text: ['Player with most victory points wins.'] }
+				{ key: 'step-victor', name: 'Determine victor', text: ['Most victory points wins; a tie is a draw. At most 12 from the mission, 2 from each Tac Op and 2 for a fully painted roster: 20 in all.'] }
 			]
 		},
 		{
 			id: 'turning-points', title: 'Turning Points', icon: 'fa-sync-alt', kind: 'phases',
 			note: '4 Turning Points per battle. * Skip for Turning Point 1.',
 			items: [
-				{ key: 'phase-initiative', name: 'Initiative Phase', text: ['Ready operatives.', 'Roll for initiative.*'] },
-				{ key: 'phase-strategy', name: 'Strategy Phase', text: ['Gain +1 CP.', 'Play Strategic Ploys.', 'Target Reveal.'] },
-				{ key: 'phase-firefight', name: 'Firefight Phase', text: ['Select ready operative.', 'Choose [order|orders].*', 'Perform [actions].', 'No more than two activations in a row before the opponent activates or [Overwatches|action-overwatch].'] }
+				{ key: 'phase-initiative', name: 'Initiative Phase', text: ['Ready operatives.', 'Roll off: the winner decides who has the initiative. On a tie, the player who didn\'t have it last time has it.*'] },
+				{ key: 'phase-strategy', name: 'Strategy Phase', text: ['Each player gains 1 CP.', 'Then, starting with the player who has the [initiative|phase-initiative], take turns to use a Strategic Ploy or pass, until both of you pass in a row. You can\'t use the same one twice in a phase.', 'Then Target Reveal: in the same way, take turns to reveal a Tac Op or pass. Each Tac Op says when it can be revealed.'] },
+				{ key: 'phase-firefight', name: 'Firefight Phase', text: ['The player with the [initiative|phase-initiative] goes first, then take turns to activate one ready operative. With a GA of 2, activate two of that type, one after the other.', 'Choose [order|orders].*', 'Perform [actions].', 'No more than two activations in a row before the opponent activates or [Overwatches|action-overwatch].'] }
 			]
 		},
 		{
@@ -75,7 +77,7 @@
 				{ key: 'dist-circle', name: '{circle}', text: ['2"'] },
 				{ key: 'dist-square', name: '{square}', text: ['3"'] },
 				{ key: 'dist-pent', name: '{pent}', text: ['6"'] },
-				{ key: 'engagement-range', name: 'Engagement range', text: ['Within {tri} of an enemy operative.'] }
+				{ key: 'engagement-range', name: 'Engagement range', text: ['Within {tri} of an enemy operative, if one of the two can [see|visible] the other.'] }
 			]
 		},
 		{
@@ -94,14 +96,14 @@
 				{ key: 'visible', name: 'Visible', text: ['The shooter\'s head can see part of the target\'s model (not its base). Bases and its own model never block the view.'] },
 				{ key: 'cover', name: 'In cover', text: ['Within {tri} of a point where a cover line crosses terrain or another operative\'s base (an operative only if it is itself in line of sight).', 'Not while the operatives are within {circle} of each other.'] },
 				{ key: 'obscured', name: 'Obscured', text: ['A cover line crosses [heavy terrain|terrain-heavy] at any point more than {circle} from the target and more than {tri} from the shooter.'] },
-				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice when shooting crosses operatives on [Engage|order-engage] order with a Wounds characteristic of 6 or more, unless in base contact.'] }
+				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter.'] }
 			]
 		},
 		{
 			id: 'wounds', title: 'Injured, Re-rolls & Objectives', icon: 'fa-dice-d6', kind: 'defs',
 			items: [
-				{ key: 'injured', name: 'Injured', text: ['Place injury token when wounds below 50%.', 'Worsen BS/WS by 1 and move characteristic by {circle}.', 'Movement never goes below 2{circle}.'] },
-				{ key: 'command-reroll', name: 'Command Re-roll (1 CP)', text: ['Re-roll attack or defence dice.'] },
+				{ key: 'injured', name: 'Injured', text: ['When an operative has fewer than half its wounds left, give it an injury token.', 'Worsen its BS and WS by 1, and reduce its Movement by {circle}.', 'Movement never goes below 2{circle}.'] },
+				{ key: 'command-reroll', name: 'Command Re-roll (1 CP)', text: ['After rolling, re-roll one of your attack or defence dice. You can use this ploy more than once in a Turning Point.'] },
 				{ key: 'objective-control', name: 'Objective markers', text: ['Controlled by the side with the greater total APL within {circle} of it.', 'During activations, check control at the start and end of each action.'] }
 			]
 		},
@@ -112,36 +114,36 @@
 				{ key: 'tk-initiative', name: 'Initiative', img: ['initiative'], text: ['Shows who has the [initiative|phase-initiative] this Turning Point.'] },
 				{ key: 'tk-engage', name: 'Engage order', img: ['engage-ready', 'engage-activated'], text: ['The operative\'s [Engage|order-engage] order: coloured side up while ready, grey once it has been activated.'] },
 				{ key: 'tk-conceal', name: 'Conceal order', img: ['conceal-ready', 'conceal-activated'], text: ['The operative\'s [Conceal|order-conceal] order, the same way. All flip back to ready in the [Initiative phase|phase-initiative].'] },
-				{ key: 'tk-ap', name: '+1 / \u22121 Action Point', img: ['ap-plus-blue', 'ap-minus-red'], text: ['The operative\'s APL is 1 higher or lower until the effect ends (e.g. [Stun|rule-stun-shoot]).'] },
+				{ key: 'tk-ap', name: '+1 / \u22121 Action Point', img: ['ap-plus-blue', 'ap-minus-red'], text: ['The operative\'s APL is 1 higher or lower until the end of its current or next activation (e.g. [Stun|rule-stun-shoot]). Never more than 1 in all.'] },
 				{ key: 'tk-injured', name: 'Injured', img: ['injured-red', 'injured-blue'], text: ['The operative is [injured].'] },
 				{ key: 'tk-objective', name: 'Objective marker', img: ['objective', 'objective-back'], text: ['Numbered 1 to 6 as on the map cards. [Controlled|objective-control] by the greater total APL within {circle} of its centre; carried with [Pick Up|action-pick-up] where the mission allows. The grey side can show a status the mission gives it.'] },
 				{ key: 'tk-status-target', name: 'Status: target', img: ['status-crosshair-red', 'status-crosshair-blue'], text: ['Marks on enemy operatives, e.g. Markerlight (Pathfinders, Hunter Cadre), Grudge (Hearthkyn Salvagers).'] },
 				{ key: 'tk-status-alert', name: 'Status: alert', img: ['status-alert-red', 'status-alert-blue'], text: ['A state of one of your operatives, e.g. Frenzy (Fellgor Ravagers), Reanimation (Hierotek Circle, Tomb World).'] },
 				{ key: 'tk-status-hazard', name: 'Status: hazard', img: ['status-hazard-red', 'status-hazard-blue'], text: ['Mines and charges, e.g. Melta Mine (Kasrkin), Mine (Veteran Guardsmen), Haywire Mine and Saboteur Explosives (Phobos Strike Team).'] },
 				{ key: 'tk-status-area', name: 'Status: area', img: ['status-flame-red', 'status-flame-blue'], text: ['Areas and markers on the killzone, e.g. smoke grenades, Utility Grenade (Hearthkyn Salvagers), Pech\'ra (Farstalker Kinband).'] },
-				{ key: 'tk-tacop-banner', name: 'Tac Op: banner', img: ['tacop-banner-red', 'tacop-banner-blue'], text: ['Plant Banner (Core Book): a secretly chosen operative carries it; at the end, 1 VP near or 2 VP wholly within the enemy drop zone.'] },
-				{ key: 'tk-tacop-transponder', name: 'Tac Op: transponder', img: ['tacop-beacon-red', 'tacop-beacon-blue'], text: ['Plant Transponder (Recon): placed under an operative wholly in enemy territory, more than {circle} from terrain and {pent} from your others; 1 VP each Turning Point you plant one. Also Plant Signal Beacon (Core Book).'] },
-				{ key: 'tk-tacop-item', name: 'Tac Op: item', img: ['tacop-item-red', 'tacop-item-blue'], text: ['Recover Item (Recon): placed in enemy territory; only your operatives can [Pick Up|action-pick-up] it; 1 VP each Turning Point you control it. Also Retrieval (Core Book).'] },
-				{ key: 'tk-tacop-device', name: 'Tac Op: device', img: ['tacop-device-red', 'tacop-device-blue'], text: ['Install Device (Infiltration): put on an objective marker you control in enemy territory or on the centre line; 1 VP each Turning Point it stays; removed if the enemy controls that marker.'] },
+				{ key: 'tk-tacop-banner', name: 'Tac Op: banner', img: ['tacop-banner-red', 'tacop-banner-blue'], text: ['Plant Banner (Core Book): a secretly chosen operative carries it; reveal the Tac Op when it drops it. Once dropped, your operatives can [pick it up|action-pick-up] again. At the end, 1 VP if it is within {pent} of the enemy drop zone, or 2 VP if wholly within it. The enemy can destroy it (1AP, within {tri}), but not while one of your operatives is within {circle} of the one doing it.'] },
+				{ key: 'tk-tacop-transponder', name: 'Tac Op: transponder', img: ['tacop-beacon-red', 'tacop-beacon-blue'], text: ['Plant Transponder ([Critical Ops|critical-ops], Recon; 1AP): from Turning Point 2, under an operative wholly in enemy territory, more than {circle} from terrain (barricades count, [Insignificant|terrain-insignificant] terrain doesn\'t), more than {pent} from your others and not within [engagement range]. 1 VP each Turning Point you plant one, 2 at most. Also Plant Signal Beacon (Core Book).'] },
+				{ key: 'tk-tacop-item', name: 'Tac Op: item', img: ['tacop-item-red', 'tacop-item-blue'], text: ['Recover Item ([Critical Ops|critical-ops], Recon): you place it in enemy territory, and only your operatives can [pick it up|action-pick-up]. 1 VP at the end of each Turning Point you control it, 2 at most. Also Retrieval (Core Book).'] },
+				{ key: 'tk-tacop-device', name: 'Tac Op: device', img: ['tacop-device-red', 'tacop-device-blue'], text: ['Install Device ([Critical Ops|critical-ops], Infiltration; 1AP): put it on an objective marker you control in enemy territory or on the centre line. 1 VP for each whole Turning Point it is there, 2 at most. Removed if the enemy controls that marker.'] },
 				{ key: 'tk-tacop-scan', name: 'Tac Op: scan', img: ['tacop-scan-red', 'tacop-scan-blue'], text: ['Spare, e.g. for Scan (Hearthkyn Salvagers) or Surveillance (Imperial Navy Breachers) tokens.'] }
 			]
 		},
 		{
 			id: 'actions', title: 'Actions', icon: 'fa-running', kind: 'actions',
-			note: 'Cannot repeat the same action in one activation.',
+			intro: 'An operative can\'t perform the same action twice in one activation, except [Pass|action-pass], or when a rule says it can. A free action counts too.',
 			items: [
-				{ key: 'action-move', name: 'Normal Move', ap: '1AP', text: ['Move up to move characteristic.', 'Not after [Fall Back|action-fall-back] or [Charge|action-charge], and not within [engagement range] (within {tri} of enemy operative).'] },
-				{ key: 'action-charge', name: 'Charge', ap: '1AP', text: ['Move up to move characteristic +{circle}. Must finish within [engagement range].', 'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range] (if a rule allows that, it can leave engagement range but must end within it again).'] },
-				{ key: 'action-fall-back', name: 'Fall Back', ap: '2AP', text: ['Move up to move characteristic. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'] },
+				{ key: 'action-move', name: 'Normal Move', ap: '1AP', text: ['Move up to your Move, in straight lines; a stretch shorter than {tri} counts as {tri}. You can\'t move through other operatives.', 'Not after [Fall Back|action-fall-back] or [Charge|action-charge], and not if within [engagement range]. You can\'t enter an enemy\'s engagement range, unless another of yours is already within it, and then you can\'t end there.'] },
+				{ key: 'action-charge', name: 'Charge', ap: '1AP', text: ['Move up to your Move +{circle}. Must finish within [engagement range]. If you come within range of an enemy that none of your others is engaging, you must finish within range of that enemy.', 'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range] (if a rule allows that, it can leave engagement range but must end within it again).'] },
+				{ key: 'action-fall-back', name: 'Fall Back', ap: '2AP', text: ['Move up to its Movement. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'] },
 				{ key: 'action-dash', name: 'Dash', ap: '1AP', text: ['Move up to {square}.', 'Not after [Charge|action-charge] and not within [engagement range].'] },
-				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Remove objective marker from the killzone to carry it.', 'Not within [engagement range].'] },
-				{ key: 'action-shoot', name: 'Shoot', ap: '1AP', text: ['Not on a [Conceal|order-conceal] order, not within [engagement range].', 'Attacker rolls **A**ttack dice, compares against **BS**.', 'Defender rolls **DF** dice, compares against **SV**.', 'Apply unsaved hits as **D**amage to defender.'] },
-				{ key: 'action-fight', name: 'Fight', ap: '1AP', text: ['Must be within [engagement range].', 'Improve **WS** by 1 for each friendly operative within {tri} of the enemy operative and not within {tri} of any other enemy.', 'Both players roll **A**ttack dice, compare against **WS**.', 'Alternate either **Strike** or **Parry** until no more hits to resolve or an operative is incapacitated, attacker goes first.'] },
+				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Pick up a marker or token you [control|objective-control] within {tri}, if a rule says it can be picked up. One at a time. Drop it within {tri}, in a spot [visible] to the operative, at any point in your activation, for free; it is also dropped if the operative is removed.', 'Not within [engagement range].'] },
+				{ key: 'action-shoot', name: 'Shoot', ap: '1AP', text: ['It can\'t Shoot while on a [Conceal|order-conceal] order, or while within [engagement range] of an enemy, unless a rule, such as [Silent|rule-silent], says it can.', 'Attacker rolls **A**ttack dice, compares against **BS**.', 'Defender rolls **DF** dice, compares against **SV**.', 'Apply unsaved hits as **D**amage to defender.'] },
+				{ key: 'action-fight', name: 'Fight', ap: '1AP', text: ['Must be within [engagement range].', 'Improve **WS** by 1 for each friendly operative within {tri} of the enemy operative and not within {tri} of any other enemy.', 'Both players roll **A**ttack dice, compare against **WS**.', 'Attacker first, take turns to use one hit. **Strike:** do its damage. **Parry:** discard one enemy hit; a normal hit can only cancel a normal hit, a critical hit cancels either. Stop when no hits are left or one of the two is incapacitated.'] },
 				{ key: 'action-pass', name: 'Pass', ap: '1AP', text: ['Can be repeated in the same activation.'] },
-				{ key: 'action-overwatch', name: 'Overwatch', ap: 'if no ready operatives', text: ['Perform a shooting attack, but worsen BS by 1.', 'Only on [Engage|order-engage] order and not within [engagement range].'] },
-				{ key: 'action-guard', name: 'Guard', ap: '1AP', itdOnly: true, text: ['After an enemy action, interrupt with [Overwatch|action-overwatch], [Fight|action-fight] or point-blank overwatch.', 'Point-blank overwatch is an [Overwatch|action-overwatch] within [engagement range], but the operative loses the ability to fight in combat for the remainder of the enemy activation.', '**Guard** ends when an enemy is within [engagement range], the order changes to [Conceal|order-conceal] or at the end of the Turning Point.'] },
+				{ key: 'action-overwatch', name: 'Overwatch', ap: 'if no ready operatives', text: ['When it is your turn to activate but none of your operatives is ready, and your opponent still has some to activate, one of your operatives can make a shooting attack with its BS worsened by 1. It must be on an [Engage|order-engage] order and not within [engagement range] of an enemy. Each operative can do this once per Turning Point.'] },
+				{ key: 'action-guard', name: 'Guard', ap: '1AP', itdOnly: true, text: ['Only on an [Engage|order-engage] order and not within [engagement range]. Counts as a [Shoot|action-shoot] action, so you can\'t do both. Once in each enemy activation, after the enemy operative performs an action, one operative on guard can interrupt with [Overwatch|action-overwatch], a free [Fight|action-fight] or point-blank overwatch.', 'Point-blank overwatch is an [Overwatch|action-overwatch] made while within [engagement range] of an enemy, and that enemy is the target. For the rest of the interrupted enemy\'s activation, your operative rolls no dice if it is in a combat: it can still be attacked, but it can\'t strike or parry.', '**Guard** ends when the operative makes a guard attack (one of the three above) or performs any action but [Pass|action-pass], when an enemy ends an action within [engagement range] of it and it makes no guard attack in answer, when its order changes to [Conceal|order-conceal], or at the end of the Turning Point.'] },
 				{ key: 'action-hatchway-fight', name: 'Hatchway Fight', ap: '1AP', itdOnly: true, text: ['[Fight|action-fight] when not within [engagement range].', 'Base must touch the access point.', 'Enemy on the other side of and within {circle} of the access point; it counts as within engagement range for the combat.'] },
-				{ key: 'action-operate-hatch', name: 'Operate Hatch', ap: '1AP', itdOnly: true, text: ['Open or close a [Hatchway|terrain-hatchway] within {tri}.', 'Can be used during a [Move|action-move] or [Dash|action-dash].'] }
+				{ key: 'action-operate-hatch', name: 'Operate Hatch', ap: '1AP', itdOnly: true, text: ['Open or close a [Hatchway|terrain-hatchway] whose access point is within {tri}. Not within [engagement range], and you can\'t close it while an enemy is within {tri} of the access point.', 'Can be used during a [Move|action-move] or [Dash|action-dash]; if opening it puts you within engagement range, that move ends, unless a rule such as [FLY|rule-fly] lets it go on.'] }
 			]
 		},
 		{
@@ -151,7 +153,7 @@
 				{ key: 'rule-barrage', name: 'Barrage', text: ['Target can retain the autosuccess for [cover] only if terrain hides any part of its base from directly above. Valid targets are chosen as usual.'] },
 				{ key: 'rule-balanced', name: 'Balanced', text: ['Can re-roll one attack dice.'] },
 				{ key: 'rule-blast', name: 'Blast x', text: ['Then attack every other operative visible to and within x of the target; they can\'t be in [cover]. No [Overwatch|action-overwatch].'], itd: ['Attacks gain [Lethal 5+|rule-lethal].'] },
-				{ key: 'rule-brutal', name: 'Brutal', text: ['Opponent can only parry with crits.'] },
+				{ key: 'rule-brutal', name: 'Brutal', text: ['Opponent can only parry with critical hits.'] },
 				{ key: 'rule-ceaseless', name: 'Ceaseless', text: ['Can re-roll any or all results of 1.'] },
 				{ key: 'rule-fly', name: 'Fly', text: ['Can cross terrain, gaps and other operatives in any kind of move, not only a [Normal Move|action-move]. Height has no cost and no limit: only the horizontal distance counts. Must end where that move allows, never on another operative.'] },
 				{ key: 'rule-fusillade', name: 'Fusillade', text: ['Distribute the attack dice between valid targets within {circle} of original target.'] },
@@ -159,19 +161,19 @@
 				{ key: 'rule-hot', name: 'Hot', text: ['For each discarded attack dice result of 1 inflict 3 mortal wounds to the bearer.'] },
 				{ key: 'rule-indirect', name: 'Indirect', text: ['Ignores [cover] when selecting valid targets. Must still be visible and not [obscured].'], itd: ['Optional, [Rng|rule-rng] {square} when used.'] },
 				{ key: 'rule-invuln', name: 'Inv. Save x+', text: ['Can use x+ instead of normal Sv. While you do, changes to Sv don\'t count and [APx|rule-apx] removes no defence dice.'] },
-				{ key: 'rule-lethal', name: 'Lethal x+', text: ['Inflict crits with x+ instead of 6+.'] },
+				{ key: 'rule-lethal', name: 'Lethal x+', text: ['Inflict critical hits with x+ instead of 6+.'] },
 				{ key: 'rule-limited', name: 'Limited', text: ['Can only be used once per battle, in one action. Extra attacks from a special rule of the weapon (e.g. [Blast|rule-blast]) are part of that use. A rule that repeats the attack can use it again; a second Shoot or Fight action can\'t, unless a card gives the weapon more uses.'] },
 				{ key: 'rule-mwx', name: 'MWx', text: ['For each critical hit retained do x mortal wounds to target.'] },
 				{ key: 'rule-no-cover', name: 'No Cover', text: ["Target can't retain autosuccess for [cover], must roll all defence dice."] },
-				{ key: 'rule-px', name: 'Px', text: ["Weapon gains [APx|rule-apx] rule if you retain a crit, where x is your weapon's Px."] },
-				{ key: 'rule-reap', name: 'Reap x', text: ['For each successful crit strike, inflict [MWx|rule-mwx] on each other enemy visible to the bearer and within {tri} of the bearer or the target.'] },
+				{ key: 'rule-px', name: 'Px', text: ["Weapon gains [APx|rule-apx] rule if you retain a critical hit, where x is your weapon's Px."] },
+				{ key: 'rule-reap', name: 'Reap x', text: ['For each successful strike with a critical hit, inflict [MWx|rule-mwx] on each other enemy visible to the bearer and within {tri} of the bearer or the target.'] },
 				{ key: 'rule-relentless', name: 'Relentless', text: ['Can re-roll any or all attack dice.'] },
-				{ key: 'rule-rending', name: 'Rending', text: ['If you retain any crits retain 1 normal hit as crit too.'] },
+				{ key: 'rule-rending', name: 'Rending', text: ['If you retain any critical hits retain 1 normal hit as a critical hit too.'] },
 				{ key: 'rule-rng', name: 'Rng x', text: ['Range limit of the weapon.'] },
 				{ key: 'rule-silent', name: 'Silent', text: ['Can [Shoot|action-shoot] this weapon while on a [Conceal|order-conceal] order.'] },
-				{ key: 'rule-splash', name: 'Splash x', text: ['For each crit inflict [MWx|rule-mwx] to the target and any other operative visible to the target and within {circle} of it.'], itd: ['Attacks gain [Lethal 5+|rule-lethal].'] },
-				{ key: 'rule-stun-shoot', name: 'Stun (shoot)', text: ['For each crit subtract 1 from APL of target (max 1 per operative).'] },
-				{ key: 'rule-stun-fight', name: 'Stun (fight)', text: ['1st crit strike: discard 1 normal hit of the enemy. 2nd crit strike: subtract 1 from APL of target.'] },
+				{ key: 'rule-splash', name: 'Splash x', text: ['For each critical hit inflict [MWx|rule-mwx] to the target and any other operative visible to the target and within {circle} of it.'], itd: ['Attacks gain [Lethal 5+|rule-lethal].'] },
+				{ key: 'rule-stun-shoot', name: 'Stun (shoot)', text: ['For each critical hit subtract 1 from APL of target (max 1 per operative).'] },
+				{ key: 'rule-stun-fight', name: 'Stun (fight)', text: ['1st strike with a critical hit: discard 1 normal hit of the enemy. 2nd strike with a critical hit: subtract 1 from APL of target.'] },
 				{ key: 'rule-torrent', name: 'Torrent x', text: ['Then you can attack other valid targets, each within x of the original target and of all the others you attack.'], itd: ['Attacks gain [Lethal 5+|rule-lethal].'] },
 				{ key: 'rule-unwieldy', name: 'Unwieldy', text: ['Shooting costs +1 AP, no [Overwatch|action-overwatch].'] }
 			]
@@ -181,25 +183,25 @@
 			items: [
 				{ key: 'terrain-heavy', name: 'Heavy', text: ['Provides [cover], is obscuring.'] },
 				{ key: 'terrain-light', name: 'Light', text: ['Provides [cover].'] },
-				{ key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle} to move through.'] },
+				{ key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle} to cross, and you can\'t end on top of it. On terrain, operatives can end a move only on a [Vantage Point|terrain-vantage].'] },
 				{ key: 'terrain-insignificant', name: 'Insignificant', text: ['No effects.'] },
 				{ key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
 				{ key: 'terrain-vantage', name: 'Vantage Point', text: ['When you shoot from it, an enemy on [Conceal|order-conceal] counts as on [Engage|order-engage] if it is at least {circle} lower and its [cover] comes only from [light terrain|terrain-light] or other operatives.', 'When you are shot at on it, its floor and the parts of it lower than you neither give cover nor obscure.'] },
-				{ key: 'terrain-climb', name: 'Climb', text: ['Within {tri} of climbable part of terrain. Round vertical distance UP to nearest {circle}.'] },
+				{ key: 'terrain-climb', name: 'Climb', text: ['Within {tri} of climbable part of terrain. Round vertical distance UP to nearest {circle}, then add the distance across. You can\'t stop partway, but can [Dash|action-dash] during it.'] },
 				{ key: 'terrain-scalable', name: 'Scalable', text: ['Terrain over 2{circle} tall: a last climbing increment under {circle} is ignored instead of rounded up.'] },
 				{ key: 'terrain-drop', name: 'Drop', text: ['Within {tri} of the edge, landing no more than 3{circle} lower. Round vertical distance DOWN to nearest {circle}; can [Dash|action-dash] during it.'] },
-				{ key: 'terrain-jump', name: 'Jump', text: ['Between two terrain features up to {square} apart horizontally and {circle} vertically. No roll needed.'] },
-				{ key: 'terrain-wall', name: 'Wall', itdOnly: true, text: ['[Heavy|terrain-heavy], but provides obscuring or [cover] only when the cover line crosses the end or corner of the wall.', 'Cannot be moved over or through, regardless of other rules. Measure around it, except to areas such as the killzone centre or drop zones.'] },
-				{ key: 'terrain-hatchway', name: 'Hatchway', itdOnly: true, text: ['Is a [Wall|terrain-wall] when the hatch is closed.', 'Access point is [Accessible|terrain-accessible] when the hatch is open.'] },
-				{ key: 'terrain-accessible', name: 'Accessible', itdOnly: true, text: ['Move through a [Wall|terrain-wall] up to {tri} adjacent.', 'Part of the base must move through the accessible feature.'] }
+				{ key: 'terrain-jump', name: 'Jump', text: ['From within {tri} of the edge, straight across a gap between two terrain features, up to {square} horizontally and {circle} vertically. Only the horizontal distance counts. No roll needed.'] },
+				{ key: 'terrain-wall', name: 'Wall', itdOnly: true, text: ['[Heavy|terrain-heavy]. You can\'t see through it, and an operative can\'t be targeted if every cover line to it crosses a wall. Gives [cover] or obscures only where a cover line crosses its end or corner.', 'Cannot be moved over or through, regardless of other rules. Measure around it, except to areas such as the killzone centre or drop zones.'] },
+				{ key: 'terrain-hatchway', name: 'Hatchway', itdOnly: true, text: ['Is a [Wall|terrain-wall] when the hatch is closed.', 'Starts the battle closed. When open, the access point is [Accessible|terrain-accessible], and the opened hatch itself still counts as a Wall.'] },
+				{ key: 'terrain-accessible', name: 'Accessible', itdOnly: true, text: ['Move through the opening and up to {tri} of the [wall|terrain-wall] beside it. You can\'t end in the opening.', 'Part of the base must move through the accessible feature.'] }
 			]
 		},
 		{
 			id: 'into-the-dark', title: 'Into the Dark', icon: 'fa-dungeon', kind: 'defs', itdOnly: true,
 			intro: 'Changes for games in the Gallowdark killzone (Into the Dark). Its terrain, actions and changed weapon rules are also shown in their sections above.',
 			items: [
-				{ key: 'itd-tac-ops', name: 'Tac Ops to swap', text: ['Seize Ground for Seize Access Point, and Secure Vantage for Secure Unexplored Rooms.'] },
-				{ key: 'itd-barricades', name: 'Barricades', text: ['Can be set up only in your territory, and must be {circle} from access points and from other barricades.'] },
+				{ key: 'itd-tac-ops', name: 'Tac Ops to swap', text: ['Core Book Tac Ops: don\'t use Seize Ground, Hold the Line, Sabotage or Vantage. If you can\'t fill your six, take the missing cards from one other of your own archetypes. Only in matched play, and only if you have no other, take them from any one other archetype.', '[Critical Ops|critical-ops] cards: Seize Access Point replaces Seize Ground, and Secure Unexplored Rooms replaces Secure Vantage.'] },
+				{ key: 'itd-barricades', name: 'Barricades', text: ['In close quarters they are [set up by rules of their own|step-barricades].'] },
 				{ key: 'itd-shooting', name: 'Shooting', text: ['[Shooting past large operatives|itd-large-operatives] costs an attack dice.'] },
 				{ key: 'itd-modified', name: 'Modified special rules', text: ['[Blast x|rule-blast], [Splash x|rule-splash] and [Torrent x|rule-torrent]: attacks gain [Lethal 5+|rule-lethal].', '[Indirect|rule-indirect]: optional, [Rng|rule-rng] {square} when used.'] },
 				{ key: 'itd-actions', name: 'New actions', text: ['[Guard|action-guard], [Hatchway Fight|action-hatchway-fight] and [Operate Hatch|action-operate-hatch].'] },
@@ -244,7 +246,7 @@
 				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.'] },
 				{ key: 'kz-nachmund', name: 'Nachmund', text: ['Furnace [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]; regulator heavy, platform a vantage point with [Light|terrain-light] railings; crane, reservoirs, smog stacks heavy; pipes and vents light, [traversable|terrain-traversable].', 'Exhaust vents: smoke {circle} from their centre, unlimited height, hides what is beyond; inside it an operative is in [cover]. Close Vent (1AP, within {tri}, not within [engagement range]) stops it.'] },
 				{ key: 'kz-moroch', name: 'Moroch', text: ['All [Heavy|terrain-heavy] but handrails and the antenna console ([Insignificant|terrain-insignificant]); roofs and platforms are [Vantage Points|terrain-vantage]; hab-bunker doors can be moved through. Landing pad is Low: climbing on or dropping off counts as {circle}.'] },
-				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.', 'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.', 'Vantage Point to Vantage Point: neither applies.', 'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.'] },
+				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.', 'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.', 'Vantage Point to Vantage Point: neither applies.', 'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.', 'Barricades can be set up on [Vantage Points|terrain-vantage] here.'] },
 				{ key: 'kz-cyrac', name: 'Gaps under terrain', text: ['Terrain raised a little off the floor, such as pipes: where it should give [cover], the small gap under it counts as part of it. Agree on it before the battle.'] }
 			]
 		},
@@ -471,7 +473,7 @@
 				visible: { short: 'Visible?', q: 'Can the shooter\'s head see any part of the target\'s model (not its base)?', help: 'The shooter needs an [Engage|order-engage] order and no enemy within its [engagement range], unless a rule says otherwise.', answers: [['Yes', 'friendly'], ['No', 'r-not-visible']] },
 				friendly: { short: 'One of yours within {tri} of it?', q: 'Is any of your operatives, the shooter included, within [engagement range] of the target?', help: 'Within {tri}, and one of the two can see the other. A rule that lets the shooter shoot while within engagement range says whom it can target.', answers: [['No', 'order'], ['Yes', 'r-friendly']] },
 				order: { short: 'Order', q: 'What [order|orders] does the target have?', answers: [['Engage', 'cone', 'engage'], ['Conceal', 'cone', 'conceal']] },
-				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target.', answers: [['No', 'clear'], ['Yes', 'far']] },
+				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target. Into the Dark: count a [wall|terrain-wall] only where the cone crosses its end or corner. If the whole cone crosses a wall, the target can\'t be shot.', answers: [['No', 'clear'], ['Yes', 'far']] },
 				far: { short: 'Crossed more than {circle} from the target?', q: 'Does the fire cone cross heavy terrain at any point more than {circle} from the target?', help: 'Any point counts, not only the nearest, on every piece of heavy terrain.', answers: [['No', 'clear'], ['Yes', 'near']] },
 				near: { short: 'All of that within {tri} of the shooter?', q: 'Is every such point within {tri} of the shooter?', help: 'Only the parts within {tri} of the shooter don\'t obscure.', answers: [['Yes', 'clear'], ['No', 'r-obscured']] },
 				clear: { auto: function (order) { return order === 'engage' ? 'r-target' : 'apart'; } },
