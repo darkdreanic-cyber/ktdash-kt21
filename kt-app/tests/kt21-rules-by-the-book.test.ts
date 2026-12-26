@@ -130,6 +130,30 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     has: ['Wall, Hatchway and Accessible.', 'Ancient Apparatus is Heavy and Traversable.', 'Overhead pipes are Insignificant.', 'Broken pipes are Light and Traversable.'],
     gone: [],
   },
+  'kr-volatile': {
+    has: ['Before the battle, agree a distance from it', '{tri} for a barrel or up to {square} for machinery', 'against an operative within that distance gains Lethal 5+', 'If the weapon already has Lethal x, x improves by 1 instead (5+ becomes 4+).'],
+    gone: ['a set distance'],
+  },
+  'kr-punishing': {
+    has: ['It is a Vantage Point.', 'shoots at a target that is not in cover', 'can retain one attack dice as a normal hit without rolling it', 'shot at while in cover and at least 2{circle} higher than the shooter', 'can retain one extra dice as a normal save from cover'],
+    gone: ['in cover and 2{circle}'],
+  },
+  'kr-protection': {
+    has: ['Before the battle, agree which area it protects', 'standing on it, or being within a set distance, such as {square}', 'An operative in that area has a 4+ invulnerable save against shooting.'],
+    gone: ['Protected by it'],
+  },
+  'kr-dangerous': {
+    has: ['is activated within {tri} of this terrain', 'or moves within {tri} of it', '1-2 nothing', '3-4 it suffers 1 mortal wound', '5-6 it suffers 3', 'Roll only once in each activation.'],
+    gone: ['First time'],
+  },
+  'kr-gun-emplacement': {
+    has: ['Before the battle, agree which area counts as in it.', 'When an operative in it makes a shooting attack', 'Overwatch included', 'can re-roll one attack dice', "hasn't moved and won't move in the current activation"],
+    gone: ['not moving this activation'],
+  },
+  'kr-scalable': {
+    has: ['As the Scalable rule under Terrain.'],
+    gone: ['As Scalable'],
+  },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {

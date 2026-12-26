@@ -80,19 +80,31 @@ export const KILLZONES: RuleSection[] = [
     kind: 'table',
     intro: 'Traits for your own killzones (White Dwarf 478); agree them before the battle. Your operatives control a part while within {triangle|1"} of it with the greater total APL.',
     items: [
-      { key: 'kr-volatile', name: 'Volatile', text: ['Shots at operatives within a set distance of it gain [Lethal 5+|rule-lethal] (Lethal x improves by 1).'] },
+      {
+        key: 'kr-volatile',
+        name: 'Volatile',
+        text: [
+          'Before the battle, agree a distance from it, such as {triangle|1"} for a barrel or up to {square|3"} for machinery. A shooting attack against an operative within that distance gains [Lethal 5+|rule-lethal]. If the weapon already has Lethal x, x improves by 1 instead (5+ becomes 4+).',
+        ],
+      },
       {
         key: 'kr-punishing',
         name: 'Punishing Vantage',
         text: [
-          'A [Vantage Point|terrain-vantage]. Shooting from it at a target not in [cover]: retain one attack dice as a normal hit without rolling. On it, in cover and 2{circle|2"} higher than the shooter: one extra cover save.',
+          'It is a [Vantage Point|terrain-vantage]. When an operative on it shoots at a target that is not in [cover], it can retain one attack dice as a normal hit without rolling it. When an operative on it is shot at while in cover and at least 2{circle|2"} higher than the shooter, it can retain one extra dice as a normal save from cover.',
         ],
       },
       { key: 'kr-inaccessible', name: 'Inaccessible', text: ['No set-up on it; no moving over or through it without [FLY|rule-fly].'] },
       { key: 'kr-dense', name: 'Dense', text: ['A cover line crossing two or more makes the target [obscured].'] },
       { key: 'kr-inspiring', name: 'Inspiring', text: ['Within {triangle|1"} of it: ignore each lost wound on a 5+.'] },
       { key: 'kr-fortified', name: 'Fortified', text: ['In [cover] from it: re-roll one defence dice.'] },
-      { key: 'kr-protection', name: 'Protection', text: ['Protected by it: 4+ [invulnerable save|rule-invuln] against shooting.'] },
+      {
+        key: 'kr-protection',
+        name: 'Protection',
+        text: [
+          'Before the battle, agree which area it protects: standing on it, or being within a set distance, such as {square|3"}. An operative in that area has a 4+ [invulnerable save|rule-invuln] against shooting.',
+        ],
+      },
       { key: 'kr-smoke-haze', name: 'Smoke Haze', text: ['Smoke {circle|2"} around it, unlimited height: [obscured] if every cover line crosses smoke.'] },
       { key: 'kr-noxious', name: 'Noxious', text: ['Within {square|3"} of it: [injured] (loses {circle|2"} Movement only if activated within {square|3"}).'] },
       {
@@ -105,9 +117,17 @@ export const KILLZONES: RuleSection[] = [
       {
         key: 'kr-dangerous',
         name: 'Dangerous',
-        text: ['First time in an activation it is activated or moves within {triangle|1"} of it: roll D6, 3-4 one mortal wound, 5-6 three.'],
+        text: [
+          'When an operative is activated within {triangle|1"} of this terrain, or moves within {triangle|1"} of it, roll a D6: 1-2 nothing, 3-4 it suffers 1 mortal wound, 5-6 it suffers 3. Roll only once in each activation.',
+        ],
       },
-      { key: 'kr-gun-emplacement', name: 'Gun Emplacement', text: ['In it and not moving this activation: re-roll one attack dice when shooting.'] },
+      {
+        key: 'kr-gun-emplacement',
+        name: 'Gun Emplacement',
+        text: [
+          'Before the battle, agree which area counts as in it. When an operative in it makes a shooting attack ([Overwatch|action-overwatch] included), it can re-roll one attack dice if it hasn\'t moved and won\'t move in the current activation.',
+        ],
+      },
       {
         key: 'kr-defendable',
         name: 'Defendable',
@@ -115,7 +135,7 @@ export const KILLZONES: RuleSection[] = [
       },
       { key: 'kr-ingress', name: 'Ingress / Door', text: ['Move through it as if it weren\'t there.'] },
       { key: 'kr-strategic', name: 'Strategic', text: ['Control it: +1 CP when generating Command Points.'] },
-      { key: 'kr-scalable', name: 'Scalable', text: ['As [Scalable|terrain-scalable].'] },
+      { key: 'kr-scalable', name: 'Scalable', text: ['As the [Scalable|terrain-scalable] rule under Terrain.'] },
     ],
   },
 ];
