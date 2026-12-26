@@ -126,7 +126,7 @@ export const CORE: RuleSection[] = [
       { key: 'dist-circle', name: '{circle|2"}', text: ['2"'] },
       { key: 'dist-square', name: '{square|3"}', text: ['3"'] },
       { key: 'dist-pent', name: '{pentagon|6"}', text: ['6"'] },
-      { key: 'engagement-range', name: 'Engagement range', text: ['Within {triangle|1"} of an enemy operative.'] },
+      { key: 'engagement-range', name: 'Engagement range', text: ['Within {triangle|1"} of an enemy operative, if one of the two can [see|visible] the other.'] },
     ],
   },
   {
@@ -182,7 +182,9 @@ export const CORE: RuleSection[] = [
         key: 'itd-large-operatives',
         name: 'Shooting past large operatives',
         addOn: 'itd',
-        text: ['Roll one less attack dice when shooting crosses operatives on [Engage|order-engage] order with a Wounds characteristic of 6 or more, unless in base contact.'],
+        text: [
+          'Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter.',
+        ],
       },
     ],
   },
@@ -196,9 +198,17 @@ export const CORE: RuleSection[] = [
       {
         key: 'injured',
         name: 'Injured',
-        text: ['Place injury token when wounds below 50%.', 'Worsen BS/WS by 1 and move characteristic by {circle|2"}.', 'Movement never goes below 2{circle|2"}.'],
+        text: [
+          'When an operative has fewer than half its wounds left, give it an injury token.',
+          'Worsen its BS and WS by 1, and reduce its Movement by {circle|2"}.',
+          'Movement never goes below 2{circle|2"}.',
+        ],
       },
-      { key: 'command-reroll', name: 'Command Re-roll (1 CP)', text: ['Re-roll attack or defence dice.'] },
+      {
+        key: 'command-reroll',
+        name: 'Command Re-roll (1 CP)',
+        text: ['After rolling, re-roll one of your attack or defence dice. You can use this ploy more than once in a Turning Point.'],
+      },
       {
         key: 'objective-control',
         name: 'Objective markers',

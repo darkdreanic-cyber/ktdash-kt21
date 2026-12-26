@@ -77,7 +77,7 @@
 				{ key: 'dist-circle', name: '{circle}', text: ['2"'] },
 				{ key: 'dist-square', name: '{square}', text: ['3"'] },
 				{ key: 'dist-pent', name: '{pent}', text: ['6"'] },
-				{ key: 'engagement-range', name: 'Engagement range', text: ['Within {tri} of an enemy operative.'] }
+				{ key: 'engagement-range', name: 'Engagement range', text: ['Within {tri} of an enemy operative, if one of the two can [see|visible] the other.'] }
 			]
 		},
 		{
@@ -96,14 +96,14 @@
 				{ key: 'visible', name: 'Visible', text: ['The shooter\'s head can see part of the target\'s model (not its base). Bases and its own model never block the view.'] },
 				{ key: 'cover', name: 'In cover', text: ['Within {tri} of a point where a cover line crosses terrain or another operative\'s base (an operative only if it is itself in line of sight).', 'Not while the operatives are within {circle} of each other.'] },
 				{ key: 'obscured', name: 'Obscured', text: ['A cover line crosses [heavy terrain|terrain-heavy] at any point more than {circle} from the target and more than {tri} from the shooter.'] },
-				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice when shooting crosses operatives on [Engage|order-engage] order with a Wounds characteristic of 6 or more, unless in base contact.'] }
+				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter.'] }
 			]
 		},
 		{
 			id: 'wounds', title: 'Injured, Re-rolls & Objectives', icon: 'fa-dice-d6', kind: 'defs',
 			items: [
-				{ key: 'injured', name: 'Injured', text: ['Place injury token when wounds below 50%.', 'Worsen BS/WS by 1 and move characteristic by {circle}.', 'Movement never goes below 2{circle}.'] },
-				{ key: 'command-reroll', name: 'Command Re-roll (1 CP)', text: ['Re-roll attack or defence dice.'] },
+				{ key: 'injured', name: 'Injured', text: ['When an operative has fewer than half its wounds left, give it an injury token.', 'Worsen its BS and WS by 1, and reduce its Movement by {circle}.', 'Movement never goes below 2{circle}.'] },
+				{ key: 'command-reroll', name: 'Command Re-roll (1 CP)', text: ['After rolling, re-roll one of your attack or defence dice. You can use this ploy more than once in a Turning Point.'] },
 				{ key: 'objective-control', name: 'Objective markers', text: ['Controlled by the side with the greater total APL within {circle} of it.', 'During activations, check control at the start and end of each action.'] }
 			]
 		},
@@ -473,7 +473,7 @@
 				visible: { short: 'Visible?', q: 'Can the shooter\'s head see any part of the target\'s model (not its base)?', help: 'The shooter needs an [Engage|order-engage] order and no enemy within its [engagement range], unless a rule says otherwise.', answers: [['Yes', 'friendly'], ['No', 'r-not-visible']] },
 				friendly: { short: 'One of yours within {tri} of it?', q: 'Is any of your operatives, the shooter included, within [engagement range] of the target?', help: 'Within {tri}, and one of the two can see the other. A rule that lets the shooter shoot while within engagement range says whom it can target.', answers: [['No', 'order'], ['Yes', 'r-friendly']] },
 				order: { short: 'Order', q: 'What [order|orders] does the target have?', answers: [['Engage', 'cone', 'engage'], ['Conceal', 'cone', 'conceal']] },
-				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target.', answers: [['No', 'clear'], ['Yes', 'far']] },
+				cone: { short: 'Heavy terrain in the fire cone?', q: 'Draw a fire cone from any part of the shooter\'s base to every part of the target\'s base. Does [heavy terrain|terrain-heavy] cross it?', help: 'The lines of the cone are the cover lines. One that passes over terrain doesn\'t cross it. If the target is on a [Vantage Point|terrain-vantage], leave out its floor and the parts of it lower than the target. Into the Dark: count a [wall|terrain-wall] only where the cone crosses its end or corner. If the whole cone crosses a wall, the target can\'t be shot.', answers: [['No', 'clear'], ['Yes', 'far']] },
 				far: { short: 'Crossed more than {circle} from the target?', q: 'Does the fire cone cross heavy terrain at any point more than {circle} from the target?', help: 'Any point counts, not only the nearest, on every piece of heavy terrain.', answers: [['No', 'clear'], ['Yes', 'near']] },
 				near: { short: 'All of that within {tri} of the shooter?', q: 'Is every such point within {tri} of the shooter?', help: 'Only the parts within {tri} of the shooter don\'t obscure.', answers: [['Yes', 'clear'], ['No', 'r-obscured']] },
 				clear: { auto: function (order) { return order === 'engage' ? 'r-target' : 'apart'; } },

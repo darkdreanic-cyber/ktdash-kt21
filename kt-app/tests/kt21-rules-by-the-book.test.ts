@@ -53,6 +53,11 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     gone: ['Gain +1 CP', 'Play Strategic Ploys'],
   },
   'phase-firefight': { has: ['The player with the initiative goes first', 'take turns to activate one ready operative', 'With a GA of 2, activate two of that type, one after the other.', 'No more than two activations in a row'], gone: ['Select ready operative'] },
+  'engagement-range': { has: ['Within {tri} of an enemy operative', 'if one of the two can see the other'], gone: ['enemy operative.'] },
+  'itd-large-operatives': { has: ['Roll one less attack dice (one in all)', 'if a cover line crosses any operative', 'on an Engage order', 'a Wounds characteristic of 6 or more', 'Ignore your own operatives touching the shooter.'], gone: ['unless in base contact'] },
+  injured: { has: ['fewer than half its wounds left', 'give it an injury token', 'Worsen its BS and WS by 1', 'reduce its Movement by {circle}', 'Movement never goes below 2{circle}.'], gone: ['50%', 'move characteristic'] },
+  'command-reroll': { has: ['After rolling', 're-roll one of your attack or defence dice', 'more than once in a Turning Point'], gone: ['Re-roll attack or defence dice'] },
+  'check-cone': { has: ['Into the Dark: count a wall only where the cone crosses its end or corner.', "If the whole cone crosses a wall, the target can't be shot."], gone: [] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
