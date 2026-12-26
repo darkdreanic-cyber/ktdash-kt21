@@ -105,9 +105,14 @@ export function applyOverrides(team: AnyKillTeam, packId: string, overrides: Ope
       toldDamaged.add(key);
       return op;
     }
-    const packWeapons: { id: string; name: string }[] = op.weapons;
-    const weapons = (edited.weapons as typeof packWeapons).map((w) => ({ ...w, baseName: packWeapons.find((x) => x.id === w.id)?.name }));
-    return { ...edited, weapons, baseName: op.name, portrait: op.portrait }; // edits are whole datacards, some from before there were pictures
+    const packWeapons: { id: string; name: string; cost?: number }[] = op.weapons;
+    // The editor has no field for points: an edit made before a price was put right would go on charging the old one
+    const priced = team.edition === 'kt18';
+    const weapons = (edited.weapons as typeof packWeapons).map((w) => {
+      const own = packWeapons.find((x) => x.id === w.id);
+      return { ...w, ...(priced && own && { cost: own.cost }), baseName: own?.name };
+    });
+    return { ...edited, ...(priced && { cost: op.cost, equipmentCosts: op.equipmentCosts }), weapons, baseName: op.name, portrait: op.portrait }; // edits are whole datacards, some from before there were pictures
   });
   return { ...team, operatives: ops, needsReview: team.needsReview && ops.some((o) => o.needsReview) } as AnyKillTeam;
 }

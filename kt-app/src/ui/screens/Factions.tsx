@@ -5,6 +5,7 @@ import {
 } from '../../core/types.ts';
 import { isBorrowed, isSamplePack, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { kt18OwnPrices } from '../../rulesets/kt18/index.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
@@ -277,10 +278,10 @@ export function PloyColumns({ team, children }: { team: AnyKillTeam; children: (
 /** The Equipment tab of a kill team page: the edition's line about marked items, if it has one, and the list. */
 export function EquipmentTab({ team, ...list }: { edition: Edition; team: AnyKillTeam; items: EquipmentItem[]; pack?: DataPack }) {
   const note = ruleset(list.edition).equipmentNote?.(team);
-  return <>{note && <p className="p-2 m-0">{note}</p>}<EquipmentList {...list} /></>;
+  return <>{note && <p className="p-2 m-0">{note}</p>}<EquipmentList {...list} team={team} /></>;
 }
 
-export function EquipmentList({ edition, items, pack }: { edition: Edition; items: EquipmentItem[]; pack?: DataPack }) {
+export function EquipmentList({ edition, items, pack, team }: { edition: Edition; items: EquipmentItem[]; pack?: DataPack; team?: AnyKillTeam }) {
   const categories = [...new Set(items.map((e) => e.category ?? ''))];
   return categories.map((c) => (
     <section key={c}>
@@ -288,6 +289,7 @@ export function EquipmentList({ edition, items, pack }: { edition: Edition; item
       <Columns>
         {items.filter((e) => (e.category ?? '') === c).map((e) => (
           <RuleEntry key={e.id} name={e.name} right={e.cost ? <span className="h5 cinzel">{e.cost} {edition === 'kt18' ? 'pts' : 'EP'}</span> : undefined} text={e.text}>
+            {team?.edition === 'kt18' && kt18OwnPrices(team, e).map((o) => <p key={o.name} className="small m-0">{o.name}: {o.cost} pts</p>)}
             {e.weapon && <WeaponTable edition={edition} weapons={[e.weapon as Weapon<unknown>]} pack={pack} />}
           </RuleEntry>
         ))}

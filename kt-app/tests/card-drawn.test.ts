@@ -40,7 +40,7 @@ function drawnTeam(pack: DataPack, team: AnyKillTeam): string {
   return [
     ...ops.map((op) => card(edition, pack, team, op)),
     ...ops.map((op) => draw(OpCard, { edition, op, team, pack, selectedWeapons: op.weapons.filter((w) => w.isDefault).map((w) => w.id), selectedOptions: [] })),
-    draw(EquipmentList, { edition, items: equipmentFor(team, pack), pack }),
+    draw(EquipmentList, { edition, items: equipmentFor(team, pack), pack, team }),
     draw(Composition, { team }),
   ].join('\n');
 }

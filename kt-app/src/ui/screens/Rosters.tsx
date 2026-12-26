@@ -10,7 +10,7 @@ import { saved, updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import type { CostLine } from '../../rulesets/types.ts';
 import { openWeaponKinds } from '../../rulesets/loadout.ts';
-import { KT18_POINTS_PRESETS, kt18Choices, kt18ModelCost } from '../../rulesets/kt18/index.ts';
+import { KT18_POINTS_PRESETS, kt18Choices, kt18GearCost, kt18ModelCost } from '../../rulesets/kt18/index.ts';
 import { isSpecialTeam } from '../../rulesets/kt24/composition.ts';
 import { KT24_EQUIPMENT_LIMIT, isLeader } from '../../rulesets/kt24/index.ts';
 import { go, useApp } from '../../store/appStore.ts';
@@ -451,7 +451,7 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
   const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
   if (!type) return null;
   const options: EquipmentItem[] = edition === 'kt18'
-    ? (team.equipment as EquipmentItem[]).filter((e) => !type.equipmentIds || type.equipmentIds.includes(e.id))
+    ? (team.equipment as EquipmentItem[]).filter((e) => !type.equipmentIds || type.equipmentIds.includes(e.id)).map((e) => ({ ...e, cost: kt18GearCost(type as Kt18Operative, e) }))
     : edition === 'kt21' ? equipmentFor(team, pack) : type.options ?? [];
   const unit = edition === 'kt18' ? 'pts' : 'EP';
   return (

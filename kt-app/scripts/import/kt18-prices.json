@@ -1,0 +1,9 @@
+[
+  {"team":"adeptus-astartes","model":"87ff-fc88-cc03-05d5","item":"41b8-37a9-1b4e-7eb2","what":"Adeptus Astartes, Primaris Lieutenant, Neo-volkite pistol","from":0,"to":1,"seen":"Pariah Nexus, PDF page 93"},
+  {"team":"adeptus-astartes","model":"87ff-fc88-cc03-05d5","item":"4584-4260-f292-3812","what":"Adeptus Astartes, Primaris Lieutenant, Plasma pistol","from":0,"to":1,"seen":"Pariah Nexus, PDF page 93"},
+  {"team":"deathwatch","model":"87ff-fc88-cc03-05d5","item":"41b8-37a9-1b4e-7eb2","what":"Deathwatch, Primaris Lieutenant, Neo-volkite pistol","from":0,"to":1,"seen":"Pariah Nexus, PDF page 93"},
+  {"team":"deathwatch","model":"87ff-fc88-cc03-05d5","item":"4584-4260-f292-3812","what":"Deathwatch, Primaris Lieutenant, Plasma pistol","from":0,"to":1,"seen":"Pariah Nexus, PDF page 93"},
+  {"team":"chaos-daemons","item":"70fa-c85f-adbd-065c","what":"Chaos Daemons, Icon of Nurgle","from":3,"to":1,"seen":"Kill Team Annual 2019, PDF page 74"},
+  {"team":"thousand-sons","model":"6008-1eec-bcce-d04b","what":"Thousand Sons, Exalted Sorcerer on Disc of Tzeentch","from":81,"to":101,"seen":"Kill Team Annual 2019, PDF page 73: 81 and 20 for the Disc"},
+  {"team":"tyranids","model":"3836-450d-4083-484e","item":"04e7-1dc8-de3b-6ac4","what":"Tyranids, Tyrant Guard, Rending claws","from":1,"to":0,"seen":"Kill Team Annual 2019, PDF page 82"}
+]

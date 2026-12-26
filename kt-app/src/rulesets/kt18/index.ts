@@ -1,4 +1,4 @@
-import type { Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster } from '../../core/types.ts';
+import type { EquipmentItem, Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster } from '../../core/types.ts';
 import { advancePhase, log, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
 import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
@@ -58,12 +58,25 @@ function typeOf(team: Kt18Team, typeId: string): Kt18Operative | undefined {
   return team.operatives.find((o) => o.id === typeId);
 }
 
+/** What a piece of wargear costs this model: some models have a price of their own for it. */
+export function kt18GearCost(type: Kt18Operative, item: Pick<EquipmentItem, 'id' | 'cost'>): number {
+  return type.equipmentCosts?.[item.id] ?? item.cost ?? 0;
+}
+
+/** The models that pay another price for a piece of wargear than its usual one. */
+export function kt18OwnPrices(team: Kt18Team, item: Pick<EquipmentItem, 'id' | 'cost'>): { name: string; cost: number }[] {
+  return team.operatives.filter((o) => o.equipmentCosts?.[item.id] !== undefined).map((o) => ({ name: o.name, cost: kt18GearCost(o, item) }));
+}
+
 export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]): number {
   const t = typeOf(team, ro.typeId);
   if (!t) return 0;
   let pts = t.cost ?? 0;
   for (const wid of ro.weaponIds) pts += t.weapons.find((w) => w.id === wid)?.cost ?? 0;
-  for (const eid of ro.equipmentIds) pts += team.equipment.find((e) => e.id === eid)?.cost ?? 0;
+  for (const eid of ro.equipmentIds) {
+    const item = team.equipment.find((e) => e.id === eid);
+    if (item) pts += kt18GearCost(t, item);
+  }
   return pts;
 }
 
