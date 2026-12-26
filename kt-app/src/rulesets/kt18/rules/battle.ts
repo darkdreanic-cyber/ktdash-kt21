@@ -41,7 +41,7 @@ export const BATTLE: RuleSection[] = [
         key: 'step-deploy',
         name: 'Deployment',
         text: [
-          'Everyone rolls 2D6, ties again: the higher, the more **strategic advantage**.',
+          'Everyone rolls 2D6: the higher, the more **strategic advantage**. Players who tie roll again.',
           'Most advantage picks a zone first.',
           'Least sets up first: one model each in turn, wholly within your zone.',
         ],
@@ -65,7 +65,7 @@ export const BATTLE: RuleSection[] = [
         name: 'Victory',
         text: [
           'As the [mission|missions] says, mostly by victory points. If it names no tie-break: lower [Force|team-force], then a draw.',
-          'Wiping out the enemy wins nothing by itself.',
+          'Wiping out the enemy only wins if the mission says so.',
         ],
       },
     ],
@@ -80,7 +80,7 @@ export const BATTLE: RuleSection[] = [
       {
         key: 'phase-initiative',
         name: 'Initiative Phase',
-        text: ['Everyone rolls 2D6, ties again. Highest has the **initiative**: goes first in every phase, the others follow in order.'],
+        text: ['Everyone rolls 2D6. Players who tie roll again. The highest has the **initiative** and goes first in every phase; the others follow in order.'],
       },
       {
         key: 'phase-movement',
@@ -121,7 +121,7 @@ export const BATTLE: RuleSection[] = [
         key: 'move-basics',
         name: 'Moving',
         text: [
-          'Measure the part of the base that travels furthest. Even a pivot is a move.',
+          'Measure the part of the base that travels furthest, or of the model if it has no base. Even a pivot is a move.',
           'Not across models or their bases, nor off the battlefield. Over terrain, not through it.',
           'End on a surface the model can stand on.',
         ],
@@ -169,7 +169,7 @@ export const BATTLE: RuleSection[] = [
         name: 'Charge',
         text: [
           '**1.** Name one or more targets within 12", visible or not.',
-          '**2.** They can [React|react].',
+          '**2.** They can [React|react]. If they belong to several opponents, those opponents react one after the other, in initiative order.',
           '**3.** Roll 2D6 and move up to that far, ending within 1" of at least one target, but never within 1" of an enemy you didn\'t name.',
           'Enemies within 1" at the end have been **charged**.',
           'One attempt per phase. Failed or not: no Reactions, no shooting this round.',
@@ -179,7 +179,7 @@ export const BATTLE: RuleSection[] = [
         key: 'move-charge-failed',
         name: 'Failed charge',
         text: [
-          'No target in reach: stay put, or go as close to one as the roll allows, not within 1" of any enemy.',
+          'No target in reach: stay put, or go as close to one as the roll allows, not within 1" of any enemy. If no target is left on the battlefield, it can\'t move.',
           'The model hasn\'t charged.',
         ],
       },
@@ -195,7 +195,7 @@ export const BATTLE: RuleSection[] = [
         key: 'react-overwatch',
         name: 'Overwatch',
         text: [
-          'A [shooting attack|shooting] at the charger before it moves. Only a **6** hits, whatever the BS and modifiers.',
+          'A [shooting attack|shooting] at the charger before it moves. The charger must be in Range and [visible] when the charge is declared. Only a **6** hits, whatever the BS and modifiers.',
           'Possible against every charge. It uses up neither the model\'s move nor its shooting.',
         ],
         extra: { addOn: 'arena', text: ['In ultra-close confines also [point-blank|arena-overwatch], for 1 CP.'] },
@@ -204,7 +204,7 @@ export const BATTLE: RuleSection[] = [
         key: 'react-retreat',
         name: 'Retreat',
         text: [
-          'Only if the model hasn\'t moved or tried to charge this phase.',
+          'Only if the model hasn\'t moved or tried to charge this phase. It can still Retreat if it fired Overwatch at an earlier charge.',
           'Up to 3", ending further from the charger and more than 1" from other enemies. The charge goes on.',
           'Afterwards no move and no Reaction. Can\'t shoot this round without [FLY|move-fly].',
         ],
@@ -223,7 +223,7 @@ export const BATTLE: RuleSection[] = [
         key: 'move-fly',
         name: 'FLY',
         text: [
-          'Crosses models and terrain as if they weren\'t there, height is free.',
+          'Crosses models and terrain as if they weren\'t there, except [impassable terrain|terrain-impassable]. Height is free.',
           'Must end on a surface it can stand on, not on a model.',
           'Can shoot after a Fall Back or Retreat.',
         ],
@@ -458,7 +458,7 @@ export const BATTLE: RuleSection[] = [
         name: 'Choosing targets',
         text: [
           'Within Range, [visible], and not within 1" of your own models.',
-          '**Splitting**: a weapon can divide its attacks between a first target and others within 2" of that one. Declare it before rolling to hit.',
+          '**Splitting**: a weapon can divide its attacks between a first target and others within 2" of that one, if it could target those too. Declare it before rolling to hit. The two halves of a combi-weapon share one first target in the same way.',
         ],
       },
       {
@@ -517,7 +517,7 @@ export const BATTLE: RuleSection[] = [
         name: 'Saving throw',
         text: [
           'D6 modified by the weapon\'s AP: the Save characteristic or more stops the attack. An unmodified 1 always fails.',
-          '**Invulnerable save**: instead of the normal one, not as well. AP doesn\'t change it.',
+          '**Invulnerable save**: you may use it in place of the normal save, never in addition to it. AP doesn\'t change it, and nothing else does unless it says so. A model with several uses only one of them.',
         ],
       },
       {
@@ -569,7 +569,7 @@ export const BATTLE: RuleSection[] = [
         key: 'wt-pistol',
         name: 'Pistol',
         text: [
-          'Can be fired with an enemy within 1", but only at the closest one; your own models near it don\'t matter.',
+          'Can be fired with an enemy within 1", but only at the closest one (your choice if two are equally close); your own models near it don\'t matter.',
           'Not if the model was charged this battle round.',
         ],
       },

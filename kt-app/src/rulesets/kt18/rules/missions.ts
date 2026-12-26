@@ -24,7 +24,7 @@ export const MISSIONS: RuleSection[] = [
         name: '2. Plant Traps',
         text: [
           'Before set-up, secretly note up to D3 terrain pieces, not impassable.',
-          'An enemy that moves within 1" of one, or starts a move there, springs it: roll as for [dangerous terrain|terrain-dangerous].',
+          'An enemy that moves within 1" of one, or starts a move there, springs it: roll as for [dangerous terrain|terrain-dangerous]. With [FLY|move-fly], only if it starts or ends its move there.',
           'After that move the trap is spent, but for enemies the piece and open ground within 1" are now dangerous terrain.',
         ],
       },
@@ -56,7 +56,7 @@ export const MISSIONS: RuleSection[] = [
     icon: 'map-marked-alt',
     hint: 'Objective markers, types of play and how each mission is won',
     kind: 'defs',
-    intro: 'The core missions and how to win them. VP are victory points. "Taken out" means by your models\' attacks or psychic powers.',
+    intro: 'The core missions and how to win them. VP are victory points. "Taken out" means by your models\' attacks or psychic powers. Where models can leave over an edge, the move must take them wholly over it; they take no further part, but are not out of action.',
     note: 'Maps, mission Tactics and campaign losses: see the mission in its book.',
     items: [
       {
@@ -81,7 +81,7 @@ export const MISSIONS: RuleSection[] = [
         name: 'Types of play',
         text: [
           '**Open**: any models, with one of them as [Leader|leader]. 5 rounds, but [variable length|step-end] in Lines of Battle. Scouting phase only in Search and Rescue and Lines of Battle, or in Covert War if all agree.',
-          '**Narrative**: 2 players in different roles, [Battle-forged|battle-forged] kill teams. Scouting phase, variable length. Tie: defender.',
+          '**Narrative**: 2 players in different roles, [Battle-forged|battle-forged] kill teams. Scouting phase, variable length. If VP are tied, the defender wins.',
           '**Matched**: 2-4 players, each with a [command roster|roster]. Scouting phase, variable length.',
         ],
       },
@@ -89,7 +89,7 @@ export const MISSIONS: RuleSection[] = [
         key: 'mission-covert-war',
         name: 'Open: Covert War',
         text: [
-          'Scored at the end, by a D3 rolled before the battle. **1**: 2 VP per marker you control. **2**: 6 VP for the only marker left. **3**: 2 VP per marker you control in an enemy zone.',
+          'Scored at the end, by a D3 rolled before the battle. **1**: 2 VP per marker you control. **2**: as round 1 starts, keep one marker at random and remove the others; it is worth 6 VP to whoever controls it. **3**: 2 VP per marker you control in an enemy zone.',
           'Tie: least strategic advantage.',
         ],
       },
@@ -99,15 +99,15 @@ export const MISSIONS: RuleSection[] = [
         text: [
           'Attacker: 2 VP per marker destroyed (as a round ends, D6 for each of its models within 1": a 5+ destroys it).',
           'Defender: 2 VP per marker left. Tie: defender.',
-          'Both: 1 VP per enemy specialist out.',
+          'Both: 1 VP for each enemy specialist [out of action|out-of-action] at the end.',
         ],
       },
       {
         key: 'mission-rescue',
         name: 'Open: Search and Rescue',
         text: [
-          'Most models within 2" of the target at the end. Tie or not found: rescuer.',
-          'Find it with a 6: as a Movement phase ends, D6 per marker with your models but no enemy within 1".',
+          'The player with more models within 2" of the target at the end wins. If it is a tie, or the target was not found, the rescuer wins.',
+          'To find it, roll a D6 as each Movement phase ends for each marker with one of your models, but no enemy, within 1". If both players can roll, they take turns in initiative order. The first 6 finds the target: remove the other markers and roll no more.',
         ],
       },
       {
@@ -120,36 +120,37 @@ export const MISSIONS: RuleSection[] = [
         name: 'Narrative: Disrupt Supply Lines',
         text: [
           'Both: 3 VP per marker you control at the end, 1 VP if the enemy is [broken].',
-          'Attacker: 1 VP per marker destroyed. After a round, 1 CP destroys one they control.',
+          'Attacker: 1 VP per marker destroyed. As a battle round ends, they can pay 1 CP to destroy one they control, once per round.',
         ],
       },
       {
         key: 'mission-ambush',
         name: 'Narrative: Ambush',
-        text: ['Defender (20 more points), if more of their models escape than don\'t.'],
+        text: ['The defender may spend 20 more points, and wins if more of their models have escaped off the marked edge, in the Movement phase, than have not. Otherwise the attacker wins.', 'The battle also ends after a round in which every defending model is [shaken], [out of action|out-of-action] or escaped.'],
       },
       {
         key: 'mission-feint',
         name: 'Narrative: Feint',
         text: [
           'Defender: 2 VP per marker left.',
-          'Attacker: 1 VP per marker destroyed (as in [Disrupt Supply Lines|mission-supply-lines]), per enemy specialist out, and if the enemy is broken.',
+          'Attacker: 1 VP per marker destroyed, 1 VP for each enemy specialist [out of action|out-of-action] at the end, and 1 VP if the enemy is [broken].',
+          'As a battle round ends, the attacker can pay 1 CP to destroy a marker they control. Here they can do it more than once per round.',
         ],
       },
       {
         key: 'mission-assassinate',
         name: 'Narrative: Assassinate',
-        text: ['Attacker, at once when the enemy Leader is out of action; otherwise the defender.'],
+        text: ['The battle ends at once if the defender\'s [Leader|leader] goes out of action. The attacker wins if they took the Leader out; otherwise the defender wins.'],
       },
       {
         key: 'mission-sweep',
         name: 'Matched: Sweep and Clear',
-        text: ['The only unbroken kill team as a round ends. Otherwise 3 VP per marker you control at the end, 1 VP per enemy taken out.'],
+        text: ['You win at once if yours is the only unbroken kill team when a battle round ends. Otherwise, when the battle ends: 3 VP for each marker you control, 1 VP for each enemy taken out. Most VP wins.'],
       },
       {
         key: 'mission-prisoners',
         name: 'Matched: Take Prisoners',
-        text: ['3 VP per captured Leader, 1 VP per other captured enemy: one that goes out of action within 1" of your unshaken model that has no other unshaken enemy within 2".'],
+        text: ['3 VP per captured Leader, 1 VP per other captured enemy: one that goes out of action during the battle, whatever the cause, within 1" of your unshaken model that has no other unshaken enemy within 2".'],
       },
       {
         key: 'mission-intelligence',
@@ -159,7 +160,7 @@ export const MISSIONS: RuleSection[] = [
       {
         key: 'mission-terror',
         name: 'Matched: Terror Tactics',
-        text: ['2 VP per model moved off the edge opposite your zone (it isn\'t out of action), 1 VP per enemy taken out.'],
+        text: ['2 VP per model moved off the edge opposite your zone in the Movement phase, 1 VP per enemy taken out.', 'A model that has left is still part of your kill team when you check if it is [broken], but not as a model with a flesh wound or out of action.'],
       },
     ],
   },
@@ -228,18 +229,18 @@ export const MISSIONS: RuleSection[] = [
         grid: {
           head: ['Objective', 'Scored if'],
           rows: [
-            ['Attrition', 'More enemies than friends out this round'],
-            ['Bounty Hunters', 'You end a move touching the token of an enemy that went out; remove it'],
+            ['Attrition', 'More enemies than friends went out of action this round'],
+            ['Bounty Hunters', 'You end a move touching the token of an enemy that went out of action; remove it'],
             ['Cut Apart', 'End of a Fight phase in which you took out an enemy'],
-            ['Cut Off the Head', 'Enemy Leader out: 5 VP minus the round'],
+            ['Cut Off the Head', 'Enemy Leader out of action: 5 VP minus the round'],
             ['Death From Afar', 'Enemy taken out by shooting at [long range|long-range]'],
             ['Domination', 'More unshaken models than the enemy within 3" of the centre'],
             ['Engage On All Fronts', 'Unshaken model wholly within each board quarter'],
-            ['High-Profile Targets', 'Enemy specialist out, other than the Leader'],
+            ['High-Profile Targets', 'Enemy specialist out of action, other than the Leader'],
             ['Proximity Alert', 'Enemy within 2" of two or more of your unshaken models'],
             ['Recon Sweep', 'Unshaken model wholly within the enemy zone'],
             ['Scout the Field', 'Unshaken models within 1" of three edges; in your own zone only an edge entirely in it counts'],
-            ['Thin Their Ranks', 'Two or more enemies out this round'],
+            ['Thin Their Ranks', 'Two or more enemies went out of action this round'],
           ],
         },
       },
@@ -277,7 +278,7 @@ export const MISSIONS: RuleSection[] = [
         grid: {
           head: ['2D6', '2 players', '3+ players'],
           rows: [
-            ['2', 'Most total resources chooses', 'Same'],
+            ['2', 'Most total resources chooses (if tied, those players roll off)', 'Same'],
             ['3-4', 'Disrupt Supply Lines', 'Take Prisoners'],
             ['5', 'Ambush', 'Recover Intelligence'],
             ['6', 'Feint', 'Terror Tactics'],
@@ -285,19 +286,19 @@ export const MISSIONS: RuleSection[] = [
             ['8', 'Take Prisoners', 'Same'],
             ['9', 'Recover Intelligence', 'Same'],
             ['10-11', 'Terror Tactics', 'Same'],
-            ['12', 'Fewest total resources chooses', 'Same'],
+            ['12', 'Fewest total resources chooses (if tied, those players roll off)', 'Same'],
           ],
         },
       },
       {
         key: 'campaign-withdrawal',
         name: 'Strategic withdrawal',
-        text: ['After round 3 or later, before the roll for battle length: take your models off and lose the mission. Roll for [flesh wounds|exp-casualties] at once.'],
+        text: ['After round 3 or later, before the roll for battle length, you can take your models off and lose the mission. Players decide in initiative order; if only one other player is left, that player wins. Roll for [flesh wounds|exp-casualties] at once.'],
       },
       {
         key: 'exp-casualties',
         name: 'Casualties',
-        text: ['D6 for each model left with [flesh wounds|flesh-wound]: on a 4+ it goes out of action. Then a D10 for each of yours that is out of action:'],
+        text: ['D6 for each model left with [flesh wounds|flesh-wound]: on a 4+ it goes out of action. Then a D10 for each of yours that is out of action, on the table below.', 'After these rolls, remove all flesh wounds.'],
         grid: {
           head: ['D10', 'Casualty roll'],
           rows: [
@@ -321,13 +322,13 @@ export const MISSIONS: RuleSection[] = [
         name: 'Experience: fire teams',
         text: [
           'All non-specialists from one datasheet share their experience, even those left at home. Not Drones and DS8 turrets.',
-          '**+1** if two or more were in the kill team and survived, **+1** if one of them took an enemy out.',
+          '**+1** if two or more were in the kill team and are not Dead after the [Casualty rolls|exp-casualties], **+1** if one of them took an enemy out.',
         ],
       },
       {
         key: 'fire-advances',
         name: 'Fire team levels',
-        text: ['As for specialists. Each new level: an advance for all its models (repeats again), and +1 point each.'],
+        text: ['As for specialists. Each new level: an advance for all its models (re-roll an advance the fire team already has), and +1 point each.'],
         grid: {
           head: ['D6', 'Advance'],
           rows: [
@@ -343,14 +344,14 @@ export const MISSIONS: RuleSection[] = [
       {
         key: 'fire-recruits',
         name: 'New recruits',
-        text: ['One for each experienced member of the fire team in the same kill team. No advances in the first mission, then a full member. If all members die, the experience is lost.'],
+        text: ['One for each experienced member of the fire team in the same kill team. No advances in the first mission, though it already costs the extra points; then a full member. If all members die, the experience is lost.', 'After a mission you can disband a fire team: take all its models off the roster. You can then start a new one from the same datasheet.'],
       },
       {
         key: 'campaign-end',
         name: 'Winning the campaign',
         text: [
           'The last player who isn\'t a guerrilla faction wins, unless you agreed on another goal.',
-          '**Sudden death**: the last ones turn guerrilla after the same mission. All play one mission together; its winner wins the campaign.',
+          '**Sudden death**: the last ones turn guerrilla after the same mission. All play one mission together; its winner wins the campaign. If nobody wins it, play another.',
         ],
       },
       {
@@ -383,7 +384,7 @@ export const MISSIONS: RuleSection[] = [
         key: 'exp-fortress',
         name: 'Into the Fortress',
         text: [
-          'Battles on Blackstone Fortress tiles. Purple lines and the outlines of chambers are [walls|arena-walls]; a thick white line between two models makes the target obscured.',
+          'Battles on Blackstone Fortress tiles. Purple lines are [walls|arena-walls], and so are the edges of a chamber, except where it touches another chamber. A thick white line between two models makes the target obscured.',
           'Set up within 3" of your portal. Whoever doesn\'t fit comes out later, or is out of action when round 3 starts.',
           'Two missions, no Scouting phase.',
         ],
@@ -411,7 +412,7 @@ export const MISSIONS: RuleSection[] = [
         text: [
           'Two Necron tomb [boards|kz-pariah]. No Scouting phase, at most 14 models.',
           'Markers go to the higher total of Wounds characteristics within 2", without shaken models.',
-          'No penalty for [long range|long-range]. Random numbers of attacks: roll one more die and drop one.',
+          'No penalty for [long range|long-range]. Random numbers of attacks: roll one more dice and drop one.',
           '**Command Node**: a marker worth 1 CP a round from round 2 on. It lets you open one door as the Movement phase ends (1 CP).',
         ],
       },
@@ -419,8 +420,10 @@ export const MISSIONS: RuleSection[] = [
         key: 'exp-pariah-missions',
         name: 'Pariah Nexus: matched play',
         text: [
-          '2 players, 4 rounds. After each, 1 VP for controlling a marker, 1 VP for controlling more than your opponent, 1 VP if an enemy went out. 9 VP at most.',
-          'Plus three secret objectives, most of them [Arena Objectives|arena-objectives]. Tie: more markers, then a draw.',
+          '2 players, 4 rounds. After each, 1 VP for controlling a marker, 1 VP for controlling more than your opponent, 1 VP if an enemy went out of action or all enemies are out of action. 9 VP at most.',
+          'Plus three secret objectives from the book\'s own list, 3 VP at most each; the mission\'s own one can replace one of them. In the Crypt of Cynosure missions you can\'t choose Domination, in the Translocum Chamber missions not Recon Sweep. Nine have the names of [Arena Objectives|arena-objectives], but Death From Afar counts shooting at any distance, once at the end of the Shooting phase, and for Engage On All Fronts the models can\'t be within 3" of the centre.',
+          'Two are new. **Area Secured**: at the end of the battle, 1 VP for each marker you control. **Break Them**: 3 VP if the enemy is [broken] by the end of round 3, or 2 VP by the end of round 4. Proximity Alert, Scout the Field and Thin Their Ranks are not in the list.',
+          'Tie: more markers, then a draw.',
         ],
       },
       {

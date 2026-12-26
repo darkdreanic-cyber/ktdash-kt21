@@ -14,7 +14,7 @@ export const FIRST_GAME: RuleSection = {
       name: 'The goal',
       text: [
         'Do what the [mission|missions] asks, mostly by holding [objectives].',
-        'Taking out the whole enemy team wins nothing by itself.',
+        'Taking out the whole enemy team only wins if the mission says so.',
       ],
     },
     {
@@ -49,7 +49,8 @@ export const FIRST_GAME: RuleSection = {
       text: [
         '**1.** Can the shooter [see|visible] any part of the model? If not, no.',
         '**2.** Is it within the weapon\'s Range? If not, no.',
-        '**3.** Is it within 1" of one of your models? Then no, unless the shooter fires a [Pistol|wt-pistol].',
+        '**3.** Is an enemy within 1" of the shooter? Then it can only fire a [Pistol|wt-pistol], at the closest enemy, and not even that if it charged or was charged this round.',
+        '**4.** Is the model within 1" of one of your other models? Then no, unless the shooter fires a Pistol as in step 3.',
         'Otherwise yes, at -1 to hit if it is partly hidden ([obscured]) and -1 if it is over half the Range away.',
       ],
     },
