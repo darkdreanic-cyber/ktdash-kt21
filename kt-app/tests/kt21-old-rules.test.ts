@@ -376,7 +376,7 @@ test('rules pages: the close cross, "Show in the rules", Expand All, Collapse Al
   assert.equal(rule('label.rules-itd-toggle, .rules-itd-toggle > label'), 'display: inline-block; padding: 10px 0; margin: -10px 0;');
   // What draws them is as it was
   assert.equal(rule('.rpop-close'), 'position: absolute; top: 0.1em; right: 0.35em; border: 0; background: none; color: var(--white); font-size: 1.3em; line-height: 1;');
-  assert.equal(rule('.rpop-goto'), 'color: var(--maincolor);');
+  assert.equal(rule('.rpop-goto'), 'color: var(--maintext);');
   assert.equal(rule('.rules-buttons .btn'), 'margin-right: 0.25em;');
   assert.equal(rule('.rules-itd-toggle'), 'white-space: nowrap; cursor: pointer;');
 });

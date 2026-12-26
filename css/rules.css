@@ -135,7 +135,7 @@ body:not(.rules-itd) .ritd-only {
 	margin-bottom: 0.35em;
 }
 .rstep::marker {
-	color: var(--maincolor);
+	color: var(--maintext);
 	font-weight: 700;
 }
 
@@ -275,7 +275,7 @@ body:not(.rules-itd) .ritd-only {
 	white-space: nowrap;
 	font-weight: 700;
 	font-size: 0.8em;
-	color: var(--maincolor);
+	color: var(--maintext);
 }
 
 /* Weapon special rules */
@@ -332,7 +332,7 @@ body:not(.rules-itd) .ritd-only {
 	font-size: 0.9em;
 }
 .rflow-a {
-	color: var(--maincolor);
+	color: var(--maintext);
 	font-weight: 600;
 }
 .rflow-q {
@@ -406,13 +406,13 @@ body:not(.rules-itd) .ritd-only {
 }
 .rdraw-result {
 	font-weight: 600;
-	color: var(--maincolor);
+	color: var(--maintext);
 	margin-left: 0.3em;
 }
 .rdrawn {
 	outline: 2px solid var(--maincolor);
 	outline-offset: 3px;
-	background: rgba(197, 76, 33, 0.15);
+	background: rgba(var(--mainrgb), 0.15);
 }
 
 /* Terms and their explanations */
@@ -476,7 +476,7 @@ body:not(.rules-itd) .ritd-only {
 	margin-top: 0.2em;
 }
 .rpop-goto {
-	color: var(--maincolor);
+	color: var(--maintext);
 }
 /* Reaches down to the edge of the box and into the gap the box keeps from its words, and not above the line, where a
    link can be. A box that opens above its words stands 6px above them, and the words keep their own tap */
@@ -494,11 +494,11 @@ body:not(.rules-itd) .ritd-only {
 	display: none !important;
 }
 .rmatch {
-	outline: 1px dashed rgba(197, 76, 33, 0.7);
+	outline: 1px dashed rgba(var(--mainrgb), 0.7);
 	outline-offset: 2px;
 }
 @keyframes rflash {
-	from { background-color: rgba(197, 76, 33, 0.55); }
+	from { background-color: rgba(var(--mainrgb), 0.55); }
 	to { background-color: transparent; }
 }
 .rflash {
