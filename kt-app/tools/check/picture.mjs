@@ -74,17 +74,19 @@ export const STRONG = 40;
  * was. A take of another size than the last one gives a `flash` with `size`, the first such take (`take`) and all of them (`takes`). `seen`: points that differed and are drawing noise, because a drew every colour that b drew there. One point can stand
  * under `change` and under `flash`. `own` is how many of `as` are the older build's own takes, not the control's: where the
  * last of those and the last take of b are more than STRONG apart, the point is a change, although a drew b's colour once
- * (a first visit can look like a newer build that is stuck in it).
+ * (a first visit can look like a newer build that is stuck in it). The same holds for the height: where the older build's last
+ * own take and the newer build's last take differ in size, that is a change, and `size` names both.
  */
 export function compareTakes(as, bs, own = as.length) {
   const [a, b] = [as.map(decode), bs.map(decode)];
   const size = (p) => `${p.width}x${p.height}`;
   const now = b.at(-1);
-  if (!a.some((p) => size(p) === size(now))) return { change: { size: `${size(a[0])} against ${size(now)}` } };
+  // Before anything else: a lasting change of size is a difference, also when some other take of either side had the other size
+  if (size(a[own - 1]) !== size(now)) return { change: { size: `${size(a[own - 1])} against ${size(now)}` } };
   const unlike = b.flatMap((p, k) => (size(p) === size(now) ? [] : [k + 1]));
   if (unlike.length) return { flash: { take: unlike[0], takes: unlike, size: `${size(now)} against ${size(b[unlike[0] - 1])}` } };
   const drawn = a.filter((p) => size(p) === size(now));
-  const before = size(a[own - 1]) === size(now) ? a[own - 1] : undefined;
+  const before = a[own - 1];
   const value = (p, i, c) => (c < p.step ? p.points[i * p.step + c] : 255);
   const by = (p, q, i) => { let most = 0; for (let c = 0; c < 4; c++) most = Math.max(most, Math.abs(value(p, i, c) - value(q, i, c))); return most; };
   const tally = () => ({ points: 0, most: 0, box: [now.width, now.height, -1, -1] });
@@ -112,7 +114,7 @@ export function compareTakes(as, bs, own = as.length) {
       far[k] = near;
       if (near) all0 = false; else met = true;
     }
-    if (met && before) { const lasting = by(before, now, i); if (lasting > STRONG) { add(change, i, lasting); continue; } }
+    if (met) { const lasting = by(before, now, i); if (lasting > STRONG) { add(change, i, lasting); continue; } }
     if (all0) { let most = 0; for (const p of all) most = Math.max(most, by(p, all[0], i)); add(seen, i, most); continue; }
     // Never a's colour: a change, as strong as on the last take. A take that was further off than the last one is a flash as well
     const rest = met ? 0 : far[b.length - 1];

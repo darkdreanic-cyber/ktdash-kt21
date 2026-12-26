@@ -33,11 +33,11 @@ export const FLASH = 24;
 
 /**
  * The most points of one page, changed and flashing together, for which the older build is looked at again; more is a
- * difference at once. Twice the most noise seen on one page, `main` against `main`, on 26 Dec 2026: 187,827 points on
- * `killteam.html?fa=IMP&kt=SM` at 3440 wide; 170,594 and 171,012 on `app/index.html#kt18/faction/SPEC` at 1366x1024. It only
- * decides whether the older build is looked at again, so a high number hides nothing.
+ * difference at once. Twice the most noise seen on one page, `main` against `main`, on 26 Dec 2026: 311,768 points on
+ * `faction.html?fa=IMP` at 390x844 (also seen: 187,827 on `killteam.html?fa=IMP&kt=SM` at 3440 wide, 171,012 on
+ * `app/index.html#kt18/faction/SPEC` at 1366x1024). It only decides whether the older build is looked at again, so a high number hides nothing.
  */
-export const LARGE = 375_654;
+export const LARGE = 623_536;
 
 /**
  * 0: everything was looked at and nothing differs but what stands under `noise` and `notes`: read both. `noise` also holds a
@@ -83,6 +83,8 @@ const picturesDiff = (a, b) => {
   }
   return parts.length ? parts : undefined;
 };
+/** How high the whole page of a take is: a PNG says its height in bytes 20 to 23. */
+const highOf = (parts) => parts.reduce((n, { png }) => n + png.readUInt32BE(20), 0);
 const pointsOf = (parts) => parts.reduce((n, f) => n + (f.points ?? Infinity), 0);
 /** Differs by no more than 1 of 255 anywhere, on no more than NOISE points; a part of another size never does. */
 const faint = (parts) => parts.every((p) => !p.size && p.most <= 1) && pointsOf(parts) <= NOISE;
@@ -174,7 +176,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
             for (let i = 0; i < Math.max(...[...as, ...bs].map((t) => t.length)); i++) {
               const from = i * 4000;
               const [l, r] = [as.at(-1)[i], bs.at(-1)[i]];
-              if (!l !== !r) { all.push({ from, change: { size: 'one page is longer' } }); continue; }
+              if (!l !== !r) { all.push({ from, change: { size: `one page is longer: ${highOf(as.at(-1))} against ${highOf(bs.at(-1))} high` } }); continue; }
               const unlike = bs.flatMap((t, k) => (!t[i] !== !r ? [k + 1] : []));
               if (unlike.length) { all.push({ from, flash: { take: unlike[0], takes: unlike, size: 'one page is longer' } }); continue; }
               if (!r) continue;

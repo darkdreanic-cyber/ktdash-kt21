@@ -323,6 +323,12 @@ async function plainTools(folder, at) {
     assert.deepEqual(keys(judge([one(RED), one(X), one(X)], [one(X), one(X), one(X)])), ['seen']);
     assert.deepEqual(keys(compareTakes([one(RED), one(X), one(X), one(RED)], [one(RED), one(RED), one(RED)], 3)), ['change']);
     assert.deepEqual(keys(judge([one(RED), one(X), one(X)], [one(X), one(RED), one(RED)])), ['change']);
+    // The same when the fault makes the page longer or shorter, although the older build had the newer one's height on its first
+    // take; also when the newer build had another height on a take of its own. Both heights are named
+    assert.match(judge([tall, png(), png()], [tall, tall, tall]).change.size, /8x8 against 8x9/);
+    assert.match(judge([png(), tall, tall], [png(), png(), png()]).change.size, /8x9 against 8x8/);
+    assert.match(judge([png(), png(), png()], [png(), tall, tall]).change.size, /8x8 against 8x9/);
+    assert.deepEqual(keys(judge([tall, two(X, X), two(Y, Y)], [two(Y, Y), two(X, X), two(X, X)])), ['seen']);
     const at = (red) => judge([one(X + red * 0x10000), one(X), one(X)], [one(X + red * 0x10000), one(X + red * 0x10000), one(X + red * 0x10000)]);
     assert.deepEqual([keys(at(40)), keys(at(41))], [['seen'], ['change']]);
   });
@@ -771,6 +777,22 @@ async function pages(folder, at) {
       const { r } = await noised([{ 'extra.js': `${one['extra.js']} ${red(1)}` }, { 'extra.js': `${two['extra.js']} ${paint('#dot { background: #f00 }')}` }]);
       assert.deepEqual([kinds(r), exitCode(r)], [['picture: index.html'], 1]);
       assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+    });
+    // The older build shows the newer one's height on its first visit only, so the takes differ and the last ones must decide
+    const bar = 'body { padding-bottom: 60px }';
+    for (const [name, older, newer] of [['longer', red(1, bar), paint(bar)], ['shorter', `if (Number(localStorage.n) > 1) { ${paint(bar)} }`, '']]) {
+      await check(`pages.mjs: a lasting fault that makes the page ${name}, with the older build like that on its first visit only, is a difference`, async () => {
+        const [one, two] = both();
+        const { r } = await noised([{ 'extra.js': `${one['extra.js']} ${older}` }, { 'extra.js': `${two['extra.js']} ${newer}` }]);
+        assert.deepEqual([kinds(r), exitCode(r)], [['picture: index.html'], 1]);
+        assert.match(r.differences[0].what, /: \d+x\d+ against \d+x\d+/);
+      });
+    }
+    await check('pages.mjs: a page longer by a whole part, lasting, names both heights', async () => {
+      const long = { 'long.html': ['</body>', '<script src="extra.js"></script></body>'] };
+      const { r } = await noised([{ ...long, 'extra.js': count1 }, { ...long, 'extra.js': `${count1} ${paint('#tall { height: 12200px }')}` }], { at: ['long.html'] });
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture: long.html'], 1]);
+      assert.match(r.differences[0].what, /one page is longer: \d+ against \d+ high/);
     });
     await check('pages.mjs: a weak flash on the first visit is noise, a strong one is a difference', async () => {
       const flash = (colour) => `${count1} ${red(1, block(colour, 700, 120, 44, 'after'))}`;
