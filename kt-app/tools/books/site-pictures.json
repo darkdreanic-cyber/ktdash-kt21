@@ -9,9 +9,9 @@
   "book": "Exaction Squad",
   "source": "kt24-free/eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox/p0014-2.png",
   "sourceSha256": "f04deb3b7ca740deaed57befe88c369806c24cec70afd8b47249385a341ca2f3",
-  "frame": [460, 565, 1050, 700],
+  "frame": [360, 235, 1575, 1050],
   "quality": 85,
-  "sha256": "c4710eb039941ae681aa9e998efe24ec82dd19be114709e9e7ae862949d3c3e9"
+  "sha256": "47155346e3a93c451a88ea7eec9c135083580b3c0b6c52014ee64674c37e9d46"
  },
  {
   "file": "MINIS/kill-teams/angels-of-death.jpg",
@@ -63,9 +63,9 @@
   "book": "Deathwatch",
   "source": "kt24-free/eng_02-12_kt_team_rules_deathwatch-qxpeepdfhx-ztib6txakz/p0011-3.png",
   "sourceSha256": "19e1f950dc314ada6dda0d5835f67e1f2693423e15477b4a4a081884db53c866",
-  "frame": [40, 128, 900, 600],
+  "frame": [6, 6, 1090, 727],
   "quality": 90,
-  "sha256": "7f0b497fa9f51d8397a8f4705b9edb814d52f4edf99fd91db5a221c0e899dfed"
+  "sha256": "b4b74dda0c376361b75328c4ff7c68f7893b934fe251b3c083e35221dbd0c931"
  },
  {
   "file": "MINIS/kill-teams/elucidian-starstriders.jpg",
@@ -219,9 +219,9 @@
   "book": "Tempestus Aquilon",
   "source": "kt24-free/eng_tempestus_aquilons_online_rules-ulwuv6xiox-urjoo7nn95/p0011-3.png",
   "sourceSha256": "fda1d085663fb8df8a14ffb009bd96034914204aa894acbf48efe64ff40b7160",
-  "frame": [180, 225, 1100, 733],
+  "frame": [60, 128, 1350, 900],
   "quality": 90,
-  "sha256": "e64e84f8ff4a48c1150a63b1bb8fcdbf205c118043b7895fce122237f8f5aecf"
+  "sha256": "f5bf9e1527c945b64d603fa038161d4981690e2fe0636d41280182d1ffe85181"
  },
  {
   "file": "MINIS/kill-teams/wolf-scouts.jpg",
@@ -232,9 +232,9 @@
   "book": "Wolf Scouts",
   "source": "kt24-free/eng_02-12_kill_team_team_rules_wolf_scouts-peqm4j54jo-qebzpvsikv/p0011-2.png",
   "sourceSha256": "bbbc02674e646d9f5b4efb315c7d86b725eff887c2c111008c0686f4d1b9ce2f",
-  "frame": [10, 130, 1150, 767],
+  "frame": [2, 114, 1380, 920],
   "quality": 90,
-  "sha256": "43dbb09566bb4b4b6508b95e9c6edd0ad5b039951b10155b90e34c814f95bdba"
+  "sha256": "98a159bd24af9521b89ef3712dcf14520d1e287c5f4a68b440bc3537df845e63"
  },
  {
   "file": "MINIS/kill-teams/ratlings.jpg",
