@@ -11,7 +11,11 @@ export const TERRAIN: RuleSection[] = [
     items: [
       { key: 'terrain-heavy', name: 'Heavy', text: ['Provides [cover], is obscuring.'] },
       { key: 'terrain-light', name: 'Light', text: ['Provides [cover].'] },
-      { key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle|2"} to cross. You can\'t end on top of it.'] },
+      {
+        key: 'terrain-traversable',
+        name: 'Traversable',
+        text: ['Costs {circle|2"} to cross, and you can\'t end on top of it. On terrain, operatives can end a move only on a [Vantage Point|terrain-vantage].'],
+      },
       { key: 'terrain-insignificant', name: 'Insignificant', text: ['No effects.'] },
       { key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
       {
@@ -90,7 +94,7 @@ export const TERRAIN: RuleSection[] = [
         key: 'itd-tac-ops',
         name: 'Tac Ops to swap',
         text: [
-          'Core Book Tac Ops: don\'t use Seize Ground, Hold the Line, Sabotage or Vantage. If you can\'t fill your six, take the missing cards from one other archetype.',
+          'Core Book Tac Ops: don\'t use Seize Ground, Hold the Line, Sabotage or Vantage. If you can\'t fill your six, take the missing cards from one other of your own archetypes. Only in matched play, and only if you have no other, take them from any one other archetype.',
           '[Critical Ops|critical-ops] cards: Seize Access Point replaces Seize Ground, and Secure Unexplored Rooms replaces Secure Vantage.',
         ],
       },

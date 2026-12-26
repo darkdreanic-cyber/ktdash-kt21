@@ -40,7 +40,7 @@ export const ACTIONS: RuleSection[] = [
         name: 'Pick Up',
         cost: '1AP',
         text: [
-          'Pick up a marker or token you [control|objective-control] within {triangle|1"}, if a rule says it can be picked up. One at a time. Drop it within {triangle|1"} at any point in your activation, for free; it is also dropped if the operative is removed.',
+          'Pick up a marker or token you [control|objective-control] within {triangle|1"}, if a rule says it can be picked up. One at a time. Drop it within {triangle|1"}, in a spot [visible] to the operative, at any point in your activation, for free; it is also dropped if the operative is removed.',
           'Not within [engagement range].',
         ],
       },
@@ -104,7 +104,7 @@ export const ACTIONS: RuleSection[] = [
         addOn: 'itd',
         text: [
           'Open or close a [Hatchway|terrain-hatchway] whose access point is within {triangle|1"}. Not within [engagement range], and you can\'t close it while an enemy is within {triangle|1"} of the access point.',
-          'Can be used during a [Move|action-move] or [Dash|action-dash]; if opening it puts you within engagement range, that move ends.',
+          'Can be used during a [Move|action-move] or [Dash|action-dash]; if opening it puts you within engagement range, that move ends, unless a rule such as [FLY|rule-fly] lets it go on.',
         ],
       },
     ],

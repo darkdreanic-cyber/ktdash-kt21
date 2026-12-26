@@ -281,7 +281,7 @@ export const CORE: RuleSection[] = [
         name: 'Tac Op: banner',
         img: ['tacop-banner-red', 'tacop-banner-blue'],
         text: [
-          'Plant Banner (Core Book): a secretly chosen operative carries it; reveal the Tac Op when it drops it. At the end, 1 VP if it is within {pentagon|6"} of the enemy drop zone, or 2 VP if wholly within it. The enemy can destroy it (1AP, within {triangle|1"}).',
+          'Plant Banner (Core Book): a secretly chosen operative carries it; reveal the Tac Op when it drops it. Once dropped, your operatives can [pick it up|action-pick-up] again. At the end, 1 VP if it is within {pentagon|6"} of the enemy drop zone, or 2 VP if wholly within it. The enemy can destroy it (1AP, within {triangle|1"}), but not while one of your operatives is within {circle|2"} of the one doing it.',
         ],
       },
       {
@@ -289,7 +289,7 @@ export const CORE: RuleSection[] = [
         name: 'Tac Op: transponder',
         img: ['tacop-beacon-red', 'tacop-beacon-blue'],
         text: [
-          'Plant Transponder ([Critical Ops|critical-ops], Recon; 1AP): from Turning Point 2, under an operative wholly in enemy territory, more than {circle|2"} from terrain, more than {pentagon|6"} from your others and not within [engagement range]. 1 VP each Turning Point you plant one, 2 at most. Also Plant Signal Beacon (Core Book).',
+          'Plant Transponder ([Critical Ops|critical-ops], Recon; 1AP): from Turning Point 2, under an operative wholly in enemy territory, more than {circle|2"} from terrain (barricades count, [Insignificant|terrain-insignificant] terrain doesn\'t), more than {pentagon|6"} from your others and not within [engagement range]. 1 VP each Turning Point you plant one, 2 at most. Also Plant Signal Beacon (Core Book).',
         ],
       },
       {
