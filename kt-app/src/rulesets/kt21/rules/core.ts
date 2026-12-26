@@ -241,7 +241,7 @@ export const CORE: RuleSection[] = [
         key: 'tk-ap',
         name: '+1 / −1 Action Point',
         img: ['ap-plus-blue', 'ap-minus-red'],
-        text: ['The operative\'s APL is 1 higher or lower until the effect ends (e.g. [Stun|rule-stun-shoot]).'],
+        text: ['The operative\'s APL is 1 higher or lower until the end of its current or next activation (e.g. [Stun|rule-stun-shoot]). Never more than 1 in all.'],
       },
       { key: 'tk-injured', name: 'Injured', img: ['injured-red', 'injured-blue'], text: ['The operative is [injured].'] },
       {
@@ -280,14 +280,16 @@ export const CORE: RuleSection[] = [
         key: 'tk-tacop-banner',
         name: 'Tac Op: banner',
         img: ['tacop-banner-red', 'tacop-banner-blue'],
-        text: ['Plant Banner (Core Book): a secretly chosen operative carries it; at the end, 1 VP near or 2 VP wholly within the enemy drop zone.'],
+        text: [
+          'Plant Banner (Core Book): a secretly chosen operative carries it; reveal the Tac Op when it drops it. At the end, 1 VP if it is within {pentagon|6"} of the enemy drop zone, or 2 VP if wholly within it. The enemy can destroy it (1AP, within {triangle|1"}).',
+        ],
       },
       {
         key: 'tk-tacop-transponder',
         name: 'Tac Op: transponder',
         img: ['tacop-beacon-red', 'tacop-beacon-blue'],
         text: [
-          'Plant Transponder (Recon): placed under an operative wholly in enemy territory, more than {circle|2"} from terrain and {pentagon|6"} from your others; 1 VP each Turning Point you plant one. Also Plant Signal Beacon (Core Book).',
+          'Plant Transponder ([Critical Ops|critical-ops], Recon; 1AP): from Turning Point 2, under an operative wholly in enemy territory, more than {circle|2"} from terrain, more than {pentagon|6"} from your others and not within [engagement range]. 1 VP each Turning Point you plant one, 2 at most. Also Plant Signal Beacon (Core Book).',
         ],
       },
       {
@@ -295,7 +297,7 @@ export const CORE: RuleSection[] = [
         name: 'Tac Op: item',
         img: ['tacop-item-red', 'tacop-item-blue'],
         text: [
-          'Recover Item (Recon): placed in enemy territory; only your operatives can [Pick Up|action-pick-up] it; 1 VP each Turning Point you control it. Also Retrieval (Core Book).',
+          'Recover Item ([Critical Ops|critical-ops], Recon): you place it in enemy territory, and only your operatives can [pick it up|action-pick-up]. 1 VP at the end of each Turning Point you control it, 2 at most. Also Retrieval (Core Book).',
         ],
       },
       {
@@ -303,7 +305,7 @@ export const CORE: RuleSection[] = [
         name: 'Tac Op: device',
         img: ['tacop-device-red', 'tacop-device-blue'],
         text: [
-          'Install Device (Infiltration): put on an objective marker you control in enemy territory or on the centre line; 1 VP each Turning Point it stays; removed if the enemy controls that marker.',
+          'Install Device ([Critical Ops|critical-ops], Infiltration; 1AP): put it on an objective marker you control in enemy territory or on the centre line. 1 VP for each whole Turning Point it is there, 2 at most. Removed if the enemy controls that marker.',
         ],
       },
       {

@@ -58,6 +58,14 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   injured: { has: ['fewer than half its wounds left', 'give it an injury token', 'Worsen its BS and WS by 1', 'reduce its Movement by {circle}', 'Movement never goes below 2{circle}.'], gone: ['50%', 'move characteristic'] },
   'command-reroll': { has: ['After rolling', 're-roll one of your attack or defence dice', 'more than once in a Turning Point'], gone: ['Re-roll attack or defence dice'] },
   'check-cone': { has: ['Into the Dark: count a wall only where the cone crosses its end or corner.', "If the whole cone crosses a wall, the target can't be shot."], gone: [] },
+  'tk-ap': { has: ['1 higher or lower', 'until the end of its current or next activation', 'e.g. Stun', 'Never more than 1 in all.'], gone: ['until the effect ends'] },
+  'tk-tacop-banner': { has: ['(Core Book)', 'a secretly chosen operative carries it', 'reveal the Tac Op when it drops it', 'At the end, 1 VP if it is within {pent} of the enemy drop zone', '2 VP if wholly within it', 'The enemy can destroy it (1AP, within {tri})'], gone: ['1 VP near'] },
+  'tk-tacop-transponder': {
+    has: ['(Critical Ops, Recon; 1AP)', 'from Turning Point 2', 'under an operative wholly in enemy territory', 'more than {circle} from terrain', 'more than {pent} from your others', 'not within engagement range', '1 VP each Turning Point you plant one', '2 at most', 'Plant Signal Beacon (Core Book)'],
+    gone: ['Plant Transponder (Recon)'],
+  },
+  'tk-tacop-item': { has: ['(Critical Ops, Recon)', 'you place it in enemy territory', 'only your operatives can pick it up', '1 VP at the end of each Turning Point you control it', '2 at most', 'Retrieval (Core Book)'], gone: ['Recover Item (Recon)'] },
+  'tk-tacop-device': { has: ['(Critical Ops, Infiltration; 1AP)', 'an objective marker you control', 'in enemy territory or on the centre line', '1 VP for each whole Turning Point it is there', '2 at most', 'Removed if the enemy controls that marker.'], gone: ['Install Device (Infiltration)', 'it stays'] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
@@ -74,6 +82,7 @@ const ONCE: [string, RegExp, string][] = [
   ['the close-quarters barricade distances', /from access points/i, 'step-barricades'],
   ['the initiative circle', /\bbeats\b|1>2/, 'step-battle'],
   ['the tie rule for initiative', /on a tie\b.*\blast time/i, 'phase-initiative'],
+  ['the limit of 1 on APL', /never more than 1\b/i, 'tk-ap'],
 ];
 
 test('kt21 by the book: each rule is told once', () => {
