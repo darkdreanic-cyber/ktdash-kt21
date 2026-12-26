@@ -897,21 +897,15 @@
 			{{ killteam.killteamname }}
 		</h1>
 
-		<div class="row container-fluid p-0 m-0">
-			<div class="col-12 col-sm-5 col-lg-4"
-				style="overflow: auto;
-				background-repeat: no-repeat; background-size: cover;
-				background-position: top;"
-				ng-style="{'background-image': 'url(' + killteamPortraitUrl(killteam.factionid, killteam.killteamid) + ')'}">
-				&nbsp;
-				<br/><br/><br/><br/>
-				<br/><br/><br/><br/>
+		<div class="kt-banner-beside"><div class="row m-0 p-0">
+			<div class="col-12 col-sm-5 col-lg-4 p-0">
+				<img class="kt-banner noprint" alt="" ng-src="{{ killteamPortraitUrl(killteam.factionid, killteam.killteamid) }}" />
 			</div>
 			<div class="col-12 col-sm-7 col-lg-8 oswald">
 				<p style="text-align:justify;" ng-bind-html="killteam.description"></p>
 				<p class="small greytext m-0 ng-cloak" ng-if="printedIn(killteam)">Rules printed in <span ng-bind="printedIn(killteam)"></span></p>
 			</div>
-		</div>
+		</div></div>
 		<br/>
 
 		<!-- loadWaiter -->

@@ -107,14 +107,14 @@ export function RostersScreen({ edition }: { edition: Edition }) {
           {!teams.length && (loading || syncing) && <p className="m-0 pt-2 greytext" role="status">Loading the kill teams...</p>}
         </div>
       )}
-      <div className="row p-0 m-0">
+      <div className="row p-0 m-0 kt-banner-row">
         {rosters?.map((r) => {
           const ref = teams.find((x) => x.packId === r.packId && x.team.id === r.teamId);
           return (
             <ErrorBoundary
               key={r.id} resetKey={r}
               fallback={() => (
-                <div className="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1">
+                <div className="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1 kt-banner-col">
                   <BrokenCard
                     name={r.name} what="roster"
                     menu={[
@@ -152,9 +152,9 @@ function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; te
     { icon: 'trash-alt', label: 'Delete Roster', onClick: () => void deleteRoster(r) },
   ];
   return (
-    <div className="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1">
+    <div className="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-1 kt-banner-col">
       <div className="card darkcard h-100">
-        {portraits && <a href={href} aria-label={`View ${r.name}`} tabIndex={-1}><CardImage src={portraitUrl(team?.portrait)} height={250} /></a>}
+        {portraits && <a href={href} aria-label={`View ${r.name}`} tabIndex={-1}><CardImage src={portraitUrl(team?.portrait)} /></a>}
         <div className="orange d-flex p-1">
           <h4 className="m-0 flex-grow-1 text-break"><a href={href}>{r.name}</a></h4>
           <Menu label={`More for ${r.name}`} items={menu} />

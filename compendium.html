@@ -105,12 +105,12 @@
 
 		<h1 class="cinzel orange"><span class="fas fa-book-dead fa-fw"></span> Factions</h1>
 
-		<div class="card-group">
+		<div class="card-group kt-banner-row">
 			<div class="col-12 p-1"><input type="search" class="form-control" ng-model="ui.find" placeholder="Search kill teams" aria-label="Search kill teams" /></div>
-			<div class="col-12 col-md-6 col-xl-4 p-1" ng-repeat="faction in factions" ng-if="!ui.find || (faction.killteams | filter: { killteamname: ui.find }).length">
+			<div class="col-12 col-md-6 col-xl-4 p-1 kt-banner-col" ng-repeat="faction in factions" ng-if="!ui.find || (faction.killteams | filter: { killteamname: ui.find }).length">
 				<div class="card darkcard h-100">
 					<!-- Portrait -->
-					<img class="card-img-top" alt="" ng-src="{{ factionPortraitUrl(faction.factionid) }}" style="max-height: 270px; min-height: 270px; object-position: center top; object-fit: cover;" />
+					<img class="card-img-top kt-banner" alt="" ng-src="{{ factionPortraitUrl(faction.factionid) }}" />
 
 					<h1 class="card-title orange text-center">
 						<a class="navloader" href="faction.html?fa={{ faction.factionid }}">

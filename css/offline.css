@@ -1,6 +1,9 @@
 /* KTDash KT21 additions to the original styles (loaded on every page) */
 
 :root {
+	/* The picture of a faction or a kill team: the largest width of its column, on every page of every edition.
+	   Not under 512px, or two cards no longer fill an iPad held upright */
+	--kt-banner: 520px;
 	/* Helper text (notes, counts, captions, descriptions). KTDash's --grey (#666) is only
 	   2.8:1 on the dark background; this is 5.7:1. --grey still draws the thin lines. */
 	--greytext: #999;
@@ -458,4 +461,35 @@ span[ng-click^="updateOpW"] {
 /* "Pictures for Offline" on both Settings pages: easy to tap */
 .kt-pictures .btn {
 	min-height: 44px;
+}
+
+/* The picture of a faction or a kill team keeps the shape of its file (3 to 2) on every screen and stops growing, so a
+   wide window never cuts a strip from its top. No page sets a height or a width of its own for it */
+.kt-banner {
+	display: block;
+	flex: none;
+	width: 100%;
+	max-width: var(--kt-banner);
+	height: 255px; /* for a browser that cannot keep a shape (Safari before 15) */
+	margin: 0 auto;
+	object-fit: cover;
+	object-position: center top;
+}
+@supports (aspect-ratio: 3 / 2) {
+	.kt-banner {
+		height: auto;
+		aspect-ratio: 3 / 2;
+	}
+}
+/* Its card's column, and the row of such columns: a wide window gets more cards, in the middle */
+.kt-banner-col {
+	max-width: var(--kt-banner);
+}
+.kt-banner-row {
+	justify-content: center;
+}
+/* The picture beside a description: a third for the picture, two thirds for the text */
+.kt-banner-beside {
+	max-width: calc(3 * var(--kt-banner));
+	margin: 0 auto;
 }
