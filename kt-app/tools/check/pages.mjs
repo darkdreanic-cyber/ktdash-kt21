@@ -24,7 +24,8 @@ export const NOISE = 500;
 
 /**
  * The strongest flash, of 255, that is still noise when it is gone on another take. Measured on 26 Dec 2026 on the twelve
- * pages of the real site's noise list: at most 19 between any two takes, 17 as a flash.
+ * pages of the real site's noise list: at most 19 between any two takes, 17 as a flash. In five later runs one spot differed
+ * by 23, drawn both ways by the older build, where this limit plays no part.
  */
 export const FLASH = 24;
 
