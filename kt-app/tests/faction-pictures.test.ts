@@ -1,6 +1,6 @@
 // The picture of each faction, in all three editions: which file it is, that the old pages find the same one, that a device
 // which already has the packs fetches them again, and that the books are named. Imperium, Orks and Necrons are photographs of
-// painted miniatures since WP-65, Chaos and Aeldari since WP-72; tools/books/site-pictures.json says where each comes from,
+// painted miniatures since WP-65, Chaos, Aeldari, T'au, Tyranids and Votann since WP-72; tools/books/site-pictures.json says where each comes from,
 // README.md, "Operative pictures", how to go back.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -16,10 +16,10 @@ const PICTURES: Record<string, string> = {
   CHAOS: 'MINIS/factions/chaos-white-dwarf-469.jpg',
   AEL: 'MINIS/factions/aeldari-white-dwarf-498.jpg',
   ORK: 'MINIS/factions/orks-wrecka-krew.jpg',
-  TAU: 'TAU/TAU.jpg',
-  TYR: 'TYR/TYR.jpg',
+  TAU: 'MINIS/factions/tau-warhammer-visions-22.jpg',
+  TYR: 'MINIS/factions/tyranids-warhammer-visions-27.jpg',
   NEC: 'MINIS/factions/necrons-tomb-world.jpg',
-  VOT: 'VOT/VOT.jpg',
+  VOT: 'MINIS/factions/votann-white-dwarf-516.jpg',
   SPEC: 'SPEC/SPEC.jpg',
 };
 /** Each file and its sha256. */
@@ -29,9 +29,12 @@ const NEW: Record<string, string> = {
   'imperium-novitiates.jpg': 'f446bcf29bde6527fe7ae015abdee03234fb8161a0224fb952048ef1ab7f8fcb',
   'necrons-tomb-world.jpg': '912fcafc004eb6938cde4baf06edd469f5720a71ba918da59b47be3c72a08990',
   'orks-wrecka-krew.jpg': '4ebd57d5e5daae763a35516602cb988c45eb5f8d6745c1430879c0093d7786e7',
+  'tau-warhammer-visions-22.jpg': '1ab5e91c5f56b069375772b8a44c5dd81265152c7975aee84d9ff07ead568123',
+  'tyranids-warhammer-visions-27.jpg': 'ddcfd259c6bb74d56085287eea7c2b08a3d8588e24582a47c2eb4eef1804a0a6',
+  'votann-white-dwarf-516.jpg': 'addb2f63aadd706683406759276f2416c2ab5b333fa1b2a9e744e85d1daed132',
 };
 /** `importedAt` in data/index.json before the pictures changed: a device with these packs has the old pictures. */
-const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T05:01:49.977Z', 'kt24-ktdash': '2026-12-26T05:01:50.043Z' };
+const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T06:48:10.943Z', 'kt24-ktdash': '2026-12-26T06:48:11.000Z' };
 
 const bytes = (p: string) => readFileSync(new URL(`../../img/portraits/${p}`, import.meta.url));
 const pack = (id: string) => JSON.parse(read(`data/${id}.json`)) as DataPack;
@@ -81,7 +84,8 @@ test('faction pictures: the files are 900x600, small enough and without notes in
 
 test('faction pictures: the way back stays', () => {
   const sha = (id: string) => createHash('sha256').update(bytes(`${id}/${id}.jpg`)).digest('hex').slice(0, 12);
-  assert.deepEqual([sha('IMP'), sha('ORK'), sha('NEC'), sha('CHAOS'), sha('AEL')], ['052767acb7d9', '8828185297c4', 'ef4f848bd6cf', '748069b1dcd9', 'b32b1868751f']);
+  assert.deepEqual(['IMP', 'ORK', 'NEC', 'CHAOS', 'AEL', 'TAU', 'TYR', 'VOT'].map(sha),
+    ['052767acb7d9', '8828185297c4', 'ef4f848bd6cf', '748069b1dcd9', 'b32b1868751f', '4d72a3d58051', '25b624b15b35', 'fe13803ba1a1']);
 });
 
 test('faction pictures: devices fetch the packs again', () => {
@@ -99,6 +103,7 @@ test('faction pictures: the credits name every book, each in the sentence on its
     for (const [start, books] of [
       ['The pictures of Imperium, Orks and Necrons are photos from', ['Novitiates', 'Wrecka Krew', 'Tomb World']],
       ['The pictures of Chaos and the Aeldari are photos from White Dwarf', ['469', '498']],
+      ['The pictures of the T\'au, the Tyranids and the Leagues of Votann are photos from', ['Warhammer Visions 22 and 27', 'White Dwarf 516']],
     ] as const) {
       const said = text.split(start)[1]?.split('.')[0];
       assert.ok(said, `${f}: no sentence "${start} ..."`);

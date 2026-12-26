@@ -264,12 +264,15 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
               The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app">KTDash</a>. The KT18 data comes from the BattleScribe
               catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads, its books and its magazines, the other portraits from
               KTDash. The pictures of Imperium, Orks and Necrons are photos from Games Workshop's Novitiates and Wrecka Krew team rules and its
-              Joint Ops: Tomb World mission pack. The pictures of Chaos and the Aeldari are photos from White Dwarf 469 and 498. Photos of kill
-              teams, in all editions, also come from Games Workshop's team rules for Angels of Death, Blades of Khaine, Blooded, Celestian Insidiants,
-              Chaos Cult, Corsair Voidscarred, Death Korps, Deathwatch, Elucidian Starstriders, Exaction Squad, Exodite Dragon Masters, Fellgor Ravagers,
-              Gellerpox Infected, Hand of the Archon, Hunter Clade, Imperial Navy Breachers, Inquisitorial Agents, Kasrkin, Legion of the Damned,
-              Legionaries, Mandrakes, Murderwing, Nemesis Claw, Novitiates, Phobos Strike Team, Ratlings, Scout Squad, Tempestus Aquilon, Void-Dancer
-              Troupe, Warp Coven and Wolf Scouts, and from its Terror on Devlan mission pack. Operatives without a picture of their own show the closest one. The paint colours are approximations, most of them measured
+              Joint Ops: Tomb World mission pack. The pictures of Chaos and the Aeldari are photos from White Dwarf 469 and 498. The pictures of the T'au,
+              the Tyranids and the Leagues of Votann are photos from Warhammer Visions 22 and 27 and White Dwarf 516. Photos of kill teams, in all
+              editions, also come from Games Workshop's team rules for Angels of Death, Blades of Khaine, Blooded, Brood Brothers, Canoptek Circle,
+              Celestian Insidiants, Chaos Cult, Corsair Voidscarred, Death Korps, Deathwatch, Elucidian Starstriders, Exaction Squad, Exodite Dragon
+              Masters, Farstalker Kinband, Fellgor Ravagers, Gellerpox Infected, Hand of the Archon, Hearthkyn Salvagers, Hernkyn Yaegirs, Hierotek
+              Circle, Hunter Clade, Imperial Navy Breachers, Inquisitorial Agents, Kasrkin, Kommandos, Legion of the Damned, Legionaries, Mandrakes,
+              Murderwing, Nemesis Claw, Nobz Mob, Novitiates, Pathfinders, Phobos Strike Team, Ratlings, Scout Squad, Tempestus Aquilon, Vespid
+              Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, and from its Terror on Devlan
+              mission pack. Operatives without a picture of their own show the closest one. The paint colours are approximations, most of them measured
               from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}
               <a href="https://github.com/paintcommons/catalog">Paint Commons</a>, <a href="https://github.com/s10-steve/paintdex">Paintdex</a> and{' '}
               <a href="https://github.com/alexparlett/hobby-desk-data">Hobby Desk</a> by Alex Parlett (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,

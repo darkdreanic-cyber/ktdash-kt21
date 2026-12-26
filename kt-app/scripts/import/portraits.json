@@ -4,10 +4,10 @@
   "CHAOS": "MINIS/factions/chaos-white-dwarf-469.jpg",
   "AEL": "MINIS/factions/aeldari-white-dwarf-498.jpg",
   "ORK": "MINIS/factions/orks-wrecka-krew.jpg",
-  "TAU": "TAU/TAU.jpg",
-  "TYR": "TYR/TYR.jpg",
+  "TAU": "MINIS/factions/tau-warhammer-visions-22.jpg",
+  "TYR": "MINIS/factions/tyranids-warhammer-visions-27.jpg",
   "NEC": "MINIS/factions/necrons-tomb-world.jpg",
-  "VOT": "VOT/VOT.jpg",
+  "VOT": "MINIS/factions/votann-white-dwarf-516.jpg",
   "SPEC": "SPEC/SPEC.jpg"
  },
  "kt18": {
@@ -362,7 +362,7 @@
   "genestealer-cults": {
    "faction": "TYR",
    "description": "TYR/BC",
-   "portrait": "TYR/WB/WB.jpg",
+   "portrait": "MINIS/kill-teams/wyrmblade.jpg",
    "operatives": {
     "ee27-90af-f8b2-0552": "BOOKS/genestealer-cults/crasker-matterzhek.jpg",
     "148a-19b7-9b3a-2b60": "BOOKS/genestealer-cults/ghyrson-stark.jpg",
@@ -451,7 +451,7 @@
   "kroot": {
    "faction": "TAU",
    "description": "TAU/CM",
-   "portrait": "TAU/CM/CM.jpg",
+   "portrait": "MINIS/kill-teams/farstalker-kinband.jpg",
    "operatives": {
     "36c9-84e1-2296-8655": "BOOKS/kroot/kroot-carnivore.jpg",
     "ad9a-878f-2495-c271": "MINIS/farstalker-kinband/kroot-hound.jpg",
@@ -462,7 +462,7 @@
   "necrons": {
    "faction": "NEC",
    "description": "NEC/TW",
-   "portrait": "NEC/TW/TW.jpg",
+   "portrait": "MINIS/kill-teams/hierotek-circle.jpg",
    "operatives": {
     "6061-4ef0-1488-7b3f": "BOOKS/necrons/ankra-the-colossus.jpg",
     "b503-f02c-ac0d-2b32": "MINIS/hierotek-circle/chronomancer.jpg",
@@ -482,7 +482,7 @@
   "orks": {
    "faction": "ORK",
    "description": "ORK/GSK",
-   "portrait": "ORK/GSK/GSK.jpg",
+   "portrait": "MINIS/kill-teams/kommandos.jpg",
    "operatives": {
     "9b4c-ba7f-a491-14ff": "BOOKS/orks/da-red-gobbo.jpg",
     "abf8-465d-6ae9-7595": "BOOKS/orks/gitzog-wurldkilla.jpg",
@@ -546,7 +546,7 @@
   "tau-empire": {
    "faction": "TAU",
    "description": "TAU/HC",
-   "portrait": "TAU/HC/HC.jpg",
+   "portrait": "MINIS/kill-teams/pathfinders.jpg",
    "operatives": {
     "b632-d7b8-09f0-da99": "BOOKS/tau-empire/shasnel-viorla-atsumo-twinflame.jpg",
     "7fa5-5063-e682-a11a": "BOOKS/tau-empire/xv25-stealth-battlesuit-shasui.jpg",
@@ -1191,7 +1191,7 @@
    }
   },
   "NEC-CAN": {
-   "portrait": "NEC/HIER/HIER.jpg",
+   "portrait": "MINIS/kill-teams/canoptek-circle.jpg",
    "operatives": {
     "NEC-CAN-GEO": "MINIS/canoptek-circle/geomancer.jpg",
     "NEC-CAN-ACC": "MINIS/canoptek-circle/accelerator.jpg",
@@ -1201,7 +1201,7 @@
    }
   },
   "NEC-HIER": {
-   "portrait": "NEC/HIER/HIER.jpg",
+   "portrait": "MINIS/kill-teams/hierotek-circle.jpg",
    "operatives": {
     "NEC-HIER-CHRON": "MINIS/hierotek-circle/chronomancer.jpg",
     "NEC-HIER-PSYCH": "MINIS/hierotek-circle/psychomancer.jpg",
@@ -1215,7 +1215,7 @@
    }
   },
   "ORK-KOM": {
-   "portrait": "ORK/KOM/KOM.jpg",
+   "portrait": "MINIS/kill-teams/kommandos.jpg",
    "operatives": {
     "ORK-KOM-NOB": "MINIS/kommandos/kommando-boss-nob.jpg",
     "ORK-KOM-BOY": "MINIS/kommandos/kommando-boy.jpg",
@@ -1231,7 +1231,7 @@
    }
   },
   "ORK-NOB": {
-   "portrait": "ORK/WK24/WK24.jpg",
+   "portrait": "MINIS/kill-teams/nobz-mob.jpg",
    "operatives": {
     "ORK-NOB-KILLA": "BOOKS/nobz-mob/killa-boss.jpg",
     "ORK-NOB-BOSS": "BOOKS/nobz-mob/boss-nob.jpg",
@@ -1246,7 +1246,7 @@
    }
   },
   "ORK-WK": {
-   "portrait": "ORK/WK24/WK24.jpg",
+   "portrait": "MINIS/kill-teams/wrecka-krew.jpg",
    "operatives": {
     "ORK-WK-NOB": "MINIS/wrecka-krew/wrecka-krew-boss-nob.jpg",
     "ORK-WK-BBFTR": "MINIS/wrecka-krew/breaka-boy-fighter.jpg",
@@ -1258,7 +1258,7 @@
    }
   },
   "TAU-FSKB": {
-   "portrait": "TAU/FSKB/FSKB.jpg",
+   "portrait": "MINIS/kill-teams/farstalker-kinband.jpg",
    "operatives": {
     "TAU-FSKB-KB": "MINIS/farstalker-kinband/kroot-kill-broker.jpg",
     "TAU-FSKB-BH": "MINIS/farstalker-kinband/kroot-bow-hunter.jpg",
@@ -1274,7 +1274,7 @@
    }
   },
   "TAU-PF": {
-   "portrait": "TAU/PF/PF.jpg",
+   "portrait": "MINIS/kill-teams/pathfinders.jpg",
    "operatives": {
     "TAU-PF-SU": "MINIS/pathfinders/shasui-pathfinder.jpg",
     "TAU-PF-AG": "MINIS/pathfinders/assault-grenadier-pathfinder.jpg",
@@ -1295,7 +1295,7 @@
    }
   },
   "TAU-VESP": {
-   "portrait": "TAU/VESP/VESP.jpg",
+   "portrait": "MINIS/kill-teams/vespid-stingwings.jpg",
    "operatives": {
     "TAU-VESP-VSL": "MINIS/vespid-stingwings/vespid-strain-leader.jpg",
     "TAU-VESP-OSD": "MINIS/vespid-stingwings/oversight-drone.jpg",
@@ -1307,7 +1307,7 @@
    }
   },
   "TAU-XV26": {
-   "portrait": "TAU/HC/SBS/SU.jpg",
+   "portrait": "MINIS/kill-teams/xv26-stealth-battlesuits.jpg",
    "operatives": {
     "TAU-XV26-SV": "MINIS/xv26-stealth-battlesuits/xv26-shasvre.jpg",
     "TAU-XV26-DES": "MINIS/xv26-stealth-battlesuits/xv26-designator.jpg",
@@ -1320,7 +1320,7 @@
    }
   },
   "TYR-BBRO": {
-   "portrait": "TYR/BBRO/BBRO.jpg",
+   "portrait": "MINIS/kill-teams/brood-brothers.jpg",
    "operatives": {
     "TYR-BBRO-CMDR": "MINIS/brood-brothers/commander.jpg",
     "TYR-BBRO-AGIT": "MINIS/brood-brothers/agitator.jpg",
@@ -1351,7 +1351,7 @@
    }
   },
   "TYR-WB": {
-   "portrait": "TYR/WB/WB.jpg",
+   "portrait": "MINIS/kill-teams/wyrmblade.jpg",
    "operatives": {
     "TYR-WB-LDR": "MINIS/wyrmblade/neophyte-leader.jpg",
     "TYR-WB-KLM": "MINIS/wyrmblade/kelermorph.jpg",
@@ -1365,7 +1365,7 @@
    }
   },
   "VOT-HKS": {
-   "portrait": "VOT/VOT.jpg",
+   "portrait": "MINIS/kill-teams/hearthkyn-salvagers.jpg",
    "operatives": {
     "VOT-HKS-TH": "MINIS/hearthkyn-salvagers/hearthkyn-theyn.jpg",
     "VOT-HKS-DO": "MINIS/hearthkyn-salvagers/hearthkyn-dozr.jpg",
@@ -1381,7 +1381,7 @@
    }
   },
   "VOT-HKY": {
-   "portrait": "VOT/HKY/HKY.jpg",
+   "portrait": "MINIS/kill-teams/hernkyn-yaegirs.jpg",
    "operatives": {
     "VOT-HKY-THEYN": "MINIS/hernkyn-yaegirs/yaegir-theyn.jpg",
     "VOT-HKY-BLD": "MINIS/hernkyn-yaegirs/yaegir-bladekyn.jpg",
