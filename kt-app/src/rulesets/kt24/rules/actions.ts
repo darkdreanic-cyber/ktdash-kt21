@@ -16,7 +16,7 @@ export const ACTIONS: RuleSection[] = [
         cost: '1AP',
         text: [
           '[Move|moving] up to the Move stat, staying out of enemy [control range|control-range]. If another friendly is already in an enemy\'s, it can pass through that one, but not end there.',
-          'Not with an enemy in control range, or combined with [Fall Back|action-fall-back] or [Charge|action-charge].',
+          'It can\'t do this with an enemy in control range, or in the same activation as [Fall Back|action-fall-back] or [Charge|action-charge].',
         ],
       },
       {
@@ -99,7 +99,7 @@ export const ACTIONS: RuleSection[] = [
         text: [
           'Then shoot every other operative [visible] to and within x of the first target, friendly ones too. Separate rolls.',
           'Their order doesn\'t protect them, nor do your own operatives close to them.',
-          'They are in [cover] or [obscured] exactly if the first target was.',
+          'They are in [cover] or [obscured] exactly if the first target was, and get the better [cover save|terrain-vantage-effects] if it did.',
         ],
       },
       { key: 'wr-brutal', name: 'Brutal', text: ['Only crits can block.'] },
@@ -116,7 +116,10 @@ export const ACTIONS: RuleSection[] = [
       {
         key: 'wr-heavy',
         name: 'Heavy',
-        text: ['Not in an activation or [counteraction|counteract] in which the operative moves, before or after.', '**Heavy (x only):** the move x is allowed.'],
+        text: [
+          'An operative can\'t use this weapon in an activation or [counteraction|counteract] in which it has moved, and can\'t move in one in which it has used it.',
+          '**Heavy (x only):** the move x is allowed.',
+        ],
       },
       { key: 'wr-hot', name: 'Hot', text: ['After use, roll a D6. Below the weapon\'s Hit (as changed, e.g. by being [injured]), the user takes twice the result as damage.', 'One roll per action.'] },
       { key: 'wr-lethal', name: 'Lethal x+', text: ['Successes of x or higher are [crits|critical-success].'] },
@@ -229,7 +232,7 @@ export const ACTIONS: RuleSection[] = [
         name: '1x Mines',
         text: [
           'Marker, over 2" from Accessible terrain, access points and other markers.',
-          'Removed the first time it\'s in any operative\'s [control range|control-range]: that one takes D3+3 damage.',
+          'Removed the first time it\'s in any operative\'s [control range|control-range]: that one takes D3+3 damage (a D3 is a D6 halved, rounding up).',
         ],
       },
       {
