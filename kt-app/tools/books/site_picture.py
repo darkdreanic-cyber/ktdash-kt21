@@ -5,8 +5,7 @@
 
 The frame is in the pulled picture's own pixels, 3:2. The same frame gives the same file, byte for byte (Pillow 13.0.0).
 The table makes the pictures that are missing and compares those that are there; any difference ends with 1.
-Only for a picture that the owner has picked. Frames in use: site-pictures.json, and for three factions
-../../README.md, "Operative pictures".
+Only for a picture that the owner has picked. Frames in use: site-pictures.json.
 """
 import argparse
 import hashlib
