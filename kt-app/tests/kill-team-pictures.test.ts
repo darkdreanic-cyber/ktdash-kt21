@@ -22,7 +22,7 @@ const FOLDER = 'MINIS/kill-teams/', FACTIONS = 'MINIS/factions/';
 const ALL = JSON.parse(read('kt-app/tools/books/site-pictures.json')) as Row[];
 const ROWS = ALL.filter((r) => r.file.startsWith(FOLDER));
 /** `importedAt` in data/index.json before the pictures changed: a device with these packs has the old pictures. */
-const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T05:01:49.977Z', 'kt24-ktdash': '2026-12-26T05:01:50.043Z' };
+const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T06:48:10.943Z', 'kt24-ktdash': '2026-12-26T06:48:11.000Z' };
 
 const bytes = (p: string) => readFileSync(new URL(`../../img/portraits/${p}`, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(bytes(p)).digest('hex');
