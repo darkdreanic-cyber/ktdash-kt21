@@ -25,20 +25,25 @@ export const NOISE = 500;
 /**
  * The strongest flash, of 255, that is still noise when it is gone on another take. Measured on 26 Dec 2026 on the twelve
  * pages of the real site's noise list: at most 19 between any two takes, 17 as a flash. In five later runs one spot differed
- * by 23, drawn both ways by the older build, where this limit plays no part.
+ * by 23, drawn both ways by the older build, where this limit plays no part. The release check of 26 Dec 2026 saw 32 on the
+ * Space Marines page at every size tried. The limit stays 24 all the same, because a higher one lets more real changes pass,
+ * and the second look at the older build explained those 32 whenever it was made.
  */
 export const FLASH = 24;
 
 /**
  * The most points of one page, changed and flashing together, for which the older build is looked at again; more is a
- * difference at once. Measured on 26 Dec 2026: at most 37,565 points of noise on one page, so twice that.
+ * difference at once. Twice the most noise seen on one page, `main` against `main`, on 26 Dec 2026: 187,827 points on
+ * `killteam.html?fa=IMP&kt=SM` at 3440 wide; 170,594 and 171,012 on `app/index.html#kt18/faction/SPEC` at 1366x1024. It only
+ * decides whether the older build is looked at again, so a high number hides nothing.
  */
-export const LARGE = 75_130;
+export const LARGE = 375_654;
 
 /**
  * 0: everything was looked at and nothing differs but what stands under `noise` and `notes`: read both. `noise` also holds a
- * lasting change by 1 of 255 on at most NOISE points (`faint: true`, such as a small icon) and a flash of up to FLASH of 255
- * that was gone on another take. 1: something differs. 2: something could not be looked at, whatever else was found.
+ * lasting change by 1 of 255 on at most NOISE points (`faint: true`, such as a small icon), a flash of up to FLASH of 255
+ * that was gone on another take (on any number of points), and a lasting change of up to STRONG (picture.mjs) that the older
+ * build drew at some time itself. 1: something differs. 2: something could not be looked at, whatever else was found.
  */
 export const exitCode = (report) => (report.errors.length ? 2 : report.differences.length ? 1 : 0);
 
@@ -175,7 +180,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
               if (!r) continue;
               const [older, newer] = [[...as, ...control].filter((t) => t[i]).map((t) => t[i].png), bs.map((t) => t[i].png)];
               if ([...older, ...newer].every((v) => v.equals(older[0]))) continue;
-              all.push({ from, ...compareTakes(older, newer) });
+              all.push({ from, ...compareTakes(older, newer, as.filter((t) => t[i]).length) });
             }
             const of = (k) => all.filter((o) => o[k]).map((o) => ({ from: o.from, ...o[k] }));
             return { change: of('change'), flash: of('flash'), seen: of('seen') };
@@ -220,7 +225,9 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
             const all = [...j.seen, ...j.flash];
             const [points, most] = [pointsOf(all), Math.max(0, ...all.map((f) => f.most))];
             told.push(`drawing noise (${points} points by up to ${most} of 255, ${j.flash.length ? 'some of them gone on another take' : 'drawn both ways by the older build'})`);
-            report.noise.push({ ...label, points, most, control: rounds, ...pics(0), what: describe(all) || 'a part that only some takes of the older build have' });
+            // The saved pair is the take on which the two sides differ most, so that the pictures show what the entry counts
+            const rank = as.map((p, k) => (picturesDiff(p, bs[k]) ?? []).reduce((n, f) => Math.max(n, (f.size ? 256 : f.most) * 1e9) + (f.points ?? 0), 0));
+            report.noise.push({ ...label, points, most, control: rounds, ...pics(rank.indexOf(Math.max(...rank))), what: describe(all) || 'a part that only some takes of the older build have' });
           }
         }
       } catch (e) {

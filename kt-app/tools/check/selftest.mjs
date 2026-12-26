@@ -315,6 +315,16 @@ async function plainTools(folder, at) {
     assert.deepEqual(keys(judge([one(X), one(Y), one(Z)], [one(Z), one(X), one(Y)])), ['seen']);
     const fourth = judge([one(X), one(Y), one(Z)], [one(RED), one(RED), one(RED)]);
     assert.deepEqual([keys(fourth), fourth.change.points], [['change'], 1]);
+    // A lasting fault of the newer build that the older one showed on its first take only is a change, not noise: the older build's
+    // own last take (its takes, not the control's) and the newer one's are further apart than STRONG
+    const lasting = judge([one(RED), one(X), one(X)], [one(RED), one(RED), one(RED)]);
+    assert.deepEqual([keys(lasting), lasting.change.points, lasting.change.most], [['change'], 1, 223]);
+    assert.deepEqual(keys(judge([one(Y), one(X), one(X)], [one(Y), one(Y), one(Y)])), ['seen']);
+    assert.deepEqual(keys(judge([one(RED), one(X), one(X)], [one(X), one(X), one(X)])), ['seen']);
+    assert.deepEqual(keys(compareTakes([one(RED), one(X), one(X), one(RED)], [one(RED), one(RED), one(RED)], 3)), ['change']);
+    assert.deepEqual(keys(judge([one(RED), one(X), one(X)], [one(X), one(RED), one(RED)])), ['change']);
+    const at = (red) => judge([one(X + red * 0x10000), one(X), one(X)], [one(X + red * 0x10000), one(X + red * 0x10000), one(X + red * 0x10000)]);
+    assert.deepEqual([keys(at(40)), keys(at(41))], [['seen'], ['change']]);
   });
 
   await check('store.mjs: diff names every difference by its path, and hides only what it is told to', () => {
@@ -756,11 +766,22 @@ async function pages(folder, at) {
       assert.deepEqual([kinds(r), exitCode(r)], [['picture, not every time: index.html'], 1]);
       assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
     });
+    await check('pages.mjs: a lasting fault that the older build showed on its first visit only is a difference', async () => {
+      const [one, two] = both();
+      const { r } = await noised([{ 'extra.js': `${one['extra.js']} ${red(1)}` }, { 'extra.js': `${two['extra.js']} ${paint('#dot { background: #f00 }')}` }]);
+      assert.deepEqual([kinds(r), exitCode(r)], [['picture: index.html'], 1]);
+      assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to \d{2,3} of 255/);
+    });
     await check('pages.mjs: a weak flash on the first visit is noise, a strong one is a difference', async () => {
       const flash = (colour) => `${count1} ${red(1, block(colour, 700, 120, 44, 'after'))}`;
       const weak = await noised([{ 'extra.js': count1 }, { 'extra.js': flash('#1a1a1a') }]);
       assert.deepEqual([kinds(weak.r), weak.r.noise.length, weak.r.noise[0].points, weak.r.noise[0].most, exitCode(weak.r)], [[], 1, 5280, 9, 0]);
       assert.match(weak.lines.join('\n'), /: drawing noise \(5280 points by up to 9 of 255, some of them gone on another take\)/);
+      // The pictures saved for a noise entry are those of the take that differs most, here the second
+      const [one, two] = both();
+      const later = await noised([one, { 'extra.js': `${two['extra.js']} ${red(2, block('#232323', 700, 120, 44, 'after'))}` }]);
+      const saved = pictureDiff(...['a', 'b'].map((side) => readFileSync(`${later.r.folder}/${later.r.noise[0][side]}`)));
+      assert(exitCode(later.r) === 0 && saved.most > 12, `the saved pictures are not of the take that differs most: ${JSON.stringify(saved)}`);
       const strong = await noised([{ 'extra.js': count1 }, { 'extra.js': flash('#393939') }]);
       assert.deepEqual([kinds(strong.r), exitCode(strong.r)], [['picture, the first time only: index.html'], 1]);
     });
