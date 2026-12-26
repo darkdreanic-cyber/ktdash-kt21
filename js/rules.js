@@ -183,24 +183,24 @@
 			items: [
 				{ key: 'terrain-heavy', name: 'Heavy', text: ['Provides [cover], is obscuring.'] },
 				{ key: 'terrain-light', name: 'Light', text: ['Provides [cover].'] },
-				{ key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle} to move through.'] },
+				{ key: 'terrain-traversable', name: 'Traversable', text: ['Costs {circle} to cross. You can\'t end on top of it.'] },
 				{ key: 'terrain-insignificant', name: 'Insignificant', text: ['No effects.'] },
 				{ key: 'terrain-barricades', name: 'Barricades', text: ['[Light|terrain-light], [traversable|terrain-traversable].'] },
 				{ key: 'terrain-vantage', name: 'Vantage Point', text: ['When you shoot from it, an enemy on [Conceal|order-conceal] counts as on [Engage|order-engage] if it is at least {circle} lower and its [cover] comes only from [light terrain|terrain-light] or other operatives.', 'When you are shot at on it, its floor and the parts of it lower than you neither give cover nor obscure.'] },
-				{ key: 'terrain-climb', name: 'Climb', text: ['Within {tri} of climbable part of terrain. Round vertical distance UP to nearest {circle}.'] },
+				{ key: 'terrain-climb', name: 'Climb', text: ['Within {tri} of climbable part of terrain. Round vertical distance UP to nearest {circle}, then add the distance across. You can\'t stop partway, but can [Dash|action-dash] during it.'] },
 				{ key: 'terrain-scalable', name: 'Scalable', text: ['Terrain over 2{circle} tall: a last climbing increment under {circle} is ignored instead of rounded up.'] },
 				{ key: 'terrain-drop', name: 'Drop', text: ['Within {tri} of the edge, landing no more than 3{circle} lower. Round vertical distance DOWN to nearest {circle}; can [Dash|action-dash] during it.'] },
-				{ key: 'terrain-jump', name: 'Jump', text: ['Between two terrain features up to {square} apart horizontally and {circle} vertically. No roll needed.'] },
-				{ key: 'terrain-wall', name: 'Wall', itdOnly: true, text: ['[Heavy|terrain-heavy], but provides obscuring or [cover] only when the cover line crosses the end or corner of the wall.', 'Cannot be moved over or through, regardless of other rules. Measure around it, except to areas such as the killzone centre or drop zones.'] },
-				{ key: 'terrain-hatchway', name: 'Hatchway', itdOnly: true, text: ['Is a [Wall|terrain-wall] when the hatch is closed.', 'Access point is [Accessible|terrain-accessible] when the hatch is open.'] },
-				{ key: 'terrain-accessible', name: 'Accessible', itdOnly: true, text: ['Move through a [Wall|terrain-wall] up to {tri} adjacent.', 'Part of the base must move through the accessible feature.'] }
+				{ key: 'terrain-jump', name: 'Jump', text: ['From within {tri} of the edge, straight across a gap between two terrain features, up to {square} horizontally and {circle} vertically. Only the horizontal distance counts. No roll needed.'] },
+				{ key: 'terrain-wall', name: 'Wall', itdOnly: true, text: ['[Heavy|terrain-heavy]. You can\'t see through it, and an operative can\'t be targeted if every cover line to it crosses a wall. Gives [cover] or obscures only where a cover line crosses its end or corner.', 'Cannot be moved over or through, regardless of other rules. Measure around it, except to areas such as the killzone centre or drop zones.'] },
+				{ key: 'terrain-hatchway', name: 'Hatchway', itdOnly: true, text: ['Is a [Wall|terrain-wall] when the hatch is closed.', 'Starts the battle closed. When open, the access point is [Accessible|terrain-accessible], and the opened hatch itself still counts as a Wall.'] },
+				{ key: 'terrain-accessible', name: 'Accessible', itdOnly: true, text: ['Move through the opening and up to {tri} of the [wall|terrain-wall] beside it. You can\'t end in the opening.', 'Part of the base must move through the accessible feature.'] }
 			]
 		},
 		{
 			id: 'into-the-dark', title: 'Into the Dark', icon: 'fa-dungeon', kind: 'defs', itdOnly: true,
 			intro: 'Changes for games in the Gallowdark killzone (Into the Dark). Its terrain, actions and changed weapon rules are also shown in their sections above.',
 			items: [
-				{ key: 'itd-tac-ops', name: 'Tac Ops to swap', text: ['Seize Ground for Seize Access Point, and Secure Vantage for Secure Unexplored Rooms.'] },
+				{ key: 'itd-tac-ops', name: 'Tac Ops to swap', text: ['Core Book Tac Ops: don\'t use Seize Ground, Hold the Line, Sabotage or Vantage. If you can\'t fill your six, take the missing cards from one other archetype.', '[Critical Ops|critical-ops] cards: Seize Access Point replaces Seize Ground, and Secure Unexplored Rooms replaces Secure Vantage.'] },
 				{ key: 'itd-barricades', name: 'Barricades', text: ['In close quarters they are [set up by rules of their own|step-barricades].'] },
 				{ key: 'itd-shooting', name: 'Shooting', text: ['[Shooting past large operatives|itd-large-operatives] costs an attack dice.'] },
 				{ key: 'itd-modified', name: 'Modified special rules', text: ['[Blast x|rule-blast], [Splash x|rule-splash] and [Torrent x|rule-torrent]: attacks gain [Lethal 5+|rule-lethal].', '[Indirect|rule-indirect]: optional, [Rng|rule-rng] {square} when used.'] },
@@ -246,7 +246,7 @@
 				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.'] },
 				{ key: 'kz-nachmund', name: 'Nachmund', text: ['Furnace [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]; regulator heavy, platform a vantage point with [Light|terrain-light] railings; crane, reservoirs, smog stacks heavy; pipes and vents light, [traversable|terrain-traversable].', 'Exhaust vents: smoke {circle} from their centre, unlimited height, hides what is beyond; inside it an operative is in [cover]. Close Vent (1AP, within {tri}, not within [engagement range]) stops it.'] },
 				{ key: 'kz-moroch', name: 'Moroch', text: ['All [Heavy|terrain-heavy] but handrails and the antenna console ([Insignificant|terrain-insignificant]); roofs and platforms are [Vantage Points|terrain-vantage]; hab-bunker doors can be moved through. Landing pad is Low: climbing on or dropping off counts as {circle}.'] },
-				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.', 'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.', 'Vantage Point to Vantage Point: neither applies.', 'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.'] },
+				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.', 'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.', 'Vantage Point to Vantage Point: neither applies.', 'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.', 'Barricades can be set up on [Vantage Points|terrain-vantage] here.'] },
 				{ key: 'kz-cyrac', name: 'Gaps under terrain', text: ['Terrain raised a little off the floor, such as pipes: where it should give [cover], the small gap under it counts as part of it. Agree on it before the battle.'] }
 			]
 		},

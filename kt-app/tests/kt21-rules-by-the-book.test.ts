@@ -96,6 +96,17 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   'rule-splash': { has: ['For each critical hit inflict MWx', 'visible to the target and within {circle} of it'], gone: ['crit inflict'] },
   'rule-stun-shoot': { has: ['For each critical hit subtract 1 from APL of target', 'max 1 per operative'], gone: ['crit subtract'] },
   'rule-stun-fight': { has: ['1st strike with a critical hit: discard 1 normal hit of the enemy.', '2nd strike with a critical hit: subtract 1 from APL of target.'], gone: ['crit strike'] },
+  'terrain-traversable': { has: ['Costs {circle} to cross.', "You can't end on top of it."], gone: ['to move through'] },
+  'terrain-climb': { has: ['Within {tri} of climbable part of terrain.', 'UP to nearest {circle}', 'then add the distance across', "You can't stop partway", 'can Dash during it'], gone: [] },
+  'terrain-jump': { has: ['From within {tri} of the edge', 'straight across a gap between two terrain features', 'up to {square} horizontally and {circle} vertically', 'Only the horizontal distance counts.', 'No roll needed.'], gone: ['apart horizontally'] },
+  'terrain-wall': { has: ["You can't see through it", "can't be targeted if every cover line to it crosses a wall", 'only where a cover line crosses its end or corner', 'Cannot be moved over or through'], gone: ['but provides obscuring'] },
+  'terrain-hatchway': { has: ['Starts the battle closed.', 'When open, the access point is Accessible', 'the opened hatch itself still counts as a Wall'], gone: ['Accessible when the hatch is open'] },
+  'terrain-accessible': { has: ['Move through the opening and up to {tri} of the wall beside it.', "You can't end in the opening.", 'Part of the base must move through'], gone: ['{tri} adjacent'] },
+  'itd-tac-ops': {
+    has: ["Core Book Tac Ops: don't use Seize Ground, Hold the Line, Sabotage or Vantage.", "If you can't fill your six, take the missing cards from one other archetype.", 'Critical Ops cards: Seize Access Point replaces Seize Ground, and Secure Unexplored Rooms replaces Secure Vantage.'],
+    gone: ['Seize Ground for Seize'],
+  },
+  'kz-bheta-decima': { has: ['Barricades can be set up on Vantage Points here.', 'wholly within 2{circle} of it'], gone: [] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
@@ -115,6 +126,8 @@ const ONCE: [string, RegExp, string][] = [
   ['the limit of 1 on APL', /never more than 1\b/i, 'tk-ap'],
   ['the same action twice', /\bsame action\b/i, 'actions'],
   ['what can parry what', /cancels? either|only cancel a normal hit|can only parry a normal/i, 'action-fight'],
+  ['no stopping partway up', /\bpartway\b/i, 'terrain-climb'],
+  ['hatchways start closed', /\b(?:start|begin)s?\b.*\bclosed\b/i, 'terrain-hatchway'],
 ];
 
 test('kt21 by the book: each rule is told once', () => {

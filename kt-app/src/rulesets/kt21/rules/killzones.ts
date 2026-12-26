@@ -48,6 +48,7 @@ export const KILLZONES: RuleSection[] = [
           'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
           'Vantage Point to Vantage Point: neither applies.',
           'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle|2"} of it.',
+          'Barricades can be set up on [Vantage Points|terrain-vantage] here.',
         ],
       },
       {
