@@ -3,7 +3,7 @@
 :root {
 	/* The picture of a faction or a kill team: the largest width of its column, on every page of every edition.
 	   Not under 512px, or two cards no longer fill an iPad held upright */
-	--kt-banner: 520px;
+	--kt-banner: 640px;
 	/* Helper text (notes, counts, captions, descriptions). KTDash's --grey (#666) is only
 	   2.8:1 on the dark background; this is 5.7:1. --grey still draws the thin lines. */
 	--greytext: #999;
