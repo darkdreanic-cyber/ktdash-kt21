@@ -1,0 +1,252 @@
+[
+ {
+  "file": "MINIS/kill-teams/exaction-squad.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-AES", "was": "IMP/AES/AES.jpg", "wasSha256": "2fb4fb055b10215361b5f9ae9a91d7b9e24e01c848dedd3c0521eea6d915d2b2" },
+   { "edition": "kt21", "id": "IMP/AES", "was": "IMP/AES/AES.jpg", "wasSha256": "2fb4fb055b10215361b5f9ae9a91d7b9e24e01c848dedd3c0521eea6d915d2b2" }
+  ],
+  "number": "K1",
+  "book": "Exaction Squad",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox/p0014-2.png",
+  "sourceSha256": "f04deb3b7ca740deaed57befe88c369806c24cec70afd8b47249385a341ca2f3",
+  "frame": [460, 565, 1050, 700],
+  "quality": 85,
+  "sha256": "c4710eb039941ae681aa9e998efe24ec82dd19be114709e9e7ae862949d3c3e9"
+ },
+ {
+  "file": "MINIS/kill-teams/angels-of-death.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-AOD", "was": "IMP/AOD/AOD.jpg", "wasSha256": "0b7a3c994ad920ed6674a6e5c0b82f04d3291c5c2b623cd32c89ffe810d09dca" }
+  ],
+  "number": "K2",
+  "book": "Angels of Death",
+  "source": "kt24-free/eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg/p0014-6.png",
+  "sourceSha256": "7a37c6f01efaefc99dcdb0cd37637d32574009c2ed3715472912a6c3c04e3bfb",
+  "frame": [5, 303, 900, 600],
+  "quality": 85,
+  "sha256": "e913ecebfece65b28d8df24f26673564935b225ea0966598b027cc9ec8eadc8e"
+ },
+ {
+  "file": "MINIS/kill-teams/celestian-insidiants.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-CI", "was": "IMP/ECC/ECC.jpg", "wasSha256": "af0dd6dd50c1321adf3c46290b72c88d312752153c0fe5e9f7fa29fe9b145540" }
+  ],
+  "number": "K3",
+  "book": "Celestian Insidiants",
+  "source": "kt24-free/eng_02-12_kt_team_rules_celestian_insidiants-u9semoghkr-rkv7lkdmaf/p0011-2.png",
+  "sourceSha256": "695152f72ebd2e4702e2fa1ca9840fb0d5117dfc5824406ef258131f98a8cb04",
+  "frame": [26, 30, 900, 600],
+  "quality": 90,
+  "sha256": "2c404f6c8dce5c135050d1d2e827568ae8f923a96cde40e53dd337728f4c6598"
+ },
+ {
+  "file": "MINIS/kill-teams/death-korps.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-DKK", "was": "IMP/VG/VG.jpg", "wasSha256": "678a3c9abcf57c0e9056596ea13217d91d396c36a56d9b789c76d12ed02acb2b" },
+   { "edition": "kt21", "id": "IMP/VG", "was": "IMP/VG/VG.jpg", "wasSha256": "678a3c9abcf57c0e9056596ea13217d91d396c36a56d9b789c76d12ed02acb2b" }
+  ],
+  "number": "K5",
+  "book": "Death Korps",
+  "source": "kt24-free/eng_29-04_kill_team_team_rules_death_korps-t7f9rdqq5a-uzoyjhayvf/p0013-2.png",
+  "sourceSha256": "bfb2b8e4a6ebdc6f80e87e417b154d063044be53d02ab59bedcbf467b0545be9",
+  "frame": [350, 620, 1080, 720],
+  "quality": 90,
+  "sha256": "9bdf16210e3c67c05a7eb8d07672210a3896d3b8dc7dd73c7abf5d2ee3e115f4"
+ },
+ {
+  "file": "MINIS/kill-teams/deathwatch.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-DW", "was": "HBR/DW24/DW24.jpg", "wasSha256": "3c8f706595c30f11df00075e018eaf58dfedd9db8ad7c52c9f556c81c3917979" },
+   { "edition": "kt18", "id": "deathwatch", "was": "HBR/DW24/DW24.jpg", "wasSha256": "3c8f706595c30f11df00075e018eaf58dfedd9db8ad7c52c9f556c81c3917979" }
+  ],
+  "number": "K6",
+  "book": "Deathwatch",
+  "source": "kt24-free/eng_02-12_kt_team_rules_deathwatch-qxpeepdfhx-ztib6txakz/p0011-3.png",
+  "sourceSha256": "19e1f950dc314ada6dda0d5835f67e1f2693423e15477b4a4a081884db53c866",
+  "frame": [40, 128, 900, 600],
+  "quality": 90,
+  "sha256": "7f0b497fa9f51d8397a8f4705b9edb814d52f4edf99fd91db5a221c0e899dfed"
+ },
+ {
+  "file": "MINIS/kill-teams/elucidian-starstriders.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-ESS", "was": "IMP/ESS/ESS.jpg", "wasSha256": "08c242d96f86053d92168e3408ac7cefed20bafd0743b089c9c21bd10f6a4017" },
+   { "edition": "kt21", "id": "IMP/ESS", "was": "IMP/ESS/ESS.jpg", "wasSha256": "08c242d96f86053d92168e3408ac7cefed20bafd0743b089c9c21bd10f6a4017" },
+   { "edition": "kt18", "id": "elucidian-starstriders", "was": "IMP/ESS/ESS.jpg", "wasSha256": "08c242d96f86053d92168e3408ac7cefed20bafd0743b089c9c21bd10f6a4017" }
+  ],
+  "number": "K7",
+  "book": "Elucidian Starstriders",
+  "source": "kt24-free/eng_02-12_kt_team_rules_elucidian_starstriders-3u1zcpujoa-gepamoltkb/p0012-2.png",
+  "sourceSha256": "93026cddff9655706e65d6338617ac215aac7803ec34d76ac33e264b535cb4e5",
+  "frame": [620, 790, 1050, 700],
+  "quality": 90,
+  "sha256": "836adb9834f77643c91a5544f2e2ce33de2cbcb81534fadf025310d64e17989c"
+ },
+ {
+  "file": "MINIS/kill-teams/hunter-clade.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-HC", "was": "IMP/HC/HC.jpg", "wasSha256": "0ad90001767674677420a2fecfe8578fd265d52ceeeda67f7d4c007cb6747629" },
+   { "edition": "kt21", "id": "IMP/HC", "was": "IMP/HC/HC.jpg", "wasSha256": "0ad90001767674677420a2fecfe8578fd265d52ceeeda67f7d4c007cb6747629" },
+   { "edition": "kt21", "id": "IMP/FW", "was": "IMP/FW/FW.jpg", "wasSha256": "1a71a3732a71acbc99c3cfd5e0edc87a7835ea6b72f58268026c15171c2d64b8" },
+   { "edition": "kt18", "id": "adeptus-mechanicus", "was": "IMP/HC/HC.jpg", "wasSha256": "0ad90001767674677420a2fecfe8578fd265d52ceeeda67f7d4c007cb6747629" }
+  ],
+  "number": "K8",
+  "book": "Hunter Clade",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_hunter_clade-il3f52n0it-vhedoh7wxc/p0013-2.png",
+  "sourceSha256": "4445f2b9d9b0f58265b0c696b8f31535dedb4567fa745ba93a8e7cb7fc4002f1",
+  "frame": [20, 462, 1080, 720],
+  "quality": 90,
+  "sha256": "10ebf8fcce481def4f19454f2fe00a235dfcc2b5d19e55f22a91a36d81eabcd6"
+ },
+ {
+  "file": "MINIS/kill-teams/imperial-navy-breachers.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-INB", "was": "IMP/INB/INB.jpg", "wasSha256": "4abd1d37b63ec168e350a2cfe5eb04617b2ad389a21e27ca5a05145b62f0a828" },
+   { "edition": "kt21", "id": "IMP/INB", "was": "IMP/INB/INB.jpg", "wasSha256": "4abd1d37b63ec168e350a2cfe5eb04617b2ad389a21e27ca5a05145b62f0a828" }
+  ],
+  "number": "K9",
+  "book": "Imperial Navy Breachers",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_imperial_navy_breachers-e8pz95sg80-n949wv0uht/p0014-2.png",
+  "sourceSha256": "02f0a86c823288eb7ffcc8d5e63e9fb2edfb99fca11963f17e86df12a81ce4c3",
+  "frame": [700, 590, 1150, 767],
+  "quality": 85,
+  "sha256": "549140ef3593c8043afbab0862e7ad92ffbb6e19a3663cbe1a0da4cc0051b780"
+ },
+ {
+  "file": "MINIS/kill-teams/inquisitorial-agents.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-INQ", "was": "IMP/INQ/INQ.jpg", "wasSha256": "d36b8fd0a86b62141ce12870cdf038987e173e516dc15adc17a2ef699d44c204" },
+   { "edition": "kt21", "id": "IMP/INQ", "was": "IMP/INQ/INQ.jpg", "wasSha256": "d36b8fd0a86b62141ce12870cdf038987e173e516dc15adc17a2ef699d44c204" }
+  ],
+  "number": "K10",
+  "book": "Inquisitorial Agents",
+  "source": "kt24-free/eng_02-12_kt_team_rules_inquisitorial_agents_online_rules-zkyu3ofz96-omof4qhenj/p0018-3.png",
+  "sourceSha256": "0260672a4fd2ce4a5683a811b83bb9f1b14bf097f6495edfb04c821a54cded3a",
+  "frame": [720, 450, 1120, 747],
+  "quality": 90,
+  "sha256": "1a9f88172c8d75b095356e748ba46f44de8815b66555e49e2b0c1439b11ed79a"
+ },
+ {
+  "file": "MINIS/kill-teams/kasrkin.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-KAS", "was": "IMP/KAS/KAS.jpg", "wasSha256": "d52af026afe513479660574a4c37f901dca2c169d38381bf14aa51cbb0d3b33a" },
+   { "edition": "kt21", "id": "IMP/KAS", "was": "IMP/KAS/KAS.jpg", "wasSha256": "d52af026afe513479660574a4c37f901dca2c169d38381bf14aa51cbb0d3b33a" }
+  ],
+  "number": "K11",
+  "book": "Kasrkin",
+  "source": "kt24-free/eng_29-04_kt_teamrules_kasrkin-9s2gsy4iq7-hexyjwjqrx/p0014-2.png",
+  "sourceSha256": "06ecf8c0f42ad1ebbc7d3ed3bf354120a5c9c6af4ffb59f81e27ce5441796ab7",
+  "frame": [520, 570, 1330, 887],
+  "quality": 80,
+  "sha256": "58677d902447f2a7d5c2dac7ccbbaa446d9e726ac70a6c8aceff21aebb6e9643"
+ },
+ {
+  "file": "MINIS/kill-teams/legion-of-the-damned.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-LOTD", "was": "IMP/PHO/PHO/INCWAR.jpg", "wasSha256": "463b961445ddd16617bf2af8f3647f2778efb0f391484e08f2cc3c73769a6ffa" }
+  ],
+  "number": "K12",
+  "book": "Legion of the Damned",
+  "source": "kt24-free/eng_09-12_kill_team_team_rules_legion_of_the_damned-wj2pzgsick-ozvjapek9i/p0012-2.png",
+  "sourceSha256": "56bf29bdfd147cc9595d361bda6ec73bacdcca32aed3a0e1622af5ae5419c148",
+  "frame": [940, 600, 900, 600],
+  "quality": 90,
+  "sha256": "608b018c938ea4bd8103d65d225279550f7afaa515ac071dad07864abf09512e"
+ },
+ {
+  "file": "MINIS/kill-teams/novitiates.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-NOV", "was": "IMP/NOV/NOV.jpg", "wasSha256": "11b58ad5110d59d576fbb0c11b1658689cce388cba914cb8f5a8dab21168737d" },
+   { "edition": "kt21", "id": "IMP/NOV", "was": "IMP/NOV/NOV.jpg", "wasSha256": "11b58ad5110d59d576fbb0c11b1658689cce388cba914cb8f5a8dab21168737d" }
+  ],
+  "number": "K14",
+  "book": "Novitiates",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_novitiates-fbgjxsr6jr-n9u67y9fqg/p0012-2.png",
+  "sourceSha256": "7936aa4bde3ea1efe735ce9d1d6dde872dc035e1466f2c3b6e80fc4ca59d0d11",
+  "frame": [860, 700, 1050, 700],
+  "quality": 90,
+  "sha256": "664504e77f2563dff5639de73f1ab0391344ec35a35fbdab7b00e9176f2d2734"
+ },
+ {
+  "file": "MINIS/kill-teams/phobos-strike-team.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-PHO", "was": "IMP/PHO/PHO.jpg", "wasSha256": "4813712711b1552d69568138057ed96c92c12950030ca1d48e58e0dd06590044" },
+   { "edition": "kt21", "id": "IMP/PHO", "was": "IMP/PHO/PHO.jpg", "wasSha256": "4813712711b1552d69568138057ed96c92c12950030ca1d48e58e0dd06590044" },
+   { "edition": "kt21", "id": "IMP/SM", "was": "IMP/SM/SM.jpg", "wasSha256": "cb76c9c01605fa1afd108218651f1820fde8b985a4138e091ae3d12041137ead" },
+   { "edition": "kt18", "id": "adeptus-astartes", "was": "IMP/AOD/AOD.jpg", "wasSha256": "0b7a3c994ad920ed6674a6e5c0b82f04d3291c5c2b623cd32c89ffe810d09dca" }
+  ],
+  "number": "K15",
+  "book": "Phobos Strike Team",
+  "source": "kt24-free/eng_28-10_kill_team_team_rules_phobos_strike_team-znmntb2b4z-ggsfs2pgba/p0012-2.png",
+  "sourceSha256": "f7298d71798f3ffcfeaa6cc389df104a5db3b47cd9c6ab9911d88f69b3aca91d",
+  "frame": [850, 680, 1050, 700],
+  "quality": 90,
+  "sha256": "46ae441b9daed263ba1e02a9d55e5078b4cf7694c0d9cfd156cedf8d590f0934"
+ },
+ {
+  "file": "MINIS/kill-teams/scout-squad.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-SCT", "was": "IMP/SCT/SCT.jpg", "wasSha256": "ea8561158eb6ab798f8a6a9ed10e0dd49c5ce24e11be9afb1e7f253b8999a831" },
+   { "edition": "kt21", "id": "IMP/SCT", "was": "IMP/SCT/SCT.jpg", "wasSha256": "ea8561158eb6ab798f8a6a9ed10e0dd49c5ce24e11be9afb1e7f253b8999a831" }
+  ],
+  "number": "K16",
+  "book": "Scout Squad",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_scout_squad-ypsc7zp9g9-laxgtgda9k/p0012-2.png",
+  "sourceSha256": "805a8f247d97bcf5e878f18b4b1244be43f83e18ba862bc6f5d5a4cedfd0add4",
+  "frame": [490, 690, 1240, 827],
+  "quality": 90,
+  "sha256": "110d1e511a65ac7399900104431f9eb03632024c47ac8e510130e60e68c31831"
+ },
+ {
+  "file": "MINIS/kill-teams/spectre-squad.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-SPECT", "was": "IMP/KAS/KAS.jpg", "wasSha256": "d52af026afe513479660574a4c37f901dca2c169d38381bf14aa51cbb0d3b33a" }
+  ],
+  "number": "K17",
+  "book": "Terror on Devlan",
+  "source": "kt24-free/eng_terror_on_devlan_mission_pack-xxesbxnr8b-lyb0mbmtbe/p0001-3.png",
+  "sourceSha256": "74bad308937f5b393163d9feb0aac730e35de2e1a4a3069426edab6dde62c27d",
+  "frame": [1680, 1925, 960, 640],
+  "quality": 90,
+  "sha256": "9842fbf45a4081ed59f0c1c5aaa986f2161463c6a0fec519220e38a2987dabd4"
+ },
+ {
+  "file": "MINIS/kill-teams/tempestus-aquilon.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-TEMPAQ", "was": "IMP/TEMPAQ/TEMPAQ.jpg", "wasSha256": "31490bb1aebe219b7f0362ce452174542130fcbeff7346ed2560b2efefd6b6b2" }
+  ],
+  "number": "K18",
+  "book": "Tempestus Aquilon",
+  "source": "kt24-free/eng_tempestus_aquilons_online_rules-ulwuv6xiox-urjoo7nn95/p0011-3.png",
+  "sourceSha256": "fda1d085663fb8df8a14ffb009bd96034914204aa894acbf48efe64ff40b7160",
+  "frame": [180, 225, 1100, 733],
+  "quality": 90,
+  "sha256": "e64e84f8ff4a48c1150a63b1bb8fcdbf205c118043b7895fce122237f8f5aecf"
+ },
+ {
+  "file": "MINIS/kill-teams/wolf-scouts.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-WS", "was": "IMP/SCT/SCT.jpg", "wasSha256": "ea8561158eb6ab798f8a6a9ed10e0dd49c5ce24e11be9afb1e7f253b8999a831" }
+  ],
+  "number": "K19",
+  "book": "Wolf Scouts",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_wolf_scouts-peqm4j54jo-qebzpvsikv/p0011-2.png",
+  "sourceSha256": "bbbc02674e646d9f5b4efb315c7d86b725eff887c2c111008c0686f4d1b9ce2f",
+  "frame": [10, 130, 1150, 767],
+  "quality": 90,
+  "sha256": "43dbb09566bb4b4b6508b95e9c6edd0ad5b039951b10155b90e34c814f95bdba"
+ },
+ {
+  "file": "MINIS/kill-teams/ratlings.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "IMP-RAT", "was": "IMP/RAT24/RAT24.jpg", "wasSha256": "76b1530b8eda2158bcdafac5414cdb2449fecdd74a6a80b5c526d129a7e0b792" }
+  ],
+  "number": null,
+  "book": "Ratlings",
+  "source": "kt24-free/eng_02-12_kill_team_team_rules_ratlings-mcwb10vhdu-5taehpo65u/p0016-2.png",
+  "sourceSha256": "0b412d5d3b96113a282a7e735e120161e1577889d379683188a3ad583db32f7a",
+  "frame": [950, 650, 1350, 900],
+  "quality": 90,
+  "sha256": "d67a091410677982b50878dc48e705b8bf262f0be423a5a037b5f842c8c74f21"
+ }
+]
