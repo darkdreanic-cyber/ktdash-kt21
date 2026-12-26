@@ -69,7 +69,7 @@ export const TERRAIN: RuleSection[] = [
     intro: 'Changes for games in the Gallowdark killzone (Into the Dark). Its terrain, actions and changed weapon rules are also shown in their sections above.',
     items: [
       { key: 'itd-tac-ops', name: 'Tac Ops to swap', text: ['Seize Ground for Seize Access Point, and Secure Vantage for Secure Unexplored Rooms.'] },
-      { key: 'itd-barricades', name: 'Barricades', text: ['Can be set up only in your territory, and must be {circle|2"} from access points and from other barricades.'] },
+      { key: 'itd-barricades', name: 'Barricades', text: ['In close quarters they are [set up by rules of their own|step-barricades].'] },
       { key: 'itd-shooting', name: 'Shooting', text: ['[Shooting past large operatives|itd-large-operatives] costs an attack dice.'] },
       {
         key: 'itd-modified',

@@ -28,6 +28,31 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   'first-turn': { has: ['Ready all operatives and roll for initiative.', "In the first Turning Point don't roll", 'the Attacker decides who goes first'], gone: [] },
   'first-activation': { has: ['Choose its order', 'in the first Turning Point it keeps the one it was set up with', 'spend its APL on different actions'], gone: ['Choose its order, then'] },
   'first-fight': { has: ['Attacker first', 'using one hit', 'strike for damage', 'only a critical hit can parry a critical hit'], gone: ['parry one of theirs.'] },
+  'step-drop-zone': { has: ['The players roll off.', 'The winner decides who is the ATTACKER and who is the DEFENDER.', 'The DEFENDER picks a drop zone.', 'The ATTACKER has the other one.'], gone: ['Roll off, winner'] },
+  'step-kill-team': { has: ['You gain 2 CP if your team has a LEADER.'], gone: ['Gain +2 CP'] },
+  'step-tac-ops': { has: ['In secret', 'a deck of six', "up to three of your faction's Tac Ops", 'the rest from one of your archetypes', 'Shuffle it.', 'Three times, draw two, keep one and discard the other.'], gone: ['six cards of same archetype'] },
+  'step-barricades': {
+    has: ['Two barricades each', 'within {pent} of your own drop zone and not on terrain', 'Insignificant terrain is fine', 'Take turns, DEFENDER first.',
+      'In close quarters', 'instead', 'anywhere in the killzone', "more than {pent} from your opponent's drop zone", 'more than {circle} from access points', 'more than {circle} from other barricades', 'not on terrain unless it is Insignificant',
+      'With the Critical Ops cards', "within your own territory in place of the distance to your opponent's drop zone", 'the other limits stay', "Fortify's extra barricade follows the same rules"],
+    gone: ['only in your territory', 'must be {circle}', 'all within {pent} of drop zone'],
+  },
+  'itd-barricades': { has: ['set up by rules of their own'], gone: ['only in your territory', '{circle}'] },
+  'step-operatives': { has: ['DEFENDER sets up all of theirs, then ATTACKER.', 'wholly within your drop zone', 'gets an order'], gone: ['DEFENDER goes first'] },
+  'step-scouting': {
+    has: ['Each player secretly picks Fortify, Infiltrate or Recon', 'both reveal together', 'The DEFENDER carries out their choice first.', 'Fortify: set up one more barricade, within {pent} of your drop zone',
+      'Infiltrate: once during Turning Point 1', 'when you pick a ready operative to activate', 'you can change its order', 'Recon: one of your operatives', 'that is wholly within your drop zone', 'makes a free Dash'],
+    gone: ['1 die', '2 dice', '3 dice'],
+  },
+  'step-battle': { has: ['Turning Point 1', 'Fortify beats Infiltrate, Infiltrate beats Recon, Recon beats Fortify', 'The winner decides who has the initiative.', 'If both chose the same, the ATTACKER decides.'], gone: ['1>2'] },
+  'step-victor': { has: ['Most victory points wins', 'a tie is a draw', 'At most 12 from the mission', '2 from each Tac Op', '2 for a fully painted roster', '20 in all'], gone: ['Player with most'] },
+  'phase-initiative': { has: ['Ready operatives.', 'Roll off: the winner decides who has the initiative.', "On a tie, the player who didn't have it last time has it.*"], gone: ['Roll for initiative'] },
+  'phase-strategy': {
+    has: ['Each player gains 1 CP.', 'starting with the player who has the initiative', 'take turns to use a Strategic Ploy or pass', 'until both of you pass in a row', "You can't use the same one twice in a phase.",
+      'Then Target Reveal: in the same way, take turns to reveal a Tac Op or pass.', 'Each Tac Op says when it can be revealed.'],
+    gone: ['Gain +1 CP', 'Play Strategic Ploys'],
+  },
+  'phase-firefight': { has: ['The player with the initiative goes first', 'take turns to activate one ready operative', 'With a GA of 2, activate two of that type, one after the other.', 'No more than two activations in a row'], gone: ['Select ready operative'] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
@@ -41,6 +66,9 @@ for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
 
 /** Words only this rule needs, and the one place that has them. The first-game section is a shorter telling on purpose. */
 const ONCE: [string, RegExp, string][] = [
+  ['the close-quarters barricade distances', /from access points/i, 'step-barricades'],
+  ['the initiative circle', /\bbeats\b|1>2/, 'step-battle'],
+  ['the tie rule for initiative', /on a tie\b.*\blast time/i, 'phase-initiative'],
 ];
 
 test('kt21 by the book: each rule is told once', () => {
