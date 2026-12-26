@@ -70,7 +70,7 @@ test('kt24 names: a fresh import (run.ts --ktdash24) gives the right names from 
       weapons: [], weaponprofiles: [], abilities: [], options: [], equipments: [], ploys: [], weaponrules: [],
     });
     put('killteamjson/kt24_v4.json', [{ equipments: [] }]);
-    execFileSync(process.execPath, ['scripts/import/run.ts', '--ktdash24', dir, '--out', join(dir, 'out')], { cwd: join(import.meta.dirname, '..'), stdio: 'pipe' });
+    execFileSync(process.execPath, ['scripts/import/run.ts', '--ktdash24', dir, '--no-texts', '--out', join(dir, 'out')], { cwd: join(import.meta.dirname, '..'), stdio: 'pipe' });
     const made = JSON.parse(readFileSync(join(dir, 'out', 'kt24-ktdash.json'), 'utf8')) as DataPack;
     assert.deepEqual(made.teams[0].operatives.map((o) => o.name), fixes.map((f) => f.to));
     assert.match(made.teams[0].composition ?? '', /Gunner\n\W*Ironbraek\n\W*Riflekyn/);

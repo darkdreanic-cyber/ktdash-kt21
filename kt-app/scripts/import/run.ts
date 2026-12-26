@@ -8,6 +8,8 @@
 //                     --no-images   (map data without copying the map pictures)
 //                     --prices <BattleScribe KT2018 folder>   (only the points of the KT18 pack in the output folder, without a fresh import)
 //                     --names   (puts the names of kt24-names.json right in the KT24 pack of the output folder, without a fresh import)
+//                     --texts <kt18, kt21 or kt24>   (puts the texts of kt18-texts.json, kt21-texts.json or kt24-texts.json right in the output folder, without a fresh import)
+//                     --no-texts   (an import without those corrections, for a source that is only a part: the tests)
 //
 // Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,6 +24,7 @@ import { importKtdashMaps } from './maps.ts';
 import { withPricesOf, withRightPrices } from './kt18-prices.ts';
 import { withRightNames } from './kt24-names.ts';
 import { copyPictures, withPictures } from './portraits.ts';
+import { correctKt21File, withRightTexts } from './texts.ts';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -55,7 +58,7 @@ function dataEntry(p: DataPack): PackIndexEntry {
 
 const saved = new Set<string>();
 function savePack(p: DataPack) {
-  const pack = withPictures(p);
+  const pack = withPictures(process.argv.includes('--no-texts') ? p : withRightTexts(p));
   saved.add(pack.id);
   save(dataEntry(pack), pack);
 }
@@ -99,6 +102,15 @@ if (names) {
   else savePack({ ...next, source: { ...next.source, importedAt: new Date().toISOString() } });
 }
 
+const texts = arg('texts');
+if (texts === 'kt21') console.log(correctKt21File(join(out, 'kt21.js')) ? '✔ texts: kt21.js put right' : '✔ texts: nothing to put right');
+else if (texts === 'kt18' || texts === 'kt24') {
+  // The descriptions of the Kill Team 2018 factions come from data/kt21.js, so savePack brings those along
+  const pack = JSON.parse(readFileSync(join(out, texts === 'kt18' ? 'kt18-battlescribe.json' : 'kt24-ktdash.json'), 'utf8')) as DataPack;
+  if (JSON.stringify(withPictures(withRightTexts(pack))) === JSON.stringify(pack)) console.log('✔ texts: nothing to put right');
+  else savePack({ ...pack, source: { ...pack.source, importedAt: new Date().toISOString() } });
+} else if (texts) throw new Error('--texts needs kt18, kt21 or kt24 after it');
+
 const kt24 = arg('kt24-ocr');
 if (kt24) {
   const pack = importKt24Ocr(kt24);
@@ -116,7 +128,7 @@ if (portraits) {
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !names && !prices) {
-  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder>, --prices <BattleScribe KT2018 folder> and/or --names.');
+if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !names && !texts && !prices) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder>, --prices <BattleScribe KT2018 folder>, --names and/or --texts <edition>.');
   process.exitCode = 1;
 }

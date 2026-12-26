@@ -763,7 +763,7 @@ test('kt21 book: a rules text has no tag the pages do not know, and keywords in 
   const TAG = /<\/?(?:ul|li|br|strong|b|i|em|table|tbody|tr|td|th|hr|div|sup|h[2-5])(?=[\s/>])[^<>]*>/g;
   const wrong: string[] = [];
   const walk = (x: unknown, at: string): void => {
-    if (typeof x === 'string') { const m = /.{0,20}[<>].{0,20}/.exec(x.replace(/<(?:br\/|\/td)(?=\s*<)/g, '').replace(TAG, '')); if (m) wrong.push(`${at}: ${m[0]}`); return; }
+    if (typeof x === 'string') { const m = /.{0,20}[<>].{0,20}/.exec(x.replace(TAG, '')); if (m) wrong.push(`${at}: ${m[0]}`); return; }
     if (x && typeof x === 'object') for (const [key, v] of Object.entries(x)) if (key !== 'keywords' && key !== 'customkeyword') walk(v, `${at} ${(v as OldItem | null)?.eqid ?? key}`);
   };
   walk(page.KT21DATA!.killteams, ''); walk(tacops, 'Tac Op');

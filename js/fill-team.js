@@ -48,7 +48,7 @@
 		'Ecclesiarchy': 'Battle Sisters: Superior; Icon Bearer; Battle Sister Gunner; 2 Battle Sister Warrior | Repentia: 5 Sister Repentia',
 		'Forge World (Outdated)': 'Skitarii Rangers: Alpha; Gunner; 4 Trooper | Skitarii Vanguard: Gunner; 4 Trooper',
 		'Imperial Guard': 'Guardsman: Sergeant; Comms; Gunner = Plasma Gun, Bayonet; Gunner = Meltagun, Bayonet; 3 Trooper | Tempestus Scions: Comms; Gunner = Hot-Shot Volley Gun, Gun Butt; Gunner = Plasma Gun, Gun Butt; 2 Trooper',
-		'Inquisitorial Agents': 'Inquisitorial Agents: Interrogator; Tome-Skull; Autosavant; Questkeeper; Deathworld Veteran; Enlightener; Hexorcist; Mystic; Penal Legionnaire; Pistolier; Gun Servitor = Heavy Bolter, Servo-Claw; Gun Servitor = Plasma Cannon, Servo-Claw',
+		'Inquisitorial Agents': 'Inquisitorial Agents: Interrogator; Tome-Skull; Autosavant; Questkeeper; Death World Veteran; Enlightener; Hexorcist; Mystic; Penal Legionnaire; Pistolier; Gun Servitor = Heavy Bolter, Servo-Claw; Gun Servitor = Plasma Cannon, Servo-Claw',
 		'Space Marines': 'Intercessors: Sergeant; 5 Warrior',
 		'Talons of the Emperor': 'Custodian Guard: Leader; Warrior | Sisters of Silence: 2 Prosecutor; Witchseeker; 2 Vigilator',
 		'Greenskins': 'Boyz: Boss Nob = Slugga, Power Klaw; Boy Gunner = Rokkit Launcha, Fists; 4 Boy Fighter = Slugga, Choppa | Clan Kommandoz: 5 Fighter',
