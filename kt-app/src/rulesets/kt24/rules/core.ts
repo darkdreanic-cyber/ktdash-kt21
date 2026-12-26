@@ -118,6 +118,7 @@ export const CORE: RuleSection[] = [
           '**1.** Choose its order: [Engage|order-engage] or [Conceal|order-conceal]. It stays until its next activation.',
           '**2.** Spend AP on different [actions], up to its [APL|apl]. Choose them one by one; doing nothing is fine.',
           '**3.** It is [expended|ready].',
+          'If several rules work as an operative is activated, use them in this order: first those for when it "would be" activated, then those for when it "is" activated, starting with the ones that inflict damage.',
         ],
       },
       {

@@ -142,6 +142,8 @@ export const TERRAIN: RuleSection[] = [
         text: [
           'Go [on guard|cq-on-guard]. Counts as [Shoot|action-shoot], so not both in one activation.',
           'Needs [Engage|order-engage] and no enemy in control range. Not while counteracting. [Heavy|wr-heavy] weapons don\'t prevent it.',
+          'If a rule says an operative must Shoot with a certain weapon, it can still go on guard. If it then Shoots when interrupting, it must use that weapon.',
+          'Some operatives can perform two Shoot actions, but pay extra AP to use the same weapon for both. Guard still costs them 1AP. When interrupting, they can use that weapon again only if they had the extra AP left in their activation.',
           'Ends when the operative does any action, moves, is set up or changes order, or the next turning point starts.',
           'Also when an enemy ends an action in its control range and you don\'t interrupt.',
         ],
@@ -198,6 +200,7 @@ export const TERRAIN: RuleSection[] = [
           'Stronghold parts under 2" high are ignored for [control range|control-range].',
           'For [intervening], the large ruins\' upper level is as high as the strongholds\' first.',
           'Top level of stronghold B: one operative per player, on one side, never in the middle.',
+          'If an operative\'s base is too big for that top level, it must still move (or be set up) onto it as far as possible, or it can\'t complete that move. Then put it to one side and treat it as being there, whatever the usual rules for bases say. When it matters, for example for control range, visibility or a distance, hold it there, as far onto the level as possible.',
           'No base can stand over the small pieces of terrain at the edge of a stronghold\'s upper levels.',
         ],
         grid: {
@@ -288,6 +291,8 @@ export const TERRAIN: RuleSection[] = [
           'The one on it and those touching it are in each other\'s [control range|control-range]. No equipment terrain within 2".',
           'From turning point 2, once per activation: [Reposition|action-reposition], [Charge|action-charge] or [Fall Back|action-fall-back] from a pad to the other one instead of moving. The action\'s other conditions apply.',
           'Anyone on the other pad swaps places.',
+          'If that is an enemy, its own player sets it up.',
+          'If a rule says an operative can\'t end a move closer to something, such as an enemy or a drop zone, it can\'t do so by teleporting either.',
         ],
       },
       {
@@ -308,7 +313,9 @@ export const TERRAIN: RuleSection[] = [
         text: [
           'An operative can enter at the end of a Reposition, Dash or Fall Back, and can leave at the start of any action in which it moves. It can\'t do both in the same activation or counteraction.',
           'It goes in from, and comes out at, a place where the entrance is in its control range or it touches the inside of the rampart.',
+          'If there is no room for it at such a place, it can\'t come out, and that action is cancelled.',
           'Each window has room for one, four in all, with bases up to 50mm or 60x35mm. Nobody can enter with enemies inside. An operative inside can use a move to change to another free window, but rules like FLY don\'t work there.',
+          'An operative that doesn\'t fit under its window is put to one side and treated as being there. A marker the size of its base shows the place, to measure distances from.',
           'Visibility to or from it can be checked to or from the open part of its window, but whether something is [intervening] still goes by the bases. Distances to or from it, control range included, go by the window\'s alcove if that is closer. There is no visibility or control range between it and the roof.',
           'If it gets a [cover save|cover-save], it can keep one more, or make one a crit. This doesn\'t add to the better cover save against a shot from [Vantage|terrain-vantage-effects] terrain. Retaliating through a window, it resolves first.',
         ],

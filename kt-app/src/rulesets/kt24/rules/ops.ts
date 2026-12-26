@@ -442,13 +442,14 @@ export const OPS: RuleSection[] = [
     hint: 'Solo and co-operative play: how non-player operatives think and act',
     kind: 'defs',
     folded: true,
-    intro: 'Solo or co-operative play against non-player operatives (NPOs). The mission gives the total Wounds to pick them from.',
+    intro: 'Solo or co-operative play against non-player operatives (NPOs). The mission gives the total Wounds to pick them from. In the missions of the Core Book and of the [Volkus Compound|game-compound] they can also have [universal equipment|equipment], such as light barricades or an ammo cache: set it up as seems right. Most other packs give them none.',
     items: [
       {
         key: 'npo-team',
         name: 'The Players\' Side',
         text: [
           'One kill team, however many play: split it, or each take half of a team (round up).',
+          'If the two halves come from different kill teams, a rule that names a keyword works only on operatives with that keyword, so the rules of one half may not work on the other.',
           'Together you are one player, with one lot of CP, [equipment|eq-selecting] and [ploys].',
         ],
       },
@@ -488,7 +489,7 @@ export const OPS: RuleSection[] = [
         name: 'Behaviour: Brawler',
         text: [
           'Engage if it can Fight or Charge, otherwise Conceal.',
-          '1. **Fight**. 2. **Charge** the closest. 3. **Reposition** and 4. **Dash** towards the closest, into cover if possible.',
+          '1. **Fight**. 2. **Charge** the closest, by the shortest route possible. 3. **Reposition** and 4. **Dash** towards the closest, into cover if possible.',
           'An NPO called Heavy can perform two Fight actions in its activation.',
         ],
       },
@@ -574,6 +575,8 @@ export const OPS: RuleSection[] = [
           'Joint Ops with a **threat level** from 0 to 15: the higher it is, the more NPOs arrive.',
           'It goes up by 1 when one of yours shoots (unless the weapon is [Silent|wr-silent]), fights (unless that incapacitates the NPO and no other enemy can see your operative) or damages an NPO with any other action, and each time an NPO shoots or fights.',
           'When one of yours performs [Operate Hatch|action-operate-hatch], roll a D6: on a 4+ it goes up by 1. When one of yours performs [Breach|kz-tomb-breach-action], it goes up by 1, and by 1 more on a 4+.',
+          'While the threat level is 0, the players automatically have initiative, and all NPOs are expended and can\'t be readied. Once it is no longer 0, all NPOs are readied.',
+          'In the Gambit step of each turning point after the first, more NPOs arrive: 1 if the threat level is then 1 to 5, 2 if it is 6 to 10, 3 if it is 11 to 15. The mission pack says which ones and where, and advises no more than 10 NPOs in the killzone at once.',
           'Also [Adversary Ops|npo-adversary].',
         ],
       },

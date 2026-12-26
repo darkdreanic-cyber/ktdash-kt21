@@ -33,12 +33,13 @@ const FACTS: Record<string, { has: RegExp[]; gone?: RegExp[] }> = {
   // group 2
   'terrain-blocking': { has: [/partly under/, /only where a line crosses it before reaching the base/] },
   'action-operate-hatch': { has: [/That move ends/, /unless a rule lets it/] },
-  'kz-volkus': { has: [/No base can stand over the small pieces/, /edge of a stronghold/] },
+  'kz-volkus': { has: [/No base can stand over the small pieces/, /edge of a stronghold/, /base is too big for that top level/, /onto it as far as possible, or it can't complete that move/, /put it to one side and treat it as being there/, /control range, visibility or a distance, hold it there, as far onto the level as possible/] },
   'kz-bheta-decima': { has: [/floors touch/, /one piece of terrain/] },
   'kz-armageddon': { has: [/lowest part of the rampart/, /Searchlight:/, /touches the inside of the rampart/, /to or from the searchlight/, /never obscured/, /nobody is obscured from it/, /over 32mm/, /only if it touches both low parts/, /no other operative there/] },
   'kz-armageddon-bunker': {
     has: [/can enter at the end of a Reposition, Dash or Fall Back/, /start of any action in which it moves/, /can't do both in the same activation or counteraction/, /no visibility or control range between it and the roof/, /entrance is in its control range/, /inside of the rampart/, /four in all/, /50mm or 60x35mm/, /Nobody can enter with enemies inside/, /free window/, /FLY don't work there/,
-      /to or from the open part of its window/, /still goes by the bases/, /control range included/, /alcove if that is closer/, /If it gets a cover save/, /one more, or make one a crit/, /doesn't add to the better cover save/, /through a window, it resolves first/],
+      /to or from the open part of its window/, /still goes by the bases/, /control range included/, /alcove if that is closer/, /If it gets a cover save/, /one more, or make one a crit/, /doesn't add to the better cover save/, /through a window, it resolves first/,
+      /no room for it at such a place, it can't come out, and that action is cancelled/, /doesn't fit under its window is put to one side and treated as being there/, /marker the size of its base/],
     gone: [/^One more cover save/m],
   },
   'kz-armageddon-fight': { has: [/on the killzone floor/, /From outside, the entrance must be in your control range/, /From inside, the enemy must be within 2" of the entrance/, /can't be done with an enemy in control range/] },
@@ -58,15 +59,21 @@ const FACTS: Record<string, { has: RegExp[]; gone?: RegExp[] }> = {
   // group 4
   'npo-activation': { has: [/take turns with the players/, /only if there is still a tie/, /1\. One that can Fight or Shoot/, /most threatening/, /2\. One that isn't in cover/, /3\. The one closest/, /none of them, it is expended/, /or pass/], gone: [/activate the first here/] },
   'npo-threat': { has: [/worst for you/, /are a guide/, /if another choice would be worse for you, take that one/, /If you can't decide/, /pick at random/, /1\. It isn't obscured\. 2\. It isn't in cover\. 3\. It has an objective marker in its control range\. 4\. It is the closest\. 5\. It is wounded.* 6\. It is ready/, /has lost any wounds/, /1\. It is wounded\. 2\. It has an objective marker in its control range\. 3\. It is ready/, /Newer mission packs/, /best target/] },
-  'npo-brawler': { has: [/called Heavy can perform two Fight actions/] },
+  'npo-brawler': { has: [/2\. Charge the closest, by the shortest route/, /called Heavy can perform two Fight actions/] },
   'npo-marksman': { has: [/1\. Fall Back into cover\. 2\. Shoot\. 3\. Reposition and 4\. Dash into cover/, /valid target that isn't obscured/, /or else where it can see an objective marker/, /own card has another list/, /called Heavy can perform two Shoot actions/] },
   'npo-cards': { has: [/13 cards/, /even if all NPOs are expended/, /that turn is skipped/, /turning point still ends once all player operatives and NPOs are expended/, /No counteract/, /each Ready step/, /deck is empty/] },
   'npo-adversary': { has: [/after the last player/, /don't counteract/, /roll off to decide which/, /roll off if equal/, /opponent controls it/, /Typhon and Shadowhunt .* it can see/, /only if it sees none/, /do nothing until they are damaged, shot at/, /within 5" of their objective marker/, /Typhon and Tomb World, NPOs give no VP/] },
   'game-airborne': { has: [/six missions/, /In four of them Offence drops in/] },
   'game-compound': { has: [/four turning points/, /higher kill grade wins/, /equal grades are a draw/] },
-  'game-tomb-world': { has: [/Also Adversary Ops/, /from 0 to 15/, /goes up by 1 when one of yours shoots/, /unless the weapon is Silent/, /unless that incapacitates the NPO and no other enemy can see/, /damages an NPO with any other action/, /each time an NPO shoots or fights/, /one of yours performs Operate Hatch, roll a D6: on a 4\+ it goes up by 1/, /one of yours performs Breach, it goes up by 1, and by 1 more on a 4\+/], gone: [/opening doors/] },
+  'game-tomb-world': { has: [/Also Adversary Ops/, /from 0 to 15/, /goes up by 1 when one of yours shoots/, /unless the weapon is Silent/, /unless that incapacitates the NPO and no other enemy can see/, /damages an NPO with any other action/, /each time an NPO shoots or fights/, /one of yours performs Operate Hatch, roll a D6: on a 4\+ it goes up by 1/, /one of yours performs Breach, it goes up by 1, and by 1 more on a 4\+/, /While the threat level is 0, the players automatically have initiative/, /expended and can't be readied/, /no longer 0, all NPOs are readied/, /Gambit step of each turning point after the first/, /1 if the threat level is then 1 to 5, 2 if it is 6 to 10, 3 if it is 11 to 15/, /which ones and where/, /no more than 10 NPOs in the killzone/], gone: [/opening doors/] },
   'game-nemesis': { has: [/twice per turning point/, /In the whole turning point it can spend 5AP and move 12" at most/] },
   'game-nemesis-ops': { has: [/Four missions for two players/, /without tac, kill or primary op/, /mission's own goals/, /end of the battle/, /2VP if the enemy's nemesis is incapacitated/, /1VP if it is only injured/] },
+  // group 5: the nine rarer points; those of kz-volkus, kz-armageddon-bunker, npo-brawler and game-tomb-world stand with their entries above
+  activation: { has: [/first those for when it "would be" activated, then those for when it "is" activated, starting with the ones that inflict damage/] },
+  'joint-ops': { has: [/missions of the Core Book and of the Volkus Compound they can also have universal equipment/, /set it up as seems right/, /Most other packs give them none/] },
+  'npo-team': { has: [/different kill teams/, /names a keyword works only on operatives with that keyword/, /may not work on the other/] },
+  'kz-tomb-teleport-pads': { has: [/swaps places/, /an enemy, its own player sets it up/, /can't end a move closer to something/, /can't do so by teleporting either/] },
+  'action-guard': { has: [/must Shoot with a certain weapon, it can still go on guard/, /Shoots when interrupting, it must use that weapon/, /pay extra AP to use the same weapon for both/, /Guard still costs them 1AP/, /that weapon again only if they had the extra AP left in their activation/] },
 };
 
 for (const [key, { has, gone = [] }] of Object.entries(FACTS)) {
