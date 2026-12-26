@@ -702,3 +702,98 @@ test('kt21 book: a name drawn for a new model reads Brimstone Horrors (M104), an
   assert.equal([...page.KTLocal.getRoster(saved.rosterid)!.operatives].find((o) => o.rosteropid === saved.rosteropid)!.opname, 'Brimstone Horror');
   assert.deepEqual(b.written, []);
 });
+
+// ---- WP-74: the sixth set of corrections. The book pages are named in Planning/handoffs/WP-74-kt21-data-by-the-book-6.md
+
+/** A few words for each corrected text, as in WORDS5. "tacop": the kill team is the start of the Tac Op's id, the place is the rest */
+const WORDS6: [string, 'comp' | 'team' | 'item' | 'ploy' | 'own' | 'tacop', string, string, number?][] = [
+  ['IMP-AES', 'team', '', 'no more than four ARBITES SUBDUCTOR'], ['IMP-AES', 'comp', 'AES', 'no more than four ARBITES SUBDUCTOR'], ['IMP-INQ', 'own', 'IR', 'If an enemy operative dominates it too'],
+  ['IMP-AES', 'own', 'APP', "operative's remaining wounds. If the result is less"], ['IMP-INQ', 'own', 'APP', "operative's remaining wounds. If the result is less"],
+  ['CHAOS-BLD', 'own', 'ENF', 'one other friendly'], ['CHAOS-BLD', 'own', 'ENF', 'immediately perform'], ['CHAOS-GPI', 'own', 'MV', 'they are only within'], ['CHAOS-GPI', 'own', 'MV', 'Fall Back action for one less action point (to a minimum of 1 AP) if they'],
+  ['CHAOS-CULT', 'ploy', 'AM', 'excluding a DARK'], ['CHAOS-CULT', 'ploy', 'FD', 'one enemy'], ['CHAOS-CULT', 'own', 'AM', 'a mission action'], ['CHAOS-CULT', 'tacop', 'CULT-03', 'place a Blood Offering token'], ['CHAOS-CULT', 'tacop', 'CULT-03', 'an objective marker with'],
+  ['IMP-SM', 'ploy', 'TT', 'an objective marker that'], ['AEL-CW', 'item', 'ASB', 'an objective marker'], ['AEL-CW', 'item', 'ASB', ': While a'], ['TAU-FSKB', 'ploy', 'PCH', 'an objective marker or'], ['AEL-COM', 'comp', 'KBL', 'If your kill'],
+  ['CHAOS-FELL', 'own', 'IB', 'In narrative play'], ['CHAOS-FELL', 'own', 'FRZ', 'strikes from'], ['CHAOS-FELL', 'own', 'PP-MOD', 'treat it as'], ['CHAOS-FELL', 'item', 'RE-MT', 'when this'], ['CHAOS-FELL', 'item', 'RE-DT', 'different psychic'], ['CHAOS-FELL', 'tacop', 'FELL-02', 'multiplied by'],
+  ['CHAOS-NC', 'own', 'TP', 'Mortal Wounds'], ['CHAOS-NC', 'own', 'FTA', 'incapacitates an enemy'], ['CHAOS-NC', 'own', 'DCM', 'operative within'], ['CHAOS-NC', 'own', 'DCM', '(specify the'], ['CHAOS-NC', 'item', 'RE-CW', 'they begin a'],
+  ['AEL-MND', 'tacop', 'MND-02', "your opponent's"], ['AEL-MND', 'tacop', 'MND-02', 'control such a'], ['AEL-HOTA', 'own', 'OMEN', ', your opponent'], ['AEL-BOK', 'item', 'RE-SPOE', ', your opponent'],
+  ['IMP-INQ', 'own', 'NESC', 'and adding'], ['IMP-INQ', 'own', 'RECON', '(even if'], ['IMP-KAS', 'own', 'RECON', '(even if'], ['IMP-KAS', 'item', 'BH-WH', 'each battle, add'], ['IMP-KAS', 'item', 'BH-RES', 'carrying or'],
+  ['IMP-PHO', 'own', 'CA', 'in which it'], ['CHAOS-BLD', 'own', 'ST', 'combat with this', 1], ['IMP-VG', 'item', 'RE-VCR', 'rather than'], ['IMP-VG', 'item', 'RE-RHL', 'the following'], ['IMP-VG', 'item', 'RE-DIAG', 'VETERAN operative'], ['IMP-VG', 'item', 'RE-DIAG', 'the following'],
+  ['IMP-SCT', 'own', 'ASCAN', 'perform this action'], ['IMP-SCT', 'own', 'TREN', 'the selected'], ['CHAOS-LEG', 'item', 'BH-FBH', 'remaining'], ['ORK-KOM', 'item', 'BH-SHI', 'this operative is'], ['ORK-KOM', 'item', 'BH-AMB', 'activation, you'], ['IMP-AES', 'tacop', 'AES-02', 'At the end of any Turning Point, if every'],
+  ['NEC-HIER', 'ploy', 'UA', 'before you roll'], ['NEC-HIER', 'tacop', 'HIER-01', 'the first Turning'], ['NEC-HIER', 'tacop', 'HIER-02', 'the first Turning'], ['NEC-HIER', 'tacop', 'HIER-02', 'end of any Turning'], ['NEC-HIER', 'tacop', 'HIER-02', 'controls your earthed'],
+  ['TYR-WB', 'own', 'CA', 'The first time'], ['TYR-WB', 'own', 'PA', 'before rolling'], ['TYR-WB', 'own', 'PA', 'Critical Save instead'],
+];
+const ops6 = (k: OldTeam) => opsOf(k).flatMap((o) => { const c = o as unknown as { opid: string; abilities: Texts[]; uniqueactions: Texts[] }; return [...c.abilities, ...c.uniqueactions].map((a) => ({ opid: c.opid, id: a.abilityid ?? a.uniqueactionid, text: a.description! })); });
+const tacops = (page.KT21DATA as unknown as { tacops: Record<string, { description: string }> }).tacops;
+
+test('kt21 book: the texts corrected with WP-74 say what is printed, on the old pages and in the app', () => {
+  const wrong: string[] = [];
+  for (const [teamId, kind, where, words, n] of WORDS6) {
+    const k = oldTeam(teamId) as Whole; const t = team(teamId);
+    const [was, app] = {
+      team: () => [[k.killteamcomp], [t.composition ?? '']],
+      comp: () => [[...k.fireteams].filter((f) => f.fireteamid === where).map((f) => f.fireteamcomp), [t.fireteams!.find((f) => f.id === where)?.composition || (t.composition ?? '')]],
+      item: () => [[...k.equipments].filter((e) => e.eqid === where).map((e) => e.eqdescription), [appItem(teamId, where).text]],
+      ploy: () => [[...k.ploys.strat, ...k.ploys.tac].filter((p) => p.ployid === where).map((p) => (p as Texts).description!), [t.ploys.find((p) => p.id.slice(2) === where)!.text]],
+      own: () => [ops6(k).filter((a) => a.id === where).map((a) => a.text), t.operatives.flatMap((o) => o.abilities).filter((a) => a.id === where).map((a) => a.text)],
+      tacop: () => [[tacops[`${teamId}-${where}`].description], [t.tacOps!.find((x) => x.id === `${teamId}-${where}`)!.text]],
+    }[kind]();
+    const [a, b] = [was, app].map((l) => l.filter((s) => plain(s).includes(words)).length);
+    if (!a || a !== (n ?? was.length) || b !== (n ?? app.length) || a !== b) wrong.push(`${teamId} ${where}: "${words}" ${a} of ${was.length} on the old pages, ${b} of ${app.length} in the app`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('kt21 book: the Accursed Gifts on the cards of the Mutant and the Torment are the gifts each of them can take', () => {
+  // A Mutant's Horned is 1 mortal wound and its Barbed Reap 1; a Torment has 1D3 and Reap 2
+  const k = whole('CHAOS-CULT');
+  const flat = (s: string) => plain(s).replace(/[•.]/g, '').replace(/\s+/g, ' ').trim();
+  for (const [opid, horned, barbed] of [['MUT', '1 Mortal Wound', 'Reap 1'], ['TOR', '1D3 Mortal Wounds', 'Reap 2']]) {
+    const texts = [ops6(k).find((a) => a.opid === opid && a.id === 'AG')!.text, team('CHAOS-CULT').operatives.find((o) => o.id === `CULT-${opid}`)!.abilities.find((a) => a.id === 'AG')!.text].map(flat);
+    const gifts = [...k.equipments].filter((e) => new RegExp(`^AG-.*-${opid}$`).test(e.eqid));
+    assert.equal(gifts.length, 6);
+    for (const text of texts) {
+      for (const g of gifts) assert.ok(text.includes(flat(g.eqdescription.replace(/<em>Accursed Gift<br\/><\/em>/, ''))), `${opid}: ${g.eqid}`);
+      assert.match(text, new RegExp(`suffer ${horned}(?![a-z]).*the ${barbed} critical`));
+    }
+  }
+});
+
+test('kt21 book: a rules text has no tag the pages do not know, and keywords in angle brackets are drawn', () => {
+  // <MARK OF CHAOS> in a text is read as the tag "mark": the words vanish and the rest turns yellow. In a text it is written &lt;MARK OF CHAOS&gt;.
+  // The keyword lines are drawn as plain text, so they keep their brackets
+  const TAG = /<\/?(?:ul|li|br|strong|b|i|em|table|tbody|tr|td|th|hr|div|sup|h[2-5])(?=[\s/>])[^<>]*>/g;
+  const wrong: string[] = [];
+  const walk = (x: unknown, at: string): void => {
+    if (typeof x === 'string') { const m = /.{0,20}[<>].{0,20}/.exec(x.replace(/<(?:br\/|\/td)(?=\s*<)/g, '').replace(TAG, '')); if (m) wrong.push(`${at}: ${m[0]}`); return; }
+    if (x && typeof x === 'object') for (const [key, v] of Object.entries(x)) if (key !== 'keywords' && key !== 'customkeyword') walk(v, `${at} ${(v as OldItem | null)?.eqid ?? key}`);
+  };
+  walk(page.KT21DATA!.killteams, ''); walk(tacops, 'Tac Op');
+  assert.deepEqual(wrong, []);
+  const shown = (s: string) => s.replace(TAG, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const item = (id: string, eq: string) => [[...whole(id).equipments].find((e) => e.eqid === eq)!.eqdescription, appItem(id, eq).text];
+  for (const [texts, words] of [
+    [[whole('CHAOS-LEG').killteamcomp, team('CHAOS-LEG').composition!], 'all four <MARK OF CHAOS> keywords'], [item('CHAOS-LEG', 'BH-AOC'), 'same <MARK OF CHAOS> selectable'], [item('CHAOS-LEG', 'RE-BOTD'), 'same <MARK OF CHAOS> selectable'],
+    [item('IMP-IG', 'RS'), 'same <REGIMENT> or <TEMPESTUS REGIMENT> keyword'],
+  ] as [string[], string][]) for (const t of texts) assert.ok(shown(t).includes(words), words);
+  // Each choice of the Grey Knights' list is a point of its own
+  for (const t of [whole('IMP-GK').killteamcomp, whole('IMP-GK').fireteams[0].fireteamcomp]) assert.equal(t.match(/<li>\s*GREY KNIGHT (WARRIOR|GUNNER) equipped/g)?.length, 2);
+  assert.match(team('IMP-GK').composition!, /\n• GREY KNIGHT GUNNER equipped/);
+});
+
+test('kt21 book: a roster saved before WP-74 keeps its items and shows their corrected texts, and nothing is written', () => {
+  const store = frozen();
+  const b = browser(store);
+  const local = visit(b).KTLocal;
+  const items = new Set([...WORDS6.filter((w) => w[1] === 'item').map((w) => `${w[0]} ${w[2]}`), ...['BH-SK', 'BH-IRR', 'BH-DES', 'BH-THG'].map((e) => `ORK-KOM ${e}`), 'CHAOS-LEG BH-AOC', 'CHAOS-LEG RE-BOTD', 'IMP-IG RS']);
+  for (const one of items) {
+    const [teamId, eq] = one.split(' ');
+    const [factionid, killteamid] = teamId.split('-');
+    const r = store.rosters.find((x) => x.factionid === factionid && x.killteamid === killteamid)!;
+    const record = store.operatives.find((o) => o.rosterid === r.rosterid && String(o.eqids).split(',').includes(eq))!;
+    assert.ok(record, `${one} is in the frozen store`);
+    const op = [...local.getRoster(r.rosterid)!.operatives].find((o) => o.rosteropid === record.rosteropid)! as unknown as { eqids: string; equipments: OldItem[] };
+    assert.equal(op.eqids, record.eqids);
+    assert.equal([...op.equipments].find((e) => e.eqid === eq)!.eqdescription, [...whole(teamId).equipments].find((e) => e.eqid === eq)!.eqdescription);
+  }
+  assert.equal(items.size, 20);
+  assert.deepEqual(b.written, []);
+});
