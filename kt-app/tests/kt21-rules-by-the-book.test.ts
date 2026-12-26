@@ -41,7 +41,7 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   'step-operatives': { has: ['DEFENDER sets up all of theirs, then ATTACKER.', 'wholly within your drop zone', 'gets an order'], gone: ['DEFENDER goes first'] },
   'step-scouting': {
     has: ['Each player secretly picks Fortify, Infiltrate or Recon', 'both reveal together', 'The DEFENDER carries out their choice first.', 'Fortify: set up one more barricade, within {pent} of your drop zone',
-      'Infiltrate: once during Turning Point 1', 'when you pick a ready operative to activate', 'you can change its order', 'Recon: one of your operatives', 'that is wholly within your drop zone', 'makes a free Dash'],
+      'Infiltrate: once during Turning Point 1', 'when you pick a ready operative to activate', 'you can change its order', 'Recon: one of your operatives', 'that is wholly within your drop zone', 'makes a free Dash', 'To choose in secret, hide dice in your hand: 1 for Fortify, 2 for Infiltrate, 3 for Recon.', "In close quarters, Fortify's barricade follows the rules under Set up barricades instead."],
     gone: ['1 die', '2 dice', '3 dice'],
   },
   'step-battle': { has: ['Turning Point 1', 'Fortify beats Infiltrate, Infiltrate beats Recon, Recon beats Fortify', 'The winner decides who has the initiative.', 'If both chose the same, the ATTACKER decides.'], gone: ['1>2'] },
@@ -54,7 +54,7 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   },
   'phase-firefight': { has: ['The player with the initiative goes first', 'take turns to activate one ready operative', 'With a GA of 2, activate two of that type, one after the other.', 'No more than two activations in a row'], gone: ['Select ready operative'] },
   'engagement-range': { has: ['Within {tri} of an enemy operative', 'if one of the two can see the other'], gone: ['enemy operative.'] },
-  'itd-large-operatives': { has: ['Roll one less attack dice (one in all)', 'if a cover line crosses any operative', 'on an Engage order', 'a Wounds characteristic of 6 or more', 'Ignore your own operatives touching the shooter.'], gone: ['unless in base contact'] },
+  'itd-large-operatives': { has: ['Roll one less attack dice (one in all)', 'if a cover line crosses any operative', 'on an Engage order', 'a Wounds characteristic of 6 or more', 'Ignore your own operatives touching the shooter.', 'With Blast, only the attack on the first target loses the dice.'], gone: ['unless in base contact'] },
   injured: { has: ['fewer than half its wounds left', 'give it an injury token', 'Worsen its BS and WS by 1', 'reduce its Movement by {circle}', 'Movement never goes below 2{circle}.'], gone: ['50%', 'move characteristic'] },
   'command-reroll': { has: ['After rolling', 're-roll one of your attack or defence dice', 'more than once in a Turning Point'], gone: ['Re-roll attack or defence dice'] },
   'check-cone': { has: ['Into the Dark: count a wall only where the cone crosses its end or corner.', "If the whole cone crosses a wall, the target can't be shot."], gone: [] },
@@ -64,8 +64,8 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     has: ['(Critical Ops, Recon; 1AP)', 'from Turning Point 2', 'under an operative wholly in enemy territory', 'more than {circle} from terrain', "barricades count, Insignificant terrain doesn't", 'more than {pent} from your others', 'not within engagement range', '1 VP each Turning Point you plant one', '2 at most', 'Plant Signal Beacon (Core Book)'],
     gone: ['Plant Transponder (Recon)', 'from terrain, more'],
   },
-  'tk-tacop-item': { has: ['(Critical Ops, Recon)', 'you place it in enemy territory', 'only your operatives can pick it up', '1 VP at the end of each Turning Point you control it', '2 at most', 'Retrieval (Core Book)'], gone: ['Recover Item (Recon)'] },
-  'tk-tacop-device': { has: ['(Critical Ops, Infiltration; 1AP)', 'an objective marker you control', 'in enemy territory or on the centre line', '1 VP for each whole Turning Point it is there', '2 at most', 'Removed if the enemy controls that marker.'], gone: ['Install Device (Infiltration)', 'it stays'] },
+  'tk-tacop-item': { has: ['(Critical Ops, Recon)', 'You place it in enemy territory', 'only your operatives can pick it up', '1 VP at the end of each Turning Point you control it', '2 at most', 'Retrieval (Core Book)', 'reveal it in the first Turning Point'], gone: ['Recover Item (Recon)'] },
+  'tk-tacop-device': { has: ['(Critical Ops, Infiltration; 1AP)', 'an objective marker you control', 'in enemy territory or on the centre line', '1 VP for each whole Turning Point it is there', '2 at most', 'Removed if the enemy controls that marker.', 'not while your device is already in the killzone'], gone: ['Install Device (Infiltration)', 'it stays'] },
   actions: { has: ["An operative can't perform the same action twice in one activation", 'except Pass', 'or when a rule says it can', 'A free action counts too.'], gone: ['Cannot repeat'] },
   'action-move': {
     has: ['Move up to your Move', 'in straight lines', 'a stretch shorter than {tri} counts as {tri}', "You can't move through other operatives.", 'Not after Fall Back or Charge', 'not if within engagement range',
@@ -73,8 +73,8 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     gone: ['move characteristic'],
   },
   'action-charge': { has: ['Move up to your Move +{circle}.', 'Must finish within engagement range.', 'an enemy that none of your others is engaging', 'you must finish within range of that enemy', 'not if on a Conceal order'], gone: ['move characteristic'] },
-  'action-fall-back': { has: ['Move up to its Movement.', 'Must start within and finish outside of engagement range.'], gone: ['move characteristic'] },
-  'action-pick-up': { has: ['a marker or token you control within {tri}', 'if a rule says it can be picked up', 'One at a time.', 'Drop it within {tri}', 'in a spot visible to the operative', 'at any point in your activation, for free', 'also dropped if the operative is removed', 'Not within engagement range.'], gone: ['Remove objective marker', 'within {tri} at any point'] },
+  'action-fall-back': { has: ['Move up to its Movement.', 'Must start within engagement range.', 'It can pass through the engagement range of enemies on the way', 'but must finish outside the engagement range of every enemy'], gone: ['move characteristic', 'start within and finish'] },
+  'action-pick-up': { has: ['a marker or token you control within {tri}', 'if a rule says it can be picked up', 'One at a time.', 'Drop it within {tri}', 'in a spot visible to the operative', 'at any point in your activation, for free', 'also dropped if the operative is removed', 'Not within engagement range.', 'If there is no such spot, put it in the closest one the operative can see.'], gone: ['Remove objective marker', 'within {tri} at any point'] },
   'action-shoot': { has: ["It can't Shoot while on a Conceal order", 'or while within engagement range of an enemy', 'unless a rule, such as Silent, says it can'], gone: ['Not on a Conceal'] },
   'action-fight': { has: ['Attacker first, take turns to use one hit.', 'Strike: do its damage.', 'Parry: discard one enemy hit', 'a normal hit can only cancel a normal hit', 'a critical hit cancels either', 'Stop when no hits are left', 'or one of the two is incapacitated'], gone: ['Alternate either'] },
   'action-overwatch': {
@@ -84,7 +84,7 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   'action-guard': {
     has: ['Only on an Engage order', 'not within engagement range.', "Counts as a Shoot action, so you can't do both.", 'Once in each enemy activation', 'after the enemy operative performs an action', 'one operative on guard can interrupt', 'Overwatch, a free Fight or point-blank overwatch',
       'made while within engagement range of an enemy, and that enemy is the target', "For the rest of the interrupted enemy's activation", 'rolls no dice if it is in a combat', "it can still be attacked, but it can't strike or parry",
-      'makes a guard attack', 'performs any action but Pass', 'an enemy ends an action within engagement range of it', 'it makes no guard attack in answer', 'its order changes to Conceal', 'at the end of the Turning Point'],
+      'makes a guard attack', 'performs any action but Pass', 'an enemy ends an action within engagement range of it', 'it makes no guard attack in answer', 'its order changes to Conceal', 'at the end of the Turning Point', "An operative that interrupts but can't complete a guard attack", 'for example because it has no valid target', 'stays on guard'],
     gone: ['After an enemy action', 'loses the ability', 'ends when an enemy is within'],
   },
   'action-operate-hatch': { has: ['whose access point is within {tri}', 'Not within engagement range', "you can't close it while an enemy is within {tri} of the access point", 'during a Move or Dash', 'if opening it puts you within engagement range, that move ends', 'unless a rule such as FLY lets it go on'], gone: ['Hatchway within {tri}', 'that move ends.'] },
@@ -213,6 +213,8 @@ const ONCE: [string, RegExp, string][] = [
   ['the same action twice', /\bsame action\b/i, 'actions'],
   ['what can parry what', /cancels? either|only cancel a normal hit|can only parry a normal/i, 'action-fight'],
   ['no stopping partway up', /\bpartway\b/i, 'terrain-climb'],
+  ['what a Punishing Vantage Point does', /normal hit without rolling/i, 'kr-punishing'],
+  ['passing through engagement range', /pass through the engagement range/i, 'action-fall-back'],
   ['hatchways start closed', /\b(?:start|begin)s?\b.*\bclosed\b/i, 'terrain-hatchway'],
 ];
 

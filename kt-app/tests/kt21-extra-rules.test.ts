@@ -123,7 +123,7 @@ test('kt21 rules page: with nothing stored the six are hidden, under one folded 
   for (const s of KT21_RULES.sections.filter((x) => SIX.includes(x.id))) assert.ok(p.extras.includes(`/> ${s.title}</label> <span class="small greytext">${s.hint}</span>`), s.id);
   assert.ok(p.extras.includes('untick it to take it off. Into the Dark is on until you untick it. What a link'), 'M68');
   assert.match(p.html, /The parts marked <span><span class="rbadge-itd">ITD<\/span><\/span> can be switched off under &quot;Extra rules&quot;\./);
-  assert.equal(p.html.split('class="rbadge-itd"').length - 1, 14, 'no section or rule gets a new badge');
+  assert.equal(p.html.split('class="rbadge-itd"').length - 1, 15, 'no section or rule gets a new badge (the last was the close-quarters line of step-scouting, WP-77)');
 });
 
 test('kt21 rules page: each of the six is shown when its own key says 1, and only then', () => {
