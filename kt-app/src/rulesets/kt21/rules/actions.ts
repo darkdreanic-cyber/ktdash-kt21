@@ -32,7 +32,10 @@ export const ACTIONS: RuleSection[] = [
         key: 'action-fall-back',
         name: 'Fall Back',
         cost: '2AP',
-        text: ['Move up to its Movement. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'],
+        text: [
+          'Move up to its Movement. Must start within [engagement range]. It can pass through the engagement range of enemies on the way, but must finish outside the engagement range of every enemy.',
+          'Not after [Move|action-move] or [Charge|action-charge].',
+        ],
       },
       { key: 'action-dash', name: 'Dash', cost: '1AP', text: ['Move up to {square|3"}.', 'Not after [Charge|action-charge] and not within [engagement range].'] },
       {
@@ -40,7 +43,7 @@ export const ACTIONS: RuleSection[] = [
         name: 'Pick Up',
         cost: '1AP',
         text: [
-          'Pick up a marker or token you [control|objective-control] within {triangle|1"}, if a rule says it can be picked up. One at a time. Drop it within {triangle|1"}, in a spot [visible] to the operative, at any point in your activation, for free; it is also dropped if the operative is removed.',
+          'Pick up a marker or token you [control|objective-control] within {triangle|1"}, if a rule says it can be picked up. One at a time. Drop it within {triangle|1"}, in a spot [visible] to the operative, at any point in your activation, for free; it is also dropped if the operative is removed. If there is no such spot, put it in the closest one the operative can see.',
           'Not within [engagement range].',
         ],
       },
@@ -83,7 +86,7 @@ export const ACTIONS: RuleSection[] = [
         text: [
           'Only on an [Engage|order-engage] order and not within [engagement range]. Counts as a [Shoot|action-shoot] action, so you can\'t do both. Once in each enemy activation, after the enemy operative performs an action, one operative on guard can interrupt with [Overwatch|action-overwatch], a free [Fight|action-fight] or point-blank overwatch.',
           'Point-blank overwatch is an [Overwatch|action-overwatch] made while within [engagement range] of an enemy, and that enemy is the target. For the rest of the interrupted enemy\'s activation, your operative rolls no dice if it is in a combat: it can still be attacked, but it can\'t strike or parry.',
-          '**Guard** ends when the operative makes a guard attack (one of the three above) or performs any action but [Pass|action-pass], when an enemy ends an action within [engagement range] of it and it makes no guard attack in answer, when its order changes to [Conceal|order-conceal], or at the end of the Turning Point.',
+          '**Guard** ends when the operative makes a guard attack (one of the three above) or performs any action but [Pass|action-pass], when an enemy ends an action within [engagement range] of it and it makes no guard attack in answer, when its order changes to [Conceal|order-conceal], or at the end of the Turning Point. An operative that interrupts but can\'t complete a guard attack, for example because it has no valid target, stays on guard.',
         ],
       },
       {

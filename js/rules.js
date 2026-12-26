@@ -6,8 +6,8 @@
  * the Turning Point Tactics and CYRAC map packs, "L.O.S. rules for humans" (BoldlyRolling), and
  * White Dwarf 476 (Sentries), 478 (Killzone Register) and 495 (Jungle Warfare). Where the sheet was
  * wrong, the line of sight check and the rules it leans on follow the Core Rules and update 2.1.
- * The main rules and Into the Dark were held against the publisher's books line by line (WP-77): their
- * conditions come from there, not from the sheets, and tests/kt21-rules-by-the-book.test.ts keeps them.
+ * The page was held against the publisher's books line by line (WP-77): its conditions come from there, not
+ * from the sheets (Allied Games and House Rules are the players' own), and tests/kt21-rules-by-the-book.test.ts keeps them.
  *
  * Text markup: {tri} {circle} {square} {pent} are the range symbols, **bold** is bold, and
  * [text|key] (or [key] when the text is the key) links to the rule with that key: clicking it
@@ -55,7 +55,8 @@
 				{ key: 'step-barricades', name: 'Set up barricades', text: ['Two [barricades|terrain-barricades] each, within {pent} of your own drop zone and not on terrain ([Insignificant|terrain-insignificant] terrain is fine). Take turns, DEFENDER first.'],
 					itd: ['In close quarters, set them up by these rules instead: anywhere in the killzone that is more than {pent} from your opponent\'s drop zone, more than {circle} from [access points|terrain-hatchway], more than {circle} from other barricades, and not on terrain unless it is Insignificant.', 'With the [Critical Ops|critical-ops] cards, they go within your own territory in place of the distance to your opponent\'s drop zone; the other limits stay.', '[Fortify|step-scouting]\'s extra barricade follows the same rules.'] },
 				{ key: 'step-operatives', name: 'Set up operatives within drop zone', text: ['DEFENDER sets up all of theirs, then ATTACKER. Each operative goes wholly within your drop zone and gets an [order|orders].'] },
-				{ key: 'step-scouting', name: 'Scouting', text: ['Each player secretly picks Fortify, Infiltrate or Recon, and both reveal together. The DEFENDER carries out their choice first.', '**Fortify:** set up one more [barricade|terrain-barricades], within {pent} of your drop zone.', '**Infiltrate:** once during Turning Point 1, when you pick a ready operative to activate, you can change its [order|orders].', '**Recon:** one of your operatives that is wholly within your drop zone makes a free [Dash|action-dash].'] },
+				{ key: 'step-scouting', name: 'Scouting', text: ['Each player secretly picks Fortify, Infiltrate or Recon, and both reveal together. To choose in secret, hide dice in your hand: 1 for Fortify, 2 for Infiltrate, 3 for Recon. The DEFENDER carries out their choice first.', '**Fortify:** set up one more [barricade|terrain-barricades], within {pent} of your drop zone.', '**Infiltrate:** once during Turning Point 1, when you pick a ready operative to activate, you can change its [order|orders].', '**Recon:** one of your operatives that is wholly within your drop zone makes a free [Dash|action-dash].'],
+					itd: ['In close quarters, Fortify\'s barricade follows the rules under [Set up barricades|step-barricades] instead.'] },
 				{ key: 'step-battle', name: 'Begin battle and play Turning Point 1', text: ['Your [scouting|step-scouting] choices settle Turning Point 1: Fortify beats Infiltrate, Infiltrate beats Recon, Recon beats Fortify. The winner decides who has the [initiative|phase-initiative]. If both chose the same, the ATTACKER decides.'] },
 				{ key: 'step-end', name: 'End battle' },
 				{ key: 'step-victor', name: 'Determine victor', text: ['Most victory points wins; a tie is a draw. At most 12 from the mission, 2 from each Tac Op and 2 for a fully painted roster: 20 in all.'] }
@@ -96,7 +97,7 @@
 				{ key: 'visible', name: 'Visible', text: ['The shooter\'s head can see part of the target\'s model (not its base). Bases and its own model never block the view.'] },
 				{ key: 'cover', name: 'In cover', text: ['Within {tri} of a point where a cover line crosses terrain or another operative\'s base (an operative only if it is itself in line of sight).', 'Not while the operatives are within {circle} of each other.'] },
 				{ key: 'obscured', name: 'Obscured', text: ['A cover line crosses [heavy terrain|terrain-heavy] at any point more than {circle} from the target and more than {tri} from the shooter.'] },
-				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter.'] }
+				{ key: 'itd-large-operatives', name: 'Shooting past large operatives', itdOnly: true, text: ['Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter. With [Blast|rule-blast], only the attack on the first target loses the dice.'] }
 			]
 		},
 		{
@@ -123,8 +124,8 @@
 				{ key: 'tk-status-area', name: 'Status: area', img: ['status-flame-red', 'status-flame-blue'], text: ['Areas and markers on the killzone, e.g. smoke grenades, Utility Grenade (Hearthkyn Salvagers), Pech\'ra (Farstalker Kinband).'] },
 				{ key: 'tk-tacop-banner', name: 'Tac Op: banner', img: ['tacop-banner-red', 'tacop-banner-blue'], text: ['Plant Banner (Core Book): a secretly chosen operative carries it; reveal the Tac Op when it drops it. Once dropped, your operatives can [pick it up|action-pick-up] again. At the end, 1 VP if it is within {pent} of the enemy drop zone, or 2 VP if wholly within it. The enemy can destroy it (1AP, within {tri}), but not while one of your operatives is within {circle} of the one doing it.'] },
 				{ key: 'tk-tacop-transponder', name: 'Tac Op: transponder', img: ['tacop-beacon-red', 'tacop-beacon-blue'], text: ['Plant Transponder ([Critical Ops|critical-ops], Recon; 1AP): from Turning Point 2, under an operative wholly in enemy territory, more than {circle} from terrain (barricades count, [Insignificant|terrain-insignificant] terrain doesn\'t), more than {pent} from your others and not within [engagement range]. 1 VP each Turning Point you plant one, 2 at most. Also Plant Signal Beacon (Core Book).'] },
-				{ key: 'tk-tacop-item', name: 'Tac Op: item', img: ['tacop-item-red', 'tacop-item-blue'], text: ['Recover Item ([Critical Ops|critical-ops], Recon): you place it in enemy territory, and only your operatives can [pick it up|action-pick-up]. 1 VP at the end of each Turning Point you control it, 2 at most. Also Retrieval (Core Book).'] },
-				{ key: 'tk-tacop-device', name: 'Tac Op: device', img: ['tacop-device-red', 'tacop-device-blue'], text: ['Install Device ([Critical Ops|critical-ops], Infiltration; 1AP): put it on an objective marker you control in enemy territory or on the centre line. 1 VP for each whole Turning Point it is there, 2 at most. Removed if the enemy controls that marker.'] },
+				{ key: 'tk-tacop-item', name: 'Tac Op: item', img: ['tacop-item-red', 'tacop-item-blue'], text: ['Recover Item ([Critical Ops|critical-ops], Recon): reveal it in the first Turning Point. You place it in enemy territory, and only your operatives can [pick it up|action-pick-up]. 1 VP at the end of each Turning Point you control it, 2 at most. Also Retrieval (Core Book).'] },
+				{ key: 'tk-tacop-device', name: 'Tac Op: device', img: ['tacop-device-red', 'tacop-device-blue'], text: ['Install Device ([Critical Ops|critical-ops], Infiltration; 1AP): put it on an objective marker you control in enemy territory or on the centre line, but not while your device is already in the killzone. 1 VP for each whole Turning Point it is there, 2 at most. Removed if the enemy controls that marker.'] },
 				{ key: 'tk-tacop-scan', name: 'Tac Op: scan', img: ['tacop-scan-red', 'tacop-scan-blue'], text: ['Spare, e.g. for Scan (Hearthkyn Salvagers) or Surveillance (Imperial Navy Breachers) tokens.'] }
 			]
 		},
@@ -134,14 +135,14 @@
 			items: [
 				{ key: 'action-move', name: 'Normal Move', ap: '1AP', text: ['Move up to your Move, in straight lines; a stretch shorter than {tri} counts as {tri}. You can\'t move through other operatives.', 'Not after [Fall Back|action-fall-back] or [Charge|action-charge], and not if within [engagement range]. You can\'t enter an enemy\'s engagement range, unless another of yours is already within it, and then you can\'t end there.'] },
 				{ key: 'action-charge', name: 'Charge', ap: '1AP', text: ['Move up to your Move +{circle}. Must finish within [engagement range]. If you come within range of an enemy that none of your others is engaging, you must finish within range of that enemy.', 'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range] (if a rule allows that, it can leave engagement range but must end within it again).'] },
-				{ key: 'action-fall-back', name: 'Fall Back', ap: '2AP', text: ['Move up to its Movement. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'] },
+				{ key: 'action-fall-back', name: 'Fall Back', ap: '2AP', text: ['Move up to its Movement. Must start within [engagement range]. It can pass through the engagement range of enemies on the way, but must finish outside the engagement range of every enemy.', 'Not after [Move|action-move] or [Charge|action-charge].'] },
 				{ key: 'action-dash', name: 'Dash', ap: '1AP', text: ['Move up to {square}.', 'Not after [Charge|action-charge] and not within [engagement range].'] },
-				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Pick up a marker or token you [control|objective-control] within {tri}, if a rule says it can be picked up. One at a time. Drop it within {tri}, in a spot [visible] to the operative, at any point in your activation, for free; it is also dropped if the operative is removed.', 'Not within [engagement range].'] },
+				{ key: 'action-pick-up', name: 'Pick Up', ap: '1AP', text: ['Pick up a marker or token you [control|objective-control] within {tri}, if a rule says it can be picked up. One at a time. Drop it within {tri}, in a spot [visible] to the operative, at any point in your activation, for free; it is also dropped if the operative is removed. If there is no such spot, put it in the closest one the operative can see.', 'Not within [engagement range].'] },
 				{ key: 'action-shoot', name: 'Shoot', ap: '1AP', text: ['It can\'t Shoot while on a [Conceal|order-conceal] order, or while within [engagement range] of an enemy, unless a rule, such as [Silent|rule-silent], says it can.', 'Attacker rolls **A**ttack dice, compares against **BS**.', 'Defender rolls **DF** dice, compares against **SV**.', 'Apply unsaved hits as **D**amage to defender.'] },
 				{ key: 'action-fight', name: 'Fight', ap: '1AP', text: ['Must be within [engagement range].', 'Improve **WS** by 1 for each friendly operative within {tri} of the enemy operative and not within {tri} of any other enemy.', 'Both players roll **A**ttack dice, compare against **WS**.', 'Attacker first, take turns to use one hit. **Strike:** do its damage. **Parry:** discard one enemy hit; a normal hit can only cancel a normal hit, a critical hit cancels either. Stop when no hits are left or one of the two is incapacitated.'] },
 				{ key: 'action-pass', name: 'Pass', ap: '1AP', text: ['Can be repeated in the same activation.'] },
 				{ key: 'action-overwatch', name: 'Overwatch', ap: 'if no ready operatives', text: ['When it is your turn to activate but none of your operatives is ready, and your opponent still has some to activate, one of your operatives can make a shooting attack with its BS worsened by 1. It must be on an [Engage|order-engage] order and not within [engagement range] of an enemy. Each operative can do this once per Turning Point.'] },
-				{ key: 'action-guard', name: 'Guard', ap: '1AP', itdOnly: true, text: ['Only on an [Engage|order-engage] order and not within [engagement range]. Counts as a [Shoot|action-shoot] action, so you can\'t do both. Once in each enemy activation, after the enemy operative performs an action, one operative on guard can interrupt with [Overwatch|action-overwatch], a free [Fight|action-fight] or point-blank overwatch.', 'Point-blank overwatch is an [Overwatch|action-overwatch] made while within [engagement range] of an enemy, and that enemy is the target. For the rest of the interrupted enemy\'s activation, your operative rolls no dice if it is in a combat: it can still be attacked, but it can\'t strike or parry.', '**Guard** ends when the operative makes a guard attack (one of the three above) or performs any action but [Pass|action-pass], when an enemy ends an action within [engagement range] of it and it makes no guard attack in answer, when its order changes to [Conceal|order-conceal], or at the end of the Turning Point.'] },
+				{ key: 'action-guard', name: 'Guard', ap: '1AP', itdOnly: true, text: ['Only on an [Engage|order-engage] order and not within [engagement range]. Counts as a [Shoot|action-shoot] action, so you can\'t do both. Once in each enemy activation, after the enemy operative performs an action, one operative on guard can interrupt with [Overwatch|action-overwatch], a free [Fight|action-fight] or point-blank overwatch.', 'Point-blank overwatch is an [Overwatch|action-overwatch] made while within [engagement range] of an enemy, and that enemy is the target. For the rest of the interrupted enemy\'s activation, your operative rolls no dice if it is in a combat: it can still be attacked, but it can\'t strike or parry.', '**Guard** ends when the operative makes a guard attack (one of the three above) or performs any action but [Pass|action-pass], when an enemy ends an action within [engagement range] of it and it makes no guard attack in answer, when its order changes to [Conceal|order-conceal], or at the end of the Turning Point. An operative that interrupts but can\'t complete a guard attack, for example because it has no valid target, stays on guard.'] },
 				{ key: 'action-hatchway-fight', name: 'Hatchway Fight', ap: '1AP', itdOnly: true, text: ['[Fight|action-fight] when not within [engagement range].', 'Base must touch the access point.', 'Enemy on the other side of and within {circle} of the access point; it counts as within engagement range for the combat.'] },
 				{ key: 'action-operate-hatch', name: 'Operate Hatch', ap: '1AP', itdOnly: true, text: ['Open or close a [Hatchway|terrain-hatchway] whose access point is within {tri}. Not within [engagement range], and you can\'t close it while an enemy is within {tri} of the access point.', 'Can be used during a [Move|action-move] or [Dash|action-dash]; if opening it puts you within engagement range, that move ends, unless a rule such as [FLY|rule-fly] lets it go on.'] }
 			]
@@ -205,7 +206,7 @@
 				{ key: 'itd-shooting', name: 'Shooting', text: ['[Shooting past large operatives|itd-large-operatives] costs an attack dice.'] },
 				{ key: 'itd-modified', name: 'Modified special rules', text: ['[Blast x|rule-blast], [Splash x|rule-splash] and [Torrent x|rule-torrent]: attacks gain [Lethal 5+|rule-lethal].', '[Indirect|rule-indirect]: optional, [Rng|rule-rng] {square} when used.'] },
 				{ key: 'itd-actions', name: 'New actions', text: ['[Guard|action-guard], [Hatchway Fight|action-hatchway-fight] and [Operate Hatch|action-operate-hatch].'] },
-				{ key: 'itd-terrain', name: 'New terrain', text: ['[Wall|terrain-wall], [Hatchway|terrain-hatchway] and [Accessible|terrain-accessible].'] },
+				{ key: 'itd-terrain', name: 'New terrain', text: ['[Wall|terrain-wall], [Hatchway|terrain-hatchway] and [Accessible|terrain-accessible].', 'Ancient Apparatus is [Heavy|terrain-heavy] and [Traversable|terrain-traversable]. Overhead pipes are [Insignificant|terrain-insignificant]. Broken pipes are [Light|terrain-light] and Traversable.'] },
 				{ key: 'itd-setup-ploys', name: 'Set-up ploys', text: ['Ploys that set up operatives outside the drop zone (e.g. Sneaky Git): once per battle at the end of Scouting, such an operative (Wyrmblade Hiding: up to two Neophytes) wholly within your drop zone on a [Conceal|order-conceal] order makes a free [Move|action-move] and/or [Operate Hatch|action-operate-hatch]; its order can\'t change in Turning Point 1.'] }
 			]
 		},
@@ -214,7 +215,7 @@
 			intro: 'Matched play with the Critical Ops card pack: the sequence above with these changes. The maps are on the [Maps page|maps.html], whose [Random tab|maps.html#random] picks a game.',
 			items: [
 				{ key: 'co-setup', name: 'Set-up', text: ['3 CP each, with or without a LEADER. Three secret Tac Ops from one archetype, up to one faction Tac Op among them.', 'Barricades more than {circle} apart. Declare any set-up outside the drop zone, then set up operatives in three groups as even as possible, alternating, DEFENDER first.'] },
-				{ key: 'co-scouting', name: 'Scouting', text: ['ATTACKER resolves first. Fortify\'s barricade can go on a [Vantage Point|terrain-vantage]; Recon\'s [Dash|action-dash] can use [FLY|rule-fly].'] },
+				{ key: 'co-scouting', name: 'Scouting', text: ['ATTACKER resolves first. Fortify\'s barricade goes wholly within your territory, and can stand on a [Vantage Point|terrain-vantage]; Recon\'s [Dash|action-dash] can use [FLY|rule-fly].'] },
 				{ key: 'co-scoring', name: 'Scoring', text: ['Mission: up to 4 VP a Turning Point, 16 in all. Each Tac Op up to 2 VP. Battle Ready painted roster 2 VP. 24 VP at most.'] },
 				{ key: 'co-loot', name: 'A \u00b7 Loot (1AP)', text: ['While controlling an objective marker not looted this Turning Point: 1 VP. Each can be looted four times per battle.'] },
 				{ key: 'co-secure', name: 'B \u00b7 Secure (1AP)', text: ['While controlling an objective marker: it is secured by you until the enemy secures it. 1 VP per secured marker at the end of each Turning Point.'] },
@@ -226,27 +227,64 @@
 			intro: 'Critical Operations: Sentries (White Dwarf 476, Annual 2022): before the battle a lone intruder sneaks past two sentries. Roll a D6 for the mission; maps on the [Maps page|maps.html#search=Sentries].',
 			items: [
 				{ key: 'sen-setup', name: 'Set-up', text: ['DEFENDER: two sentries on [Engage|order-engage]. ATTACKER: one intruder on [Conceal|order-conceal]. Wholly within drop zones; no scouting, no VP until the alarm.'] },
-				{ key: 'sen-patrol', name: 'Patrol rounds', text: ['Each sentry: roll off; a tie is a [Pass|action-pass], otherwise the winner moves it D6 \u00d7 {tri}.', 'Then the intruder stays on Conceal and can only [Dash|action-dash], [Move|action-move], [Pass|action-pass] or do mission actions (not Tac Op ones).'] },
-				{ key: 'sen-alarm', name: 'Alarm', text: ['Intruder in a sentry\'s line of sight, or visible within {square} of one, or within {pent} of the DEFENDER\'s drop zone; or the ATTACKER\'s choice, or the mission\'s trigger.', 'Then set up the rest (no set-up elsewhere), roll off for initiative; intruder and sentries may change order in Turning Point 1.'] },
+				{ key: 'sen-patrol', name: 'Patrol rounds', text: ['Each round has two parts, and the rounds go on until the alarm is raised.', '**Sentry phase:** for each sentry, the players roll off. On a tie it does a [Pass|action-pass]; otherwise the winner makes a [Normal Move|action-move] with it of up to D6 \u00d7 {tri}.', '**Intruder phase:** the intruder stays on Conceal and can only [Dash|action-dash], [Move|action-move], [Pass|action-pass] or do mission actions (not Tac Op ones).'] },
+				{ key: 'sen-alarm', name: 'Alarm', text: ['The alarm is raised when any of these happens: the intruder is in a sentry\'s line of sight; it is visible to a sentry and within {square} of it; it is within {pent} of the DEFENDER\'s drop zone; the ATTACKER chooses to raise it; the mission\'s own trigger happens.', 'Then set up the rest (no set-up elsewhere), roll off for initiative; intruder and sentries may change order in Turning Point 1.'] },
 				{ key: 'sen-missions', name: 'Missions', text: [
 					'Every mission action: while controlling the objective marker.',
-					'1 Secure the Approach: Secure Approach (1AP) activates a marker; 1 VP per active marker controlled each Turning Point (4 max). Alarm at three active.',
-					'2 Advance Capture: after drop zones, the DEFENDER then the ATTACKER moves a different Alpha marker {circle} towards its edge. Secure Asset (1AP) moves a marker up to {circle} towards your edge, each marker once per Intruder phase and per Turning Point. Claim Asset (1AP, not in a patrol) claims it until the next Turning Point starts or the enemy claims it. At the end of each Turning Point and of the battle, 1 VP each for any claim, more claims, their Alpha. Alarm after three Secure Assets.',
-					'3 Spike Data-Core: Access Terminal (1AP) once per marker per Turning Point: 1 VP, 2 VP on the alpha terminal, set by the ATTACKER\'s Breach Defence Layer (1AP; it raises the alarm).',
-					'4 Designated Priorities: the intruder designates markers (1AP); at the end of the first Initiative phase the DEFENDER tops up to three, the rest are removed. 1 VP per marker controlled at the end of each Turning Point and of the battle. Alarm at three, or within 2{circle} of the drop zone (instead of {pent}).',
-					'5 Secure Supplies: the ATTACKER\'s Sabotage Supplies (1AP) sabotages a marker for the battle. Secure Supplies (1AP, 2AP if sabotaged) once per marker per Turning Point: 1 VP (4 max a Turning Point).',
-					'6 Initiate Transmission: Initiate Transmission (1AP) makes a marker transmit for you, Amplify (1AP, two at most) doubles it: 1 or 2 VP per marker controlled each Turning Point (4 max). Alarm after one Amplify or two Initiates.'] }
+					'**1 Secure the Approach**',
+					'**Actions:** Secure Approach (1AP) activates a marker.',
+					'**Scoring:** 1 VP per active marker controlled each Turning Point (4 max).',
+					'**Alarm:** at three active markers.',
+					'**2 Advance Capture.** After drop zones, first the DEFENDER and then the ATTACKER picks an Alpha marker (not the same one) and moves it {circle} towards their own edge.',
+					'**Actions:** Secure Asset (1AP) moves a marker up to {circle} towards your edge, each marker once per Intruder phase and once per Turning Point. Claim Asset (1AP, not in a patrol) claims a marker until the next Turning Point starts or the enemy claims it.',
+					'**Scoring:** at the end of each Turning Point, and again at the end of the battle, you score 1 VP for each of these that is true: you have claimed at least one marker; you have claimed more markers than your opponent; you have claimed your opponent\'s Alpha marker.',
+					'**Alarm:** after three Secure Assets.',
+					'**3 Spike Data-Core**',
+					'**Actions:** Access Terminal (1AP), once per marker per Turning Point. The ATTACKER\'s Breach Defence Layer (1AP) makes a marker the alpha terminal.',
+					'**Scoring:** Access Terminal scores 1 VP, or 2 VP on the alpha terminal.',
+					'**Alarm:** after Breach Defence Layer.',
+					'**4 Designated Priorities.** At the end of the first Initiative phase the DEFENDER designates more markers until there are three, and the rest are removed.',
+					'**Actions:** the intruder designates a marker (1AP).',
+					'**Scoring:** 1 VP per marker controlled at the end of each Turning Point, and again at the end of the battle.',
+					'**Alarm:** at three designated markers, or when the intruder is within 2{circle} of the DEFENDER\'s drop zone (instead of {pent}).',
+					'**5 Secure Supplies**',
+					'**Actions:** the ATTACKER\'s Sabotage Supplies (1AP) sabotages a marker for the battle. Secure Supplies (1AP, or 2AP if the marker is sabotaged), once per marker per Turning Point.',
+					'**Scoring:** Secure Supplies scores 1 VP (4 max a Turning Point).',
+					'**6 Initiate Transmission**',
+					'**Actions:** Initiate Transmission (1AP) makes a marker transmit for you. Amplify (1AP, two markers at most) doubles what a marker scores.',
+					'**Scoring:** 1 VP per marker you control that transmits for you, or 2 VP if it is amplified, each Turning Point (4 max).',
+					'**Alarm:** after one Amplify or two Initiates.'] }
 			]
 		},
 		{
 			id: 'killzone-terrain', title: 'Killzone Terrain', icon: 'fa-industry', kind: 'defs',
 			intro: 'The killzones of the [Maps page|maps.html]; each community map has a Terrain key.',
 			items: [
-				{ key: 'kz-octarius', name: 'Octarius', text: ['Ramshackle walls [Heavy|terrain-heavy] with [Light|terrain-light], [traversable|terrain-traversable] battlements, platform a [Vantage Point|terrain-vantage]; doors and hatches can be moved through. Barricades light, traversable. Oil pump heavy, platform a vantage point, tap [Insignificant|terrain-insignificant].', 'Scrap piles are [Light|terrain-light] and can\'t be climbed. Within {tri} of one: Scramble Over (1AP, a [Move|action-move] that may cross but not end in [engagement range]) or Charge Over (1AP, a [Charge|action-charge]; [Dash|action-dash] still allowed), moving as if [FLY|rule-fly] with unlimited Movement, over no other terrain, to end within {tri} of the pile. Not from within [engagement range].'] },
-				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage]; ruined walls heavy; doors and hatches can be moved through.'] },
-				{ key: 'kz-nachmund', name: 'Nachmund', text: ['Furnace [Heavy|terrain-heavy], [Scalable|terrain-scalable], roof a [Vantage Point|terrain-vantage], ladders [Insignificant|terrain-insignificant]; regulator heavy, platform a vantage point with [Light|terrain-light] railings; crane, reservoirs, smog stacks heavy; pipes and vents light, [traversable|terrain-traversable].', 'Exhaust vents: smoke {circle} from their centre, unlimited height, hides what is beyond; inside it an operative is in [cover]. Close Vent (1AP, within {tri}, not within [engagement range]) stops it.'] },
-				{ key: 'kz-moroch', name: 'Moroch', text: ['All [Heavy|terrain-heavy] but handrails and the antenna console ([Insignificant|terrain-insignificant]); roofs and platforms are [Vantage Points|terrain-vantage]; hab-bunker doors can be moved through. Landing pad is Low: climbing on or dropping off counts as {circle}.'] },
-				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: ['Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.', 'Between a [Vantage Point|terrain-vantage] and the killzone floor: not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.', 'Vantage Point to Vantage Point: neither applies.', 'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.', 'Barricades can be set up on [Vantage Points|terrain-vantage] here.'] },
+				{ key: 'kz-octarius', name: 'Octarius', text: ['Ramshackle walls [Heavy|terrain-heavy], with [Light|terrain-light], [Traversable|terrain-traversable] battlements; platform a [Vantage Point|terrain-vantage]. Barricades Light, Traversable. Oil pump Heavy, platform a Vantage Point. Doors and hatches: agree before the battle whether operatives can move through them (the book doesn\'t say).', 'Scrap piles are [Light|terrain-light] and can\'t be climbed. Within {tri} of one: Scramble Over (1AP, a [Move|action-move] that may cross but not end in [engagement range]) or Charge Over (1AP, a [Charge|action-charge]; [Dash|action-dash] still allowed), moving as if [FLY|rule-fly] with unlimited Movement, over no other terrain, to end within {tri} of the pile. Not from within [engagement range].'] },
+				{ key: 'kz-chalnath', name: 'Chalnath', text: ['Ruined buildings [Heavy|terrain-heavy] and [Scalable|terrain-scalable], roof a [Punishing Vantage Point|kr-punishing]; ruined walls Heavy; doors and hatches can be moved through.'] },
+				{ key: 'kz-nachmund', name: 'Nachmund', text: [
+					'Furnace [Heavy|terrain-heavy], its top a [Vantage Point|terrain-vantage], its ladders Heavy and [Scalable|terrain-scalable]. Regulator Heavy, its platform a Vantage Point. Ramparts on both are [Light|terrain-light] and [Traversable|terrain-traversable]. Crane, reservoirs and smog stacks Heavy; pipes and vents Light and Traversable.',
+					'Exhaust vents: smoke reaches {circle} out from the vent, with no limit upwards. An operative is not [visible] if a cover line goes into the smoke and out again; inside it, it is in [cover]. Close Vent (1AP, within {tri}, not within [engagement range]) stops it for the rest of the battle.',
+					'Smog stacks: at the start of each Turning Point, a stack that isn\'t smoking starts on a 5+. Operatives within {square} of a smoking stack have 1 less DF. Shut Off Stack (1AP, within {tri}, not within engagement range) stops it for the rest of the battle.',
+					'Ground hatches: operatives can move across them as if they weren\'t there, but can\'t be set up on them or end a move on them.',
+					'The power relay substation is Light and Traversable. Salvage Power Core (1AP, within {tri} of its power cores, not within engagement range): roll a D6. On a 3+ you gain 1 CP, and that substation has no more to give.'] },
+				{ key: 'kz-moroch', name: 'Moroch', text: [
+					'Everything here is [Heavy|terrain-heavy] unless a line below says otherwise.',
+					'**Landing pad:** its roof is a [Vantage Point|terrain-vantage]. Climbing on or dropping off counts as {circle}. Its steps are [Light|terrain-light], and climbing them costs no height; their handrails are [Insignificant|terrain-insignificant].',
+					'**Hab-bunker:** its roof is a Vantage Point. Agree before the battle whether operatives can move through its doors (the book doesn\'t say).',
+					'**Auspex shrine:** its base is Insignificant, and its pipe is Light and [Traversable|terrain-traversable].',
+					'**Vox-antenna:** its platform is a Vantage Point that holds only one operative. Its ladder is Heavy and [Scalable|terrain-scalable], and its handrails are Insignificant.',
+					'**Stockades:** climbing over one costs 2{circle} ({circle} up and {circle} down). They don\'t [obscure|obscured] if the base of the shooter or of the target is higher than their top. They are [Defendable|kr-defendable].'] },
+				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: [
+					'**Hazardous area:** no part of an operative\'s base can touch it. An operative with [FLY|rule-fly] can cross it, also with two moves together (such as a [Dash|action-dash] and a [Normal Move|action-move]), but its base can\'t touch it at the start or at the end.',
+					'**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {tri} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed.',
+					'**Furnace:** its roof is a Vantage Point, the battlements on the roof are [Light|terrain-light] and [Traversable|terrain-traversable], and all the rest is Heavy and [Scalable|terrain-scalable]. An operative can move up or down through the roof as through a gantry floor, but not through the battlements. From a gantry floor it can start a climb to the roof as it would to a gantry; from the killzone floor it must climb the furnace itself.',
+					'Restricted line of sight, both on the killzone floor: the target is [obscured] if a cover line crosses 2{circle} of a hazardous area.',
+					'Between a [Vantage Point|terrain-vantage] and the killzone floor: the target is obscured if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
+					'Vantage Point to Vantage Point: neither applies.',
+					'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.',
+					'Barricades can be set up on [Vantage Points|terrain-vantage] here.',
+					'On this killzone\'s mission maps, objective markers on terrain go on its Vantage Points, not underneath them.'] },
 				{ key: 'kz-cyrac', name: 'Gaps under terrain', text: ['Terrain raised a little off the floor, such as pipes: where it should give [cover], the small gap under it counts as part of it. Agree on it before the battle.'] }
 			]
 		},
@@ -254,22 +292,22 @@
 			id: 'killzone-register', title: 'Killzone Register', icon: 'fa-cubes', kind: 'table',
 			intro: 'Traits for your own killzones (White Dwarf 478); agree them before the battle. Your operatives control a part while within {tri} of it with the greater total APL.',
 			items: [
-				{ key: 'kr-volatile', name: 'Volatile', text: ['Shots at operatives within a set distance of it gain [Lethal 5+|rule-lethal] (Lethal x improves by 1).'] },
-				{ key: 'kr-punishing', name: 'Punishing Vantage', text: ['A [Vantage Point|terrain-vantage]. Shooting from it at a target not in [cover]: retain one attack dice as a normal hit without rolling. On it, in cover and 2{circle} higher than the shooter: one extra cover save.'] },
+				{ key: 'kr-volatile', name: 'Volatile', text: ['Before the battle, agree a distance from it, such as {tri} for a barrel or up to {square} for machinery. A shooting attack against an operative within that distance gains [Lethal 5+|rule-lethal]. If the weapon already has Lethal x, x improves by 1 instead (5+ becomes 4+).'] },
+				{ key: 'kr-punishing', name: 'Punishing Vantage', text: ['It is a [Vantage Point|terrain-vantage]. When an operative on it shoots at a target that is not in [cover], it can retain one attack dice as a normal hit without rolling it. When an operative on it is shot at while in cover and at least 2{circle} higher than the shooter, it can retain one extra dice as a normal save from cover.'] },
 				{ key: 'kr-inaccessible', name: 'Inaccessible', text: ['No set-up on it; no moving over or through it without [FLY|rule-fly].'] },
 				{ key: 'kr-dense', name: 'Dense', text: ['A cover line crossing two or more makes the target [obscured].'] },
 				{ key: 'kr-inspiring', name: 'Inspiring', text: ['Within {tri} of it: ignore each lost wound on a 5+.'] },
 				{ key: 'kr-fortified', name: 'Fortified', text: ['In [cover] from it: re-roll one defence dice.'] },
-				{ key: 'kr-protection', name: 'Protection', text: ['Protected by it: 4+ [invulnerable save|rule-invuln] against shooting.'] },
+				{ key: 'kr-protection', name: 'Protection', text: ['Before the battle, agree which area it protects: standing on it, or being within a set distance, such as {square}. An operative in that area has a 4+ [invulnerable save|rule-invuln] against shooting.'] },
 				{ key: 'kr-smoke-haze', name: 'Smoke Haze', text: ['Smoke {circle} around it, unlimited height: [obscured] if every cover line crosses smoke.'] },
 				{ key: 'kr-noxious', name: 'Noxious', text: ['Within {square} of it: [injured] (loses {circle} Movement only if activated within {square}).'] },
 				{ key: 'kr-inventory', name: 'Inventory', text: ['Search (1AP) while controlling it: equip one faction item of up to D3+1 EP, not one it has or a once-only item already selected. Once per feature per Turning Point.'] },
-				{ key: 'kr-dangerous', name: 'Dangerous', text: ['First time in an activation it is activated or moves within {tri} of it: roll D6, 3-4 one mortal wound, 5-6 three.'] },
-				{ key: 'kr-gun-emplacement', name: 'Gun Emplacement', text: ['In it and not moving this activation: re-roll one attack dice when shooting.'] },
+				{ key: 'kr-dangerous', name: 'Dangerous', text: ['When an operative is activated within {tri} of this terrain, or moves within {tri} of it, roll a D6: 1-2 nothing, 3-4 it suffers 1 mortal wound, 5-6 it suffers 3. Roll only once in each activation.'] },
+				{ key: 'kr-gun-emplacement', name: 'Gun Emplacement', text: ['Before the battle, agree which area counts as in it. When an operative in it makes a shooting attack ([Overwatch|action-overwatch] included), it can re-roll one attack dice if it hasn\'t moved and won\'t move in the current activation.'] },
 				{ key: 'kr-defendable', name: 'Defendable', text: ['On [Engage|order-engage], charged by an enemy whose every cover line to it crosses this: it fights as the attacker.'] },
 				{ key: 'kr-ingress', name: 'Ingress / Door', text: ['Move through it as if it weren\'t there.'] },
 				{ key: 'kr-strategic', name: 'Strategic', text: ['Control it: +1 CP when generating Command Points.'] },
-				{ key: 'kr-scalable', name: 'Scalable', text: ['As [Scalable|terrain-scalable].'] }
+				{ key: 'kr-scalable', name: 'Scalable', text: ['As the [Scalable|terrain-scalable] rule under Terrain.'] }
 			]
 		},
 		{
@@ -277,34 +315,34 @@
 			intro: 'White Dwarf 495. Before the game the winner of a roll-off draws a card (or rolls a D6); it affects both sides all game. Variant: both players draw and both cards apply.',
 			items: [
 				{ key: 'jg-brainleaf', name: '1 \u00b7 Catachan Brainleaf', text: ['An operative that didn\'t [Move|action-move], [Charge|action-charge] or [Fall Back|action-fall-back] in its activation gets a token: next Turning Point it activates after all friendly operatives without one.'] },
-				{ key: 'jg-devil', name: '2 \u00b7 Catachan Devil', text: ['Each Turning Point the player with initiative rolls a D6: that activation (or the last) is attacked. D6: 3-5 D3+2 mortal wounds, 6 D6+2.'] },
+				{ key: 'jg-devil', name: '2 \u00b7 Catachan Devil', text: ['At the start of each Firefight phase, the player with the initiative rolls a D6. Count activations from the start of the phase, both players\' together: the operative activated at that number is attacked, or the last one if there are fewer. When it is activated, roll another D6: 1-2 nothing happens, 3-5 it suffers D3+2 mortal wounds, 6 it suffers D6+2.'] },
 				{ key: 'jg-spiker', name: '3 \u00b7 Spiker', text: ['After shooting, an operative gets a Spiker token; shots at it gain [MW1|rule-mwx] and remove the token.'] },
 				{ key: 'jg-traps', name: '4 \u00b7 Hidden Traps', text: ['A [Move|action-move] and a [Dash|action-dash] in one activation: 1 mortal wound on a 3+.'] },
 				{ key: 'jg-creepers', name: '5 \u00b7 Hanging Creepers', text: ['Ending an activation within {circle} of an objective marker: on a 3+ its APL counts 1 less for it until its next activation.'] },
-				{ key: 'jg-ptera', name: '6 \u00b7 Ptera-squirrel', text: ['Within {square} of an objective marker: worsen BS and WS by 1 (not with [injured]).'] }
+				{ key: 'jg-ptera', name: '6 \u00b7 Ptera-squirrel', text: ['Within {square} of an objective marker: worsen BS and WS by 1. This is not added to the penalty for being [injured].'] }
 			]
 		},
 		{
 			id: 'spec-ops', title: 'Spec Ops Campaign', icon: 'fa-medal', kind: 'steps',
-			intro: 'XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Dashboard|dashboard.html].',
+			intro: 'A checklist for players who have these rules. XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Dashboard|dashboard.html].',
 			items: [
 				{ key: 'so-before', name: 'Before a match', text: ['May remove an operative or strategic asset; buy pre-game requisitions; start a new Spec Op if needed.'] },
-				{ key: 'so-play', name: 'Play the match', text: ['Narrative sequence; play your Spec Op\'s next operation.', 'LEADER: +2 CP. For every two Battle Honours (deployed operatives only) and strategic assets behind: +1 CP or +2 equipment points.', 'Per battle: 1 XP for any enemies incapacitated, 1 XP for any mission actions (not Operate Hatch) or objective VP; 1 XP per Tac Op condition (to an operative that scored it).'] },
-				{ key: 'so-update', name: 'Update dataslates', text: ['Casualty tests (Battle Scar on a fail); XP and Battle Honours (3 XP at most if incapacitated); Recovery tests; +1 Requisition point (5 at most); buy requisitions.'] },
+				{ key: 'so-play', name: 'Play the match', text: ['As matched play, but: equipment only from your stash, Tac Ops from any one archetype (up to three faction ones), and your team can be smaller than its list says. Play your Spec Op\'s next operation.', 'Each player adds up the Battle Honours of the operatives they are using and their strategic assets. For every 2 your total is lower than your opponent\'s, choose one: 1 more CP, or 2 more equipment points for this battle.', 'After the battle, each operative gains 1 XP if it incapacitated any enemies (1 in all, not 1 for each), and 1 XP if it performed any mission action other than Operate Hatch or scored VP by controlling an objective marker (1 in all). Each time you met a Tac Op condition, one operative that scored it gains 1 XP.'] },
+				{ key: 'so-update', name: 'Update dataslates', text: ['In order: a Casualty test for each incapacitated operative (on a 1, a Battle Scar; on a 2+, it gains 3 XP at most); XP and Battle Honours; a Recovery test for each operative with an older Battle Scar (roll a D6 and add 1 for each battle in a row it has rested, that is, was not picked: on a 5+, remove one older scar); complete your operation. Then +1 Requisition point (5 at most) and buy requisitions.'] },
 				{ key: 'so-after', name: 'After a match', text: ['Buy post-game requisitions; may abandon a Spec Op.'] }
 			]
 		},
 		{
 			id: 'allied-games', title: 'Allied Games (4 players)', icon: 'fa-users', kind: 'defs',
-			intro: 'Two teams of two with the Annual 2022 multiplayer rules.',
+			intro: 'A checklist for players who have these rules. Two teams of two with the Annual 2022 multiplayer rules.',
 			items: [
-				{ key: 'ag-setup', name: 'Set-up', text: ['Mission: D3 on Annual 2022 Table 2. Each rolls a D6: the team with the higher total has initiative, each team\'s higher roller leads.', 'Order: leaders first (initiative team first), then the others. Drop zones in that order: the 2nd not next to the 1st, the 3rd next to it.'] },
+				{ key: 'ag-setup', name: 'Set-up', text: ['Mission: D3 on Annual 2022 Table 2. Each rolls a D6: the team with the higher total has initiative, each team\'s higher roller leads.', 'Order: leaders first (initiative team first), then the others. In that order, each player picks a drop zone and sets up. The second player\'s can\'t be next to the first player\'s. The third player\'s must be next to the first player\'s (they are allies). The fourth player has the one that is left.'] },
 				{ key: 'ag-play', name: 'Play', text: ['No Scouting and no Tac Ops; the team shares its VP, up to 18 per player from the mission.', 'Activate in player order; each later Turning Point, roll again for initiative and swap leaders. Own CP each; ploys never target allies.'] }
 			]
 		},
 		{
 			id: 'house-rules', title: 'House Rules', icon: 'fa-home', kind: 'defs',
-			intro: 'Optional, from the KT21 House Rules sheet.',
+			intro: 'A checklist for players who have these rules. Optional, from the KT21 House Rules sheet.',
 			items: [
 				{ key: 'hr-house-rules', name: 'If agreed', text: ['Six Tac Ops from all your archetypes plus faction ones.', 'Dataslates of up to 24 operatives.', 'No 2 VP for painting (18 VP at most).'] }
 			]

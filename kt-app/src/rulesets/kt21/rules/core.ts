@@ -60,11 +60,12 @@ export const CORE: RuleSection[] = [
         key: 'step-scouting',
         name: 'Scouting',
         text: [
-          'Each player secretly picks Fortify, Infiltrate or Recon, and both reveal together. The DEFENDER carries out their choice first.',
+          'Each player secretly picks Fortify, Infiltrate or Recon, and both reveal together. To choose in secret, hide dice in your hand: 1 for Fortify, 2 for Infiltrate, 3 for Recon. The DEFENDER carries out their choice first.',
           '**Fortify:** set up one more [barricade|terrain-barricades], within {pentagon|6"} of your drop zone.',
           '**Infiltrate:** once during Turning Point 1, when you pick a ready operative to activate, you can change its [order|orders].',
           '**Recon:** one of your operatives that is wholly within your drop zone makes a free [Dash|action-dash].',
         ],
+        extra: { addOn: 'itd', text: ['In close quarters, Fortify\'s barricade follows the rules under [Set up barricades|step-barricades] instead.'] },
       },
       {
         key: 'step-battle',
@@ -183,7 +184,7 @@ export const CORE: RuleSection[] = [
         name: 'Shooting past large operatives',
         addOn: 'itd',
         text: [
-          'Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter.',
+          'Roll one less attack dice (one in all) if a cover line crosses any operative on an [Engage|order-engage] order with a Wounds characteristic of 6 or more. Ignore your own operatives touching the shooter. With [Blast|rule-blast], only the attack on the first target loses the dice.',
         ],
       },
     ],
@@ -297,7 +298,7 @@ export const CORE: RuleSection[] = [
         name: 'Tac Op: item',
         img: ['tacop-item-red', 'tacop-item-blue'],
         text: [
-          'Recover Item ([Critical Ops|critical-ops], Recon): you place it in enemy territory, and only your operatives can [pick it up|action-pick-up]. 1 VP at the end of each Turning Point you control it, 2 at most. Also Retrieval (Core Book).',
+          'Recover Item ([Critical Ops|critical-ops], Recon): reveal it in the first Turning Point. You place it in enemy territory, and only your operatives can [pick it up|action-pick-up]. 1 VP at the end of each Turning Point you control it, 2 at most. Also Retrieval (Core Book).',
         ],
       },
       {
@@ -305,7 +306,7 @@ export const CORE: RuleSection[] = [
         name: 'Tac Op: device',
         img: ['tacop-device-red', 'tacop-device-blue'],
         text: [
-          'Install Device ([Critical Ops|critical-ops], Infiltration; 1AP): put it on an objective marker you control in enemy territory or on the centre line. 1 VP for each whole Turning Point it is there, 2 at most. Removed if the enemy controls that marker.',
+          'Install Device ([Critical Ops|critical-ops], Infiltration; 1AP): put it on an objective marker you control in enemy territory or on the centre line, but not while your device is already in the killzone. 1 VP for each whole Turning Point it is there, 2 at most. Removed if the enemy controls that marker.',
         ],
       },
       {
