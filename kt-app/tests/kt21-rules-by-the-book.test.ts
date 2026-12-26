@@ -170,6 +170,29 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
     has: ['Every mission action: while controlling the objective marker.', 'Secure Approach (1AP) activates a marker.', '1 VP per active marker controlled each Turning Point (4 max)', 'Alarm: at three active markers.', 'first the DEFENDER and then the ATTACKER picks an Alpha marker (not the same one) and moves it {circle} towards their own edge', 'After drop zones', 'moves a marker up to {circle} towards your edge', 'once per Intruder phase and once per Turning Point', 'Claim Asset (1AP, not in a patrol)', 'until the next Turning Point starts or the enemy claims it', 'at the end of each Turning Point, and again at the end of the battle, you score 1 VP for each', 'you have claimed at least one marker', 'you have claimed more markers than your opponent', "you have claimed your opponent's Alpha marker", 'Alarm: after three Secure Assets.', 'Access Terminal (1AP), once per marker per Turning Point.', "The ATTACKER's Breach Defence Layer (1AP) makes a marker the alpha terminal.", 'Access Terminal scores 1 VP, or 2 VP on the alpha terminal.', 'Alarm: after Breach Defence Layer.', 'At the end of the first Initiative phase the DEFENDER designates more markers until there are three, and the rest are removed.', 'the intruder designates a marker (1AP)', '1 VP per marker controlled at the end of each Turning Point, and again at the end of the battle.', 'Alarm: at three designated markers', "within 2{circle} of the DEFENDER's drop zone (instead of {pent})", "the ATTACKER's Sabotage Supplies (1AP) sabotages a marker for the battle", 'Secure Supplies (1AP, or 2AP if the marker is sabotaged), once per marker per Turning Point.', 'Secure Supplies scores 1 VP (4 max a Turning Point)', 'Initiate Transmission (1AP) makes a marker transmit for you', 'Amplify (1AP, two markers at most) doubles what a marker scores', '1 VP per marker you control that transmits for you, or 2 VP if it is amplified, each Turning Point (4 max)', 'Alarm: after one Amplify or two Initiates.'],
     gone: ['their Alpha.', 'any claim, more claims', 'different Alpha'],
   },
+  'jg-devil': {
+    has: ['At the start of each Firefight phase, the player with the initiative rolls a D6.', "Count activations from the start of the phase, both players' together", 'the operative activated at that number is attacked', 'or the last one if there are fewer', 'When it is activated, roll another D6', '1-2 nothing happens', '3-5 it suffers D3+2 mortal wounds', '6 it suffers D6+2'],
+    gone: ['(or the last)'],
+  },
+  'jg-ptera': {
+    has: ['Within {square} of an objective marker', 'worsen BS and WS by 1', 'This is not added to the penalty for being injured.'],
+    gone: ['(not with injured)'],
+  },
+  'so-play': {
+    has: ['As matched play, but', 'equipment only from your stash', 'Tac Ops from any one archetype (up to three faction ones)', 'your team can be smaller than its list says', "Play your Spec Op's next operation.", 'the Battle Honours of the operatives they are using and their strategic assets', "For every 2 your total is lower than your opponent's, choose one", '1 more CP, or 2 more equipment points for this battle', 'After the battle', '1 XP if it incapacitated any enemies (1 in all, not 1 for each)', 'any mission action other than Operate Hatch', 'or scored VP by controlling an objective marker (1 in all)', 'Each time you met a Tac Op condition, one operative that scored it gains 1 XP.'],
+    gone: ['Narrative sequence', 'behind', 'LEADER'],
+  },
+  'so-update': {
+    has: ['In order: a Casualty test for each incapacitated operative', 'on a 1, a Battle Scar; on a 2+, it gains 3 XP at most', 'XP and Battle Honours', 'a Recovery test for each operative with an older Battle Scar', 'add 1 for each battle in a row it has rested', 'on a 5+, remove one older scar', 'complete your operation', '+1 Requisition point (5 at most) and buy requisitions'],
+    gone: ['on a fail'],
+  },
+  'ag-setup': {
+    has: ['the team with the higher total has initiative', 'Order: leaders first (initiative team first), then the others.', 'In that order, each player picks a drop zone and sets up.', "The second player's can't be next to the first player's.", "The third player's must be next to the first player's (they are allies).", 'The fourth player has the one that is left.'],
+    gone: ['the 2nd not'],
+  },
+  'spec-ops': { has: ['A checklist for players who have these rules.'], gone: [] },
+  'allied-games': { has: ['A checklist for players who have these rules.'], gone: [] },
+  'house-rules': { has: ['A checklist for players who have these rules.'], gone: [] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
