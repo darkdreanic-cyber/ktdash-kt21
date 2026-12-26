@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **26 December 2026, fiftieth release:** Fifteen kill teams of Chaos and the Aeldari in Kill Team 2024 now show a photograph of painted models, and seventeen kill teams of 2021 and seven of 2018 share those photographs. Chaos and the Aeldari have a new picture of their own in all three editions, and the books and magazines are named under About & Help and in Settings. If you had saved every picture for offline use, press Save All once more to get the new ones.
 - **25 December 2026, forty-ninth release:** Eighteen Imperium kill teams of Kill Team 2024 now show a photograph of painted models, and twelve kill teams of 2021 and four of 2018 share those photographs. The books they come from are named under About & Help and in Settings. If you had saved every picture for offline use, press Save All once more to get the new ones.
 - **25 December 2026, forty-eighth release:** Kill Team 2021: the Chaos Cult Mutant now shows its own, weaker Accursed Gifts, and five more rules that read wrong now follow the books. Keywords that were missing from some texts show again, and many misprints are gone.
 - **25 December 2026, forty-seventh release:** Faction, kill team and roster pictures now keep the same shape on every screen, so a wide window no longer cuts them to a thin strip. Very wide screens show five cards in a row, and rows that are not full stand in the middle.
