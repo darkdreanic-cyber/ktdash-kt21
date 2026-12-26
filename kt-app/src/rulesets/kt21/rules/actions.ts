@@ -8,15 +8,15 @@ export const ACTIONS: RuleSection[] = [
     icon: 'running',
     hint: 'What each action costs and does',
     kind: 'actions',
-    note: 'Cannot repeat the same action in one activation.',
+    intro: 'An operative can\'t perform the same action twice in one activation, except [Pass|action-pass], or when a rule says it can. A free action counts too.',
     items: [
       {
         key: 'action-move',
         name: 'Normal Move',
         cost: '1AP',
         text: [
-          'Move up to move characteristic.',
-          'Not after [Fall Back|action-fall-back] or [Charge|action-charge], and not within [engagement range] (within {triangle|1"} of enemy operative).',
+          'Move up to your Move, in straight lines; a stretch shorter than {triangle|1"} counts as {triangle|1"}. You can\'t move through other operatives.',
+          'Not after [Fall Back|action-fall-back] or [Charge|action-charge], and not if within [engagement range]. You can\'t enter an enemy\'s engagement range, unless another of yours is already within it, and then you can\'t end there.',
         ],
       },
       {
@@ -24,7 +24,7 @@ export const ACTIONS: RuleSection[] = [
         name: 'Charge',
         cost: '1AP',
         text: [
-          'Move up to move characteristic +{circle|2"}. Must finish within [engagement range].',
+          'Move up to your Move +{circle|2"}. Must finish within [engagement range]. If you come within range of an enemy that none of your others is engaging, you must finish within range of that enemy.',
           'Not after [Move|action-move], [Fall Back|action-fall-back] or [Dash|action-dash], not if on a [Conceal|order-conceal] order and not if already within [engagement range] (if a rule allows that, it can leave engagement range but must end within it again).',
         ],
       },
@@ -32,16 +32,24 @@ export const ACTIONS: RuleSection[] = [
         key: 'action-fall-back',
         name: 'Fall Back',
         cost: '2AP',
-        text: ['Move up to move characteristic. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'],
+        text: ['Move up to its Movement. Must start within and finish outside of [engagement range].', 'Not after [Move|action-move] or [Charge|action-charge].'],
       },
       { key: 'action-dash', name: 'Dash', cost: '1AP', text: ['Move up to {square|3"}.', 'Not after [Charge|action-charge] and not within [engagement range].'] },
-      { key: 'action-pick-up', name: 'Pick Up', cost: '1AP', text: ['Remove objective marker from the killzone to carry it.', 'Not within [engagement range].'] },
+      {
+        key: 'action-pick-up',
+        name: 'Pick Up',
+        cost: '1AP',
+        text: [
+          'Pick up a marker or token you [control|objective-control] within {triangle|1"}, if a rule says it can be picked up. One at a time. Drop it within {triangle|1"} at any point in your activation, for free; it is also dropped if the operative is removed.',
+          'Not within [engagement range].',
+        ],
+      },
       {
         key: 'action-shoot',
         name: 'Shoot',
         cost: '1AP',
         text: [
-          'Not on a [Conceal|order-conceal] order, not within [engagement range].',
+          'It can\'t Shoot while on a [Conceal|order-conceal] order, or while within [engagement range] of an enemy, unless a rule, such as [Silent|rule-silent], says it can.',
           'Attacker rolls **A**ttack dice, compares against **BS**.',
           'Defender rolls **DF** dice, compares against **SV**.',
           'Apply unsaved hits as **D**amage to defender.',
@@ -55,7 +63,7 @@ export const ACTIONS: RuleSection[] = [
           'Must be within [engagement range].',
           'Improve **WS** by 1 for each friendly operative within {triangle|1"} of the enemy operative and not within {triangle|1"} of any other enemy.',
           'Both players roll **A**ttack dice, compare against **WS**.',
-          'Alternate either **Strike** or **Parry** until no more hits to resolve or an operative is incapacitated, attacker goes first.',
+          'Attacker first, take turns to use one hit. **Strike:** do its damage. **Parry:** discard one enemy hit; a normal hit can only cancel a normal hit, a critical hit cancels either. Stop when no hits are left or one of the two is incapacitated.',
         ],
       },
       { key: 'action-pass', name: 'Pass', cost: '1AP', text: ['Can be repeated in the same activation.'] },
@@ -63,7 +71,9 @@ export const ACTIONS: RuleSection[] = [
         key: 'action-overwatch',
         name: 'Overwatch',
         cost: 'if no ready operatives',
-        text: ['Perform a shooting attack, but worsen BS by 1.', 'Only on [Engage|order-engage] order and not within [engagement range].'],
+        text: [
+          'When it is your turn to activate but none of your operatives is ready, and your opponent still has some to activate, one of your operatives can make a shooting attack with its BS worsened by 1. It must be on an [Engage|order-engage] order and not within [engagement range] of an enemy. Each operative can do this once per Turning Point.',
+        ],
       },
       {
         key: 'action-guard',
@@ -71,9 +81,9 @@ export const ACTIONS: RuleSection[] = [
         cost: '1AP',
         addOn: 'itd',
         text: [
-          'After an enemy action, interrupt with [Overwatch|action-overwatch], [Fight|action-fight] or point-blank overwatch.',
-          'Point-blank overwatch is an [Overwatch|action-overwatch] within [engagement range], but the operative loses the ability to fight in combat for the remainder of the enemy activation.',
-          '**Guard** ends when an enemy is within [engagement range], the order changes to [Conceal|order-conceal] or at the end of the Turning Point.',
+          'Only on an [Engage|order-engage] order and not within [engagement range]. Counts as a [Shoot|action-shoot] action, so you can\'t do both. Once in each enemy activation, after the enemy operative performs an action, one operative on guard can interrupt with [Overwatch|action-overwatch], a free [Fight|action-fight] or point-blank overwatch.',
+          'Point-blank overwatch is an [Overwatch|action-overwatch] made while within [engagement range] of an enemy, and that enemy is the target. For the rest of the interrupted enemy\'s activation, your operative rolls no dice if it is in a combat: it can still be attacked, but it can\'t strike or parry.',
+          '**Guard** ends when the operative makes a guard attack (one of the three above) or performs any action but [Pass|action-pass], when an enemy ends an action within [engagement range] of it and it makes no guard attack in answer, when its order changes to [Conceal|order-conceal], or at the end of the Turning Point.',
         ],
       },
       {
@@ -92,7 +102,10 @@ export const ACTIONS: RuleSection[] = [
         name: 'Operate Hatch',
         cost: '1AP',
         addOn: 'itd',
-        text: ['Open or close a [Hatchway|terrain-hatchway] within {triangle|1"}.', 'Can be used during a [Move|action-move] or [Dash|action-dash].'],
+        text: [
+          'Open or close a [Hatchway|terrain-hatchway] whose access point is within {triangle|1"}. Not within [engagement range], and you can\'t close it while an enemy is within {triangle|1"} of the access point.',
+          'Can be used during a [Move|action-move] or [Dash|action-dash]; if opening it puts you within engagement range, that move ends.',
+        ],
       },
     ],
   },

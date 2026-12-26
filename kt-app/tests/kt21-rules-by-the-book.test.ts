@@ -66,6 +66,28 @@ const CORRECTED: Record<string, { has: string[]; gone: string[] }> = {
   },
   'tk-tacop-item': { has: ['(Critical Ops, Recon)', 'you place it in enemy territory', 'only your operatives can pick it up', '1 VP at the end of each Turning Point you control it', '2 at most', 'Retrieval (Core Book)'], gone: ['Recover Item (Recon)'] },
   'tk-tacop-device': { has: ['(Critical Ops, Infiltration; 1AP)', 'an objective marker you control', 'in enemy territory or on the centre line', '1 VP for each whole Turning Point it is there', '2 at most', 'Removed if the enemy controls that marker.'], gone: ['Install Device (Infiltration)', 'it stays'] },
+  actions: { has: ["An operative can't perform the same action twice in one activation", 'except Pass', 'or when a rule says it can', 'A free action counts too.'], gone: ['Cannot repeat'] },
+  'action-move': {
+    has: ['Move up to your Move', 'in straight lines', 'a stretch shorter than {tri} counts as {tri}', "You can't move through other operatives.", 'Not after Fall Back or Charge', 'not if within engagement range',
+      "You can't enter an enemy's engagement range", 'unless another of yours is already within it', "then you can't end there"],
+    gone: ['move characteristic'],
+  },
+  'action-charge': { has: ['Move up to your Move +{circle}.', 'Must finish within engagement range.', 'an enemy that none of your others is engaging', 'you must finish within range of that enemy', 'not if on a Conceal order'], gone: ['move characteristic'] },
+  'action-fall-back': { has: ['Move up to its Movement.', 'Must start within and finish outside of engagement range.'], gone: ['move characteristic'] },
+  'action-pick-up': { has: ['a marker or token you control within {tri}', 'if a rule says it can be picked up', 'One at a time.', 'Drop it within {tri}', 'at any point in your activation, for free', 'also dropped if the operative is removed', 'Not within engagement range.'], gone: ['Remove objective marker'] },
+  'action-shoot': { has: ["It can't Shoot while on a Conceal order", 'or while within engagement range of an enemy', 'unless a rule, such as Silent, says it can'], gone: ['Not on a Conceal'] },
+  'action-fight': { has: ['Attacker first, take turns to use one hit.', 'Strike: do its damage.', 'Parry: discard one enemy hit', 'a normal hit can only cancel a normal hit', 'a critical hit cancels either', 'Stop when no hits are left', 'or one of the two is incapacitated'], gone: ['Alternate either'] },
+  'action-overwatch': {
+    has: ['When it is your turn to activate', 'none of your operatives is ready', 'your opponent still has some to activate', 'one of your operatives can make a shooting attack', 'its BS worsened by 1', 'on an Engage order', 'not within engagement range of an enemy', 'once per Turning Point'],
+    gone: ['Perform a shooting attack'],
+  },
+  'action-guard': {
+    has: ['Only on an Engage order', 'not within engagement range.', "Counts as a Shoot action, so you can't do both.", 'Once in each enemy activation', 'after the enemy operative performs an action', 'one operative on guard can interrupt', 'Overwatch, a free Fight or point-blank overwatch',
+      'made while within engagement range of an enemy, and that enemy is the target', "For the rest of the interrupted enemy's activation", 'rolls no dice if it is in a combat', "it can still be attacked, but it can't strike or parry",
+      'makes a guard attack', 'performs any action but Pass', 'an enemy ends an action within engagement range of it', 'it makes no guard attack in answer', 'its order changes to Conceal', 'at the end of the Turning Point'],
+    gone: ['After an enemy action', 'loses the ability', 'ends when an enemy is within'],
+  },
+  'action-operate-hatch': { has: ['whose access point is within {tri}', 'Not within engagement range', "you can't close it while an enemy is within {tri} of the access point", 'during a Move or Dash', 'if opening it puts you within engagement range, that move ends'], gone: ['Hatchway within {tri}'] },
 };
 
 for (const [key, { has, gone }] of Object.entries(CORRECTED)) {
@@ -83,6 +105,8 @@ const ONCE: [string, RegExp, string][] = [
   ['the initiative circle', /\bbeats\b|1>2/, 'step-battle'],
   ['the tie rule for initiative', /on a tie\b.*\blast time/i, 'phase-initiative'],
   ['the limit of 1 on APL', /never more than 1\b/i, 'tk-ap'],
+  ['the same action twice', /\bsame action\b/i, 'actions'],
+  ['what can parry what', /cancels? either|only cancel a normal hit|can only parry a normal/i, 'action-fight'],
 ];
 
 test('kt21 by the book: each rule is told once', () => {

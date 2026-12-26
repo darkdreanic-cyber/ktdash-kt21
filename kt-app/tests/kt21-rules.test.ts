@@ -107,12 +107,12 @@ for (const old of OLD) {
   });
 }
 
-test('kt21 rules: all 212 links and 76 symbols, and no markup left over', () => {
+test('kt21 rules: all 220 links and 80 symbols, and no markup left over', () => {
   const lines = NEW.flatMap((s) => [s.intro ?? '', s.note ?? '', ...s.items.flatMap(ruleLines)]).map(newLine);
-  assert.equal(lines.flatMap((l) => l.links).length, 212);
+  assert.equal(lines.flatMap((l) => l.links).length, 220);
   const count: Record<string, number> = {};
   for (const s of lines.flatMap((l) => l.symbols)) count[s] = (count[s] ?? 0) + 1;
-  assert.deepEqual(count, { 'triangle 1"': 23, 'circle 2"': 35, 'square 3"': 10, 'pentagon 6"': 8 });
+  assert.deepEqual(count, { 'triangle 1"': 27, 'circle 2"': 35, 'square 3"': 10, 'pentagon 6"': 8 });
   for (const s of NEW) {
     for (const [key, all] of [[s.id, sectionLines(s)], ...s.items.map((i) => [i.key, ruleLines(i)])] as [string, string[]][]) {
       for (const l of all) assert.ok(!plainText(l).includes('{'), `${key}: symbol left over in: ${l}`);
