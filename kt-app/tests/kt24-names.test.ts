@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { readNameFixes, withRightNames } from '../scripts/import/kt24-names.ts';
 import { kt24 } from '../src/rulesets/kt24/index.ts';
+import { notReady } from '../src/rulesets/loadout.ts';
 import type { DataPack, Kt24Team, PackIndexEntry, Roster } from '../src/core/types.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../data/${p}`, import.meta.url), 'utf8');
@@ -29,7 +30,7 @@ test('kt24 names: the eight Hernkyn Yaegir cards and the Fellgor Toxhorn are cal
 
 test('kt24 names: an import puts the names right, and stops at a name nobody has looked at', () => {
   const fixes = readNameFixes();
-  assert.deepEqual(fixes.map((f) => [f.id, f.to]), [['VOT-HKY-THEYN', 'Yaegir Theyn'], ['VOT-HKY-RFL', 'Yaegir Riflekyn']]);
+  assert.deepEqual(fixes.map((f) => [f.id, f.to]), [['VOT-HKY-THEYN', 'Yaegir Theyn'], ['VOT-HKY-RFL', 'Yaegir Riflekyn'], ['VOT-HKY', 'Ironbraek']]);
   const called = (name: (f: { from: string; to: string }) => string) => {
     const p = structuredClone(pack);
     for (const f of fixes) for (const t of p.teams) for (const o of t.operatives) if (o.id === f.id) o.name = name(f);
@@ -45,7 +46,7 @@ test('kt24 names: an import puts the names right, and stops at a name nobody has
 test('kt24 names: a phone that has the older pack fetches this one', () => {
   const entry = (JSON.parse(read('index.json')) as PackIndexEntry[]).find((e) => e.id === 'kt24-ktdash');
   assert.equal(entry?.importedAt, pack.source.importedAt, 'data/index.json and the pack say the same date');
-  assert.ok(pack.source.importedAt > '2026-12-22T04:40:33.364Z', 'syncBundledPacks only takes a pack that is newer than the stored one');
+  assert.ok(pack.source.importedAt > '2026-12-25T19:37:06.283Z', 'syncBundledPacks only takes a pack that is newer than the stored one');
 });
 
 test('kt24 names: a saved operative without a name of its own shows the right one; its own name stays', () => {
@@ -61,10 +62,10 @@ test('kt24 names: a fresh import (run.ts --ktdash24) gives the right names from 
       mkdirSync(dirname(join(dir, path)), { recursive: true });
       writeFileSync(join(dir, path), JSON.stringify(body));
     };
-    const fixes = readNameFixes();
+    const fixes = readNameFixes().filter((f) => !f.in);
     put('ktdash-v4-public/prisma/seed-data.json', {
       factions: [{ factionId: 'VOT', factionName: 'Leagues' }],
-      killteams: [{ killteamId: 'VOT-HKY', factionId: 'VOT', killteamName: 'Hernkyn Yaegirs', composition: '', archetypes: 'Recon' }],
+      killteams: [{ killteamId: 'VOT-HKY', factionId: 'VOT', killteamName: 'Hernkyn Yaegirs', composition: 'from the following list:\n- Gunner\n- Ironbreak\n- Riflekyn', archetypes: 'Recon' }],
       optypes: fixes.map((f) => ({ opTypeId: f.id, killteamId: 'VOT-HKY', opTypeName: f.from, MOVE: '5"', APL: 2, SAVE: '4+', WOUNDS: 8, keywords: 'HERNKYN YAEGIR', basesize: 28 })),
       weapons: [], weaponprofiles: [], abilities: [], options: [], equipments: [], ploys: [], weaponrules: [],
     });
@@ -72,5 +73,39 @@ test('kt24 names: a fresh import (run.ts --ktdash24) gives the right names from 
     execFileSync(process.execPath, ['scripts/import/run.ts', '--ktdash24', dir, '--out', join(dir, 'out')], { cwd: join(import.meta.dirname, '..'), stdio: 'pipe' });
     const made = JSON.parse(readFileSync(join(dir, 'out', 'kt24-ktdash.json'), 'utf8')) as DataPack;
     assert.deepEqual(made.teams[0].operatives.map((o) => o.name), fixes.map((f) => f.to));
+    assert.match(made.teams[0].composition ?? '', /Gunner\n\W*Ironbraek\n\W*Riflekyn/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('kt24 names: the Hernkyn Yaegirs\' list of operatives says Ironbraek, as the card and the printed list do', () => {
+  const listed = (team('VOT-HKY').composition ?? '').split('\n').map((l) => /^\s+•\s*(\w+)$/.exec(l)?.[1]).filter(Boolean);
+  assert.deepEqual(listed, ['Bladekyn', 'Bombast', 'Gunner', 'Ironbraek', 'Riflekyn', 'Tracker']);
+  assert.deepEqual(source.match(/\biron ?-?br[a-z]*/gi)?.map((w) => w.toLowerCase()).filter((w) => w !== 'ironbraek'), []);
+});
+
+test('kt24 names: an import puts a word of a kill team\'s list right, and stops at a list nobody has looked at', () => {
+  const said = (from: string, to: string) => {
+    const p = structuredClone(pack);
+    const t = p.teams.find((x) => x.id === 'VOT-HKY') as Kt24Team;
+    t.composition = (t.composition ?? '').replace(from, () => to);
+    return p;
+  };
+  const old = said('Ironbraek', 'Ironbreak');
+  assert.notDeepEqual(old, pack);
+  assert.deepEqual(withRightNames(old), pack, 'one word is put right and nothing else is touched');
+  for (const odd of [said('Ironbraek', 'Ironbrake'), said('Ironbraek', 'Ironbraek or Ironbreak'), said('Ironbraek', 'Ironbreakers')]) {
+    assert.throws(() => withRightNames(odd), /VOT-HKY says neither "Ironbreak" nor "Ironbraek" exactly once/);
+  }
+});
+
+test('kt24 names: two Yaegir Ironbraek in a roster are warned about, one is not', () => {
+  const t = team('VOT-HKY');
+  const roster = (ids: string[]) => ({ edition: 'kt24', operatives: ids.map((id) => kt24.newRosterOperative(t.operatives.find((o) => o.id === `VOT-HKY-${id}`)!, t)), equipmentIds: [], settings: {} }) as unknown as Roster;
+  const ready = ['THEYN', 'BLD', 'BOMB', 'GNR', 'IRN', 'RFL', 'TRK', 'WAR', 'WAR', 'WAR'];
+  assert.deepEqual(kt24.validate(roster(ready), t), []);
+  const two = roster(ready.with(-1, 'IRN'));
+  assert.deepEqual(kt24.validate(two, t), [{ level: 'warn', code: 'max', message: 'Yaegir Ironbraek: 2 taken, max 1.' }]);
+  assert.deepEqual(notReady(two, t), ['Yaegir Ironbraek: 2 taken, max 1.']);
+  assert.equal(kt24.matchOperatives(two, t, 0).length, 10, 'a warning only: the game starts with all ten');
+  assert.deepEqual(t.operatives.map((o) => kt24.typeLimit?.(o, t)), [1, 1, 1, 1, 1, 1, 1, undefined], 'the Warrior alone has no limit');
 });
