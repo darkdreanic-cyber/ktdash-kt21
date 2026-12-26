@@ -578,7 +578,7 @@ test('kt21 book: the ploy Split names the card as it is printed, and the misprin
   assert.ok(byId('CHAOS-DAEM', 'BH-BRIM').app.keywords.includes('BRIMSTONE HORRORS'));
   // M99: the card prints a second ability, which the data had left out
   assert.deepEqual(byId('CHAOS-DAEM', 'BH-BRIM').app.abilities.map((a) => [a.id, a.name]), [['DAEM', 'Ephemeral Daemon'], ['INS', 'Insignificant']]);
-  assert.match(byId('CHAOS-DAEM', 'BH-BRIM').app.abilities[1].text, /1 AP more.*takes no equipment.*no datacard/);
+  assert.match(byId('CHAOS-DAEM', 'BH-BRIM').app.abilities[1].text, /Mission actions and Pick Up.*1 AP more.*takes no equipment.*no datacard.*leaves your kill team/);
   assert.match(team('CHAOS-BLD').ploys.find((p) => p.name === 'Overcharge Lasguns')!.text, /gains the AP1 and Hot/);
   assert.doesNotMatch(source, /BRIMSTONE HORROR\b|API1|DeathSpitter|orLash|worksen|onepoint|emrge|penintent|finely crafter|shielded frrom|Sslugga|HERNKY\b|FELLGOT|Hearhtkyn/);
   // Brass Hooves carried the heading of the item before it
@@ -604,5 +604,101 @@ test('kt21 book: a roster saved before WP-67 keeps its items, and shows the corr
     const p = [...op.equipments].find((e) => e.eqid === eq)!.weapon!.profiles[0];
     assert.equal(`${p.A} ${p.BS} ${p.D} ${p.SR}`, line);
   }
+  assert.deepEqual(b.written, []);
+});
+
+// ---- WP-70: the fifth set of corrections. The book pages are named in Planning/handoffs/WP-70-kt21-data-by-the-book-5.md
+
+type Texts = OldItem & OldWords & { ployid?: string; ployname?: string; description?: string };
+const plain = (s: string) => s.replace(/<[^>]+>|\*\*/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+
+/** A few printed words for each corrected text: [kill team, kind, place, the words]. For an ability or an action the place is its id: every card that has it must say it, or as many as the last number says: two teams use one id for two texts */
+const WORDS5: [string, 'comp' | 'team' | 'item' | 'ploy' | 'own', string, string, number?][] = [
+  ['IMP-INQ', 'comp', 'ANC-AES', 'ARBITES CHIRURGANT'], ['IMP-INQ', 'comp', 'ANC-AES', 'this Ancillary'], ['IMP-GK', 'comp', 'GK', 'one GREY KNIGHT GUNNER'], ['IMP-GK', 'team', '', 'one GREY KNIGHT GUNNER'],
+  ['IMP-IG', 'comp', 'TS', 'Other than'], ['IMP-FW', 'comp', 'SIC', 'or Taser Goad If'], ['IMP-AES', 'comp', 'AES', 'Assault Shield'],
+  ['CHAOS-CSM', 'comp', 'CC', 'or Heavy'], ['CHAOS-TS', 'team', '', 'SONS kill'], ['CHAOS-DAEM', 'comp', 'BL', 'A BLOODLETTER'],
+  ['ORK-GSK', 'comp', 'CK', 'Choppa or'], ['TAU-HC', 'comp', 'DRN', 'STEALTH BATTLESUIT'], ['TAU-HC', 'team', '', "BATTLESUIT SHAS'UI operative for a STEALTH BATTLESUIT"],
+  ['CHAOS-LEG', 'team', '', 'Power Fist'], ['CHAOS-LEG', 'comp', 'LEG', 'Power Fist'], ['AEL-COR', 'team', '', 'or Shredder'], ['AEL-COR', 'comp', 'COR', 'or Shredder'],
+  ['IMP-ESS', 'ploy', 'SC', 'friendly ELUCIDIAN'], ['CHAOS-DG', 'ploy', 'CT', 'activated within'], ['CHAOS-DAEM', 'ploy', 'C', 'and within'], ['CHAOS-DAEM', 'ploy', 'UF', 'melee weapons'],
+  ['CHAOS-LEG', 'ploy', 'PBF', 'failed saves'], ['TYR-BBRO', 'ploy', 'OCLG', 'time a Las'], ['TYR-BBRO', 'ploy', 'PER', 'it travels'],
+  ['IMP-ESS', 'item', 'BH-LOY', 'a shooting attack'], ['IMP-ESS', 'item', 'BH-WP', 'equipment from'], ['IMP-ESS', 'item', 'BH-WP', '0EP'], ['IMP-IG', 'item', 'RS', 'Book). The'], ['IMP-TOE', 'item', 'TFG', 'ADEPTUS CUSTODES'], ['IMP-AES', 'item', 'RE-ER', 'Load Shotgun'], ['IMP-PHO', 'item', 'BH-GH', 'Guerrilla Warfare'],
+  ['IMP-SCT', 'item', 'RE-PCC', 'Polycam Cloak:'], ['IMP-SCT', 'item', 'RE-TS-BG', 'weapon gains'], ['IMP-SCT', 'item', 'RE-TS-SNP', 'weapon gains'], ['AEL-HOTA', 'item', 'BH-SH', 'retain one'],
+  ['AEL-HOTA', 'item', 'BH-SS', 'it travels'], ['AEL-VDT', 'item', 'BH-WV', 'the VOID-DANCER TROUPE'], ['CHAOS-CULT', 'item', 'RE-MF', 'gains the'], ['CHAOS-CULT', 'item', 'RE-MF', 'Ruinous Invigoration'],
+  ['CHAOS-CULT', 'item', 'RE-AS', 'gains the'], ['CHAOS-CULT', 'item', 'RE-AC', 'gains the'], ['CHAOS-GPI', 'item', 'BH-FF', 'a Group'], ['CHAOS-LEG', 'item', 'GT', 'and within'],
+  ['CHAOS-LEG', 'item', 'CB-T-EG', 'a successful'], ['CHAOS-WC', 'item', 'GH', 'operative gains'], ['VOT-HKY', 'item', 'CE', 'or descends'], ['VOT-HKY', 'item', 'SS', 'ammunition for'], ['VOT-HKY', 'item', 'SS', 'but add 1'],
+  ['VOT-HKY', 'item', 'RE-RVS', 'Void Suit:'],
+  ['IMP-ECC', 'own', 'IB', 'Focused Battle'], ['IMP-HC', 'own', 'OSP', 'this action'], ['IMP-INQ', 'own', 'IR', 'APL of'], ['IMP-SCT', 'own', 'GAE', "operative's APL"],
+  ['AEL-BOK', 'own', 'DAAT', 'Perform one'], ['AEL-BOK', 'own', 'SSAT', 'moves within'], ['AEL-CW', 'own', 'CP', 'to activated'], ['AEL-HOTA', 'own', 'SP', 'less than'], ['AEL-HOTA', 'own', 'SP', 'no further'],
+  ['AEL-HOTA', 'own', 'TG', 'regardless of'], ['AEL-MND', 'own', 'SH', 'Soul Harvest tokens to your'], ['AEL-MND', 'own', 'SP', 'start that action within', 1], ['AEL-MND', 'own', 'WD', 'Darkness token in'], ['AEL-MND', 'own', 'WD', 'visibility line'],
+  ['TAU-FSKB', 'own', 'PG', 'from this'], ['TAU-FSKB', 'own', 'PG', 'from that'], ['TAU-FSKB', 'own', 'BT', 'of this'], ['TAU-HC', 'own', 'GW', 'of 0AP'],
+  ['CHAOS-CULT', 'own', 'MUT', 'into a MUTANT'], ['CHAOS-CULT', 'own', 'AG', '3. Chitinous'], ['CHAOS-LEG', 'own', 'FOTDG', 'For example,'], ['CHAOS-LEG', 'own', 'FOTDG', 'has the UNDIVIDED'], ['CHAOS-LEG', 'own', 'MPP', 'activations, select one psychic'],
+  ['TYR-WB', 'own', 'FSS', 'gains the No', 1], ['TYR-WB', 'own', 'CS', 'in combat'], ['VOT-HKY', 'own', 'DLX', 'zone can perform'], ['VOT-HKY', 'own', 'DLX', 'so cannot make shooting attacks'],
+  ['AEL-CW', 'own', 'CP', 'of this'], ['AEL-BOK', 'own', 'SSAT', 'One enemy'], ['AEL-MND', 'own', 'SP', 'from performing', 1], ['CHAOS-LEG', 'own', 'MPP', 'Pages of'],
+];
+
+test('kt21 book: the texts corrected with WP-70 say what is printed, on the old pages and in the app', () => {
+  const wrong: string[] = [];
+  for (const [teamId, kind, where, words, n] of WORDS5) {
+    const k = oldTeam(teamId) as Whole; const t = team(teamId);
+    let was: string[] = []; let app: string[] = [];
+    if (kind === 'team') { was = [k.killteamcomp]; app = [t.composition ?? '']; }
+    if (kind === 'comp') { was = [...k.fireteams].filter((f) => f.fireteamid === where).map((f) => f.fireteamcomp); app = [t.fireteams!.find((f) => f.id === where)?.composition || (t.composition ?? '')]; }
+    if (kind === 'item') { was = [...k.equipments].filter((e) => e.eqid === where).map((e) => e.eqdescription); app = [appItem(teamId, where).text]; }
+    if (kind === 'ploy') { was = [...k.ploys.strat, ...k.ploys.tac].filter((p) => p.ployid === where).map((p) => (p as Texts).description!); app = [t.ploys.find((p) => p.id.slice(2) === where)!.text]; }
+    if (kind === 'own') {
+      was = opsOf(k).flatMap((o) => { const c = o as unknown as { abilities: Texts[]; uniqueactions: Texts[] }; return [...c.abilities, ...c.uniqueactions]; }).filter((a) => (a.abilityid ?? a.uniqueactionid) === where).map((a) => a.description!);
+      app = t.operatives.flatMap((o) => o.abilities).filter((a) => a.id === where).map((a) => a.text);
+    }
+    // Every card that has the ability says it: eight Yaegir cards carry one text each
+    const [a, b] = [was, app].map((l) => l.filter((s) => plain(s).includes(words)).length);
+    if (!a || a !== (n ?? was.length) || b !== (n ?? app.length) || a !== b) wrong.push(`${teamId} ${where}: "${words}" ${a} of ${was.length} on the old pages, ${b} of ${app.length} in the app`);
+  }
+  assert.deepEqual(wrong, []);
+  assert.deepEqual([[...whole('TAU-CM').equipments].find((e) => e.eqid === 'B')!.eqname, appItem('VOT-HKY', 'RE-RVS').name, team('TYR-BBRO').tacOps!.find((x) => x.id === 'TYR-BBRO-BBRO-01')!.name], ['Bolas', 'Relic Void Suit', 'Clandestine Elimination']);
+});
+
+test('kt21 book: a word in capitals in a rules text or a composition is a word some card carries', () => {
+  // A keyword is misspelt when no card has it: "ELUCIDAN STARSTRIDER", "BLOOTLETTER". These words in capitals are no keywords, or the plural of one
+  const OTHER = new Set(['APL', 'EMP', 'APM', 'DWBG', 'III', 'BREACHERS', 'VETERANS', 'DRONES', 'RAVAGERS', 'MUTANTS', 'GLITCHLINGS', 'FAMILIA', 'UNDIVIDED', 'MARK', 'WARP', 'RULES', 'OBJECTIVE']);
+  const words = (s: string) => s.match(/(?<![A-Za-z])[A-Z][A-Z'\u2019-]{2,}(?![a-z])/g) ?? [];
+  const known = new Set(cards.flatMap((c) => words(c.old.keywords).map(caps)));
+  const wrong: string[] = [];
+  for (const k of old as unknown as Whole[]) {
+    const own = opsOf(k).flatMap((o) => { const c = o as unknown as { abilities: Texts[]; uniqueactions: Texts[] }; return [...c.abilities, ...c.uniqueactions].map((a) => a.description ?? ''); });
+    const texts = [k.killteamcomp, ...[...k.fireteams].map((f) => f.fireteamcomp), ...[...k.equipments].map((e) => e.eqdescription ?? ''), ...[...k.ploys.strat, ...k.ploys.tac].map((p) => (p as Texts).description ?? ''), ...own];
+    for (const w of texts.flatMap((s) => words(s.replace(/<\/?[a-z][^>]*>|&nbsp;|\[[A-Z]+\]/g, ' ')))) if (!w.endsWith('-') && !known.has(caps(w)) && !OTHER.has(w)) wrong.push(`${k.factionid}-${k.killteamid} ${w}`);
+  }
+  assert.deepEqual([...new Set(wrong)], []);
+});
+
+test('kt21 book: a roster saved before WP-70 keeps its items and shows their corrected names and texts, and nothing is written', () => {
+  const store = frozen();
+  const b = browser(store);
+  const local = visit(b).KTLocal;
+  let seen = 0;
+  for (const [teamId, eq] of [...WORDS5.filter((w) => w[1] === 'item').map((w) => [w[0], w[2]]), ['TAU-CM', 'B']]) {
+    const [factionid, killteamid] = teamId.split('-');
+    const r = store.rosters.find((x) => x.factionid === factionid && x.killteamid === killteamid)!;
+    const record = store.operatives.find((o) => o.rosterid === r.rosterid && String(o.eqids).split(',').includes(eq))!;
+    assert.ok(record, `${teamId} ${eq} is in the frozen store`);
+    const op = [...local.getRoster(r.rosterid)!.operatives].find((o) => o.rosteropid === record.rosteropid)! as unknown as { eqids: string; equipments: OldItem[] };
+    assert.equal(op.eqids, record.eqids);
+    const [shown, data] = [[...op.equipments].find((e) => e.eqid === eq)!, [...whole(teamId).equipments].find((e) => e.eqid === eq)!];
+    assert.deepEqual([shown.eqname, shown.eqdescription], [data.eqname, data.eqdescription]);
+    seen++;
+  }
+  assert.equal(seen, 26);
+  assert.deepEqual(b.written, []);
+});
+
+test('kt21 book: a name drawn for a new model reads Brimstone Horrors (M104), and a saved name stays as it is', () => {
+  const store = frozen();
+  const saved = store.operatives.find((o) => o.fireteamid === 'BH' && o.opid === 'BRIM')!;
+  saved.opname = 'Brimstone Horror';
+  const b = browser(store);
+  const page = visit(b, ['js/names.js']) as ReturnType<typeof visit> & { KTNames: { getName(q: object): string } };
+  const drawn = (opid: string) => page.KTNames.getName({ factionid: 'CHAOS', killteamid: 'DAEM', fireteamid: 'BH', opid });
+  assert.deepEqual([drawn('BRIM'), drawn('BLUE')], ['Brimstone Horrors', 'Blue Horror']);
+  assert.equal([...page.KTLocal.getRoster(saved.rosterid)!.operatives].find((o) => o.rosteropid === saved.rosteropid)!.opname, 'Brimstone Horror');
   assert.deepEqual(b.written, []);
 });

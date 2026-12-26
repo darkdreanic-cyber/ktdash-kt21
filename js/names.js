@@ -251,7 +251,7 @@ function GetName()
 		case "CHAOS|DAEM|BH|BLUE": //Blue Horror
 			return "Blue Horror";
 		case "CHAOS|DAEM|BH|BRIM": //Brimstone Horror
-			return "Brimstone Horror";
+			return "Brimstone Horrors";
 		case "CHAOS|DAEM|BL|BR": //Bloodreaper
 		case "CHAOS|DAEM|BL|FTR": //Bloodletter Fighter
 		case "CHAOS|DAEM|BL|HB": //Bloodletter Horn Bearer
