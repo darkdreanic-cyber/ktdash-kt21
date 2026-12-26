@@ -22,7 +22,7 @@ export const FIRST_GAME: RuleSection[] = [
         key: 'first-turn',
         name: 'A Turning Point',
         text: [
-          '**1.** Ready all operatives and roll for [initiative|phase-initiative].',
+          '**1.** Ready all operatives and roll for [initiative|phase-initiative]. In the first Turning Point don\'t roll: the Attacker decides who goes first.',
           '**2.** Both gain 1 CP, then use [Strategic Ploys|phase-strategy].',
           '**3.** Take turns [activating|phase-firefight] one operative until all have gone.',
         ],
@@ -31,7 +31,7 @@ export const FIRST_GAME: RuleSection[] = [
         key: 'first-activation',
         name: 'Your operative\'s turn',
         text: [
-          'Choose its order, then spend its APL on different [actions].',
+          'Choose its order (in the first Turning Point it keeps the one it was set up with), then spend its APL on different [actions].',
           '[Move|action-move] (1AP): up to its Move.',
           '[Dash|action-dash] (1AP): up to {square|3"}.',
           '[Charge|action-charge] (1AP): Move +{circle|2"} into an enemy, on Engage.',
@@ -74,7 +74,7 @@ export const FIRST_GAME: RuleSection[] = [
         name: 'Fighting',
         text: [
           '**1.** Both roll their melee weapon\'s A in dice against its WS.',
-          '**2.** Attacker first, take turns using one hit: **strike** for damage, or **parry** one of theirs.',
+          '**2.** Attacker first, take turns using one hit: **strike** for damage, or **parry** one of theirs (only a critical hit can parry a critical hit).',
           '**3.** Go on until all are used or one of the two is out.',
         ],
       },
