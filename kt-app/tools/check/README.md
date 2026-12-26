@@ -53,6 +53,9 @@ try {
 } finally { console.log(await browser.close()); }          // the processes it stopped; an error if one is left
 ```
 
+- `page.until()` wants true or false, not an element: end the expression with `!!`.
+- `page.wholePicture()` gives a list of parts, `{ y, png }`: `for (const { y, png } of await page.wholePicture()) writeFileSync(`${out}-${y}.png`, png)`.
+- Give the tools full paths: the shell's folder can have moved between two calls.
 - `click` takes a selector, an expression that begins with `document`, `window` or a list, or a function (which cannot see your script's own variables). It gives back the words of what it hit; nothing given back means "not known": look at the page. A target that never stands still is refused ("it keeps moving"): name the button around it, not a turning icon in it.
 - Text from the page is what the style sheet makes of it: capitals by CSS, as in many headings, come as capitals. Compare without regard to case.
 - Give each download a name of its own. Read a control by its role, not by words on the page.
@@ -72,6 +75,9 @@ node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/in
 Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. `noise` holds two kinds of picture that are not counted as a difference; both are saved, and the progress line says so. Gone when taken again: at most 500 points on the first take, however strong (400 points of full red pass, so look at the saved pictures). `faint: true`: still there after the retakes, but no point differs by more than 1 of 255 and there are at most 500 of them in the whole page; when the first take was stronger, `first` says what it held. There is a tolerance because `main` differs from itself by such faint points. More than 500 points on the first take alone is "picture, the first time only". The names of the offline caches go under `notes` (`cache name`) while there are as many on both sides; another number is a difference. Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
 
 - Take both copies through the same steps at the same window sizes, or their pictures cannot be compared.
+- `index.html` and `rules.html` open the app and store the packs: leave them out of a run that is to show only old pages.
+- Files are saved only for what differs or is noise: when nothing differs, the answer is the proof. It goes page by page, so cut a long list into runs, or ask for ten minutes.
+- A data release changes `importedAt`, which stands in the last line of every Kill Team 2018 and 2024 team page and in Settings. To compare "before" across it: in the **scratch copy** of "before" alone, replace each old `importedAt` text by the new one of the same pack, in `data/index.json`, `data/kt18-battlescribe.json` and `data/kt24-ktdash.json`, and nothing else (each date stands once in its pack and once in the index). Use that copy only for `pages.mjs`, never for `update.mjs`: devices fetch a pack by that date.
 - A long page pictured whole can hold cards the browser has not drawn yet: a page moved by one line then shows a false difference.
 - Opening an old page writes settings of its own: `ktdash21.settings` on the pages that load `js/app.js` (such as `index.html`), `ktdash21.rules.itd` on the old Rules page when it stays the old page (`rules.html?old=1`). Give both copies the same way in.
 - Two different builds without a `cache name` under `notes` are a fault: a returning visitor keeps the old files. `npm run check:sw` and `update.mjs` show it.
@@ -94,7 +100,7 @@ Finger size and contrast, measured on the first side (the branch) and compared w
 ```text
 node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
 ```
-`workerReady(page)` is exported: the wait for the offline worker in a script of your own. A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts.
+A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts. `workerReady(page)` is exported: the wait for the offline worker in a script of your own.
 
 ```text
 npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about three minutes
@@ -133,6 +139,6 @@ The scripts of 23 December did some things in several ways. Chosen here:
 
 - **A private pipe to Edge**, not a debugging port: no port to collide on, and Edge ends with its driver.
 - **A picture point counts unless the drawing made it.** A picture that differs is taken again after opening the page afresh, up to twice; if the two sides then match, or still differ only by 1 of 255 on at most 500 points, it is listed under `noise`, or as a difference of its own kind when the first take held more than 500 points. The one exception to counting every point is for `main`, which differs from itself by such faint points. The pages do not get a fixed clock or fixed random numbers: give `--before` a script for that when a page needs it.
-- **Only Vite's letters in built file names are levelled** (`assets/index-DRgxyD_L.js`), and the address of the tool's own server is taken out of texts and HTML (the two sides are on two ports). Some earlier scripts also levelled times, ids and spaces, which hides real differences.
+- **Only Vite's letters in built file names are levelled** (`assets/index-DRgxyD_L.js`), and the address of the tool's own server is taken out of HTML and error lines, not out of the text (the two sides are on two ports). Some earlier scripts also levelled times, ids and spaces, which hides real differences.
 - **Quiet means** complete, fonts there, no request under way, nothing changing for 0.4 seconds and no "Loading ..." line. When that does not come it is an error, not a guess.
 - **Stored data is read whole**, every database and kind of value, in a script world the page cannot reach. Earlier dumps named the tables they knew.
