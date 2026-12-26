@@ -298,6 +298,12 @@ body:has(dialog[open]) {
 		color: var(--maintext);
 	}
 }
+/* A grey button that is a link takes the site's #eee for links, which is 4.0 on the grey: white is 4.7 */
+@media screen {
+  a.btn-secondary {
+    color: #fff;
+  }
+}
 /* css/rules.css sets the engagement range apart by its id; the app's ids start with rule- */
 #rule-engagement-range {
 	flex-basis: 100%;
