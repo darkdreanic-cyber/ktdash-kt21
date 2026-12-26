@@ -964,15 +964,14 @@
 			</p>
 
 			<div class="m-0 p-0">
-				<div ng-if="myRosters.length > 0" class="row p-0 m-0">
-					<div class="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-0" ng-repeat="myRoster in myRosters | orderBy: 'seq'">
+				<div ng-if="myRosters.length > 0" class="row p-0 m-0 kt-banner-row">
+					<div class="col-12 col-md-6 col-lg-4 col-xl-3 m-0 p-0 kt-banner-col" ng-repeat="myRoster in myRosters | orderBy: 'seq'">
 						<div class="card darkcard m-1 p-0 h-100">
 	<div class="card-body m-0 p-0">
 		
 		<div ng-if="settings['display'] == 'card'" ng-click="showPhoto(myRoster.rostername, rosterPortraitUrl(myRoster.rosterid));">
-			<img id="rosterportrait_{{ myRoster.rosterid }}" class="card-img-top pointer"
+			<img id="rosterportrait_{{ myRoster.rosterid }}" class="card-img-top kt-banner pointer"
 				ng-src="{{ rosterPortraitUrl(myRoster.rosterid) }}"
-				style="max-height: 250px; min-height: 250px; object-position: center top; object-fit: cover;"
 			/>
 			<i class="pointer fas fa-expand-arrows-alt" style="position: absolute; top: 5px; left: 5px;"></i>
 		</div>

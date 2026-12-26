@@ -246,9 +246,14 @@ export function portraitUrl(...choices: (string | undefined)[]): string {
   return path ? `${ROOT}img/portraits/${path.split('/').map(encodeURIComponent).join('/')}` : NO_IMAGE;
 }
 
+/** A faction's or a kill team's picture. Its shape and its largest width are .kt-banner's in ../css/offline.css, the same on every page. */
+export function Banner({ src, className }: { src: string; className?: string }) {
+  return <img className={cx('kt-banner', className)} alt="" loading="lazy" src={src} onError={noImage} />;
+}
+
 /** The picture on top of a faction, kill team or roster card. */
-export function CardImage({ src, height = 270 }: { src: string; height?: number }) {
-  return <img className="card-img-top" alt="" loading="lazy" src={src} onError={noImage} style={{ height, objectPosition: 'center top', objectFit: 'cover' }} />;
+export function CardImage({ src }: { src: string }) {
+  return <Banner className="card-img-top" src={src} />;
 }
 
 /** An operative's picture; tapping it shows it in full. */

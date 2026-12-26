@@ -117,29 +117,24 @@
 
 		<h1 class="orange">{{ faction.factionname }}</h1>
 
-		<div class="row" style="padding: 0 0 0 0; margin: 0 0 0 0;">
-			<div class="col-12 col-sm-5 col-lg-4 center"
-				style="overflow: hidden;
-				background-repeat: no-repeat; background-size: cover;
-				background-position: top;"
-				ng-style="{'background-image': 'url(' + factionPortraitUrl(faction.factionid) + ')'}">
-				<br/><br/><br/><br/>
-				<br/><br/><br/><br/>
+		<div class="kt-banner-beside"><div class="row m-0 p-0">
+			<div class="col-12 col-sm-5 col-lg-4 p-0">
+				<img class="kt-banner noprint" alt="" ng-src="{{ factionPortraitUrl(faction.factionid) }}" />
 			</div>
 			<div class="col-12 col-sm-7 col-lg-8 oswald">
 				<p style="text-align:justify;" ng-bind-html="faction.description"></p>
 			</div>
-		</div>
+		</div></div>
 		<br/><br/>
 
 		<h1>Kill Teams</h1>
 
 		<div>
-			<div class="card-group">
-				<div class="col-12 col-md-6 col-xl-4 col-xxl-3 p-1" ng-repeat="killteam in faction.killteams">
+			<div class="card-group kt-banner-row">
+				<div class="col-12 col-md-6 col-xl-4 col-xxl-3 p-1 kt-banner-col" ng-repeat="killteam in faction.killteams">
 					<div class="card darkcard h-100">
 						<!-- Portrait -->
-						<img class="card-img-top" alt="" ng-src="{{ killteamPortraitUrl(faction.factionid, killteam.killteamid) }}" style="max-height: 270px; min-height: 270px; object-position: center top; object-fit: cover;" />
+						<img class="card-img-top kt-banner" alt="" ng-src="{{ killteamPortraitUrl(faction.factionid, killteam.killteamid) }}" />
 
 						<h2 class="card-title orange text-center">
 							<a class="navloader" href="killteam.html?fa={{ faction.factionid }}&kt={{ killteam.killteamid }}">

@@ -12,7 +12,7 @@ import { OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
 import {
-  Badge, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
+  Badge, Banner, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
 } from '../components/ui.tsx';
 import { equipmentFor, offeredTeams, teamHref, useTeam, useTeams, useTitle } from '../hooks.ts';
 
@@ -78,9 +78,9 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
               {q ? `No kill teams match “${q}”.` : <NotLoaded edition={edition} />}
             </Empty>
           )}
-          <div className="card-group">
+          <div className="card-group kt-banner-row">
             {shown.map(({ faction, teams }) => (
-              <div key={faction.id} className="col-12 col-md-6 col-xl-4 p-1">
+              <div key={faction.id} className="col-12 col-md-6 col-xl-4 p-1 kt-banner-col">
                 <div className="card darkcard h-100">
                   <CardImage src={portraitUrl(faction.portrait, teams[0].team.portrait)} />
                   <h1 className="card-title orange text-center"><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a></h1>
@@ -102,11 +102,13 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
 }
 
 /** Picture left, description right, as at the top of KTDash's faction and kill team pages. */
-function Hero({ portrait, description }: { portrait: string; description?: string }) {
+export function Hero({ portrait, description }: { portrait: string; description?: string }) {
   return (
-    <div className="row m-0 p-0">
-      <div className="col-12 col-sm-5 col-lg-4" style={{ minHeight: 192, background: `url("${portrait}") top / cover no-repeat` }} />
-      <div className="col-12 col-sm-7 col-lg-8">{description && <p className="kt-rules">{description}</p>}</div>
+    <div className="kt-banner-beside">
+      <div className="row m-0 p-0">
+        <div className="col-12 col-sm-5 col-lg-4 p-0"><Banner className="noprint" src={portrait} /></div>
+        <div className="col-12 col-sm-7 col-lg-8">{description && <p className="kt-rules">{description}</p>}</div>
+      </div>
     </div>
   );
 }
@@ -127,9 +129,9 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
       <div className="pt-2"><Hero portrait={portrait} description={faction.description} /></div>
       <br />
       <h1 className="px-2">Kill Teams</h1>
-      <div className="card-group">
+      <div className="card-group kt-banner-row">
         {teams.map(({ packId, team }) => (
-          <div key={`${packId}/${team.id}`} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-1">
+          <div key={`${packId}/${team.id}`} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-1 kt-banner-col">
             <div className="card darkcard h-100">
               <CardImage src={portraitUrl(team.portrait, faction.portrait)} />
               <h2 className="card-title orange text-center"><a href={teamHref(team, packId)}>{team.name}</a>{team.needsReview && <> <Unchecked /></>}</h2>
