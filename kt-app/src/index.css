@@ -1356,7 +1356,7 @@ button.kt-score-open {
 @media screen and (prefers-reduced-motion: no-preference) {
 	.btn, .kt-count > button, .nav-link, .kt-chip, .kt-editions a, .navbar-toggler, .navbar-brand, button.kt-icon, button.kt-tap, .rpop-close,
 	.btn-close, .rtoc-link, .dropdown-item, button.kt-plain, button.kt-paint, button.kt-step, button.kt-score-open, summary, label.pointer,
-	[role="button"], a, a > img.card-img-top, a > .kt-strip, .kt-factions .line-top-light, .card-footer.line-top-light > div,
+	[role="button"], a, a > img.card-img-top, a > .kt-strip, .kt-factions .line-top-light, .card-footer.line-top-light div div,
 	.kt-home .line-top-light {
 		transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out, filter .15s ease-out;
 	}
@@ -1418,6 +1418,10 @@ button.kt-score-open {
 	button.kt-plain.card:active {
 		filter: brightness(1.35);
 		transition: none;
+	}
+	/* A part's card has the ground: its strip of colours stays true */
+	.kt-parts a:active > .kt-strip {
+		filter: none;
 	}
 }
 
