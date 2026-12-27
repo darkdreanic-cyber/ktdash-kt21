@@ -1399,6 +1399,10 @@ button.kt-score-open {
 	button.kt-paint:active .orangetext, label.pointer:active .orangetext {
 		color: var(--white) !important;
 	}
+	/* The small grey words of a row are 4.0 on it */
+	.kt-factions .line-top-light:has(> a:active) .greytext, .kt-home .line-top-light:has(> a:active) .greytext, .kt-parts a:active .greytext {
+		color: var(--white);
+	}
 	/* The row has the ground: the link in it takes none of its own */
 	.kt-factions .line-top-light > a:active, .card-footer.line-top-light div > a:active, .kt-home .line-top-light > a:active {
 		background: none;
