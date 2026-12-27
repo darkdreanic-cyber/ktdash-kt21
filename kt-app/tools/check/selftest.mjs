@@ -16,7 +16,7 @@ import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages, exitCode, level } from './pages.mjs';
-import { compareTakes, pictureDiff } from './picture.mjs';
+import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { diff, dump } from './store.mjs';
@@ -978,6 +978,21 @@ async function driver(folder, at) {
         await one.close();
         await two.close();
       }
+      await browser.closeContext(context);
+    });
+    await check('edge.mjs: a picture of the whole page is as wide as the window, scroll bar or not, and wider when the page is', async () => {
+      const strip = '<div style="position:absolute;right:0;top:0;width:3px;height:900px;background:#f00"></div>';
+      writeFileSync(`${site}/edge-strip.html`, `${PLAIN}<style>body{margin:0;height:3000px;background:#fff}</style>${strip}`);
+      writeFileSync(`${site}/wide.html`, `${PLAIN}<style>body{margin:0}</style><div style="width:1600px;height:3000px">Wide</div>`);
+      const context = await browser.newContext();
+      const taken = async (p, name) => { await p.open(`${server.address}${name}.html`); return decode((await p.wholePicture())[0].png); };
+      const desk = await browser.page({ context, ...readSize('1366x1024') });
+      const seen = await taken(desk, 'edge-strip');
+      const last = (10 * seen.width + seen.width - 1) * seen.step;
+      assert.deepEqual([seen.width, [...seen.points.subarray(last, last + 3)]], [1366, [255, 0, 0]], 'the right edge is not in the picture');
+      assert.equal((await taken(desk, 'wide')).width, 1600);
+      assert.equal((await taken(await browser.page({ context, ...readSize('390x844') }), 'edge-strip')).width, 390);
+      assert((await taken(await browser.page({ context }), 'edge-strip')).width > 0, 'a page opened without a size gave no picture');
       await browser.closeContext(context);
     });
     await check('edge.mjs: a request held back, one failed, a feature taken away, a slow processor', async () => {
