@@ -209,7 +209,7 @@ button.kt-chip:disabled {
 		color: var(--white);
 		box-shadow: 0 0 0 1px var(--maincolor);
 	}
-	.form-control::placeholder {
+	.form-control::placeholder, .form-select::placeholder {
 		color: var(--greytext);
 	}
 	.form-control:disabled, .form-select:disabled {
