@@ -606,11 +606,15 @@ export class Page {
     return Buffer.from(data, 'base64');
   }
 
-  /** Pictures of the whole page from top to end, in parts of at most 4000 points high. */
+  /**
+   * Pictures of the whole page from top to end, in parts of at most 4000 points high. At least as wide as the window: the
+   * page's own width leaves out the scroll bar, which goes while the picture is taken, and the page is then laid out wider.
+   */
   async wholePicture() {
     const { cssContentSize: { width, height } } = await this.send('Page.getLayoutMetrics');
+    const wide = Math.max(Math.ceil(width), this.width ?? 0);
     const parts = [];
-    for (let y = 0; y < height; y += 4000) parts.push({ y, png: await this.picture({ x: 0, y, width: Math.ceil(width), height: Math.min(4000, Math.ceil(height) - y) }) });
+    for (let y = 0; y < height; y += 4000) parts.push({ y, png: await this.picture({ x: 0, y, width: wide, height: Math.min(4000, Math.ceil(height) - y) }) });
     if (!parts.length) throw new Error(`${this.address} has no height: no picture could be taken`);
     return parts;
   }

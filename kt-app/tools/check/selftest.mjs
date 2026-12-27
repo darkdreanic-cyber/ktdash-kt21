@@ -16,10 +16,10 @@ import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages, exitCode, level } from './pages.mjs';
-import { compareTakes, pictureDiff } from './picture.mjs';
+import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
-import { diff, dump } from './store.mjs';
+import { cacheNames, diff, dump } from './store.mjs';
 import { measureTargets } from './targets.mjs';
 import { updatePhone, whatIsWrong } from './update.mjs';
 
@@ -329,6 +329,9 @@ async function plainTools(folder, at) {
     assert.match(judge([png(), tall, tall], [png(), png(), png()]).change.size, /8x9 against 8x8/);
     assert.match(judge([png(), png(), png()], [png(), tall, tall]).change.size, /8x8 against 8x9/);
     assert.deepEqual(keys(judge([tall, two(X, X), two(Y, Y)], [two(Y, Y), two(X, X), two(X, X)])), ['seen']);
+    // The same when the older build's first take was one step off the newer one's colour: the rule of 40 does not ask for exactly that colour
+    const near = judge([one(0xdc1414), one(X), one(X)], [one(0xdd1414), one(0xdd1414), one(0xdd1414)]);
+    assert.deepEqual([keys(near), near.change.points, near.change.most], [['change'], 1, 189]);
     const at = (red) => judge([one(X + red * 0x10000), one(X), one(X)], [one(X + red * 0x10000), one(X + red * 0x10000), one(X + red * 0x10000)]);
     assert.deepEqual([keys(at(40)), keys(at(41))], [['seen'], ['change']]);
   });
@@ -349,6 +352,37 @@ async function plainTools(folder, at) {
     const hidden = diff(a, later, { ignore: ['indexedDB/*/rows/*/at', 'indexedDB/**/nothing', 'local'] });
     assert.deepEqual([hidden.differences.map((d) => d.path), hidden.ignored.map((d) => d.path), hidden.unused], [['indexedDB/d/rows/1/n'], ['indexedDB/d/rows/1/at'], ['indexedDB/**/nothing', 'local']]);
     return 'text that holds JSON, a new and a lost key, a longer list, two ignored paths';
+  });
+
+  await check('store.mjs: a renamed offline cache is a note, another number of caches a difference', () => {
+    const data = (caches, name = 'Kasrkin') => ({ name, caches });
+    const told = (b) => { const a = data(['x-1']); const r = cacheNames(a, b, diff(a, b).differences); return [r.differences.map((d) => d.path), r.notes]; };
+    const note = { kind: 'cache name', a: ['x-1'], b: ['x-2'] };
+    assert.deepEqual(told(data(['x-1'])), [[], []]);
+    assert.deepEqual(told(data(['x-2'])), [[], [note]]);
+    assert.deepEqual(told(data(['x-1', 'y'])), [['caches/1'], []]);
+    assert.deepEqual(told(data(['x-2'], 'Kommandos')), [['name'], [note]]);
+    // The site's two caches: a release renames "ktdash21-", the pictures a visitor saved are in "ktdash-media-", which must keep its name
+    const site = (caches, cookie = 's=1') => ({ caches, cookies: [cookie] });
+    const both = (a, b) => { const r = cacheNames(a, b, diff(a, b).differences); return [r.differences.map((d) => d.path), r.notes.length]; };
+    const live = site(['ktdash-media-v1', 'ktdash21-aaa']);
+    assert.deepEqual(both(live, site(['ktdash-media-v1', 'ktdash21-bbb'])), [[], 1], 'an ordinary release');
+    assert.deepEqual(both(live, site(['ktdash-media-v2', 'ktdash21-aaa'])), [['caches/0'], 0], 'the picture cache renamed');
+    assert.deepEqual(both(live, site(['extra', 'ktdash21-aaa'])), [['caches/0'], 0], 'the picture cache lost, another gained');
+    assert.deepEqual(both(live, site(['ktdash-media-v2', 'ktdash21-bbb'])), [['caches/0', 'caches/1'], 0], 'the picture cache renamed beside a release');
+    assert.deepEqual(both(live, site(['ktdash-media-v1', 'ktdash21-bbb'], 's=2')), [['cookies/0'], 1], 'a changed cookie beside a release');
+  });
+
+  await check('pages.mjs --ignore takes the path of one data pack and nothing else', async () => {
+    const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
+    const asked = (path) => command('pages', one, two, '--at', 'index.html', '--size', '390x844', '--ignore', path, '--scratch', folder);
+    for (const path of ['**', 'caches', 'localStorage/settings', 'cookies/0', 'indexedDB/kt-app', 'indexedDB/kt-app/tables/packs', 'indexedDB/kt-app/tables/packs/rows/*', 'indexedDB/kt-app/tables/rosters/rows/r1', 'indexedDB/ktdash21/tables/portraits/rows/x', 'indexedDB/*/tables/packs/rows/kt18-battlescribe', 'indexedDB/kt-app/tables/packs/rows/kt18*']) {
+      const r = await asked(path);
+      assert.deepEqual([r.code, /is too wide/.test(r.answer.error)], [2, true], `${path}: ${r.answer.error}`);
+    }
+    // A right path gets as far as the folders, which are not there
+    const r = await asked('indexedDB/kt-app/tables/packs/rows/kt18-battlescribe');
+    assert.deepEqual([r.code, /There is no folder/.test(r.answer.error)], [2, true], r.answer.error);
   });
 
   await check('edge.mjs knows a signed-in profile, and does not know one it cannot read', () => {
@@ -624,7 +658,7 @@ async function pages(folder, at) {
     const plants = [
       ['one word', { 'index.html': ['Seven', 'Eight'] }, ['text: index.html', 'html: index.html', 'picture: index.html'], (r) => assert.match(r.differences[0].b, /Eight operatives/)],
       ['one attribute nobody sees', { 'index.html': ['"plain"', '"plane"'] }, ['html: index.html'], (r) => assert.match(r.differences[0].b, /data-kind="plane"/)],
-      ['one point in a colour one step away, as faint noise', { 'app/style.css': ['#204060', '#204061'] }, [], (r) => { assert.deepEqual([r.noise.length, r.noise[0].faint, r.noise[0].points, exitCode(r)], [1, true, 1, 0]); assert.match(r.noise[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/); }],
+      ['one point in a colour one step away, as faint noise', { 'app/style.css': ['#204060', '#204061'] }, [], (r) => { assert.deepEqual([r.noise.length, r.noise[0].faint, r.noise[0].points, exitCode(r)], [1, true, 1, 0]); assert.match(r.noise[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/); assert.deepEqual([r.noise[0].most, r.noise[0].beside], [1, undefined]); }],
       ['500 points in a colour one step away, as faint noise', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(250, 2, 'top: 400px')} }`] }, [], (r) => assert.deepEqual([r.noise.map((n) => [n.faint, n.points]), exitCode(r)], [[[true, 500]], 0])],
       ['one point in a colour two steps away', { 'app/style.css': ['#204060', '#204062'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to 2 of 255/)],
       ['501 points in a colour one step away', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(167, 3, 'top: 400px')} }`] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /501 points differ in the box [\d,]+, by up to 1 of 255/)],
@@ -653,6 +687,25 @@ async function pages(folder, at) {
       assert.deepEqual([kinds(r), r.errors], [expected, []]);
       more?.(r);
       return expected.join('; ');
+    });
+    await check('pages.mjs --ignore leaves one data pack out of the exit code, says what it hid, and still names a missing pack', async () => {
+      const script = 'app/assets/index-AAAA_aaa.js';
+      const packs = SITE[script].replaceAll("'rosters'", "'packs'");
+      const path = 'indexedDB/fixture/tables/packs/rows/r1';
+      const run2 = (b) => compare({ [script]: b }, { a: build(`${at}/pages/a${++n}`, { [script]: packs }), ignore: [path] });
+      const r = await run2(packs.replace("'large'", "'small'").replace('points: 7', 'points: 8'));
+      assert.deepEqual([kinds(r), r.errors], [['stored data: localStorage/settings/size'], []]);
+      assert.deepEqual(r.notes.map((x) => [x.kind, x.paths, x.values, x.such, x.unused, x.file]), [['left out by --ignore', [path], 1, [`${path}/points`], [], 'ignored.json']]);
+      assert.equal(JSON.parse(readFileSync(`${r.folder}/ignored.json`, 'utf8')).length, 1);
+      const gone = packs.replace("t.objectStore('packs').put({ id: 'r1', name: 'Kasrkin', points: 7 });", '');
+      assert.notEqual(gone, packs);
+      const missing = await run2(gone);
+      assert.deepEqual([kinds(missing), missing.notes.map((x) => [x.values, x.unused, x.file])], [[`stored data: ${path}`], [[0, [path], undefined]]]);
+    });
+    await check('pages.mjs: a renamed picture cache is a difference', async () => {
+      const media = (name) => ({ 'sw.js': ['.then(() => clients.claim())', `.then(() => caches.open('${name}')).then(() => clients.claim())`] });
+      const r = await compare(media('ktdash-media-v2'), { a: build(`${at}/pages/a${++n}`, media('ktdash-media-v1')) });
+      assert.deepEqual([kinds(r), r.notes, r.errors], [['cache name: caches/1'], [], []]);
     });
     await check('pages.mjs levels the letters in the names of built files, and nothing else', async () => {
       assert.equal(level('src="/app/assets/index-DRgxyD_L.js" assets/a-12345678.css'), 'src="/app/assets/index-*.js" assets/a-*.css');
@@ -727,6 +780,12 @@ async function pages(folder, at) {
       assert.deepEqual([kinds(r), r.noise.length, r.noise[0].faint, r.noise[0].points, r.noise[0].most, exitCode(r)], [[], 1, undefined, 21000, 12, 0]);
       assert.match(lines.join('\n'), /: drawing noise \(21000 points by up to 12 of 255, drawn both ways by the older build\)/);
       assert(existsSync(`${r.folder}/${r.noise[0].a}`), 'the picture was not saved');
+    });
+    await check('pages.mjs: a faint entry tells the strongest noise of its page', async () => {
+      const { r, lines } = await noised(both({ 'app/style.css': ['#204060', '#204061'] }));
+      assert.deepEqual([kinds(r), r.noise.length, r.noise[0].faint, r.noise[0].points, r.noise[0].most, exitCode(r)], [[], 1, true, 1, 12, 0]);
+      assert.match(r.noise[0].beside, /: 21000 points differ in the box [\d,]+, by up to 12 of 255/);
+      assert.match(lines.join('\n'), /faint drawing noise \(1 points by 1 of 255, still there when taken again\); beside it noise by up to 12 of 255/);
     });
     await check('pages.mjs: noise that only a second look at the older build explains', async () => {
       // The older build draws X on its first five visits (three takes and the first visit of each of the control's two pages) and
@@ -853,6 +912,17 @@ async function pages(folder, at) {
         assert(asked.includes('/done.txt') && asked.indexOf('/done.txt') < asked.indexOf('/index.html'), `the next address came before a was done: ${asked.join(' ')}`);
       } finally { await one.close(); await two.close(); }
     });
+    await check('pages.mjs: a page that says "not found" on both sides was not looked at', async () => {
+      for (const what of ['Kill team', 'Faction']) {
+        const said = { 'two.html': ['<p>Second page.</p>', `<p>Second page.</p><p>${what} not found. <a href="index.html">Show all factions.</a></p>`] };
+        const { r, lines } = await noised([said, said], { at: ['two.html'] });
+        assert.deepEqual([kinds(r), r.errors.map((e) => e.error), exitCode(r)], [[], [`the page says "${what} not found. Show all factions." on both sides: is the address right?`], 2]);
+        const line = lines.find((l) => l.startsWith('two.html at 390x844'));
+        assert(/ERROR the page says/.test(line) && !/no difference/.test(line), line);
+        const { r: one } = await noised([{}, said], { at: ['two.html'] });
+        assert.deepEqual([one.errors, exitCode(one)], [[], 1]);
+      }
+    });
     await check('pages.mjs: what it could not look at is an error, never "no difference"', async () => {
       const quiet = { timeout: 5000 };
       const only = async (changes, words, options) => { const r = await compare(changes, options); assert.equal(r.complete, false); assert.match(r.errors[0].error, words); };
@@ -977,6 +1047,21 @@ async function driver(folder, at) {
       }
       await browser.closeContext(context);
     });
+    await check('edge.mjs: a picture of the whole page is as wide as the window, scroll bar or not, and wider when the page is', async () => {
+      const strip = '<div style="position:absolute;right:0;top:0;width:3px;height:900px;background:#f00"></div>';
+      writeFileSync(`${site}/edge-strip.html`, `${PLAIN}<style>body{margin:0;height:3000px;background:#fff}</style>${strip}`);
+      writeFileSync(`${site}/wide.html`, `${PLAIN}<style>body{margin:0}</style><div style="width:1600px;height:3000px">Wide</div>`);
+      const context = await browser.newContext();
+      const taken = async (p, name) => { await p.open(`${server.address}${name}.html`); return decode((await p.wholePicture())[0].png); };
+      const desk = await browser.page({ context, ...readSize('1366x1024') });
+      const seen = await taken(desk, 'edge-strip');
+      const last = (10 * seen.width + seen.width - 1) * seen.step;
+      assert.deepEqual([seen.width, [...seen.points.subarray(last, last + 3)]], [1366, [255, 0, 0]], 'the right edge is not in the picture');
+      assert.equal((await taken(desk, 'wide')).width, 1600);
+      assert.equal((await taken(await browser.page({ context, ...readSize('390x844') }), 'edge-strip')).width, 390);
+      assert((await taken(await browser.page({ context }), 'edge-strip')).width > 0, 'a page opened without a size gave no picture');
+      await browser.closeContext(context);
+    });
     await check('edge.mjs: a request held back, one failed, a feature taken away, a slow processor', async () => {
       // The offline worker has the files by now: past it, or nothing would be asked for
       await page.bypassWorker();
@@ -1071,6 +1156,21 @@ async function driver(folder, at) {
 async function update(folder, at) {
   const first = build(`${at}/update/a`);
   const next = { 'index.html': ['First page', 'First page, new'], 'sw.js': ['fixture-1', 'fixture-2'] };
+  await check('kt18-game.js and kt24-game.js make a roster and a running game on the built app, and a team that does not exist is not looked at', async () => {
+    const server = await serve(join(HERE, '..', '..', '..'), 5810, { next: true });
+    try {
+      for (const edition of ['kt18', 'kt24']) {
+        const mend = `The app's words or buttons have changed: mend ${edition}-game.js`;
+        const file = `${at}/update/game-${edition}.json`;
+        const r = await command('store', 'dump', `${server.address}app/index.html#${edition}/${edition === 'kt18' ? 'rules' : 'rosters'}`, '--out', file, '--script', join(HERE, `${edition}-game.js`), '--scratch', folder);
+        assert.equal(r.code, 0, `${mend} (${r.answer.error})`);
+        const { tables } = JSON.parse(readFileSync(file, 'utf8')).indexedDB['kt-app'];
+        for (const table of ['rosters', 'matches']) assert.deepEqual(Object.values(tables[table].rows).map((row) => row.edition), [edition], `${mend} (the table ${table})`);
+      }
+      const r = await comparePages({ a: server.address, b: server.address, at: ['app/index.html#kt24/team/NO-SUCH-TEAM'], sizes: ['390x844'], out: 'selftest-update', scratch: folder });
+      assert.match(r.errors[0]?.error ?? 'no error', /^the page says "Kill team not found\. Show all factions\." on both sides/, "The app's words have changed: mend the sentence in pages.mjs");
+    } finally { await server.close(); }
+  });
   await check('update.mjs: an update that keeps the data: first load old, second load new, no difference', async () => {
     const r = await updatePhone({ first, second: build(`${at}/update/b`, next), at: 'index.html', script: "localStorage.setItem('mine', 'kept')", port: 5780, out: 'selftest-update', scratch: folder });
     assert.deepEqual(r.loads.map((l) => l.build), ['first', 'first', 'second']);
@@ -1354,6 +1454,16 @@ async function commands(folder, at) {
       writeFileSync(changed, readFileSync(file, 'utf8').replace('Kasrkin', 'Kommandos'));
       assert.equal((await command('store', 'diff', file, file)).code, 0);
       assert.equal((await command('store', 'diff', file, changed)).code, 1);
+      // The offline cache: renamed is a note, one more is a difference, and a changed row is still named beside the note
+      const data = JSON.parse(readFileSync(file, 'utf8'));
+      const against = async (name, caches, text = JSON.stringify(data)) => {
+        writeFileSync(`${at}/commands/${name}.json`, JSON.stringify({ ...JSON.parse(text), caches }));
+        const r = await command('store', 'diff', file, `${at}/commands/${name}.json`);
+        return [r.code, r.answer.differences.map((d) => d.path), (r.answer.notes ?? []).map((n) => n.kind)];
+      };
+      assert.deepEqual(await against('renamed', ['fixture-2']), [0, [], ['cache name']]);
+      assert.deepEqual(await against('more', ['fixture-1', 'other']), [1, ['caches/1'], []]);
+      assert.deepEqual(await against('both', ['fixture-2'], readFileSync(changed, 'utf8')), [1, ['indexedDB/fixture/tables/rosters/rows/r1/name'], ['cache name']]);
     } finally { await server.close(); }
   });
 }

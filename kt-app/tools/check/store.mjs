@@ -125,13 +125,27 @@ export function diff(a, b, { ignore = [] } = {}) {
   return { compared, differences, ignored, unused: rules.filter((r) => !r.used).map((r) => r.path) };
 }
 
+/**
+ * A release renames the cache of the site's files. With as many caches on both sides that is a note, no difference; with another number
+ * the differences stay. So do they when the caches of saved pictures ("ktdash-media-") are not named alike: sw.js throws every other one
+ * away, and the visitor's pictures with it.
+ */
+export function cacheNames(a, b, differences) {
+  const [x, y] = [a.caches ?? [], b.caches ?? []];
+  const pictures = (names) => names.filter((n) => n.startsWith('ktdash-media-')).join('\n');
+  if (x.length !== y.length || pictures(x) !== pictures(y) || x.join('\n') === y.join('\n')) return { differences, notes: [] };
+  return { differences: differences.filter((d) => !d.path.startsWith('caches/')), notes: [{ kind: 'cache name', a: x, b: y }] };
+}
+
 await cli(import.meta, async (args) => {
   const { values, positionals: [what, one, two] } = parseArgs({ args, allowPositionals: true, options: { out: { type: 'string' }, script: { type: 'string' }, ignore: { type: 'string', multiple: true }, ...LIMIT_OPTIONS } });
   if (what === 'diff' && one && two) {
     const [a, b] = [one, two].map((file) => JSON.parse(readFileSync(file, 'utf8')));
     for (const [data, file] of [[a, one], [b, two]]) if (!data.localStorage || !data.indexedDB) throw new Error(`${file} is not a dump of this tool`);
-    const answer = diff(a, b, values);
+    const found = diff(a, b, values);
+    const answer = { ...found, ...cacheNames(a, b, found.differences) };
     for (const d of answer.differences) say(`${d.path}\n  a: ${d.a}\n  b: ${d.b}`);
+    for (const n of answer.notes) say(`The offline cache was renamed, which is no difference: ${n.a.join(', ')} is now ${n.b.join(', ')}`);
     return { tool: 'store', a: count(a), b: count(b), ...answer, code: answer.differences.length ? 1 : 0 };
   }
   if (what !== 'dump' || !one || !values.out) throw new Error('node store.mjs dump <address> --out <file.json>, or node store.mjs diff <a.json> <b.json>');
