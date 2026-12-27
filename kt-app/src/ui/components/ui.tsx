@@ -1,6 +1,7 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { boldParts } from '../../core/text.ts';
+import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
@@ -197,17 +198,25 @@ export function Modal(props: { title: ReactNode; icon?: string; sub?: ReactNode;
   );
 }
 
+/** Puts a kill team's colour on everything in an element. Under names of its own: .kt-accent in index.css makes them the page's colours, on the screen only. */
+export function accentProps(accent: Accent | undefined): { className?: string; style?: CSSProperties } {
+  return accent ? { className: 'kt-accent', style: { '--team-colour': accent.colour, '--team-ink': accent.ink } as CSSProperties } : {};
+}
+
 /** Shows what `showPopup` in the app store was given: a rule, or a picture. */
 export function PopupHost() {
   const popup = useApp((s) => s.popup);
   const showPopup = useApp((s) => s.showPopup);
+  const accent = useApp((s) => s.accent);
   if (!popup) return null;
   return (
-    <Modal title={popup.title} icon={popup.image ? 'camera' : 'far question-circle'} wide={!!popup.image} flush={!!popup.image} onClose={() => showPopup(null)}>
-      {popup.image
-        ? <img src={popup.image} alt={popup.title} width="100%" onError={noImage} />
-        : typeof popup.body === 'string' ? <RulesText text={popup.body} /> : popup.body}
-    </Modal>
+    <div {...accentProps(accent)}>
+      <Modal title={popup.title} icon={popup.image ? 'camera' : 'far question-circle'} wide={!!popup.image} flush={!!popup.image} onClose={() => showPopup(null)}>
+        {popup.image
+          ? <img src={popup.image} alt={popup.title} width="100%" onError={noImage} />
+          : typeof popup.body === 'string' ? <RulesText text={popup.body} /> : popup.body}
+      </Modal>
+    </div>
   );
 }
 

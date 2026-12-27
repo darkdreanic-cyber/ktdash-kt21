@@ -1,7 +1,8 @@
 /* Only what KTDash's own stylesheets (linked in index.html) don't have. */
 
 /* KTDash styles its title bars as children of <body> */
-#root > h1.orange, #root > .orange.container-fluid {
+#root > h1.orange, #root > .orange.container-fluid,
+#root > :where(.kt-team) > h1.orange, #root > :where(.kt-team) > .orange.container-fluid {
 	margin: 0;
 	padding: 0 0.5rem;
 }
@@ -173,6 +174,14 @@ body:has(dialog[open]) {
 		inset: 0;
 		background-image: var(--kt-noise);
 		opacity: 0.4;
+	}
+}
+/* A kill team with a colour of its own (data/teamAccents.ts), on its pages and in the popups they open. Not in print, which keeps its orange */
+@media screen {
+	.kt-accent {
+		--maincolor: var(--team-colour);
+		--maintext: var(--team-colour);
+		--blacktext: var(--team-ink);
 	}
 }
 /* Asked for more contrast: the flat colour alone */

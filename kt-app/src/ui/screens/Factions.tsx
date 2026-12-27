@@ -12,7 +12,7 @@ import { routeHref } from '../../store/route.ts';
 import { OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
-import { Backdrop } from '../components/TeamPage.tsx';
+import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
   Badge, Banner, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
 } from '../components/ui.tsx';
@@ -195,7 +195,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const tab = tabs.some((t) => t.value === picked) ? picked : 'operatives';
   const portrait = portraitUrl(team.portrait, faction?.portrait);
   return (
-    <>
+    <TeamPage edition={edition} teamId={id}>
       <Backdrop portraits={[team.portrait, faction?.portrait]} />
       <TitleBar>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
       <OldPageLink />
@@ -226,7 +226,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
       {tab === 'tacops' && <Columns>{(team.tacOps ?? []).map((t) => <RuleEntry key={t.id} name={t.name} right={<em>{t.archetype}</em>} text={t.text} />)}</Columns>}
       <p className="small greytext p-2 m-0">Source: <SourceLink source={pack.source} />{edits && <> · imported {pack.source.importedAt.slice(0, 10)}</>}</p>
       {edits && editing && <OperativeEditor edition={edition} packId={pack.id} teamId={team.id} op={editing} onClose={() => setEditing(null)} />}
-    </>
+    </TeamPage>
   );
 }
 
