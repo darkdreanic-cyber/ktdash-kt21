@@ -21,6 +21,7 @@ import { usePlayerName, useSettings } from '../../store/settings.ts';
 import { Calculator } from '../components/Calculator.tsx';
 import { OpCard, OpGrid, cardNames } from '../components/Datacard.tsx';
 import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
+import { Backdrop } from '../components/TeamPage.tsx';
 import { teamKey } from '../components/UnitPicker.tsx';
 import {
   Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, cx, type MenuItem, type TabOption,
@@ -222,8 +223,10 @@ function Tracker({ match }: { match: MatchState }) {
   const tab = tabs.some((t) => t.value === picked) ? picked : 'ops';
   const column = 'col-4 center';
   const cpWaiting = match.edition === 'kt24' && kt24CpWaiting(match);
+  const settings = useSettings(match.edition);
   return (
     <>
+      {settings.portraits && <Backdrop portraits={[team?.portrait, pack?.factions.find((f) => f.id === team?.factionId)?.portrait]} />}
       <Tabs<string>
         label="Side" value={String(side)} onChange={(v) => setSide(Number(v) as Side)}
         options={match.sides.map((x, i) => ({

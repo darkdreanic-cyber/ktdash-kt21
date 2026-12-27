@@ -12,6 +12,7 @@ import { routeHref } from '../../store/route.ts';
 import { OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
+import { Backdrop } from '../components/TeamPage.tsx';
 import {
   Badge, Banner, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
 } from '../components/ui.tsx';
@@ -195,7 +196,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const portrait = portraitUrl(team.portrait, faction?.portrait);
   return (
     <>
-      <div className="kt-backdrop noprint" style={{ backgroundImage: `url("${portrait}")` }} />
+      <Backdrop portraits={[team.portrait, faction?.portrait]} />
       <TitleBar>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
       <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={team.description} /></div>

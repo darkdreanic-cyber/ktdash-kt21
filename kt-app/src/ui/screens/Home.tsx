@@ -61,7 +61,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
     <>
       <div
         className="m-0 p-0"
-        style={{ background: `linear-gradient(rgba(32, 32, 32, 0.5), rgba(32, 32, 32, 0.75), rgba(32, 32, 32, 1)), url("${ROOT}img/homesplash_5.jpg") center / cover` }}
+        style={{ background: `linear-gradient(rgba(32, 32, 32, 0.5), rgba(32, 32, 32, 0.75), var(--blackbg)), url("${ROOT}img/homesplash_5.jpg") center / cover` }}
       >
         <br />
         <h1 className="m-0 p-0 text-center" style={{ fontSize: 64 }}>KTDash</h1>
