@@ -100,7 +100,6 @@ button.kt-chip:disabled {
 	.btn,
 	label.pointer,
 	.dropdown-item,
-	.navbar-nav .nav-link,
 	table.line-top-light tbody td:first-child, /* a weapon in a card's table */
 	[role="tablist"][aria-label="Side"] .nav-link, /* the players' names over a game */
 	.orange.container-fluid > .d-flex + div, /* the line under an orange title */
@@ -114,22 +113,6 @@ button.kt-chip:disabled {
 	/* What stands after a weapon's name is reading text */
 	table.line-top-light tbody td:first-child :is(em, .kt-oneline) {
 		font-weight: 400;
-	}
-}
-
-/* The menu bar as a row, at its narrowest: with the phone's text set larger the entries go onto a second line, not off the screen */
-@media screen and (min-width: 992px) and (max-width: 1199.98px) {
-	.navbar-expand-lg .navbar-collapse {
-		min-width: 0;
-	}
-	.navbar-expand-lg .navbar-nav {
-		flex-wrap: wrap;
-	}
-	/* At the usual size the nine entries of Kill Team 2021 stay on one line */
-	.navbar-expand-lg .navbar-nav .nav-link {
-		font-weight: 400;
-		padding-left: .125rem;
-		padding-right: .125rem;
 	}
 }
 
@@ -380,6 +363,86 @@ button.kt-chip:disabled {
 		flex: none; /* Or a long title makes it narrower */
 		width: 44px;
 		height: 44px;
+	}
+}
+
+/* Menus and lists over the page. Base UI draws them at the end of <body>: so they lie over everything in #root, whatever its z-index */
+#root {
+	isolation: isolate;
+}
+body {
+	position: relative;
+}
+.kt-layer {
+	z-index: 1060;
+}
+.kt-list {
+	box-sizing: border-box;
+	min-width: min(13.75rem, var(--available-width));
+	max-width: var(--available-width);
+	max-height: var(--available-height);
+	padding: 4px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 1px solid #8a8a8c;
+	border-radius: 4px;
+	outline: 0;
+	background: #202022;
+	color: var(--white);
+	font-size: 1rem;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.67);
+}
+.kt-entry {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: max(44px, 2.75rem);
+	padding: 4px 12px;
+	border-radius: 3px;
+	color: var(--white);
+	font-weight: 500;
+	line-height: 1.3;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.kt-entry > .fa-fw {
+	flex: none;
+}
+a.kt-entry:hover {
+	color: var(--white);
+}
+/* Under the mouse, or reached with the arrow keys: those also get the ring, inside the entry, for the list cuts off what stands out */
+.kt-entry[data-highlighted] {
+	background: #303032;
+}
+.kt-entry:focus {
+	outline: 0;
+}
+.kt-entry:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: -2px;
+}
+/* The page you are on */
+.kt-entry[aria-current] {
+	box-shadow: inset 4px 0 var(--maincolor);
+}
+.kt-entry[data-disabled] {
+	background: none;
+	color: var(--greytext);
+	cursor: default;
+}
+
+/* The three lines: at every width the only way to the sections, so they are white in a clear edge, and 44px. As on Maps and About & Help */
+@media screen {
+	.navbar > .navbar-toggler {
+		min-width: 44px;
+		min-height: 44px;
+		border-color: #8a8a8c;
+		color: var(--white);
 	}
 }
 
@@ -1384,7 +1447,7 @@ button.kt-score-open {
    theirs above. Last in the file, so that it wins over the chosen chip, tab and edition */
 @media screen and (prefers-reduced-motion: no-preference) {
 	.btn, .kt-count > button, .nav-link, .kt-chip, .kt-editions a, .navbar-toggler, .navbar-brand, button.kt-icon, button.kt-tap, .rpop-close,
-	.btn-close, .rtoc-link, .dropdown-item, button.kt-plain, button.kt-paint, button.kt-step, button.kt-score-open, summary, label.pointer,
+	.btn-close, .rtoc-link, .dropdown-item, .kt-entry, button.kt-plain, button.kt-paint, button.kt-step, button.kt-score-open, summary, label.pointer,
 	[role="button"], a, a > img.card-img-top, a > .kt-strip, .kt-factions .line-top-light, .card-footer.line-top-light div div,
 	.kt-home .line-top-light {
 		transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out, filter .15s ease-out;
@@ -1392,7 +1455,7 @@ button.kt-score-open {
 }
 @media screen {
 	/* A word in a sentence: the team's colour at 35%, made as the flat colour with 65% of the ground laid over it */
-	a:not(.btn, .nav-link, .dropdown-item, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
+	a:not(.btn, .nav-link, .dropdown-item, .kt-entry, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
 	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .col-6 > button.kt-plain:active,
 	.navbar-brand:active {
 		background-color: var(--maincolor);
@@ -1416,7 +1479,7 @@ button.kt-score-open {
 		transition: none;
 	}
 	/* Wide dark rows, over their whole width. Orange words on this grey are 3.3: they turn white */
-	.dropdown-menu .dropdown-item:active:not(:disabled):not(.disabled), .navbar-dark .navbar-nav .nav-link:active, button.kt-score-open:active,
+	.dropdown-menu .dropdown-item:active:not(:disabled):not(.disabled), .kt-entry:active:not([data-disabled]), button.kt-score-open:active,
 	button.kt-plain.flex-grow-1:active, h1 > button.kt-plain:active, h2 > button.kt-plain:active, h6 > button.kt-plain[aria-expanded]:active,
 	summary:active, button.kt-step:active,
 	button.kt-paint:active:not(:disabled), label.pointer:active, .kt-parts a:active, .kt-factions .line-top-light:has(> a:active),

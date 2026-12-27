@@ -1,10 +1,12 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
+import { steady } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -56,56 +58,44 @@ export interface MenuItem {
   onClick?: () => void;
   href?: string;
   disabled?: boolean;
+  /** Shown when the pointer rests on the entry. */
+  title?: string;
+  /** The page you are on. */
+  here?: boolean;
+}
+
+/** Room between a menu or list and the edge of the window, in px. */
+const EDGE = 8;
+
+/** A button and the menu it opens over the page. The page neither moves nor takes a tap while it is open. */
+export function MenuButton(props: { items: MenuItem[]; label: string; icon: string; className: string; accent?: Accent }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [onOpenChange] = useState(() => steady());
+  const outer = accentProps(props.accent);
+  return (
+    <BaseMenu.Root onOpenChange={onOpenChange}>
+      <BaseMenu.Trigger ref={button} className={props.className} aria-label={props.label} title={props.label}><Icon name={props.icon} /></BaseMenu.Trigger>
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner {...outer} className={cx('kt-layer noprint', outer.className)} align="end" sideOffset={4} collisionPadding={EDGE}>
+          <BaseMenu.Popup className="kt-list">
+            {props.items.map((i) => {
+              const body = <><Icon name={i.icon} /> <span>{i.label}</span></>;
+              return i.href
+                ? <BaseMenu.LinkItem key={i.label} className="kt-entry" href={i.href} title={i.title} aria-current={i.here ? 'page' : undefined} closeOnClick>{body}</BaseMenu.LinkItem>
+                // The focus goes back to the button first: a pop-up that the entry opens gives it back to there
+                : <BaseMenu.Item key={i.label} className="kt-entry" title={i.title} disabled={i.disabled} onClick={() => { button.current?.focus({ preventScroll: true }); i.onClick?.(); }}>{body}</BaseMenu.Item>;
+            })}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.Root>
+  );
 }
 
 /** KTDash's "..." menu. */
 export function Menu({ items, label }: { items: MenuItem[]; label: string }) {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('focusin', outside);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('focusin', outside);
-    };
-  }, [open]);
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!open) return;
-    const all = [...(root.current?.querySelectorAll<HTMLElement>('.dropdown-item:not(:disabled)') ?? [])];
-    const at = all.indexOf(document.activeElement as HTMLElement);
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      setOpen(false);
-      root.current?.querySelector('button')?.focus();
-    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      all[(at + (e.key === 'ArrowDown' ? 1 : all.length - (at < 0 ? 0 : 1))) % all.length]?.focus();
-    }
-  };
-  return (
-    <div className="btn-group" ref={root} onKeyDown={onKeyDown}>
-      <button type="button" className="kt-plain kt-tap kt-icon" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="ellipsis-h" />
-      </button>
-      {open && (
-        <ul className="dropdown-menu dropdown-menu-dark dropdown-menu-end show" data-bs-popper="none">
-          {items.map((i) => {
-            const body = <><Icon name={i.icon} /> {i.label}</>;
-            return (
-              <li key={i.label}>
-                {i.href
-                  ? <a className="dropdown-item p-1" href={i.href} onClick={() => setOpen(false)}>{body}</a>
-                  : <button type="button" className="dropdown-item p-1" disabled={i.disabled} onClick={() => { root.current?.querySelector('button')?.focus(); setOpen(false); i.onClick?.(); }}>{body}</button>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
+  const accent = useApp((s) => s.accent);
+  return <div className="btn-group"><MenuButton items={items} label={label} icon="ellipsis-h" className="kt-plain kt-tap kt-icon" accent={accent} /></div>;
 }
 
 export function Loading({ children }: { children: ReactNode }) {
