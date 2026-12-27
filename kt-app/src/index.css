@@ -135,7 +135,7 @@ body:has(dialog[open]) {
 	object-position: 50% 0%;
 }
 .kt-portrait.kt-framed {
-	border: 1px solid #EEE;
+	border: 1px solid var(--white);
 }
 .opcard .dropdown-menu {
 	z-index: 20;
