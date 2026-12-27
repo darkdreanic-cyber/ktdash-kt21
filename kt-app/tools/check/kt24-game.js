@@ -1,0 +1,30 @@
+// For `--script` of kt-app/tools/check/targets.mjs or store.mjs dump: from Kill Team 2024's empty roster list to a running game.
+// Works from one address only, app/index.html#kt24/rosters, with a context of its own (targets.mjs gives each side and window size one).
+// It makes a Kasrkin roster filled by the app, deploys it, starts a game and begins the battle. Everything stays in the throwaway browser.
+(async () => {
+  const until = async (what, find) => {
+    for (const start = performance.now(); performance.now() - start < 20000;) {
+      const found = find();
+      if (found) return found;
+      await new Promise((done) => { setTimeout(done, 50); });
+    }
+    throw new Error(`kt24-game.js waited 20 seconds for: ${what}`);
+  };
+  const named = (words, root = document) => [...root.querySelectorAll('button, a.btn')].find((e) => words.test(e.textContent.trim()) && !e.disabled && e.checkVisibility());
+  const press = async (what, words, root) => (await until(what, () => named(words, root?.() ?? document))).click();
+
+  await press('the "new roster" button', /^new roster$/i);
+  const box = () => document.querySelector('dialog[open]') ?? document.createElement('i');
+  const list = await until('Kasrkin in the list of kill teams', () => [...box().querySelectorAll('select')].find((s) => [...s.options].some((o) => /^Kasrkin/.test(o.text))));
+  // React hears of a value only when it is set past its own setter and followed by a change event
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, [...list.options].find((o) => /^Kasrkin/.test(o.text)).value);
+  list.dispatchEvent(new Event('change', { bubbles: true }));
+  await until('"Fill my team", ticked', () => [...box().querySelectorAll('label')].find((l) => /Fill my team/.test(l.textContent) && (l.control ?? l.querySelector('input'))?.checked));
+  await press('Create', /^Create$/, box);
+  await press('Deploy', /^Deploy$/);
+  await press('Start Game', /^Start Game$/);
+  await press('Begin Battle', /^Begin Battle$/);
+  await until('the initiative buttons', () => document.querySelector('[role="group"][aria-label="Initiative"] button'));
+  // The message at the foot of the window lies over controls for 3.5 seconds
+  await until('the message to go', () => !document.querySelector('.kt-toast'));
+})()

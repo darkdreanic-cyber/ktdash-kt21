@@ -1142,6 +1142,21 @@ async function driver(folder, at) {
 async function update(folder, at) {
   const first = build(`${at}/update/a`);
   const next = { 'index.html': ['First page', 'First page, new'], 'sw.js': ['fixture-1', 'fixture-2'] };
+  await check('kt18-game.js and kt24-game.js make a roster and a running game on the built app, and a team that does not exist is not looked at', async () => {
+    const server = await serve(join(HERE, '..', '..', '..'), 5810, { next: true });
+    try {
+      for (const edition of ['kt18', 'kt24']) {
+        const mend = `The app's words or buttons have changed: mend ${edition}-game.js`;
+        const file = `${at}/update/game-${edition}.json`;
+        const r = await command('store', 'dump', `${server.address}app/index.html#${edition}/${edition === 'kt18' ? 'rules' : 'rosters'}`, '--out', file, '--script', join(HERE, `${edition}-game.js`), '--scratch', folder);
+        assert.equal(r.code, 0, `${mend} (${r.answer.error})`);
+        const { tables } = JSON.parse(readFileSync(file, 'utf8')).indexedDB['kt-app'];
+        for (const table of ['rosters', 'matches']) assert.deepEqual(Object.values(tables[table].rows).map((row) => row.edition), [edition], `${mend} (the table ${table})`);
+      }
+      const r = await comparePages({ a: server.address, b: server.address, at: ['app/index.html#kt24/team/NO-SUCH-TEAM'], sizes: ['390x844'], out: 'selftest-update', scratch: folder });
+      assert.match(r.errors[0]?.error ?? 'no error', /^the page says "Kill team not found\. Show all factions\." on both sides/, "The app's words have changed: mend the sentence in pages.mjs");
+    } finally { await server.close(); }
+  });
   await check('update.mjs: an update that keeps the data: first load old, second load new, no difference', async () => {
     const r = await updatePhone({ first, second: build(`${at}/update/b`, next), at: 'index.html', script: "localStorage.setItem('mine', 'kept')", port: 5780, out: 'selftest-update', scratch: folder });
     assert.deepEqual(r.loads.map((l) => l.build), ['first', 'first', 'second']);
