@@ -151,7 +151,7 @@ function open(address: string, o: Options = {}) {
   const fire = (to: Listeners, type: string, event: Record<string, unknown> = {}) => { for (const l of to.get(type) ?? []) l.call(undefined, { type, ...event }); };
   if (!o.loaded) fire(onDocument, 'DOMContentLoaded');
   return {
-    replaced, written, scrolls, kept, before, body, root, box: byId('rulesItd')!,
+    replaced, written, scrolls, kept, before, body, root, box: byId('rulesItd')!, html: byId('rulesContent')!.innerHTML,
     /** Something reaches the window: the visitor's wheel, touchstart, keydown or mousedown, or the page's own load. */
     happens: (type: string) => fire(onWindow, type),
     /** A click on something inside the page that leads to a rule. */
@@ -379,4 +379,83 @@ test('rules pages: the close cross, "Show in the rules", Expand All, Collapse Al
   assert.equal(rule('.rpop-goto'), 'color: var(--maintext);');
   assert.equal(rule('.rules-buttons .btn'), 'margin-right: 0.25em;');
   assert.equal(rule('.rules-itd-toggle'), 'white-space: nowrap; cursor: pointer;');
+});
+
+// ---------- linked words on paper (css/styles.css, css/rules.css, and kt-app/src/index.css in the app) ----------
+
+interface Tag { tag: string; classes: string[]; href?: boolean }
+const sheet = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '');
+
+/** The `color` that wins on the last of these nested elements, by weight and then by place, as in a browser. It knows
+    tags, classes, [href] and states, and reads > as a space; a selector with anything else in it (:not, +, #id) is passed over. */
+function colourOf(sheets: string[], path: Tag[], medium: 'screen' | 'print', state: string): string {
+  const fits = (part: string, el: Tag) => (part.match(/\[href\]|[.:]*[\w-]+/g) ?? []).every((p) => (
+    p === '[href]' ? !!el.href : p[0] === ':' ? el.tag === 'a' && (p === ':link' || p === state)
+      : p[0] === '.' ? el.classes.includes(p.slice(1)) : p === el.tag));
+  const reaches = (parts: string[], at: number): boolean => fits(parts[parts.length - 1], path[at])
+    && (parts.length === 1 || path.slice(0, at).some((_, i) => reaches(parts.slice(0, -1), i)));
+  let won = '';
+  let most = -1;
+  const walk = (css: string) => {
+    for (const [, head, body] of css.matchAll(/([^{}]+)\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
+      if (head.trim().startsWith('@')) {
+        if (medium === 'print' ? /^@media (?!screen[^,]*$)/.test(head.trim()) : head.trim() === '@media screen') walk(body); // paper: every size of window too
+        continue;
+      }
+      const colour = /(?:^|;)\s*color:\s*([^;]+)/.exec(body)?.[1].trim();
+      if (!colour) continue;
+      for (const selector of head.split(',').map((s) => s.trim().replace(/\s*>\s*/g, ' '))) {
+        if (!/^(?:\[href\]|[\w.:\s-])+$/.test(selector) || !reaches(selector.split(/\s+/), path.length - 1)) continue;
+        const weight = (colour.includes('!important') ? 10000 : 0) + 100 * (selector.match(/[.[:]/g) ?? []).length + (selector.match(/(?:^|\s)\w/g) ?? []).length;
+        if (weight >= most) { most = weight; won = colour; }
+      }
+    }
+  };
+  for (const s of sheets) walk(s);
+  return won;
+}
+
+test('rules pages: on paper a linked word has the colour of its sentence, and on the old page\'s screen its own as before', () => {
+  const sentence: Tag[] = [
+    { tag: 'body', classes: ['rules-itd'] }, { tag: 'div', classes: ['container', 'oswald', 'rules-page'] }, { tag: 'details', classes: ['rsection'] },
+    { tag: 'div', classes: ['rsection-body'] }, { tag: 'ul', classes: ['rtext'] }, { tag: 'li', classes: [] },
+  ];
+  const files = [...read('rules.html').matchAll(/href="(css\/(?!bootstrap)[\w.]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(files, ['css/styles.css', 'css/offline.css', 'css/rules.css']);
+  const old = files.map(sheet);
+  for (const [page, sheets] of [['old page', old], ['app', [...old, sheet('kt-app/src/index.css')]]] as const) {
+    for (const classes of [['rterm'], []]) { // a word that opens its rule, and a link to another page
+      const word = [...sentence, { tag: 'a', classes, href: true }];
+      for (const state of ['', ':visited', ':hover', ':focus']) {
+        const what = `${page}, a.${classes.join('.')}${state}`;
+        assert.equal(colourOf([...sheets], word, 'print', state), 'inherit', `${what} on paper`);
+        if (page === 'app') continue; // its look on the screen may change
+        const lit = classes.length > 0 && (state === ':hover' || state === ':focus');
+        assert.equal(colourOf([...sheets], word, 'screen', state), lit ? '#FFF' : 'var(--white)', `${what} on the screen`);
+      }
+    }
+  }
+});
+
+test('rules pages: every linked word the old page writes is dark on paper, with the words round it', () => {
+  const old = ['css/styles.css', 'css/offline.css', 'css/rules.css'].map(sheet);
+  const outer: Tag[] = [{ tag: 'body', classes: ['rules-itd'] }, { tag: 'div', classes: ['container', 'oswald', 'rules-page'] }];
+  const path: Tag[] = [...outer];
+  const seen = new Map<string, Tag[]>();
+  let links = 0;
+  for (const [, close, tag, attrs] of open('rules.html').html.matchAll(/<(\/?)([a-z]\w*)((?:\s+[\w-]+(?:="[^"]*")?)*)\s*\/?>/g)) {
+    if (close) { while (path.pop()!.tag !== tag); continue; }
+    if (['img', 'br', 'path', 'circle', 'rect', 'polygon'].includes(tag)) continue;
+    path.push({ tag, classes: (/ class="([^"]*)"/.exec(attrs)?.[1] ?? '').split(' ').filter(Boolean), href: / href="/.test(attrs) });
+    if (tag === 'a') { links++; seen.set(path.map((e) => e.tag + '.' + e.classes.join('.')).join(' '), [...path]); }
+  }
+  assert.equal(path.length, outer.length, 'every element was closed');
+  assert.ok(links > 200, links + ' links');
+  for (const [what, tags] of seen) {
+    for (const state of ['', ':visited', ':hover', ':focus', ':active']) {
+      let at = tags.length, colour = '';
+      do colour = colourOf([...old], tags.slice(0, at), 'print', state); while ((!colour || colour === 'inherit') && --at);
+      assert.equal(colour, '#000', what + state);
+    }
+  }
 });
