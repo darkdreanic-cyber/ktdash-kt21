@@ -117,6 +117,16 @@ button.kt-chip:disabled {
 	}
 }
 
+/* The menu bar as a row, at its narrowest: with the phone's text set larger the entries go onto a second line, not off the screen */
+@media screen and (min-width: 992px) and (max-width: 1199.98px) {
+	.navbar-expand-lg .navbar-collapse {
+		min-width: 0;
+	}
+	.navbar-expand-lg .navbar-nav {
+		flex-wrap: wrap;
+	}
+}
+
 /* Buttons: one solid one for each screen or box, the others an outline. Print keeps Bootstrap's look. `.btn.btn-...` is as strong as
    Bootstrap's :hover, :focus, :active and :disabled and comes later, so none of those shows, nor its grey */
 @media screen {
