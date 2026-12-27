@@ -545,6 +545,17 @@ var KTPrinted = {
 	}
 };
 
+// KTDrawings: our own drawing under a rule that needs a picture, from data/kt21-drawings.js.
+// Looked up when the rule is shown, and never part of a roster, so nothing of it can be saved. '' when a rule has none.
+// The id of an ability is not enough: it is only known together with its faction and kill team (eight Hunter Cadre cards, six of the Pathfinders).
+var KTDrawings = {
+	of: function(ab) {
+		var all = window.KT21DRAWINGS;
+		var key = ab && ab.factionid + '/' + ab.killteamid + '/' + ab.abilityid;
+		return all && key && Object.prototype.hasOwnProperty.call(all.rules, key) ? all.drawings[all.rules[key]] || '' : '';
+	}
+};
+
 // KTOnce: what the asterisk behind an item's name means (DECISIONS M140 and M144). killteam.html draws the line at the top of the
 // Equipment tab when that tab has a marked item; for any other kill team it is '' and nothing is drawn. In three kill teams
 // the book gives the mark another meaning, so they have a line of their own: Commorrites (Compendium, PDF page 118),
@@ -3903,16 +3914,20 @@ var app = angular.module("kt", ['ngSanitize'])
 			
 			// showPopup()
 			// Shows a popup modal with the specified title and message
-			$scope.showpopup = function(title, message) {
+			$scope.showpopup = function(title, message, drawing) {
 				//console.log("Showing popup " + title);
 				$scope.popup = {
 					"title": title,
-					"text": message
+					"text": message,
+					"drawing": drawing
 				}
 				
 				$("#popupmodal").modal("show");
 			}
 			
+			// The drawing under a rule, if it has one (KTDrawings, above)
+			$scope.drawingOf = KTDrawings.of;
+
 			$scope.showPhoto = function(title, photourl) {
 				$scope.imagepopup = {
 					"title": title,

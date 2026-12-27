@@ -33,6 +33,7 @@
 
 		<!-- KT2021 game data and the local stand-in for the old server -->
 		<script src="data/kt21.js"></script>
+		<script src="data/kt21-drawings.js"></script>
 		<script src="js/names.js"></script>
 		<script src="js/local-api.js"></script>
 
@@ -647,7 +648,7 @@
 
 
 <div class="modal fade" id="popupmodal" tabindex="-1" role="dialog" aria-labelledby="popupmodallabel" aria-hidden="true">
-	<div class="modal-dialog" role="document">
+	<div class="modal-dialog" ng-class="{'modal-dialog-scrollable': popup.drawing}" role="document">
 		<div class="modal-content dark">
 			<div class="modal-header orange">
 				<h5 class="modal-title" id="popupmodallabel"><i class="far fa-question-circle fa-fw"></i> {{ popup.title }}</h5>
@@ -655,6 +656,7 @@
 			</div>
 			<div class="modal-body dark p-1">
 				<p ng-bind-html="popup.text" style="text-align:justify;"></p>
+				<div class="kt-drawing" ng-if="popup.drawing" ng-bind-html="popup.drawing"></div>
 			</div>
 		</div>
 	</div>
@@ -1738,7 +1740,7 @@
 				<div class="row p-0">
 					
 					<h6 class="col-6">Abilities</h6>
-					<div class="pointer col-6" ng-click="showpopup(ab.title, ab.description);" ng-repeat="ab in operative.abilities">
+					<div class="pointer col-6" ng-click="showpopup(ab.title, ab.description, drawingOf(ab));" ng-repeat="ab in operative.abilities">
 						{{ ab.title }} 
 					</div>
 				</div>
@@ -2480,7 +2482,7 @@
 				<div class="row p-0">
 					
 					<h6 class="col-6">Abilities</h6>
-					<div class="pointer col-6" ng-click="showpopup(ab.title, ab.description);" ng-repeat="ab in operative.abilities">
+					<div class="pointer col-6" ng-click="showpopup(ab.title, ab.description, drawingOf(ab));" ng-repeat="ab in operative.abilities">
 						{{ ab.title }} 
 					</div>
 				</div>

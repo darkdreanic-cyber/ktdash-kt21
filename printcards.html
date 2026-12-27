@@ -33,6 +33,7 @@
 
 		<!-- KT2021 game data and the local stand-in for the old server -->
 		<script src="data/kt21.js"></script>
+		<script src="data/kt21-drawings.js"></script>
 		<script src="js/names.js"></script>
 		<script src="js/local-api.js"></script>
 
@@ -647,6 +648,7 @@
 					<div ng-repeat="ab in myRoster.longabilities" class="line-top-light pt-1">
 						<h6 class="d-inline">{{ ab.title }}:</h6>
 						<span ng-bind-html="ab.description"></span>
+						<div class="kt-drawing" ng-if="drawingOf(ab)" ng-bind-html="drawingOf(ab)"></div>
 					</div>
 				</div>
 
