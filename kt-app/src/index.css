@@ -1393,7 +1393,8 @@ button.kt-score-open {
 @media screen {
 	/* A word in a sentence: the team's colour at 35%, made as the flat colour with 65% of the ground laid over it */
 	a:not(.btn, .nav-link, .dropdown-item, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
-	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .navbar-brand:active {
+	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .col-6 > button.kt-plain:active,
+	.navbar-brand:active {
 		background-color: var(--maincolor);
 		background-image: linear-gradient(rgba(22, 22, 24, .65), rgba(22, 22, 24, .65));
 		color: var(--white);
@@ -1416,7 +1417,8 @@ button.kt-score-open {
 	}
 	/* Wide dark rows, over their whole width. Orange words on this grey are 3.3: they turn white */
 	.dropdown-menu .dropdown-item:active:not(:disabled):not(.disabled), .navbar-dark .navbar-nav .nav-link:active, button.kt-score-open:active,
-	button.kt-plain.flex-grow-1:active, h1 > button.kt-plain:active, h2 > button.kt-plain:active, summary:active, button.kt-step:active,
+	button.kt-plain.flex-grow-1:active, h1 > button.kt-plain:active, h2 > button.kt-plain:active, h6 > button.kt-plain[aria-expanded]:active,
+	summary:active, button.kt-step:active,
 	button.kt-paint:active:not(:disabled), label.pointer:active, .kt-parts a:active, .kt-factions .line-top-light:has(> a:active),
 	.card-footer.line-top-light div:has(> a:active), .kt-home .line-top-light:has(> a:active) {
 		background: #3a3a3d;
