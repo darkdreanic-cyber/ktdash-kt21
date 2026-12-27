@@ -463,18 +463,9 @@ function MySchemes({ edition }: { edition: Edition }) {
   return (
     <>
       <div className="p-2">
-        {schemes.length ? (
-          <>
-            <Button kind="primary" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Scheme</Button>{' '}
-            <Button onClick={() => void importFile()}><Icon name="file-import" /> Import Scheme File</Button>
-          </>
-        ) : (
-          <>
-            You don't have any colour schemes yet. Load one from <a href={routeHref({ edition, page: 'paint' })}>your faction</a>, build a{' '}
-            <button type="button" className="kt-plain text-decoration-underline" onClick={() => setCreating(true)}>new scheme</button> or{' '}
-            <button type="button" className="kt-plain text-decoration-underline" onClick={() => void importFile()}>import a scheme file</button>.
-          </>
-        )}
+        {!schemes.length && <p className="mb-2">You don't have any colour schemes yet. Load one from <a href={routeHref({ edition, page: 'paint' })}>your faction</a>, build a new scheme or import a scheme file.</p>}
+        <Button kind="primary" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Scheme</Button>{' '}
+        <Button onClick={() => void importFile()}><Icon name="file-import" /> Import Scheme File</Button>
       </div>
       {(schemes.length > 1 || query) && (
         <div className="row m-0 p-1 pt-0 g-2 kt-fields">

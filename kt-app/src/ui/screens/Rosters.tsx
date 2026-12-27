@@ -92,19 +92,10 @@ export function RostersScreen({ edition }: { edition: Edition }) {
       <HomeScreenHint />
       {!rosters ? <Loading>Loading Rosters...</Loading> : (
         <div className="p-2">
-          {rosters.length ? (
-            <>
-              <Button kind="primary" onClick={create} disabled={!teams.length}><Icon name="far plus-square" /> New Roster</Button>{' '}
-              <Button onClick={importFile}><Icon name="file-import" /> Import Roster File</Button>
-              <BackupReminder />
-            </>
-          ) : (
-            <>
-              You don't have any {ruleset(edition).short} rosters yet. Build a{' '}
-              <button type="button" className="kt-plain text-decoration-underline" disabled={!teams.length} onClick={create}>new roster</button> or{' '}
-              <button type="button" className="kt-plain text-decoration-underline" onClick={importFile}>import a roster file</button>.
-            </>
-          )}
+          {!rosters.length && <p className="mb-2">You have no roster yet. A roster is your saved team. Build one, or start from a ready-made one.</p>}
+          <Button kind="primary" onClick={create} disabled={!teams.length}><Icon name="far plus-square" /> New Roster</Button>{' '}
+          <Button onClick={importFile}><Icon name="file-import" /> Import Roster File</Button>
+          {rosters.length > 0 && <BackupReminder />}
           {!teams.length && (loading || syncing) && <p className="m-0 pt-2 greytext" role="status">Loading the kill teams...</p>}
         </div>
       )}
@@ -325,11 +316,7 @@ function RosterView({ roster }: { roster: Roster }) {
           />
         )}
       </div>
-      {issues.length > 0 && roster.operatives.length > 0 && (
-        <ul className="list-unstyled px-2 m-0">
-          {issues.map((i, n) => <li key={n}><Icon name={ISSUE_ICONS[i.level]} className={i.level === 'error' ? 'text-danger' : i.level === 'warn' ? 'text-warning' : undefined} /> {i.message}</li>)}
-        </ul>
-      )}
+      {issues.length > 0 && roster.operatives.length > 0 && <Issues className="px-2" issues={issues} />}
       {!roster.operatives.length && (
         <Empty>
           This roster has no operatives yet: {rest.length > 0 && <><button type="button" className="kt-plain text-decoration-underline" onClick={fill}>start with a ready-made team</button> or{' '}</>}
@@ -374,6 +361,14 @@ function RosterView({ roster }: { roster: Roster }) {
         />
       )}
     </TeamPage>
+  );
+}
+
+function Issues({ issues, className }: { issues: Issue[]; className: string }) {
+  return (
+    <ul className={cx('list-unstyled m-0', className)}>
+      {issues.map((i, n) => <li key={n}><Icon name={ISSUE_ICONS[i.level]} className={i.level === 'error' ? 'text-danger' : i.level === 'warn' ? 'text-warning' : undefined} /> {i.message}</li>)}
+    </ul>
   );
 }
 
@@ -507,11 +502,14 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
   const list = takeable(roster.edition, team).filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase()));
   const costs = rs.costs(roster, team).filter((c) => c.key !== 'equipment');
   const fireteamName = (id?: string) => team.fireteams?.find((f) => f.id === id)?.name;
+  // What the roster page says is wrong, here too: a plus at the limit can still be tapped
+  const issues = roster.operatives.length ? rs.validate(roster, team) : [];
   return (
     <Modal
       title="Operatives" icon="users" sub={<span role="status">{costs.map(costText).join(', ')}</span>} onClose={onClose}
       footer={<>{onFill && <Button onClick={onFill}><Icon name="magic" /> {roster.operatives.length ? 'Fill the Rest' : 'Fill My Team'}</Button>}<Button kind="primary" onClick={onClose}>Done</Button></>}
     >
+      <div role="status">{issues.length > 0 && <Issues className="pb-1" issues={issues} />}</div>
       <TextInput className="pb-1" type="search" label="Search operatives" hideLabel value={q} onChange={setQ} placeholder="Search" />
       {team.composition && <details className="pb-1"><summary className="pointer">Who you can take</summary><Composition team={team} /></details>}
       {list.map((o) => {

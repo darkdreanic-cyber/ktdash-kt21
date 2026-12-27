@@ -337,6 +337,10 @@ button.kt-chip:disabled {
 	.kt-icon.kt-tap::after {
 		content: none;
 	}
+	/* The info sign beside a roster's name sat too high in the larger button */
+	button.kt-icon > sup {
+		top: 0;
+	}
 	/* The ? stays beside its tick and does not slip under it */
 	div:has(> label.pointer):has(> .kt-icon) {
 		display: flex;

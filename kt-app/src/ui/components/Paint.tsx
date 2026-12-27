@@ -404,7 +404,7 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
           <Select label="Paint type" hideLabel value={chosen} onChange={filter(setFinish)} options={[{ value: '', label: 'All types' }, ...finishes.map((f) => ({ value: f.id, label: f.label }))]} />
         </div>
         <RangePills value={range} onChange={filter(setRange)} all="All" />
-        <div className="d-flex flex-wrap gap-3">
+        <div className="d-flex flex-wrap align-items-center gap-3">
           <span className="small greytext" role="status">{found.length} paint{found.length === 1 ? '' : 's'}</span>
           <span className="small"><Checkbox checked={retired} onChange={filter(setRetired)}>Also paints no longer sold</Checkbox></span>
           <span className="small"><Checkbox checked={tiles} onChange={showTiles}>Draw swatches as tiles</Checkbox></span>

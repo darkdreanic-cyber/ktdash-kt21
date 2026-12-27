@@ -109,7 +109,9 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
             <RosterCheck roster={r} />
           </ErrorBoundary>
         ))}
-        <Button kind="primary" onClick={begin}><Icon name="dice" /> Start Game</Button>
+        {/* With no roster yet, building one is the first step */}
+        {!rosters.length && <><a className="btn btn-primary" href={routeHref({ edition, page: 'rosters' })}><Icon name="far plus-square" /> New Roster</a>{' '}</>}
+        <Button kind={rosters.length ? 'primary' : 'secondary'} onClick={begin}><Icon name="dice" /> Start Game</Button>
         <br /><br />
         <h2 className="line-top-light pt-2">Saved Games</h2>
         {!matches.length && <p>No saved games for this edition.</p>}
