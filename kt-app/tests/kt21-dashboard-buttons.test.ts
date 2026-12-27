@@ -57,3 +57,28 @@ test('kt21 dashboard: the tick boxes beside your ploys and Tac Ops have their wo
   assert.equal(html.match(/<label class="pointer kt-dash-tick"><input type="checkbox" id="\{\{ tacop\.tacopid \}\}-active" aria-label="\{\{ tacop\.title \}\}" [^\n]*ng-change="activateTacOp\([^\n]*\/><\/label>\r?\n\s*\{\{ tacop\.title \}\}/g)?.length, 1);
   assert.match(html, /\.float-end > \.kt-dash-tick \{ margin-left: 8px; \}/);
 });
+
+test('kt21 dashboard: minus, Wounds and plus stand on one line at every window and letter size', () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)?.[1].replace(/\/\*[\s\S]*?\*\//g, '') ?? '';
+  // Only the counters at the top (CP, Turn, VP) split, and only under 375 px: a bound for Wounds would show up here
+  assert.deepEqual(css.match(/@media [^{]*(?= \{)/g), ['@media screen', '@media screen and (max-width: 374.98px)', '@media screen', '@media print']);
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body: body.trim() }));
+  const wounds = rules.filter((r) => /kt-dash-(?:wounds|w)\b/.test(r.sel));
+  assert.ok(wounds.length >= 4);
+  for (const { sel, body } of wounds) assert.doesNotMatch(body, /flex-wrap|order:|flex:|flex-direction|display: (?:block|grid)/, `${sel}: the number would leave the line of its signs`);
+  const has = (sel: string, body: string) => assert.ok(rules.some((r) => r.sel === sel && r.body === body), `${sel} { ${body} } is gone: with larger letters the plus runs out of its card`);
+  has('.opinfo h3 td', 'padding-left: 1px; padding-right: 1px;');
+  has('.kt-dash-wounds > .kt-dash-n', 'margin: 0 -.1em; pointer-events: none;');
+  has('.opinfo .col-12 .kt-dash-wounds > .kt-dash-n', 'margin: 0 -.25em;');
+  has('.opinfo .col-12 h3 td', 'width: 13%;');
+  has('.opinfo .col-12 h3 td:last-child', 'width: 35%;');
+  // Without it the skull beside a long name narrows the stats below it: the plus of a dead operative was cut off in the list view
+  has('.opinfo.p-0', 'clear: right;');
+  // The picture gives the room that is missing. offline.css holds it at its width: these rules undo that, on this page only
+  has('.opinfo > .row.p-0', 'flex-wrap: nowrap;');
+  has('.opinfo > .row > .col-5.h-100', 'flex-shrink: 1;');
+  has('.opinfo > .row > .col-5.h-100 + .col-7', 'width: auto; min-width: auto;');
+  assert.ok(html.indexOf('css/offline.css') < html.indexOf('<style>'), 'equal weight: the later rule wins');
+  assert.match(read('css/offline.css'), /\.opinfo > \.row > \.col-5\.h-100,/);
+  assert.equal(html.match(/<div class="row m-0 p-0">\s*(?:<!--[\s\S]*?-->\s*)?<div ng-if="[^"]*" class="col-5 m-0 p-0 pointer h-100"/g)?.length, 2, 'picture and stats: own side and the opponent\'s');
+});

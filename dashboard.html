@@ -65,13 +65,21 @@
 				.kt-dash-count > .kt-dash-n { order: -1; flex: 0 0 100%; }
 				span.kt-dash-count { width: 96px; }
 			}
-			/* Wounds up to 384 px: at 375 with larger letters the plus of an injured operative stuck out of its card */
-			@media screen and (max-width: 384.98px), screen and (min-width: 1400px) and (max-width: 1599.98px) {
-				.kt-dash-wounds { flex-wrap: wrap; justify-content: center; column-gap: 8px; min-width: 96px; }
-				.kt-dash-wounds > .kt-dash-n { order: -1; flex: 0 0 100%; }
-				.kt-dash-row > td { vertical-align: top; }
-				.opinfo h3 td { padding-left: 2px; padding-right: 2px; }
+			/* Wounds always on one line: less air in the stats, the number may stand in the empty edge of its signs,
+			   and where the letters still need more room the picture gives it, by just as much as is missing */
+			@media screen {
+				.opinfo h3 td { padding-left: 1px; padding-right: 1px; }
 				.opinfo h3 td.kt-dash-w { padding: 0; }
+				.kt-dash-wounds > .kt-dash-n { margin: 0 -.1em; pointer-events: none; }
+				/* The list view has no picture to give way: the W column takes what the others do not need */
+				.opinfo .col-12 h3 td { width: 13%; }
+				.opinfo .col-12 h3 td:last-child { width: 35%; }
+				.opinfo .col-12 .kt-dash-wounds > .kt-dash-n { margin: 0 -.25em; }
+				/* The sign for injured or dead beside a long name took room from the whole card below it */
+				.opinfo.p-0 { clear: right; }
+				.opinfo > .row.p-0 { flex-wrap: nowrap; }
+				.opinfo > .row > .col-5.h-100 { flex-shrink: 1; }
+				.opinfo > .row > .col-5.h-100 + .col-7 { width: auto; min-width: auto; }
 			}
 			@media print {
 				.kt-dash-step { display: none; }
