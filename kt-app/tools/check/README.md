@@ -17,7 +17,7 @@ The lines to set come on stderr, not on stdout. Environment variables do not las
 ```text
 node main-copy.mjs ab23501 before              a copy of that commit in <scratch>/before, checked byte for byte
 ```
-A commit of `main` holds its built `app/`. A branch holds source only: in its copy run `npm ci` and `npm run build:site` in `kt-app`. Give a branch by its name or commit: `HEAD` is refused, because it would be `main`.
+A commit of `main` holds its built `app/`. A branch holds source only: in its copy run `npm ci` and `npm run build:site` in `kt-app`. Give a branch by its name or commit: `HEAD` is refused, because it would be `main`. After a planted fault read the exit code of that build before the result: when it did not build, the old build is served and looks like a pass.
 
 ```text
 node serve.mjs "<scratch>/before" 5743         serves until stopped: start it in the background; prints its process id
@@ -64,6 +64,9 @@ try {
 - Scroll with `behavior: 'instant'` before you measure a place.
 - `page.picture` with a clip is taken without the scrollbar, so on a wide window the text can wrap anew, and an open box can lay itself out again: take the whole window and cut it.
 - A finger tap is moved by Edge to the nearest link, so show "a tap opens nothing" with a mouse or with `document.elementFromPoint`.
+- A cut-off is measured without scrolling the thing into view (`page.click` scrolls), and against the box that hides what runs out of it, not the card's edge: such a box scrolls sideways too, and so hides the fault.
+- In a script of your own, changing only the part after `#` is no new visit; `page.open` makes one.
+- In a touch window `scrollWidth - innerWidth` is always 0, because the window grows with the page: compare with the width you asked for.
 
 ```text
 node store.mjs dump "http://127.0.0.1:5743/app/index.html" --out a.json --script fill.js
@@ -99,6 +102,7 @@ Finger size and contrast, measured on the first side (the branch) and compared w
   - Words hidden behind an ellipsis are counted.
 - **The same entry** on both sides means: address, window size, kind of element and words. A new class is "changed" only when the size or the contrast is. A new wording shows as one gone and one new. Up to half a pixel is no change, unless it crosses 44. A control or text that was good and is now missing, hidden or disabled is in no list: compare the `totals` of the two sides.
 - `--script` runs at every address once it is quiet, for a state behind a tap; it must not load another document. `--before` runs before the page's own scripts.
+- Read `not measured`: a field with a picture in it (the arrow of `form-select`) stands there, its hint too. The opponent's tab of the old game screen reads itself anew every second (`js/app.js`, `setInterval($scope.refreshDashOpponent, 1000)`): the tool ends with 2 there. In a script of your own stop that one timer (a `--before` that wraps `setInterval` and starts no function whose text holds `opponentdash-tab`).
 - Two game scripts lie beside the tools and each works from one address only: `kt24-game.js` from `app/index.html#kt24/rosters`, `kt18-game.js` from `app/index.html#kt18/rules`. Each makes a roster and a running game by pressing the app's buttons.
 - The last line holds at most 25 entries of each list; all of them are in `<scratch>/out/targets/` (`--out` gives another name, not a path): `lists.json`, and every control and text in `a.json` and `b.json`.
 - A page that did not load, has no control or no text, keeps moving, or gives two different answers when measured twice in a row is an error, and the exit code is 2.
@@ -109,9 +113,15 @@ node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" 
 A phone that has the site when it is updated: which build answered each load (told by the bytes of the files), and every change of the stored data. Give the final address: on one that sends the visitor on, a good update ends with 1 and 'could not be read'. Choose a page the release changed: when every file of the page is the same in both folders, the builds cannot be told apart and it stops with 2. The normal answer is `first` for the first load and `second` for the second. `wrong` lists what is not as it should be, and the exit code is then 1: the second load is not the new build, a load is `MIXED`, a new worker waits, stored data changed, errors after the update, requests to other hosts. `workerReady(page)` is exported: the wait for the offline worker in a script of your own.
 
 ```text
+node taps.mjs "http://127.0.0.1:5743/app/index.html#kt24/rosters" --rows .kt-stepper --plus "button:nth-of-type(2)" --count output --box "document.querySelector('dialog[open], [role=dialog][data-open]')" --script operatives-box.js --size 375x812 --size 390x844 --size 390x664
+```
+Taps the plus of a row three times at one place, measured once, as a finger does: a list that moves under the finger passes every other check. It names each case that is not good: `lost` (the count did not rise by three; `gone` when the row or its box went away), `neighbour` (another row's count changed), `moved` (the row's edge moved by 1 px or more), `uneven` (the count did not rise by one with each tap) and `not measured` (no plus under the point at this height, the plus disabled, a count that is no number). A case is one size, scroll place (top, middle, end of the box), height (the middle of the plus, 15 px above and below) and row (first, middle and lowest in view): 54 with the two usual sizes, each on a page opened anew. It measures places and counts only, nothing on size, contrast or a real finger: it is Edge's tap, not Safari's. Exit code 1 for any of the first four, 2 when something could not be measured or looked at and nothing worse was found. A run of 54 cases takes minutes: start it in the background, its input closed.
+`--script operatives-box.js` opens the box "Operatives" of a new roster, from `#kt24/rosters` (Kasrkin) or `#kt18/rosters` (Astra Militarum). Add `--size 390x664`, about the height Safari leaves with its bars (an estimate): at 390x844 a fault of WP-83 part b1 did not show for every kill team.
+
+```text
 npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about nine minutes, and up to seventeen on a busy PC, so run it in the background
 ```
-It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands).
+It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands, taps).
 
 ## The guard for the PC
 
@@ -136,7 +146,7 @@ Closing a browser ends the processes it started and those with exactly its profi
 - `name.html` makes a new name on every visit, so it always differs from itself.
 - A page that calls a numeric address by WebRTC is neither stopped nor reported. No page of the site uses WebRTC.
 - `store.mjs` gives the names of the offline caches, not their contents.
-- `hold` and `fail` meet only requests that go to the network: a file the offline worker already has is not one. `hits: 0` means the rule did nothing.
+- `hold` and `fail` take a plain piece of the address or a RegExp: `*.woff2` meets nothing, write `.woff2` or `/\.woff2$/`. They meet only requests that go to the network: a file the offline worker already has is not one. Read `hits`: 0 means the rule did nothing.
 - They look for a signed-in account when the browser starts, while it runs and when it closes. Edge writes the file that would show it only after some ten seconds or at the end, so a short run is known to be clean only once it has closed.
 
 ## Why it is done this way
