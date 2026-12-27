@@ -404,7 +404,7 @@ function Ploys({ match, side, team }: { match: MatchState; side: Side; team: Any
         return (
           <RuleEntry
             key={p.id} name={p.name} text={p.text}
-            right={<Button small kind="primary" className="my-1 text-nowrap" disabled={used || !!barred || s.cp < p.cp} onClick={() => apply((m) => spendPloy(m, side, p))}>{used ? 'Used' : barred ?? `Use (${p.cp} CP)`}</Button>}
+            right={<Button small className="my-1 text-nowrap" disabled={used || !!barred || s.cp < p.cp} onClick={() => apply((m) => spendPloy(m, side, p))}>{used ? 'Used' : barred ?? `Use (${p.cp} CP)`}</Button>}
           />
         );
       }}

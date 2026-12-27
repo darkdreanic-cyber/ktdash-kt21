@@ -149,8 +149,8 @@ function ZoneCard(props: {
     <section className="card darkcard kt-zone" aria-label={z.name}>
       <div className="orange d-flex align-items-center p-1 gap-2">
         <h5 className="m-0 flex-grow-1 text-break">{z.name}</h5>
-        <button type="button" className="kt-plain kt-tap" aria-label={`Move ${z.name} up`} title="Move up" disabled={props.first} onClick={() => props.onMove(-1)}><Icon name="arrow-up" /></button>
-        <button type="button" className="kt-plain kt-tap" aria-label={`Move ${z.name} down`} title="Move down" disabled={props.last} onClick={() => props.onMove(1)}><Icon name="arrow-down" /></button>
+        <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Move ${z.name} up`} title="Move up" disabled={props.first} onClick={() => props.onMove(-1)}><Icon name="arrow-up" /></button>
+        <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Move ${z.name} down`} title="Move down" disabled={props.last} onClick={() => props.onMove(1)}><Icon name="arrow-down" /></button>
         <Menu
           label={`More for ${z.name}`}
           items={[

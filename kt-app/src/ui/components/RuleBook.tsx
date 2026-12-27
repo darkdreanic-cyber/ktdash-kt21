@@ -135,7 +135,7 @@ function Draw({ what, from, drawn, onDraw }: { what: string; from: RuleItem[]; d
   };
   return (
     <div className="rdraw noprint">
-      <Button kind="primary" small onClick={() => pick(1)}><Icon name="dice" /> Draw a {what}</Button>
+      <Button small onClick={() => pick(1)}><Icon name="dice" /> Draw a {what}</Button>
       <Button small onClick={() => pick(2)}>Draw Two</Button>
       <span className="rdraw-result" role="status">{drawn.map((i, n) => <span key={i.key}>{n > 0 && ' + '}<Marked text={i.name} plain /></span>)}</span>
     </div>
@@ -172,7 +172,7 @@ function Check({ check }: { check: RuleCheck }) {
           <div key={path.length} className="rflow-answers flex-wrap" role="group" aria-labelledby={question}>
             {n.answers.map((a) => (
               <button
-                key={a.label} type="button" className="btn btn-primary btn-sm rflow-answer"
+                key={a.label} type="button" className="btn btn-secondary btn-sm rflow-answer"
                 onClick={() => goto(a.next, [...path, { node, answer: a.label, add: a.add ?? 0 }])}
               >
                 {a.label}
