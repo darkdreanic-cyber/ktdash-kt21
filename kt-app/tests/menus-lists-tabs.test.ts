@@ -55,11 +55,11 @@ test('the button of a "..." menu says what it is; its entries are not on the pag
 test('a closed list shows its chosen entry, also when that is none, and says what it is for', () => {
   const options = [{ value: '', label: '(none)' }, { value: 'a', label: 'Alpha', group: 'Letters' }];
   const list = (value: string | number, more = {}) => draw(Select, { label: 'Kill Team', value, options, onChange: () => {}, ...more });
-  assert.match(list(''), /<span id="([^"]+)" class="h6 cinzel">Kill Team<\/span><button [^>]*role="combobox"[^>]*aria-labelledby="\1"[^>]*class="form-select"[^>]*>\(none\)<\/button>/);
-  assert.match(list('a'), />Alpha<\/button>/);
-  assert.match(list('gone'), />\(none\)<\/button>/, 'a value that is not in the list shows the first entry');
+  assert.match(list(''), /<span id="([^"]+)" class="h6 cinzel">Kill Team<\/span><button [^>]*role="combobox"[^>]*aria-labelledby="\1"[^>]*class="form-select"[^>]*>\(none\)<i class="kt-arrow" aria-hidden="true"><\/i><\/button>/);
+  assert.match(list('a'), />Alpha<i class="kt-arrow" aria-hidden="true"><\/i><\/button>/);
+  assert.match(list('gone'), />\(none\)<i class="kt-arrow" aria-hidden="true"><\/i><\/button>/, 'a value that is not in the list shows the first entry');
   assert.match(list('a', { hideLabel: true }), /class="visually-hidden">Kill Team</);
-  assert.match(draw(Select, { label: 'Points', value: 125, options: [{ value: 100, label: '100 points' }, { value: 125, label: '125 points' }], onChange: () => {} }), />125 points<\/button>/, 'a number');
+  assert.match(draw(Select, { label: 'Points', value: 125, options: [{ value: 100, label: '100 points' }, { value: 125, label: '125 points' }], onChange: () => {} }), />125 points<i class="kt-arrow" aria-hidden="true"><\/i><\/button>/, 'a number');
   assert.doesNotMatch(list(''), /Alpha|Letters/, 'the entries are drawn only when it is open');
 });
 

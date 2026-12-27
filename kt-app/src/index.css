@@ -210,8 +210,7 @@ button.kt-chip:disabled {
 		position: relative;
 		background-image: none;
 	}
-	button.form-select::after {
-		content: "";
+	.form-select > .kt-arrow {
 		position: absolute;
 		top: 0;
 		bottom: 0;

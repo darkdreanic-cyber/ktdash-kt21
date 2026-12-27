@@ -382,7 +382,7 @@ export function Select<T extends string | number | boolean>(props: { value: T; o
         value={chosen?.value ?? null} onOpenChange={onOpenChange}
         onValueChange={(v) => { const to = options.find((o) => o.value === v); if (to && to !== chosen) props.onChange(to.value); }}
       >
-        <BaseSelect.Trigger ref={(e: HTMLButtonElement | null) => { button.current = e; if (e) setBox(e.closest('dialog') ?? undefined); }} className="form-select" aria-labelledby={id}>{chosen?.label}</BaseSelect.Trigger>
+        <BaseSelect.Trigger ref={(e: HTMLButtonElement | null) => { button.current = e; if (e) setBox(e.closest('dialog') ?? undefined); }} className="form-select" aria-labelledby={id}>{chosen?.label}<i className="kt-arrow" aria-hidden="true" /></BaseSelect.Trigger>
         <BaseSelect.Portal container={box}>
           <BaseSelect.Positioner
             {...outer} className={cx('kt-layer noprint', outer.className)} positionMethod={box ? 'fixed' : 'absolute'}
