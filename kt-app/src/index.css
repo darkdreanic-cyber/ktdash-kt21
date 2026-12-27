@@ -164,6 +164,62 @@ button.kt-chip:disabled {
 	}
 }
 
+/* Dark fields. Bootstrap's are white with a blue glow. A wrong entry (.is-invalid) keeps Bootstrap's red outline: its rules are stronger.
+   16px at least, or an iPhone zooms in. color-scheme draws what the browser draws itself (a tick box, the X of a search) for a dark ground */
+@media screen {
+	.form-control, .form-select, textarea.darkcard {
+		color-scheme: dark;
+		font-size: max(1rem, 16px);
+	}
+	input[type="checkbox"] {
+		color-scheme: dark;
+	}
+	.form-control, .form-select {
+		border-color: #8a8a8c;
+		background-color: #0c0c0d;
+		color: var(--white);
+	}
+	.form-control:focus, .form-select:focus {
+		border-color: var(--maincolor);
+		background-color: #0c0c0d;
+		color: var(--white);
+		box-shadow: 0 0 0 1px var(--maincolor);
+	}
+	.form-control::placeholder {
+		color: var(--greytext);
+	}
+	.form-control:disabled, .form-select:disabled {
+		border-color: var(--outline);
+		background-color: #0c0c0d;
+		color: var(--greytext);
+	}
+	/* Bootstrap's arrow is dark grey: the same one, light */
+	.form-select {
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23eeeeee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+	}
+	.form-select:disabled {
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23999999' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+	}
+	/* DraftTextarea writes its colours in the markup */
+	textarea.darkcard {
+		border-color: #8a8a8c !important;
+		background-color: #0c0c0d !important;
+		color: var(--white) !important;
+	}
+	textarea.darkcard::placeholder {
+		color: var(--greytext) !important;
+	}
+	textarea.darkcard:focus {
+		border-color: var(--maincolor) !important;
+		outline: 1px solid var(--maincolor);
+		outline-offset: 0;
+	}
+	/* The list of a box you type in */
+	.kt-search .dropdown-menu {
+		background-color: #0c0c0d;
+	}
+}
+
 /* - 2 +: css/offline.css has another one, .kt-stepper, for the box "Operatives" */
 @media screen {
 	.kt-count {
@@ -231,7 +287,7 @@ button.kt-chip:disabled {
 	.rules-buttons .btn::after {
 		content: none;
 	}
-	.form-control, .kt-search .form-select {
+	.form-control, .form-select {
 		min-height: 44px;
 	}
 	.kt-count > button {
@@ -922,10 +978,7 @@ dialog .kt-search .dropdown-menu {
 	right: 2.2rem;
 	top: 50%;
 	transform: translateY(-50%);
-	color: #333 !important;
-}
-button.kt-clear:focus-visible {
-	outline-color: var(--blacktext);
+	color: var(--white) !important;
 }
 /* What to use in place of a paint */
 .kt-stands {
