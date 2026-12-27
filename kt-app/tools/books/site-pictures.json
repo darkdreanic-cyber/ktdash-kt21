@@ -774,5 +774,236 @@
   "frame": [31, 830, 1168, 779],
   "quality": 85,
   "sha256": "addb2f63aadd706683406759276f2416c2ab5b333fa1b2a9e744e85d1daed132"
+ },
+ {
+  "file": "MINIS/operatives/daemonette-hornblower.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "chaos-daemons/156f-e491-3393-4fd8", "was": "CHAOS/DAEM/DETTE/HB.jpg", "wasSha256": "846320057b578ca8cd87bac573445e2fe87c0c502c0596308dc02360e4b2693b" },
+   { "edition": "kt21", "id": "CHAOS/DAEM/DETTE/HB", "was": "BOOKS/chaos-daemons/daemonette.jpg", "wasSha256": "fbd494bff40604385b4175b3954895013341669e862837edaf153044b625112c" }
+  ],
+  "number": null,
+  "book": "White Dwarf 341",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 341", "page": 26, "picture": 4 },
+  "source": "candidates/magazines/operatives/daemonette-hornblower.png",
+  "sourceSha256": "5c0e22b0e46d46da311e3f1f20a2be2b2e4d325a31968c02c1b3f4641ac44301",
+  "quality": 90,
+  "sha256": "f93d6a07abff0bbdc8c0390c833b74f26fadcdbfc6ff7a001d35529c5e95e0ea"
+ },
+ {
+  "file": "MINIS/operatives/daemonette-icon-bearer.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "chaos-daemons/2960-d0a6-7757-794b", "was": "CHAOS/DAEM/DETTE/IB.jpg", "wasSha256": "992a4ee3059bebb778066ff5be7582833af0a47f426d61615493ba41fd555b80" },
+   { "edition": "kt21", "id": "CHAOS/DAEM/DETTE/IB", "was": "BOOKS/chaos-daemons/daemonette.jpg", "wasSha256": "fbd494bff40604385b4175b3954895013341669e862837edaf153044b625112c" }
+  ],
+  "number": null,
+  "book": "White Dwarf 341",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 341", "page": 26, "picture": 3 },
+  "source": "candidates/magazines/operatives/daemonette-icon-bearer-b.png",
+  "sourceSha256": "cf6b3e98d62059b9014163df46ee8582bfa7758cb8ffd59ce0e7e0f6d16f431e",
+  "quality": 90,
+  "sha256": "6a1e910f9cb607092f77554d9eb830ee5e7fe587d4987da5a1f0500e8419b04e"
+ },
+ {
+  "file": "MINIS/operatives/cultist-champion.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "heretic-astartes/5af5-4c30-2a30-02bb", "was": "CHAOS/CSM/CC/CHA.jpg", "wasSha256": "616025f273bdc9db95de255d8ff449545eb6c3fecd2890313782b2c78c0c33f8" },
+   { "edition": "kt21", "id": "CHAOS/CSM/CC/CHA", "was": "BOOKS/servants-of-the-abyss/cultist-of-the-abyss-champion.jpg", "wasSha256": "a168f12d6571dcf2fa981702d4bbda863adc52db400462574c411cc4d0d9e778" }
+  ],
+  "number": null,
+  "book": "White Dwarf 393",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 393", "page": 40, "picture": 11 },
+  "source": "candidates/magazines/operatives/cultist-champion.png",
+  "sourceSha256": "aaa209790303c9b4c10d26b3400fc5a1adc1e449446798582e9a8e11370bb0b7",
+  "quality": 90,
+  "sha256": "47a6e6938475ab97adb80fbdab2c3e97eb57f7e6d60c021f481bc27c71cfb0f3"
+ },
+ {
+  "file": "MINIS/operatives/cultist-gunner.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "heretic-astartes/fbfb-6b86-a0fb-5600", "was": "CHAOS/CSM/CC/GNR.jpg", "wasSha256": "431f7635a32e80274eb75d6238b601836992ae099f46dbe114d6be051f06f13a" },
+   { "edition": "kt21", "id": "CHAOS/CSM/CC/GNR", "was": "BOOKS/servants-of-the-abyss/cultist-firebrand.jpg", "wasSha256": "11ea18f197e1541bea750f8c000f592187894802b402f79edf64f3c7a29062af" }
+  ],
+  "number": null,
+  "book": "White Dwarf 393",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 393", "page": 26, "picture": 4 },
+  "source": "candidates/magazines/operatives/cultist-gunner.png",
+  "sourceSha256": "1b1eeec8deb9cbe8943be17c3ef58c9d5a3ecc7fa5d2230fbecee71a86a889ff",
+  "quality": 90,
+  "sha256": "cf73fa2382a2f15cad5eebf1c4a53b3ff8c533f6d5799ac2dd57be41b0a52ed3",
+  "note": "The base is rebuilt."
+ },
+ {
+  "file": "MINIS/operatives/plague-marine-gunner.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "death-guard/b751-39a0-8d76-ea16", "was": "MINIS/plague-marines/heavy-gunner.jpg", "wasSha256": "936fb7b7fd2e52c2789cb0c2716d6dbc4049bed5839d7bed415b618178382fdf" },
+   { "edition": "kt21", "id": "CHAOS/DG/PM/GNR", "was": "CHAOS/DG/PM/GNR.jpg", "wasSha256": "538dec20c96a7a041c732e6a21b9adad47e093f64935b92255c7e76805d9e18d" }
+  ],
+  "number": null,
+  "book": "White Dwarf 419",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 419", "page": 52, "picture": 3 },
+  "source": "candidates/magazines/operatives/plague-marine-gunner-b.png",
+  "sourceSha256": "7acf4c31e734959e2e2d4235fd601ab6b1ae4b63d35f14c3fa8eead2a2c92a27",
+  "quality": 90,
+  "sha256": "3522e82b342eb8be58e6479f7f63b0798fedbbe3efe5c4e8904ab2bcad036c80"
+ },
+ {
+  "file": "MINIS/operatives/blue-horror.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "CHAOS/DAEM/BH/BLUE", "was": "CHAOS/DAEM/BH/BLUE.jpg", "wasSha256": "106eb5ac73ad00f845b59f7515abceab18e550214c0ae9facbcfca8f40f79a26" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 29",
+  "kind": "whole",
+  "from": { "issue": "Warhammer Visions 29", "page": 12, "picture": 4 },
+  "source": "candidates/magazines/operatives/blue-horror-c.png",
+  "sourceSha256": "eb567dca636e4003242289c10e8e12eb223b082bb14d7179795ff986b5c70888",
+  "quality": 90,
+  "sha256": "a7cedb9d853b8fe2f9031191859709cf8d2da901ed718205d41f35389ae0f77a",
+  "note": "Frame 2,146,354,357 of the magazine's picture. A neighbour's tail tip is covered with the ground beside it: x 334 to 353, y 158 to 181."
+ },
+ {
+  "file": "MINIS/operatives/brimstone-horrors.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "CHAOS/DAEM/BH/BRIM", "was": "CHAOS/DAEM/BH/BRIM.jpg", "wasSha256": "30913bdf7a4925b0f93552b16aed1fe8a308487c93da518aa6490c9cd56d2832" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 29",
+  "kind": "whole",
+  "from": { "issue": "Warhammer Visions 29", "page": 12, "picture": 3 },
+  "source": "candidates/magazines/operatives/brimstone-horrors-c.png",
+  "sourceSha256": "8776f61f6ca2a9e933a5ddd6fc13c23efeb83588f0301356745a9c9f1973485b",
+  "quality": 90,
+  "sha256": "e0cab846cabe3816dd86f091f859d61900dcb3a8efcebf1d3a640dee0096aee2",
+  "note": "Frame 46,205,294,296 of the magazine's picture. A neighbour's claw is covered with the ground beside it: x 258 to 293, y 99 to 194."
+ },
+ {
+  "file": "MINIS/operatives/loota.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "orks/6b76-a43f-6105-5e03", "was": "BOOKS/orks/loota.jpg", "wasSha256": "0722f9df0205f657718a3a1282df47cec2679d70c42f91da5ccaa6e5403ef729" },
+   { "edition": "kt21", "id": "ORK/GSK/SPE/LOO", "was": "BOOKS/orks/loota.jpg", "wasSha256": "0722f9df0205f657718a3a1282df47cec2679d70c42f91da5ccaa6e5403ef729" }
+  ],
+  "number": null,
+  "book": "weekly White Dwarf 13",
+  "kind": "whole",
+  "from": { "issue": "weekly White Dwarf 13", "page": 67, "picture": 2 },
+  "source": "candidates/magazines/operatives/loota-straight.png",
+  "sourceSha256": "721952f0b78150c5b40a4729ba60247170df0d60a4f7e83a940eaf29831c5bf9",
+  "quality": 90,
+  "sha256": "709b87ca2ae636c8cb48873f1adf3985adf0098103b46daac81f9cfa7ad459b9",
+  "note": "Model and base turned by 2.7 degrees to the left (anticlockwise) to stand straight."
+ },
+ {
+  "file": "MINIS/operatives/loota-spanner.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "orks/ed83-4b83-7f92-099b", "was": "BOOKS/orks/loota-spanner.jpg", "wasSha256": "b3a60c7cb78cfb144ecaa3d96b1429facb080b55cc41c81c8e71f320eca1480f" },
+   { "edition": "kt18", "id": "orks/026a-c710-eb0b-06f3", "was": "BOOKS/orks/burna-spanner.jpg", "wasSha256": "9893ee7f1311eeea2f7a325b1be984253c316fe92416f7e883bc91f6f37690bb" },
+   { "edition": "kt21", "id": "ORK/GSK/SPE/SPN", "was": "BOOKS/orks/burna-spanner.jpg", "wasSha256": "9893ee7f1311eeea2f7a325b1be984253c316fe92416f7e883bc91f6f37690bb" }
+  ],
+  "number": null,
+  "book": "Codex: Orks (4th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Orks (4th edition)", "page": 74, "picture": null },
+  "source": "candidates/magazines/operatives/loota-spanner.png",
+  "sourceSha256": "5f93a6eaa8fe5a84de75fe66f08bf65441ef377b4e0985e865cbddf47992a55d",
+  "quality": 90,
+  "sha256": "0bf80a8bb757b76926d7d12a896d60376c09e46ced96295d3d188da07c60e3dd",
+  "note": "Printed page 72, top row. Print dots softened, made smaller by 0.72."
+ },
+ {
+  "file": "MINIS/operatives/deathleaper.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "tyranids/dd3b-d53c-f65a-0fb6", "was": "BOOKS/tyranids/deathleaper.jpg", "wasSha256": "2b57bc7d274e4dd388f9be923415b0840bdd634ef917099bdbda4d31f863209d" }
+  ],
+  "number": null,
+  "book": "White Dwarf 361",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 361", "page": 21, "picture": 5 },
+  "source": "candidates/magazines/operatives/deathleaper-a.png",
+  "sourceSha256": "98f30345e201bc101109dd26e9d34a5aa51422cb83a2a83598fda0d3f05e0f49",
+  "quality": 90,
+  "sha256": "ddeb6a2f9b986f8a93d8325bdc427f9ec69448bd7da6b4f171b044138cf96a7d"
+ },
+ {
+  "file": "MINIS/operatives/ripper-swarm.jpg",
+  "shows": [
+   { "edition": "kt24", "id": "SPEC-NPO/SPEC-NPO-TY-RS", "was": "HBR/HF24/HF24/RIP.jpg", "wasSha256": "34fa3b07cf133e61535bbb0652f067ca692f513e4942ad4cb8fe9c2085853c82" }
+  ],
+  "number": null,
+  "book": "White Dwarf 361",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 361", "page": 19, "picture": 3 },
+  "source": "candidates/magazines/operatives/ripper-swarm.png",
+  "sourceSha256": "1d5e4ba0d875535cc4386bcb837c13dea8fda0a38286d99ca115c90d3b164f1f",
+  "quality": 90,
+  "sha256": "2237be346706a17d5b407f8a1ed95731ef6415b1e0dd9858856c9446a5930f09"
+ },
+ {
+  "file": "MINIS/operatives/metamorph-icon-bearer.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/BC/HM/IB", "was": "BOOKS/genestealer-cults/acolyte-iconward.jpg", "wasSha256": "66a6968971f01833ad804f5cfb59908d68fbc715278aa11bdc9958953fc6275f" }
+  ],
+  "number": null,
+  "book": "White Dwarf 413",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 413", "page": 112, "picture": 17 },
+  "source": "candidates/magazines/operatives/metamorph-icon-bearer.png",
+  "sourceSha256": "324026c61cb4253e80c67912bde8f277b10c2fba32e995689896fbe5801c6b1d",
+  "quality": 90,
+  "sha256": "1a015101a38ad5445f42ed98459883bcf5e564a153bb3c747b3e5afa8233a234"
+ },
+ {
+  "file": "MINIS/operatives/acolyte-icon-bearer.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/BC/AH/IB", "was": "BOOKS/genestealer-cults/acolyte-iconward.jpg", "wasSha256": "66a6968971f01833ad804f5cfb59908d68fbc715278aa11bdc9958953fc6275f" }
+  ],
+  "number": null,
+  "book": ["Kill Team: Compendium", "White Dwarf 411"],
+  "also": "BOOKS/genestealer-cults/hybrid-metamorph.jpg",
+  "kind": "whole",
+  "from": [{ "issue": "White Dwarf 411", "page": 10, "picture": null }, { "issue": "Kill Team: Compendium", "page": 165, "picture": null }],
+  "source": "candidates/magazines/operatives/acolyte-icon-bearer.png",
+  "sourceSha256": "2a2c07d9bbe0c52df78182c2aaf55ffbe25592338ea8f5510f5fa53807064aa3",
+  "quality": 90,
+  "sha256": "aac1be3be81466172aeb84ff28fb779c643951a0b2f308d2f9fc8bab168b1e8a",
+  "note": "Completed: body from the Compendium's card, pole carried down, base from the picture in `also`, lower leg, toes and claw from White Dwarf 411."
+ },
+ {
+  "file": "MINIS/operatives/atsumo-twinflame.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "tau-empire/b632-d7b8-09f0-da99", "was": "BOOKS/tau-empire/shasnel-viorla-atsumo-twinflame.jpg", "wasSha256": "5310b3ca52180b497e640f22e16810cebc12566a602e6348369a3ab4dcfe59eb" },
+   { "edition": "kt18", "id": "tau-empire/ffb5-d906-9b6e-d51c", "was": "BOOKS/tau-empire/cadre-fireblade.jpg", "wasSha256": "5de60a29f2dbf4cd58b205307c2700fb415461943b717cc04ab7b175f3b5f529" }
+  ],
+  "number": null,
+  "book": "T'au Empire Combat Patrol rules",
+  "kind": "whole",
+  "from": { "issue": "T'au Empire Combat Patrol rules", "page": 8, "picture": null },
+  "source": "candidates/magazines/operatives/atsumo-twinflame-a.png",
+  "sourceSha256": "84f4dea197486627f98df2258fd1fede1654f1523cfdbfde80088799412f3bd7",
+  "quality": 90,
+  "sha256": "9798ced3763c023ba0202d2bde390a1c3e418fc7b319fc31f2009cd240468022",
+  "note": "Cut out of a group photograph; the tip of a stone before the base stays in."
+ },
+ {
+  "file": "MINIS/operatives/marker-drone.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "tau-empire/0cfa-c4d3-6e31-166a", "was": "MINIS/xv26-stealth-battlesuits/mv75-marker-drone.jpg", "wasSha256": "cf149d7d63c74d4c768d1b38f1628285c3e104db21ab6d568f43545169b9dbb7" },
+   { "edition": "kt21", "id": "TAU/HC/DRN/MV7", "was": "MINIS/xv26-stealth-battlesuits/mv75-marker-drone.jpg", "wasSha256": "cf149d7d63c74d4c768d1b38f1628285c3e104db21ab6d568f43545169b9dbb7" },
+   { "edition": "kt21", "id": "TAU/PF/PF/MV7", "was": "MINIS/xv26-stealth-battlesuits/mv75-marker-drone.jpg", "wasSha256": "cf149d7d63c74d4c768d1b38f1628285c3e104db21ab6d568f43545169b9dbb7" },
+   { "edition": "kt24", "id": "TAU-PF/TAU-PF-MV7", "was": "MINIS/xv26-stealth-battlesuits/mv75-marker-drone.jpg", "wasSha256": "cf149d7d63c74d4c768d1b38f1628285c3e104db21ab6d568f43545169b9dbb7" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 22",
+  "kind": "whole",
+  "from": { "issue": "Warhammer Visions 22", "page": 31, "picture": 6 },
+  "source": "candidates/magazines/operatives/marker-drone-no-stand.png",
+  "sourceSha256": "af95efa2dac0e634a035be8f53a3a432f2d8d6c6a073795ecd8ae27ecbf0a661",
+  "quality": 90,
+  "sha256": "b0ac73ef42d022075362665637ec9e2182449e9585d09d30aa2ea12250cbdaca",
+  "note": "The stand is cut away."
  }
 ]

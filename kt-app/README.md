@@ -63,11 +63,12 @@ schemes, and a library of about 3,100 paints from 18 ranges. The factions, paint
 `scripts/import/portraits.json` says which picture each KT18 and KT24 operative gets; the importer puts it on the datacards.
 The pictures are in `../img/portraits/`:
 
-- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, and five from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann).
+- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, five faction pictures from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann) and the single operatives below.
 - `MINIS/factions/`: the pictures of eight factions, for all editions: Imperium, Orks and Necrons from the same downloads, Chaos, Aeldari and Votann from White Dwarf 469, 498 and 516, T'au and Tyranids from Warhammer Visions 22 and 27.
 - `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads.
-- For both folders `tools/books/site-pictures.json` says for each file which factions or kill teams show it, where it was cut from and which picture each had before (`was`);
-  `tools/books/site_picture.py` cuts it.
+- `MINIS/operatives/`: single operatives that had a painting or the wrong model, for all editions, from magazines and books.
+- For these three folders `tools/books/site-pictures.json` says for each file which factions, kill teams or operatives show it, where it comes from and which
+  picture each had before (`was`); `tools/books/site_picture.py` makes it.
 - `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
 - the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
 
@@ -80,6 +81,10 @@ again), take its entry out of `portraitRenames`, and change the credits (`../abo
 A kill team goes back the same way: put its `was` back in `portraits.json` (KT18, KT24) and run the import, take its entry out of `portraitRenames` (KT21),
 then change `tests/fixtures/kill-team-pictures.json` and take the team out of `shows`. When no team shows a file any more, take out its row, the file and its
 book in the credits too.
+
+An operative goes back the same way: its `was` in `portraits.json`, or its `portraitRenames` entry back to its `was` without `.jpg` (taken out where `was` is the
+KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`), then its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
+(`node tests/card-drawn.test.ts --pin`); the numbers of pictures in `tests/offline-pictures.test.ts` and `../settings.html` can change with it.
 
 Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
 new pictures. After a revert, first `git checkout <the commit before the revert> -- data/kt18-battlescribe.json data/kt24-ktdash.json data/index.json`
