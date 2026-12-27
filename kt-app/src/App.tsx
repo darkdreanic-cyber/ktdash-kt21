@@ -113,29 +113,36 @@ const TOLD = 6000;
 function Toast() {
   const { toast, toastStays, toastNo, accent, notify } = useApp();
   const box = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState<{ words: string; no: number }>(); // also while it goes
   useEffect(() => {
     if (!toast || toastStays) return;
     const t = setTimeout(() => notify(null), TOLD);
     return () => clearTimeout(t);
   }, [toast, toastStays, toastNo, notify]);
+  useLayoutEffect(() => {
+    if (toast) return setShown({ words: toast, no: toastNo });
+    let still = true;
+    void Promise.allSettled(box.current?.getAnimations().map((a) => a.finished) ?? []).then(() => { if (still) setShown(undefined); });
+    return () => { still = false; };
+  }, [toast, toastNo]);
   // An open box, and the warning in a game, end above the message: --kt-told is the height it takes at the foot of the window
   useLayoutEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || !toast) return;
     const { style } = document.documentElement;
-    const measure = () => style.setProperty('--kt-told', `${Math.ceil(innerHeight - el.getBoundingClientRect().top) + 8}px`);
+    const measure = () => style.setProperty('--kt-told', `${Math.ceil(innerHeight - el.parentElement!.getBoundingClientRect().top) + 8}px`);
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
     addEventListener('resize', measure);
     return () => { watch.disconnect(); removeEventListener('resize', measure); style.removeProperty('--kt-told'); };
-  }, [toast, toastNo]);
+  }, [toast, shown]);
   // On the page from the start with aria-live, or an open box would keep a screen reader from it
   return createPortal(
     <div {...accentProps(accent, 'kt-message')} role="status" aria-live="polite">
-      {toast && (
-        <div key={toastNo} className="kt-toast" ref={box}>
-          <span>{toast}</span>
+      {shown && (
+        <div key={shown.no} className={cx('kt-toast', !toast && 'kt-going')} ref={box}>
+          <span>{shown.words}</span>
           {/* The press takes no focus: it stays in the box that is open */}
           <button type="button" className="kt-plain" aria-label="Close this message" onMouseDown={(e) => e.preventDefault()} onClick={() => notify(null)}><Icon name="times" /></button>
         </div>
