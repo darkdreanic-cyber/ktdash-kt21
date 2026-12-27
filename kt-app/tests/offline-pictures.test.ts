@@ -519,7 +519,7 @@ test('every picture of an edition, each once, spelled as on disk, and its size a
     kt24: allPictures([packOf('kt24')]).map((p) => `img/portraits/${p}`),
     kt21: own(oldPages().KTLocal.picturesOf('all')),
   };
-  assert.deepEqual(Object.values(lists).map((l) => l.length), [452, 588, 483]);
+  assert.deepEqual(Object.values(lists).map((l) => l.length), [454, 588, 483]);
   for (const list of Object.values(lists)) {
     assert.equal(new Set(list).size, list.length);
     for (const p of list) assert.ok(portraits.has(p.replace('img/portraits/', '')), p);

@@ -173,7 +173,10 @@ export interface OperativeType<S, P> {
   options?: OperativeOption[];
   /** KT18 points per model (without wargear). */
   cost?: number;
-  /** Max of this operative type per kill team (or fire team for KT21 compendium teams). */
+  /**
+   * Max of this operative type per kill team (or fire team for KT21 compendium teams). 0, only in KT18: no roster can take it, it comes
+   * into play by a rule of another model.
+   */
   max?: number;
   isLeader?: boolean;
   fireteamId?: string;

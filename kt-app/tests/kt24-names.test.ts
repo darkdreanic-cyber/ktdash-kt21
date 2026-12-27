@@ -30,7 +30,7 @@ test('kt24 names: the eight Hernkyn Yaegir cards and the Fellgor Toxhorn are cal
 
 test('kt24 names: an import puts the names right, and stops at a name nobody has looked at', () => {
   const fixes = readNameFixes();
-  assert.deepEqual(fixes.map((f) => [f.id, f.to]), [['VOT-HKY-THEYN', 'Yaegir Theyn'], ['VOT-HKY-RFL', 'Yaegir Riflekyn'], ['VOT-HKY', 'Ironbraek']]);
+  assert.deepEqual(fixes.map((f) => [f.id, f.to]), [['VOT-HKY-THEYN', 'Yaegir Theyn'], ['VOT-HKY-RFL', 'Yaegir Riflekyn'], ['TAU-XV26-MV75', 'MV75 Marker Drone'], ['VOT-HKY', 'Ironbraek']]);
   const called = (name: (f: { from: string; to: string }) => string) => {
     const p = structuredClone(pack);
     for (const f of fixes) for (const t of p.teams) for (const o of t.operatives) if (o.id === f.id) o.name = name(f);
@@ -46,7 +46,7 @@ test('kt24 names: an import puts the names right, and stops at a name nobody has
 test('kt24 names: a phone that has the older pack fetches this one', () => {
   const entry = (JSON.parse(read('index.json')) as PackIndexEntry[]).find((e) => e.id === 'kt24-ktdash');
   assert.equal(entry?.importedAt, pack.source.importedAt, 'data/index.json and the pack say the same date');
-  assert.ok(pack.source.importedAt > '2026-12-25T19:37:06.283Z', 'syncBundledPacks only takes a pack that is newer than the stored one');
+  assert.ok(pack.source.importedAt > '2026-12-27T07:29:33.357Z', 'syncBundledPacks only takes a pack that is newer than the stored one');
 });
 
 test('kt24 names: a saved operative without a name of its own shows the right one; its own name stays', () => {
@@ -108,4 +108,16 @@ test('kt24 names: two Yaegir Ironbraek in a roster are warned about, one is not'
   assert.deepEqual(notReady(two, t), ['Yaegir Ironbraek: 2 taken, max 1.']);
   assert.equal(kt24.matchOperatives(two, t, 0).length, 10, 'a warning only: the game starts with all ten');
   assert.deepEqual(t.operatives.map((o) => kt24.typeLimit?.(o, t)), [1, 1, 1, 1, 1, 1, 1, undefined], 'the Warrior alone has no limit');
+});
+
+test('kt24 names: the marker drone of the XV26 Stealth Battlesuits is the MV75 everywhere, and its team list is read for it', () => {
+  const t = team('TAU-XV26');
+  const drones = t.operatives.filter((o) => /Drone$/.test(o.name));
+  assert.deepEqual(drones.map((o) => [o.id, o.name]), [['TAU-XV26-MV15', 'MV15 Gun Drone'], ['TAU-XV26-MV75', 'MV75 Marker Drone']]);
+  assert.doesNotMatch(source, /MV76/);
+  assert.ok(drones[1].keywords.includes('MV75 MARKER') && t.composition?.includes('1 XV26 STEALTH BATTLESUIT MV75 MARKER DRONE'));
+  assert.deepEqual(drones.map((o) => kt24.typeLimit?.(o, t)), [1, 1], 'the list has one of each');
+  const roster = (n: number) => ({ edition: 'kt24', operatives: Array.from({ length: n }, () => kt24.newRosterOperative(drones[1], t)), equipmentIds: [], settings: {} }) as unknown as Roster;
+  const said = (n: number) => kt24.validate(roster(n), t).filter((i) => i.code === 'max').map((i) => [i.level, i.message]);
+  assert.deepEqual([said(1), said(2)], [[], [['warn', 'MV75 Marker Drone: 2 taken, max 1.']]]);
 });

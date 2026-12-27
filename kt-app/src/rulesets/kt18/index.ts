@@ -183,7 +183,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     for (const [id, n] of counts) {
       const t = typeOf(team, id);
       if (!t) issues.push({ level: 'error', code: 'unknown', message: `Unknown model type ${id}.` });
-      else if (t.max && n > t.max) issues.push({ level: 'error', code: 'max', message: `${t.name}: ${n} taken, max ${t.max}.` });
+      else if (t.max !== undefined && n > t.max) issues.push({ level: 'error', code: 'max', message: `${t.name}: ${n} taken, max ${t.max}.` });
     }
     const commanders = roster.operatives.filter((o) => isCommander(typeOf(team, o.typeId)));
     if (commanders.length > 0 && limit < 200) issues.push({ level: 'warn', code: 'commander', message: 'Commanders are normally used in Commanders games (200 points).' });

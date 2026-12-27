@@ -6,8 +6,8 @@
     "title": "Kill Team 2018 (BattleScribe)",
     "file": "kt18-battlescribe.json",
     "teams": 25,
-    "operatives": 436,
-    "importedAt": "2026-12-27T01:27:21.291Z"
+    "operatives": 438,
+    "importedAt": "2026-12-27T10:47:27.637Z"
   },
   {
     "id": "kt24-ktdash",
@@ -17,6 +17,6 @@
     "file": "kt24-ktdash.json",
     "teams": 56,
     "operatives": 577,
-    "importedAt": "2026-12-27T07:29:33.357Z"
+    "importedAt": "2026-12-27T10:47:27.307Z"
   }
 ]
