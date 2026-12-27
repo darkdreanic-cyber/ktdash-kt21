@@ -39,6 +39,12 @@ export function testCount(output) {
   const all = [...output.replace(/\x1b\[[\d;]*m/g, '').matchAll(/^(?:ℹ|#) tests (\d+)\s*$/gm)];
   return all.length ? Number(all.at(-1)[1]) : null;
 }
+/** A sentence when this PC's Node is not of the major version that GitHub's check.yml names, or null. It stops nothing (WP-104). */
+export function otherNode(workflow, own) {
+  const theirs = workflow.match(/^\s*node-version: *['"]?(\d+)/m)?.[1];
+  if (theirs === own.split('.')[0]) return null;
+  return `These tests ran on Node ${own}, and GitHub's check runs ${theirs ? `Node ${theirs}` : 'one that check.yml does not name'}: a test can pass here and fail there.`;
+}
 export const cacheName = (sw) => sw.match(/var CACHE = '([^']+)';/)?.[1] ?? null;
 /**
  * The ids of the two runs in the answer of `gh run list`, for this commit only: { check, pages }, or null while one is missing.
@@ -150,6 +156,9 @@ async function release(argv) {
     // 4.
     const tests = countTests(await inApp('npm run check'));
     say(`4. Type check passed, ${tests} tests passed`);
+    const workflow = join(repo, '.github/workflows/check.yml');
+    const other = otherNode(existsSync(workflow) ? readFileSync(workflow, 'utf8') : '', process.versions.node);
+    if (other) say(`   ATTENTION: ${other}`);
 
     // 5.
     await inApp('npm run build:site');
