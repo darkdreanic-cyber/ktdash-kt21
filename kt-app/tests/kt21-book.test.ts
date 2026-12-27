@@ -863,3 +863,27 @@ test('kt21 book: a roster saved before WP-76 keeps its items and shows their cor
   assert.equal(items.size, 10);
   assert.deepEqual(b.written, []);
 });
+
+// ---- WP-95: slips that change what a rule says. The pages are named in kt-app/scripts/import/kt21-texts.json
+test('kt21 book: no distance and no figure of a text is lost or a letter, and a weapon table is headed WS or BS as its weapon asks', () => {
+  const lost = /within of\b|within\s*•|within S of|\((?:square|circle|triangle|pentagon)\)|results of l\b|\(l AP|\badd l\b|minimum of O/i;
+  const wrong: string[] = [];
+  const walk = (x: unknown, at: string): void => {
+    if (typeof x === 'string') { const m = lost.exec(x); if (m) wrong.push(`${at}: ${m[0]}`); return; }
+    if (x && typeof x === 'object') for (const [key, v] of Object.entries(x)) walk(v, `${at} ${key}`);
+  };
+  walk(page.KT21DATA!.killteams, 'file'); walk(tacops, 'tac op'); walk(teams, 'app');
+  assert.deepEqual(wrong, []);
+  // The Warp Coven's own book prints BS over the Gargoyle Bayonet (Kill Team Annual 2022, PDF page 95)
+  const heads: string[] = [];
+  let tables = 0;
+  for (const t of old) for (const e of (t as unknown as { equipments: { eqid: string; eqdescription?: string; weapon?: { weptype: string } }[] }).equipments) {
+    for (const [, h] of (e.eqdescription ?? '').matchAll(/<th>(BS|WS)<\/th>/g)) {
+      if (!e.weapon) continue;
+      tables++;
+      if (h !== (e.weapon.weptype === 'M' ? 'WS' : 'BS')) heads.push(`${t.factionid}-${t.killteamid} ${e.eqid}`);
+    }
+  }
+  assert.ok(tables > 100, `only ${tables} weapon tables looked at`);
+  assert.deepEqual(heads, ['CHAOS-WC GB']);
+});
