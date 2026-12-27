@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **26 December 2026, sixtieth release:** The site's orange is now the brighter orange of the Kill Team 2024 rule books, so buttons, table heads and orange names are easier to read on every page. Printed pages look as before.
 - **26 December 2026, fifty-ninth release:** The typing slips in the Kill Team 2021 texts are put right, 290 texts in all, from the books. One of them changes how a rule reads: the Exaction Squad's Nuncio-Aquila lowers the total APL of all enemy operatives at an objective marker, as the book says, and not of one operative.
 - **26 December 2026, fifty-eighth release:** The Kill Team 2024 Rules page was held against the books: 50 entries now give their rule in full and in whole sentences, among them Counteract, Steal Intelligence, the Armageddon bunkers and searchlight, the Tomb World threat level and how NPOs choose.
 - **26 December 2026, fifty-seventh release:** The Kill Team 2018 Rules page now follows the books in 47 places: conditions that were missing are there, five wrong lines are put right, and shortened lines are written out in full.
