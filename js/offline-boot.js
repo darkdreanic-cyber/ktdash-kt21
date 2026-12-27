@@ -316,6 +316,35 @@
 		}).catch(failedToCount);
 	}
 
+	// Maps and About & Help: the sections stand behind the three lines at every width (.kt-three-lines in css/offline.css).
+	// Bootstrap opens and closes the list; this adds what it leaves out
+	function threeLines() {
+		var list = document.getElementById('navbarNav');
+		if (!list || !list.classList.contains('dropdown-menu')) return; // every other page
+		var bar = list.parentNode;
+		var button = bar.querySelector('.navbar-toggler');
+		var opened = 0;
+		var inList = false;
+		function measure() {
+			bar.style.setProperty('--kt-bar', bar.offsetHeight + 'px');
+		}
+		window.addEventListener('resize', measure);
+		bar.addEventListener('show.bs.dropdown', measure);
+		bar.addEventListener('shown.bs.dropdown', function () { opened = Date.now(); });
+		bar.addEventListener('hide.bs.dropdown', function (e) {
+			// A trembling second tap on the button, and each one after it: the wait starts anew with every refused tap.
+			// A tap elsewhere comes with its clickEvent
+			if (!e.clickEvent && Date.now() - opened < 350) {
+				opened = Date.now();
+				e.preventDefault();
+				return;
+			}
+			inList = list.contains(document.activeElement);
+		});
+		// The focus would be lost with the entry it was on
+		bar.addEventListener('hidden.bs.dropdown', function () { if (inList) button.focus(); });
+	}
+
 	var booted = false;
 	function boot() {
 		if (booted) return;
@@ -338,6 +367,7 @@
 	}
 
 	function start() {
+		threeLines();
 		KTLocal.ready.then(boot, boot);
 	}
 
