@@ -35,7 +35,7 @@
 }
 
 .mt-tab.active {
-	background: var(--maincolor, #c54c21);
+	background: var(--maincolor);
 	color: var(--blacktext);
 }
 
@@ -69,7 +69,7 @@
 .mt-pack {
 	font-family: Anton, sans-serif;
 	text-transform: uppercase;
-	color: var(--maincolor, #c54c21);
+	color: var(--maincolor);
 	margin: 8px 0 2px 0;
 	border-bottom: 1px solid #333;
 }
@@ -91,7 +91,7 @@
 
 .mt-item.active {
 	background: #3a2a22;
-	outline: 1px solid var(--maincolor, #c54c21);
+	outline: 1px solid var(--maincolor);
 }
 
 .mt-item img {
@@ -195,7 +195,7 @@
 
 .mt-pick {
 	background: #2a2a2a;
-	border-left: 4px solid var(--maincolor, #c54c21);
+	border-left: 4px solid var(--maincolor);
 	padding: 6px 8px;
 }
 
@@ -240,8 +240,8 @@
 }
 
 .mt-btn.active {
-	background: var(--maincolor, #c54c21);
-	border-color: var(--maincolor, #c54c21);
+	background: var(--maincolor);
+	border-color: var(--maincolor);
 	color: var(--blacktext);
 }
 

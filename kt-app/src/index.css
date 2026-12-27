@@ -176,7 +176,7 @@ body:has(dialog[open]) {
 	border: 2px solid #000;
 	border-radius: 2px;
 	background: var(--maincolor);
-	color: #262a2d;
+	color: var(--blacktext);
 	font-size: 1.1em;
 	text-align: center;
 }
@@ -295,8 +295,14 @@ body:has(dialog[open]) {
 /* Costs outside KTDash's orange action bars: its orange is too dark for small print */
 @media screen {
 	.rules-page .rap-small, .kt-rpop .rap-small {
-		color: #ea7a4f;
+		color: var(--maintext);
 	}
+}
+/* A grey button that is a link takes the site's #eee for links, which is 4.0 on the grey: white is 4.7 */
+@media screen {
+  a.btn-secondary {
+    color: #fff;
+  }
 }
 /* css/rules.css sets the engagement range apart by its id; the app's ids start with rule- */
 #rule-engagement-range {
@@ -672,7 +678,7 @@ button.kt-clear:focus-visible {
 /* Technique names: KTDash's orange is too dark for text this small */
 @media screen {
 	.kt-guide .orangetext, .kt-step .orangetext {
-		color: #ea7a4f;
+		color: var(--maintext);
 	}
 }
 .kt-guide ol, .kt-steps {

@@ -171,6 +171,10 @@ body > .orange.container-fluid > .row {
 	outline: 2px solid var(--white);
 	outline-offset: 2px;
 }
+/* These two rings stand on the orange, where white is under the 3 to 1 a focus ring needs */
+.kt-editions a[aria-current]:focus-visible, .orange .btn:focus-visible {
+	outline-color: var(--blacktext);
+}
 
 /* Bigger tap areas: the roster card icons get 24px targets that do not overlap (the icons sit up to
    8px further left); the CP, TP, VP and wound +/- move nothing */
@@ -300,7 +304,6 @@ span[ng-click^="updateOpW"] {
 /* Spec Ops (js/specops.js) */
 .ktso-sub {
 	font-size: 0.65em;
-	opacity: 0.85;
 	margin-left: 6px;
 }
 

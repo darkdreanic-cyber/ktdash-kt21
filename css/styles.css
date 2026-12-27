@@ -1,5 +1,10 @@
 :root {
-	--maincolor: #c54c21; /* Orig Orange: var(--maincolor) */
+	--maincolor: #f05820; /* The orange of the Kill Team 2024 team rules */
+	/* The lighter orange, for small orange text on a ground lighter than #242424 */
+	--maintext: #ea7a4f;
+	/* The orange once more as numbers, for see-through fills and lines. It is a second spelling: a page that
+	   sets --maincolor for a team does not change it. Only the Rules pages use it, and they have no team colour */
+	--mainrgb: 240, 88, 32;
 	/*--maincolor: #4c5c22;*/
 	--blacktext: #202020;
 	--blackbg: #202020;
@@ -177,8 +182,12 @@ th, td {
     size: 8.5in 11in;
 		margin: .5in;
   }
+	/* Print keeps the orange it has always had: the screen's is lighter, too light on white paper */
 	:root {
 		--bs-body-font-size: 24px;
+		--maincolor: #c54c21;
+		--maintext: #c54c21;
+		--mainrgb: 197, 76, 33;
 	}
 
 	body {
@@ -251,7 +260,7 @@ th, td {
 	min-width: 250px; /* Set a default minimum width */
 	margin-left: -125px; /* Divide value of min-width by 2 */
 	background-color: var(--maincolor); /* Orange background */
-	color: #262a2d; /* Dark dark grey font */
+	color: var(--blacktext); /* Dark font */
 	text-align: center; /* Centered text */
 	border: 2px solid #000;
 	border-radius: 2px; /* Rounded borders */
