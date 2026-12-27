@@ -337,7 +337,7 @@ export function SearchSelect(props: {
           onChange={(e) => { setQuery(open ? e.target.value : (e.nativeEvent as InputEvent).data ?? ''); setAt(0); }}
         />
         {value !== undefined && !open && !disabled && (
-          <button type="button" className="kt-plain kt-tap kt-clear" aria-label={`Clear ${label}`} title="Clear" onClick={() => onChange(undefined)}><Icon name="times" /></button>
+          <button type="button" className="kt-plain kt-tap kt-icon kt-clear" aria-label={`Clear ${label}`} title="Clear" onClick={() => onChange(undefined)}><Icon name="times" /></button>
         )}
         {open && (
           <ul ref={list} tabIndex={-1} id={`${id}-list`} role="listbox" aria-label={label} className="dropdown-menu dropdown-menu-dark show" onMouseDown={(e) => e.preventDefault()}>
@@ -469,7 +469,7 @@ export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Pain
                 {matchWord(distance)}{!sameJob && ', another kind of paint'}
               </span>
             </div>
-            {onUse && <Button small kind="primary" onClick={() => onUse(p)}>Use<span className="visually-hidden"> {p.name}</span></Button>}
+            {onUse && <Button small onClick={() => onUse(p)}>Use<span className="visually-hidden"> {p.name}</span></Button>}
           </div>
         ))}
         {!matches.length && <p className="m-0">This range has nothing like it.</p>}

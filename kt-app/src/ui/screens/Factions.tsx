@@ -246,7 +246,7 @@ export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; o
     <>
       <h2 className="m-0">
         {op.name}{onEdit && ' '}
-        {onEdit && <button type="button" className="kt-plain kt-tap" aria-label={`Edit datacard ${op.name}`} title="Edit datacard" onClick={onEdit}><span className="h6"><Icon name="edit" /></span></button>}
+        {onEdit && <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Edit datacard ${op.name}`} title="Edit datacard" onClick={onEdit}><span className="h6"><Icon name="edit" /></span></button>}
       </h2>
       {(facts || op.needsReview) && <div className="small">{facts} {op.needsReview && <Badge tone="warn" title="Read from card images by OCR">Check vs card</Badge>}</div>}
     </>

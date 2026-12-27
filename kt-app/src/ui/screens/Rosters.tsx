@@ -21,7 +21,7 @@ import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
 import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
-  Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, pickFiles, portraitUrl,
+  Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, cx, pickFiles, portraitUrl,
   type MenuItem,
 } from '../components/ui.tsx';
 import { download } from '../files.ts';
@@ -309,15 +309,15 @@ function RosterView({ roster }: { roster: Roster }) {
       >
         {roster.name}{' '}
         {team.composition && (
-          <button type="button" className="kt-plain kt-tap" aria-label="Kill team composition" title="Kill team composition" onClick={() => showPopup({ title: team.name, body: <Composition team={team} /> })}>
+          <button type="button" className="kt-plain kt-tap kt-icon" aria-label="Kill team composition" title="Kill team composition" onClick={() => showPopup({ title: team.name, body: <Composition team={team} /> })}>
             <sup className="h5"><Icon name="info-circle" /></sup>
           </button>
         )}
       </TitleBar>
       <div className="p-1 d-flex flex-wrap gap-1 align-items-center justify-content-center">
-        <Button kind="primary" onClick={add}><Icon name="users" /> {roster.operatives.length ? 'Change Operatives' : 'Add Operatives'}</Button>
+        <Button kind={roster.operatives.length ? 'secondary' : 'primary'} onClick={add}><Icon name="users" /> {roster.operatives.length ? 'Change Operatives' : 'Add Operatives'}</Button>
         {rest.length > 0 && <Button onClick={fill}><Icon name="magic" /> {roster.operatives.length ? `Fill the Rest (${rest.length})` : 'Fill My Team'}</Button>}
-        <a className="btn btn-secondary" href={deploy}><Icon name="dice" /> Deploy</a>
+        <a className={cx('btn', roster.operatives.length ? 'btn-primary' : 'btn-secondary')} href={deploy}><Icon name="dice" /> Deploy</a>
         {edition === 'kt18' && (
           <Select
             label="Points limit" hideLabel value={roster.settings.pointsLimit ?? 100} options={KT18_POINTS_PRESETS}
@@ -399,7 +399,7 @@ function RosterOpCard(props: { ro: RosterOperative; index: number; team: AnyKill
         <div className="d-flex">
           <h2 className="m-0 flex-grow-1 text-break">
             {title}{' '}
-            <button type="button" className="kt-plain kt-tap" aria-label={`Edit ${name}`} title="Edit Operative" onClick={props.onEdit}><span className="h6"><Icon name="edit" /></span></button>
+            <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Edit ${name}`} title="Edit Operative" onClick={props.onEdit}><span className="h6"><Icon name="edit" /></span></button>
           </h2>
           <Menu label={`More for ${name}`} items={props.menu} />
         </div>
@@ -528,7 +528,7 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
             <div className="kt-stepper">
               <Button disabled={!n} onClick={() => onRemove(o)}><Icon name="minus" /><span className="visually-hidden">Remove {o.name}</span></Button>
               <output className={max && n > max ? 'text-danger' : undefined}>{n}{max ? ` of ${max}` : ''}</output>
-              <Button kind={max && n >= max ? 'secondary' : 'primary'} onClick={() => onAdd(o)}><Icon name="plus" /><span className="visually-hidden">Add {o.name}</span></Button>
+              <Button onClick={() => onAdd(o)}><Icon name="plus" /><span className="visually-hidden">Add {o.name}</span></Button>
             </div>
           </div>
         );

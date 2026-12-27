@@ -87,7 +87,7 @@ export function Menu({ items, label }: { items: MenuItem[]; label: string }) {
   };
   return (
     <div className="btn-group" ref={root} onKeyDown={onKeyDown}>
-      <button type="button" className="kt-plain kt-tap" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="kt-plain kt-tap kt-icon" aria-label={label} title={label} aria-expanded={open} onClick={() => setOpen(!open)}>
         <Icon name="ellipsis-h" />
       </button>
       {open && (
@@ -123,19 +123,19 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="p-2">{children}</div>;
 }
 
-/** KTDash's square −/+ around a number. */
+/** − and + around a number. Our own and not Base UI's number field, which old iPhones cannot read (WP-83). */
 export function Stepper(props: { value: number; onChange: (v: number) => void; label: string; min?: number; max?: number }) {
   const { value, min = 0, max = 99 } = props;
   const button = (by: number, icon: string, word: string) => (
     <button
-      type="button" className="kt-plain kt-tap small" aria-label={`${word} ${props.label}`} disabled={by < 0 ? value <= min : value >= max}
+      type="button" className="kt-plain small" aria-label={`${word} ${props.label}`} disabled={by < 0 ? value <= min : value >= max}
       onClick={() => props.onChange(Math.min(max, Math.max(min, value + by)))}
     >
       <Icon name={`far ${icon}`} />
     </button>
   );
   return (
-    <span className="text-nowrap" style={{ touchAction: 'manipulation' }}>
+    <span className="kt-count text-nowrap" style={{ touchAction: 'manipulation' }}>
       {button(-1, 'minus-square', 'Decrease')} <span aria-live="polite">{value}</span> {button(1, 'plus-square', 'Increase')}
     </span>
   );
@@ -236,7 +236,7 @@ export function PopupButton(props: { title: string; body: ReactNode; children?: 
   }
   return (
     <button
-      type="button" className={cx('kt-plain', props.className)} aria-label={props.children ? undefined : `About ${props.title}`} aria-haspopup="dialog"
+      type="button" className={cx('kt-plain', !props.children && 'kt-icon', props.className)} aria-label={props.children ? undefined : `About ${props.title}`} aria-haspopup="dialog"
       onClick={open}
     >
       {props.children ?? <Icon name="far question-circle" />}

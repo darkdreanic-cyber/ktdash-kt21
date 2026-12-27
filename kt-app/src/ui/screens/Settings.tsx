@@ -135,7 +135,7 @@ function PictureRow({ id, title, urls, bytesEach }: { id: string; title: string;
       <h5>{title}: {urls.length} pictures, about {aboutMB(urls.length, bytesEach)} MB</h5>
       <div aria-live={row?.phase === 'saving' ? 'off' : 'polite'}>{!able ? 'Getting ready...' : row ? pictureStatus(row, online) : '…'}</div>
       <Button
-        kind="primary" className="btn-wide" onClick={() => saveRow(id)}
+        className="btn-wide" onClick={() => saveRow(id)}
         disabled={!able || removing || !online || !row || row.kept === null || row.kept >= row.total || row.phase === 'saving'}
       >
         {again ? 'Try Again' : 'Save All'}
@@ -233,7 +233,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
             <span className="offline-stat"><strong>{counts?.edits ?? '…'}</strong> datacard edits</span>
             <span className="offline-stat"><strong>{counts?.schemes ?? '…'}</strong> colour schemes</span>
           </div>
-          <Button kind="primary" className="btn-wide" onClick={saveBackup}><Icon name="save" /> Save Backup File</Button>{' '}
+          <Button className="btn-wide" onClick={saveBackup}><Icon name="save" /> Save Backup File</Button>{' '}
           <Button className="btn-wide" onClick={restore}><Icon name="undo-alt" /> Restore Backup</Button>
         </div>
         <br />
@@ -257,7 +257,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
             );
           })}
           {maps.map((m) => <p key={m.id}><span className="h5 cinzel">Maps</span><br />{m.maps.length} maps · {m.source.label}</p>)}
-          <Button kind={HOSTED ? 'secondary' : 'primary'} className="btn-wide" onClick={reload}><Icon name="sync-alt" /> {HOSTED ? 'Reload Data' : 'Reload Bundled Data'}</Button>{' '}
+          <Button className="btn-wide" onClick={reload}><Icon name="sync-alt" /> {HOSTED ? 'Reload Data' : 'Reload Bundled Data'}</Button>{' '}
           {!HOSTED && <Button className="btn-wide" onClick={importFiles}><Icon name="file-import" /> Import Data Packs</Button>}
           {HOSTED ? (
             <p className="pt-3">

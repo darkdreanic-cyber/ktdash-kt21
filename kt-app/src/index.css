@@ -47,6 +47,174 @@ button.kt-chip:disabled {
 	inset: -8px -4px;
 }
 
+/* Buttons: one solid one for each screen or box, the others an outline. Print keeps Bootstrap's look. `.btn.btn-...` is as strong as
+   Bootstrap's :hover, :focus, :active and :disabled and comes later, so none of those shows, nor its grey */
+@media screen {
+	.btn {
+		padding-top: 5px;
+		padding-bottom: 5px;
+	}
+	:where(.btn) {
+		min-height: 36px; /* :where, so that a button that is higher on every screen stays so */
+	}
+	.btn.btn-primary {
+		border-color: var(--maincolor) !important; /* css/styles.css has the ground, the words and !important */
+	}
+	.btn.btn-secondary, .btn.btn-danger {
+		border-color: #8a8a8c;
+		background-color: var(--glass);
+		color: var(--white);
+	}
+	.btn.btn-danger {
+		border-color: #dc3545;
+	}
+	/* Bootstrap's blue glow stays after a tap. The ring for the keyboard is in css/offline.css */
+	.btn:is(.btn-primary, .btn-secondary, .btn-danger, .btn-warning):focus {
+		box-shadow: none;
+	}
+	/* While a finger is on it, at once: the way back fades */
+	.btn:is(.btn-primary, .btn-secondary, .btn-danger, .btn-warning):active:not(:disabled) {
+		border-color: var(--white) !important;
+		background-color: var(--white) !important;
+		color: var(--blacktext) !important;
+		transition: none;
+	}
+	/* The white pictures of the two orders */
+	.btn[aria-pressed="true"] img, .btn:active img {
+		filter: brightness(0.125);
+	}
+}
+/* On an iPhone a hover can stay after the tap */
+@media screen and (hover: hover) {
+	.btn.btn-secondary:hover, .btn.btn-danger:hover {
+		background-color: #303032;
+	}
+	.btn.btn-primary:hover {
+		border-color: var(--white) !important;
+	}
+}
+
+/* - 2 +: css/offline.css has another one, .kt-stepper, for the box "Operatives" */
+@media screen {
+	.kt-count {
+		display: inline-flex;
+		align-items: center;
+		vertical-align: middle;
+	}
+	.kt-count > button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		border: 1px solid #8a8a8c;
+		border-radius: 4px;
+		background: var(--glass);
+	}
+	.orange .kt-count > button {
+		border-color: var(--blacktext);
+		background: none;
+	}
+	.kt-count > button:active:not(:disabled) {
+		border-color: var(--white);
+		background: var(--white);
+		color: var(--blacktext);
+	}
+	/* The signs without the square Font Awesome draws around them, for the button is one */
+	.kt-count .far {
+		font-weight: 900;
+	}
+	.kt-count .fa-minus-square::before {
+		content: '\f068';
+	}
+	.kt-count .fa-plus-square::before {
+		content: '\f067';
+	}
+	/* Room for two digits, so that the plus stays under the finger from 9 to 10 */
+	.kt-count > span {
+		min-width: 1em;
+		text-align: center;
+	}
+	/* The CP of a game on a phone: with the column's own padding two digits would run into the turn */
+	.row > :has(> .kt-count) {
+		padding: 0;
+	}
+	.kt-modal .btn-close, .kt-modal .btn-close:hover {
+		opacity: 1; /* At Bootstrap's 0.5 the X is 2.8 on the orange */
+	}
+}
+
+/* A finger needs 44px. `screen`, because a sheet of paper is narrower than 992px too */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.btn {
+		min-width: 44px;
+		min-height: 44px;
+		padding-top: 9px;
+		padding-bottom: 9px;
+	}
+	/* The larger place css/rules.css gives them would now lie over what is under them */
+	.rules-buttons .btn::after {
+		content: none;
+	}
+	.form-control, .kt-search .form-select {
+		min-height: 44px;
+	}
+	.kt-count > button {
+		width: 44px;
+		height: 44px;
+	}
+	button.kt-chip {
+		min-width: 44px;
+		min-height: 44px;
+	}
+	.kt-search .dropdown-item {
+		align-items: center;
+		min-height: 44px;
+	}
+	/* A tick and its words are one place. Not on the Rules page, where css/rules.css and .rules-extras give them theirs */
+	label.pointer:has(> input[type="checkbox"]) {
+		display: inline-block;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 10px 0;
+	}
+	label.pointer.d-flex:has(> input[type="checkbox"]) {
+		padding: 0;
+	}
+	.rules-itd-toggle > label.pointer:has(> input[type="checkbox"]), .rules-extras label.pointer:has(> input[type="checkbox"]) {
+		min-width: 0;
+		min-height: 0;
+	}
+	/* A button that is only an icon: real room, so that no place lies over the one beside it */
+	button.kt-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		min-width: 44px;
+		min-height: 44px;
+	}
+	.kt-icon.kt-tap::after {
+		content: none;
+	}
+	/* The ? stays beside its tick and does not slip under it */
+	div:has(> label.pointer):has(> .kt-icon) {
+		display: flex;
+	}
+	.kt-search .form-select:has(+ .kt-clear) {
+		padding-right: calc(1.9rem + 44px); /* The words end before the X */
+	}
+	.kt-search .kt-clear {
+		right: 1.9rem;
+	}
+	.kt-modal .btn-close {
+		box-sizing: border-box;
+		width: 44px;
+		height: 44px;
+	}
+}
+
 /* Popups: KTDash's modal look on a native dialog, which brings focus handling and Escape with it */
 dialog.kt-modal {
 	width: calc(100% - 1rem);
@@ -381,12 +549,6 @@ body:has(dialog[open]) {
 	.rules-page .rap-small, .kt-rpop .rap-small {
 		color: var(--maintext);
 	}
-}
-/* A grey button that is a link takes the site's #eee for links, which is 4.0 on the grey: white is 4.7 */
-@media screen {
-  a.btn-secondary {
-    color: #fff;
-  }
 }
 /* css/rules.css sets the engagement range apart by its id; the app's ids start with rule- */
 #rule-engagement-range {
