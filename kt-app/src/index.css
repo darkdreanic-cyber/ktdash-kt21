@@ -408,6 +408,11 @@ dialog.kt-modal::backdrop {
 	position: sticky;
 	bottom: 0;
 }
+/* Warnings in the foot of a box: at most a third of the box, so the list stays in reach */
+.kt-modal .kt-foot-issues {
+	max-height: calc((100vh - 3.5rem) / 3);
+	overflow-y: auto;
+}
 /* A popup hides the page's scrollbar: keep its width free, so the page stays in place */
 html.kt-scrollbar:has(dialog[open]) {
 	scrollbar-gutter: stable;

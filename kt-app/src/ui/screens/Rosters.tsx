@@ -507,9 +507,13 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
   return (
     <Modal
       title="Operatives" icon="users" sub={<span role="status">{costs.map(costText).join(', ')}</span>} onClose={onClose}
-      footer={<>{onFill && <Button onClick={onFill}><Icon name="magic" /> {roster.operatives.length ? 'Fill the Rest' : 'Fill My Team'}</Button>}<Button kind="primary" onClick={onClose}>Done</Button></>}
+      footer={<>
+        {/* In the foot, over the list: under the title they pushed the rows down under the finger */}
+        <div role="status" className="kt-foot-issues w-100 m-0">{issues.length > 0 && <Issues className="px-1 pb-1" issues={issues} />}</div>
+        {onFill && <Button onClick={onFill}><Icon name="magic" /> {roster.operatives.length ? 'Fill the Rest' : 'Fill My Team'}</Button>}
+        <Button kind="primary" onClick={onClose}>Done</Button>
+      </>}
     >
-      <div role="status">{issues.length > 0 && <Issues className="pb-1" issues={issues} />}</div>
       <TextInput className="pb-1" type="search" label="Search operatives" hideLabel value={q} onChange={setQ} placeholder="Search" />
       {team.composition && <details className="pb-1"><summary className="pointer">Who you can take</summary><Composition team={team} /></details>}
       {list.map((o) => {
