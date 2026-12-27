@@ -1,12 +1,13 @@
 // A phone that has the site, while the site is updated: one profile and the real offline worker, on one address that serves
 // the first folder and then the second.
-//   node update.mjs <first folder> <second folder> [--at app/index.html] [--script <file.js>] [--ignore <path>]... [--out <name>]
+//   node update.mjs <first folder> <second folder> [--at app/index.html] [--script <file.js>] [--ignore <path>]... [--out <name>] [--port <port>]
+// --port: both builds are served on this port or the next free one (5743 without it)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { checkOut, cli, say, scratch } from './common.mjs';
-import { fileFor, serve } from './serve.mjs';
+import { fileFor, readPort, serve } from './serve.mjs';
 import { diff, dump } from './store.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -128,6 +129,7 @@ export async function updatePhone({ first, second, at = 'app/index.html', script
 await cli(import.meta, async (args) => {
   const { values, positionals: [first, second] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string' }, script: { type: 'string' }, ignore: { type: 'string', multiple: true }, size: { type: 'string' }, port: { type: 'string' }, out: { type: 'string' }, ...LIMIT_OPTIONS } });
   if (!first || !second) throw new Error('Which two folders? node update.mjs <first folder> <second folder> --at app/index.html#kt24 --script store.js');
-  const answer = await updatePhone({ ...values, first, second, script: values.script && readFileSync(values.script, 'utf8'), port: values.port && Number(values.port), limits: limitsFrom(values) });
+  const port = values.port === undefined ? undefined : readPort(values.port);
+  const answer = await updatePhone({ ...values, first, second, script: values.script && readFileSync(values.script, 'utf8'), port, limits: limitsFrom(values) });
   return { tool: 'update', ...answer, code: answer.wrong.length ? 1 : 0 };
 });
