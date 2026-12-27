@@ -5,7 +5,7 @@ import type { AnyOperative, Edition, Kt21Stats, MoveShape, Weapon } from '../../
 import { overrideId, saveOverride } from '../../data/packs.ts';
 import { SHAPE_GLYPH, SHAPE_INCHES } from '../../rulesets/kt21/gauges.ts';
 import { useApp } from '../../store/appStore.ts';
-import { Button, Modal, Select, TextInput, cx } from './ui.tsx';
+import { Button, Modal, Select, TextInput, ask, cx } from './ui.tsx';
 
 type Profile = Record<string, unknown>;
 
@@ -65,6 +65,7 @@ export function OperativeEditor(props: { edition: Edition; packId: string; teamI
     props.onClose();
   };
   const revert = async () => {
+    if (!await ask({ title: 'Take back all your corrections to this card?', yes: 'Take Back', no: 'Keep Them', danger: true })) return;
     await db.overrides.delete(overrideId(props.packId, props.teamId, op.id));
     notify(`Reverted ${op.name} to the imported card`);
     props.onClose();

@@ -445,6 +445,19 @@ button.kt-chip:disabled {
 	bottom: 0;
 	z-index: 2;
 }
+/* A question: its two answers side by side, equally wide, the safe one first */
+.kt-modal .kt-answers {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	padding: 12px;
+}
+.kt-modal .kt-answers > .btn {
+	margin: 0;
+}
+.kt-modal .btn.kt-safe {
+	border: 1px solid var(--white);
+}
 /* Warnings in the foot of a box: at most a third of the box, so the list stays in reach */
 .kt-modal .kt-foot-issues {
 	max-height: calc((100vh - 3.5rem) / 3);

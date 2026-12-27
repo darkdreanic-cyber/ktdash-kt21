@@ -16,7 +16,7 @@ import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { ExamplePhoto, Guide, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
-import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 
@@ -27,7 +27,7 @@ export const schemeHref = (edition: Edition, id: string, guide = false) => route
 const saveFile = (s: ColourScheme) => download(`${s.name}.ktscheme.json`, s);
 
 export async function deleteScheme(s: ColourScheme): Promise<boolean> {
-  if (!confirm(`Delete colour scheme "${s.name}"? This can't be undone.`)) return false;
+  if (!await ask({ title: `Delete colour scheme "${s.name}"?`, body: "This can't be undone.", yes: 'Delete', no: 'Keep It', danger: true })) return false;
   await db.schemes.delete(s.id);
   return true;
 }

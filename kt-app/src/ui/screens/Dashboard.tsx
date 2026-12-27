@@ -24,7 +24,7 @@ import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import { teamKey } from '../components/UnitPicker.tsx';
 import {
-  Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, cx, type MenuItem, type TabOption,
+  Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, ask, cx, type MenuItem, type TabOption,
 } from '../components/ui.tsx';
 import { equipmentFor, teamHref, useKeepTeam, useTitle } from '../hooks.ts';
 import { EquipmentList, PloyColumns } from './Factions.tsx';
@@ -75,7 +75,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
   const chosen = [a, b].flatMap((id, i) => (id && !(i && a === b) ? rosters.filter((r) => r.id === id) : []));
   const list = rosters.map((r) => ({ value: r.id, label: r.name }));
   const remove = async (m: MatchState) => {
-    if (!confirm(`Delete the game "${m.title}"? This can't be undone.`)) return;
+    if (!await ask({ title: `Delete the game "${m.title}"?`, body: "This can't be undone.", yes: 'Delete', no: 'Keep It', danger: true })) return;
     if (useMatch.getState().match?.id === m.id) useMatch.getState().close();
     await db.matches.delete(m.id);
     announceMatch(m.id);
@@ -206,10 +206,12 @@ function Tracker({ match }: { match: MatchState }) {
     const { team: t, pack: p } = sides[x];
     return t && p && teamKey(p.id, t.id);
   };
-  const nextPhase = () => {
+  const nextPhase = async () => {
     const left = match.edition === 'kt24' ? kt24LeftReady(match) : 0;
     const ends = match.turn >= rs.maxTurns ? 'the battle' : `turning point ${match.turn}`;
-    if (left > 0 && !confirm(`${left} ${left === 1 ? 'operative has' : 'operatives have'} not been activated. End ${ends}?`)) return;
+    if (left > 0 && !await ask({ title: `${left} ${left === 1 ? 'operative has' : 'operatives have'} not been activated.`, body: `End ${ends}?`, yes: 'End It', no: 'Go Back' })) return;
+    const now = useMatch.getState().match; // another tab may have played on while the question stood here
+    if (now?.id !== match.id || now.turn !== match.turn || now.phase !== match.phase) return;
     apply((m) => rs.nextPhase(m));
   };
   const leave = () => {

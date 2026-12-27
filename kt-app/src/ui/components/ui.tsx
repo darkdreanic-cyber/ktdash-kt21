@@ -2,6 +2,7 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog } from '@base-ui/react/dialog';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { create } from 'zustand';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
@@ -246,6 +247,49 @@ export function Modal(props: {
           {props.footer && <div className="modal-footer dark p-1">{props.footer}</div>}
         </div>
       )}
+    </Box>
+  );
+}
+
+/** What `ask` asks. `yes` does it, `no` leaves everything as it is. `danger`: something is lost by it. */
+export interface Question { title: string; body?: string; yes: string; no: string; danger?: boolean }
+
+const useAsked = create<{ asked?: Question & { answer: (yes: boolean) => void } }>(() => ({}));
+
+/** Asks before something is lost: true only for a tap on `yes`. Until the answer comes anything can have changed, so read it anew then. */
+export function ask(question: Question): Promise<boolean> {
+  useAsked.getState().asked?.answer(false); // never two at once
+  return new Promise((answer) => { useAsked.setState({ asked: { ...question, answer } }); });
+}
+
+/** The question `ask` asks, drawn once for the whole app. */
+export function QuestionHost() {
+  const asked = useAsked((s) => s.asked);
+  const no = useRef<HTMLButtonElement>(null);
+  // Another page: the answer would be about something no longer in view. An answer that was given stays
+  useEffect(() => useApp.subscribe((now, before) => {
+    if (now.route === before.route) return;
+    useAsked.getState().asked?.answer(false);
+    useAsked.setState({ asked: undefined });
+  }), []);
+  if (!asked) return null;
+  const { title, body, yes, danger, answer } = asked;
+  const { Title, Description } = AlertDialog;
+  return (
+    <Box alert first={no} onClose={() => { answer(false); useAsked.setState((s) => (s.asked === asked ? { asked: undefined } : s)); }}>
+      {(close) => {
+        const button = (sure: boolean) => () => { answer(sure); close(); };
+        return (
+          <div className="modal-content dark">
+            <div className="modal-header orange"><Title render={<h5 className="modal-title" />}>{title}</Title></div>
+            {body && <Description className="modal-body dark m-0">{body}</Description>}
+            <div className="modal-footer dark kt-answers">
+              <button ref={no} type="button" className="btn btn-secondary kt-safe" onClick={button(false)}>{asked.no}</button>
+              <Button kind={danger ? 'danger' : 'secondary'} onClick={button(true)}>{yes}</Button>
+            </div>
+          </div>
+        );
+      }}
     </Box>
   );
 }

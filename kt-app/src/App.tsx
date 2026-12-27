@@ -10,7 +10,7 @@ import { isHere, pageHref } from './store/links.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
-import { Empty, Icon, Loading, PopupHost, cx } from './ui/components/ui.tsx';
+import { Empty, Icon, Loading, PopupHost, QuestionHost, cx } from './ui/components/ui.tsx';
 import { navLinks } from './ui/nav.ts';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
@@ -180,6 +180,7 @@ export function App() {
         <br />
       </div>
       <PopupHost />
+      <QuestionHost />
       <Toast />
     </>
   );

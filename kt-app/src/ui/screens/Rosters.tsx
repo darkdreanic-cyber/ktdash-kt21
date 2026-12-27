@@ -21,7 +21,7 @@ import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
 import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
-  Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, cx, pickFiles, portraitUrl,
+  Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, ask, cx, pickFiles, portraitUrl,
   type MenuItem,
 } from '../components/ui.tsx';
 import { download } from '../files.ts';
@@ -39,7 +39,7 @@ async function cloneRoster(r: Roster): Promise<Roster> {
 }
 
 async function deleteRoster(r: Roster): Promise<boolean> {
-  if (!confirm(`Delete roster "${r.name}"? This can't be undone.`)) return false;
+  if (!await ask({ title: `Delete roster "${r.name}"?`, body: "This can't be undone.", yes: 'Delete', no: 'Keep It', danger: true })) return false;
   await db.rosters.delete(r.id);
   return true;
 }
@@ -326,7 +326,11 @@ function RosterView({ roster }: { roster: Roster }) {
       )}
       <OpGrid>
         {roster.operatives.map((ro, n) => {
-          const remove: MenuItem = { icon: 'trash-alt', label: 'Delete', onClick: () => updateOps((ops) => ops.filter((o) => o.uid !== ro.uid)) };
+          const name = ro.name || (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId)?.name || 'this operative';
+          const remove: MenuItem = {
+            icon: 'trash-alt', label: 'Delete',
+            onClick: async () => { if (await ask({ title: `Delete ${name}?`, body: 'Its weapons and notes go with it.', yes: 'Delete', no: 'Keep It', danger: true })) await updateOps((ops) => ops.filter((o) => o.uid !== ro.uid)); },
+          };
           return (
             <ErrorBoundary key={ro.uid} resetKey={ro} fallback={() => <BrokenCard name={ro.name} what="operative" menu={[remove]} />}>
               <RosterOpCard

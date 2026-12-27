@@ -13,7 +13,7 @@ import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
-import { Badge, Button, Checkbox, Icon, TitleBar, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Checkbox, Icon, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
 import { SourceLink } from './Factions.tsx';
@@ -156,8 +156,11 @@ function PicturesForOffline({ edition, packs }: { edition: Edition; packs: DataP
     import('../../data/presets/photos.ts').then((m) => setPhotos(m.photoFiles().map(paintingAddress))).catch((e: unknown) => console.warn('No list of the Painting photos', e));
   }, []);
   const portraits = useMemo(() => allPictures((packs ?? []).filter((p) => p.edition === edition)).map(portraitAddress), [packs, edition]);
-  const remove = () => {
-    if (confirm('Remove every picture saved for offline, of all editions and Painting? Maps you have opened, rosters, games and schemes stay.')) void removePictures();
+  const remove = async () => {
+    if (await ask({
+      title: 'Remove every picture saved for offline, of all editions and Painting?', body: 'Maps you have opened, rosters, games and schemes stay.',
+      yes: 'Remove', no: 'Keep It', danger: true,
+    })) void removePictures();
   };
   return (
     <>
@@ -250,7 +253,15 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
                 <span className="small greytext">{p.title} · <SourceLink source={p.source} /> · {p.source.importedAt.slice(0, 10)}</span>
                 {!HOSTED && p.source.kind !== 'sample' && (
                   <>
-                    {' '}<Button small kind="danger" onClick={async () => { if (confirm(`Remove ${p.title}? Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.`)) await db.packs.delete(p.id); }}>Remove</Button>
+                    {' '}<Button
+                      small kind="danger"
+                      onClick={async () => {
+                        const body = 'Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.';
+                        if (await ask({ title: `Remove ${p.title}?`, body, yes: 'Remove', no: 'Keep It', danger: true })) await db.packs.delete(p.id);
+                      }}
+                    >
+                      Remove
+                    </Button>
                   </>
                 )}
               </p>
