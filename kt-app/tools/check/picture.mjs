@@ -61,9 +61,9 @@ export function pictureDiff(one, two) {
 }
 
 /**
- * How far apart, of 255, the last own take of the older build and the last take of the newer one may be at a point the older
- * build also drew the newer one's way once, before that is a change and no noise. The strongest noise seen between two builds
- * of `main` on the real site was 32 (26 Dec 2026, the Space Marines page).
+ * How far apart, of 255, the last own take of the older build and the last take of the newer one may be at a point before
+ * that is a change and no noise, whatever an earlier take showed. The strongest noise seen between two builds of `main` on the
+ * real site was 32 (26 Dec 2026, the Space Marines page).
  */
 export const STRONG = 40;
 
@@ -73,8 +73,8 @@ export const STRONG = 40;
  * take of b was further from a's colours than that: the strongest take (`take`, from 1), and in `each` how strong every take of b
  * was. A take of another size than the last one gives a `flash` with `size`, the first such take (`take`) and all of them (`takes`). `seen`: points that differed and are drawing noise, because a drew every colour that b drew there. One point can stand
  * under `change` and under `flash`. `own` is how many of `as` are the older build's own takes, not the control's: where the
- * last of those and the last take of b are more than STRONG apart, the point is a change, although a drew b's colour once
- * (a first visit can look like a newer build that is stuck in it). The same holds for the height: where the older build's last
+ * last of those and the last take of b are more than STRONG apart, the point is a change and nothing else, whatever a drew
+ * once (a first visit can look like a newer build that is stuck in that colour, or in one near it). The same holds for the height: where the older build's last
  * own take and the newer build's last take differ in size, that is a change, and `size` names both.
  */
 export function compareTakes(as, bs, own = as.length) {
@@ -114,9 +114,10 @@ export function compareTakes(as, bs, own = as.length) {
       far[k] = near;
       if (near) all0 = false; else met = true;
     }
-    if (met) { const lasting = by(before, now, i); if (lasting > STRONG) { add(change, i, lasting); continue; } }
+    const lasting = by(before, now, i);
+    if (lasting > STRONG) { add(change, i, lasting); continue; }
     if (all0) { let most = 0; for (const p of all) most = Math.max(most, by(p, all[0], i)); add(seen, i, most); continue; }
-    // Never a's colour: a change, as strong as on the last take. A take that was further off than the last one is a flash as well
+    // Not all of b's colours were a's. A change where the last take's colour was never a's, as strong as on that take. A take that was further off than the last one is a flash as well
     const rest = met ? 0 : far[b.length - 1];
     if (!met) add(change, i, rest);
     for (let k = 0; k < b.length; k++) if (far[k] > rest) add(flashes[k], i, far[k]);

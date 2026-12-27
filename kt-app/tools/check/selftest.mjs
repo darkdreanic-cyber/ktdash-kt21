@@ -329,6 +329,9 @@ async function plainTools(folder, at) {
     assert.match(judge([png(), tall, tall], [png(), png(), png()]).change.size, /8x9 against 8x8/);
     assert.match(judge([png(), png(), png()], [png(), tall, tall]).change.size, /8x8 against 8x9/);
     assert.deepEqual(keys(judge([tall, two(X, X), two(Y, Y)], [two(Y, Y), two(X, X), two(X, X)])), ['seen']);
+    // The same when the older build's first take was one step off the newer one's colour: the rule of 40 does not ask for exactly that colour
+    const near = judge([one(0xdc1414), one(X), one(X)], [one(0xdd1414), one(0xdd1414), one(0xdd1414)]);
+    assert.deepEqual([keys(near), near.change.points, near.change.most], [['change'], 1, 189]);
     const at = (red) => judge([one(X + red * 0x10000), one(X), one(X)], [one(X + red * 0x10000), one(X + red * 0x10000), one(X + red * 0x10000)]);
     assert.deepEqual([keys(at(40)), keys(at(41))], [['seen'], ['change']]);
   });
