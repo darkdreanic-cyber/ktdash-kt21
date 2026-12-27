@@ -213,9 +213,9 @@ Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the
 | `turn` | Only in a row whose photograph was straightened: degrees clockwise, before the cut |
 | `frame`, `quality`, `sha256` | How it was cut and saved, and the result |
 | `kind` | Only `"whole"`: `source` is a finished picture (a PNG in RGB) that the owner has seen. It is saved as JPEG at its own size: no `frame`, no `turn` |
-| `from` | Only in a `whole` row: the issue or book, PDF page and picture number the finished picture was made from (`null` where there is no number); a list when there are several |
+| `from` | In a `whole` row, and in a frame row whose source was joined from several pictures: the issue or book, PDF page and picture number it was made from (`null` where there is no number); a list when there are several |
 | `also` | Only in a `whole` row: a picture of the site that a part of it comes from |
-| `note` | Only in a `whole` row: what was done to the photograph besides the new ground |
+| `note` | In the same rows: what was done to the photograph besides the new ground |
 
 ## Magazines: `magazines.py`
 
