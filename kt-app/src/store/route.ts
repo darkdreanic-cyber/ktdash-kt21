@@ -56,8 +56,11 @@ export function routeHref(r: Route): string {
   return `#${[r.edition, ...(r.page === 'home' ? [] : [r.page]), ...tail].join('/')}`;
 }
 
-/** The same page in another edition: its list when this one shows a single team, roster or game. Painting is the same in all. */
+/**
+ * Where the KT18, KT21 and KT24 buttons lead: to that edition's landing page. Rules, the Dice Calculator and Settings
+ * stay on their page (at its top), and Painting, which is the same in all editions, on its scheme or place too.
+ */
 export function inEdition(r: Route, edition: Edition): Route {
   if (r.page === 'paint' || r.page === 'scheme') return { ...r, edition };
-  return { edition, page: DETAIL[r.page] ?? r.page };
+  return { edition, page: r.page === 'rules' || r.page === 'dice' || r.page === 'settings' ? r.page : 'home' };
 }

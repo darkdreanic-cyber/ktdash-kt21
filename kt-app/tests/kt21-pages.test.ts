@@ -465,19 +465,20 @@ const STATES: Shipped[] = [
   { rules: false, factions: false }, { rules: true, factions: false }, { rules: false, factions: true }, ALL_NEW,
 ];
 
-test('kt21 pages in the app: every pill and menu entry leads where it led before the switch, but for Rules once it has moved', () => {
+test('kt21 pages in the app: every menu entry leads where it led before the switch, but for Rules once it has moved, and every pill to its page or to the landing page', () => {
   // Written down by hand from App.tsx as it was before the switch: change a line only when a page moves on purpose.
-  // `rules` is where Rules leads: the one entry that has moved.
+  // Two purposes so far: `rules` is where Rules leads, the one entry that has moved; and since WP-90 the KT21 pill leads
+  // to the landing page from everywhere but Rules, Dice, Painting and Settings.
   const table = (rules: string): [from: string, to: string][] => [
     ['', '../index.html'], // also from the maps, which show home there
-    ['factions', '../compendium.html'],
-    ['faction/IMP', '../compendium.html'],
-    ['team/IMP-KAS', '../compendium.html'],
-    ['team/IMP-KAS/my-pack', '../compendium.html'],
-    ['rosters', '../rosters.html'],
-    ['roster/abc', '../rosters.html'],
-    ['dashboard', '../dashboard.html'],
-    ['dashboard/abc', '../dashboard.html'],
+    ['factions', '../index.html'],
+    ['faction/IMP', '../index.html'],
+    ['team/IMP-KAS', '../index.html'],
+    ['team/IMP-KAS/my-pack', '../index.html'],
+    ['rosters', '../index.html'],
+    ['roster/abc', '../index.html'],
+    ['dashboard', '../index.html'],
+    ['dashboard/abc', '../index.html'],
     ['rules', rules],
     ['rules/cover', rules], // the pill keeps the page, not the rule
     ['settings', '../settings.html'],
@@ -517,6 +518,25 @@ test('kt21 pages in the app: every pill and menu entry leads where it led before
       }
       assert.equal(addressOf({ edition, page: 'dashboard', id: 'abc' }, app), `#${edition}/dashboard/abc`, note);
     }
+  }
+});
+
+test('the edition buttons of the old pages: to the landing page, but on Rules, Settings and Maps to the same page', () => {
+  // No script rewrites these links, and scripts/check-links.ts drops what follows the "#"
+  const home = ['app/index.html#kt18', 'index.html', 'app/index.html#kt24'];
+  const table: Record<string, string[]> = {
+    about: home, index: home, name: home,
+    compendium: home, faction: home, killteam: home, dashboard: home, gallery: home, roster: home, rosters: home,
+    rules: ['app/index.html#kt18/rules', 'rules.html', 'app/index.html#kt24/rules'],
+    settings: ['app/index.html#kt18/settings', 'settings.html', 'app/index.html#kt24/settings'],
+    maps: ['maps.html#kt18', 'maps.html#kt21', 'maps.html#kt24'],
+  };
+  const withMenu = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html') && read(f).includes('id="navbarNav"'));
+  assert.deepEqual(withMenu.map((f) => f.replace('.html', '')).sort(), Object.keys(table).sort());
+  for (const [page, to] of Object.entries(table)) {
+    const group = /<span class="kt-editions[^>]*>([\s\S]*?)<\/span>/.exec(read(`${page}.html`))?.[1] ?? '';
+    const links = [...group.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map(([, href, words]) => [words, href]);
+    assert.deepEqual(links, ['KT18', 'KT21', 'KT24'].map((words, i) => [words, to[i]]), `${page}.html`);
   }
 });
 
@@ -1230,10 +1250,10 @@ test('kt21 pages, Rules on: both halves agree for every rule, whatever the devic
 test('kt21 pages, Rules on: every link to the Rules page on the old pages opens a rule the new page has', () => {
   const links = linksToRules();
   const plain = links.filter(([, key]) => !key).map(([file]) => file);
-  // The menu of thirteen pages, the tile of the home page and one sentence of About & Help
+  // The menu of thirteen pages, the tile of the home page, one sentence of About & Help and the KT21 button of the Rules page itself
   assert.deepEqual(plain.sort(), [
     'about.html', 'about.html', 'compendium.html', 'dashboard.html', 'faction.html', 'gallery.html', 'index.html', 'index.html', 'killteam.html',
-    'maps.html', 'name.html', 'roster.html', 'rosters.html', 'rules.html', 'settings.html',
+    'maps.html', 'name.html', 'roster.html', 'rosters.html', 'rules.html', 'rules.html', 'settings.html',
   ]);
   const keyed = links.filter(([, key]) => key);
   assert.ok(keyed.every(([file]) => file === 'about.html'));

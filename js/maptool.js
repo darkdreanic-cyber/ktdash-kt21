@@ -1476,6 +1476,8 @@
 			if (a.getAttribute('data-edition') === ed) a.setAttribute('aria-current', 'true');
 			else a.removeAttribute('aria-current');
 		});
+		// KTDash at the top left: the landing page of the edition on show
+		document.querySelector('.navbar-brand').setAttribute('href', ed === 'kt18' || ed === 'kt24' ? 'app/index.html#' + ed : 'index.html');
 		// the menu's other pages, in the edition on show (KT18 and KT24 have theirs in app/)
 		Array.prototype.forEach.call(document.querySelectorAll('#navbarNav [data-page]'), function (a) {
 			if (!a.getAttribute('data-kt21')) a.setAttribute('data-kt21', a.getAttribute('href'));
