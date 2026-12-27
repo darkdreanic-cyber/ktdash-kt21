@@ -223,6 +223,7 @@ button.kt-chip:disabled {
 	}
 	.kt-modal .btn-close {
 		box-sizing: border-box;
+		flex: none; /* Or a long title makes it narrower */
 		width: 44px;
 		height: 44px;
 	}
