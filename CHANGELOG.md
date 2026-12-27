@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **27 December 2026, sixty-seventh release:** Each screen now shows one solid orange button for the next thing to do, the others are outlined, and buttons, ticks, plus and minus are large enough for a finger. A team page stays dark while its picture loads.
 - **27 December 2026, sixty-sixth release:** KT18, KT21 and KT24 at the top now open that edition's landing page; on Rules, Dice, Painting, Settings and Maps you stay on the same page in the other edition. On Maps, KTDash at the top left leads to the edition whose maps you are looking at.
 - **27 December 2026, sixty-fifth release:** 33 Kill Team 2021 rules now say what the book says, and the last listed typing slips in that edition are gone. For example, Lurk In The Shadows gives one effect and not two, and the Kustom Force Field shows its distance again.
 - **27 December 2026, sixty-fourth release:** The typing slips in the Kill Team 2024 texts are put right, 303 texts in all, words only and no rule changed. A roster with two Death World Veterans now shows a warning, as the Inquisitorial Agents' card allows one.
