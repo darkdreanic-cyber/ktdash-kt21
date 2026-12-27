@@ -471,6 +471,117 @@ button.form-select {
 	overflow-wrap: anywhere;
 }
 
+/* Tabs: a line under the open one, which glides to the next. Print keeps Bootstrap's box */
+.kt-chosen > [aria-hidden], .nav-tabs > .kt-line {
+	display: none;
+}
+@media screen {
+	.nav-tabs {
+		position: relative;
+	}
+	.nav-tabs > li:not(.kt-line) {
+		max-width: 100%; /* A tab that does not fit goes onto the next row; only one longer than the window breaks */
+	}
+	.nav-tabs .nav-link, .nav-tabs .nav-link.active {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		max-width: 100%;
+		min-height: max(44px, 2.75rem);
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: var(--white);
+		font-weight: 500;
+		overflow-wrap: anywhere;
+	}
+	.nav-tabs .nav-link.active {
+		font-weight: 600;
+	}
+	.nav-tabs > .kt-line:not([hidden]) {
+		display: block;
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: var(--active-tab-width);
+		height: 3px;
+		background: var(--maincolor);
+		pointer-events: none;
+		transform: translate(var(--active-tab-left), calc(var(--active-tab-top) + var(--active-tab-height) - 3px));
+	}
+	/* The room of the bold words from the start: they lie over an unseen bold copy of themselves */
+	.kt-chosen {
+		display: inline-grid;
+		max-width: 100%;
+	}
+	.kt-chosen > * {
+		grid-area: 1 / 1;
+		min-width: 0;
+	}
+	.kt-chosen > [aria-hidden] {
+		display: block;
+		visibility: hidden;
+		font-weight: 600;
+	}
+}
+
+/* Two joined halves. The ground, the edge and the orange belong to the pair, so that the orange can glide under both words */
+@media screen {
+	.kt-halves {
+		display: inline-grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		max-width: 100%;
+		isolation: isolate;
+		background-color: var(--glass);
+		box-shadow: inset 0 0 0 1px #8a8a8c;
+	}
+	.kt-halves.kt-fill {
+		display: grid;
+		width: 100%;
+	}
+	.kt-halves > .btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: .4em;
+		min-height: max(44px, 2.75rem);
+		margin: 0;
+		border-radius: 0;
+		overflow-wrap: anywhere;
+	}
+	.kt-halves > .btn.btn-primary, .kt-halves > .btn.btn-secondary {
+		border-color: transparent !important;
+		background-color: transparent !important;
+		background-clip: padding-box;
+	}
+	.kt-halves > .btn-primary {
+		font-weight: 600;
+	}
+	.kt-halves:is(.kt-at-1, .kt-at-2)::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		top: 0;
+		left: 0;
+		width: 50%;
+		height: 100%;
+		background: var(--maincolor);
+	}
+	.kt-halves.kt-at-2::before {
+		transform: translateX(100%);
+	}
+	/* Neither chosen: a line between them */
+	.kt-halves:not(.kt-at-1, .kt-at-2) > .btn + .btn {
+		box-shadow: inset 1px 0 #8a8a8c;
+	}
+}
+@media screen and (hover: hover) {
+	.kt-halves > .btn.btn-secondary:hover:not(:active) {
+		background-color: #303032 !important;
+	}
+}
+
 /* The three lines: at every width the only way to the sections, so they are white in a clear edge, and 44px. As on Maps and About & Help */
 @media screen {
 	.navbar > .navbar-toggler {

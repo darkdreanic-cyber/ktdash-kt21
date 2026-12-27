@@ -1,6 +1,9 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import { Toggle } from '@base-ui/react/toggle';
+import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
@@ -137,21 +140,58 @@ export interface TabOption<T extends string> {
   label: ReactNode;
 }
 
+/** Words that turn bold when they are chosen, in the room the bold ones need, so that nothing moves. The bold copy is never seen or read out. */
+const Chosen = ({ children }: { children: ReactNode }) => (
+  <span className="kt-chosen"><span aria-hidden="true">{children}</span><span>{children}</span></span>
+);
+
+/** Tabs with a line under the open one. A `value` that is not among the options leaves them all closed. */
 export function Tabs<T extends string>(props: { value: T; options: TabOption<T>[]; onChange: (v: T) => void; label: string }) {
   return (
-    <ul className="nav nav-tabs" role="tablist" aria-label={props.label}>
-      {props.options.map((o) => (
-        <li key={o.value} className="nav-item m-0 p-0 dark" role="presentation">
-          <button
-            type="button" role="tab" aria-selected={props.value === o.value} onClick={() => props.onChange(o.value)}
-            className={cx('nav-link', props.value === o.value ? 'active' : 'dark')}
-          >
-            {o.label}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <BaseTabs.Root value={props.value} onValueChange={(v) => props.onChange(v as T)} render={({ children }) => <>{children}</>}>
+      <BaseTabs.List render={<ul className="nav nav-tabs" />} aria-label={props.label}>
+        {props.options.map((o) => (
+          <li key={o.value} className="nav-item m-0 p-0 dark" role="presentation">
+            <BaseTabs.Tab value={o.value} className={cx('nav-link', props.value === o.value ? 'active' : 'dark')}><Chosen>{o.label}</Chosen></BaseTabs.Tab>
+          </li>
+        ))}
+        <BaseTabs.Indicator className="kt-line" render={<li />} />
+      </BaseTabs.List>
+    </BaseTabs.Root>
   );
+}
+
+/**
+ * Two joined halves for one choice of two. The orange glides to the chosen one; neither need be chosen. A tap on the chosen one does nothing.
+ * `fill` makes it as wide as its place; a `picture` stands before the word.
+ */
+export function Halves<T extends string>(props: {
+  value: T | undefined; onChange: (v: T) => void; label: string; fill?: boolean; className?: string;
+  options: readonly [HalfOption<T>, HalfOption<T>];
+}) {
+  const { value, options } = props;
+  // The orange comes at once where neither was chosen, and so do its words
+  const [last, setLast] = useState({ value, glides: false });
+  if (last.value !== value) setLast({ value, glides: last.value !== undefined && value !== undefined });
+  const at = options.findIndex((o) => o.value === value);
+  return (
+    <ToggleGroup
+      className={cx('btn-group kt-halves', at >= 0 && `kt-at-${at + 1}`, props.fill && 'kt-fill', last.glides && 'kt-glides', props.className)} aria-label={props.label}
+      value={value === undefined ? [] : [value]} onValueChange={([v]) => { if (v !== undefined) props.onChange(v as T); }}
+    >
+      {options.map((o, n) => (
+        <Toggle key={o.value} value={o.value} className={cx('btn', n === at ? 'btn-primary' : 'btn-secondary')}>
+          {o.picture}{o.picture && ' '}<Chosen>{o.label}</Chosen>
+        </Toggle>
+      ))}
+    </ToggleGroup>
+  );
+}
+
+export interface HalfOption<T extends string> {
+  value: T;
+  label: ReactNode;
+  picture?: ReactNode;
 }
 
 export function Modal(props: { title: ReactNode; icon?: string; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; flush?: boolean }) {

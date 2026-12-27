@@ -3,11 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { draw } from './fixtures/draw.ts';
+import { createElement } from 'react';
+import { draw, parse, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import { steady } from '../src/ui/steady.ts';
 
-const { Menu, Select } = await load<Record<string, unknown>>('ui/components/ui.tsx');
+const { Halves, Menu, Select, Tabs } = await load<Record<string, unknown>>('ui/components/ui.tsx');
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 /** A menu or list with the rule on it: `press` is a tap on its button, at a time in ms. */
@@ -65,6 +66,31 @@ test('a closed list shows its chosen entry, also when that is none, and says wha
 test('no list of the browser is left in the app', () => {
   const src = new URL('../src/', import.meta.url);
   for (const f of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))) assert.doesNotMatch(readFileSync(new URL(f.replaceAll('\\', '/'), src), 'utf8'), /<select\b/, f);
+});
+
+test('tabs: the open one is marked, each name has an unseen bold copy, and one that is not in the row leaves all closed', () => {
+  const tabs = (value: string) => draw(Tabs, { label: 'View', value, options: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }], onChange: () => {} });
+  assert.match(tabs('b'), /^<ul [^>]*class="nav nav-tabs"/);
+  assert.match(tabs('b'), /role="tablist"/);
+  assert.match(tabs('b'), /aria-label="View"/);
+  assert.deepEqual([...tabs('b').matchAll(/<button [^>]*role="tab"[^>]*>/g)].map(([b]) => [/aria-selected="(\w+)"/.exec(b)?.[1], /class="([^"]*)"/.exec(b)?.[1]]), [['false', 'nav-link dark'], ['true', 'nav-link active']]);
+  assert.equal(tabs('b').split('<span class="kt-chosen"><span aria-hidden="true">Beta</span><span>Beta</span></span>').length, 2);
+  assert.doesNotMatch(tabs('elsewhere'), /aria-selected="true"|nav-link active/);
+});
+
+test('the two-part switch: one half chosen, the other, or neither', () => {
+  const pair = (value: string | undefined, more = {}) => parse(draw(Halves, {
+    label: 'What to work out', value, onChange: () => {}, options: [{ value: 'a', label: 'Shooting', picture: createElement('img', { alt: '', src: 'a.png' }) }, { value: 'b', label: 'Fight' }], ...more,
+  })).kids[0] as El;
+  const halves = (e: El) => (e.kids as El[]).map((k) => [k.tag, k.attrs.type, k.attrs['aria-pressed'], k.attrs.class]);
+  const first = pair('a');
+  assert.deepEqual([first.attrs.role, first.attrs['aria-label'], first.attrs.class], ['group', 'What to work out', 'btn-group kt-halves kt-at-1']);
+  assert.deepEqual(halves(first), [['button', 'button', 'true', 'btn btn-primary'], ['button', 'button', 'false', 'btn btn-secondary']]);
+  assert.equal(((first.kids[0] as El).kids[0] as El).tag, 'img', 'the picture stands before the word');
+  assert.deepEqual(halves(pair('b')).map((h) => h[2]), ['false', 'true']);
+  const none = pair(undefined, { fill: true });
+  assert.equal(none.attrs.class, 'btn-group kt-halves kt-fill', 'no orange, and it fills its place');
+  assert.deepEqual(halves(none).map((h) => h[2]), ['false', 'false']);
 });
 
 test('the sections stand behind the three lines at every width', () => {
