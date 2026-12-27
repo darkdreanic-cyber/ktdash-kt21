@@ -125,10 +125,15 @@ export function diff(a, b, { ignore = [] } = {}) {
   return { compared, differences, ignored, unused: rules.filter((r) => !r.used).map((r) => r.path) };
 }
 
-/** A release renames the offline cache. With as many caches on both sides that is a note, no difference; with another number the differences stay. */
+/**
+ * A release renames the cache of the site's files. With as many caches on both sides that is a note, no difference; with another number
+ * the differences stay. So do they when the caches of saved pictures ("ktdash-media-") are not named alike: sw.js throws every other one
+ * away, and the visitor's pictures with it.
+ */
 export function cacheNames(a, b, differences) {
   const [x, y] = [a.caches ?? [], b.caches ?? []];
-  if (x.length !== y.length || x.join('\n') === y.join('\n')) return { differences, notes: [] };
+  const pictures = (names) => names.filter((n) => n.startsWith('ktdash-media-')).join('\n');
+  if (x.length !== y.length || pictures(x) !== pictures(y) || x.join('\n') === y.join('\n')) return { differences, notes: [] };
   return { differences: differences.filter((d) => !d.path.startsWith('caches/')), notes: [{ kind: 'cache name', a: x, b: y }] };
 }
 

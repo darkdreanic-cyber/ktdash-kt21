@@ -362,12 +362,21 @@ async function plainTools(folder, at) {
     assert.deepEqual(told(data(['x-2'])), [[], [note]]);
     assert.deepEqual(told(data(['x-1', 'y'])), [['caches/1'], []]);
     assert.deepEqual(told(data(['x-2'], 'Kommandos')), [['name'], [note]]);
+    // The site's two caches: a release renames "ktdash21-", the pictures a visitor saved are in "ktdash-media-", which must keep its name
+    const site = (caches, cookie = 's=1') => ({ caches, cookies: [cookie] });
+    const both = (a, b) => { const r = cacheNames(a, b, diff(a, b).differences); return [r.differences.map((d) => d.path), r.notes.length]; };
+    const live = site(['ktdash-media-v1', 'ktdash21-aaa']);
+    assert.deepEqual(both(live, site(['ktdash-media-v1', 'ktdash21-bbb'])), [[], 1], 'an ordinary release');
+    assert.deepEqual(both(live, site(['ktdash-media-v2', 'ktdash21-aaa'])), [['caches/0'], 0], 'the picture cache renamed');
+    assert.deepEqual(both(live, site(['extra', 'ktdash21-aaa'])), [['caches/0'], 0], 'the picture cache lost, another gained');
+    assert.deepEqual(both(live, site(['ktdash-media-v2', 'ktdash21-bbb'])), [['caches/0', 'caches/1'], 0], 'the picture cache renamed beside a release');
+    assert.deepEqual(both(live, site(['ktdash-media-v1', 'ktdash21-bbb'], 's=2')), [['cookies/0'], 1], 'a changed cookie beside a release');
   });
 
   await check('pages.mjs --ignore takes the path of one data pack and nothing else', async () => {
     const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
     const asked = (path) => command('pages', one, two, '--at', 'index.html', '--size', '390x844', '--ignore', path, '--scratch', folder);
-    for (const path of ['**', 'caches', 'localStorage/settings', 'cookies/0', 'indexedDB/kt-app', 'indexedDB/kt-app/tables/packs', 'indexedDB/kt-app/tables/packs/rows/*', 'indexedDB/kt-app/tables/rosters/rows/r1', 'indexedDB/ktdash21/tables/portraits/rows/x']) {
+    for (const path of ['**', 'caches', 'localStorage/settings', 'cookies/0', 'indexedDB/kt-app', 'indexedDB/kt-app/tables/packs', 'indexedDB/kt-app/tables/packs/rows/*', 'indexedDB/kt-app/tables/rosters/rows/r1', 'indexedDB/ktdash21/tables/portraits/rows/x', 'indexedDB/*/tables/packs/rows/kt18-battlescribe', 'indexedDB/kt-app/tables/packs/rows/kt18*']) {
       const r = await asked(path);
       assert.deepEqual([r.code, /is too wide/.test(r.answer.error)], [2, true], `${path}: ${r.answer.error}`);
     }
@@ -692,6 +701,11 @@ async function pages(folder, at) {
       assert.notEqual(gone, packs);
       const missing = await run2(gone);
       assert.deepEqual([kinds(missing), missing.notes.map((x) => [x.values, x.unused, x.file])], [[`stored data: ${path}`], [[0, [path], undefined]]]);
+    });
+    await check('pages.mjs: a renamed picture cache is a difference', async () => {
+      const media = (name) => ({ 'sw.js': ['.then(() => clients.claim())', `.then(() => caches.open('${name}')).then(() => clients.claim())`] });
+      const r = await compare(media('ktdash-media-v2'), { a: build(`${at}/pages/a${++n}`, media('ktdash-media-v1')) });
+      assert.deepEqual([kinds(r), r.notes, r.errors], [['cache name: caches/1'], [], []]);
     });
     await check('pages.mjs levels the letters in the names of built files, and nothing else', async () => {
       assert.equal(level('src="/app/assets/index-DRgxyD_L.js" assets/a-12345678.css'), 'src="/app/assets/index-*.js" assets/a-*.css');

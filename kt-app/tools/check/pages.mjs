@@ -268,8 +268,8 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       }
       say(`${address} at ${w.name}: ${told.join(', ') || 'no difference'}`);
     }
-    // What the visits left in storage. The names of the offline caches change with every release: with the same number of them on
-    // both sides that is told under `notes`, with another number it is a difference of its own kind (see `cacheNames`)
+    // What the visits left in storage. A release renames the cache of the site's files: that is told under `notes`. Another number of
+    // caches, or another name of the cache of saved pictures, is a difference of its own kind (see `cacheNames`)
     try {
       const [x, y] = await both(async (page) => { await page.workerSettled(); return dump(page); });
       // A path that ends at the row is taken for what is below it, so that a pack that is missing on one side stays a difference
