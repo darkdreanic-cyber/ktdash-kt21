@@ -33,9 +33,10 @@ export const FLASH = 24;
 
 /**
  * The most points of one page, changed and flashing together, for which the older build is looked at again; more is a
- * difference at once. Twice the most noise seen on one page, `main` against `main`, on 26 Dec 2026: 311,768 points on
- * `faction.html?fa=IMP` at 390x844 (also seen: 187,827 on `killteam.html?fa=IMP&kt=SM` at 3440 wide, 171,012 on
- * `app/index.html#kt18/faction/SPEC` at 1366x1024). It only decides whether the older build is looked at again, so a high number hides nothing.
+ * difference at once. The most noise seen on one page, `main` against `main`, is 478,090 points (`faction.html?fa=IMP` at
+ * 3440x1440, WP-75's last check, 26 Dec 2026). The number was set as twice 311,768 (the same page at 390x844; also seen:
+ * 187,827 on `killteam.html?fa=IMP&kt=SM` at 3440 wide, 171,012 on `app/index.html#kt18/faction/SPEC` at 1366x1024) and
+ * stays: a low number costs only a false alarm. It only decides whether the older build is looked at again, so a high number hides nothing.
  */
 export const LARGE = 623_536;
 
