@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **27 December 2026, seventieth release:** Kill Team 2021: the rule Artificial Intelligence on the drones of the Hunter Cadre and the Pathfinders now has a drawing under it that shows the disc line of sight is drawn from. It also stands once in the printed cards and rosters of both kill teams.
 - **27 December 2026, sixty-ninth release:** Kill Team 2018's Chaos Daemons now have cards for the Blue Horror and the Pair of Brimstone Horrors, which come into play when a Horror splits and cannot be bought for a roster. In Kill Team 2024 the Stealth Battlesuits' marker drone is called MV75, as printed, and a roster with two of them shows a warning.
 - **27 December 2026, sixty-eighth release:** Printing the old Kill Team 2021 Rules page no longer leaves holes in its sentences: the linked words, such as Engage, Conceal and engagement range, now print as dark as the words round them.
 - **27 December 2026, sixty-seventh release:** Each screen now shows one solid orange button for the next thing to do, the others are outlined, and buttons, ticks, plus and minus are large enough for a finger. A team page stays dark while its picture loads.
