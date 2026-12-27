@@ -19,6 +19,7 @@ import { useSettings } from '../../store/settings.ts';
 import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
 import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
+import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
   Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, pickFiles, portraitUrl,
   type MenuItem,
@@ -289,7 +290,8 @@ function RosterView({ roster }: { roster: Roster }) {
   const deploy = routeHref({ edition: edition, page: 'dashboard', id: roster.id });
   const issues = rs.validate(roster, team);
   return (
-    <>
+    <TeamPage edition={edition} teamId={roster.teamId}>
+      {settings.portraits && <Backdrop portraits={[team.portrait, pack?.factions.find((f) => f.id === team.factionId)?.portrait]} />}
       <TitleBar
         menu={[
           { icon: 'far plus-square', label: 'Operatives', onClick: add },
@@ -371,7 +373,7 @@ function RosterView({ roster }: { roster: Roster }) {
           onSave={(next) => { void updateOps((ops) => ops.map((o) => (o.uid === next.uid ? { ...o, ...next, notes: o.notes } : o))); setEditing(null); }}
         />
       )}
-    </>
+    </TeamPage>
   );
 }
 

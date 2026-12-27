@@ -10,6 +10,11 @@
 	--blackbg: #202020;
 	--white: #EEE;
 	--grey: #666;
+	/* A shaded table has its rows in these two shades by turns: #eee, --maincolor and --maintext all reach a contrast of 4.5 on both */
+	--row-dark: #0a0a0a;
+	--row-light: #222222;
+	--line: #3c3c3c; /* Between the parts of a card or a list */
+	--outline: #4a4a4c; /* Around a card */
 }
 
 /* Rotation for TopNav icon */

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { create } from 'zustand';
 import { uid } from '../core/ids.ts';
 import { EDITIONS, type Edition } from '../core/types.ts';
+import type { Accent } from '../data/teamAccents.ts';
 import { HOSTED } from '../site.ts';
 import { isSpot, parseHash, routeHref, type Route } from './route.ts';
 
@@ -18,6 +19,8 @@ interface AppState {
   /** Back or Forward led here, to a place on the page that is known: it goes there, not to the spot in the address. */
   returning: boolean;
   popup: Popup | null;
+  /** The colour of the kill team whose page is open, for the popup. TeamPage sets and clears it; it is not stored. */
+  accent: Accent | undefined;
   toast: string | null;
   /** The bundled kill team data is still being read. */
   syncing: boolean;
@@ -57,6 +60,7 @@ export const useApp = create<AppState>((set) => ({
   route: startingRoute(),
   returning: false,
   popup: null,
+  accent: undefined,
   toast: null,
   syncing: true,
   blocked: false,
