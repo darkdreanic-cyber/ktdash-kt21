@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { isBorrowed, syncBundledPacks } from './data/packs.ts';
@@ -11,6 +11,7 @@ import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
 import { Empty, Icon, Loading, MenuButton, PopupHost } from './ui/components/ui.tsx';
+import { fadeIn } from './ui/fade.ts';
 import { navLinks } from './ui/nav.ts';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
@@ -71,6 +72,13 @@ function Screen({ route }: { route: Route }) {
     case 'settings': return <SettingsScreen edition={edition} id={id} />;
     default: return <HomeScreen edition={edition} />;
   }
+}
+
+/** A page. With a `key` of its own for each, so that every new one fades in. */
+function Sheet({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => fadeIn(box.current!), []);
+  return <div ref={box}>{children}</div>;
 }
 
 /** On the published site the maps are KTDash's. (KT21's address for them is handed over, see `away` in App.) */
@@ -155,7 +163,7 @@ export function App() {
       {away ? <Loading>Loading...</Loading> : (!blocked || !needsSaved(route)) && (
         // Any other address clears an error, also one that keeps the same screen
         <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} />}>
-          <Suspense fallback={<Loading>Loading...</Loading>}><Screen key={screenKey(route)} route={route} /></Suspense>
+          <Suspense fallback={<Loading>Loading...</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
         </ErrorBoundary>
       )}
       <div className="footer noprint">

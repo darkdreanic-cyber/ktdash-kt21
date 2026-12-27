@@ -1,8 +1,8 @@
 /* Only what KTDash's own stylesheets (linked in index.html) don't have. */
 
-/* KTDash styles its title bars as children of <body> */
-#root > h1.orange, #root > .orange.container-fluid,
-#root > :where(.kt-team) > h1.orange, #root > :where(.kt-team) > .orange.container-fluid {
+/* KTDash styles its title bars as children of <body>. Here they stand in the box of the page (Sheet in App.tsx) */
+#root > h1.orange, #root > :where(div) > h1.orange, #root > :where(div) > .orange.container-fluid,
+#root > :where(div) > :where(.kt-team) > h1.orange, #root > :where(div) > :where(.kt-team) > .orange.container-fluid {
 	margin: 0;
 	padding: 0 0.5rem;
 }
@@ -962,6 +962,36 @@ body:has(dialog[open]) {
 .ritem:focus:not(.rdrawn, .rmatch) {
 	outline: none;
 }
+/* The rule box at a word comes and goes as a menu does */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-rpop {
+		transition: opacity .12s ease-out;
+	}
+	.kt-rpop.kt-comes {
+		animation: kt-ground .08s ease-out, kt-drop .16s cubic-bezier(.16, 1, .3, 1);
+	}
+	.kt-rpop.kt-comes > * {
+		animation: kt-ground .16s ease-out;
+	}
+	.kt-rpop[data-side="top"] {
+		--kt-from: 8px;
+	}
+	.kt-rpop[data-ending-style] {
+		animation: none;
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+@keyframes kt-ground {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes kt-drop {
+	from {
+		transform: translateY(var(--kt-from, -8px));
+	}
+}
 /* A long rule or list scrolls in its box, under the title and the X */
 .kt-rpop {
 	display: flex;
@@ -1662,6 +1692,22 @@ button.kt-score-open {
 	/* A part's card has the ground: its strip of colours stays true */
 	.kt-parts a:active > .kt-strip {
 		filter: none;
+	}
+}
+
+/* A new page fades in where it stands. Opacity only, and only while it plays: anything more would take a kill team's fixed picture along */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-fade {
+		animation: kt-fade .22s ease-out;
+	}
+	/* The picture behind a page would lie over it meanwhile */
+	.footer {
+		position: relative;
+	}
+}
+@keyframes kt-fade {
+	from {
+		opacity: .4;
 	}
 }
 

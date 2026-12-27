@@ -104,7 +104,7 @@ export function Menu({ items, label }: { items: MenuItem[]; label: string }) {
 
 export function Loading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="center" role="status">
+    <h3 className="center kt-loading" role="status">
       <br />
       <i className="fas fa-undo-alt fa-fw rotate" aria-hidden="true" /><br />
       {children}

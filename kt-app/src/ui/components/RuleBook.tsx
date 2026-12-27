@@ -1,5 +1,5 @@
 // Parts of the Rules page, looking and working like KTDash's (../js/rules.js, ../css/rules.css).
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { parseMarkup, plainText } from '../../core/markup.ts';
 import type { Edition } from '../../core/types.ts';
@@ -8,6 +8,7 @@ import type { RuleBook, RuleCheck, RuleGrid, RuleItem, RuleSection } from '../..
 import { ROOT } from '../../site.ts';
 import { pageHref } from '../../store/links.ts';
 import { routeHref, type Page } from '../../store/route.ts';
+import { still } from '../fade.ts';
 import { Shape } from './Shapes.tsx';
 import { Button, Icon, cx } from './ui.tsx';
 
@@ -241,12 +242,27 @@ export interface Explained {
   words: HTMLElement;
 }
 
+/** How long the box takes to go, in ms: as long as the fade of .kt-rpop in index.css. */
+const GOES = 120;
+
 /** The rule behind an underlined term, in a box next to it. */
-export function Explanation({ shown, onClose, onGo }: { shown: Explained; onClose: () => void; onGo: (key: string) => void }) {
+export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; onClose: () => void; onGo: (key: string) => void }) {
   const { edition, book, addOns } = useBook();
   const box = useRef<HTMLDivElement>(null);
   const { key, at, words } = shown;
   const hit = findRule(book, key);
+  // It stays drawn while it fades out. Another word tapped meanwhile opens it anew
+  const [left, setLeft] = useState<Explained | null>(null);
+  const leaves = left === shown;
+  const onClose = useCallback(() => (still() ? gone() : setLeft(shown)), [gone, shown]);
+  useEffect(() => {
+    if (!leaves) return;
+    const t = setTimeout(gone, GOES);
+    return () => clearTimeout(t);
+  }, [leaves, gone]);
+  // It moves when it opens at a word, not when a link in it puts another rule in the same place
+  const [last, setLast] = useState({ shown, comes: true });
+  if (last.shown !== shown) setLast({ shown, comes: last.shown.at !== at });
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -256,6 +272,7 @@ export function Explanation({ shown, onClose, onGo }: { shown: Explained; onClos
     el.style.left = `${Math.max(8, Math.min(Math.max(8, at.left - 20), scrollX + view.clientWidth - w - 8))}px`;
     // A tall box with the words mid-screen fits neither side of them: it then ends at the foot of the screen, over them
     el.style.top = `${below ? Math.min(at.bottom + 6, scrollY + view.clientHeight - h - 6) : at.top - h - 6}px`;
+    el.dataset.side = below ? 'bottom' : 'top';
     el.querySelector<HTMLElement>('.rpop-close')?.focus({ preventScroll: true });
   }, [key, at]);
   useEffect(() => {
@@ -302,7 +319,7 @@ export function Explanation({ shown, onClose, onGo }: { shown: Explained; onClos
     );
   }
   return createPortal(
-    <div key={key} className="rpop kt-rpop" role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box}>
+    <div key={key} className={cx('rpop kt-rpop', last.comes && 'kt-comes')} data-ending-style={leaves ? '' : undefined} role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box}>
       <button type="button" className="rpop-close" aria-label="Close" onClick={() => { onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
       {body}
       <div className="rpop-actions">
