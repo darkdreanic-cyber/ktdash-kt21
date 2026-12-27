@@ -47,6 +47,18 @@ function ktdash(site: boolean): Plugin {
         createReadStream(file).pipe(res);
       });
     },
+    // index.css names KTDash's own fonts: use them where they are, or they load twice
+    generateBundle: (_, bundle) => {
+      const copies = new Map<string, string>();
+      for (const [name, file] of Object.entries(bundle)) {
+        const own = file.type === 'asset' ? file.originalFileNames.find((f) => /vendor\/fonts\/[^/]+\.woff2$/.test(f)) : undefined;
+        if (own) { copies.set(name.split('/').pop()!, own.split('/').pop()!); delete bundle[name]; }
+      }
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue;
+        file.source = String(file.source).replace(/url\(\.\/([^)]+\.woff2)\)/g, (all, name: string) => (copies.has(name) ? `url(${site ? '../../' : '../'}vendor/fonts/${copies.get(name)})` : all));
+      }
+    },
     closeBundle: () => {
       if (!site) for (const f of SHARED) cpSync(join(KTDASH, f), join(outDir, f), { recursive: true });
     },
@@ -61,6 +73,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), ktdash(site)],
     // The published build reads the packs in KTDash's data folder (../data), so public/ isn't copied.
     publicDir: site ? false : 'public',
+    // index.css names font files in ../vendor, outside this folder: without this the dev server refuses them
+    server: { fs: { allow: [KTDASH] } },
     build: {
       target: 'es2022',
       chunkSizeWarningLimit: 1500,
