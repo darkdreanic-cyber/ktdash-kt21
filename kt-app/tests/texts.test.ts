@@ -16,7 +16,7 @@ const { applyOverrides } = await load<{ applyOverrides: (team: AnyKillTeam, pack
 const DATA = join(import.meta.dirname, '../../data');
 const FILE: Record<TextEdition, string> = { kt18: 'kt18-battlescribe.json', kt21: 'kt21.js', kt24: 'kt24-ktdash.json' };
 /** Rows and places of each list. A package that adds or takes out rows changes its line here. An edition whose part is not built yet has 0. */
-const COUNT: Record<TextEdition, [number, number]> = { kt18: [0, 0], kt21: [232, 331], kt24: [173, 333] };
+const COUNT: Record<TextEdition, [number, number]> = { kt18: [0, 0], kt21: [335, 480], kt24: [173, 333] };
 const EDITIONS = (['kt18', 'kt21', 'kt24'] as const).filter((e) => COUNT[e][0]);
 
 const parse = (src: string): unknown => JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
@@ -39,8 +39,10 @@ test('texts: each list is in the published data, all of it', () => {
 
 test('texts: every row says where the right words were read, and moves no figure', () => {
   const figures = (s: string) => (s.match(/\d|[▲●■⬟]|\[(?:TRI|CIRCLE|SQUARE|PENT)\]/g) ?? []).join(' ');
-  // A figure is a rule. The three rows that do change one are named here, and nothing is added without a look at the page
-  const MAY = ['in the hu8nt for any their', 'krak grenades\n(pg 8)', 'roll one 1D6: On'];
+  // A figure is a rule. The rows that do change one are named here, and nothing is added without a look at the page
+  const MAY = ['in the hu8nt for any their', 'krak grenades\n(pg 8)', 'roll one 1D6: On',
+    // WP-95: a distance or a figure that was lost, or typed as a letter, a dot or a word
+    'wholly within• of', 'and within S of', 'that activation within of the', 'is within (square) of', 'results of l.', 'Markerlight (l AP)', 'operative, add l to'];
   for (const e of EDITIONS) {
     for (const f of readTextFixes(e)) {
       for (const from of [f.from].flat()) {
