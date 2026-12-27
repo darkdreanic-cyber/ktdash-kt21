@@ -165,7 +165,7 @@ The script was committed first, then run on the data as it was before two packag
 
 ## Pictures out of the PDFs: `pictures.py`
 
-Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`. The one exception is a picture that the owner has picked, made with `site_picture.py` (below).
+Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`. The one exception is a picture that the owner has picked, cut or saved whole from a finished PNG with `site_picture.py` (below).
 
 | Command | What it does |
 |:--|:--|
@@ -201,21 +201,25 @@ Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the
 <py> site_picture.py --table site-pictures.json
 ```
 
-`site-pictures.json` lists the kill team and faction pictures in use, and `--table` cuts them all again: for each row it checks the source's sha256, cuts the frame and compares the result with the row's sha256. A missing file is written; one that is there is only compared ("same"), never written over. A difference, a missing source or a refusal names the row and ends with exit code 1. The last line is the count. For a new row, write any `sha256`: the table names the right one.
+`site-pictures.json` lists the pictures of kill teams, factions and single operatives in use, and `--table` makes them all again: for each row it checks the source's sha256, cuts the frame (or takes a finished picture whole) and compares the result with the row's sha256. A missing file is written; one that is there is only compared ("same"), never written over. A difference, a missing source or a refusal names the row and ends with exit code 1. The last line is the count. For a new row, write any `sha256`: the table names the right one.
 
 | In a row | What |
 |:--|:--|
 | `file` | The picture, under `img/portraits/` |
-| `shows` | Every kill team or faction that shows it: edition, id, the picture it had before (`was`) and that file's sha256. The old file stays |
+| `shows` | Every kill team, faction or operative that shows it: edition, id (an operative: `<team>/<operative>`, in KT21 as in `portraitRenames`), the picture it had before (`was`) and that file's sha256. The old file stays |
 | `number` | Its number on the sheets the owner picked from, or `null` |
-| `book` | The download or the magazine issue, as the credits name it |
+| `book` | The download, book or magazine issue, as the credits name it; a list when there are several |
 | `source`, `sourceSha256` | The pulled picture, under `books-pictures/` (`KTDASH_BOOKS_PICTURES` moves it). Its name is the PDF page and the picture's number |
 | `turn` | Only in a row whose photograph was straightened: degrees clockwise, before the cut |
 | `frame`, `quality`, `sha256` | How it was cut and saved, and the result |
+| `kind` | Only `"whole"`: `source` is a finished picture (a PNG in RGB) that the owner has seen. It is saved as JPEG at its own size: no `frame`, no `turn` |
+| `from` | Only in a `whole` row: the issue or book, PDF page and picture number the finished picture was made from (`null` where there is no number); a list when there are several |
+| `also` | Only in a `whole` row: a picture of the site that a part of it comes from |
+| `note` | Only in a `whole` row: what was done to the photograph besides the new ground |
 
 ## Magazines: `magazines.py`
 
-Finds the pages of the White Dwarf and Warhammer Visions issues in `J:/40k/Magazines/White Dwarf/` that name a faction or a model, so that only those are pulled: whole issues would be about 70 GB, mostly other games, backgrounds and art. The issues are only read. **Nothing of a magazine goes into a repository:** no page, picture or text, not in a test, a commit message or a report. The one exception is a picture that the owner has picked, made with `site_picture.py` (above). An issue number, a page number and a size are fine.
+Finds the pages of the White Dwarf and Warhammer Visions issues in `J:/40k/Magazines/White Dwarf/` that name a faction or a model, so that only those are pulled: whole issues would be about 70 GB, mostly other games, backgrounds and art. The issues are only read. **Nothing of a magazine goes into a repository:** no page, picture or text, not in a test, a commit message or a report. The one exception is a picture that the owner has picked, cut or saved whole from a finished PNG with `site_picture.py` (above). An issue number, a page number and a size are fine.
 
 | Command, in this order | What it does |
 |:--|:--|

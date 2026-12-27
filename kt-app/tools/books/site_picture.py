@@ -5,6 +5,7 @@
 
 The frame is in the pulled picture's own pixels, 3:2. --turn straightens a crooked photograph first: degrees clockwise
 about its middle, the picture keeps its size, and the frame counts in the turned picture. The same frame gives the same file, byte for byte (Pillow 13.0.0).
+A row of the table with "kind": "whole" is a finished picture (a PNG): saved as it is, neither cut nor scaled.
 The table makes the pictures that are missing and compares those that are there; any difference ends with 1.
 Only for a picture that the owner has picked. Frames in use: site-pictures.json.
 """
@@ -40,9 +41,13 @@ def cut(picture: Image.Image, frame: tuple[int, ...]) -> Image.Image:
     return out.convert("RGB").resize(SIZE, Image.LANCZOS)
 
 
-def check(frame: tuple[int, ...], quality: int) -> None:
+def check_quality(quality: int) -> None:
     if quality not in QUALITY:
         raise Refused(f"quality {quality}, not {QUALITY[0]} to {QUALITY[-1]}")
+
+
+def check(frame: tuple[int, ...], quality: int) -> None:
+    check_quality(quality)
     if len(frame) != 4:
         raise Refused("a frame is four numbers, x,y,width,height")
     _, _, w, h = frame
@@ -70,11 +75,24 @@ def make(source: Path, frame: tuple[int, ...], quality: int, turn: float = 0) ->
         if x < 0 or y < 0 or x + w > picture.width or y + h > picture.height:
             raise Refused(f"the frame reaches outside the picture, which is {picture.width}x{picture.height}")
         site = cut(turned(picture, frame, turn) if turn else picture, frame)
+    return site, jpeg(site, quality)
+
+
+def jpeg(site: Image.Image, quality: int) -> bytes:
     data = io.BytesIO()
     site.save(data, "JPEG", quality=quality, optimize=True)
     if data.tell() > MOST:
         raise Refused(f"{data.tell()} bytes, over {MOST}")
-    return site, data.getvalue()
+    return data.getvalue()
+
+
+def whole(source: Path, quality: int) -> bytes:
+    """A finished picture as the bytes of its file: the same points, no notes."""
+    check_quality(quality)
+    with Image.open(source) as picture:
+        if picture.format != "PNG" or picture.mode != "RGB":
+            raise Refused(f"a finished picture is a PNG in RGB without a clear ground, not {picture.format} in {picture.mode}")
+        return jpeg(Image.frombytes("RGB", picture.size, picture.tobytes()), quality)
 
 
 def cover(site: Image.Image, w: int, h: int) -> Image.Image:
@@ -109,7 +127,14 @@ def row(r: dict) -> str:
         raise Refused(f"the source is missing: {r['source']}")
     if hashlib.sha256(source.read_bytes()).hexdigest() != r["sourceSha256"]:
         raise Refused(f"the source has another sha256: {r['source']}")
-    _, data = make(source, tuple(r["frame"]), r["quality"], r.get("turn", 0))
+    if "kind" not in r:
+        _, data = make(source, tuple(r["frame"]), r["quality"], r.get("turn", 0))
+    elif r["kind"] != "whole":
+        raise Refused(f"no such kind of row: {r['kind']}")
+    elif "frame" in r or "turn" in r:
+        raise Refused("a whole picture has no frame and no turn")
+    else:
+        data = whole(source, r["quality"])
     sha = hashlib.sha256(data).hexdigest()
     if sha != r["sha256"]:
         raise Refused(f"differs: the cut has sha256 {sha}, the table says {r['sha256']}")
