@@ -223,14 +223,24 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
             const worst = loud.reduce((p, q) => (q.size || (!p.size && q.most > p.most) ? q : p));
             const takes = new Set(loud.flatMap((f) => (f.size ? f.takes : f.each.flatMap((m, k) => (m > FLASH ? [k + 1] : [])))));
             differ(takes.size === 1 && takes.has(1) ? 'picture, the first time only' : 'picture, not every time', { ...pics(worst.take - 1), what: describe(loud) });
-          } else if (j.change.length) { const points = pointsOf(j.change); told.push(`faint drawing noise (${points} points by 1 of 255, still there when taken again)`); report.noise.push({ ...label, faint: true, points, ...pics(-1), what: describe(j.change) }); }
-          else {
-            const all = [...j.seen, ...j.flash];
-            const [points, most] = [pointsOf(all), Math.max(0, ...all.map((f) => f.most))];
-            told.push(`drawing noise (${points} points by up to ${most} of 255, ${j.flash.length ? 'some of them gone on another take' : 'drawn both ways by the older build'})`);
-            // The saved pair is the take on which the two sides differ most, so that the pictures show what the entry counts
-            const rank = as.map((p, k) => (picturesDiff(p, bs[k]) ?? []).reduce((n, f) => Math.max(n, (f.size ? 256 : f.most) * 1e9) + (f.points ?? 0), 0));
-            report.noise.push({ ...label, points, most, control: rounds, ...pics(rank.indexOf(Math.max(...rank))), what: describe(all) || 'a part that only some takes of the older build have' });
+          } else {
+            const beside = [...j.seen, ...j.flash];
+            // The two sides against each other on each take. The saved pair is the take on which they differ most, so that the
+            // pictures show what the entry counts
+            const takes = as.map((p, k) => picturesDiff(p, bs[k]) ?? []);
+            const rank = takes.map((t) => t.reduce((n, f) => Math.max(n, (f.size ? 256 : f.most) * 1e9) + (f.points ?? 0), 0));
+            const worst = rank.indexOf(Math.max(...rank));
+            const strongest = (parts) => Math.max(0, ...parts.map((f) => f.most ?? 0));
+            if (j.change.length) {
+              const points = pointsOf(j.change);
+              told.push(`faint drawing noise (${points} points by 1 of 255, still there when taken again)${beside.length ? `; beside it noise by up to ${strongest(beside)} of 255` : ''}`);
+              // `points` and `what` are of the faint change alone; `most` is the strongest of the page, and `beside` tells of the rest
+              report.noise.push({ ...label, faint: true, points, most: strongest([...j.change, ...beside, ...takes.flat()]), ...pics(worst), what: describe(j.change), ...(beside.length ? { beside: describe(beside) } : {}) });
+            } else {
+              const [points, most] = [pointsOf(beside), strongest(beside)];
+              told.push(`drawing noise (${points} points by up to ${most} of 255, ${j.flash.length ? 'some of them gone on another take' : 'drawn both ways by the older build'})`);
+              report.noise.push({ ...label, points, most, control: rounds, ...pics(worst), what: describe(beside) || 'a part that only some takes of the older build have' });
+            }
           }
         }
       } catch (e) {

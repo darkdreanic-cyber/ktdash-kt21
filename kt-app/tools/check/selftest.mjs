@@ -627,7 +627,7 @@ async function pages(folder, at) {
     const plants = [
       ['one word', { 'index.html': ['Seven', 'Eight'] }, ['text: index.html', 'html: index.html', 'picture: index.html'], (r) => assert.match(r.differences[0].b, /Eight operatives/)],
       ['one attribute nobody sees', { 'index.html': ['"plain"', '"plane"'] }, ['html: index.html'], (r) => assert.match(r.differences[0].b, /data-kind="plane"/)],
-      ['one point in a colour one step away, as faint noise', { 'app/style.css': ['#204060', '#204061'] }, [], (r) => { assert.deepEqual([r.noise.length, r.noise[0].faint, r.noise[0].points, exitCode(r)], [1, true, 1, 0]); assert.match(r.noise[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/); }],
+      ['one point in a colour one step away, as faint noise', { 'app/style.css': ['#204060', '#204061'] }, [], (r) => { assert.deepEqual([r.noise.length, r.noise[0].faint, r.noise[0].points, exitCode(r)], [1, true, 1, 0]); assert.match(r.noise[0].what, /: 1 points differ in the box 200,300,200,300, by up to 1 of 255/); assert.deepEqual([r.noise[0].most, r.noise[0].beside], [1, undefined]); }],
       ['500 points in a colour one step away, as faint noise', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(250, 2, 'top: 400px')} }`] }, [], (r) => assert.deepEqual([r.noise.map((n) => [n.faint, n.points]), exitCode(r)], [[[true, 500]], 0])],
       ['one point in a colour two steps away', { 'app/style.css': ['#204060', '#204062'] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /: 1 points differ in the box 200,300,200,300, by up to 2 of 255/)],
       ['501 points in a colour one step away', { 'app/style.css': ['#204060 }', `#204060 } body::after { ${box(167, 3, 'top: 400px')} }`] }, ['picture: index.html'], (r) => assert.match(r.differences[0].what, /501 points differ in the box [\d,]+, by up to 1 of 255/)],
@@ -730,6 +730,12 @@ async function pages(folder, at) {
       assert.deepEqual([kinds(r), r.noise.length, r.noise[0].faint, r.noise[0].points, r.noise[0].most, exitCode(r)], [[], 1, undefined, 21000, 12, 0]);
       assert.match(lines.join('\n'), /: drawing noise \(21000 points by up to 12 of 255, drawn both ways by the older build\)/);
       assert(existsSync(`${r.folder}/${r.noise[0].a}`), 'the picture was not saved');
+    });
+    await check('pages.mjs: a faint entry tells the strongest noise of its page', async () => {
+      const { r, lines } = await noised(both({ 'app/style.css': ['#204060', '#204061'] }));
+      assert.deepEqual([kinds(r), r.noise.length, r.noise[0].faint, r.noise[0].points, r.noise[0].most, exitCode(r)], [[], 1, true, 1, 12, 0]);
+      assert.match(r.noise[0].beside, /: 21000 points differ in the box [\d,]+, by up to 12 of 255/);
+      assert.match(lines.join('\n'), /faint drawing noise \(1 points by 1 of 255, still there when taken again\); beside it noise by up to 12 of 255/);
     });
     await check('pages.mjs: noise that only a second look at the older build explains', async () => {
       // The older build draws X on its first five visits (three takes and the first visit of each of the control's two pages) and
