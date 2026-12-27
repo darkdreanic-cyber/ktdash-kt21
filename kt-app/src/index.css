@@ -127,6 +127,14 @@ button.kt-chip:disabled {
 	}
 }
 
+/* A phone with its text set larger: the fuller letters would push the menu button onto a second line. At the usual size nothing changes */
+@media screen and (max-width: 400px) {
+	.kt-editions a {
+		padding-left: min(0.5rem, 8px);
+		padding-right: min(0.5rem, 8px);
+	}
+}
+
 /* Buttons: one solid one for each screen or box, the others an outline. Print keeps Bootstrap's look. `.btn.btn-...` is as strong as
    Bootstrap's :hover, :focus, :active and :disabled and comes later, so none of those shows, nor its grey */
 @media screen {
