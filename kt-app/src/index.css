@@ -148,10 +148,14 @@ button.kt-chip:disabled {
 /* A finger needs 44px. `screen`, because a sheet of paper is narrower than 992px too */
 @media screen and (max-width: 991.98px), screen and (pointer: coarse) {
 	.btn {
-		min-width: 44px;
+		min-width: 45px; /* Not 44: one that starts between two points of the screen would be a little less */
 		min-height: 44px;
 		padding-top: 9px;
 		padding-bottom: 9px;
+	}
+	/* The damage buttons and Shaken: the larger place of "Show all" under them ends before them */
+	article div:has(> .btn-sm) {
+		padding-bottom: 4px;
 	}
 	/* The larger place css/rules.css gives them would now lie over what is under them */
 	.rules-buttons .btn::after {
