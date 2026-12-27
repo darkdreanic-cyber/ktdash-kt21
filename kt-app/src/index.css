@@ -125,6 +125,12 @@ button.kt-chip:disabled {
 	.navbar-expand-lg .navbar-nav {
 		flex-wrap: wrap;
 	}
+	/* At the usual size the nine entries of Kill Team 2021 stay on one line */
+	.navbar-expand-lg .navbar-nav .nav-link {
+		font-weight: 400;
+		padding-left: .125rem;
+		padding-right: .125rem;
+	}
 }
 
 /* A phone with its text set larger: the fuller letters would push the menu button onto a second line. At the usual size nothing changes */
