@@ -32,6 +32,7 @@ test('kt21 dashboard: the opponent\'s Strategic Ploys have one tick, and it name
   assert.match(boxes[0], /ng-change="toggleStratPloy\(dashboardopponentroster, ploy, ploy\.active\)"/);
   assert.doesNotMatch(pane, /dashboardroster/, 'your own roster has no place in this tab');
   assert.match(strat, /<label class="pointer kt-dash-tick"><input type="checkbox"[^\n]*> \{\{ ploy\.ployname \}\}<\/label>/, 'the words belong to the place for a finger');
+  assert.match(strat, /<div class="line-top-light kt-dash-head">\s*<h5 class="d-inline"><label class="pointer kt-dash-tick">/, 'name and CP on one centred row, as on your own side');
   assert.ok(tac.includes('dashboardopponentroster.killteam.ploys.tac') && !tac.includes('<input'), 'Tactical Ploys have no tick');
   assert.ok(!part('id="opponentdash"', '</html>').includes('toggleStratPloy(dashboardroster'));
 });
