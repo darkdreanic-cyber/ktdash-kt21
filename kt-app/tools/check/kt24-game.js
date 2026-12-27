@@ -15,10 +15,17 @@
 
   await press('the "new roster" button', /^new roster$/i);
   const box = () => document.querySelector('dialog[open]') ?? document.createElement('i');
-  const list = await until('Kasrkin in the list of kill teams', () => [...box().querySelectorAll('select')].find((s) => [...s.options].some((o) => /^Kasrkin/.test(o.text))));
-  // React hears of a value only when it is set past its own setter and followed by a change event
-  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, [...list.options].find((o) => /^Kasrkin/.test(o.text)).value);
-  list.dispatchEvent(new Event('change', { bubbles: true }));
+  // The list is ours, and draws its entries at the end of the page once it is open. Until WP-83 b3 it was the browser's own, which hears
+  // of a value only when it is set past its own setter and followed by a change event
+  const list = await until('the list of kill teams', () => [...box().querySelectorAll('select')].find((s) => [...s.options].some((o) => /^Kasrkin/.test(o.text)))
+    ?? [...box().querySelectorAll('[role=combobox]')].find((e) => /^Kill Team/.test(document.getElementById(e.getAttribute('aria-labelledby'))?.textContent ?? '')));
+  if (list.localName === 'select') {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, [...list.options].find((o) => /^Kasrkin/.test(o.text)).value);
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+  } else {
+    list.click();
+    (await until('Kasrkin in the open list', () => [...document.querySelectorAll('[role=option]')].find((e) => e.checkVisibility() && /^Kasrkin/.test(e.textContent)))).click();
+  }
   await until('"Fill my team", ticked', () => [...box().querySelectorAll('label')].find((l) => /Fill my team/.test(l.textContent) && (l.control ?? l.querySelector('input'))?.checked));
   await press('Create', /^Create$/, box);
   await press('Deploy', /^Deploy$/);

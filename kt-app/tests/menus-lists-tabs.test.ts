@@ -2,12 +2,12 @@
 // only in a browser, at the end of <body>. And the rule about a trembling second tap, with a clock of its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { draw } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import { steady } from '../src/ui/steady.ts';
 
-const { Menu } = await load<Record<string, unknown>>('ui/components/ui.tsx');
+const { Menu, Select } = await load<Record<string, unknown>>('ui/components/ui.tsx');
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 /** A menu or list with the rule on it: `press` is a tap on its button, at a time in ms. */
@@ -49,6 +49,22 @@ test('the button of a "..." menu says what it is; its entries are not on the pag
   assert.match(html, /^<div class="btn-group"><button type="button"[^>]* aria-label="More for Goffs"/);
   for (const said of ['aria-haspopup="menu"', 'aria-expanded="false"', 'class="kt-plain kt-tap kt-icon"']) assert.ok(html.includes(said), said);
   assert.doesNotMatch(html, /Duplicate|Delete/);
+});
+
+test('a closed list shows its chosen entry, also when that is none, and says what it is for', () => {
+  const options = [{ value: '', label: '(none)' }, { value: 'a', label: 'Alpha', group: 'Letters' }];
+  const list = (value: string | number, more = {}) => draw(Select, { label: 'Kill Team', value, options, onChange: () => {}, ...more });
+  assert.match(list(''), /<span id="([^"]+)" class="h6 cinzel">Kill Team<\/span><button [^>]*role="combobox"[^>]*aria-labelledby="\1"[^>]*class="form-select"[^>]*>\(none\)<\/button>/);
+  assert.match(list('a'), />Alpha<\/button>/);
+  assert.match(list('gone'), />\(none\)<\/button>/, 'a value that is not in the list shows the first entry');
+  assert.match(list('a', { hideLabel: true }), /class="visually-hidden">Kill Team</);
+  assert.match(draw(Select, { label: 'Points', value: 125, options: [{ value: 100, label: '100 points' }, { value: 125, label: '125 points' }], onChange: () => {} }), />125 points<\/button>/, 'a number');
+  assert.doesNotMatch(list(''), /Alpha|Letters/, 'the entries are drawn only when it is open');
+});
+
+test('no list of the browser is left in the app', () => {
+  const src = new URL('../src/', import.meta.url);
+  for (const f of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx'))) assert.doesNotMatch(readFileSync(new URL(f.replaceAll('\\', '/'), src), 'utf8'), /<select\b/, f);
 });
 
 test('the sections stand behind the three lines at every width', () => {

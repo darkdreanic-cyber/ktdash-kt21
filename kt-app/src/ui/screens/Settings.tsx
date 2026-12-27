@@ -13,7 +13,7 @@ import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
-import { Badge, Button, Checkbox, Icon, TitleBar, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Checkbox, Icon, Select, TitleBar, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
 import { SourceLink } from './Factions.tsx';
@@ -66,10 +66,8 @@ function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting
   return (
     <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
       <div className="d-flex align-items-center gap-3 pb-1">
-        <h5 className="m-0"><label htmlFor={id}>{def.title}</label></h5>
-        <select id={id} className="form-select w-auto" value={String(value)} onChange={(e) => setSetting(edition, def.key, options.find((o) => String(o.value) === e.target.value)?.value)}>
-          {options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
-        </select>
+        <h5 className="m-0">{def.title}</h5>
+        <Select label={def.title} hideLabel value={value as string | number | boolean} options={options} onChange={(v) => setSetting(edition, def.key, v)} />
       </div>
       {def.about}
     </div>

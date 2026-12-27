@@ -1,5 +1,6 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { Select as BaseSelect } from '@base-ui/react/select';
 import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
@@ -315,23 +316,51 @@ export function TextInput(props: { value: string; onChange: (v: string) => void;
   );
 }
 
-export function Select<T extends string | number>(props: { value: T; onChange: (v: T) => void; options: { value: T; label: string; group?: string }[]; label: string; hideLabel?: boolean; className?: string }) {
-  const option = (o: { value: T; label: string }) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>;
-  const groups = [...new Set(props.options.map((o) => o.group).filter((g) => g !== undefined))];
+/** A list to choose one thing from: a button with the chosen entry, and our own list under it. '' is an entry like any other. */
+export function Select<T extends string | number | boolean>(props: { value: T; onChange: (v: T) => void; options: { value: T; label: string; group?: string }[]; label: string; hideLabel?: boolean; className?: string }) {
+  const id = useId();
+  const accent = useApp((s) => s.accent);
+  const outer = accentProps(accent);
+  const button = useRef<HTMLButtonElement | null>(null);
+  const [onOpenChange] = useState(() => steady());
+  // A native <dialog> lies over the whole page, so its lists are drawn inside it. Goes when Modal is Base UI's (WP-83 b2)
+  const [box, setBox] = useState<HTMLElement>();
+  const { options } = props;
+  // A value that is not in the list shows the first entry, as a browser's own list does
+  const chosen = options.find((o) => o.value === props.value) ?? options[0];
+  const entry = (o: { value: T; label: string }) => (
+    <BaseSelect.Item key={String(o.value)} className="kt-entry" value={o.value} label={o.label}>
+      <BaseSelect.ItemText render={<span />}>{o.label}</BaseSelect.ItemText>
+      <BaseSelect.ItemIndicator className="kt-tick"><Icon name="check" /></BaseSelect.ItemIndicator>
+    </BaseSelect.Item>
+  );
+  const groups = [...new Set(options.map((o) => o.group).filter((g) => g !== undefined))];
   return (
-    <label className={cx('d-block', props.className)}>
-      <span className={props.hideLabel ? 'visually-hidden' : 'h6 cinzel'}>{props.label}</span>
-      <select
-        className="form-select" value={String(props.value)}
-        onChange={(e) => {
-          const opt = props.options.find((o) => String(o.value) === e.target.value);
-          if (opt) props.onChange(opt.value);
-        }}
+    <div className={cx('d-block', props.className)}>
+      <span id={id} className={props.hideLabel ? 'visually-hidden' : 'h6 cinzel'} onClick={() => button.current?.focus()}>{props.label}</span>
+      <BaseSelect.Root
+        value={chosen?.value ?? null} onOpenChange={onOpenChange}
+        onValueChange={(v) => { const to = options.find((o) => o.value === v); if (to && to !== chosen) props.onChange(to.value); }}
       >
-        {props.options.filter((o) => o.group === undefined).map(option)}
-        {groups.map((g) => <optgroup key={g} label={g}>{props.options.filter((o) => o.group === g).map(option)}</optgroup>)}
-      </select>
-    </label>
+        <BaseSelect.Trigger ref={(e: HTMLButtonElement | null) => { button.current = e; if (e) setBox(e.closest('dialog') ?? undefined); }} className="form-select" aria-labelledby={id}>{chosen?.label}</BaseSelect.Trigger>
+        <BaseSelect.Portal container={box}>
+          <BaseSelect.Positioner
+            {...outer} className={cx('kt-layer noprint', outer.className)} positionMethod={box ? 'fixed' : 'absolute'}
+            alignItemWithTrigger={false} align="start" sideOffset={4} collisionPadding={EDGE}
+          >
+            <BaseSelect.Popup className="kt-list kt-choices">
+              {options.filter((o) => o.group === undefined).map(entry)}
+              {groups.map((g) => (
+                <BaseSelect.Group key={g}>
+                  <BaseSelect.GroupLabel className="kt-group">{g}</BaseSelect.GroupLabel>
+                  {options.filter((o) => o.group === g).map(entry)}
+                </BaseSelect.Group>
+              ))}
+            </BaseSelect.Popup>
+          </BaseSelect.Positioner>
+        </BaseSelect.Portal>
+      </BaseSelect.Root>
+    </div>
   );
 }
 

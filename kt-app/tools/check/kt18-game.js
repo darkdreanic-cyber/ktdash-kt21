@@ -23,9 +23,17 @@
 
   location.hash = '#kt18/rosters';
   await press('the "new roster" button', /^new roster$/i);
-  const list = await until('the list of kill teams', () => [...box().querySelectorAll('select')].find((s) => [...s.options].some((o) => /^Kroot/.test(o.text))));
-  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, [...list.options].find((o) => /^Kroot/.test(o.text)).value);
-  list.dispatchEvent(new Event('change', { bubbles: true }));
+  // The list is ours, and draws its entries at the end of the page once it is open. Until WP-83 b3 it was the browser's own, which hears
+  // of a value only when it is set past its own setter and followed by a change event
+  const list = await until('the list of kill teams', () => [...box().querySelectorAll('select')].find((s) => [...s.options].some((o) => /^Kroot/.test(o.text)))
+    ?? [...box().querySelectorAll('[role=combobox]')].find((e) => /^Kill Team/.test(document.getElementById(e.getAttribute('aria-labelledby'))?.textContent ?? '')));
+  if (list.localName === 'select') {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(list, [...list.options].find((o) => /^Kroot/.test(o.text)).value);
+    list.dispatchEvent(new Event('change', { bubbles: true }));
+  } else {
+    list.click();
+    (await until('Kroot in the open list', () => [...document.querySelectorAll('[role=option]')].find((e) => e.checkVisibility() && /^Kroot/.test(e.textContent)))).click();
+  }
   await until('"Fill my team", ticked', () => [...box().querySelectorAll('label')].find((l) => /Fill my team/.test(l.textContent) && (l.control ?? l.querySelector('input'))?.checked));
   await press('Create', /^Create$/, box);
   await press('Deploy', /^Deploy$/);

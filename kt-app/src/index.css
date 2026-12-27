@@ -202,7 +202,22 @@ button.kt-chip:disabled {
 	}
 	/* Bootstrap's arrow is dark grey: the same one, light */
 	.form-select {
-		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23eeeeee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+		--kt-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23eeeeee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+		background-image: var(--kt-arrow);
+	}
+	/* A list of ours (Select). Its arrow lies beside the words and not behind them */
+	button.form-select {
+		position: relative;
+		background-image: none;
+	}
+	button.form-select::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: .75rem;
+		width: 16px;
+		background: var(--kt-arrow) center / 16px 12px no-repeat;
 	}
 	.form-select:disabled {
 		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23999999' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
@@ -434,6 +449,26 @@ a.kt-entry:hover {
 	background: none;
 	color: var(--greytext);
 	cursor: default;
+}
+
+/* A list to choose from: as wide as its button, or wider for a long name */
+.kt-choices {
+	min-width: min(var(--anchor-width), var(--available-width));
+}
+.kt-entry > .kt-tick {
+	flex: none;
+	margin-left: auto;
+	color: var(--maincolor);
+}
+.kt-group {
+	padding: 12px 12px 4px;
+	color: var(--greytext);
+	font-weight: 500;
+}
+/* Its button shows the chosen entry whole, on more lines when it is long */
+button.form-select {
+	text-align: left;
+	overflow-wrap: anywhere;
 }
 
 /* The three lines: at every width the only way to the sections, so they are white in a clear edge, and 44px. As on Maps and About & Help */
