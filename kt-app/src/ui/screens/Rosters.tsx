@@ -1,6 +1,6 @@
 // KTDash's My Rosters and roster pages.
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
@@ -504,12 +504,23 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
   const fireteamName = (id?: string) => team.fireteams?.find((f) => f.id === id)?.name;
   // What the roster page says is wrong, here too: a plus at the limit can still be tapped
   const issues = roster.operatives.length ? rs.validate(roster, team) : [];
+  // At the very end of a scrolled list the rows would drop as a warning goes: the foot keeps the room until it can give it back
+  const warnings = useRef<HTMLDivElement>(null);
+  const warningRoom = useRef(0);
+  useLayoutEffect(() => {
+    const el = warnings.current!;
+    const box = el.closest('.kt-modal')!;
+    el.style.minHeight = `${warningRoom.current}px`; // first, before anything is measured: else the list has already moved
+    const spare = el.getBoundingClientRect().height - (el.firstElementChild?.getBoundingClientRect().height ?? 0);
+    if (!box.scrollTop || box.scrollHeight - box.clientHeight - box.scrollTop >= spare - 1) el.style.minHeight = '';
+    warningRoom.current = el.getBoundingClientRect().height;
+  });
   return (
     <Modal
       title="Operatives" icon="users" sub={<span role="status">{costs.map(costText).join(', ')}</span>} onClose={onClose}
       footer={<>
         {/* In the foot, over the list: under the title they pushed the rows down under the finger */}
-        <div role="status" className="kt-foot-issues w-100 m-0">{issues.length > 0 && <Issues className="px-1 pb-1" issues={issues} />}</div>
+        <div ref={warnings} role="status" className="kt-foot-issues w-100 m-0">{issues.length > 0 && <Issues className="px-1 pb-1" issues={issues} />}</div>
         {onFill && <Button onClick={onFill}><Icon name="magic" /> {roster.operatives.length ? 'Fill the Rest' : 'Fill My Team'}</Button>}
         <Button kind="primary" onClick={onClose}>Done</Button>
       </>}
