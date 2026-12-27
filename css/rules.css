@@ -533,6 +533,11 @@ body:not(.rules-itd) .ritd-only {
 	.rterm {
 		text-decoration: none;
 	}
+	/* The site's colour for links is nearly white. On paper a linked word is as dark as its sentence.
+	   A lone .rterm would lose to a:link, and to .rterm:hover */
+	.rules-page a[href] {
+		color: inherit;
+	}
 	.rsection-head::after {
 		display: none;
 	}
