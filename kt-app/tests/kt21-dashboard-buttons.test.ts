@@ -51,8 +51,8 @@ test('kt21 dashboard: no other page and no shared style sheet has these places',
 test('kt21 dashboard: the tick boxes beside your ploys and Tac Ops have their words in the place to tap', () => {
   assert.match(html, /\.kt-dash-tick \{[^}]*min-width: 44px; min-height: max\(44px, 2\.75rem\);/);
   const places = [...html.matchAll(/<label class="pointer kt-dash-tick">(<input type="checkbox"[^\n]*>) ([^\n<]+)<\/label>/g)];
-  assert.deepEqual(places.map((m) => m[2]), ['{{ ploy.ployname }}', 'VP 1', 'VP 2', '{{ tacop.title }}']);
-  assert.deepEqual(places.map((m) => m[1].match(/ng-change="(\w+)\(/)?.[1]), ['toggleStratPloy', 'setTacOpScore', 'setTacOpScore', 'activateTacOp']);
+  assert.deepEqual(places.map((m) => m[2]), ['{{ ploy.ployname }}', 'VP 1', 'VP 2', '{{ tacop.title }}', '{{ ploy.ployname }}']);
+  assert.deepEqual(places.map((m) => m[1].match(/ng-change="(\w+)\(/)?.[1]), ['toggleStratPloy', 'setTacOpScore', 'setTacOpScore', 'activateTacOp', 'toggleStratPloy']);
   // Taking the tick of a Tac Op in play away wipes its VP 1 and VP 2: only its box takes the tap, not its name
   assert.equal(html.match(/<label class="pointer kt-dash-tick"><input type="checkbox" id="\{\{ tacop\.tacopid \}\}-active" aria-label="\{\{ tacop\.title \}\}" [^\n]*ng-change="activateTacOp\([^\n]*\/><\/label>\r?\n\s*\{\{ tacop\.title \}\}/g)?.length, 1);
   assert.match(html, /\.float-end > \.kt-dash-tick \{ margin-left: 8px; \}/);

@@ -3290,6 +3290,7 @@ var app = angular.module("kt", ['ngSanitize'])
 						data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 						$scope.applyEqMods(data);
 						KTOffer.trimRoster(data);
+						KTPloys.restore(data); // its ploys in play, on its cards too; saves nothing
 						$scope.dashboardopponentroster = data;
 						toast("Opponent roster " + data.rostername + " set");
 						setInterval($scope.refreshDashOpponent, 1000);
@@ -3314,6 +3315,7 @@ var app = angular.module("kt", ['ngSanitize'])
 							data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 							$scope.applyEqMods(data);
 							KTOffer.trimRoster(data);
+							KTPloys.restore(data); // its ploys in play, on its cards too; saves nothing
 							$scope.dashboardopponentroster = data;
 							$scope.refreshingDashOpponent = false;
 						}
@@ -3443,11 +3445,15 @@ var app = angular.module("kt", ['ngSanitize'])
 			$scope.selectDashboardRoster = function(roster) {
 				//console.log("selectDashboardRoster(" + roster.rosterid + ")");
 				//te("dashboard", "selectroster", "", roster.rosterid);
-				$scope.dashboardroster = roster;
 				$scope.setDashboardRosterId(roster.rosterid);
-				
-				// Work out the stats of the operatives
-				$scope.loadDashboardStats($scope.dashboardroster);
+				// The list is as old as the page, and the Opponent tab may have changed this roster since: read it again
+				$http.get(APIURL + "roster.php?rid=" + roster.rosterid + "&loadrosterdetail=1&skipviewcount=1")
+				.then(function(response) {
+					let fresh = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
+					$scope.currentuser.rosters = $scope.currentuser.rosters.map((r) => r.rosterid == fresh.rosterid ? fresh : r);
+					$scope.dashboardroster = fresh;
+					$scope.loadDashboardStats(fresh);
+				});
 			}
 			
 			// Pop-up the roster operative selection modal
