@@ -1,5 +1,6 @@
 [
   { "id": "VOT-HKY-THEYN", "from": "Yeagir Theyn", "to": "Yaegir Theyn", "seen": "Hernkyn Yaegirs team rules (free PDF), page 1" },
   { "id": "VOT-HKY-RFL", "from": "Yeaegir Riflekyn", "to": "Yaegir Riflekyn", "seen": "Hernkyn Yaegirs team rules (free PDF), page 2" },
+  { "id": "TAU-XV26-MV75", "from": "MV76 Marker Drone", "to": "MV75 Marker Drone", "seen": "XV26 Stealth Battlesuits team rules (free PDF), page 4" },
   { "id": "VOT-HKY", "in": "composition", "from": "Ironbreak", "to": "Ironbraek", "seen": "Hernkyn Yaegirs team rules (free PDF), page 3" }
 ]

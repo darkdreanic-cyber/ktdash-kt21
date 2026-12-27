@@ -854,6 +854,7 @@
  {
   "file": "MINIS/operatives/blue-horror.jpg",
   "shows": [
+   { "edition": "kt18", "id": "chaos-daemons/506b-bdff-15ca-69c2", "was": "CHAOS/DAEM/BH/BLUE.jpg", "wasSha256": "106eb5ac73ad00f845b59f7515abceab18e550214c0ae9facbcfca8f40f79a26" },
    { "edition": "kt21", "id": "CHAOS/DAEM/BH/BLUE", "was": "CHAOS/DAEM/BH/BLUE.jpg", "wasSha256": "106eb5ac73ad00f845b59f7515abceab18e550214c0ae9facbcfca8f40f79a26" }
   ],
   "number": null,
@@ -869,6 +870,7 @@
  {
   "file": "MINIS/operatives/brimstone-horrors.jpg",
   "shows": [
+   { "edition": "kt18", "id": "chaos-daemons/3e10-5811-8c26-6b73", "was": "CHAOS/DAEM/BH/BRIM.jpg", "wasSha256": "30913bdf7a4925b0f93552b16aed1fe8a308487c93da518aa6490c9cd56d2832" },
    { "edition": "kt21", "id": "CHAOS/DAEM/BH/BRIM", "was": "CHAOS/DAEM/BH/BRIM.jpg", "wasSha256": "30913bdf7a4925b0f93552b16aed1fe8a308487c93da518aa6490c9cd56d2832" }
   ],
   "number": null,

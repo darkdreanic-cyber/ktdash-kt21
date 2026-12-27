@@ -9,7 +9,7 @@ import { EDITION_LABEL, ROSTER_SCHEMA_VERSION } from '../../core/types.ts';
 import { saved, updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import type { CostLine } from '../../rulesets/types.ts';
-import { openWeaponKinds } from '../../rulesets/loadout.ts';
+import { openWeaponKinds, takeable } from '../../rulesets/loadout.ts';
 import { KT18_POINTS_PRESETS, kt18Choices, kt18GearCost, kt18ModelCost } from '../../rulesets/kt18/index.ts';
 import { isSpecialTeam } from '../../rulesets/kt24/composition.ts';
 import { KT24_EQUIPMENT_LIMIT, isLeader } from '../../rulesets/kt24/index.ts';
@@ -504,7 +504,7 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
     for (const o of roster.operatives) m.set(o.typeId, (m.get(o.typeId) ?? 0) + 1);
     return m;
   }, [roster.operatives]);
-  const list = (team.operatives as AnyOperative[]).filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = takeable(roster.edition, team).filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase()));
   const costs = rs.costs(roster, team).filter((c) => c.key !== 'equipment');
   const fireteamName = (id?: string) => team.fireteams?.find((f) => f.id === id)?.name;
   return (

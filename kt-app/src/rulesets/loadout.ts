@@ -13,6 +13,11 @@ export function openWeaponKinds(edition: Edition, team: AnyKillTeam, type: AnyOp
   return open.filter((k) => has(k, usual));
 }
 
+/** The operatives a roster can take: all but those that only come into play by another one's rule. */
+export function takeable(edition: Edition, team: AnyKillTeam): AnyOperative[] {
+  return (team.operatives as AnyOperative[]).filter((o) => ruleset(edition).typeLimit?.(o as never, team as never) !== 0);
+}
+
 /** What to sort out in a roster before playing with it, in a few words each. */
 export function notReady(roster: Roster, team: AnyKillTeam): string[] {
   if (!roster.operatives.length) return ['It has no operatives yet.'];

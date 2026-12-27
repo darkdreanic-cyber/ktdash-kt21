@@ -29,8 +29,8 @@ const OPERATIVES: Record<string, string[]> = {
   'MINIS/operatives/cultist-champion.jpg': ['kt18 heretic-astartes/5af5-4c30-2a30-02bb', 'kt21 CHAOS/CSM/CC/CHA'],
   'MINIS/operatives/cultist-gunner.jpg': ['kt18 heretic-astartes/fbfb-6b86-a0fb-5600', 'kt21 CHAOS/CSM/CC/GNR'],
   'MINIS/operatives/plague-marine-gunner.jpg': ['kt18 death-guard/b751-39a0-8d76-ea16', 'kt21 CHAOS/DG/PM/GNR'],
-  'MINIS/operatives/blue-horror.jpg': ['kt21 CHAOS/DAEM/BH/BLUE'],
-  'MINIS/operatives/brimstone-horrors.jpg': ['kt21 CHAOS/DAEM/BH/BRIM'],
+  'MINIS/operatives/blue-horror.jpg': ['kt18 chaos-daemons/506b-bdff-15ca-69c2', 'kt21 CHAOS/DAEM/BH/BLUE'],
+  'MINIS/operatives/brimstone-horrors.jpg': ['kt18 chaos-daemons/3e10-5811-8c26-6b73', 'kt21 CHAOS/DAEM/BH/BRIM'],
   'MINIS/operatives/loota.jpg': ['kt18 orks/6b76-a43f-6105-5e03', 'kt21 ORK/GSK/SPE/LOO'],
   'MINIS/operatives/loota-spanner.jpg': ['kt18 orks/ed83-4b83-7f92-099b', 'kt18 orks/026a-c710-eb0b-06f3', 'kt21 ORK/GSK/SPE/SPN'],
   'MINIS/operatives/deathleaper.jpg': ['kt18 tyranids/dd3b-d53c-f65a-0fb6'],
@@ -104,7 +104,7 @@ test('kill team pictures: every operative\'s picture', () => {
   const now = Object.fromEntries((['kt18', 'kt21', 'kt24'] as const).flatMap((e) => operatives(e).map(([id, p]) => [`${e} ${id}`, p])));
   const list = readPictures();
   const local = visit(browser()).KTLocal as unknown as { opDefaultPortraitUrl(op: Record<string, string>): string };
-  assert.equal(Object.values(OPERATIVES).flat().length, 31);
+  assert.equal(Object.values(OPERATIVES).flat().length, 33);
   for (const [file, cards] of Object.entries(OPERATIVES)) {
     for (const card of cards) {
       assert.equal(now[card], file, card);

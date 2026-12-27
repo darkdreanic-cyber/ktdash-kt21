@@ -241,7 +241,7 @@ export function Composition({ team }: { team: AnyKillTeam }) {
 
 /** The name of a datacard on a kill team page, and under it what the pack says besides. Kill Team 2021 gets the name only: its old page shows no more, and nobody has checked its 43 "max" numbers. */
 export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; op: AnyOperative; onEdit?: () => void }) {
-  const facts = edition === 'kt21' ? '' : [op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
+  const facts = edition === 'kt21' ? '' : [op.max === 0 ? 'Not bought with points' : op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
   return (
     <>
       <h2 className="m-0">

@@ -193,3 +193,9 @@ test('KT18: the kill team page hands its team to the Wargear tab, and the tab sh
   const source = readFileSync(new URL('../src/ui/screens/Factions.tsx', import.meta.url), 'utf8');
   assert.match(source, /\{tab === 'equipment' && <EquipmentTab edition=\{edition\} team=\{team\} items=\{equipment\} pack=\{pack\} \/>\}/);
 });
+
+test('KT18: the roster editor lists wargear with the price this model pays', () => {
+  // EditOperative keeps state and is not exported, so its line is read
+  const source = readFileSync(new URL('../src/ui/screens/Rosters.tsx', import.meta.url), 'utf8');
+  assert.match(source, /\.map\(\(e\) => \(\{ \.\.\.e, cost: kt18GearCost\(type as Kt18Operative, e\) \}\)\)/);
+});

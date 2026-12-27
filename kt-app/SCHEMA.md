@@ -12,7 +12,7 @@ KillTeam  { id; edition; factionId; name; keyword?; archetypes?; composition?; f
            operatives: OperativeType[]; ploys: Ploy[]; equipment: EquipmentItem[]; rules: RuleText[];
            tacOps?; campaign? (KT21, see below); description?; portrait?; needsReview? }
 OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilities: RuleText[];
-           cost? (KT18 pts); max?; isLeader?; fireteamId?; specialisms?; baseSize?; portrait?; needsReview?; notes?;
+           cost? (KT18 pts); max? (0, only in KT18: no roster can take it, it comes into play by another model's rule); isLeader?; fireteamId?; specialisms?; baseSize?; portrait?; needsReview?; notes?;
            equipmentIds? (the team's items it may take: KT18 wargear, KT21 equipment and campaign; undefined = any);
            equipmentCosts? (KT18: what an item costs this model, by the item's id, only where that is not the item's own cost);
            options? (KT24: Chapter Tactics, marks, upgrades; may add wounds) }
