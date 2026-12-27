@@ -336,7 +336,7 @@ function PlayerName({ name, onSave, onClose }: { name: string; onSave: (n: strin
     onClose();
   };
   return (
-    <Modal title="Edit Player Name" icon="edit" onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={save}>Save</Button></>}>
+    <Modal title="Edit Player Name" icon="edit" onClose={onClose} changed={text !== name} footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={save}>Save</Button></>}>
       <TextInput className="p-1" label="Player Name" value={text} onChange={setText} />
     </Modal>
   );

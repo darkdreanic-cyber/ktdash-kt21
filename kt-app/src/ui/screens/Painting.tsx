@@ -532,6 +532,7 @@ export function SchemeDetails({ edition, scheme, onClose }: { edition: Edition; 
   return (
     <Modal
       title={scheme ? 'Edit Scheme' : 'New Scheme'} icon={scheme ? 'edit' : 'far plus-square'} onClose={onClose}
+      changed={name !== (scheme?.name ?? '') || customName !== (scheme?.customName ?? '') || place.factionId !== scheme?.factionId || place.subfactionId !== scheme?.subfactionId}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={() => void save()}>{scheme ? 'Save' : 'Create'}</Button></>}
     >
       <TextInput className="p-2 pb-0" label="Scheme Name" value={name} onChange={setName} placeholder={scheme?.name ?? fallback} />

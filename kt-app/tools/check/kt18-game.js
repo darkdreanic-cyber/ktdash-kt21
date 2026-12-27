@@ -12,7 +12,7 @@
   };
   const named = (words, root = document) => [...root.querySelectorAll('button, a.btn')].find((e) => words.test(e.textContent.trim()) && !e.disabled && e.checkVisibility());
   const press = async (what, words, root) => (await until(what, () => named(words, root?.() ?? document))).click();
-  const box = () => document.querySelector('dialog[open]') ?? document.createElement('i');
+  const box = () => document.querySelector('dialog[open], [role=dialog][data-open]') ?? document.createElement('i');
 
   const extras = await until('the extra rules', () => document.querySelector('details.rules-extras'));
   extras.open = true;

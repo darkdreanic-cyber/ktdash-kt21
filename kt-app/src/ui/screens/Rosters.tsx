@@ -177,6 +177,7 @@ export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams
   const [settings, setSettings] = useState(() => (edition === 'kt18' ? { pointsLimit: chosen.pointsLimit } : rs.defaultRosterSettings()));
   const [packId, teamId] = key.split('|');
   const t = teams.find((x) => x.packId === packId && x.team.id === teamId)?.team;
+  const [first] = useState(settings);
   const ready = useMemo(() => (t ? rs.fillTeam({ settings, operatives: [] }, t) : []), [rs, settings, t]);
   const names = new Map<string, number>();
   for (const ro of ready) {
@@ -198,7 +199,7 @@ export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams
   };
   return (
     <Modal
-      title="New Roster" icon="far plus-square" onClose={onClose}
+      title="New Roster" icon="far plus-square" onClose={onClose} changed={!!name || !!key || !fill || settings !== first}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={create} disabled={!key}>Create</Button></>}
     >
       <Select className="p-1" label="Kill Team" value={key} onChange={setKey} options={[{ value: '', label: 'Choose a kill team' }, ...options]} />
@@ -223,7 +224,7 @@ function RenameRoster({ roster, onClose }: { roster: Roster; onClose: () => void
     onClose();
   };
   return (
-    <Modal title="Edit Roster" icon="edit" onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={save}>Save</Button></>}>
+    <Modal title="Edit Roster" icon="edit" onClose={onClose} changed={name !== roster.name} footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={save}>Save</Button></>}>
       <TextInput className="p-1" label="Roster Name" value={name} onChange={setName} />
     </Modal>
   );
@@ -444,6 +445,7 @@ function CheckList({ items, selected, onToggle }: { items: (RuleText & { cost?: 
 function EditOperative(props: { ro: RosterOperative; edition: Edition; team: AnyKillTeam; pack?: DataPack; onClose: () => void; onSave: (o: RosterOperative) => void }) {
   const { edition, team, pack } = props;
   const [ro, setRo] = useState(props.ro);
+  const [first] = useState(ro);
   const { randomNames } = useSettings(edition);
   const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
   if (!type) return null;
@@ -453,7 +455,7 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
   const unit = edition === 'kt18' ? 'pts' : 'EP';
   return (
     <Modal
-      title={ro.name || type.name} icon="edit" sub={type.name} onClose={props.onClose}
+      title={ro.name || type.name} icon="edit" sub={type.name} onClose={props.onClose} changed={ro !== first}
       footer={<><Button onClick={props.onClose}>Cancel</Button><Button kind="primary" onClick={() => props.onSave({ ...ro, name: ro.name?.trim() || undefined })}>Save</Button></>}
     >
       <TextInput label="Operative Name" value={ro.name ?? ''} placeholder={type.name} onChange={(name) => setRo({ ...ro, name })} />
@@ -508,7 +510,8 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
   const warnings = useRef<HTMLDivElement>(null);
   const warningRoom = useRef(0);
   useLayoutEffect(() => {
-    const el = warnings.current!;
+    const el = warnings.current;
+    if (!el) return; // the box is not drawn yet
     const box = el.closest('.kt-modal')!;
     el.style.minHeight = `${warningRoom.current}px`; // first, before anything is measured: else the list has already moved
     const spare = el.getBoundingClientRect().height - (el.firstElementChild?.getBoundingClientRect().height ?? 0);

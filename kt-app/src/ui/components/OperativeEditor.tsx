@@ -51,6 +51,7 @@ function MoveInput({ stats, onChange }: { stats: Kt21Stats; onChange: (s: Partia
 export function OperativeEditor(props: { edition: Edition; packId: string; teamId: string; op: AnyOperative; onClose: () => void }) {
   const notify = useApp((s) => s.notify);
   const [op, setOp] = useState<AnyOperative>(() => structuredClone(props.op));
+  const [first] = useState(op);
   const patch = (p: object) => setOp((o) => ({ ...o, ...p }) as AnyOperative);
   const setStats = (s: object) => setOp((o) => ({ ...o, stats: { ...o.stats, ...s } }) as AnyOperative);
   const weapons = op.weapons as unknown as Weapon<Profile>[];
@@ -71,7 +72,7 @@ export function OperativeEditor(props: { edition: Edition; packId: string; teamI
   const statFields = Object.entries(op.stats).filter(([k]) => props.edition !== 'kt21' || !['M', 'mShape', 'mCount'].includes(k));
   return (
     <Modal
-      title={props.op.name} icon="edit" sub="Your corrections are kept on this device." onClose={props.onClose}
+      title={props.op.name} icon="edit" sub="Your corrections are kept on this device." onClose={props.onClose} changed={op !== first}
       footer={(
         <>
           <Button kind="danger" className="me-auto" onClick={revert}>Revert</Button>

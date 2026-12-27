@@ -174,10 +174,10 @@ export function Meanings({ rows, box, all }: { rows: readonly GlossaryWord[]; bo
   const list = useRef<HTMLDListElement>(null);
   // Another word in the same box: React keeps the box, so nothing else brings it to its top or keeps the focus that stood on the tapped word
   useLayoutEffect(() => {
-    const dialog = list.current?.closest('dialog');
-    if (!dialog) return;
-    dialog.scrollTop = 0;
-    dialog.querySelector<HTMLElement>('.btn-close')?.focus({ preventScroll: true });
+    const box = list.current?.closest('.kt-modal');
+    if (!box) return;
+    box.scrollTop = 0;
+    box.querySelector<HTMLElement>('.btn-close')?.focus({ preventScroll: true });
   }, [rows]);
   const named = rows.length === 1 && rows[0].word.toLowerCase() === box?.toLowerCase(); // the title says the word already
   return (
@@ -429,21 +429,23 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
   );
 }
 
+/** What was added so far, and Done. */
+export function PickerFoot({ added, onDone }: { added: string[]; onDone: () => void }) {
+  return (
+    <>
+      <span className="flex-grow-1 d-flex flex-wrap align-items-center gap-1" role="status">
+        {added.length ? <>Added: {added.map((id, i) => <PaintSwatch key={i} paints={[paintById(id)]} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
+      </span>
+      <Button kind="primary" onClick={onDone}>Done</Button>
+    </>
+  );
+}
+
 /** Choose one paint, or with `added` as many as you like. */
-export function PaintPicker(props: { title: string; onPick: (p: Paint) => void; onClose: () => void; added?: string[] }) {
+export function PaintPicker(props: { title: string; onPick: (p: Paint) => void; onClose: () => void; added?: string[]; leadsBack?: boolean }) {
   const { added } = props;
   return (
-    <Modal
-      title={props.title} icon="palette" wide onClose={props.onClose}
-      footer={added && (
-        <>
-          <span className="flex-grow-1 d-flex flex-wrap align-items-center gap-1" role="status">
-            {added.length ? <>Added: {added.map((id, i) => <PaintSwatch key={i} paints={[paintById(id)]} className="kt-small" />)} {paintById(added[added.length - 1])?.name}</> : 'Tap paints in the order you use them.'}
-          </span>
-          <Button kind="primary" onClick={props.onClose}>Done</Button>
-        </>
-      )}
-    >
+    <Modal title={props.title} icon="palette" wide onClose={props.onClose} leadsBack={props.leadsBack} footer={added && <PickerFoot added={added} onDone={props.onClose} />}>
       <PaintBrowser onPick={props.onPick} picked={added} verb={added ? 'Add' : 'Use'} />
     </Modal>
   );

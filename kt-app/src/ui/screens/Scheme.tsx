@@ -125,10 +125,10 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
         />
       )}
       {dialog?.kind === 'change' && at && step && (
-        <PaintPicker title={`${current ? 'Change Paint' : 'Mix In a Paint'}: ${at.name}`} onClose={cancel} onPick={(p) => swap(at.id, step.id, p)} />
+        <PaintPicker title={`${current ? 'Change Paint' : 'Mix In a Paint'}: ${at.name}`} onClose={cancel} leadsBack={dialog.back} onPick={(p) => swap(at.id, step.id, p)} />
       )}
       {dialog?.kind === 'similar' && at && step && current && (
-        <Modal title="Find Similar Paint" icon="exchange-alt" onClose={cancel}>
+        <Modal title="Find Similar Paint" icon="exchange-alt" onClose={cancel} leadsBack={dialog.back}>
           <PaintHead paint={current} />
           <SimilarPaints paint={current} onUse={(p) => swap(at.id, step.id, p)} />
         </Modal>
@@ -258,7 +258,7 @@ function ZoneName({ zone, onSave, onClose }: { zone?: SchemeZone; onSave: (name:
   const [name, setName] = useState(zone?.name ?? '');
   return (
     <Modal
-      title={zone ? 'Rename Zone' : 'Add Zone'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose}
+      title={zone ? 'Rename Zone' : 'Add Zone'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose} changed={name !== (zone?.name ?? '')}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" disabled={!name.trim()} onClick={() => onSave(name.trim())}>{zone ? 'Save' : 'Add'}</Button></>}
     >
       <TextInput className="p-1" label="Zone Name" value={name} onChange={setName} placeholder="e.g. Skin, Leather, Eye lenses" />

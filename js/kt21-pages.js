@@ -68,10 +68,10 @@
 		} catch (e) { /* storage is blocked */ }
 	}
 
-	// What the app needs of a browser and an older one lacks. All four came with Safari 15.4 (iOS and iPadOS 15.4).
+	// What the app needs of a browser and an older one lacks. All three came with Safari 15.4 (iOS and iPadOS 15.4).
 	// The app's own page asks canRunApp() too, so this is the one list. kt-app/tests/can-run-app.test.ts reads it and
 	// searches the app for anything newer: when the app comes to need more, it is added here, or that test stops it.
-	var NEEDS = ['BroadcastChannel', 'structuredClone', 'Array.prototype.at', 'HTMLDialogElement.prototype.showModal'];
+	var NEEDS = ['BroadcastChannel', 'structuredClone', 'Array.prototype.at'];
 
 	// Whether this browser can run the app. In doubt it cannot: the old pages work everywhere.
 	function canRunApp() {

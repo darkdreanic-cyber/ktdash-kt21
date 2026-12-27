@@ -1272,6 +1272,8 @@ async function targets(folder, at) {
   put('out-of-own', '.in { background: #222; height: 90px } #t { margin: 0; background: #fff; color: #333; height: 30px; width: 80px; font: 20px/30px Arial }', '<div class="in"><p id="t">Words here</p></div>');
   put('out-of-around', '.in { background: #222; height: 90px } #v { background: #fff; height: 30px; width: 80px } #t { color: #333; font: 20px/30px Arial }', '<div class="in"><div id="v"><b id="t">Words here</b></div></div>');
   put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
+  // The app's boxes, at the end of the page over a veil that the page shows through
+  put('popup', '.v { position: fixed; inset: 200px 0 0; background: rgba(0, 0, 0, 0.5) } .x { position: fixed; top: 300px; left: 0; width: 200px } #y { top: 400px } #z { top: 500px; background: #fff; color: #777777 }', '<div class="v"></div><div class="x" role="dialog" data-open><p>In a box</p></div><div class="x" id="y" role="alertdialog" data-open><p>In a question</p></div><div class="x" id="z" role="dialog" data-open><p>With a ground</p></div>');
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
   const server = await serve(site, 5800, { next: true });
@@ -1337,6 +1339,7 @@ async function targets(folder, at) {
     ['words that run out of their own box: the ground behind it', 'out-of-own', ['Words here: 1.26']],
     ['words that run out of the box around them: the ground behind it', 'out-of-around', ['Words here: 1.26']],
     ['the words of a list beside its arrow', 'select', ['Kasrkin: 4.48']],
+    ['text in an open box without a ground, over the veil behind it, as not measured', 'popup', ['With a ground: 4.48', 'In a box: over the veil behind a popup', 'In a question: over the veil behind a popup']],
   ];
   // The pages that stand still are measured in one go, each case then reads its own
   let all;

@@ -383,29 +383,59 @@ button.kt-chip:disabled {
 	}
 }
 
-/* Popups: KTDash's modal look on a native dialog, which brings focus handling and Escape with it */
-dialog.kt-modal {
+/* Popups: KTDash's modal look on Base UI's dialog. It is drawn at the end of the body: these two lines put it above all of the app */
+@media screen {
+	#root {
+		isolation: isolate;
+	}
+	body {
+		position: relative;
+	}
+}
+@media print {
+	.kt-layer {
+		display: none;
+	}
+}
+.kt-veil {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.5);
+}
+.kt-modal {
+	position: fixed;
+	inset: 0;
 	width: calc(100% - 1rem);
+	height: fit-content;
 	max-width: 500px;
 	max-height: calc(100% - 1rem);
 	margin: 0.5rem auto;
-	padding: 0;
-	border: 0;
-	background: none;
+	outline: 0;
 	color: var(--white);
 	overflow-y: auto;
+	scroll-padding: 4rem 0; /* What gets the focus comes out from under the title and the foot */
 }
-dialog.kt-modal.kt-wide {
+.kt-modal.kt-wide {
 	max-width: 1140px;
 }
-dialog.kt-modal::backdrop {
-	background: rgba(0, 0, 0, 0.5);
-}
 @media (min-width: 576px) {
-	dialog.kt-modal {
+	.kt-modal {
 		margin: 1.75rem auto;
 		max-height: calc(100% - 3.5rem);
 	}
+}
+/* The box scrolls, its title with the X and its foot stay in view. What stands under the title scrolls away */
+.kt-modal .modal-header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.kt-modal .modal-header:has(+ .kt-sub) {
+	padding-bottom: 0.5rem; /* The X, 44px high, ends in it */
+	border-bottom: 0;
+}
+.kt-modal .kt-sub {
+	padding: 0 1rem 0.5rem;
 }
 .kt-modal .modal-title {
 	overflow-wrap: anywhere;
@@ -413,18 +443,12 @@ dialog.kt-modal::backdrop {
 .kt-modal .modal-footer {
 	position: sticky;
 	bottom: 0;
+	z-index: 2;
 }
 /* Warnings in the foot of a box: at most a third of the box, so the list stays in reach */
 .kt-modal .kt-foot-issues {
 	max-height: calc((100vh - 3.5rem) / 3);
 	overflow-y: auto;
-}
-/* A popup hides the page's scrollbar: keep its width free, so the page stays in place */
-html.kt-scrollbar:has(dialog[open]) {
-	scrollbar-gutter: stable;
-}
-body:has(dialog[open]) {
-	overflow: hidden;
 }
 
 /* Rules text keeps its line breaks and lists */
@@ -538,9 +562,8 @@ body:has(dialog[open]) {
 		background-image: var(--kt-noise);
 		opacity: 0.4;
 	}
-	/* Dark glass: a card and a rule let the picture through. Only beside a picture (a page without one stays as it is), and not in
-	   the popups, which are drawn beside it too */
-	.kt-backdrop ~ :not(dialog) .darkcard, .kt-backdrop ~ :not(dialog) .mb-3,
+	/* Dark glass: a card and a rule let the picture through. Only beside a picture: a page without one stays as it is */
+	.kt-backdrop ~ * .darkcard, .kt-backdrop ~ * .mb-3,
 	.kt-backdrop ~ .greytext, body:has(.kt-backdrop) .footer {
 		background-color: var(--glass);
 	}
@@ -563,11 +586,11 @@ body:has(dialog[open]) {
 		background-color: var(--glass-dark);
 	}
 	/* The name of an operative out of action is --grey: 2.7 on --glass, 3.1 here, and as large text it needs 3 */
-	.kt-backdrop ~ :not(dialog) .darkcard:has(h2.greytext) {
+	.kt-backdrop ~ * .darkcard:has(h2.greytext) {
 		background-color: var(--glass-dark);
 	}
 	/* The browser's own grey for the hint in an empty box is 3.4 on --glass */
-	.kt-backdrop ~ :not(dialog) textarea::placeholder {
+	.kt-backdrop ~ * textarea::placeholder {
 		color: var(--greytext);
 	}
 }
@@ -998,8 +1021,8 @@ button.kt-paint.kt-picked {
 	white-space: normal;
 	cursor: pointer;
 }
-/* In a dialog the list takes room: the dialog grows with it instead of cutting it off */
-dialog .kt-search .dropdown-menu {
+/* In a box the list takes room: the box grows with it instead of cutting it off */
+.kt-modal .kt-search .dropdown-menu {
 	position: static;
 }
 .kt-search .dropdown-item.active {
