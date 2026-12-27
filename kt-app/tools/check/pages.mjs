@@ -1,5 +1,5 @@
 // Compares the same addresses on two builds: visible text, HTML, pictures of the whole page, requests, errors, stored data.
-//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>]
+//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>] [--ignore <path of one pack>]...
 // <a> and <b> are folders (served for the time of the run) or addresses such as http://127.0.0.1:5743/
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -7,7 +7,7 @@ import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { checkOut, cli, say, scratch } from './common.mjs';
 import { compareTakes, pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
-import { diff, dump } from './store.mjs';
+import { cacheNames, diff, dump } from './store.mjs';
 
 /**
  * Makes level the letters Vite puts into the names of the files it builds (`assets/index-DRgxyD_L.js`). The address of the
@@ -47,6 +47,15 @@ export const LARGE = 623_536;
  * build drew at some time itself. 1: something differs. 2: something could not be looked at, whatever else was found.
  */
 export const exitCode = (report) => (report.errors.length ? 2 : report.differences.length ? 1 : 0);
+
+/**
+ * The only paths `ignore` takes: one data pack, or something below its row. Anything wider would hide what a visitor made
+ * (rosters, matches, schemes, portraits) or what a browser stores elsewhere.
+ */
+const ONE_PACK = /^indexedDB\/[^/*]+\/tables\/packs\/rows\/[^/*]+(\/.*)?$/;
+
+/** What the app says for a team or a faction it does not have (`NotFound` in the app's Factions screen). */
+const NOT_FOUND = /^(Kill team|Faction) not found\. Show all factions\.$/mi;
 
 /** Where two texts part, with a little before and after it. */
 function part(a, b) {
@@ -94,11 +103,13 @@ const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} 
 /**
  * Options: `a`, `b` (folders or addresses), `at` (addresses below them), `sizes`, `before` (a script to run before the pages'
  * own), `out` (a name in out/ of the scratch folder for the texts and pictures that differ), `bypass` (default: past the offline worker),
- * `quiet` (see `Page.quiet`), `browser` (one that is open already).
+ * `quiet` (see `Page.quiet`), `browser` (one that is open already), `ignore` (paths of data packs, for stored data only: never
+ * text, HTML or pictures; see `ONE_PACK`).
  */
-export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given }) {
+export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given, ignore = [] }) {
   if (!at?.length || !sizes?.length) throw new Error('Nothing to compare: give at least one address (--at) and one window size (--size)');
   checkOut(out);
+  for (const path of ignore) if (!ONE_PACK.test(path)) throw new Error(`--ignore ${path} is too wide: it takes the path of one data pack only, such as indexedDB/kt-app/tables/packs/rows/kt18-battlescribe`);
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
   const servers = [];
@@ -150,6 +161,13 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
         const look = () => both(async (page, base) => { await page.size(w.width, w.height, w); return visit(page, base, address, quiet); });
         const [x, y] = await look();
         report.compared.visits++;
+        // Both say it: nothing differs, and nothing was looked at. On one side only it shows as a difference of the text
+        const gone = [x, y].map((v) => v.text.match(NOT_FOUND)?.[0]);
+        if (gone.every(Boolean)) {
+          const error = `the page says "${gone[0]}" on both sides: is the address right?`;
+          report.errors.push({ ...label, error });
+          told.push(`ERROR ${error}`);
+        }
         const file = `${String(report.compared.visits).padStart(3, '0')}-${address.replace(/\W+/g, '-').slice(0, 60)}-${w.width}x${w.height}`;
         const differ = (kind, sides) => { told.push(kind); report.differences.push({ ...label, kind, ...sides }); };
         if (x.where !== y.where) differ('address', { a: x.where, b: y.where });
@@ -251,18 +269,21 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       say(`${address} at ${w.name}: ${told.join(', ') || 'no difference'}`);
     }
     // What the visits left in storage. The names of the offline caches change with every release: with the same number of them on
-    // both sides that is told under `notes`, with another number it is a difference of its own kind
+    // both sides that is told under `notes`, with another number it is a difference of its own kind (see `cacheNames`)
     try {
       const [x, y] = await both(async (page) => { await page.workerSettled(); return dump(page); });
-      const d = diff(x.data, y.data);
+      // A path that ends at the row is taken for what is below it, so that a pack that is missing on one side stays a difference
+      const paths = ignore.map((path) => (/\/rows\/[^/]+$/.test(path) ? `${path}/**` : path));
+      const d = diff(x.data, y.data, { ignore: paths });
       report.compared.storedValues = d.compared;
       report.stored = x.counts;
-      const names = [x.data.caches, y.data.caches];
-      const renamed = names[0].length === names[1].length;
-      if (renamed && names[0].join('\n') !== names[1].join('\n')) report.notes.push({ address: 'stored data', size: 'after all visits', kind: 'cache name', a: names[0], b: names[1] });
-      for (const { path, ...values } of d.differences) {
-        const cache = path.startsWith('caches');
-        if (!cache || !renamed) report.differences.push({ address: path, size: 'after all visits', kind: cache ? 'cache name' : 'stored data', ...values });
+      const kept = cacheNames(x.data, y.data, d.differences);
+      for (const note of kept.notes) report.notes.push({ address: 'stored data', size: 'after all visits', ...note });
+      for (const { path, ...values } of kept.differences) report.differences.push({ address: path, size: 'after all visits', kind: path.startsWith('caches') ? 'cache name' : 'stored data', ...values });
+      if (ignore.length) {
+        const file = d.ignored.length ? 'ignored.json' : undefined;
+        if (file) { save(file, JSON.stringify(d.ignored, null, 1)); say(`--ignore hid ${d.ignored.length} stored values: see ${folder}/${file}`); }
+        report.notes.push({ address: 'stored data', size: 'after all visits', kind: 'left out by --ignore', paths: ignore, values: d.ignored.length, such: d.ignored.slice(0, 3).map((i) => i.path), unused: ignore.filter((_, i) => d.unused.includes(paths[i])), file });
       }
     } catch (e) { report.errors.push({ address: 'stored data', size: 'after all visits', error: e.message }); }
     // The offline worker is shared by the pages, so its requests and errors cannot be given to one address
@@ -284,8 +305,8 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
 }
 
 await cli(import.meta, async (args) => {
-  const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ...LIMIT_OPTIONS } });
+  const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ignore: { type: 'string', multiple: true }, ...LIMIT_OPTIONS } });
   if (!a || !b) throw new Error('Which two builds? node pages.mjs <folder or address> <folder or address> --at app/index.html#kt24/rules --size 390x844');
-  const report = await comparePages({ a, b, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, scratch: values.scratch, limits: limitsFrom(values) });
+  const report = await comparePages({ a, b, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, ignore: values.ignore, scratch: values.scratch, limits: limitsFrom(values) });
   return { tool: 'pages', a, b, ...report, code: exitCode(report) };
 });

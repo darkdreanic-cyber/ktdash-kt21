@@ -19,7 +19,7 @@ import { LARGE, NOISE, comparePages, exitCode, level } from './pages.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
-import { diff, dump } from './store.mjs';
+import { cacheNames, diff, dump } from './store.mjs';
 import { measureTargets } from './targets.mjs';
 import { updatePhone, whatIsWrong } from './update.mjs';
 
@@ -354,6 +354,28 @@ async function plainTools(folder, at) {
     return 'text that holds JSON, a new and a lost key, a longer list, two ignored paths';
   });
 
+  await check('store.mjs: a renamed offline cache is a note, another number of caches a difference', () => {
+    const data = (caches, name = 'Kasrkin') => ({ name, caches });
+    const told = (b) => { const a = data(['x-1']); const r = cacheNames(a, b, diff(a, b).differences); return [r.differences.map((d) => d.path), r.notes]; };
+    const note = { kind: 'cache name', a: ['x-1'], b: ['x-2'] };
+    assert.deepEqual(told(data(['x-1'])), [[], []]);
+    assert.deepEqual(told(data(['x-2'])), [[], [note]]);
+    assert.deepEqual(told(data(['x-1', 'y'])), [['caches/1'], []]);
+    assert.deepEqual(told(data(['x-2'], 'Kommandos')), [['name'], [note]]);
+  });
+
+  await check('pages.mjs --ignore takes the path of one data pack and nothing else', async () => {
+    const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
+    const asked = (path) => command('pages', one, two, '--at', 'index.html', '--size', '390x844', '--ignore', path, '--scratch', folder);
+    for (const path of ['**', 'caches', 'localStorage/settings', 'cookies/0', 'indexedDB/kt-app', 'indexedDB/kt-app/tables/packs', 'indexedDB/kt-app/tables/packs/rows/*', 'indexedDB/kt-app/tables/rosters/rows/r1', 'indexedDB/ktdash21/tables/portraits/rows/x']) {
+      const r = await asked(path);
+      assert.deepEqual([r.code, /is too wide/.test(r.answer.error)], [2, true], `${path}: ${r.answer.error}`);
+    }
+    // A right path gets as far as the folders, which are not there
+    const r = await asked('indexedDB/kt-app/tables/packs/rows/kt18-battlescribe');
+    assert.deepEqual([r.code, /There is no folder/.test(r.answer.error)], [2, true], r.answer.error);
+  });
+
   await check('edge.mjs knows a signed-in profile, and does not know one it cannot read', () => {
     const write = (name, local, preferences) => {
       mkdirSync(`${at}/${name}/Default`, { recursive: true });
@@ -657,6 +679,20 @@ async function pages(folder, at) {
       more?.(r);
       return expected.join('; ');
     });
+    await check('pages.mjs --ignore leaves one data pack out of the exit code, says what it hid, and still names a missing pack', async () => {
+      const script = 'app/assets/index-AAAA_aaa.js';
+      const packs = SITE[script].replaceAll("'rosters'", "'packs'");
+      const path = 'indexedDB/fixture/tables/packs/rows/r1';
+      const run2 = (b) => compare({ [script]: b }, { a: build(`${at}/pages/a${++n}`, { [script]: packs }), ignore: [path] });
+      const r = await run2(packs.replace("'large'", "'small'").replace('points: 7', 'points: 8'));
+      assert.deepEqual([kinds(r), r.errors], [['stored data: localStorage/settings/size'], []]);
+      assert.deepEqual(r.notes.map((x) => [x.kind, x.paths, x.values, x.such, x.unused, x.file]), [['left out by --ignore', [path], 1, [`${path}/points`], [], 'ignored.json']]);
+      assert.equal(JSON.parse(readFileSync(`${r.folder}/ignored.json`, 'utf8')).length, 1);
+      const gone = packs.replace("t.objectStore('packs').put({ id: 'r1', name: 'Kasrkin', points: 7 });", '');
+      assert.notEqual(gone, packs);
+      const missing = await run2(gone);
+      assert.deepEqual([kinds(missing), missing.notes.map((x) => [x.values, x.unused, x.file])], [[`stored data: ${path}`], [[0, [path], undefined]]]);
+    });
     await check('pages.mjs levels the letters in the names of built files, and nothing else', async () => {
       assert.equal(level('src="/app/assets/index-DRgxyD_L.js" assets/a-12345678.css'), 'src="/app/assets/index-*.js" assets/a-*.css');
       for (const same of ['assets/index.js', 'assets/index-short.js', 'img/pic-12345678.png', 'assets/pic-12345678.png', 'index-DRgxyD_L.js']) assert.equal(level(same), same);
@@ -861,6 +897,17 @@ async function pages(folder, at) {
         const asked = one.requests.map((q) => q.path);
         assert(asked.includes('/done.txt') && asked.indexOf('/done.txt') < asked.indexOf('/index.html'), `the next address came before a was done: ${asked.join(' ')}`);
       } finally { await one.close(); await two.close(); }
+    });
+    await check('pages.mjs: a page that says "not found" on both sides was not looked at', async () => {
+      for (const what of ['Kill team', 'Faction']) {
+        const said = { 'two.html': ['<p>Second page.</p>', `<p>Second page.</p><p>${what} not found. <a href="index.html">Show all factions.</a></p>`] };
+        const { r, lines } = await noised([said, said], { at: ['two.html'] });
+        assert.deepEqual([kinds(r), r.errors.map((e) => e.error), exitCode(r)], [[], [`the page says "${what} not found. Show all factions." on both sides: is the address right?`], 2]);
+        const line = lines.find((l) => l.startsWith('two.html at 390x844'));
+        assert(/ERROR the page says/.test(line) && !/no difference/.test(line), line);
+        const { r: one } = await noised([{}, said], { at: ['two.html'] });
+        assert.deepEqual([one.errors, exitCode(one)], [[], 1]);
+      }
     });
     await check('pages.mjs: what it could not look at is an error, never "no difference"', async () => {
       const quiet = { timeout: 5000 };
@@ -1378,6 +1425,16 @@ async function commands(folder, at) {
       writeFileSync(changed, readFileSync(file, 'utf8').replace('Kasrkin', 'Kommandos'));
       assert.equal((await command('store', 'diff', file, file)).code, 0);
       assert.equal((await command('store', 'diff', file, changed)).code, 1);
+      // The offline cache: renamed is a note, one more is a difference, and a changed row is still named beside the note
+      const data = JSON.parse(readFileSync(file, 'utf8'));
+      const against = async (name, caches, text = JSON.stringify(data)) => {
+        writeFileSync(`${at}/commands/${name}.json`, JSON.stringify({ ...JSON.parse(text), caches }));
+        const r = await command('store', 'diff', file, `${at}/commands/${name}.json`);
+        return [r.code, r.answer.differences.map((d) => d.path), (r.answer.notes ?? []).map((n) => n.kind)];
+      };
+      assert.deepEqual(await against('renamed', ['fixture-2']), [0, [], ['cache name']]);
+      assert.deepEqual(await against('more', ['fixture-1', 'other']), [1, ['caches/1'], []]);
+      assert.deepEqual(await against('both', ['fixture-2'], readFileSync(changed, 'utf8')), [1, ['indexedDB/fixture/tables/rosters/rows/r1/name'], ['cache name']]);
     } finally { await server.close(); }
   });
 }
