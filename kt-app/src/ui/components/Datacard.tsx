@@ -5,13 +5,14 @@ import type {
 } from '../../core/types.ts';
 import type { Settings } from '../../core/settings.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { drawingUnder } from '../../rulesets/kt21/drawings.ts';
 import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
 import { printedCells } from '../../rulesets/kt21/shown.ts';
 import { ROOT } from '../../site.ts';
 import { pageHref } from '../../store/links.ts';
 import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
-import { Icon, OpPortrait, PopupButton, cx, drawn, portraitUrl, richText } from './ui.tsx';
+import { Icon, OpPortrait, PopupButton, RulesText, cx, drawn, portraitUrl, richText } from './ui.tsx';
 
 /** Headings as KTDash shortens them, so they fit next to the portrait. */
 const SHORT: Record<string, string> = { move: 'MOV', save: 'SAV', wounds: 'WND' };
@@ -186,7 +187,12 @@ export function WeaponTable(props: {
   );
 }
 
-function NameGrid({ title, rules }: { title: string; rules: RuleText[] }) {
+/** What the box of a rule holds: its text, and the drawing under it if it has one. The SVG is our own (rulesets/kt21/drawings.ts), never a pack's. */
+export function ruleBody(text: string, drawing?: string): ReactNode {
+  return drawing ? <><RulesText text={text} /><div className="kt-drawing" dangerouslySetInnerHTML={{ __html: drawing }} /></> : text;
+}
+
+function NameGrid({ title, rules, drawing }: { title: string; rules: RuleText[]; drawing?: (id: string) => string | undefined }) {
   if (!rules.length) return null;
   return (
     <div className="p-1 line-top-light">
@@ -194,7 +200,7 @@ function NameGrid({ title, rules }: { title: string; rules: RuleText[] }) {
         <h6 className="col-6 ps-0">{title}</h6>
         {rules.map((r) => {
           const name = `${r.name || 'Rule'}${r.kind === 'action' ? ` (${r.ap ?? 1} AP)` : ''}`;
-          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} body={r.text}>{name}</PopupButton></div>;
+          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
         })}
       </div>
     </div>
@@ -250,7 +256,7 @@ export function OpCard(props: OpCardProps) {
             </div>
             {props.status}
             <div className="pt-1"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} folds={!!props.selectedWeapons} onToggle={props.onWeapon} /></div>
-            <NameGrid title="Abilities" rules={own.filter((a) => a.kind !== 'action')} />
+            <NameGrid title="Abilities" rules={own.filter((a) => a.kind !== 'action')} drawing={edition === 'kt21' ? (id) => drawingUnder(team.id, id) : undefined} />
             <NameGrid title="Unique Actions" rules={own.filter((a) => a.kind === 'action')} />
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
             <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />

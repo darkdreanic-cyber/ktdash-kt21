@@ -447,6 +447,52 @@ span[ng-click^="updateOpW"] {
 	text-align: center;
 }
 
+/* Our own drawing under a rule (data/kt21-drawings.js), on the old pages and in the app: lines in the colour of the text,
+   and what the rule means in orange. The fill is the ground of the box: it hides the lines behind */
+.kt-drawing {
+	max-width: 360px;
+	margin: 4px auto 10px;
+	background: var(--blackbg);
+}
+.kt-drawing svg {
+	display: block;
+	width: 100%;
+	fill: var(--blackbg);
+	stroke: currentColor;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.kt-drawing text {
+	fill: currentColor;
+	stroke: none;
+	font-size: 17px;
+}
+.kt-drawing .kt-disc {
+	stroke: none;
+}
+.kt-drawing .kt-mark {
+	stroke: var(--maincolor);
+}
+.kt-drawing .kt-dash {
+	fill: none;
+	stroke-width: 3;
+	stroke-linecap: butt;
+	stroke-dasharray: 8 5;
+	stroke-dashoffset: 4;
+}
+@media (min-width: 700px) {
+	.kt-drawing {
+		max-width: 440px;
+	}
+}
+/* An iPhone SE or mini with larger Display Zoom is 320 wide: the sentence stays above 14px as drawn */
+@media screen and (max-width: 340px) {
+	.kt-drawing text {
+		font-size: 19px;
+	}
+}
+
 /* Plain-text print page */
 .printplain h2 {
 	margin-bottom: 0.25rem;
@@ -454,6 +500,19 @@ span[ng-click^="updateOpW"] {
 
 @media print {
 	.ktsym, .KTSYM {
+		stroke: #000;
+	}
+	/* Black on white, the disc known by its thick dashes. 500px because print pages are drawn at half size */
+	.kt-drawing {
+		max-width: 500px;
+		background: none;
+		color: #000;
+		page-break-inside: avoid;
+	}
+	.kt-drawing svg {
+		fill: #fff;
+	}
+	.kt-drawing .kt-mark {
 		stroke: #000;
 	}
 	.noprint, .footer, nav.navbar {
