@@ -27,7 +27,7 @@ export const KT24_STARTERS: Record<string, string> = {
   'Elucidian Starstriders': 'Elucia Vhane; Canid; Death Cult Executioner; Lectro-Maester; Rejuvenat Adept; Voidmaster; Voidsman = Rotor cannon, Gun butt; 3 Voidsman = Lasgun, Gun butt',
   'Hunter Clade': 'Ranger Alpha; Ranger Diktat; Vanguard Surveyor; Ranger Gunner = Transuranic arquebus, Gun butt; Vanguard Gunner = Plasma caliver, Gun butt; Vanguard Gunner = Arc rifle, Gun butt; 2 Ruststalker Warrior; 2 Infiltrator Warrior',
   'Imperial Navy Breachers': 'Sergeant-At-Arms; Axejack; Endurant; Grenadier; Gunner = Meltagun, Gun butt; Gunner = Plasma gun, Gun butt; Hatchcutter; Surveyor; C.A.T. Unit; Void-Jammer; Gheistskull; Armsman',
-  'Inquisitorial Agents': 'Interrogator; Tome-Skull; Autosavant; Questkeeper; Deathworld Veteran; Enlightener; Hexorcist; Mystic; Penal Legionnaire; Pistolier; Gun Servitor = Heavy bolter, Servo-claw; Gun Servitor = Plasma cannon, Servo-claw',
+  'Inquisitorial Agents': 'Interrogator; Tome-Skull; Autosavant; Questkeeper; Death World Veteran; Enlightener; Hexorcist; Mystic; Penal Legionnaire; Pistolier; Gun Servitor = Heavy bolter, Servo-claw; Gun Servitor = Plasma cannon, Servo-claw',
   Kasrkin: 'Sergeant; Combat Medic; Demo Trooper; Recon-Trooper; Vox-Trooper; Sharpshooter; Gunner = Hot-shot volley gun, Gun butt; Gunner = Meltagun, Gun butt; Gunner = Plasma gun, Gun butt; Kasrkin Trooper',
   'Legion of the Damned': 'Sergeant; Ancient; Gunner; Incinerator; 4 Spectral Legionnaire',
   Novitiates: 'Superior; Condemnor; Dialogus; Duellist; Exactor; Hospitaller; Pronatus; 2 Purgatus; Militant',
