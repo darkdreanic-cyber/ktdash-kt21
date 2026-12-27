@@ -31,7 +31,7 @@ test('every kill team with a colour of its own is in the published data', () => 
 test('its colour can be read: the words on it, and itself on the ground of the app', () => {
   assert.equal(contrast('#000000', '#ffffff').toFixed(1), '21.0');
   for (const { id, colour, ink } of entries) {
-    // #161618 is the page and its cards, #242424 the lightest the ground can be, #333333 the head of a small table
+    // #161618 is the page and its cards, #242424 lighter than the glass over a picture ever is, #333333 the head of a small table
     for (const other of [ink, '#161618', '#242424', '#333333']) assert.ok(contrast(colour, other) >= 4.5, `${id}: ${colour} with ${other} is ${contrast(colour, other).toFixed(2)}`);
   }
 });
