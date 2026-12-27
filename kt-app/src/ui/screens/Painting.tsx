@@ -144,7 +144,7 @@ function useOpen(edition: Edition) {
       await db.schemes.put(s);
       go({ edition, page: 'scheme', id: s.id, ...(guide && { view: 'guide' }) });
     } catch (e) {
-      notify(`The scheme could not be saved: ${(e as Error).message}`);
+      notify(`The scheme could not be saved: ${(e as Error).message}`, true);
     }
   };
 }
@@ -443,7 +443,7 @@ function MySchemes({ edition }: { edition: Edition }) {
     try {
       notify(`Imported ${(await importScheme(f)).name}`);
     } catch (e) {
-      notify(`Couldn't import: ${(e as Error).message}`);
+      notify(`Couldn't import: ${(e as Error).message}`, true);
     }
   };
   if (!schemes) return <Loading>Loading Schemes...</Loading>;

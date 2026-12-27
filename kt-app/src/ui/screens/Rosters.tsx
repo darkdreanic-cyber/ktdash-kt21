@@ -47,7 +47,7 @@ async function deleteRoster(r: Roster): Promise<boolean> {
 const saveFile = (r: Roster) => download(`${r.name}.ktroster.json`, r);
 
 /** Adds a roster from a file the person picks. */
-export async function importRoster(edition: Edition, notify: (msg: string) => void): Promise<void> {
+export async function importRoster(edition: Edition, notify: (msg: string, stays?: boolean) => void): Promise<void> {
   const [f] = await pickFiles();
   if (!f) return;
   try {
@@ -55,7 +55,7 @@ export async function importRoster(edition: Edition, notify: (msg: string) => vo
     await db.rosters.put({ ...r, id: uid('roster'), updatedAt: nowIso() });
     notify(`Imported ${r.name}${r.edition === edition ? '' : ` (under ${EDITION_LABEL[r.edition]})`}`);
   } catch (e) {
-    notify(`Couldn't import: ${(e as Error).message}`);
+    notify(`Couldn't import: ${(e as Error).message}`, true);
   }
 }
 

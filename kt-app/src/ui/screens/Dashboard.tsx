@@ -66,7 +66,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
     const picked: Pair<Roster> = [rosters.find((r) => r.id === a), rosters.find((r) => r.id === b)];
     const teams = (await Promise.all(picked.map(async (r) => (await loadTeam(r?.packId, r?.teamId)).team))) as Pair<AnyKillTeam>;
     const missing = picked.find((r, i) => r && !teams[i]);
-    if (missing) return notify(`The kill team for ${missing.name} isn't loaded. Load its data in Settings first.`);
+    if (missing) return notify(`The kill team for ${missing.name} isn't loaded. Load its data in Settings first.`, true);
     const m = newGame(edition, picked, teams, names, settings);
     await start(m);
     go({ edition, page: 'dashboard', id: m.id });

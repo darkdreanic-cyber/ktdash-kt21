@@ -198,12 +198,13 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
   const reload = async () => {
     const { changed, failed } = await syncBundledPacks(true);
     const missed = failed.length ? `Could not load ${failed.join(', ')}. Check your connection and try again.` : '';
-    notify(changed.length ? [`Reloaded: ${changed.join(', ')}.`, missed].join(' ').trim() : missed || (HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.'));
+    notify(changed.length ? [`Reloaded: ${changed.join(', ')}.`, missed].join(' ').trim() : missed || (HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.'), !changed.length || !!missed);
   };
   const importFiles = async () => {
     const results: string[] = [];
-    for (const f of await pickFiles(true)) results.push(await importPackFile(f).catch((e: Error) => `${f.name} not imported: ${e.message}`));
-    if (results.length) notify(results.join(' · '));
+    let failed = false;
+    for (const f of await pickFiles(true)) results.push(await importPackFile(f).catch((e: Error) => { failed = true; return `${f.name} not imported: ${e.message}`; }));
+    if (results.length) notify(results.join(' · '), failed);
   };
   const restore = async () => {
     const [f] = await pickFiles();
@@ -212,9 +213,9 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
       const done = await restoreBackup(f);
       useMatch.getState().close(); // the open game may be an older or newer copy of a restored one
       announceMatch();
-      notify(done);
+      notify(done, done.includes('Left out, because damaged'));
     } catch (e) {
-      notify(`Restore failed: ${(e as Error).message}`);
+      notify(`Restore failed: ${(e as Error).message}`, true);
     }
   };
   return (

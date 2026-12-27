@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { isBorrowed, syncBundledPacks } from './data/packs.ts';
@@ -10,7 +11,7 @@ import { isHere, pageHref } from './store/links.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
-import { Empty, Icon, Loading, PopupHost, QuestionHost, cx } from './ui/components/ui.tsx';
+import { Empty, Icon, Loading, PopupHost, QuestionHost, accentProps, cx } from './ui/components/ui.tsx';
 import { navLinks } from './ui/nav.ts';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
@@ -105,15 +106,42 @@ function screenKey(r: Route): string {
   return STAYS.includes(r.page) ? `${r.edition}/${r.page}` : routeHref(r);
 }
 
+/** How long a message stands, in ms. One that `stays` waits for its X. */
+const TOLD = 6000;
+
+/** The message at the foot of the window, above every box. */
 function Toast() {
-  const toast = useApp((s) => s.toast);
-  const notify = useApp((s) => s.notify);
+  const { toast, toastStays, toastNo, accent, notify } = useApp();
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => notify(null), 3500);
+    if (!toast || toastStays) return;
+    const t = setTimeout(() => notify(null), TOLD);
     return () => clearTimeout(t);
-  }, [toast, notify]);
-  return <div role="status">{toast && <div className="kt-toast">{toast}</div>}</div>;
+  }, [toast, toastStays, toastNo, notify]);
+  // An open box, and the warning in a game, end above the message: --kt-told is the height it takes at the foot of the window
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const { style } = document.documentElement;
+    const measure = () => style.setProperty('--kt-told', `${Math.ceil(innerHeight - el.getBoundingClientRect().top) + 8}px`);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    addEventListener('resize', measure);
+    return () => { watch.disconnect(); removeEventListener('resize', measure); style.removeProperty('--kt-told'); };
+  }, [toast, toastNo]);
+  // On the page from the start with aria-live, or an open box would keep a screen reader from it
+  return createPortal(
+    <div {...accentProps(accent, 'kt-message')} role="status" aria-live="polite">
+      {toast && (
+        <div key={toastNo} className="kt-toast" ref={box}>
+          <span>{toast}</span>
+          {/* The press takes no focus: it stays in the box that is open */}
+          <button type="button" className="kt-plain" aria-label="Close this message" onMouseDown={(e) => e.preventDefault()} onClick={() => notify(null)}><Icon name="times" /></button>
+        </div>
+      )}
+    </div>, document.body,
+  );
 }
 
 export function App() {
@@ -147,7 +175,7 @@ export function App() {
     };
     sync()
       .catch((e: Error) => {
-        if (db.isOpen()) notify(`Kill team data could not be saved: ${e.message}`);
+        if (db.isOpen()) notify(`Kill team data could not be saved: ${e.message}`, true);
         else useApp.setState({ blocked: true });
       })
       .finally(syncDone);
