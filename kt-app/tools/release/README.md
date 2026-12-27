@@ -130,3 +130,23 @@ git push origin main
 ```
 
 The site is then what it was before, built files and offline list included; a returning visitor gets it on the second visit. To publish the same branch again later, revert those two reverts first, or git takes its commits for merged.
+
+## The check at the commit
+
+`.githooks/pre-commit` keeps the built site out of work branches. It is a small shell script that git runs before each commit, once it is switched on.
+
+- **It refuses** a commit on a branch whose name begins with `wp/` when the commit would hold a build of its own: something under `app/`, or the line `var CACHE = ...` of `sw.js`, is not as it was where the branch last took `main` in. The message gives the two commands that take the build out.
+- **It lets through** everything on `main` and on every other branch, the commit of `publish.mjs` included. On a work branch: any other change of `sw.js`, such as a line in `CORE`; the commit that takes a build out again; and the commit that finishes a `git merge main`, with the built files `main` brings.
+
+It is switched on once for this clone and all its worktrees:
+
+```
+git -C "G:/Claude Code Environment/ktdash-kt21" config core.hooksPath "G:/Claude Code Environment/ktdash-kt21/.githooks"
+git -C "G:/Claude Code Environment/ktdash-kt21" hook run pre-commit
+```
+
+The second must end with 0 and print nothing. If it says `cannot find a hook named pre-commit`, the check is not on: with a wrong path git commits without a word. The path is the full one on purpose. A relative one is looked for in each worktree's own folder, and a branch from before the check has no `.githooks` there.
+
+Switched off: `git -C "G:/Claude Code Environment/ktdash-kt21" config --unset core.hooksPath`.
+
+**What it does not see:** a merge without a conflict, a cherry-pick, a commit on no branch and one with `--no-verify` pass at that moment. If a build came into a work branch that way, the next ordinary commit there is refused. `/release-check` stays the guard for the branch as a whole.
