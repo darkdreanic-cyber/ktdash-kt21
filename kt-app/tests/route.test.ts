@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inEdition, isSpot, parseHash, routeHref, type Route } from '../src/store/route.ts';
+import { EDITIONS } from '../src/core/types.ts';
+import { PAGES, inEdition, isSpot, parseHash, routeHref, type Page, type Route } from '../src/store/route.ts';
 
 test('addresses: pages, ids and round trips', () => {
   const routes: [string, Route][] = [
@@ -42,11 +43,30 @@ test('addresses: old links still work, broken ones lead somewhere', () => {
   assert.equal(parseHash('#kt99/rules'), null);
 });
 
-test('addresses: switching edition keeps the page, not the team', () => {
-  assert.deepEqual(inEdition({ edition: 'kt24', page: 'team', id: 'IMP-KAS' }, 'kt18'), { edition: 'kt18', page: 'factions' });
+test('addresses: switching edition keeps Rules, Dice, Painting and Settings, and leads Home from the rest', () => {
+  assert.deepEqual(inEdition({ edition: 'kt24', page: 'team', id: 'IMP-KAS' }, 'kt18'), { edition: 'kt18', page: 'home' });
   assert.deepEqual(inEdition({ edition: 'kt24', page: 'rules', id: 'counteract' }, 'kt18'), { edition: 'kt18', page: 'rules' });
   // A colour scheme belongs to no edition
   assert.deepEqual(inEdition({ edition: 'kt24', page: 'scheme', id: 'scheme_1', view: 'guide' }, 'kt18'), { edition: 'kt18', page: 'scheme', id: 'scheme_1', view: 'guide' });
+});
+
+test('addresses: where the edition buttons lead from every page, in all three editions', () => {
+  // Written by hand: from the page with an id, to the address after the edition. A new page fails here until it is named.
+  const table: Record<Page, string> = {
+    home: '', factions: '', faction: '', team: '', rosters: '', roster: '', dashboard: '', maps: '',
+    rules: '/rules', dice: '/dice', settings: '/settings',
+    paint: '/paint/x', scheme: '/scheme/x',
+  };
+  assert.deepEqual(Object.keys(table).sort(), [...PAGES].sort());
+  for (const page of PAGES) {
+    for (const from of EDITIONS) {
+      for (const to of EDITIONS) { // the edition you are in included
+        assert.equal(routeHref(inEdition({ edition: from, page, id: 'x' }, to)), `#${to}${table[page]}`, `${from}/${page}/x to ${to}`);
+        const bare = page === 'paint' ? '/paint' : page === 'scheme' ? '/scheme' : table[page];
+        assert.equal(routeHref(inEdition({ edition: from, page }, to)), `#${to}${bare}`, `${from}/${page} to ${to}`);
+      }
+    }
+  }
 });
 
 test('addresses: a rule or a heading is a spot in its page, a team is a page of its own', () => {
