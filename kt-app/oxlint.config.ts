@@ -78,8 +78,7 @@ export default defineConfig({
     'unicorn/no-hex-escape': 'off',
     // Copying a list before walking it is meant where the loop changes it, and the rule cannot tell
     'unicorn/no-useless-spread': 'off',
-
-    // Off only until each is looked at, one commit per rule
+    // Stand-ins that get called with new, or read this, have to be functions
     'prefer-arrow-callback': 'off',
   },
   overrides: [
