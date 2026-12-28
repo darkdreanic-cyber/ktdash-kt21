@@ -18,7 +18,6 @@ export default defineConfig({
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'promise/no-multiple-resolved': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
@@ -120,6 +119,13 @@ export default defineConfig({
       files: ['tools/release/publish.mjs'],
       rules: {
         'no-control-regex': 'off',
+      },
+    },
+    {
+      // A promise keeps its first answer, and the pipe is closed after it
+      files: ['tools/check/serve.mjs'],
+      rules: {
+        'promise/no-multiple-resolved': 'off',
       },
     },
   ],
