@@ -54,13 +54,14 @@ export default defineConfig({
     'unicorn/consistent-function-scoping': 'off',
     // replace with /g does the same
     'unicorn/prefer-string-replace-all': 'off',
+    // A matter of taste
+    'unicorn/numeric-separators-style': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
-    'unicorn/numeric-separators-style': 'off',
     'unicorn/prefer-array-flat-map': 'off',
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
