@@ -16,6 +16,8 @@ export default defineConfig({
     'react/set-state-in-effect': 'off',
     // For the React Compiler, which this app does not use
     'react/immutability': 'off',
+    // For the React Compiler, which this app does not use
+    'react/preserve-manual-memoization': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -30,7 +32,6 @@ export default defineConfig({
     'quality/no-unknown-type-aliases': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'react/no-unescaped-entities': 'off',
-    'react/preserve-manual-memoization': 'off',
     'react/purity': 'off',
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
