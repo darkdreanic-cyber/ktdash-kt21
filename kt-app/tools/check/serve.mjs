@@ -1,5 +1,6 @@
 // A server for one folder on 127.0.0.1, which answers as the live site does: right content types, exact upper and lower case.
 //   node serve.mjs <folder> <port>          serves until it is stopped (run it in the background; stop it with stop.mjs)
+//   node serve.mjs <folder> --next [<port>] the same on the next free port from this one up (5743 without a number): the answer names it
 //   node serve.mjs --swap <folder> <port>   from now on the server on that port serves this folder: the site was updated
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -50,8 +51,10 @@ export async function serve(folder, port = 5743, { next = false } = {}) {
   for (let at = port; ; at++) {
     const error = await new Promise((done) => { server.once('error', done); server.listen(at, '127.0.0.1', () => { server.off('error', done); done(); }); });
     if (!error) break;
-    if (error.code !== 'EADDRINUSE') throw error;
-    if (!next || at > port + 50) throw new Error(`Port ${at} is taken: another server is on it. Take the next free one, and never stop a server you did not start.`);
+    // With `next`, a port that Windows keeps for itself (EACCES) is passed over like a taken one
+    if (error.code !== 'EADDRINUSE' && !(next && error.code === 'EACCES')) throw error;
+    if (!next) throw new Error(`Port ${at} is taken: another server is on it. Take the next free one, and never stop a server you did not start.`);
+    if (at > port + 50 || at >= 65535) throw new Error(`No free port from ${port} to ${at}. Start from another number, and never stop a server you did not start.`);
   }
   return {
     port: server.address().port,
@@ -75,18 +78,18 @@ export function swap(folder, port) {
   });
 }
 
-const readPort = (text) => {
+export const readPort = (text) => {
   const port = Number(text);
   if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error(`"${text}" is not a port (1024 to 65535)`);
   return port;
 };
 
 await cli(import.meta, async (args) => {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, scratch: { type: 'string' } } });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, next: { type: 'boolean' }, scratch: { type: 'string' } } });
   if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(positionals[0])) };
   const [folder, port] = positionals;
   const place = scratch(values.scratch);
-  const server = await serve(folder, readPort(port));
+  const server = await serve(folder, values.next && port === undefined ? undefined : readPort(port), { next: values.next });
   const control = createPipe((pipe) => pipe.on('error', () => {}).on('data', (data) => {
     try { server.swap(JSON.parse(data).folder); pipe.write(JSON.stringify({ pid: process.pid, address: server.address, folder: server.folder })); } catch (e) { pipe.write(JSON.stringify({ error: e.message })); }
   }));
@@ -94,5 +97,5 @@ await cli(import.meta, async (args) => {
   await record(place, process.pid, `serve ${server.address}`);
   process.on('exit', () => forget(place, process.pid));
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(0));
-  return { tool: 'serve', pid: process.pid, address: server.address, folder: server.folder, stay: true };
+  return { tool: 'serve', pid: process.pid, port: server.port, address: server.address, folder: server.folder, stay: true };
 });

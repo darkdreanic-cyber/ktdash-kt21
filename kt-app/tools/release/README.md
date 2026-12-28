@@ -53,7 +53,7 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 1. The checkout is on `main` and clean, `main` is the same as `origin/main`, no other release is under way (a tag `before-...`), the branch is at `--commit`, nothing that git ignores would be lost in the merge, in the build or with the worktree, and the worktree is not locked. The newest changelog line has a date that can be read and is at most one day after today, and `--date`, when given, is a real day, not before that line's and at most one day after today. With `--publish` it also asks `gh` once whether it can read GitHub's runs.
 2. The tag `before-<id>` marks where `main` was.
 3. The reviewed commit is merged with `--no-ff`.
-4. `npm run check`, with the number of tests.
+4. `npm run check`, with the number of tests. When this PC's Node is of another major version than the one `check.yml` names, a line that starts with ATTENTION says so; it stops nothing.
 5. `npm run build:site`, `npm test` again, `npm run check:sw`, `node scripts/check-links.ts`.
 6. The cache name.
 7. No lookbehind in the built files.
@@ -149,4 +149,19 @@ The second must end with 0 and print nothing. If it says `cannot find a hook nam
 
 Switched off: `git -C "G:/Claude Code Environment/ktdash-kt21" config --unset core.hooksPath`.
 
-**What it does not see:** a merge without a conflict, a cherry-pick, a commit on no branch and one with `--no-verify` pass at that moment. If a build came into a work branch that way, the next ordinary commit there is refused. `/release-check` stays the guard for the branch as a whole.
+**What it does not see:** a merge without a conflict, a cherry-pick, a rebase, a commit on no branch and one with `--no-verify` pass at that moment. If a build came into a work branch that way, the next ordinary commit there is refused. (`git merge --squash main` on a work branch is refused: merge without `--squash`.) `/release-check` stays the guard for the branch as a whole.
+
+The setting points at the file in the main checkout: should the release that brought the check ever be taken back there, the check is off without a word.
+
+## A real Ctrl+C at a chosen moment
+
+`ctrlc/ctrlc.py` runs a program in a Windows pseudo-console and types Ctrl+C into it, as a terminal does, so it shows what the program does when somebody stops it. It waits for words in the output (`--after`, `""` for none), then `--delay` seconds, and presses `--presses` times, a second apart. `--timeout` (90 seconds unless given) ends the program, and `--cwd` is where it starts. From `ctrlc/`:
+
+```
+"G:/Claude Code Environment/books-env/venv/Scripts/python.exe" -I ctrlc.py --after ready -- node trial.mjs < /dev/null
+{"sent": [0.2], "asked": 1, "ended": 7, "seconds": 0.2, "output": "ready\r\nheard Ctrl+C\r\n"}
+```
+
+It ends with 0 only when every key asked for was sent while the program still ran, and with 2 otherwise, whatever the program's own code was. So a second press counts as not sent when the program ended at the first. `trial.mjs` prints `ready`, ends with 7 at a Ctrl+C and by itself after 20 seconds.
+
+WP-44 tried the publish script that way while it looked at the checkout at the start, at the merge right after the tag, during `npm run check`, `build:site` and the second `npm test`, right before the rebuild commit and at the trial pushes, also with three presses a second apart. Its later runs sent twelve presses 0.1 seconds apart into the put-back and two after the push.
