@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **27 December 2026, seventy-third release:** Kill Team 2021 game screen: larger plus and minus buttons for CP, Turn, VP, Wounds and your team's own counter, and larger places to tap for Activated, Engage, Conceal, ploys and Tac Ops. A tap on the words beside a ploy, a Tac Op you have not picked, VP 1 or VP 2 now ticks its box too.
 - **27 December 2026, seventy-second release:** Nothing changes for visitors. Behind the scenes, a small check now keeps half-finished builds of the site out of the work in progress.
 - **27 December 2026, seventy-first release:** Nothing changes on the site. A check that runs before every release was mended, so that new releases can go out again.
 - **27 December 2026, seventieth release:** Kill Team 2021: the rule Artificial Intelligence on the drones of the Hunter Cadre and the Pathfinders now has a drawing under it that shows the disc line of sight is drawn from. It also stands once in the printed cards and rosters of both kill teams.
