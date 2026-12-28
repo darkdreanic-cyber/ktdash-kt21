@@ -48,9 +48,10 @@ export default defineConfig({
     curly: 'off',
     // The code writes T[]: 1446 places
     'typescript/array-type': 'off',
+    // verbatimModuleSyntax already sees to types, and the code writes them inline
+    'import/consistent-type-specifier-style': 'off',
 
     // Off only until each is looked at, one commit per rule
-    'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
