@@ -34,13 +34,14 @@ export default defineConfig({
     'quality/no-unknown-returns': 'off',
     // One import script names unknown Json, which says more
     'quality/no-unknown-type-aliases': 'off',
+    // Records from storage and files are Record<string, unknown> until they are checked
+    'quality/no-unsafe-dictionary-type': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'quality/no-unsafe-dictionary-type': 'off',
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
