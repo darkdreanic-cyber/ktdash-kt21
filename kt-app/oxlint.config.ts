@@ -56,10 +56,11 @@ export default defineConfig({
     'unicorn/prefer-string-replace-all': 'off',
     // A matter of taste
     'unicorn/numeric-separators-style': 'off',
+    // The code writes e
+    'unicorn/catch-error-name': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
-    'unicorn/catch-error-name': 'off',
     'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
     'unicorn/prefer-array-flat-map': 'off',
