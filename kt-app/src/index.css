@@ -1927,18 +1927,20 @@ button.kt-score-open {
 		background: var(--maincolor);
 		color: var(--blacktext);
 	}
+	/* A Move is a figure and a shape beside it: more room than one figure */
 	.kt-band-kt21 {
-		grid-template-columns: repeat(6, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 1.5fr) repeat(5, minmax(0, 1fr));
 	}
 	.kt-band-kt18 {
 		grid-template-columns: repeat(20, minmax(0, 1fr));
 	}
-	/* In a game the wounds stand between a minus and a plus */
+	/* In a game the wounds stand between a minus and a plus, and with larger text they take the width all of that needs: black on orange, a plus
+	   outside the band could not be seen */
 	.kt-band-kt24.kt-counts {
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 2fr);
 	}
 	.kt-band-kt21.kt-counts {
-		grid-template-columns: repeat(7, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 1.5fr) repeat(6, minmax(0, 1fr));
 	}
 	.kt-band :is(tbody, tr) {
 		display: contents;
@@ -1950,6 +1952,7 @@ button.kt-score-open {
 		border-left: 0;
 	}
 	.kt-band th {
+		position: relative; /* Windows high contrast puts a ground behind the figures under it, which would cover half of the word */
 		grid-row: 1;
 		font-family: Oswald, Arial Narrow, Roboto, sans-serif;
 		font-size: var(--type-note);
@@ -1961,6 +1964,10 @@ button.kt-score-open {
 		padding: 0 2px 2px !important;
 		font-size: var(--type-stat);
 		line-height: 1.12;
+		white-space: nowrap; /* The inch sign stays with its figure */
+	}
+	.kt-band-kt24.kt-counts td {
+		font-size: min(var(--type-stat), 13.5vw); /* The narrowest phone with the largest text: smaller figures, and the plus stays inside */
 	}
 	.kt-band:is(.kt-band-kt21, .kt-band-kt18) td {
 		font-size: 2.125rem; /* 34px: six stats beside each other, or two lines of them */
@@ -1977,7 +1984,7 @@ button.kt-score-open {
 	.kt-band-kt18.kt-counts .kt-wounds {
 		grid-column-end: span 8;
 	}
-	.kt-counts:not(.kt-band-kt18) .kt-wounds {
+	.kt-band-kt21.kt-counts .kt-wounds {
 		grid-column-end: span 2;
 	}
 	.kt-band th.kt-low {
@@ -1994,6 +2001,7 @@ button.kt-score-open {
 		font-weight: 600;
 	}
 	.kt-band .kt-wounds > .d-flex {
+		gap: 4px;
 		padding: 0 4px;
 	}
 	.kt-band .kt-wounds .h6 {
@@ -2122,7 +2130,8 @@ button.kt-score-open {
 
 	/* Abilities, unique actions and the like: the heading in a column of its own, all names beside it, on as many lines as they need. Where the card is
 	   narrower than 21rem, which on a phone is so with larger text, the clamp() of both paddings turns over: the names take the whole width under the
-	   heading. Specialisms are the same, as text */
+	   heading. Specialisms are the same, as text. The heading is 1.75rem high, the room the names leave above them, and lets taps through: beside the
+	   names its padding brings it down to the middle of their first line, above them there is none */
 	.opcard .kt-names {
 		position: relative;
 		padding: 0 !important;
@@ -2138,10 +2147,11 @@ button.kt-score-open {
 		left: 12px;
 		width: auto;
 		margin: 0;
-		padding: 0;
+		padding: clamp(0px, (100% - 21rem) * 999, .125rem) 0 0;
 		color: var(--maincolor);
 		font-size: var(--type-label);
-		line-height: 2rem;
+		line-height: 1.75rem;
+		pointer-events: none;
 	}
 	.opcard .kt-names .row > div {
 		display: inline-block;
@@ -2258,11 +2268,8 @@ button.kt-score-open {
 		min-width: max(44px, 2.75rem);
 		min-height: max(44px, 2.75rem);
 	}
-	.opcard .kt-names h6 {
-		line-height: max(44px, 2.75rem);
-	}
-	.opcard .kt-plainly h6 {
-		line-height: 2rem;
+	.opcard .kt-names:not(.kt-plainly) h6 {
+		padding-top: clamp(0px, (100% - 21rem) * 999, max(8px, .5rem));
 	}
 }
 @media screen and (pointer: coarse) {
