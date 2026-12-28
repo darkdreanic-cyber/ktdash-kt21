@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **28 December 2026, eighty-first release:** On the Kill Team 2021 Rules page, the two lines about restricted line of sight at Bheta-Decima now say "not visible" in place of "obscured", as the Q2 2024 Balance Dataslate says.
 - **28 December 2026, eightieth release:** The typing slips in the Kill Team 2018 texts are put right, 186 texts in all, words only and no rule changed. The app says once that the Kill Team 2018 data was updated.
 - **28 December 2026, seventy-ninth release:** Kill Team 2021 game screen: you can now tick the opponent's Strategic Ploys on the opponent's tab. They show on the opponent's cards, are kept with that roster, and no longer change your own ploys when you both play the same kill team.
 - **27 December 2026, seventy-eighth release:** The Kill Team 2021 Rules page gains six small conditions from the books, among them when a sentry's line of sight raises the alarm and the re-roll a MEDIC gives to Casualty tests.
