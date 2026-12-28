@@ -44,9 +44,10 @@ export default defineConfig({
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     // instanceof is how our own error classes and page elements are told apart
     '@nkzw/no-instanceof': 'off',
+    // The code writes short bodies on one line: 2080 places
+    curly: 'off',
 
     // Off only until each is looked at, one commit per rule
-    curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
     'typescript/array-type': 'off',
