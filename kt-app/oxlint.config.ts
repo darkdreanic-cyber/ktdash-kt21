@@ -76,10 +76,11 @@ export default defineConfig({
     'unicorn/prefer-single-call': 'off',
     // \x1b is how a colour code is known
     'unicorn/no-hex-escape': 'off',
+    // Copying a list before walking it is meant where the loop changes it, and the rule cannot tell
+    'unicorn/no-useless-spread': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
-    'unicorn/no-useless-spread': 'off',
   },
   overrides: [
     {
