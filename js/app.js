@@ -600,7 +600,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				display: 'card',
 				showopseq: 'n',
 				startvp: 2,
-				startcp: 3,
+				startcp: 2,
 				applyeqmods: 'y',
 				showrostereqsonops: 'n',
 				hideappliedeqmods: 'n',
@@ -623,7 +623,7 @@ var app = angular.module("kt", ['ngSanitize'])
 					$scope.setSetting("display", "card", true);
 					$scope.setSetting("showopseq", "n", true);
 					$scope.setSetting("startvp", "2", true);
-					$scope.setSetting("startcp", "3", true);
+					$scope.setSetting("startcp", "2", true);
 					$scope.setSetting("applyeqmods", "y", true);
 					$scope.setSetting("showrostereqsonops", "n", true);
 					$scope.setSetting("hideappliedeqmods", "n", true);
@@ -650,7 +650,14 @@ var app = angular.module("kt", ['ngSanitize'])
 					$scope.setSetting("startvp", "2", true);
 				}
 				if (!$scope.settings["startcp"]) {
-					$scope.setSetting("startcp", "3", true);
+					$scope.setSetting("startcp", "2", true);
+				}
+				// Before WP-114 the first visit stored a start of 3 CP, chosen or not. It becomes 2 once; a 3 chosen after that stays
+				if (!$scope.settings["startcpset"]) {
+					if ($scope.settings["startcp"] == "3") {
+						$scope.setSetting("startcp", "2", true);
+					}
+					$scope.setSetting("startcpset", "y", true);
 				}
 				if (!$scope.settings["applyeqmods"]) {
 					$scope.setSetting("applyeqmods", "y", true);
@@ -3290,7 +3297,10 @@ var app = angular.module("kt", ['ngSanitize'])
 						data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 						$scope.applyEqMods(data);
 						KTOffer.trimRoster(data);
+						KTPloys.restore(data); // its ploys in play, on its cards too; saves nothing
 						$scope.dashboardopponentroster = data;
+						// The reading asks for this one: the field of the box also holds a roster picked there and then cancelled
+						$scope.dashOpponentId = data.rosterid;
 						toast("Opponent roster " + data.rostername + " set");
 						setInterval($scope.refreshDashOpponent, 1000);
 						$('#dashboardopponentmodal').modal('hide');
@@ -3307,15 +3317,23 @@ var app = angular.module("kt", ['ngSanitize'])
 				// Only if "Opponent" is the currently-active tag
 				if ($("#opponentdash-tab").hasClass("active") && !$scope.refreshingDashOpponent) {
 					$scope.refreshingDashOpponent = true;
-					$http.get(APIURL + "roster.php?rid=" + $scope.dashboardopponentrosterid + "&loadrosterdetail=1&skipviewcount=1")
+					// What is shown while the reading is under way, to tell whether a ploy was tapped meanwhile
+					let shown = $scope.dashboardopponentroster;
+					let shownPloys = shown && shown.ployids;
+					let shownTurn = shown && shown.TP;
+					let shownCP = shown && shown.CP;
+					$http.get(APIURL + "roster.php?rid=" + $scope.dashOpponentId + "&loadrosterdetail=1&skipviewcount=1")
 					.then(function(response)
 						{
+							$scope.refreshingDashOpponent = false;
+							// A reading older than a tap would put the old ticks, Turn or CP back: drop it, the next one shows what is saved
+							if (shown && $scope.dashboardopponentroster === shown && (shown.ployids !== shownPloys || shown.TP !== shownTurn || shown.CP !== shownCP)) return;
 							// Got the opposing roster
 							data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 							$scope.applyEqMods(data);
 							KTOffer.trimRoster(data);
+							KTPloys.restore(data); // its ploys in play, on its cards too; saves nothing
 							$scope.dashboardopponentroster = data;
-							$scope.refreshingDashOpponent = false;
 						}
 					);
 				}
@@ -3443,11 +3461,25 @@ var app = angular.module("kt", ['ngSanitize'])
 			$scope.selectDashboardRoster = function(roster) {
 				//console.log("selectDashboardRoster(" + roster.rosterid + ")");
 				//te("dashboard", "selectroster", "", roster.rosterid);
-				$scope.dashboardroster = roster;
 				$scope.setDashboardRosterId(roster.rosterid);
-				
-				// Work out the stats of the operatives
-				$scope.loadDashboardStats($scope.dashboardroster);
+				// The list is as old as the page, and the Opponent tab may have changed this roster since: read it again
+				$http.get(APIURL + "roster.php?rid=" + roster.rosterid + "&loadrosterdetail=1&skipviewcount=1")
+				.then(function(response) {
+					let fresh = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
+					$scope.currentuser.rosters = $scope.currentuser.rosters.map((r) => r.rosterid == fresh.rosterid ? fresh : r);
+					let old = $scope.dashboardroster;
+					$scope.dashboardroster = fresh;
+					$scope.loadDashboardStats(fresh);
+
+					// You took the opponent's roster: your old side is the opponent now. No new timer: the one that runs reads the roster with this id
+					let opponent = $scope.dashboardopponentroster;
+					if (old != null && opponent != null && opponent.rosterid == fresh.rosterid && old.rosterid != fresh.rosterid) {
+						$scope.dashboardopponentrosterid = $scope.dashOpponentId = old.rosterid;
+						localStorage.setItem("ktdash21.dashboardopponentrosterid", old.rosterid);
+						KTOffer.trimRoster(old);
+						$scope.dashboardopponentroster = old;
+					}
+				});
 			}
 			
 			// Pop-up the roster operative selection modal
@@ -3593,9 +3625,61 @@ var app = angular.module("kt", ['ngSanitize'])
 						p.active = false;
 						$scope.toggleStratPloy($scope.dashboardroster, p, false);
 					}
+
+					// A Turning Point ends for both sides. Only the ticks are sent: the copy of the opponent's roster in this page
+					// is as old as the last look at the Opponent tab, and saving all of it could bring old values back
+					let opponent = $scope.dashboardopponentroster;
+					if (opponent != null) {
+						opponent.operatives.forEach((op) => {
+							op.activated = 0;
+							$scope.commitRosterOp({ rosteropid: op.rosteropid, activated: 0 });
+						});
+						opponent.killteam.ploys.strat.forEach((p) => KTPloys.show(opponent, p, false));
+						opponent.ployids = "";
+						$scope.commitRoster({ rosterid: opponent.rosterid, ployids: "" });
+					}
 				}
 				
+				// One Turn for both sides: the opponent's becomes yours, also when the two differed. Only what changes is sent, as above
+				let other = $scope.dashboardopponentroster;
+				if (other != null) {
+					let change = { rosterid: other.rosterid, TP: roster.TP };
+					other.TP = change.TP;
+					if (inc == 1 && $scope.settings["autoinccp"] == "y") {
+						// Counted from what is saved: the copy in this page can be old
+						let saved = KTLocal.getRoster(other.rosterid);
+						if (saved != null) {
+							change.CP = other.CP = saved.CP + 1;
+						}
+					}
+					$scope.commitRoster(change);
+				}
+
+				// Yours last: with the same roster on both sides, your own numbers count
 				$scope.commitRoster(roster);
+
+				// Say what Turn up did. The page shows it only while this roster still stands at this Turn; stored nowhere
+				if (inc == 1) {
+					let note = {
+						rosterid: roster.rosterid,
+						TP: roster.TP,
+						CP: roster.CP,
+						text: "Turning Point " + roster.TP + ". Everyone is ready again. " + ($scope.settings["autoinccp"] == "y" ? "Your CP has been added." : "Add your CP.")
+					};
+					$scope.turnnote = note;
+					$scope.endTurnNote(note, 8000);
+				}
+			}
+
+			// Takes the message away after a while. A tap on it waits a moment too: the second tap of a shaky hand must not reach a button under it
+			$scope.endTurnNote = function(note, ms) {
+				setTimeout(() => {
+					// A later press has a note, and a time, of its own
+					if (note && $scope.turnnote === note) {
+						$scope.turnnote = null;
+						$scope.$apply();
+					}
+				}, ms);
 			}
 		
 			// Increment Resource Points (e.g. Faith Points for Novitiates)

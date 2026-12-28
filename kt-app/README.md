@@ -48,6 +48,8 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
 ```
 
+`scripts/import/kt24-rules.json` holds whole rules of a Kill Team 2024 datacard that his data lacks, with the page where the card was read. Every import puts them in, and so does `--texts kt24`; it stops when the operative or the place is gone, or when the card has a rule of that name under another id.
+
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
