@@ -42,9 +42,10 @@ export default defineConfig({
     'typescript/no-non-null-assertion': 'off',
     // It only moves the Error type from the parameter to a cast
     'typescript/use-unknown-in-catch-callback-variable': 'off',
+    // instanceof is how our own error classes and page elements are told apart
+    '@nkzw/no-instanceof': 'off',
 
     // Off only until each is looked at, one commit per rule
-    '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
