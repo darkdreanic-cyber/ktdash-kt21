@@ -22,13 +22,14 @@ export default defineConfig({
     'react/purity': 'off',
     // An apostrophe in a sentence is easier to read and to search for than &apos;
     'react/no-unescaped-entities': 'off',
+    // Its remedy, iterator helpers, is missing in the oldest Safari the app has to run in
+    'quality/no-array-filter-map': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
     'quality/no-reflect-get': 'off',
