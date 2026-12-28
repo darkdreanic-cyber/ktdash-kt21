@@ -2005,6 +2005,128 @@ button.kt-score-open {
 	.kt-band .kt-wounds button {
 		font-size: 1.375rem; /* As large as before the band; WP-84 makes them 44px */
 	}
+
+	/* The one sign for "this opens a rule", on a card and in a weapon table anywhere: a line in the accent under the word, whatever the word's colour */
+	.kt-opens {
+		text-decoration: underline;
+		text-decoration-style: solid; /* .dottedline dashes it */
+		text-decoration-color: var(--maincolor);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		font-style: normal !important; /* over .fst-italic, which paper keeps */
+	}
+
+	/* The weapons, also on the Equipment tab and in the box that edits an operative. --lead: the sign of a weapon and the space behind it,
+	   --tick: the tick before it. A second line begins under the name */
+	.kt-weapons {
+		--lead: calc(16px + .25em);
+		--tick: 0px;
+		border-top: 0;
+		font-size: var(--type-body);
+	}
+	.opcard .pt-1:has(> .kt-weapons) {
+		padding-top: 0 !important;
+	}
+	.kt-weapons th {
+		padding: 4px 5px;
+		border-bottom: 2px solid var(--maincolor);
+		vertical-align: bottom;
+	}
+	.kt-weapons th:first-child, .kt-weapons td:first-child {
+		padding-left: 12px;
+	}
+	.kt-weapons :is(th, td):last-child:not(:first-child) {
+		padding-right: 8px;
+	}
+	.kt-weapons th > h6 {
+		margin: 0;
+		color: var(--maincolor);
+		font-size: var(--type-label);
+		line-height: 1.5;
+	}
+	.kt-weapons th button {
+		color: var(--white);
+	}
+	.kt-weapons td {
+		padding-top: 7px;
+		padding-bottom: 7px;
+		line-height: 1.5rem;
+	}
+	/* The ground is on the cells, where the check of the contrast can read it */
+	.kt-dark > td {
+		background: var(--line-dark, var(--row-dark));
+	}
+	.kt-light > td {
+		background: var(--line-light, var(--row-light));
+	}
+	.kt-weapons td.h5 {
+		font-size: var(--type-figure);
+	}
+	.kt-weapons td:first-child {
+		padding-left: calc(12px + var(--tick) + var(--lead));
+		text-indent: calc(0px - var(--tick) - var(--lead));
+	}
+	.kt-weapons td.kt-setting-of {
+		padding-left: calc(12px + var(--tick) + var(--lead)) !important; /* over .ps-3 */
+		text-indent: -.55em; /* The "- " before its name */
+	}
+	.kt-weapons td:first-child img {
+		margin-right: 3px;
+	}
+	.kt-weapons td:first-child em {
+		color: var(--greytext);
+		font-style: normal;
+	}
+	/* The name of a weapon rule is something to tap. What is tapped is larger than its words, up to 44px each way under a finger, and nothing moves for it */
+	.kt-weapons em .kt-opens {
+		padding: 6px 11px;
+		margin: 0 -11px;
+		color: var(--maincolor);
+		font-weight: 600;
+	}
+	.kt-weapons .kt-oneline {
+		position: relative; /* Above the weapon's name, whose line it takes its room from */
+		margin-top: -6px;
+		padding: 6px 0 4px;
+		font-size: var(--type-note);
+		line-height: 1.5;
+		text-indent: 0;
+	}
+	/* Not taken: at 0.6 the accent is 2.5 to 1, so the word is white and the line under it says what it is */
+	.kt-nottaken em .kt-opens {
+		color: var(--white);
+	}
+	/* With ticks. Outside the line of the words the tick and its name are one place, so the rules behind it are a box of their own */
+	.kt-weapons:has(label) {
+		--tick: 21px;
+	}
+	.kt-weapons td:first-child > label {
+		display: inline-block;
+		max-width: 100%;
+	}
+	.kt-weapons label > input {
+		margin: 0 calc(var(--tick) - 13px - .25em) 0 0;
+	}
+	.kt-weapons label ~ em {
+		display: inline-block;
+		max-width: 100%;
+		margin-left: 12px;
+		text-indent: 0;
+	}
+}
+/* Where a card is dark glass over the team's picture (--glass, above) its lines let the picture through as well: over that glass the grey one is never
+   lighter than #232323, orange 4.6, and the black one than #181818 */
+@media screen {
+	.kt-backdrop ~ * :is(.darkcard, .mb-3) .kt-weapons {
+		--line-dark: rgba(10, 10, 11, .46);
+		--line-light: rgba(34, 34, 34, .5);
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-backdrop ~ * :is(.darkcard, .mb-3) .kt-weapons {
+		--line-dark: var(--row-dark);
+		--line-light: var(--row-light);
+	}
 }
 /* Room for the larger buttons of a finger */
 @media screen and (max-width: 991.98px), screen and (pointer: coarse) {
@@ -2017,6 +2139,40 @@ button.kt-score-open {
 	}
 	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group > .kt-icon) {
 		padding-right: 104px;
+	}
+	/* A line with a rule to tap is 45px high, and the place of the rule fills it: the words are 24 of it, the rest is their padding */
+	.kt-weapons tr:has(.kt-opens) > td {
+		padding-top: 10.5px;
+		padding-bottom: 10.5px;
+	}
+	.kt-weapons em .kt-opens {
+		padding-top: 10.2px;
+		padding-bottom: 10.2px;
+	}
+	.kt-weapons .kt-oneline {
+		margin-top: -18px;
+		margin-bottom: -10.5px;
+		padding: 18px 0 10.5px;
+	}
+	/* Its place never reaches over a tick */
+	.kt-weapons td:first-child > label ~ .kt-oneline {
+		margin-top: 0;
+		padding-top: 11px;
+	}
+	.kt-weapons tr:has(label) > td:first-child {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+	.kt-weapons label ~ em {
+		padding: 10px 0;
+	}
+}
+@media screen and (pointer: coarse) {
+	.kt-weapons:has(label) {
+		--tick: 30px;
+	}
+	.kt-weapons label > input {
+		margin-right: calc(var(--tick) - 1.25rem - .25em);
 	}
 }
 

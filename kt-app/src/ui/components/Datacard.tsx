@@ -104,7 +104,7 @@ export function WeaponRules({ edition, title, rules, op, pack }: { edition: Edit
     <em>
       {' ('}
       <PopupButton
-        title={title} inline className="dottedline fst-italic"
+        title={title} inline className="dottedline fst-italic kt-opens"
         body={body.map(({ rule, text, key }) => (
           <div key={rule} className="p-1">
             <h6 className="m-0">{drawn(rule)}</h6>
@@ -135,7 +135,7 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
     return {
       cells: [p.range === null ? '-' : `${p.range}"`, p.S, String(p.AP), p.D],
       extra: <em> ({p.type})</em>,
-      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline small fst-italic dottedline">{p.abilities}</PopupButton>,
+      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline small fst-italic dottedline kt-opens">{p.abilities}</PopupButton>,
     };
   }
   if (edition === 'kt21') {
@@ -164,6 +164,9 @@ export function WeaponTable(props: {
   const shown = open && (props.folds || props.onToggle) ? props.weapons : props.weapons.filter(taken);
   const choose = open ? props.onToggle : undefined;
   if (!props.weapons.length || (!shown.length && !folds)) return null;
+  // Black and grey by turns, through all the weapons: the name of one with several settings is a line too
+  let lines = 0;
+  const shade = () => (lines++ % 2 ? 'kt-light' : 'kt-dark');
   const heads = HEADINGS[edition];
   // KTDash's four pictures. Only Kill Team 2021 has weapons of a kind of their own
   const icon = (w: Weapon<unknown>) => (w.kind === 'equipment' ? ['E', 'Equipment'] : w.kind === 'psychic' ? ['P', 'Psychic'] : w.type === 'melee' ? ['M', 'Melee'] : ['R', 'Ranged']);
@@ -178,7 +181,7 @@ export function WeaponTable(props: {
   ) : label(w));
   const cells = (l: Omit<Line, 'name'>) => l.cells.map((c, i) => <td key={i} className="text-center h5 text-nowrap">{c}</td>);
   return (
-    <table className="line-top-light w-100">
+    <table className="line-top-light w-100 kt-weapons">
       <thead>
         <tr>
           <th scope="col">
@@ -196,14 +199,14 @@ export function WeaponTable(props: {
         <tbody key={w.id} className={open && props.folds && !taken(w) ? 'kt-nottaken' : undefined}>
           {w.profiles.length === 1 ? (() => {
             const l = line(edition, w.profiles[0], w.name, op, pack);
-            return <tr><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
+            return <tr className={shade()}><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
           })() : (
             <>
-              <tr><td colSpan={heads.length + 1}>{first(w)}</td></tr>
+              <tr className={shade()}><td colSpan={heads.length + 1}>{first(w)}</td></tr>
               {w.profiles.map((profile, i) => {
                 const name = (profile as { name?: string }).name ?? w.name;
                 const l = line(edition, profile, `${w.name}: ${name}`, op, pack);
-                return <tr key={i}><td className="ps-3" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
+                return <tr key={i} className={shade()}><td className="ps-3 kt-setting-of" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
               })}
             </>
           )}
