@@ -14,6 +14,9 @@ export interface Popup {
   image?: string;
 }
 
+/** A message at the foot of the window. `stays`: until its X is tapped, as it says that something was not saved, loaded or imported. */
+interface Message { words: string; stays: boolean }
+
 interface AppState {
   route: Route;
   /** Back or Forward led here, to a place on the page that is known: it goes there, not to the spot in the address. */
@@ -21,13 +24,20 @@ interface AppState {
   popup: Popup | null;
   /** The colour of the kill team whose page is open, for the popup. TeamPage sets and clears it; it is not stored. */
   accent: Accent | undefined;
+  /** The words of the message on screen. */
   toast: string | null;
+  toastStays: boolean;
+  /** Counts the messages: the same words again are a new one. */
+  toastNo: number;
+  /** Shown when the message on screen is closed, the first one first. */
+  waiting: Message[];
   /** The bundled kill team data is still being read. */
   syncing: boolean;
   /** The browser refuses to store anything, so there are no kill teams, rosters or games. */
   blocked: boolean;
   showPopup: (p: Popup | null) => void;
-  notify: (msg: string | null) => void;
+  /** Says something at the foot of the window, `null` takes it away. One message that `stays` never pushes another out for good, nor does an ordinary one. */
+  notify: (msg: string | null, stays?: boolean) => void;
   syncDone: () => void;
 }
 
@@ -62,10 +72,21 @@ export const useApp = create<AppState>((set) => ({
   popup: null,
   accent: undefined,
   toast: null,
+  toastStays: false,
+  toastNo: 0,
+  waiting: [],
   syncing: true,
   blocked: false,
   showPopup: (popup) => set({ popup }),
-  notify: (toast) => set({ toast }),
+  notify: (words, stays = false) => set((s) => {
+    const show = (m: Message | undefined, waiting: Message[]) => ({ toast: m?.words ?? null, toastStays: !!m?.stays, toastNo: s.toastNo + 1, waiting });
+    if (words === null) return show(s.waiting[0], s.waiting.slice(1));
+    const waiting = s.waiting.filter((m) => m.words !== words);
+    if (!s.toast || !s.toastStays || s.toast === words) return show({ words, stays: stays || s.toast === words && s.toastStays }, waiting);
+    // One that stays is on screen: another such comes before it, an ordinary one after it, and only the last of those
+    if (stays) return show({ words, stays }, [{ words: s.toast, stays: true }, ...waiting]);
+    return { waiting: [...waiting.filter((m) => m.stays), { words, stays }] };
+  }),
   syncDone: () => set({ syncing: false }),
 }));
 

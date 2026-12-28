@@ -320,7 +320,7 @@ function install() {
     const html = document.documentElement;
     const plain = (p) => { const s = getComputedStyle(p); return s.backgroundImage === 'none' && colour(s.backgroundColor)?.a === 0; };
     const last = plain(html) ? document.body : html;
-    const box = e.closest('dialog:modal');
+    const box = e.closest('dialog:modal, [role=dialog][data-open], [role=alertdialog][data-open]');
     for (const l of [...list.filter((o) => real.lastIndexOf(o) >= words && o !== last && o !== html), last]) {
       while (groups.length && !groups[0][0].contains(l)) leave();
       if (full()) { if (!groups.length) break; continue; }
