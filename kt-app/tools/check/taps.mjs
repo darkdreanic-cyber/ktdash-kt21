@@ -5,7 +5,7 @@
 //                 [--box <expression>] [--script <file.js>] [--before <file.js>] [--size 375x812]...
 // Sizes: 375x812 and 390x844 unless given, each a touch window as a phone's (a size ending in :mouse is not). --box is the thing
 // that holds the rows (the page itself without it). --script brings the page to the state with the rows, as in targets.mjs.
-// A case is one size, one scroll place of the box (top, middle, end), one height (the middle of the plus, 15 px above and below it)
+// A case is one size, one scroll place (top, middle, end of what scrolls the rows), one height (the middle of the plus, 15 px above and below it)
 // and one row (first, middle and lowest of those whose plus lies under the point): 54 cases with the two sizes. Each case opens the
 // page anew in a storage of its own. A count is the whole number its text begins with ("0 of 1" is 0).
 // Exit code: 0 every case good; 1 a tap was lost, hit a neighbour, moved the row or counted more than once; 2 something could not
@@ -41,20 +41,21 @@ function findRows(o, getBox) {
   const all = [...(box ?? document).querySelectorAll(o.rows)];
   if (!all.length) return { no: 'there is no row: --rows meets nothing' };
   const rows = all.filter((r) => r.querySelector(o.plus) && r.querySelector(o.count));
-  if (rows.length) return { box, all, rows };
+  if (rows.length === all.length) return { box, rows };
+  if (rows.length) return { no: `${all.length - rows.length} of ${all.length} rows have no plus or no count: they would not be tried` };
   return { no: all.some((r) => r.querySelector(o.plus)) ? 'no row has a count: --count meets nothing inside a row' : 'no row has a plus: --plus meets nothing inside a row' };
 }
 
-/** Scrolls what scrolls the rows: the first box around them that can, up to --box; else --box, else the page. */
+/** Scrolls what scrolls the rows: the first box around them that can, --box or one around it; else the page. Behind a fixed box, nothing. */
 function scrollRows(o, getBox, share, find) {
   const found = find(o, getBox);
   if (found.no) return found;
   let scroller;
   for (let p = found.rows[0]; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
     if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) { scroller = p; break; }
-    if (p === found.box) break;
+    if (getComputedStyle(p).position === 'fixed') { scroller = p; break; }
   }
-  scroller ??= found.box ?? document.scrollingElement;
+  scroller ??= document.scrollingElement;
   scroller.scrollTo({ top: (scroller.scrollHeight - scroller.clientHeight) * share, behavior: 'instant' });
   return {};
 }
@@ -89,10 +90,14 @@ function readRows(o) {
   const number = (row) => { const m = /^\d+/.exec(row.querySelector(o.count)?.textContent.trim() ?? ''); return m ? Number(m[0]) : null; };
   const gone = !shown(t.row);
   const plus = gone ? null : t.row.querySelector(o.plus);
+  // The rows that show before the first tap; one that is hidden then is no neighbour to watch
+  t.there ??= t.rows.map(shown);
   const name = (e) => (e ? `${e.localName}${e.id ? `#${e.id}` : ''}${[...e.classList].map((c) => `.${c}`).join('')} "${(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40)}"` : 'nothing');
   return {
     gone, top: gone ? null : t.row.getBoundingClientRect().top, count: gone ? null : number(t.row),
     others: t.rows.map((r) => (r === t.row || !shown(r) ? null : number(r))),
+    // Another row's count that is no number, or that is gone with its row: a tap that hit it would not be seen
+    unread: !gone && t.rows.some((r, i) => r !== t.row && t.there[i] && (!shown(r) || number(r) === null)),
     disabled: Boolean(plus && (plus.matches(':disabled') || plus.closest('[aria-disabled="true"], [inert]'))),
     ...(gone ? { at: name(document.elementFromPoint(t.x, t.y)) } : {}),
   };
@@ -115,6 +120,8 @@ export function judge(reads) {
   const neighbours = first.others.flatMap((n, i) => (reads.some((r) => r.others[i] !== null && n !== null && r.others[i] !== n) ? [i] : []));
   if (neighbours.length) kinds.push('neighbour');
   if (reads.some((r) => !r.gone && Math.abs(r.top - first.top) >= 1)) kinds.push('moved');
+  // Beside what the tapped row itself says, so a lost tap stays named
+  if (reads.some((r) => r.unread)) why.push('the count of another row is no number, or cannot be read');
   if (why.length) kinds.push('not measured');
   return { kinds, neighbours, gone, why: why[0] };
 }

@@ -1423,9 +1423,10 @@ async function targets(folder, at) {
 
 // Rows 60 px high that touch each other, each with a plus 44 px high and a count, in a box. A tapped point lies at least 5 px inside
 // or outside a plus at every moment, and no page lets Edge hold a scrolled list still by itself. `tapped` is what a tap does besides.
-const tapPage = ({ css = '', top = '', tapped = '', rows = 30, first = '0' }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Taps</title><link rel="icon" href="data:,">
+const tapPage = ({ css = '', top = '', tapped = '', built = '', rows = 30, first = '0' }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Taps</title><link rel="icon" href="data:,">
 <style>* { box-sizing: border-box; margin: 0; overflow-anchor: none } body { font: 16px sans-serif } .row { display: flex; align-items: center; height: 60px; padding: 0 10px } .row output { margin-left: auto; width: 60px } .plus { width: 44px; height: 44px } ${css}</style></head><body>${top}<div id="box"><div id="list"></div></div><script>
 for (let i = 0; i < ${rows}; i++) list.insertAdjacentHTML('beforeend', '<div class="row">Row ' + i + '<output>' + (i ? '0' : '${first}') + '</output><button class="plus">+</button></div>');
+${built}
 let taps = 0;
 list.addEventListener('click', (e) => { const plus = e.target.closest('.plus'); if (!plus) return; const count = plus.previousElementSibling; count.textContent = count.textContent.replace(/^\\d+/, (n) => Number(n) + 1); taps++; ${tapped} });
 </script></body></html>`;
@@ -1445,6 +1446,14 @@ async function taps(folder, at) {
     small: { css: '.plus { height: 20px }' },
     cut: { css: '#box { height: 635px; overflow-y: auto }' },
     none: { rows: 0 },
+    // Rows 9 and on show no count, and the foot covers the lowest of them
+    bare: { css: `${FOOT} #foot.up { height: 80px }`, top: '<div id="foot"></div>', built: "list.querySelectorAll('output').forEach((o, i) => { if (i > 8) o.remove(); });", tapped: "foot.className = 'up'" },
+    // The count of row 3 is no number, and it changes with every tap on another row
+    unread: { built: "list.children[3].querySelector('output').textContent = '?';", tapped: "list.children[3].querySelector('output').textContent += '?'" },
+    // Every other row is built anew at each tap, and the next one counts too
+    anew: { tapped: "const all = [...list.children], own = all.indexOf(plus.parentElement); all.forEach((row, i) => { if (i === own) return; const copy = row.cloneNode(true), n = copy.querySelector('output'); if (i === own + 1) n.textContent = Number(n.textContent) + 1; row.replaceWith(copy); })" },
+    // The foot comes up with a tap only when the page has been scrolled
+    later: { css: `${FOOT} #foot.up { height: 80px }`, top: '<div id="foot"></div>', tapped: "if (scrollY > 200) foot.className = 'up'" },
   };
   for (const [name, more] of Object.entries(PAGES)) writeFileSync(`${site}/${name}.html`, tapPage(more));
   const server = await serve(site, 5830, { next: true });
@@ -1530,6 +1539,26 @@ async function taps(folder, at) {
       const r = await run('none');
       assert.deepEqual([tapsExit(r), r.cases.good, r.complete], [2, 0, false]);
       assert.match(r.errors[0].error, /there is no row/);
+    });
+    await check('taps.mjs ends with 2 when rows have no count, and says how many would not be tried', async () => {
+      const r = await run('bare');
+      assert.deepEqual([tapsExit(r), r.cases.good, r.complete], [2, 0, false]);
+      assert.match(r.errors[0].error, /^21 of 30 rows have no plus or no count/);
+    });
+    await check('taps.mjs: another row whose count is no number is "not measured", not good', async () => {
+      const r = await run('unread');
+      assert.deepEqual([tapsExit(r), r.errors, named(r), r.cases.good], [2, [], all(['middle', 'above', 'below'], 'not measured'), 0]);
+    });
+    await check('taps.mjs: rows built anew at each tap, the next one counting too, are "not measured", not good', async () => {
+      const r = await run('anew');
+      assert.deepEqual([tapsExit(r), r.errors, named(r), r.cases.good], [2, [], all(['middle', 'above', 'below'], 'not measured'), 0]);
+    });
+    await check('taps.mjs scrolls what scrolls the rows, also the page around a --box: a foot that shows only then is named', async () => {
+      const lost = ['end', 'middle'].flatMap((place) => ['above', 'below', 'middle'].map((height) => `${place}/${height}/lowest lost`));
+      for (const box of [undefined, "document.querySelector('#box')"]) {
+        const r = await run('later', { box, places: ['top', 'middle', 'end'] });
+        assert.deepEqual([tapsExit(r), r.errors, r.notGood.map((e) => `${e.place}/${e.height}/${e.row} ${e.kinds.join('+')}`).sort()], [1, [], lost], box ? 'with --box' : 'without --box');
+      }
     });
     // The command starts a browser of its own, and the other row holds the second place
     await close();
