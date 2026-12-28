@@ -20,6 +20,8 @@ export default defineConfig({
     'react/preserve-manual-memoization': 'off',
     // For the React Compiler, which this app does not use
     'react/purity': 'off',
+    // An apostrophe in a sentence is easier to read and to search for than &apos;
+    'react/no-unescaped-entities': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -33,7 +35,6 @@ export default defineConfig({
     'quality/no-unknown-returns': 'off',
     'quality/no-unknown-type-aliases': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
-    'react/no-unescaped-entities': 'off',
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
