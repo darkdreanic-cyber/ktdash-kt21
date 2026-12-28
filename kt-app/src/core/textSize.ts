@@ -7,7 +7,7 @@ export const TEXT_SIZES: { value: TextSize; label: string }[] = [
 ];
 
 /** What counts until something is chosen. The one place that turns following the device on or off for everyone. */
-export const START: TextSize = 'phone';
+export const START: TextSize = 'normal';
 
 /** The body text of an iPhone or iPad at the usual step of its Text Size, in px. A Mac has 13 and counts as usual too: never below 1. */
 const USUAL = 17;

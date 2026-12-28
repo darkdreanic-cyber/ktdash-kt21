@@ -13,8 +13,8 @@ test('text size: the steps of an iPhone, the accessibility sizes and what is no 
   assert.equal(textScale('phone', 13), 1, 'a Mac');
   assert.equal(textScale('phone', undefined), 1, 'a browser that does not tell');
   for (const px of [undefined, 13, 17, 53]) assert.deepEqual((['normal', 'large', 'extra'] as const).map((c) => textScale(c, px)), [1, 1.2, 1.35], `a choice counts over ${px}`);
-  assert.equal(START, 'phone', 'it follows the device until something is chosen');
-  for (const x of [null, undefined, '', '1', 'Large', 'huge']) assert.equal(asTextSize(x), 'phone', String(x));
+  assert.equal(START, 'normal', 'switched off for everyone until it was seen on an iPhone (M223): the device counts only when chosen');
+  for (const x of [null, undefined, '', '1', 'Large', 'huge']) assert.equal(asTextSize(x), 'normal', String(x));
 });
 
 /** A page with only what src/ui/textSize.ts asks for. `body`: the device's body text, or a browser that does not know the font. */
@@ -63,9 +63,10 @@ test('text size: set before the first drawing, again on coming back, and a choic
   const { followTextSize } = await load<{ followTextSize: () => void }>('ui/textSize.ts');
   const s = await load<{ chooseTextSize: (x: string) => void; exportSettings: () => object }>('store/settings.ts');
   const { state, doc, hear, scale } = page(17);
+  s.chooseTextSize('phone');
   followTextSize();
   assert.deepEqual([state.asked, state.probes, scale(), state.attribute], [1, 0, undefined, false], 'the usual size leaves no mark on the page');
-  assert.equal(kept.size, 0, 'asking stores nothing');
+  assert.equal(kept.size, 1, 'asking stores nothing more than the choice');
 
   // To the phone's settings and back
   state.body = 21;
