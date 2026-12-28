@@ -37,7 +37,6 @@ export default defineConfig({
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
-    'typescript/no-unsafe-assignment': 'off',
     'typescript/no-unsafe-call': 'off',
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
@@ -94,6 +93,7 @@ export default defineConfig({
       files: ['src/data/ktdash21.ts', 'scripts/import/maps.ts'],
       rules: {
         'typescript/no-explicit-any': 'off',
+        'typescript/no-unsafe-assignment': 'off',
       },
     },
   ],

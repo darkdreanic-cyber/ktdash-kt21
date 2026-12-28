@@ -41,7 +41,7 @@ function arg(name: string): string | undefined {
 const out = resolve(arg('out') ?? 'public/data');
 mkdirSync(out, { recursive: true });
 const indexPath = join(out, 'index.json');
-const index: PackIndexEntry[] = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : [];
+const index: PackIndexEntry[] = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) as PackIndexEntry[] : [];
 
 function save(entry: PackIndexEntry, body: DataPack | MapsPack) {
   writeFileSync(join(out, entry.file), JSON.stringify(body));
