@@ -68,12 +68,13 @@ export default defineConfig({
     'unicorn/prefer-structured-clone': 'off',
     // at() may give undefined, so every place would need a check that never fails
     'unicorn/prefer-at': 'off',
+    // filter, then flatMap reads better in the one place
+    'unicorn/prefer-array-flat-map': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
     'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
-    'unicorn/prefer-array-flat-map': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
     'unicorn/prefer-single-call': 'off',
   },
