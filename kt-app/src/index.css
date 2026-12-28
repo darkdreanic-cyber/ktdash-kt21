@@ -1883,6 +1883,117 @@ button.kt-score-open {
 		font-size: var(--type-body);
 		font-weight: 500;
 	}
+	/* A painting guide: numbered steps, shaded by turns, under the name of their part */
+	.kt-guide > section {
+		border-top: 0;
+		margin-bottom: 12px;
+	}
+	.kt-guide h5 {
+		padding: 4px 8px;
+		border-bottom: 2px solid var(--maincolor);
+		font-size: var(--type-section);
+	}
+	.kt-guide ol {
+		counter-reset: step;
+	}
+	.kt-guide li {
+		counter-increment: step;
+		align-items: center;
+		padding: 0.5rem 8px;
+		background: var(--row-dark);
+	}
+	.kt-guide li:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-guide li::before {
+		content: counter(step);
+		flex: none;
+		min-width: 1.5rem;
+		text-align: center;
+		font: 400 var(--type-title)/1 Anton;
+	}
+	/* The places of two neighbouring steps must not meet: with it goes the room above and below a step */
+	.kt-guide li .kt-word::after {
+		inset: -10px -6px;
+	}
+	/* A card of Painting: the name on the bar, the photograph, the colours, the parts in shaded rows, the source, the buttons */
+	.kt-cards > .card > .orange, .kt-cards > .card > .p-1, .kt-cards > .card > .px-1 {
+		padding-left: 12px !important;
+		padding-right: 12px !important;
+	}
+	.kt-cards > .card > .orange.d-flex {
+		align-items: center;
+		padding-right: 4px !important;
+	}
+	.kt-cards > .card > h4.orange, .kt-cards > .card > .orange > h4 {
+		font-size: var(--type-title);
+	}
+	.kt-cards > .card > div:has(> .kt-zonelist) {
+		padding: 0 !important;
+	}
+	.kt-zonelist {
+		font-size: var(--type-body);
+	}
+	.kt-zonelist li {
+		min-height: 2.125rem;
+		padding: 0.1rem 12px;
+		border-bottom: 0;
+		background: var(--row-dark);
+	}
+	.kt-zonelist li:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-cards > .kt-preset > div:last-child {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 8px !important;
+	}
+	/* Or a black paint at the end of the strip vanishes on the dark card */
+	.kt-strip {
+		outline: 1px solid #888;
+		outline-offset: -1px;
+	}
+	/* No text under 14 px */
+	:is(.kt-paints, .kt-palette, .kt-guide, .kt-steps, .kt-cards) .badge, div:has(> .kt-swatch.kt-large) .badge, .kt-pair ~ div .badge,
+	.kt-chip .small, .kt-palette .small, .kt-hex {
+		font-size: var(--type-note);
+	}
+	.kt-hex {
+		width: 4rem;
+	}
+	/* What the browser reckons with for a card and a paint it has not drawn: the middle of the measured heights */
+	.kt-preset {
+		contain-intrinsic-height: auto 710px;
+	}
+	button.kt-paint {
+		contain-intrinsic-height: auto 57px;
+	}
+}
+/* The columns of a palette: room for the longest tag beside its box, "Fantasy & Games" */
+@media screen and (max-width: 767.98px) {
+	.kt-palette {
+		grid-auto-columns: 12.75rem;
+	}
+}
+@media screen and (min-width: 768px) {
+	.kt-palette {
+		grid-template-columns: repeat(auto-fill, minmax(12.75rem, 1fr));
+	}
+	/* Beside each other they are as high as the highest of their row */
+	.kt-preset {
+		contain-intrinsic-height: auto 820px;
+	}
+}
+/* Steps to read from a chair: with a finger at any width, and with a mouse in a window that is not wide */
+@media screen and (max-width: 1199.98px), screen and (pointer: coarse) {
+	.kt-guide li {
+		min-height: max(60px, 3.75rem);
+		font-size: 1.25rem;
+	}
+	.kt-guide h5 .kt-word::after {
+		inset: -15px -6px 2px;
+	}
 }
 
 /* Pressed at once: everything that takes a tap shows it while the finger is on it, and fades back in 0.15 s. Buttons and - 2 + have
