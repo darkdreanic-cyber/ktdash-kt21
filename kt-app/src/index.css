@@ -1692,6 +1692,23 @@ button.kt-score-open {
   min-width: 3.4rem;
   text-align: center;
 }
+/* With larger letters - and + keep their 44px, and where a long name and its count have no room side by side on a phone, the count goes
+   under the name. The mark on <html> is there only when the letters are larger (src/ui/textSize.ts): the usual size stays as it was */
+@media screen {
+  .kt-stepper .btn {
+    width: min(2.75rem, 44px);
+    height: min(2.75rem, 44px);
+  }
+  html[style*="--text-scale"] .kt-modal :has(> .kt-stepper) {
+    flex-wrap: wrap;
+  }
+  html[style*="--text-scale"] .kt-modal :has(> .kt-stepper) > .kt-plain {
+    flex-basis: 0;
+  }
+  html[style*="--text-scale"] .kt-modal .kt-stepper {
+    margin-left: auto;
+  }
+}
 
 /* The Rules page: the ticks for the extra rules, folded under the list of contents */
 .rules-extras {
