@@ -44,12 +44,6 @@ function titleCase(s: string): string {
   return s.toLowerCase().replace(/(^|[\s\-'(])([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase()).replace(/\bAp\b/g, 'AP');
 }
 
-function mostCommon(values: string[]): string | undefined {
-  const m = new Map<string, number>();
-  for (const v of values) m.set(v, (m.get(v) ?? 0) + 1);
-  return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-}
-
 /**
  * Team keyword: group near-identical OCR spellings, take the group with most votes, then pick the
  * spelling that is both common and closest to the team name (e.g. "ANGEL OF DEATH" over "ANGEL GF DEATHS").

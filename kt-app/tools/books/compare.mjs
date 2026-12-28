@@ -581,7 +581,6 @@ export function compareOperative(op, books, options = {}) {
 // ---- The update files ----
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const spelled = (name) => words(name).map(esc);
 /** A name on a page: its words in this order, brackets, hyphens and line ends between them; the last in the singular or plural */
 const named = (name, flags = 'i') => {
   const w = flat(name).replace(/['’`]/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean);

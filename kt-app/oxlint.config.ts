@@ -14,7 +14,6 @@ export default defineConfig({
     'no-control-regex': 'off',
     'no-regex-spaces': 'off',
     'no-unused-expressions': 'off',
-    'no-unused-vars': 'off',
     'no-useless-assignment': 'off',
     'no-useless-escape': 'off',
     'object-shorthand': 'off',
