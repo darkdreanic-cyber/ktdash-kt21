@@ -26,7 +26,7 @@ function Kt21Stat({ printed }: { printed: string }) {
 /**
  * An operative's name, in every place that heads a card with it. On the screen it takes the largest of three sizes that keeps it to two lines
  * on a phone (three names of the packs need a third), and no word breaks, not at its hyphen either. Only a word longer than any we publish
- * (18 letters) may: a player typed it.
+ * (18 letters) may: a player typed it. Each word is a box of its own, so that the dark behind it is no wider than its letters.
  */
 export function OpName({ name }: { name: string }) {
   const parts = name.split(/(\s+)/);
@@ -34,12 +34,16 @@ export function OpName({ name }: { name: string }) {
   const size = name.length <= 21 && longest <= 12 ? undefined : name.length <= 23 && longest <= 14 ? 'kt-name-28' : 'kt-name-24';
   return (
     <span className={cx('kt-name', size)}>
-      {parts.map((p, i) => (p.length > 20 ? <span key={i} className="kt-breaks">{p}</span> : p.includes('-') ? <span key={i} className="kt-unbroken">{p}</span> : p))}
+      {parts.map((p, i) => (p.trim() ? <span key={i} className={p.length > 20 ? 'kt-breaks' : 'kt-unbroken'}>{p}</span> : p))}
     </span>
   );
 }
 
-/** Stats in rows under orange headings: two per row for KT24, three for KT18 and KT21. `wounds` replaces the wounds cell. */
+/**
+ * Stats, two per row for KT24, three for KT18 and KT21: so on paper. On the screen the style sheet makes one orange band of them (`.kt-band`), and
+ * KT18's last four stand in a second line. A table drawn as a grid can lose its meaning for a screen reader: hence the roles by hand.
+ * `wounds` replaces the wounds cell, which is then the widest.
+ */
 function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative; wounds?: ReactNode }) {
   const rs = ruleset(edition);
   const perRow = edition === 'kt24' ? 2 : 3;
@@ -48,14 +52,20 @@ function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative
     const printed = rs.formatStat(op as never, key);
     return edition === 'kt21' ? <Kt21Stat printed={printed} /> : glyphify(printed);
   };
+  const isWounds = (key: string) => key === 'W' || key === 'wounds';
+  const place = (key: string) => {
+    const n = rs.statColumns.findIndex((c) => c.key === key);
+    const low = edition === 'kt18' && n >= 5;
+    return cx(low && 'kt-low', (n === 0 || (low && n === 5)) && 'kt-first', !!wounds && isWounds(key) && 'kt-wounds');
+  };
   return (
-    <table className={cx('text-center w-100 h3 cinzel mb-0', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
+    <table role="table" className={cx('text-center w-100 h3 cinzel mb-0 kt-band', `kt-band-${edition}`, !!wounds && 'kt-counts', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
       {rows.map((cols) => (
-        <tbody key={cols[0].key}>
-          <tr className="orange">{cols.map((c) => <th key={c.key} scope="col" className="fw-normal p-0 text-center">{SHORT[c.key] ?? c.label}</th>)}</tr>
-          <tr>
+        <tbody key={cols[0].key} role="rowgroup">
+          <tr role="row" className="orange">{cols.map((c) => <th key={c.key} role="columnheader" scope="col" className={cx('fw-normal p-0 text-center', place(c.key))}>{SHORT[c.key] ?? c.label}</th>)}</tr>
+          <tr role="row">
             {cols.map((c) => (
-              <td key={c.key} className="p-0">{wounds && (c.key === 'W' || c.key === 'wounds') ? wounds : stat(c.key)}</td>
+              <td key={c.key} role="cell" className={cx('p-0', place(c.key))}>{wounds && isWounds(c.key) ? wounds : stat(c.key)}</td>
             ))}
           </tr>
         </tbody>

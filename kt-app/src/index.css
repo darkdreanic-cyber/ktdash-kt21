@@ -1815,7 +1815,6 @@ button.kt-score-open {
 	}
 	.opcard .kt-name {
 		display: inline-block;
-		position: relative;
 		min-width: min-content;
 		font-size: var(--type-name);
 		line-height: 1.12;
@@ -1828,14 +1827,19 @@ button.kt-score-open {
 	.opcard .kt-name-24 {
 		font-size: var(--type-section);
 	}
+	.opcard .kt-name > span {
+		display: inline-block;
+		position: relative;
+		max-width: 100%;
+	}
 	.kt-unbroken {
 		white-space: nowrap;
 	}
-	.kt-breaks {
+	.opcard .kt-name > .kt-breaks {
 		overflow-wrap: anywhere;
 	}
 	/* In a game the name folds the card, behind an arrow */
-	.opcard .card-title h2 > button.kt-plain {
+	.opcard .card-title h2 > button:not(.kt-icon) {
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
@@ -1845,8 +1849,11 @@ button.kt-score-open {
 		margin: 0;
 	}
 	/* Beside a picture the words keep to the left, and only a word that needs it runs on over the miniature */
-	.kt-pictured .card-title h2 > :is(.kt-name, button:not(.kt-icon)) {
+	.kt-pictured .card-title h2 > .kt-name {
 		max-width: 62%;
+	}
+	.kt-pictured .card-title h2 > button:not(.kt-icon) {
+		max-width: calc(62% + 1.5rem); /* The arrow besides */
 	}
 	/* Base size, points and "max" */
 	.opcard .card-title > .small {
@@ -1861,32 +1868,32 @@ button.kt-score-open {
 		padding-bottom: 4px;
 	}
 	/* The dark behind the words, under them and nowhere else: the letters stay white over white armour */
-	.kt-pictured .card-title :is(.kt-name, .small)::before {
+	.kt-pictured .card-title :is(.kt-name > span, .small)::before {
 		content: '';
 		position: absolute;
 		inset: 0;
 		z-index: -1;
 		background: rgba(10, 10, 11, .8);
-		box-shadow: 0 0 10px 6px rgba(10, 10, 11, .8);
+		box-shadow: 0 0 7px 4px rgba(10, 10, 11, .8); /* Ends above the band */
 	}
 	.kt-pictured .card-title > .small::before {
 		inset: 0 12px 12px;
 	}
 
 	/* What stands beside the name: the pencil, the dots, and in a game the heart or the skull, at the top right */
-	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group {
+	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group:has(> .kt-icon) {
 		position: absolute;
 		top: 12px;
 		right: 12px;
 	}
-	.opcard .card-title h2:has(+ .btn-group) > .kt-icon {
+	.opcard .card-title h2:has(+ .btn-group > .kt-icon) > .kt-icon {
 		right: 52px;
 	}
 	.opcard:not(.kt-pictured) .card-title h2:has(> .kt-icon) {
 		min-height: 44px;
 		padding-right: 52px;
 	}
-	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group) {
+	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group > .kt-icon) {
 		padding-right: 92px;
 	}
 	.kt-pictured .card-title .kt-icon {
@@ -1908,23 +1915,107 @@ button.kt-score-open {
 	}
 
 	/* Under the head: a second name, a specialism, the notes of a datacard */
-	.opcard > .card-body > .kt-below, .opcard > .card-body > p.small {
+	.opcard > .card-body > .kt-below, .opcard > .card-body > p.small, .opcard > .card-body > .d-flex {
 		padding: 8px 12px !important;
 	}
 	.opcard .kt-below:not(:has(span:not(:empty))) {
 		display: none;
 	}
+
+	/* The stats. Every word has a row and every figure the row under it; what has no column of its own fills that row in the order of the markup */
+	.kt-band {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		padding: 4px 0;
+		background: var(--maincolor);
+		color: var(--blacktext);
+	}
+	.kt-band-kt21 {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+	.kt-band-kt18 {
+		grid-template-columns: repeat(20, minmax(0, 1fr));
+	}
+	/* In a game the wounds stand between a minus and a plus */
+	.kt-band-kt24.kt-counts {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.kt-band-kt21.kt-counts {
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+	.kt-band :is(tbody, tr) {
+		display: contents;
+	}
+	.kt-band :is(th, td) {
+		border-left: 1px solid rgba(32, 32, 32, .35);
+	}
+	.kt-band .kt-first {
+		border-left: 0;
+	}
+	.kt-band th {
+		grid-row: 1;
+		font-family: Oswald, Arial Narrow, Roboto, sans-serif;
+		font-size: var(--type-note);
+		font-weight: 600 !important; /* over .fw-normal */
+		line-height: 1.3;
+	}
+	.kt-band td {
+		grid-row: 2;
+		padding: 0 2px 2px !important;
+		font-size: var(--type-stat);
+		line-height: 1.12;
+	}
+	.kt-band:is(.kt-band-kt21, .kt-band-kt18) td {
+		font-size: 2.125rem; /* 34px: six stats beside each other, or two lines of them */
+	}
+	.kt-band-kt18 :is(th, td) {
+		grid-column-end: span 4;
+	}
+	.kt-band-kt18 .kt-low {
+		grid-column-end: span 5;
+	}
+	.kt-band-kt18.kt-counts .kt-low {
+		grid-column-end: span 4;
+	}
+	.kt-band-kt18.kt-counts .kt-wounds {
+		grid-column-end: span 8;
+	}
+	.kt-counts:not(.kt-band-kt18) .kt-wounds {
+		grid-column-end: span 2;
+	}
+	.kt-band th.kt-low {
+		grid-row: 3;
+		margin-top: 4px;
+		padding-top: 4px !important;
+		border-top: 1px solid rgba(32, 32, 32, .35);
+	}
+	.kt-band td.kt-low {
+		grid-row: 4;
+	}
+	.kt-band .kt-inches {
+		font-size: var(--type-note);
+		font-weight: 600;
+	}
+	.kt-band .kt-wounds > .d-flex {
+		padding: 0 8px;
+	}
+	.kt-band .kt-wounds .h6 {
+		font-size: 1.25rem; /* 20px */
+	}
+	.kt-band .kt-wounds button {
+		font-size: 1.375rem; /* As large as before the band; WP-84 makes them 44px */
+	}
 }
 /* Room for the larger buttons of a finger */
 @media screen and (max-width: 991.98px), screen and (pointer: coarse) {
-	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group {
+	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group:has(> .kt-icon) {
 		top: 0;
 		right: 0;
 	}
-	.opcard .card-title h2:has(+ .btn-group) > .kt-icon {
+	.opcard .card-title h2:has(+ .btn-group > .kt-icon) > .kt-icon {
 		right: 52px;
 	}
-	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group) {
+	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group > .kt-icon) {
 		padding-right: 104px;
 	}
 }
