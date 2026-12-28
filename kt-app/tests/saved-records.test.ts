@@ -1144,7 +1144,7 @@ test('restore: everything goes in one transaction, and the settings only after i
 
 // ---------- what is already stored on the device ----------
 
-const settle = () => new Promise((r) => setTimeout(r));
+const settle = () => new Promise((r) => { setTimeout(r); });
 
 test('a stored game that is damaged is never shown with made-up numbers and never written again', async () => {
   let puts = 0;

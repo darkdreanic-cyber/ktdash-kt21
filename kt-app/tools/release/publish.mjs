@@ -132,7 +132,7 @@ async function release(argv) {
   /** Hears a Ctrl+C that came while a command ran, and stops for it as long as nothing was sent. */
   let told = false;
   const look = async () => {
-    await new Promise((go) => setTimeout(go, 50));
+    await new Promise((go) => { setTimeout(go, 50); });
     if (!pressed || told) return;
     if (!state.sent) stop('Ctrl+C was pressed.');
     told = true;

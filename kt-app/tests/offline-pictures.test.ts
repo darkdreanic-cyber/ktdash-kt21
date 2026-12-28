@@ -592,7 +592,7 @@ async function oldSettings({ onLine = true, estimate = { usage: 0, quota: 1e10 }
       }) },
       navigator: {
         onLine, userAgent: '', storage: { estimate: async () => estimate, persist: async () => true },
-        serviceWorker: { register, ready: ready ? Promise.resolve({ active: { postMessage: (m: { urls: string[] }, ports: Port[]) => jobs.push({ urls: own(m.urls), port: ports[0] }) } }) : new Promise(() => undefined) },
+        serviceWorker: { register, ready: ready ? Promise.resolve({ active: { postMessage: (m: { urls: string[] }, ports: Port[]) => jobs.push({ urls: own(m.urls), port: ports[0] }) } }) : new Promise(() => {}) },
       },
     },
   });
@@ -731,7 +731,7 @@ test('kt21 Settings: "can\'t be saved" only once the worker has failed, not whil
   states.forEach((fn) => fn());
   assert.equal(p.parts.status.textContent, "Pictures can't be saved in this browser.");
   // A browser that never answers at all
-  const silent = await oldSettings({ ready: false, register: () => new Promise(() => undefined) });
+  const silent = await oldSettings({ ready: false, register: () => new Promise(() => {}) });
   await silent.pass(50000);
   assert.equal(silent.parts.status.textContent, 'Getting ready...');
   await silent.pass(15000);
