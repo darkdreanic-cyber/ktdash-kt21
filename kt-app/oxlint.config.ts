@@ -41,7 +41,6 @@ export default defineConfig({
     'unicorn/numeric-separators-style': 'off',
     'unicorn/prefer-array-flat-map': 'off',
     'unicorn/prefer-at': 'off',
-    'unicorn/prefer-dom-node-append': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
     'unicorn/prefer-number-properties': 'off',
     'unicorn/prefer-set-has': 'off',
@@ -132,6 +131,13 @@ export default defineConfig({
       files: ['tools/books/compare.mjs'],
       rules: {
         'unicorn/text-encoding-identifier-case': 'off',
+      },
+    },
+    {
+      // The page of this test is a stand-in that has only what AngularJS calls
+      files: ['tests/kt21-pages.test.ts'],
+      rules: {
+        'unicorn/prefer-dom-node-append': 'off',
       },
     },
   ],
