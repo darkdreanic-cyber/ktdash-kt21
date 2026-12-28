@@ -58,6 +58,13 @@
 				.kt-dash-head { display: flex; align-items: center; justify-content: space-between; }
 				.kt-dash-head > * { margin-bottom: 0; }
 				.kt-dash-head > h5:first-child { display: flex !important; align-items: center; }
+				/* Spec Ops: XP on a line of its own and Rested below it. Four in a row have no room for two fingers each */
+				.kt-dash-so > .col-3 { margin: 4px 0; }
+				.kt-dash-so > .col-3:nth-child(odd) { width: 40%; align-self: center; }
+				.kt-dash-so > .col-3:nth-child(even) { width: 60%; display: flex; align-items: center; }
+				.kt-dash-so .kt-dash-n, .kt-dash-count > .h4 { margin-bottom: 0; }
+				/* In the two boxes what comes next reaches a few points over a sign: the sign stays on top */
+				#specopsopmodal .kt-dash-step, #editrosternarrmodal .kt-dash-step { position: relative; }
 			}
 			/* Too narrow for minus, number and plus in one line: the number stands above its two signs */
 			@media screen and (max-width: 374.98px) {
@@ -407,9 +414,9 @@
 			</div>
 			<div class="modal-body dark p-1">
 				<h4>Requisition Points</h4>
-				<span ng-if="rostertoedit.userid == currentuser.userid" class="pointer small" ng-click="rostertoedit.newreqpts = rostertoedit.newreqpts - 1;"><i class="far fa-minus-square fa-fw"></i></span>
+				<button type="button" class="kt-dash-step" aria-label="Requisition Points minus" ng-if="rostertoedit.userid == currentuser.userid" ng-click="rostertoedit.newreqpts = rostertoedit.newreqpts - 1;"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 				<h5 ng-bind="rostertoedit.newreqpts" class="d-inline"></h5>
-				<span ng-if="rostertoedit.userid == currentuser.userid" class="pointer small" ng-click="rostertoedit.newreqpts = rostertoedit.newreqpts + 1;"><i class="far fa-plus-square fa-fw"></i></span>
+				<button type="button" class="kt-dash-step" aria-label="Requisition Points plus" ng-if="rostertoedit.userid == currentuser.userid" ng-click="rostertoedit.newreqpts = rostertoedit.newreqpts + 1;"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 			
 				<h4>Strategic Assets</h4>
 				<textarea style="border: 0px solid; width: 100%;" rows="3" ng-model="rostertoedit.newstratnotes"></textarea>
@@ -971,9 +978,9 @@
 						<div class="row m-0 p-0 text-center">
 							<div class="col-4 p-1">
 								<h6 class="m-0">XP</h6>
-								<span class="pointer" ng-click="specops.xp(-1);"><i class="far fa-minus-square fa-fw"></i></span>
-								<span class="h4">{{ specops.cur.op.xp }}</span>
-								<span class="pointer" ng-click="specops.xp(1);"><i class="far fa-plus-square fa-fw"></i></span>
+								<div class="kt-dash-count"><button type="button" class="kt-dash-step" aria-label="XP minus" ng-click="specops.xp(-1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+								<span class="h4 kt-dash-n">{{ specops.cur.op.xp }}</span>
+								<button type="button" class="kt-dash-step" aria-label="XP plus" ng-click="specops.xp(1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></div>
 							</div>
 							<div class="col-4 p-1">
 								<h6 class="m-0">Rank</h6>
@@ -982,9 +989,9 @@
 							</div>
 							<div class="col-4 p-1">
 								<h6 class="m-0">Rested</h6>
-								<span class="pointer" ng-click="specops.rested(-1);"><i class="far fa-minus-square fa-fw"></i></span>
-								<span class="h4">{{ specops.cur.op.rested }}</span>
-								<span class="pointer" ng-click="specops.rested(1);"><i class="far fa-plus-square fa-fw"></i></span>
+								<div class="kt-dash-count"><button type="button" class="kt-dash-step" aria-label="Rested minus" ng-click="specops.rested(-1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+								<span class="h4 kt-dash-n">{{ specops.cur.op.rested }}</span>
+								<button type="button" class="kt-dash-step" aria-label="Rested plus" ng-click="specops.rested(1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></div>
 								<div class="small greytext">battles in a row not deployed</div>
 							</div>
 						</div>
@@ -1840,7 +1847,7 @@
 			
 			<div ng-if="settings['shownarrative'] == 'y' && (MODE == 'MyRoster' || MODE == 'Roster' || MODE == 'Dashboard')">
 				
-				<div class="row line-top-light m-0 p-0">
+				<div class="row line-top-light m-0 p-0 kt-dash-so">
 					<div class="col-3">
 						<h6 class="d-inline p-0">XP</h6>
 						<em ng-if="operative.xp <= 5">Adept</em>
@@ -1851,18 +1858,18 @@
 					</div>
 					<div class="col-3">
 						
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateXP(-1, operative);"><i class="far fa-minus-square fa-fw"></i></span>
-						<h6 ng-bind="operative.xp" class="d-inline"></h6>
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateXP(1, operative);"><i class="far fa-plus-square fa-fw"></i></span>
+						<button type="button" class="kt-dash-step" aria-label="XP minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateXP(-1, operative);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+						<h6 ng-bind="operative.xp" class="d-inline kt-dash-n"></h6>
+						<button type="button" class="kt-dash-step" aria-label="XP plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateXP(1, operative);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 					</div>
 					<div class="col-3">
 						<h6 class="d-inline p-0">Rested</h6>
 					</div>
 					<div class="col-3">
 						
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateRested(-1, operative);"><i class="far fa-minus-square fa-fw"></i></span>
-						<h6 ng-bind="operative.rested" class="d-inline"></h6>
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateRested(1, operative);"><i class="far fa-plus-square fa-fw"></i></span>
+						<button type="button" class="kt-dash-step" aria-label="Rested minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateRested(-1, operative);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+						<h6 ng-bind="operative.rested" class="d-inline kt-dash-n"></h6>
+						<button type="button" class="kt-dash-step" aria-label="Rested plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateRested(1, operative);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 					</div>
 				</div>
 			</div>
@@ -2582,7 +2589,7 @@
 			
 			<div ng-if="settings['shownarrative'] == 'y' && (MODE == 'MyRoster' || MODE == 'Roster' || MODE == 'Dashboard')">
 				
-				<div class="row line-top-light m-0 p-0">
+				<div class="row line-top-light m-0 p-0 kt-dash-so">
 					<div class="col-3">
 						<h6 class="d-inline p-0">XP</h6>
 						<em ng-if="operative.xp <= 5">Adept</em>
@@ -2593,18 +2600,18 @@
 					</div>
 					<div class="col-3">
 						
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateXP(-1, operative);"><i class="far fa-minus-square fa-fw"></i></span>
-						<h6 ng-bind="operative.xp" class="d-inline"></h6>
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateXP(1, operative);"><i class="far fa-plus-square fa-fw"></i></span>
+						<button type="button" class="kt-dash-step" aria-label="XP minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateXP(-1, operative);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+						<h6 ng-bind="operative.xp" class="d-inline kt-dash-n"></h6>
+						<button type="button" class="kt-dash-step" aria-label="XP plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateXP(1, operative);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 					</div>
 					<div class="col-3">
 						<h6 class="d-inline p-0">Rested</h6>
 					</div>
 					<div class="col-3">
 						
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateRested(-1, operative);"><i class="far fa-minus-square fa-fw"></i></span>
-						<h6 ng-bind="operative.rested" class="d-inline"></h6>
-						<span ng-if="operative.userid == currentuser.userid" class="pointer small" ng-click="updateRested(1, operative);"><i class="far fa-plus-square fa-fw"></i></span>
+						<button type="button" class="kt-dash-step" aria-label="Rested minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateRested(-1, operative);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+						<h6 ng-bind="operative.rested" class="d-inline kt-dash-n"></h6>
+						<button type="button" class="kt-dash-step" aria-label="Rested plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateRested(1, operative);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 					</div>
 				</div>
 			</div>
