@@ -72,12 +72,13 @@ export default defineConfig({
     'unicorn/prefer-array-flat-map': 'off',
     // fileURLToPath(import.meta.url) does the same
     'unicorn/prefer-import-meta-properties': 'off',
+    // One push for each kind of damage keeps the list readable
+    'unicorn/prefer-single-call': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
     'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
-    'unicorn/prefer-single-call': 'off',
   },
   overrides: [
     {
