@@ -12,6 +12,8 @@ export default defineConfig({
     'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false, properties: false } }],
     // It also reports assertions the types need, as in core/migrations.ts: its own fix does not compile
     'typescript/no-unnecessary-type-assertion': 'off',
+    // For the React Compiler, which this app does not use; the five places are meant
+    'react/set-state-in-effect': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -29,7 +31,6 @@ export default defineConfig({
     'react/no-unescaped-entities': 'off',
     'react/preserve-manual-memoization': 'off',
     'react/purity': 'off',
-    'react/set-state-in-effect': 'off',
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
