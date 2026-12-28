@@ -47,7 +47,7 @@ const PINS: [string, string, string, number][] = [
   ['Genestealer Cults', 'Primus', 'Bonesword', 0],
   ['Grey Knights', 'Brother-Captain', 'Psilencer', 16], ['Grey Knights', 'Terminator Gunner', 'Psilencer', 8], ['Grey Knights', 'Grey Knight Gunner', 'Psilencer', 3], ['Grey Knights', 'Librarian', 'Nemesis Daemon Hammer', 8],
   ['Harlequins', 'Troupe Master', 'Fusion pistol', 10], ['Harlequins', 'Player', 'Fusion pistol', 3],
-  ['Heretic Astartes', 'Exalted Champion', 'Power fist', 12], ['Heretic Astartes', 'Terminator', 'Combi-melta', 9], ['Heretic Astartes', 'Dark Apostle', 'Plasma pistol', 4], ['Heretic Astartes', 'Sorceror in Terminator Armour', 'Power fist', 0],
+  ['Heretic Astartes', 'Exalted Champion', 'Power fist', 12], ['Heretic Astartes', 'Terminator', 'Combi-melta', 9], ['Heretic Astartes', 'Dark Apostle', 'Plasma pistol', 4], ['Heretic Astartes', 'Sorcerer in Terminator Armour', 'Power fist', 0],
   ['Orks', 'Warboss', 'Power Klaw', 13], ['Orks', 'Meganob', 'Power Klaw', 4], ['Orks', 'Painboy', 'Power Klaw', 0], ['Orks', 'Boss Nob (Boyz)', 'Power Klaw', 5], ['Orks', 'Gitzog Wurldkilla', 'Power Klaw', 0],
   ["T'au Empire", 'Commander in XV85 Enforcer Battlesuit', 'Fusion blaster', 20], ["T'au Empire", "XV8 Crisis Battlesuit Shas'ui", 'Fusion blaster', 8],
   ["T'au Empire", 'Commander in XV85 Enforcer Battlesuit', 'Shield Generator', 20], ["T'au Empire", "XV8 Crisis Battlesuit Shas'ui", 'Shield Generator', 10],
