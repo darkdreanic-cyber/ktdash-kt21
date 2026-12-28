@@ -58,7 +58,7 @@ export default defineConfig({
     'unicorn/numeric-separators-style': 'off',
     // The code writes e
     'unicorn/catch-error-name': 'off',
-    // parseInt and Number.parseInt are the same function; isNaN is not, but nothing here hands it text
+    // parseInt and Number.parseInt are the same function
     'unicorn/prefer-number-properties': 'off',
     // A matter of taste
     'unicorn/prefer-string-raw': 'off',
