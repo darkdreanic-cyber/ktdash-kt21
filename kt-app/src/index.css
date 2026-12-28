@@ -1730,6 +1730,145 @@ button.kt-score-open {
   }
 }
 
+/* WP-85a: Home, Factions and the foot line. Sizes by their names (--type-...), and "screen", so that print stays as it is */
+@media screen {
+	/* The head of Home. Its picture and the veil over it stand in Home.tsx */
+	.kt-head {
+		padding-top: 12px;
+	}
+	.kt-head h4 {
+		font-size: var(--type-section);
+	}
+	.kt-head .kt-hero-text {
+		padding: 4px 1rem 12px;
+	}
+	.kt-home h3 {
+		font-size: var(--type-title);
+	}
+	.kt-home h3 > .nav-link {
+		min-height: 3.125rem;
+	}
+	.kt-home .kt-desc {
+		color: var(--white);
+		font-size: var(--type-body);
+	}
+	.kt-home .kt-tiles {
+		column-gap: 8px;
+	}
+	/* Factions: the picture, the bar with the name, three lines of text, the kill teams */
+	.kt-faction > .card-title {
+		margin: 0;
+		font-size: var(--type-title);
+	}
+	.kt-faction > .card-title > a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: max(44px, 2.75rem);
+		padding: 0 12px;
+	}
+	/* No room at its foot: the fourth line would show in it */
+	.kt-lines {
+		padding: 12px 12px 0 !important;
+		overflow: hidden;
+		text-align: left;
+	}
+	/* The text runs on over its empty line, which would take one of the three */
+	.kt-lines.kt-cut {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		white-space: normal;
+	}
+	.kt-lines + .card-footer {
+		margin-top: 12px !important;
+	}
+	button.kt-more {
+		align-self: flex-start;
+		min-height: 2.125rem;
+		padding: 0 12px;
+	}
+	.kt-more, .kt-teams a {
+		text-decoration-color: var(--maincolor) !important; /* Bootstrap's class for the line sets it too */
+		text-underline-offset: 4px;
+	}
+	.kt-faction > .card-footer {
+		padding: 0 12px 4px !important;
+	}
+	/* Two columns, read across. As rows, so that the lines of both meet where a name takes two */
+	.kt-teams {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 16px;
+	}
+	.kt-teams > div {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.kt-teams > div:nth-child(n + 3) {
+		border-top: 1px solid var(--line);
+	}
+	.kt-teams a {
+		display: flex;
+		flex: 1 0 auto;
+		align-items: center;
+		max-width: 100%;
+		min-height: 2.125rem;
+		overflow-wrap: anywhere;
+	}
+	/* The foot line of every page */
+	.kt-footline {
+		text-align: center;
+	}
+	.kt-footline > div {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 24px;
+	}
+}
+/* A finger needs 44px */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.kt-home .line-top-light {
+		padding: 0 !important;
+	}
+	.kt-home .line-top-light:first-child {
+		margin-top: 8px; /* Between the bar My Rosters and the first roster */
+	}
+	.kt-home .line-top-light > a, .kt-home p > a, .kt-footline > div > a {
+		display: inline-flex;
+		align-items: center;
+		max-width: 100%;
+		min-height: max(44px, 2.75rem);
+		overflow-wrap: anywhere;
+	}
+	.kt-home p:has(> a) {
+		padding: 0 !important;
+	}
+	.kt-footline > div > a {
+		gap: .25em;
+		padding: 0;
+	}
+	button.kt-more, .kt-teams a {
+		min-height: max(44px, 2.75rem);
+	}
+	button.kt-more {
+		margin-bottom: 8px; /* The first kill teams stand right under the line */
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-head {
+		background: var(--blackbg) !important;
+	}
+}
+/* On paper the kill teams run down, in as many columns as fit */
+@media print {
+	.kt-teams {
+		column-width: 150px;
+	}
+}
+
 /* Pressed at once: everything that takes a tap shows it while the finger is on it, and fades back in 0.15 s. Buttons and - 2 + have
    theirs above. Last in the file, so that it wins over the chosen chip, tab and edition */
 @media screen and (prefers-reduced-motion: no-preference) {
