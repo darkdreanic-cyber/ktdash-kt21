@@ -14,7 +14,7 @@ import { cleanWeaponRules, convertOcrTeam, levenshtein } from '../scripts/import
 import { uniqueIds } from '../src/core/ids.ts';
 import { migrateMatch, migratePack, migrateRoster, MigrationError } from '../src/core/migrations.ts';
 import { SAMPLE_PACKS } from '../src/data/samples.ts';
-import type { DataPack, Kt18Operative, Kt21Operative, MatchState, Roster } from '../src/core/types.ts';
+import type { DataPack, Kt18Operative, Kt21Operative, Kt24Team, MatchState, Roster } from '../src/core/types.ts';
 
 function zipOf(name: string, content: string): Buffer {
   const data = deflateRawSync(Buffer.from(content));
@@ -154,7 +154,7 @@ test('KTDash 2024: tables become a kill team', () => {
   assert.deepEqual(factions, [{ id: 'F', name: 'Makers', description: 'They make.' }]);
   assert.deepEqual(explained, [{ name: 'Range _', text: 'Range limit.' }], 'each rule once, without those of other editions');
   assert.equal(universalEquipment?.[0].name, 'Rope');
-  const t = teams[0] as import('../src/core/types.ts').Kt24Team;
+  const t = teams[0] as Kt24Team;
   assert.equal(t.name, 'Hands of the Forge');
   assert.deepEqual(t.archetypes, ['Seek & Destroy', 'Recon']);
   assert.deepEqual(t.rules.map((r) => r.name), ['Forge Rule'], 'a shared rule is listed once');
