@@ -50,11 +50,12 @@ export default defineConfig({
     'typescript/array-type': 'off',
     // verbatimModuleSyntax already sees to types, and the code writes them inline
     'import/consistent-type-specifier-style': 'off',
+    // Small helpers stand beside the one place that uses them
+    'unicorn/consistent-function-scoping': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
     'unicorn/catch-error-name': 'off',
-    'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
     'unicorn/numeric-separators-style': 'off',
