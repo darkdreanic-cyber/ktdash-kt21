@@ -119,7 +119,7 @@ Taps the plus of a row three times at one place, measured once, as a finger does
 `--script operatives-box.js` opens the box "Operatives" of a new roster, from `#kt24/rosters` (Kasrkin) or `#kt18/rosters` (Astra Militarum). Add `--size 390x664`, about the height Safari leaves with its bars (an estimate): at 390x844 a fault of WP-83 part b1 did not show for every kill team.
 
 ```text
-npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about nine minutes, and up to seventeen on a busy PC, so run it in the background
+npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about nine minutes, and up to seventeen on a busy PC, plus the group `taps` (about four and a half), so run it in the background
 ```
 It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands, taps).
 
