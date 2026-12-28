@@ -79,6 +79,7 @@ if (what === 'build') {
 if (what === 'sw') console.log('✔ sw.js is up to date: 2 app files, 0 data files, 3 files in all, cache x');
 `;
 const SITE = {
+  '.github/workflows/check.yml': 'steps:\n  - with:\n      node-version: 1\n', // no Node this test can run on
   '.gitignore': 'node_modules/\nkt-app/public/data/\n',
   'CHANGELOG.md': '# Changelog\n\nNewest first.\n\n- **1 May 2026, second release:** Two.\n- **1 May 2026:** One.\n',
   'js/old.js': 'var a = 1;\n',
@@ -279,6 +280,7 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.match(facts.cache, /^ktdash21-[0-9a-f]{12}$/);
     assert.deepEqual({ ...facts, mergeCommit: '', cache: '' }, { id: ID, mode: 'rehearsal', mergeCommit: '', releaseCommit: null, tests: 5, cache: '', files: 3, links: 7, runs: null, left: [] });
     assert.match(r.out, /Without --expect-cache nothing was compared/);
+    assert.match(r.out, /^4\. .*\n {3}ATTENTION: These tests ran on Node [\d.]+, and GitHub's check runs Node 1: /m);
     assert.match(r.out, /^merged as: The package, "in the user's terms" \(WP-90\)\nWith --publish this would be committed as /m);
     assert.match(r.out, /with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026:\*\* A \$new & <better> thing\.\n/);
   });
@@ -846,7 +848,7 @@ describe('the publish script', { concurrency: 10 }, () => {
 
 // ---- The readers of the steps that need GitHub ----
 
-const { cacheName, githubRepo, liveSw, pickRuns, testCount } = await import(new URL('../tools/release/publish.mjs', import.meta.url).href);
+const { cacheName, githubRepo, liveSw, otherNode, pickRuns, testCount } = await import(new URL('../tools/release/publish.mjs', import.meta.url).href);
 
 test('publish script: the address of the live sw.js comes from the address of origin', () => {
   for (const url of ['https://github.com/Some-One/a-site.git', 'https://github.com/Some-One/a-site', 'git@github.com:Some-One/a-site.git']) {
@@ -862,6 +864,15 @@ test('publish script: both runs of this very commit are needed', () => {
   ];
   assert.deepEqual(pickRuns(runs, 'new'), { check: 3, pages: 2 });
   assert.equal(pickRuns(runs.slice(0, 2), 'new'), null);
+});
+
+test('publish script: it says when GitHub tests on another Node than this PC', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/check.yml', import.meta.url), 'utf8');
+  const theirs = yml.match(/node-version: (\d+)\n/)![1]; // no number here: GitHub's Node was changed to something otherNode cannot read
+  assert.equal(otherNode(yml, `${theirs}.1.0`), null);
+  assert.match(otherNode(yml, `${Number(theirs) + 2}.1.0`), new RegExp(`on Node ${Number(theirs) + 2}\\.1\\.0, and GitHub's check runs Node ${theirs}: `));
+  assert.equal(otherNode("  node-version: '26.x'\n", '26.15.1'), null);
+  assert.match(otherNode('', '26.15.1'), /does not name/);
 });
 
 test('publish script: the test count is the last summary, with or without colours, and sw.js gives its cache name', () => {

@@ -27,6 +27,65 @@
 		<link rel="stylesheet" href="css/styles.css">
 		<link rel="stylesheet" href="css/offline.css">
 
+		<!-- Places for a finger on this page only. They go when the page moves into the app -->
+		<style>
+			@media screen {
+				.kt-dash-step {
+					-webkit-appearance: none;
+					appearance: none;
+					min-width: 44px;
+					min-height: max(44px, 2.75rem);
+					padding: 0;
+					border: 0;
+					background: none;
+					color: inherit;
+					font-size: 1.5rem;
+					touch-action: manipulation;
+				}
+				.kt-dash-step:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+				.kt-dash-count, .kt-dash-wounds { display: flex; align-items: center; justify-content: center; }
+				.kt-dash-wounds { justify-content: space-between; }
+				h3.kt-dash-count { padding-left: 0; padding-right: 0; }
+				span.kt-dash-count { display: inline-flex; vertical-align: middle; }
+				.kt-dash-n { min-width: 1em; text-align: center; }
+				.kt-dash-w { padding: 0; }
+				.kt-dash-row > td { vertical-align: middle; }
+				.kt-dash-turn { margin-top: 9px; }
+				.kt-dash-turn > label, .kt-dash-turn .btn { min-height: max(44px, 2.75rem); }
+				.kt-dash-tick { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: max(44px, 2.75rem); margin: 4px 0; }
+				.float-end > .kt-dash-tick { margin-left: 8px; }
+				/* A name and what stands beside it: one row, both centred, and the text below both */
+				.kt-dash-head { display: flex; align-items: center; justify-content: space-between; }
+				.kt-dash-head > * { margin-bottom: 0; }
+				.kt-dash-head > h5:first-child { display: flex !important; align-items: center; }
+			}
+			/* Too narrow for minus, number and plus in one line: the number stands above its two signs */
+			@media screen and (max-width: 374.98px) {
+				.kt-dash-count { flex-wrap: wrap; column-gap: 8px; }
+				.kt-dash-count > .kt-dash-n { order: -1; flex: 0 0 100%; }
+				span.kt-dash-count { width: 96px; }
+			}
+			/* Wounds always on one line: less air in the stats, the number may stand in the empty edge of its signs,
+			   and where the letters still need more room the picture gives it, by just as much as is missing */
+			@media screen {
+				.opinfo h3 td { padding-left: 1px; padding-right: 1px; }
+				.opinfo h3 td.kt-dash-w { padding: 0; }
+				.kt-dash-wounds > .kt-dash-n { margin: 0 -.1em; pointer-events: none; }
+				/* The list view has no picture to give way: the W column takes what the others do not need */
+				.opinfo .col-12 h3 td { width: 13%; }
+				.opinfo .col-12 h3 td:last-child { width: 35%; }
+				.opinfo .col-12 .kt-dash-wounds > .kt-dash-n { margin: 0 -.25em; }
+				/* The sign for injured or dead beside a long name took room from the whole card below it */
+				.opinfo.p-0 { clear: right; }
+				.opinfo > .row.p-0 { flex-wrap: nowrap; }
+				.opinfo > .row > .col-5.h-100 { flex-shrink: 1; }
+				.opinfo > .row > .col-5.h-100 + .col-7 { width: auto; min-width: auto; }
+			}
+			@media print {
+				.kt-dash-step { display: none; }
+			}
+		</style>
+
 		<!-- AngularJS 1.8.3 -->
 		<script src="vendor/angular/angular.min.js"></script>
 		<script src="vendor/angular/angular-sanitize.min.js"></script>
@@ -1226,26 +1285,26 @@
 									</h3>
 								</div>
 								<div class="row">
-									<h3 class="col-4" touch-action="manipulation">
-										<span class="pointer small" ng-click="updateCP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw"></i></span>
+									<h3 class="col-4 kt-dash-count">
+										<button type="button" class="kt-dash-step" aria-label="CP minus" ng-click="updateCP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										<span ng-bind="dashboardroster.CP"></span>
+										<span class="kt-dash-n" ng-bind="dashboardroster.CP"></span>
 										
-										<span class="pointer small" ng-click="updateCP(1, dashboardroster);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="CP plus" ng-click="updateCP(1, dashboardroster);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 									</h3>
-									<h3 class="col-4" touch-action="manipulation">
-										<span class="pointer small" ng-click="updateTP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw"></i></span>
+									<h3 class="col-4 kt-dash-count">
+										<button type="button" class="kt-dash-step" aria-label="Turn minus" ng-click="updateTP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										<span ng-bind="dashboardroster.TP"></span>
+										<span class="kt-dash-n" ng-bind="dashboardroster.TP"></span>
 										
-										<span class="pointer small" ng-click="updateTP(1, dashboardroster);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="Turn plus" ng-click="updateTP(1, dashboardroster);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 									</h3>
-									<h3 class="col-4" touch-action="manipulation">
-										<span class="pointer small" ng-click="updateVP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw"></i></span>
+									<h3 class="col-4 kt-dash-count">
+										<button type="button" class="kt-dash-step" aria-label="VP minus" ng-click="updateVP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										<span ng-bind="dashboardroster.VP"></span>
+										<span class="kt-dash-n" ng-bind="dashboardroster.VP"></span>
 										
-										<span class="pointer small" ng-click="updateVP(1, dashboardroster);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="VP plus" ng-click="updateVP(1, dashboardroster);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 									</h3>
 								</div>
 							</div>
@@ -1256,11 +1315,11 @@
 						<div class="h5 cinzel">
 							{{ RPLabels[dashboardroster.factionid][dashboardroster.killteamid]["Label"] }}
 							&nbsp;&nbsp;&nbsp;&nbsp;
-							<span class="small" ng-click="updateRP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw"></i></span>
+							<span class="kt-dash-count"><button type="button" class="kt-dash-step" aria-label="{{ RPLabels[dashboardroster.factionid][dashboardroster.killteamid]['Label'] }} minus" ng-click="updateRP(-1, dashboardroster);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 							
-							<span ng-bind="dashboardroster.RP"></span>
+							<span class="kt-dash-n" ng-bind="dashboardroster.RP"></span>
 							
-							<span class="small" ng-click="updateRP(1, dashboardroster);"><i class="far fa-plus-square fa-fw"></i></span>
+							<button type="button" class="kt-dash-step" aria-label="{{ RPLabels[dashboardroster.factionid][dashboardroster.killteamid]['Label'] }} plus" ng-click="updateRP(1, dashboardroster);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
 						</div>
 					</div>
 					
@@ -1386,7 +1445,7 @@
 			</h2>
 		</div>
 		
-		<div class="d-flex justify-content-between align-items-center gap-2 px-1" ng-if="MODE == 'Dashboard' && !opIsDead(operative)">
+		<div class="kt-dash-turn d-flex justify-content-between align-items-center gap-2 px-1" ng-if="MODE == 'Dashboard' && !opIsDead(operative)">
 			<label class="pointer d-flex align-items-center gap-2 py-1">
 				<input type="checkbox" class="pointer kt-check" id="chkactivated_{{ operative.rosteropid }}" ng-disabled="currentuser.userid != operative.userid" parse-int ng-true-value="1" ng-false-value="0" ng-model="operative.activated" ng-change="commitRosterOp(operative)" /> Activated
 			</label>
@@ -1469,20 +1528,20 @@
 										W<sup class="text-tiny" ng-if="settings['applyeqmods'] != 'y' && opHasEq(operative, 'OpMod', 'W')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'W')[0].eqname, getOpEq(operative, 'OpMod', 'W')[0].eqdescription);">*</sup>
 									</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td>
 										{{ operative.DF }}
 									</td>
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<ANY ng-if="operative.baseoperative.W != '-'">
-											<span class="pointer float-start" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<ANY class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'">
+											<button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 											
-											{{ operative.curW }}
+											<span class="kt-dash-n">{{ operative.curW }}</span>
 											
-											<span class="pointer float-end" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+											<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 										</ANY>
 										<ANY ng-if="operative.baseoperative.W == '-'">
 										- 
@@ -1504,7 +1563,7 @@
 									<td width="15%">SV</td>
 									<td width="20%">W</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td ng-style="{ color: operative.isinjured && MODE == 'Dashboard' ? 'gainsboro' : '' }" nowrap="true">
 										<span ng-bind-html="operative.M"></span>
 									</td>
@@ -1520,12 +1579,12 @@
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<span class="float-start" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										{{ operative.curW }}
+										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
-										<span class="float-end" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
@@ -1561,17 +1620,17 @@
 										WND<sup class="text-tiny" ng-if="settings['applyeqmods'] != 'y' && opHasEq(operative, 'OpMod', 'W')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'W')[0].eqname, getOpEq(operative, 'OpMod', 'W')[0].eqdescription);">*</sup>
 									</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<ANY ng-if="operative.baseoperative.W != '-'">
-											<span class="pointer float-start" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<ANY class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'">
+											<button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 											
-											{{ operative.curW }}
+											<span class="kt-dash-n">{{ operative.curW }}</span>
 											
-											<span class="pointer float-end" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+											<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 										</ANY>
 										<ANY ng-if="operative.baseoperative.W == '-'">
 										- 
@@ -1591,7 +1650,7 @@
 									<td width="25%">SAV</td>
 									<td width="25%">WND</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td>
 										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operaive, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
 									</td>
@@ -1601,12 +1660,12 @@
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<span class="float-start" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										{{ operative.curW }}
+										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
-										<span class="float-end" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
@@ -1890,9 +1949,8 @@
 									
 									<h3>Strategic Ploys</h3>
 									<ANY ng-repeat="ploy in dashboardroster.killteam.ploys.strat track by $index">
-										<div class="line-top-light">
-	<input type="checkbox" ng-if="MODE == 'Dashboard' && ploy.ploytype == 'S' && ploy.factionid == dashboardroster.factionid && ploy.killteamid == dashboardroster.killteamid" ng-model="ploy.active" ng-change="toggleStratPloy(dashboardroster, ploy, ploy.active)">
-	<h5 class="d-inline">{{ ploy.ployname }}</h5>
+										<div class="line-top-light kt-dash-head">
+	<h5 class="d-inline"><label class="pointer kt-dash-tick"><input type="checkbox" ng-if="MODE == 'Dashboard' && ploy.ploytype == 'S' && ploy.factionid == dashboardroster.factionid && ploy.killteamid == dashboardroster.killteamid" ng-model="ploy.active" ng-change="toggleStratPloy(dashboardroster, ploy, ploy.active)"> {{ ploy.ployname }}</label></h5>
 	
 	<h5 class="d-inline float-end text-end">{{ ploy.CP }} CP&nbsp;&nbsp;</h5>
 </div>
@@ -1924,15 +1982,15 @@
 								</h3>
 								<p class="text-center m-0" ng-if="fill.none(dashboardroster.tacops)">Tick the three you play with.</p>
 								<div ng-repeat="tacop in dashboardroster.tacops track by $index" class="col-12 col-lg-6 col-xl-4" ng-if="tacop.active" ng-true-value="1" ng-false-value="0">
-									<div class="line-top-light">
+									<div class="line-top-light kt-dash-head">
 										<h5 class="d-inline">
-											<input type="checkbox" id="{{ tacop.tacopid }}-active" ng-model="tacop.active" ng-true-value="1" ng-false-value="0" ng-change="activateTacOp(dashboardroster, tacop, tacop.active)" />
+											<label class="pointer kt-dash-tick"><input type="checkbox" id="{{ tacop.tacopid }}-active" aria-label="{{ tacop.title }}" ng-model="tacop.active" ng-true-value="1" ng-false-value="0" ng-change="activateTacOp(dashboardroster, tacop, tacop.active)" /></label>
 											{{ tacop.title }}
 										</h5>
 										<div class="float-end">
-											<input type="checkbox" id="{{ tacop.tacopid }}-VP1" ng-model="tacop.VP1" ng-true-value="1" ng-false-value="0" ng-change="setTacOpScore(dashboardroster, tacop, tacop.VP1, tacop.VP2);" /> VP 1
+											<label class="pointer kt-dash-tick"><input type="checkbox" id="{{ tacop.tacopid }}-VP1" ng-model="tacop.VP1" ng-true-value="1" ng-false-value="0" ng-change="setTacOpScore(dashboardroster, tacop, tacop.VP1, tacop.VP2);" /> VP 1</label>
 											&nbsp;&nbsp;
-											<input type="checkbox" id="{{ tacop.tacopid }}-VP2" ng-model="tacop.VP2" ng-true-value="1" ng-false-value="0" ng-change="setTacOpScore(dashboardroster, tacop, tacop.VP1, tacop.VP2);" /> VP 2
+											<label class="pointer kt-dash-tick"><input type="checkbox" id="{{ tacop.tacopid }}-VP2" ng-model="tacop.VP2" ng-true-value="1" ng-false-value="0" ng-change="setTacOpScore(dashboardroster, tacop, tacop.VP1, tacop.VP2);" /> VP 2</label>
 										</div>
 									</div>
 									<em class="d-inline">{{ tacop.archetype }} {{ tacop.tacopseq }}&nbsp;&nbsp;</em>
@@ -1946,10 +2004,9 @@
 								</h3>
 								<div ng-repeat="tacop in dashboardroster.tacops track by $index" class="col-12 col-lg-6 col-xl-4" ng-if="!tacop.active">
 									
-									<div class="line-top-light">
+									<div class="line-top-light kt-dash-head">
 										<h5 class="d-inline">
-											<input type="checkbox" id="{{ tacop.tacopid }}-active" ng-model="tacop.active" ng-change="activateTacOp(dashboardroster, tacop, tacop.active)" />
-											{{ tacop.title }}
+											<label class="pointer kt-dash-tick"><input type="checkbox" id="{{ tacop.tacopid }}-active" ng-model="tacop.active" ng-change="activateTacOp(dashboardroster, tacop, tacop.active)" /> {{ tacop.title }}</label>
 										</h5>
 										<em class="d-inline float-end text-end">{{ tacop.archetype }} {{ tacop.tacopseq }}&nbsp;&nbsp;</em>
 									</div>
@@ -2128,7 +2185,7 @@
 			</h2>
 		</div>
 		
-		<div class="d-flex justify-content-between align-items-center gap-2 px-1" ng-if="MODE == 'Dashboard' && !opIsDead(operative)">
+		<div class="kt-dash-turn d-flex justify-content-between align-items-center gap-2 px-1" ng-if="MODE == 'Dashboard' && !opIsDead(operative)">
 			<label class="pointer d-flex align-items-center gap-2 py-1">
 				<input type="checkbox" class="pointer kt-check" id="chkactivated_{{ operative.rosteropid }}" ng-disabled="currentuser.userid != operative.userid" parse-int ng-true-value="1" ng-false-value="0" ng-model="operative.activated" ng-change="commitRosterOp(operative)" /> Activated
 			</label>
@@ -2211,20 +2268,20 @@
 										W<sup class="text-tiny" ng-if="settings['applyeqmods'] != 'y' && opHasEq(operative, 'OpMod', 'W')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'W')[0].eqname, getOpEq(operative, 'OpMod', 'W')[0].eqdescription);">*</sup>
 									</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td>
 										{{ operative.DF }}
 									</td>
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<ANY ng-if="operative.baseoperative.W != '-'">
-											<span class="pointer float-start" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<ANY class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'">
+											<button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 											
-											{{ operative.curW }}
+											<span class="kt-dash-n">{{ operative.curW }}</span>
 											
-											<span class="pointer float-end" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+											<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 										</ANY>
 										<ANY ng-if="operative.baseoperative.W == '-'">
 										- 
@@ -2246,7 +2303,7 @@
 									<td width="15%">SV</td>
 									<td width="20%">W</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td ng-style="{ color: operative.isinjured && MODE == 'Dashboard' ? 'gainsboro' : '' }" nowrap="true">
 										<span ng-bind-html="operative.M"></span>
 									</td>
@@ -2262,12 +2319,12 @@
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<span class="float-start" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										{{ operative.curW }}
+										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
-										<span class="float-end" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
@@ -2303,17 +2360,17 @@
 										WND<sup class="text-tiny" ng-if="settings['applyeqmods'] != 'y' && opHasEq(operative, 'OpMod', 'W')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'W')[0].eqname, getOpEq(operative, 'OpMod', 'W')[0].eqdescription);">*</sup>
 									</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<ANY ng-if="operative.baseoperative.W != '-'">
-											<span class="pointer float-start" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<ANY class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'">
+											<button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 											
-											{{ operative.curW }}
+											<span class="kt-dash-n">{{ operative.curW }}</span>
 											
-											<span class="pointer float-end" style="width: 18px; font-size: 0.75em;" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+											<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-if="operative.userid == currentuser.userid" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button>
 										</ANY>
 										<ANY ng-if="operative.baseoperative.W == '-'">
 										- 
@@ -2333,7 +2390,7 @@
 									<td width="25%">SAV</td>
 									<td width="25%">WND</td>
 								</tr>
-								<tr>
+								<tr class="kt-dash-row">
 									<td>
 										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operaive, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
 									</td>
@@ -2343,12 +2400,12 @@
 									<td>
 										&nbsp;{{ operative.SV }}
 									</td>
-									<td ng-if="MODE == 'Dashboard'" touch-action="manipulation">
-										<span class="float-start" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw"></i></span>
+									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
+										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
-										{{ operative.curW }}
+										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
-										<span class="float-end" style="width: 18px; font-size: 0.5em;" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw"></i></span>
+										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
