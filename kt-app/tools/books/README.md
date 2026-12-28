@@ -20,7 +20,11 @@ No text from a book goes into a repository: not in a test, a commit message or a
 | `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56`. Raise `RULE` in it when a change of the reading should make every page be read anew (about 80 minutes). `--recount` reads no page: after a change of `bad_lines` it counts the lines not read again from the stored pages |
 | `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
 | `<py> measure.py rapid-v6 --fresh <seed>` | A new draw of pages no earlier draw had, datacard pages and the rest apart |
-| `<py> selftest.py` | 25 checks in about half a minute, invented text only. Run it after any change here or in `books-env` |
+| `<py> selftest.py` | 30 checks in about a minute, invented text only. Run it after any change here or in `books-env` |
+
+**The exit code of `find.py`:** 0 found, 1 not found, 2 it could not search what was asked, with the reason on stderr. It never passes over a book in silence: one that has no folder, or lacks a page file, stops the run and is named (`read.py` reads what is missing; `--book` searches one other book meanwhile). The name of a copy searches the book it is a copy of, and a folder that `books.json` does not name is named but not searched. In a script of your own, join a book to its folder by `edition` and `book`, never by the PDF's file name.
+
+The update files of Kill Team 2021 are not among these books. A search in their own text can miss a word whose first letter was torn off in the copy (WP-46: the dataslate, PDF page 6).
 
 `read.py` uses two processor cores at low priority, refuses every network connection, and waits before a book while more than 75 per cent of the memory Windows may promise is in use.
 
@@ -206,16 +210,17 @@ Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the
 | In a row | What |
 |:--|:--|
 | `file` | The picture, under `img/portraits/` |
-| `shows` | Every kill team, faction or operative that shows it: edition, id (an operative: `<team>/<operative>`, in KT21 as in `portraitRenames`), the picture it had before (`was`) and that file's sha256. The old file stays |
+| `shows` | Every kill team, faction or operative that shows it: edition, id (an operative: `<team>/<operative>`, in KT21 as in `portraitRenames`), the picture it had before (`was`) and that file's sha256, both `null` where it had none. The old file stays |
 | `number` | Its number on the sheets the owner picked from, or `null` |
 | `book` | The download, book or magazine issue, as the credits name it; a list when there are several |
+| `painter` | Only where a book names who painted the model: the credits name them too |
 | `source`, `sourceSha256` | The pulled picture, under `books-pictures/` (`KTDASH_BOOKS_PICTURES` moves it). Its name is the PDF page and the picture's number |
 | `turn` | Only in a row whose photograph was straightened: degrees clockwise, before the cut |
 | `frame`, `quality`, `sha256` | How it was cut and saved, and the result |
 | `kind` | Only `"whole"`: `source` is a finished picture (a PNG in RGB) that the owner has seen. It is saved as JPEG at its own size: no `frame`, no `turn` |
-| `from` | Only in a `whole` row: the issue or book, PDF page and picture number the finished picture was made from (`null` where there is no number); a list when there are several |
+| `from` | In a `whole` row, and in a frame row whose source was joined from several pictures: the issue or book, PDF page and picture number it was made from (`null` where there is no number); a list when there are several |
 | `also` | Only in a `whole` row: a picture of the site that a part of it comes from |
-| `note` | Only in a `whole` row: what was done to the photograph besides the new ground |
+| `note` | In the same rows: what was done to the photograph besides the new ground |
 
 ## Magazines: `magazines.py`
 
