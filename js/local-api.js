@@ -1355,8 +1355,8 @@
 						'.kt-part, .kt-part .twocols, .kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ' +
 						'.kt-one { page-break-inside: avoid; break-inside: avoid; } ' +
 						'.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5, .kt-op h6 { page-break-after: avoid; break-after: avoid; } ' +
-						'.kt-part tr { page-break-inside: avoid; break-inside: avoid; } ' +
-						'.kt-part tr:has(> th) { page-break-after: avoid; break-after: avoid; } }');
+						'.kt-part tr, .kt-op tr { page-break-inside: avoid; break-inside: avoid; } ' +
+						'.kt-part tr:has(> th), .kt-op tr:has(> th) { page-break-after: avoid; break-after: avoid; } }');
 				}
 				expr += 'printcols = ' + cols + '; ';
 			}
