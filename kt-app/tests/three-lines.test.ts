@@ -38,23 +38,36 @@ test('the rules of the list reach no other page', () => {
   assert.doesNotMatch(mine, /transform|filter|will-change/, 'the part of the list that lies over the page would shrink to the list');
 });
 
-/** js/offline-boot.js on a page with the list: the bar and the button take real events, `at` moves the clock. */
+/** js/offline-boot.js on a page with the list: the bar, the list and the button take real events, `clock` says when each was. */
 function page(classes: string) {
   const clock = { now: 1000 };
   const focused: string[] = [];
   const entry = {};
   const set: Record<string, string> = {};
-  const bar = Object.assign(new EventTarget(), { offsetHeight: 66, style: { setProperty: (k: string, v: string) => { set[k] = v; } }, querySelector: () => ({ focus: () => focused.push('button') }) });
-  const list = { classList: { contains: (c: string) => classes.split(' ').includes(c) }, parentNode: bar, contains: (n: unknown) => n === entry };
+  const bar = Object.assign(new EventTarget(), { offsetHeight: 66, style: { setProperty: (k: string, v: string) => { set[k] = v; } }, querySelector: () => ({ focus: () => focused.push('button'), contains: (n: unknown) => n === window }) });
+  const list = Object.assign(new EventTarget(), {
+    classList: { contains: (c: string) => classes.split(' ').includes(c) }, parentNode: bar, contains: (n: unknown) => n === entry,
+    getBoundingClientRect: () => ({ left: 100, right: 320, top: 50, bottom: 400 }),
+  });
   const window = new EventTarget();
   const noop = () => { /* not used */ };
   const document = { readyState: 'complete', activeElement: undefined as unknown, getElementById: (id: string) => (id === 'navbarNav' ? list : null), addEventListener: noop, body: {} };
   vm.runInNewContext(read('js/offline-boot.js'), {
     window, document, angular: { module: noop }, KTLocal: { installAngular: noop, ready: { then: noop } }, location: { protocol: 'file:' }, navigator: {},
-    Date: { now: () => clock.now },
   });
-  const fire = (name: string, more = {}) => { const e = Object.assign(new Event(`${name}.bs.dropdown`, { cancelable: true, bubbles: true }), more); bar.dispatchEvent(e); return !e.defaultPrevented; };
-  return { clock, bar, set, window, document, entry, focused, fire };
+  const at = (e: Event) => Object.defineProperty(e, 'timeStamp', { value: clock.now });
+  const fire = (name: string, more = {}) => { const e = at(Object.assign(new Event(`${name}.bs.dropdown`, { cancelable: true, bubbles: true }), more)); bar.dispatchEvent(e); return !e.defaultPrevented; };
+  // A click on the list, by default a finger's on its first entry. True when it goes on: to the entry, and to Bootstrap, which closes the list
+  const tap = (more = {}) => {
+    let stopped = false;
+    const e = at(Object.assign(new Event('click', { cancelable: true }), { detail: 1, clientX: 200, clientY: 75, stopPropagation: () => { stopped = true; } }, more));
+    list.dispatchEvent(e);
+    assert.equal(stopped, e.defaultPrevented, 'a refused tap neither leads on nor closes the list');
+    return !e.defaultPrevented;
+  };
+  // A finger's tap on the three lines, as the window hears it before Bootstrap does
+  const press = () => { window.dispatchEvent(at(new Event('click'))); };
+  return { clock, bar, set, window, document, entry, focused, fire, tap, press };
 }
 
 test('the list: a trembling second tap leaves it open, a tap on an entry closes it at once', () => {
@@ -94,6 +107,46 @@ test('the list: knows the height of the bar, and gives the focus back to the but
   p.document.activeElement = {}; // Tab went on, past the list
   p.fire('hide'); p.fire('hidden');
   assert.deepEqual(p.focused, ['button']);
+});
+
+test('the list: a trembling second tap that falls on it chooses nothing, a meant one does', () => {
+  const p = page('dropdown-menu');
+  p.fire('show'); p.fire('shown');
+  p.clock.now += 100;
+  assert.equal(p.tap(), false, '0.1 s after it opened');
+  p.clock.now += 340;
+  assert.equal(p.tap(), false, '0.34 s after the refused one: the wait started anew');
+  p.clock.now += 370;
+  assert.equal(p.tap(), true, 'a meant tap');
+});
+
+test('the list: a key, and a tap beside it, are heard at once', () => {
+  const p = page('dropdown-menu');
+  p.fire('show'); p.fire('shown');
+  p.clock.now += 50;
+  assert.equal(p.tap({ detail: 0 }), true, 'Enter on an entry');
+  assert.equal(p.tap({ clientX: 20 }), true, 'left of the list');
+  assert.equal(p.tap({ clientY: 500 }), true, 'under the list');
+});
+
+test('the list: the wait counts from the finger on the three lines, not from when a slow page drew the list', () => {
+  const p = page('dropdown-menu');
+  const open = () => { p.press(); p.clock.now += 120; p.fire('show'); p.fire('shown'); p.clock.now -= 120; };
+  open();
+  p.clock.now += 340;
+  assert.equal(p.tap(), false, '0.34 s after the finger');
+  p.clock.now += 1000;
+  open();
+  p.clock.now += 370;
+  assert.equal(p.tap(), true, '0.37 s after the finger, 0.25 s after the list came');
+  p.clock.now += 1000;
+  assert.equal(p.fire('hide'), true, 'Escape later: the tap on the three lines is not counted a second time');
+  p.clock.now += 1000;
+  open();
+  p.clock.now += 300;
+  p.press(); // the second tap on the button, heard 0.2 s later
+  p.clock.now += 200;
+  assert.equal(p.fire('hide'), false, 'it was made 0.3 s after the first');
 });
 
 test('a page with the row is left alone', () => {

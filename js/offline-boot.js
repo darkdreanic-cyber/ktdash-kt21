@@ -323,22 +323,42 @@
 		if (!list || !list.classList.contains('dropdown-menu')) return; // every other page
 		var bar = list.parentNode;
 		var button = bar.querySelector('.navbar-toggler');
-		var opened = 0;
+		var opened = 0; // when the finger opened the list, or made the tap refused last
+		var pressed = 0; // when the finger tapped the three lines, until the list has answered
 		var inList = false;
+		// A trembling hand, as in the app (kt-app/src/ui/steady.ts): a tap within 0.35 s does nothing and starts the time
+		// anew. The finger's time counts, not the page's, which on a slow phone hears a tap late. Bootstrap's events do
+		// not carry it: it is noted before Bootstrap hears the tap. A key that sends no click leaves the event's own
+		window.addEventListener('click', function (e) { if (button.contains(e.target)) pressed = e.timeStamp; }, true);
+		function when(e) {
+			var at = pressed || e.timeStamp;
+			pressed = 0;
+			return at;
+		}
+		function tooSoon(e, at) {
+			if (at - opened >= 350) return false;
+			opened = Math.max(opened, at);
+			e.preventDefault();
+			return true;
+		}
 		function measure() {
 			bar.style.setProperty('--kt-bar', bar.offsetHeight + 'px');
 		}
 		window.addEventListener('resize', measure);
 		bar.addEventListener('show.bs.dropdown', measure);
-		bar.addEventListener('shown.bs.dropdown', function () { opened = Date.now(); });
+		// An iPhone shows an entry as pressed (:active) only where something listens for the finger
+		list.addEventListener('touchstart', function () {}, { passive: true });
+		bar.addEventListener('shown.bs.dropdown', function (e) { opened = when(e); });
+		// A tap on the list that soon chooses nothing, and Bootstrap does not hear it. Not a key (it has no detail), nor
+		// a tap beside the list, on what covers the page
+		list.addEventListener('click', function (e) {
+			var box = list.getBoundingClientRect();
+			var on = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+			if (e.detail && on && tooSoon(e, e.timeStamp)) e.stopPropagation();
+		}, true);
 		bar.addEventListener('hide.bs.dropdown', function (e) {
-			// A trembling second tap on the button, and each one after it: the wait starts anew with every refused tap.
-			// A tap elsewhere comes with its clickEvent
-			if (!e.clickEvent && Date.now() - opened < 350) {
-				opened = Date.now();
-				e.preventDefault();
-				return;
-			}
+			// A second tap on the button. A tap elsewhere comes with its clickEvent
+			if (!e.clickEvent && tooSoon(e, when(e))) return;
 			inList = list.contains(document.activeElement);
 		});
 		// The focus would be lost with the entry it was on
