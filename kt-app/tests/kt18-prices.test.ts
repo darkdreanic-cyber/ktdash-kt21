@@ -47,10 +47,10 @@ const PINS: [string, string, string, number][] = [
   ['Genestealer Cults', 'Primus', 'Bonesword', 0],
   ['Grey Knights', 'Brother-Captain', 'Psilencer', 16], ['Grey Knights', 'Terminator Gunner', 'Psilencer', 8], ['Grey Knights', 'Grey Knight Gunner', 'Psilencer', 3], ['Grey Knights', 'Librarian', 'Nemesis Daemon Hammer', 8],
   ['Harlequins', 'Troupe Master', 'Fusion pistol', 10], ['Harlequins', 'Player', 'Fusion pistol', 3],
-  ['Heretic Astartes', 'Exalted Champion', 'Power fist', 12], ['Heretic Astartes', 'Terminator', 'Combi-melta', 9], ['Heretic Astartes', 'Dark Apostle', 'Plasma pistol', 4], ['Heretic Astartes', 'Sorceror in Terminator Armour', 'Power fist', 0],
+  ['Heretic Astartes', 'Exalted Champion', 'Power fist', 12], ['Heretic Astartes', 'Terminator', 'Combi-melta', 9], ['Heretic Astartes', 'Dark Apostle', 'Plasma pistol', 4], ['Heretic Astartes', 'Sorcerer in Terminator Armour', 'Power fist', 0],
   ['Orks', 'Warboss', 'Power Klaw', 13], ['Orks', 'Meganob', 'Power Klaw', 4], ['Orks', 'Painboy', 'Power Klaw', 0], ['Orks', 'Boss Nob (Boyz)', 'Power Klaw', 5], ['Orks', 'Gitzog Wurldkilla', 'Power Klaw', 0],
   ["T'au Empire", 'Commander in XV85 Enforcer Battlesuit', 'Fusion blaster', 20], ["T'au Empire", "XV8 Crisis Battlesuit Shas'ui", 'Fusion blaster', 8],
-  ["T'au Empire", 'Commander in XV85 Enforcer Battlesuit', 'Shield Generator', 20], ["T'au Empire", "XV8 Crisis Battlesuit Shas'ui", 'Shield Generator', 10],
+  ["T'au Empire", 'Commander in XV85 Enforcer Battlesuit', 'Shield generator (battlesuits)', 20], ["T'au Empire", "XV8 Crisis Battlesuit Shas'ui", 'Shield generator (battlesuits)', 10],
   ['Thousand Sons', 'Exalted Sorcerer', 'Warpflame pistol', 7], ['Thousand Sons', 'Scarab Occult Gunner', 'Soulreaper Cannon', 3],
   ['Tyranids', 'Tyranid Prime', 'Toxin Sacs', 8], ['Tyranids', 'Termagant', 'Toxin Sacs', 1], ['Tyranids', 'Ravener', 'Rending claws', 1], ['Tyranids', 'Tyrant Guard', 'Rending claws', 0],
 ];
@@ -81,7 +81,7 @@ test('KT18: only a price that differs from the usual one is kept with the model'
   }
   assert.equal(n, 11);
   const { team } = model("T'au Empire", 'Commander in XV85 Enforcer Battlesuit');
-  assert.deepEqual(kt18OwnPrices(team, team.equipment.find((e) => e.name === 'Shield Generator')!), [{ name: 'Commander in XV85 Enforcer Battlesuit', cost: 20 }]);
+  assert.deepEqual(kt18OwnPrices(team, team.equipment.find((e) => e.name === 'Shield generator (battlesuits)')!), [{ name: 'Commander in XV85 Enforcer Battlesuit', cost: 20 }]);
 });
 
 test('KT18: a roster saved with the old prices opens as it was, shows the new points, and says when it is over its limit', () => {
@@ -91,7 +91,7 @@ test('KT18: a roster saved with the old prices opens as it was, shows the new po
   const stored = {
     id: 'r1', edition: 'kt18', schemaVersion: 1, name: 'Hunters', packId: 'kt18-battlescribe', teamId: team.id, equipmentIds: [], settings: { pointsLimit: 100 },
     createdAt: '2026-12-20T10:00:00.000Z', updatedAt: '2026-12-20T10:00:00.000Z',
-    operatives: [{ uid: 'op1', typeId: op.id, name: 'Shas', weaponIds: [id('Burst cannon'), id('Missile pod')], equipmentIds: [id('Shield Generator')] }],
+    operatives: [{ uid: 'op1', typeId: op.id, name: 'Shas', weaponIds: [id('Burst cannon'), id('Missile pod')], equipmentIds: [id('Shield generator (battlesuits)')] }],
   } as unknown as Roster;
   const before = structuredClone(stored);
   const opened = migrateRoster(stored);

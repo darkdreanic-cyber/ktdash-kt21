@@ -76,13 +76,18 @@ test('the app\'s card: its abilities, and only they, ask for a drawing, and only
   assert.equal(count(src, 'body={ruleBody(r.text, drawing?.(r.id))}'), 1);
 });
 
-test('the old pages: KTDrawings gives the drawing of a rule, and nothing for anything else', () => {
+/** KTDrawings.of of js/app.js, in a page of its own that has loaded these files, in this order, and no other */
+function drawingsWith(...files: string[]) {
   const chain: unknown = new Proxy(function () { /* any call */ }, { get: () => chain, apply: () => chain });
   const page: Raw = { angular: { module: () => chain }, $: chain, navigator: {}, document: { addEventListener: () => {} } };
   page.window = page;
   vm.createContext(page);
-  for (const f of ['data/kt21-drawings.js', 'js/app.js']) new vm.Script(read(f), { filename: f }).runInContext(page);
-  const of = (ab?: Raw) => page.KTDrawings.of(ab) as string;
+  for (const f of files) new vm.Script(read(f), { filename: f }).runInContext(page);
+  return (ab?: Raw) => page.KTDrawings.of(ab) as string;
+}
+
+test('the old pages: KTDrawings gives the drawing of a rule, and nothing for anything else', () => {
+  const of = drawingsWith('data/kt21-drawings.js', 'js/app.js');
   for (const r of rules) assert.equal(of(r.ab), list.drawings[list.rules[r.key]] ?? '', `${r.key} on ${r.card}`);
   for (const ab of [undefined, {}, { title: '[SP] A ploy', description: '' }]) assert.equal(of(ab), '');
   // The way from the tap to the box, which no test here can run: the third value is kept, the pages can ask for a drawing, and SVG is let through
@@ -90,8 +95,10 @@ test('the old pages: KTDrawings gives the drawing of a rule, and nothing for any
   assert.equal(count(read('js/app.js'), '"text": message,\n\t\t\t\t\t"drawing": drawing\n'), 1);
   assert.equal(count(read('js/app.js'), '\n\t\t\t$scope.drawingOf = KTDrawings.of;'), 1);
   assert.equal(count(read('js/local-api.js'), '\n\t\t\t$sanitizeProvider.enableSvg(true);'), 1);
-  delete page.KT21DRAWINGS;
-  assert.equal(of(rules.find((r) => list.rules[r.key])!.ab), '', 'a page without the file draws nothing');
+  // A page that never had the file. Never `delete page.X` for this: what a page's own script wrote on `window` stays there on Node 22 and 24 (WP-104)
+  const drawn = rules.find((r) => list.rules[r.key])!;
+  assert.equal(drawingsWith('js/app.js')(drawn.ab), '', 'a page without the file draws nothing');
+  assert.equal(drawingsWith('js/app.js', 'data/kt21-drawings.js')(drawn.ab), list.drawings[list.rules[drawn.key]], 'the list is looked up when the rule is shown, not when js/app.js is loaded');
 });
 
 test('the old pages: each page that shows a rule loads the file and has a place for the drawing', () => {

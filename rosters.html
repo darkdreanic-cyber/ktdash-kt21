@@ -269,6 +269,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
+				<p class="oswald m-0 p-1">Pick the kill team whose models you have. <span ng-class="{invisible: !newroster.fill}">It comes filled in.</span></p>
 				<h5 class="oswald mt-2 mb-1">Faction</h5>
 				<select class="form-select oswald" ng-model="newroster.faction">
 					<option ng-repeat="faction in factions" ng-value="faction">
@@ -934,9 +935,9 @@
 		<!-- Show this player's rosters -->
 		<div class="m-0 p-0 ng-cloak" ng-hide="loading">
 			<div ng-if="myRosters.length < 1" class="m-0 p-2">
-				You don't have any rosters yet.
-				Build a <a href="#" ng-click="initNewRoster();">new roster</a>
-				or <a href="#" ng-click="ui.importRosterFile();">import a roster file</a>.
+				You have no roster yet. A roster is your saved list of operatives. For each battle you pick your kill team from it.
+				<a href="#" ng-click="initNewRoster();">Build one</a>, or start from a ready-made one.
+				You can also <a href="#" ng-click="ui.importRosterFile();">import a roster file</a>.
 				<br/>
 			</div>
 

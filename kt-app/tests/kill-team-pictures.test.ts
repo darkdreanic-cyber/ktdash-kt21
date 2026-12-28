@@ -13,9 +13,9 @@ import { browser, read, visit } from './fixtures/old-pages.ts';
 
 type Edition = 'kt18' | 'kt21' | 'kt24';
 interface Row {
-  file: string; shows: { edition: Edition; id: string; was: string; wasSha256: string }[]; number: string | null; book: string | string[];
+  file: string; shows: { edition: Edition; id: string; was: string | null; wasSha256: string | null }[]; number: string | null; book: string | string[];
   source: string; sourceSha256: string; quality: number; sha256: string;
-  frame?: number[]; kind?: 'whole'; also?: string; note?: string;
+  frame?: number[]; kind?: 'whole'; also?: string; painter?: string; note?: string;
 }
 
 const PICTURES = JSON.parse(read('kt-app/tests/fixtures/kill-team-pictures.json')) as Record<Edition, Record<string, string>>;
@@ -41,6 +41,25 @@ const OPERATIVES: Record<string, string[]> = {
   'MINIS/operatives/atsumo-twinflame.jpg': ['kt18 tau-empire/b632-d7b8-09f0-da99', 'kt18 tau-empire/ffb5-d906-9b6e-d51c'],
   'BOOKS/tau-empire/mv1-gun-drone.jpg': ['kt21 TAU/HC/DRN/MV1', 'kt21 TAU/PF/PF/MV1', 'kt24 TAU-PF/TAU-PF-MV1'],
   'MINIS/operatives/marker-drone.jpg': ['kt18 tau-empire/0cfa-c4d3-6e31-166a', 'kt21 TAU/HC/DRN/MV7', 'kt21 TAU/PF/PF/MV7', 'kt24 TAU-PF/TAU-PF-MV7'],
+  'MINIS/operatives/privateer-support-assets.jpg': ['kt21 IMP/ESS/ESS/PSA'],
+  'MINIS/operatives/deathwatch-sergeant.jpg': ['kt18 deathwatch/3a43-b32d-507b-c8d3', 'kt21 IMP/SM/DW/SGT'],
+  'MINIS/operatives/deathwatch-warrior.jpg': ['kt18 deathwatch/bdd0-e085-dacc-1f66', 'kt21 IMP/SM/DW/WAR'],
+  'MINIS/operatives/deathwatch-fighter.jpg': ['kt21 IMP/SM/DW/FTR'],
+  'MINIS/operatives/deathwatch-gunner.jpg': ['kt21 IMP/SM/DW/GNR'],
+  'MINIS/operatives/deathwatch-heavy-gunner.jpg': ['kt18 deathwatch/c95f-1eae-da79-71af', 'kt21 IMP/SM/DW/HGNR'],
+  'MINIS/operatives/deathwatch-veteran-gunner.jpg': ['kt18 deathwatch/fe35-3207-26cd-c3ce'],
+  'MINIS/operatives/deathwatch-company-veteran.jpg': ['kt18 deathwatch/50e6-375c-f7a3-2a9d'],
+  'MINIS/operatives/deathwatch-veteran-sergeant.jpg': ['kt18 deathwatch/e868-203a-914d-e11d'],
+  'MINIS/operatives/black-shield.jpg': ['kt18 deathwatch/7bf0-9686-9554-6193'],
+  'MINIS/operatives/gretchin.jpg': ['kt18 orks/92c6-fec5-4112-23bf', 'kt21 ORK/GSK/BOY/GRE'],
+  'MINIS/operatives/plaguebearer-icon-bearer.jpg': ['kt18 chaos-daemons/f894-4ee0-0fe8-c2e1', 'kt21 CHAOS/DAEM/PB/IB'],
+  'MINIS/operatives/acolyte-gunner.jpg': ['kt21 TYR/BC/AH/GNR'],
+  'MINIS/operatives/metamorph-fighter.jpg': ['kt21 TYR/BC/HM/FTR'],
+  'MINIS/operatives/metamorph-leader.jpg': ['kt21 TYR/BC/HM/LDR'],
+  'MINIS/operatives/tyranid-warrior-leader.jpg': ['kt21 TYR/HF/TW/LDR'],
+  'MINIS/operatives/exalted-champion.jpg': ['kt18 heretic-astartes/84a8-bc92-4068-06ac'],
+  'MINIS/operatives/royal-warden.jpg': ['kt18 necrons/eff7-c84a-1e7e-ff51'],
+  'MINIS/operatives/immortal-leader.jpg': ['kt21 NEC/TW/IMM/LDR'],
 };
 /** What the operatives showed whose photograph was on the site already: they have no row in the table that would hold it. */
 const WAS = [
@@ -48,7 +67,7 @@ const WAS = [
   ['MINIS/xv26-stealth-battlesuits/mv15-gun-drone.jpg', '55f73494aede2e8d4064334e9dc1586cad467db269674bfc28766972269b9422'],
 ];
 /** `importedAt` in data/index.json before the pictures changed: a device with these packs has the old pictures. */
-const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T19:23:20.035Z', 'kt24-ktdash': '2026-12-26T08:42:19.882Z' };
+const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-27T22:28:51.899Z', 'kt24-ktdash': '2026-12-26T08:42:19.882Z' };
 
 const bytes = (p: string) => readFileSync(new URL(`../../img/portraits/${p}`, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(bytes(p)).digest('hex');
@@ -104,7 +123,7 @@ test('kill team pictures: every operative\'s picture', () => {
   const now = Object.fromEntries((['kt18', 'kt21', 'kt24'] as const).flatMap((e) => operatives(e).map(([id, p]) => [`${e} ${id}`, p])));
   const list = readPictures();
   const local = visit(browser()).KTLocal as unknown as { opDefaultPortraitUrl(op: Record<string, string>): string };
-  assert.equal(Object.values(OPERATIVES).flat().length, 33);
+  assert.equal(Object.values(OPERATIVES).flat().length, 57);
   for (const [file, cards] of Object.entries(OPERATIVES)) {
     for (const card of cards) {
       assert.equal(now[card], file, card);
@@ -149,7 +168,12 @@ test('kill team pictures: the table and the folder', () => {
 });
 
 test('kill team pictures: the way back stays', () => {
-  for (const s of ALL.flatMap((r) => r.shows)) assert.equal(sha(s.was), s.wasSha256, `${s.edition} ${s.id}: ${s.was}`);
+  const none: string[] = [];
+  for (const s of ALL.flatMap((r) => r.shows)) {
+    if (s.was === null) none.push(`${s.edition} ${s.id}`);
+    else assert.equal(sha(s.was), s.wasSha256, `${s.edition} ${s.id}: ${s.was}`);
+  }
+  assert.deepEqual(none, ['kt21 IMP/ESS/ESS/PSA'], 'the cards that had no picture');
 });
 
 test('kill team pictures: devices fetch the packs again', () => {
@@ -161,22 +185,30 @@ test('kill team pictures: devices fetch the packs again', () => {
   }
 });
 
+/** One title, several numbers: "White Dwarf 341, 361 and 393" becomes "White Dwarf 341; White Dwarf 361; White Dwarf 393" */
+const spelled = (said: string) => said.replace(/(White Dwarf|Warhammer Visions) (\d+(?:, \d+)*(?: and \d+)?)/g, (_, title: string, numbers: string) => numbers.split(/, | and /).map((n) => `${title} ${n}`).join('; '));
+/** A book by its whole name: "White Dwarf 41" is not named by "White Dwarf 412". */
+const names = (said: string, book: string) => new RegExp(`${book.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`).test(spelled(said));
+
 test('kill team pictures: the credits name every book', () => {
   for (const f of ['about.html', 'kt-app/src/ui/screens/Settings.tsx']) {
     const said = /Photos of kill teams, in all editions[^.]*\./.exec(read(f).replace(/\s+/g, ' '))?.[0];
     assert.ok(said, `${f}: no sentence on the photos of kill teams`);
-    for (const book of new Set(ROWS.flatMap((r) => r.book))) assert.ok(said.includes(book), `${f}: ${book}`);
+    for (const book of new Set(ROWS.flatMap((r) => r.book))) assert.ok(names(said, book), `${f}: ${book}`);
   }
 });
 
 test('kill team pictures: the credits name every source of the single operatives', () => {
   const books = new Set(ALL.filter((r) => r.file.startsWith(SINGLE)).flatMap((r) => r.book));
+  const painters = new Set(ALL.flatMap((r) => r.painter ?? []));
   assert.ok(books.size > 5, 'the table names books');
+  assert.ok(painters.size > 1, 'the table names painters');
   for (const f of ['about.html', 'kt-app/src/ui/screens/Settings.tsx', 'README.md']) {
     const said = /Photos of single operatives.*?already on this site\)\./.exec(read(f).replace(/\s+/g, ' '))?.[0];
     assert.ok(said, `${f}: nothing on the photos of single operatives`);
-    // One title, several numbers: "White Dwarf 341, 361 and 393" becomes "White Dwarf 341; White Dwarf 361; White Dwarf 393"
-    const each = said.replace(/(White Dwarf|Warhammer Visions) (\d+(?:, \d+)*(?: and \d+)?)/g, (_, title: string, numbers: string) => numbers.split(/, | and /).map((n) => `${title} ${n}`).join('; '));
-    for (const book of books) assert.ok(new RegExp(`${book.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`).test(each), `${f}: ${book}`);
+    // The sentence on the painters names two books again: the list of the sources must name them itself
+    const sources = said.replace(/[^.]*\bpainted by\b[^.]*\./, '');
+    for (const book of books) assert.ok(names(sources, book), `${f}: ${book}`);
+    for (const painter of painters) assert.ok(said.includes(painter), `${f}: ${painter}`);
   }
 });
