@@ -294,7 +294,7 @@ class Browser {
       const near = () => [...this.pages].filter((p) => p.context === browserContextId);
       this.#sessions.set(sessionId, (m, p) => {
         if (m === 'Network.requestWillBeSent') this.leaves(p.request.url, targetInfo.url);
-        if (m === 'Fetch.requestPaused') (near().find((q) => q.rules.some((r) => r.matches(p.request.url))) ?? near()[0])?.paused(p, send) ?? send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
+        if (m === 'Fetch.requestPaused') void ((near().find((q) => q.rules.some((r) => r.matches(p.request.url))) ?? near()[0])?.paused(p, send) ?? send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {}));
         if (m === 'Runtime.exceptionThrown' || (m === 'Runtime.consoleAPICalled' && p.type === 'error')) for (const q of near()) q.workerErrors.push(sentence(m, p));
       });
       this.workers.set(sessionId, { send, context: browserContextId });

@@ -74,7 +74,7 @@ export function swap(folder, port) {
   return new Promise((done, no) => {
     const pipe = connect(wire(port), () => pipe.write(`${JSON.stringify({ folder: root })}\n`));
     pipe.on('error', () => no(new Error(`No server of this toolkit is on port ${port}`)));
-    pipe.on('data', (data) => { const answer = JSON.parse(data); pipe.destroy(); answer.error ? no(new Error(answer.error)) : done(answer); });
+    pipe.on('data', (data) => { const answer = JSON.parse(data); pipe.destroy(); if (answer.error) no(new Error(answer.error)); else done(answer); });
   });
 }
 

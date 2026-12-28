@@ -79,7 +79,8 @@ function startLooker() {
     me.waiting = undefined;
     me.text = '';
     for (const part of parts) part.unref();
-    if (waiting) error ? waiting.no(error) : waiting.done(text);
+    if (waiting && error) waiting.no(error);
+    else if (waiting) waiting.done(text);
   };
   child.stdout.setEncoding('utf8').on('data', (more) => { me.text += more; if (/(^|\n)(done|failed)\t[^\n]*\n$/.test(me.text.slice(-500))) settle(); });
   for (const part of parts) part.on('error', settle);

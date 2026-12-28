@@ -13,7 +13,6 @@ export default defineConfig({
     'import/consistent-type-specifier-style': 'off',
     'no-control-regex': 'off',
     'no-regex-spaces': 'off',
-    'no-unused-expressions': 'off',
     'no-useless-assignment': 'off',
     'no-useless-escape': 'off',
     'object-shorthand': 'off',
