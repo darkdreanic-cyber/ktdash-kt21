@@ -35,7 +35,6 @@ export default defineConfig({
     'react/purity': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/array-type': 'off',
-    'typescript/no-explicit-any': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
@@ -88,6 +87,13 @@ export default defineConfig({
       files: ['tests/**'],
       rules: {
         'typescript/no-misused-spread': 'off',
+      },
+    },
+    {
+      // The old site's data file has no types: these two files are where it gets them
+      files: ['src/data/ktdash21.ts', 'scripts/import/maps.ts'],
+      rules: {
+        'typescript/no-explicit-any': 'off',
       },
     },
   ],
