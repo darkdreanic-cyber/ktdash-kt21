@@ -1871,7 +1871,7 @@ button.kt-score-open {
 	.kt-pictured .card-title :is(.kt-name > span, .small)::before {
 		content: '';
 		position: absolute;
-		inset: 0;
+		inset: -1px; /* The seam to the shadow, half a point of light, lies outside the letters */
 		z-index: -1;
 		background: rgba(10, 10, 11, .8);
 		box-shadow: 0 0 7px 4px rgba(10, 10, 11, .8); /* Ends above the band */
@@ -2100,9 +2100,15 @@ button.kt-score-open {
 	.kt-weapons:has(label) {
 		--tick: 21px;
 	}
+	.kt-weapons td:first-child:has(> label) {
+		text-indent: 0;
+	}
 	.kt-weapons td:first-child > label {
 		display: inline-block;
-		max-width: 100%;
+		max-width: calc(100% + var(--tick) + var(--lead));
+		margin: 0 15px 0 calc(0px - var(--tick) - var(--lead));
+		padding-left: calc(var(--tick) + var(--lead));
+		text-indent: calc(0px - var(--tick) - var(--lead));
 	}
 	.kt-weapons label > input {
 		margin: 0 calc(var(--tick) - 13px - .25em) 0 0;
@@ -2110,8 +2116,6 @@ button.kt-score-open {
 	.kt-weapons label ~ em {
 		display: inline-block;
 		max-width: 100%;
-		margin-left: 12px;
-		text-indent: 0;
 	}
 
 	/* Abilities, unique actions and the like: the heading in a column of its own, all names beside it, on as many lines as they need. Where the card is
@@ -2212,6 +2216,13 @@ button.kt-score-open {
 		margin-bottom: -10.5px;
 		padding: 18px 0 10.5px;
 	}
+	/* 8px to "Show all" above the first line, and to the names under the last */
+	.kt-weapons thead:has(button) th {
+		padding-bottom: 15px;
+	}
+	.opcard .kt-weapons {
+		margin-bottom: 4px;
+	}
 	/* Its place never reaches over a tick */
 	.kt-weapons td:first-child > label ~ .kt-oneline {
 		margin-top: 0;
@@ -2223,6 +2234,10 @@ button.kt-score-open {
 	}
 	.kt-weapons label ~ em {
 		padding: 10px 0;
+	}
+	.kt-weapons label ~ em .kt-opens {
+		padding-top: 10px;
+		padding-bottom: 10px;
 	}
 	.opcard .kt-names .row > div > button {
 		min-width: max(44px, 2.75rem);
