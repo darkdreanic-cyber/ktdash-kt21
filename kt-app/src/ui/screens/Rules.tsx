@@ -14,6 +14,7 @@ import { OldPageLink } from '../components/OldPageLink.tsx';
 import { BookContext, Explanation, Marked, Section, newTab, spotId, type Explained } from '../components/RuleBook.tsx';
 import { Button, Checkbox, Icon, TitleBar } from '../components/ui.tsx';
 import { still } from '../fade.ts';
+import { choice } from '../steady.ts';
 import { useTitle } from '../hooks.ts';
 
 /** On a phone only the guide starts open: the closed sections are the list of contents. */
@@ -116,6 +117,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
     setFolded(new Set());
   };
   const goTo = (key: string) => {
+    choice.chosen(); // The page moves under the finger: a trembling second tap opens nothing there
     setExplained(null);
     if (key === id) reveal(key);
     else go({ edition, page: 'rules', id: key }, true);

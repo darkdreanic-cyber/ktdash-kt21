@@ -9,6 +9,7 @@ import { ROOT } from '../../site.ts';
 import { pageHref } from '../../store/links.ts';
 import { routeHref, type Page } from '../../store/route.ts';
 import { still } from '../fade.ts';
+import { choice, guard, wait } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 import { Button, Icon, cx } from './ui.tsx';
 
@@ -299,6 +300,7 @@ const GOES = 120;
 export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; onClose: () => void; onGo: (key: string) => void }) {
   const { edition, book, addOns } = useBook();
   const box = useRef<HTMLDivElement>(null);
+  const [own] = useState(() => wait()); // A tall box can come under the finger: a trembling second tap chooses nothing in it (../steady.ts)
   const { key, at, words } = shown;
   const hit = findRule(book, key);
   // It stays drawn while it fades out. Another word tapped meanwhile opens it anew
@@ -324,7 +326,8 @@ export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; 
     el.style.top = `${below ? Math.min(at.bottom + 6, scrollY + view.clientHeight - h - 6) : at.top - h - 6}px`;
     el.dataset.side = below ? 'bottom' : 'top';
     el.querySelector<HTMLElement>('.rpop-close')?.focus({ preventScroll: true });
-  }, [key, at]);
+    own.begin();
+  }, [key, at, own]);
   useEffect(() => {
     const outside = (e: Event) => { if (!(e.target as Element).closest('.rpop, .rterm')) onClose(); };
     const escape = (e: KeyboardEvent) => {
@@ -369,8 +372,8 @@ export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; 
     );
   }
   return createPortal(
-    <div key={key} className={cx('rpop kt-rpop', last.comes && 'kt-comes')} data-ending-style={leaves ? '' : undefined} role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box}>
-      <button type="button" className="rpop-close" aria-label="Close" onClick={() => { onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
+    <div key={key} className={cx('rpop kt-rpop', last.comes && 'kt-comes')} data-ending-style={leaves ? '' : undefined} role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box} {...guard(own)}>
+      <button type="button" className="rpop-close" aria-label="Close" onClick={() => { choice.chosen(); onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
       {body}
       <div className="rpop-actions">
         <a className="rpop-goto" href={routeHref({ edition, page: 'rules', id: key })} onClick={(e) => { if (newTab(e)) return; e.preventDefault(); onGo(key); }}><Icon name="arrow-right" /> Show in the rules</a>
