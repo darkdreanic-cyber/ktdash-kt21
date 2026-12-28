@@ -887,3 +887,21 @@ test('kt21 book: no distance and no figure of a text is lost or a letter, and a 
   assert.ok(tables > 100, `only ${tables} weapon tables looked at`);
   assert.deepEqual(heads, ['CHAOS-WC GB']);
 });
+
+test('kt21 book: six rules keep the sentence, the step and the word their page prints (WP-119)', () => {
+  const file = JSON.parse(source.slice(source.indexOf('{'), source.lastIndexOf('}') + 1)) as { killteams: any };
+  const team = (f: string, k: string) => (Object.values(file.killteams) as any[]).find((t) => t.factionid === f && t.killteamid === k);
+  // Each operative with Power From Pain says that a spent token goes (Soulshackle, PDF page 43)
+  const pain = team('AEL', 'HOTA').fireteams.flatMap((f: any) => f.operatives).flatMap((o: any) => o.abilities.filter((a: any) => a.abilityid === 'PFP').map((a: any) => [o.opid, a.description]));
+  assert.equal(pain.length, 9);
+  for (const [id, d] of pain) assert.match(d, /you spend, remove it from the operative\./, id);
+  // Every point of Forge World's four Imperatives that re-rolls dice says in which step (Compendium, PDF page 51)
+  const points = team('IMP', 'FW').ploys.strat.flatMap((p: any) => (p.description.match(/<li>[^]*?<\/li>/g) ?? []).filter((l: string) => l.includes('re-roll')).map((l: string) => [p.ployid, l]));
+  assert.equal(points.length, 6);
+  for (const [id, l] of points) assert.match(l, /in the Roll (?:Attack|Defence) Dice step of that (?:shooting attack|combat),/, id);
+  // Ashes of Faith rulebook 50; Termination 45; Nachmund 51
+  assert.match(team('IMP', 'INQ').equipments.find((e: any) => e.eqid === 'SMK').eqdescription, /unlimited upward height/);
+  const medic = team('TYR', 'BBRO').fireteams.flatMap((f: any) => f.operatives).find((o: any) => o.opid === 'MDC');
+  assert.match(medic.uniqueactions.find((a: any) => a.uniqueactionid === 'MDK').description, /selected for this action if/);
+  assert.match(team('CHAOS', 'LEG').equipments.find((e: any) => e.eqid === 'RE-GOV').eqdescription, /Attacks characteristic</);
+});
