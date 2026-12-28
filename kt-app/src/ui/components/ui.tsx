@@ -13,7 +13,7 @@ import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
-import { STEADY, steady } from '../steady.ts';
+import { choice, guard, mayClose, steady, wait } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -77,20 +77,21 @@ const EDGE = 8;
 /** A button and the menu it opens over the page. The page neither moves nor takes a tap while it is open. */
 export function MenuButton(props: { items: MenuItem[]; label: string; icon: string; className: string; accent?: Accent }) {
   const button = useRef<HTMLButtonElement>(null);
-  const [onOpenChange] = useState(() => steady());
+  const [{ onOpenChange, entries }] = useState(() => steady());
   const outer = accentProps(props.accent);
   return (
     <BaseMenu.Root onOpenChange={onOpenChange}>
       <BaseMenu.Trigger ref={button} className={props.className} aria-label={props.label} title={props.label}><Icon name={props.icon} /></BaseMenu.Trigger>
       <BaseMenu.Portal>
         <BaseMenu.Positioner {...outer} className={cx('kt-layer noprint', outer.className)} align="end" sideOffset={4} collisionPadding={EDGE}>
-          <BaseMenu.Popup className="kt-list">
+          <BaseMenu.Popup className="kt-list" {...entries}>
             {props.items.map((i) => {
+              // `label`: what a typed letter is looked for in. The words themselves begin with a space
               const body = <><Icon name={i.icon} /> <span>{i.label}</span></>;
               return i.href
-                ? <BaseMenu.LinkItem key={i.label} className="kt-entry" href={i.href} title={i.title} aria-current={i.here ? 'page' : undefined} closeOnClick>{body}</BaseMenu.LinkItem>
+                ? <BaseMenu.LinkItem key={i.label} label={i.label} className="kt-entry" href={i.href} title={i.title} aria-current={i.here ? 'page' : undefined} closeOnClick>{body}</BaseMenu.LinkItem>
                 // The focus goes back to the button first: a pop-up that the entry opens gives it back to there
-                : <BaseMenu.Item key={i.label} className="kt-entry" title={i.title} disabled={i.disabled} onClick={() => { button.current?.focus({ preventScroll: true }); i.onClick?.(); }}>{body}</BaseMenu.Item>;
+                : <BaseMenu.Item key={i.label} label={i.label} className="kt-entry" title={i.title} disabled={i.disabled} onClick={() => { button.current?.focus({ preventScroll: true }); i.onClick?.(); }}>{body}</BaseMenu.Item>;
             })}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -201,8 +202,11 @@ export interface HalfOption<T extends string> {
 let tapped: Element | null = null;
 globalThis.document?.addEventListener('click', (e) => { tapped = (e.target as Element).closest('a, button, input, [role="button"]'); }, true);
 
-/** A box that is or was open: what opened it, when it opened or last refused a trembling tap, and when the dark around it was last pressed. */
-interface Opened { opener: HTMLElement | null; at: number; pressed: number }
+// Before anything on the page hears a tap: is it the trembling second one of a choice?
+for (const kind of ['mousedown', 'mouseup', 'click'] as const) globalThis.addEventListener?.(kind, choice.hear, true);
+
+/** A box that is or was open: what opened it, and when the dark around it was last pressed. */
+interface Opened { opener: HTMLElement | null; pressed: number }
 
 /** The box React takes away in this very step. One that comes in the same step takes its place. */
 let leaving: Opened | undefined;
@@ -220,54 +224,42 @@ function Box(props: {
   const accent = useApp((s) => s.accent);
   const [open, setOpen] = useState(false);
   const [instead, setInstead] = useState(false);
-  const me = useRef<Opened>({ opener: null, at: 0, pressed: Infinity });
+  const me = useRef<Opened>({ opener: null, pressed: Infinity });
+  const [own] = useState(() => wait());
   useLayoutEffect(() => {
-    const own = me.current;
-    if (leaving && leaving !== own) {
-      own.opener = leaving.opener;
+    const mine = me.current;
+    if (leaving && leaving !== mine) {
+      mine.opener = leaving.opener;
       setInstead(true);
     } else {
       const focused = document.activeElement;
-      own.opener = (tapped && focused?.contains(tapped) ? tapped : focused) as HTMLElement | null;
+      mine.opener = (tapped && focused?.contains(tapped) ? tapped : focused) as HTMLElement | null;
     }
-    own.at = performance.now();
+    own.begin();
     setOpen(true);
     return () => {
-      leaving = own;
+      leaving = mine;
       queueMicrotask(() => { leaving = undefined; });
     };
-  }, []);
-  // A tap so soon after the box opened is a trembling second one on what opened it, wherever it lands: on the dark, or on a Cancel or
-  // Delete that came under the finger. It does nothing, and the wait starts anew, as with a menu. A key or a script has no `detail`
-  const early = (e: React.MouseEvent) => {
-    const now = performance.now();
-    if (!e.detail || now - me.current.at >= STEADY) return;
-    me.current.at = now;
-    e.preventDefault();
-    e.stopPropagation();
-  };
+  }, [own]);
   const close = () => { if (props.atOnce) props.onClose(); else setOpen(false); };
   const back = () => { const { opener } = me.current; return opener?.isConnected && opener !== document.body ? opener : false; };
   return (
     <Root
       open={open} onOpenChangeComplete={(now) => { if (!now) props.onClose(); }}
-      onOpenChange={(_, why) => {
-        const own = me.current;
-        const trembles = own.pressed - own.at < STEADY;
-        if (why.reason !== 'outside-press' || !props.held && !trembles) return close();
-        if (trembles) own.at = own.pressed;
-        why.cancel();
-      }}
+      onOpenChange={(_, why) => { if (mayClose(own, why.reason, me.current.pressed, props.held)) close(); else why.cancel(); }}
     >
       <Portal {...accentProps(accent, 'kt-layer')}>
+        {/* A tap so soon after the box opened is a trembling second one on what opened it, wherever it lands: on the dark, or on a Cancel or Delete that
+            came under the finger. It does nothing (../steady.ts) */}
         {/* A press that leaves the box open takes no focus out of it. onClick, though it does nothing: an iPhone sends no click to what does not listen for one */}
         <Backdrop
-          forceRender className={cx('kt-veil', instead && 'kt-instead')} onPointerDown={() => { me.current.pressed = performance.now(); }}
+          forceRender className={cx('kt-veil', instead && 'kt-instead')} onPointerDown={(e) => { me.current.pressed = e.timeStamp; }}
           onMouseDown={(e) => e.preventDefault()} onClick={() => {}}
         />
         <Popup
           className={cx('kt-modal', instead && 'kt-instead', props.className)} initialFocus={props.first} finalFocus={back}
-          onMouseDownCapture={early} onClickCapture={early}
+          {...guard(own)}
         >
           {props.children(close)}
         </Popup>
@@ -472,7 +464,7 @@ export function Select<T extends string | number | boolean>(props: { value: T; o
   const accent = useApp((s) => s.accent);
   const outer = accentProps(accent);
   const button = useRef<HTMLButtonElement | null>(null);
-  const [onOpenChange] = useState(() => steady());
+  const [{ onOpenChange, entries }] = useState(() => steady());
   const { options } = props;
   // A value that is not in the list shows the first entry, as a browser's own list does
   const chosen = options.find((o) => o.value === props.value) ?? options[0];
@@ -496,7 +488,7 @@ export function Select<T extends string | number | boolean>(props: { value: T; o
             {...outer} className={cx('kt-layer noprint', outer.className)}
             alignItemWithTrigger={false} align="start" sideOffset={4} collisionPadding={EDGE}
           >
-            <BaseSelect.Popup className="kt-list kt-choices">
+            <BaseSelect.Popup className="kt-list kt-choices" {...entries}>
               {options.filter((o) => o.group === undefined).map(entry)}
               {groups.map((g) => (
                 <BaseSelect.Group key={g}>
