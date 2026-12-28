@@ -5,11 +5,13 @@
 //                 [--box <expression>] [--script <file.js>] [--before <file.js>] [--size 375x812]...
 // Sizes: 375x812 and 390x844 unless given, each a touch window as a phone's (a size ending in :mouse is not). --box is the thing
 // that holds the rows (the page itself without it). --script brings the page to the state with the rows, as in targets.mjs.
-// A case is one size, one scroll place (top, middle, end of what scrolls the rows), one height (the middle of the plus, 15 px above and below it)
-// and one row (first, middle and lowest of those whose plus lies under the point): 54 cases with the two sizes. Each case opens the
-// page anew in a storage of its own. A count is the whole number its text begins with ("0 of 1" is 0).
+// A case is one size, one scroll place (top, middle, end: all that scrolls the rows is scrolled there at once), one height (the
+// middle of the plus, 15 px above and below it) and one row (first, middle and lowest of those whose plus lies under the point):
+// 54 cases with the two sizes. Each case opens the page anew in a storage of its own. A count is the whole number its text begins
+// with ("0 of 1" is 0).
 // Exit code: 0 every case good; 1 a tap was lost, hit a neighbour, moved the row or counted more than once; 2 something could not
-// be measured or looked at (nothing worse found). Takes minutes on the built app: run it in the background, input closed.
+// be measured (nothing worse found), or there was an error (also beside lost taps). Takes minutes on the built app: run it in the
+// background, input closed.
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { cli, say, sleep } from './common.mjs';
@@ -46,18 +48,41 @@ function findRows(o, getBox) {
   return { no: all.some((r) => r.querySelector(o.plus)) ? 'no row has a count: --count meets nothing inside a row' : 'no row has a plus: --plus meets nothing inside a row' };
 }
 
-/** Scrolls what scrolls the rows: the first box around them that can, --box or one around it; else the page. Behind a fixed box, nothing. */
+/**
+ * Scrolls everything that scrolls the rows, all to the same share of its way: each box around any row that scrolls up and down, the
+ * body included, out to a fixed box, and the page too when no fixed box stands around that row. The way runs from where the box
+ * itself stops at one end to where it stops at the other (a list that begins at its foot counts upwards from 0). Answers how far the
+ * furthest of them stood from that share before.
+ */
 function scrollRows(o, getBox, share, find) {
   const found = find(o, getBox);
   if (found.no) return found;
-  let scroller;
-  for (let p = found.rows[0]; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) { scroller = p; break; }
-    if (getComputedStyle(p).position === 'fixed') { scroller = p; break; }
+  const scrollers = new Set();
+  for (const row of found.rows) {
+    let p = row;
+    for (; p && p !== document.documentElement; p = p.parentElement) {
+      const style = getComputedStyle(p);
+      if (/auto|scroll/.test(style.overflowY) && p.scrollHeight > p.clientHeight + 1) scrollers.add(p);
+      if (style.position === 'fixed') break;
+    }
+    if (p === document.documentElement) scrollers.add(document.scrollingElement);
   }
-  scroller ??= document.scrollingElement;
-  scroller.scrollTo({ top: (scroller.scrollHeight - scroller.clientHeight) * share, behavior: 'instant' });
-  return {};
+  let off = 0;
+  const left = [...scrollers].map((s) => {
+    const was = s.scrollTop;
+    const go = (top) => { s.scrollTo({ top, behavior: 'instant' }); return s.scrollTop; };
+    const low = go(-1e7);
+    const top = go(low + (go(1e7) - low) * share);
+    off = Math.max(off, Math.abs(top - was));
+    return { s, top };
+  });
+  globalThis.ktLeft = left;
+  return { off };
+}
+
+/** Whether everything that was scrolled still stands where it was left. */
+function stayed() {
+  return globalThis.ktLeft.every(({ s, top }) => Math.abs(s.scrollTop - top) <= 2);
 }
 
 /**
@@ -80,7 +105,9 @@ function chooseRow(o, getBox, dy, which, find) {
   if (!seen.length) return { none: true };
   const chosen = seen[which === 'first' ? 0 : which === 'middle' ? seen.length >> 1 : seen.length - 1];
   const words = (e) => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100);
-  globalThis.ktTaps = { row: chosen.row, rows: found.rows, x: chosen.x, y: chosen.y };
+  // The rows as they are at a later read, so that one that comes with a tap is seen
+  const now = () => [...((getBox && getBox()) || document).querySelectorAll(o.rows)];
+  globalThis.ktTaps = { row: chosen.row, rows: found.rows, now, x: chosen.x, y: chosen.y };
   return { x: chosen.x, y: chosen.y, words: words(chosen.row), others: found.rows.map(words), own: found.rows.indexOf(chosen.row) };
 }
 
@@ -98,6 +125,8 @@ function readRows(o) {
     others: t.rows.map((r) => (r === t.row || !shown(r) ? null : number(r))),
     // Another row's count that is no number, or that is gone with its row: a tap that hit it would not be seen
     unread: !gone && t.rows.some((r, i) => r !== t.row && t.there[i] && (!shown(r) || number(r) === null)),
+    // A row that shows now and did not before the first tap: nothing was read of it, so a tap that hit it would not be seen
+    came: !gone && t.now().some((r) => shown(r) && !t.there[t.rows.indexOf(r)]),
     disabled: Boolean(plus && (plus.matches(':disabled') || plus.closest('[aria-disabled="true"], [inert]'))),
     ...(gone ? { at: name(document.elementFromPoint(t.x, t.y)) } : {}),
   };
@@ -122,6 +151,7 @@ export function judge(reads) {
   if (reads.some((r) => !r.gone && Math.abs(r.top - first.top) >= 1)) kinds.push('moved');
   // Beside what the tapped row itself says, so a lost tap stays named
   if (reads.some((r) => r.unread)) why.push('the count of another row is no number, or cannot be read');
+  if (reads.some((r) => r.came)) why.push('a row shows that did not show before the first tap');
   if (why.length) kinds.push('not measured');
   return { kinds, neighbours, gone, why: why[0] };
 }
@@ -139,12 +169,16 @@ async function tapCase(page, o, getBox, { address, script, share, dy, which, pat
   await page.open(address);
   if (script) { await page.evaluate(script); await page.quiet(); }
   const call = (fn, ...more) => page.evaluate(`(${fn})(${JSON.stringify(o)}, ${getBox}, ${more.map((a) => (typeof a === 'function' ? `${a}` : JSON.stringify(a))).join(', ')})`);
-  // Twice: what comes near the window may take its real height only then
-  for (let i = 0; i < 2; i++) {
+  // Twice at the least: what comes near the window may take its real height only then. Again while it was not found where it was left
+  let off = 0;
+  for (let i = 0; i < 2 || (off > 2 && i < 8); i++) {
     const scrolled = await call(scrollRows, share, findRows);
     if (scrolled.no) throw Object.assign(new Error(scrolled.no), { ofPage: true });
+    off = scrolled.off;
     await quiet(page);
   }
+  // Not "ofPage": another place of the same page may well hold, so the run goes on
+  if (off > 2 || !(await page.evaluate(`(${stayed})()`))) throw Object.assign(new Error('the page does not stay where it was scrolled to: this place was not tried'), { ofPage: false });
   const chosen = await call(chooseRow, dy, which, findRows);
   if (chosen.no) throw Object.assign(new Error(chosen.no), { ofPage: !/in view/.test(chosen.no) });
   if (chosen.none) return { none: true };

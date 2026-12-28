@@ -1454,6 +1454,22 @@ async function taps(folder, at) {
     anew: { tapped: "const all = [...list.children], own = all.indexOf(plus.parentElement); all.forEach((row, i) => { if (i === own) return; const copy = row.cloneNode(true), n = copy.querySelector('output'); if (i === own + 1) n.textContent = Number(n.textContent) + 1; row.replaceWith(copy); })" },
     // The foot comes up with a tap only when the page has been scrolled
     later: { css: `${FOOT} #foot.up { height: 80px }`, top: '<div id="foot"></div>', tapped: "if (scrollY > 200) foot.className = 'up'" },
+    // A list that scrolls inside another box that scrolls: the foot comes up only when the outer box has been scrolled
+    nested: { css: `${FOOT} #foot.up { height: 80px } #outer { height: 844px; overflow-y: auto } #box { height: 1200px; overflow-y: auto }`, top: '<div id="foot"></div>', built: "const outer = document.createElement('div'); outer.id = 'outer'; box.before(outer); outer.append(box);", tapped: "if (outer.scrollTop > 100) foot.className = 'up'" },
+    // The body scrolls and the page does not
+    body: { css: `${FOOT} #foot.up { height: 80px } html { height: 100%; overflow: hidden } body { height: 100%; overflow-y: auto }`, top: '<div id="foot"></div>', tapped: "if (document.body.scrollTop > 100) foot.className = 'up'" },
+    // A box made for sideways scrolling, whose list is 3 px higher than it: it counts as scrolling up and down, and so does the page
+    sideways: { css: `${FOOT} #foot.up { height: 80px } #box { overflow-x: auto } #list { height: 1797px }`, top: '<div id="foot"></div>', tapped: "if (scrollY > 200) foot.className = 'up'" },
+    // Three rows stand still, the rest lie in a list of their own that scrolls
+    two: { css: `${FOOT} #foot.up { height: 300px } #second { height: 500px; overflow-y: auto }`, top: '<div id="foot"></div>', built: "const second = document.createElement('div'); second.id = 'second'; second.append(...[...list.children].slice(3)); list.append(second);", tapped: "if (second.scrollTop > 100) foot.className = 'up'" },
+    // A list that begins at its foot: it is scrolled upwards from 0, so its top lies below 0
+    reverse: { css: `${FOOT} #foot.up { height: 80px } #box { height: 844px; overflow-y: auto; display: flex; flex-direction: column-reverse }`, top: '<div id="foot"></div>', tapped: "if (box.scrollTop < -100) foot.className = 'up'" },
+    // A list that goes back to its top whenever it is scrolled
+    held: { css: '#box { height: 635px; overflow-y: auto }', built: "box.addEventListener('scroll', () => { if (box.scrollTop) box.scrollTop = 0; });" },
+    // A row that is hidden before the first tap comes with it
+    shown: { built: "list.lastElementChild.style.display = 'none';", tapped: "list.lastElementChild.style.display = 'flex'" },
+    // A row that is not there before the first tap comes with it
+    added: { tapped: "if (taps === 1) list.insertAdjacentHTML('beforeend', '<div class=\"row\">New<output>0</output><button class=\"plus\">+</button></div>')" },
   };
   for (const [name, more] of Object.entries(PAGES)) writeFileSync(`${site}/${name}.html`, tapPage(more));
   const server = await serve(site, 5830, { next: true });
@@ -1558,6 +1574,33 @@ async function taps(folder, at) {
       for (const box of [undefined, "document.querySelector('#box')"]) {
         const r = await run('later', { box, places: ['top', 'middle', 'end'] });
         assert.deepEqual([tapsExit(r), r.errors, r.notGood.map((e) => `${e.place}/${e.height}/${e.row} ${e.kinds.join('+')}`).sort()], [1, [], lost], box ? 'with --box' : 'without --box');
+      }
+    });
+    // Every case of three places, as "middle/below/lowest lost"
+    const PLACED = ['top', 'middle', 'end'];
+    const placed = (report) => report.notGood.map((e) => `${e.place}/${e.height}/${e.row} ${e.kinds.join('+')}`).sort();
+    const lowestLost = (places) => places.flatMap((place) => ['above', 'below', 'middle'].map((height) => `${place}/${height}/lowest lost`)).sort();
+    for (const [name, box, places, words] of [
+      ['nested', "document.querySelector('#box')", ['middle', 'end'], 'a list in two boxes that scroll, the foot coming only when the outer one is scrolled'],
+      ['body', undefined, ['middle', 'end'], 'a body that scrolls while the page does not'],
+      ['sideways', "document.querySelector('#box')", ['middle', 'end'], 'a box made for sideways scrolling, 3 px too low, in a page that scrolls'],
+      ['two', "document.querySelector('#box')", ['middle', 'end'], 'rows in two lists, the second of which scrolls'],
+      ['reverse', "document.querySelector('#box')", ['top', 'middle'], 'a list that begins at its foot'],
+    ]) {
+      await check(`taps.mjs scrolls all that scrolls the rows, to its real way: ${words}`, async () => {
+        const r = await run(name, { box, places: PLACED });
+        assert.deepEqual([tapsExit(r), r.errors, placed(r)], [1, [], lowestLost(places)]);
+      });
+    }
+    await check('taps.mjs ends with 2 for a place that the page does not stay at, and tries the others', async () => {
+      const r = await run('held', { box: "document.querySelector('#box')", places: PLACED });
+      assert.deepEqual([tapsExit(r), r.cases.tried, r.cases.good, r.complete, r.errors.map((e) => e.place)], [2, 27, 9, false, ['middle', 'end']]);
+      for (const e of r.errors) assert.match(e.error, /does not stay where it was scrolled to/);
+    });
+    await check('taps.mjs: a row that comes with a tap, hidden before or new, is "not measured", not good', async () => {
+      for (const name of ['shown', 'added']) {
+        const r = await run(name, { places: PLACED });
+        assert.deepEqual([tapsExit(r), r.errors, r.cases.good, r.cases['not measured'], r.notGood[0]?.why], [2, [], 0, 27, 'a row shows that did not show before the first tap'], name);
       }
     });
     // The command starts a browser of its own, and the other row holds the second place
