@@ -59,7 +59,7 @@ async function savePack(json: DataPack | MapsPack): Promise<string> {
 }
 
 export async function importPackFile(file: File): Promise<string> {
-  return `Imported ${await savePack(JSON.parse(await file.text()))}`;
+  return `Imported ${await savePack(JSON.parse(await file.text()) as DataPack | MapsPack)}`;
 }
 
 export function overrideId(packId: string, teamId: string, opId: string): string {
