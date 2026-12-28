@@ -359,9 +359,10 @@ test('kt21 dashboard: with "Auto-Increment CP" on, Turn up gives both sides 1 CP
   assert.deepEqual(cp(), [6, 6], 'off, as it is at first: nobody gets any');
   scope.settings.autoinccp = 'y';
   // Changed since in another tab of the browser: the page's copy of the opponent still says 6
-  g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: g.ids[1], CP: 9 }));
+  g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: g.ids[1], CP: 9, VP: 7 }));
   scope.updateTP(1, scope.dashboardroster);
   assert.deepEqual([...cp(), scope.dashboardopponentroster.CP], [7, 10, 10]);
+  assert.equal(g.saved(1).VP, 7, 'the old VP in the page is not saved over it');
   scope.updateTP(-1, scope.dashboardroster);
   assert.deepEqual(cp(), [7, 10], 'Turn minus takes no CP back');
 
@@ -378,7 +379,7 @@ test('kt21 dashboard: a reading of the opponent under way while Turn is tapped l
   scope.refreshDashOpponent(); // has read the old numbers, and puts them into the page after the tap
   scope.updateTP(1, scope.dashboardroster);
   await wait();
-  assert.equal(scope.dashboardopponentroster.TP, 2, 'the page holds the old copy for a moment');
+  assert.equal(scope.dashboardopponentroster.TP, 3, 'the older reading is dropped');
   assert.deepEqual([g.saved(1).TP, g.saved(1).CP], [3, 7], 'what is saved is right');
   scope.updateTP(1, scope.dashboardroster);
   assert.deepEqual([g.saved(0).TP, g.saved(1).TP, g.saved(0).CP, g.saved(1).CP], [4, 4, 8, 8]);
@@ -409,3 +410,63 @@ test('kt21 dashboard: Turn has one minus and one plus, on your own side; the opp
   assert.deepEqual(html.match(/updateTP\([^)]*\)/g), ['updateTP(-1, dashboardroster)', 'updateTP(1, dashboardroster)']);
   assert.ok(part('id="opponentdash"', 'id="opponentploys"').includes('<span ng-bind="dashboardopponentroster.TP"></span>'));
 });
+
+// A reading that began before a press of Turn holds the old Turn and CP, and a ploy ticked at once would save them
+for (const [name, mine, theirs, inc, setting] of [
+  ['Turn up with no ploy ticked', 1, 1, 1, 'n'],
+  ['Turn minus', 2, 2, -1, 'n'],
+  ['Turn up with "Auto-Increment CP" on', 1, 1, 1, 'y'],
+  ['Turn up that only gives the opponent CP, being one Turn ahead,', 1, 2, 1, 'y'],
+] as [string, number, number, number, string][]) {
+  test(`kt21 dashboard: ${name} drops a reading of the opponent older than the press`, async () => {
+    const g = await game(['AEL', 'MND'], ['IMP', 'KAS']);
+    const { scope, ids } = g;
+    scope.settings.autoinccp = setting;
+    scope.dashboardroster.TP = mine;
+    g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: ids[1], TP: theirs, CP: 5 }));
+    await g.refresh();
+    scope.refreshDashOpponent(); // asked, not yet shown
+    scope.updateTP(inc, scope.dashboardroster);
+    const after = [mine + inc, setting === 'y' ? 6 : 5];
+    assert.deepEqual([g.saved(1).TP, g.saved(1).CP], after);
+    await wait();
+    assert.deepEqual([scope.dashboardopponentroster.TP, scope.dashboardopponentroster.CP], after, 'the older reading is dropped');
+    g.tap('REP');
+    assert.deepEqual([g.saved(1).TP, g.saved(1).CP, g.saved(1).ployids], [...after, 'REP'], 'a tick at once saves nothing old');
+    await g.refresh();
+    assert.deepEqual([scope.dashboardopponentroster.TP, scope.dashboardopponentroster.CP], after, 'only that one answer was dropped');
+  });
+}
+
+// Cancel in the box "Select Opponent Roster" leaves the box's field on the roster picked there
+test('kt21 dashboard: a roster picked as opponent and then cancelled is not read, and Turn does not write to it', async () => {
+  const g = await game(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope, ids } = g;
+  const third = (JSON.parse(g.local.handle('POST', 'api/roster.php', JSON.stringify({ rostername: 'R2', factionid: 'IMP', killteamid: 'KAS' })).body) as Roster).rosterid;
+  const other = () => (g.all() as Saved).rosters.find((r) => r.rosterid === third);
+  const before = structuredClone(other());
+  scope.settings.autoinccp = 'y';
+  g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: ids[1], CP: 5 }));
+  scope.dashboardopponentrosterid = third; // picked, then Cancel
+  await g.refresh();
+  assert.equal(scope.dashboardopponentroster.rosterid, ids[1]);
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([g.saved(1).TP, g.saved(1).CP, other()], [2, 6, before], 'his CP is counted from his roster, not from the one picked');
+});
+
+// A late answer for the roster that was the opponent a moment ago must not be read for ever after
+for (const [name, change] of [
+  ['a change of sides', (g) => g.scope.selectDashboardRoster({ rosterid: g.ids[1] } as Roster)],
+  ['another opponent', (g) => { g.scope.dashboardopponentrosterid = g.ids[2]; g.scope.selectDashOpponent(); }],
+] as [string, (g: Awaited<ReturnType<typeof game>>) => void][]) {
+  test(`kt21 dashboard: after ${name}, a late answer is put right by the next reading`, async () => {
+    const g = await game(['AEL', 'MND'], ['IMP', 'KAS']);
+    g.ids.push((JSON.parse(g.local.handle('POST', 'api/roster.php', JSON.stringify({ rostername: 'R2', factionid: 'IMP', killteamid: 'KAS' })).body) as Roster).rosterid);
+    const want = name === 'a change of sides' ? g.ids[0] : g.ids[2];
+    change(g);
+    g.scope.refreshDashOpponent(); // asked before the change was shown
+    await wait();
+    await g.refresh();
+    assert.equal(g.scope.dashboardopponentroster.rosterid, want);
+  });
+}
