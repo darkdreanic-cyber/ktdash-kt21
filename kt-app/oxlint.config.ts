@@ -38,6 +38,8 @@ export default defineConfig({
     'quality/no-unsafe-dictionary-type': 'off',
     // 593 places, most of them where the types of the three editions meet or a test builds a record
     'typescript/no-unsafe-type-assertion': 'off',
+    // 58 places that know more than the type says; each would need a branch that never runs
+    'typescript/no-non-null-assertion': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -45,7 +47,6 @@ export default defineConfig({
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
     'typescript/array-type': 'off',
-    'typescript/no-non-null-assertion': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
