@@ -178,7 +178,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
   return (
     <>
       <div className="kt-backdrop noprint" style={{ backgroundImage: `url("${portrait}")` }} />
-      <TitleBar>{faction.name}</TitleBar>
+      <TitleBar back={{ label: 'Factions', href: routeHref({ edition, page: 'factions' }) }}>{faction.name}</TitleBar>
       <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={faction.description} /></div>
       <br />
@@ -249,7 +249,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   return (
     <TeamPage edition={edition} teamId={id}>
       <Backdrop portraits={[team.portrait, faction?.portrait]} />
-      <TitleBar>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
+      <TitleBar back={{ label: 'Factions', href: routeHref({ edition, page: 'factions' }) }}>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
       <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={team.description} /></div>
       <br />

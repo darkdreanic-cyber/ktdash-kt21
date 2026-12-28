@@ -44,18 +44,25 @@ export function Badge(props: { children: ReactNode; tone?: 'warn' | 'bad' | 'acc
   return <span title={props.title} className={cx('badge fw-normal me-1', tone)}>{props.children}</span>;
 }
 
-/** KTDash's orange title bar, with an optional "..." menu and a line under the title. */
-export function TitleBar(props: { icon?: string; children: ReactNode; menu?: MenuItem[]; sub?: ReactNode }) {
+/**
+ * KTDash's orange title bar, with an optional "..." menu and a line under the title. `back`: a line above it that leads to the page's
+ * section, on every page inside one whose title is not the section's own name: the app on the Home Screen has no Back button.
+ */
+export function TitleBar(props: { icon?: string; children: ReactNode; menu?: MenuItem[]; sub?: ReactNode; back?: { label: string; href: string } }) {
   const title = <>{props.icon && <Icon name={props.icon} />} {props.children}</>;
-  if (!props.menu && !props.sub) return <h1 className="orange">{title}</h1>;
+  const back = props.back && <div className="orange noprint kt-back"><a href={props.back.href}><Icon name="arrow-left" /> {props.back.label}</a></div>;
+  if (!props.menu && !props.sub) return <>{back}<h1 className="orange">{title}</h1></>;
   return (
-    <div className="orange container-fluid">
-      <div className="d-flex">
-        <h1 className="m-0 p-0 flex-grow-1 text-break">{title}</h1>
-        {props.menu && <div className="h3 m-0 p-0"><Menu label="More" items={props.menu} /></div>}
+    <>
+      {back}
+      <div className="orange container-fluid">
+        <div className="d-flex">
+          <h1 className="m-0 p-0 flex-grow-1 text-break">{title}</h1>
+          {props.menu && <div className="h3 m-0 p-0"><Menu label="More" items={props.menu} /></div>}
+        </div>
+        {props.sub && <div>{props.sub}</div>}
       </div>
-      {props.sub && <div>{props.sub}</div>}
-    </div>
+    </>
   );
 }
 
