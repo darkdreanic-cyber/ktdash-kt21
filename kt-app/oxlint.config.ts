@@ -36,6 +36,8 @@ export default defineConfig({
     'quality/no-unknown-type-aliases': 'off',
     // Records from storage and files are Record<string, unknown> until they are checked
     'quality/no-unsafe-dictionary-type': 'off',
+    // 593 places, most of them where the types of the three editions meet or a test builds a record
+    'typescript/no-unsafe-type-assertion': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -44,7 +46,6 @@ export default defineConfig({
     'prefer-arrow-callback': 'off',
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
-    'typescript/no-unsafe-type-assertion': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
