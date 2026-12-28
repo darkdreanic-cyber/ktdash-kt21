@@ -66,13 +66,14 @@ export default defineConfig({
     'unicorn/prefer-set-has': 'off',
     // The JSON round trip is meant: it makes plain objects of what comes out of another script context
     'unicorn/prefer-structured-clone': 'off',
+    // at() may give undefined, so every place would need a check that never fails
+    'unicorn/prefer-at': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
     'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
     'unicorn/prefer-array-flat-map': 'off',
-    'unicorn/prefer-at': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
     'unicorn/prefer-single-call': 'off',
   },
