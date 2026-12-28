@@ -47,6 +47,18 @@ button.kt-chip:disabled {
 	inset: -8px -4px;
 }
 
+/* The size of all letters: the browser's usual size times what src/ui/textSize.ts sets. Nothing set is the usual size. On the screen only:
+   paper keeps its size. The bar at the top grows with the letters, so a jump stops lower: 5rem is the 80px of css/offline.css */
+@media screen {
+	html { /* Not :root: the checks lay "html { font-size: 125% }" over it, and it must be able to win */
+		font-size: calc(100% * var(--text-scale, 1));
+		scroll-padding-top: 5rem;
+	}
+	nav.navbar a, nav.navbar button {
+		scroll-margin-top: -5rem;
+	}
+}
+
 /* Letters. vendor/fonts/fonts.css offers Oswald at 300 and 700 only, so what asks for 400 was drawn thin. The same five files hold every
    weight from 200 to 700: here they are offered for 400 to 600, on the screen only (print and the old pages stay). The build in
    vite.config.ts points these addresses at the files the site has, or the app would load each of them twice */
@@ -121,6 +133,21 @@ button.kt-chip:disabled {
 	.kt-editions a {
 		padding-left: min(0.5rem, 8px);
 		padding-right: min(0.5rem, 8px);
+	}
+}
+/* On a phone the name KTDash keeps its usual size, for the same reason. At the usual size nothing changes */
+@media screen and (max-width: 400px) {
+	.navbar-brand h1 {
+		font-size: min(1.6rem, 25.6px);
+	}
+}
+@media screen and (min-width: 400.02px) and (max-width: 450px) {
+	.navbar-brand h1 {
+		font-size: min(calc(1.375rem + 1.5vw), calc(22px + 1.5vw));
+	}
+	.kt-editions a {
+		padding-left: min(0.6rem, 9.6px);
+		padding-right: min(0.6rem, 9.6px);
 	}
 }
 
@@ -741,7 +768,7 @@ button.form-select {
 
 /* A choice on the Settings page: the icon above its name */
 .kt-setting {
-	width: 130px;
+	width: 8.125rem; /* 130px, and more with larger letters */
 }
 
 /* The ground of the app: nearly black with a fine grit, and on a faction's and a team's page, a roster and a game the picture behind it.
