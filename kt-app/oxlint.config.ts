@@ -64,13 +64,6 @@ export default defineConfig({
   },
   overrides: [
     {
-      // Off only until it is looked at; everywhere else it is on
-      files: ['src/ui/screens/Rules.tsx'],
-      rules: {
-        'react/exhaustive-deps': 'off',
-      },
-    },
-    {
       // test() of node:test gives a promise that nobody has to wait for
       files: ['**/*.{ts,tsx,js,mjs}'],
       rules: {
