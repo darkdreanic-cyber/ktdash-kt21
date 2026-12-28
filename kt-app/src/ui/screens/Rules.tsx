@@ -13,6 +13,7 @@ import { Calculator } from '../components/Calculator.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { BookContext, Explanation, Marked, Section, newTab, spotId, type Explained } from '../components/RuleBook.tsx';
 import { Button, Checkbox, Icon, TitleBar } from '../components/ui.tsx';
+import { still } from '../fade.ts';
 import { useTitle } from '../hooks.ts';
 
 /** On a phone only the guide starts open: the closed sections are the list of contents. */
@@ -100,7 +101,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
     const show = (behavior: ScrollBehavior) => el.scrollIntoView({ behavior, block: tall ? 'start' : 'center' });
     const far = Math.abs(el.getBoundingClientRect().top) > 3 * innerHeight; // browsers give up on smooth scrolling over a long way
     const arriving = performance.now() - opened < 1000; // from another page
-    show(far || arriving ? 'instant' : 'smooth');
+    show(far || arriving || still() ? 'instant' : 'smooth');
     const focus = el.querySelector<HTMLElement>(':scope > summary') ?? el; // the Tab key goes on from here
     if (focus === el) el.tabIndex = -1;
     focus.focus({ preventScroll: true });
@@ -186,7 +187,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
         </p>
         {sections.map(({ section: s, items }) => (
           <Section
-            key={s.id} section={s} items={items} searching={searching} flash={spot?.key}
+            key={s.id} section={s} items={items} searching={searching} spot={spot}
             open={!shut.has(s.id)} onToggle={(open) => { if (open === shut.has(s.id)) setShut(open ? without(shut, s.id) : new Set([...shut, s.id])); }}
           />
         ))}

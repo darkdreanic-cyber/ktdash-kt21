@@ -751,8 +751,6 @@ button.form-select {
 	:root {
 		--kt-glide: cubic-bezier(.16, 1, .3, 1); /* The one curve for what travels (M146) */
 		--blackbg: #161618; /* The old Kill Team 2021 pages keep the #202020 of css/styles.css, print its white */
-		/* 2.9 KB, made by scripts/ground-grit.ts; its lightest speck on this ground is #222224 */
-		--kt-grit: url("data:image/png;base64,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");
 		--picture: #6a6a6a; /* The lightest a picture behind the page can be: --white reaches 4.66 on it, orange 1.6. Only a name for the tools
 			(Planning/handoffs/WP-81/no-grit.js measures on it): it is white under the .584 of .kt-backdrop::before, so change both or neither. No test guards them */
 		--glass: rgba(10, 10, 11, 0.74); /* Over --picture never lighter than #232324: orange 4.6, --greytext 5.6 */
@@ -770,7 +768,7 @@ button.form-select {
 		--type-stat: 2.375rem; /* 38 */
 	}
 	body {
-		background-image: var(--kt-grit);
+		background-image: var(--kt-grit); /* In css/offline.css: About & Help has it too */
 	}
 	.kt-backdrop {
 		position: fixed;
@@ -1044,9 +1042,6 @@ button.form-select {
 	.kt-rgrid caption {
 		color: #000;
 	}
-	.rules-page a[href] {
-		color: inherit;
-	}
 }
 /* Costs outside KTDash's orange action bars: its orange is too dark for small print */
 @media screen {
@@ -1140,6 +1135,179 @@ button.form-select {
 }
 .kt-book-kt21#rule-house-rules .rdefs {
 	columns: 1;
+}
+
+/* ---------- The Rules pages of all three editions, on the screen (WP-86a) ----------
+   A section with a black head under an orange line, small headings, shaded tables. css/rules.css draws the old Rules page too and is
+   not touched: what is here wins because it comes later */
+@media screen {
+	/* The ground is the section's own and not its body's: a section just gone to flashes on this element */
+	.rsection {
+		border: 1px solid var(--outline);
+		border-top: 4px solid var(--maincolor);
+		border-radius: 0;
+		background: var(--row-dark);
+	}
+	/* One class only, so that the pressed look (summary:active) still wins */
+	.rsection-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 3rem;
+		padding: 4px 12px;
+		border-radius: 0;
+		background: #000;
+		font-size: var(--type-section);
+		line-height: 1.25;
+	}
+	.rsection[open] > .rsection-head {
+		border-bottom: 0;
+		border-radius: 0;
+	}
+	.rsection-head > .fas {
+		flex: none;
+		font-size: 0.75em;
+	}
+	.rsection-head > :is(.rcount, .rbadge-itd) {
+		flex: none;
+		margin: 0;
+	}
+	.rsection-head::after {
+		flex: none;
+		margin-left: auto;
+		line-height: 1;
+		transition: none;
+	}
+	.rcount {
+		font-size: var(--type-note);
+	}
+	.rsection-body {
+		padding: 8px 12px 12px;
+	}
+
+	/* It slides on a tap on its own head (Section in ui/components/RuleBook.tsx, which has the times too), and the chevron turns with it.
+	   Until it has slid shut it is still [open] */
+	.rsection[data-moves] > .rsection-body {
+		overflow: hidden;
+	}
+	.rsection[data-moves="open"] > .rsection-head::after {
+		transition: transform .24s var(--kt-glide);
+	}
+	.rsection[data-moves="shut"] > .rsection-head::after {
+		transform: none;
+		transition: transform .16s var(--kt-glide);
+	}
+
+	/* Small headings. Never .rname as a whole: on the orange bar of an action it would be orange on orange, and in a shaded table and
+	   beside a distance it stays Oswald and white */
+	.rdef > .rname, .rstep > .rname, .rtoken .rname, .rphase-name {
+		color: var(--maintext);
+		font-family: Anton, Oswald, sans-serif;
+		font-size: 1.0625rem;
+		font-weight: 400; /* Anton has a single weight */
+		text-transform: uppercase;
+	}
+	.rname .rterm {
+		color: inherit;
+	}
+	.rname > .rap-small {
+		font-family: Oswald, sans-serif;
+		text-transform: none;
+	}
+	.rphase {
+		background: var(--row-light);
+	}
+
+	/* Shaded line by line */
+	.rrow:nth-child(odd), .kt-rgrid tbody tr:nth-child(odd) {
+		background: var(--row-dark);
+	}
+	.rrow:nth-child(even), .kt-rgrid tbody tr:nth-child(even) {
+		background: var(--row-light);
+	}
+	.rrow.rdrawn:nth-child(n) {
+		background: rgba(var(--mainrgb), 0.15);
+	}
+	.kt-rgrid th, .kt-rgrid td {
+		padding: 8px;
+		border: 0;
+	}
+	.kt-rgrid th {
+		border-bottom: 2px solid var(--maincolor);
+		background: none;
+		color: var(--maincolor);
+		font-family: Anton, Oswald, sans-serif;
+		font-size: var(--type-label);
+		font-weight: 400;
+		text-transform: uppercase;
+	}
+	/* The ground of the box at a word is too light for the orange of the site in small letters */
+	.kt-rpop .kt-rgrid th {
+		color: var(--maintext);
+	}
+
+	/* A word that opens a rule: a thin line under it, unbroken */
+	.rterm {
+		text-decoration-line: underline; /* One by one: Safari does not know them together */
+		text-decoration-style: solid;
+		text-decoration-color: var(--maincolor);
+		text-decoration-thickness: 1px;
+		text-decoration-skip-ink: none;
+		text-underline-offset: 0.25em;
+	}
+	.raction-head .rterm {
+		text-decoration-color: var(--blacktext);
+	}
+
+	/* A step has its number where the others have their dot */
+	.rnumbered {
+		list-style: none;
+	}
+	.rnumbered > strong:first-child {
+		color: var(--maintext);
+	}
+	.rnumbered > strong:first-child > span {
+		float: left;
+		min-width: 1.1em; /* The padding of .rtext */
+		margin-left: -1.1em;
+		padding-right: 0.25em;
+		text-align: right;
+	}
+
+	/* The marks of the expansions, and what one changes about a rule */
+	.rbadge-itd {
+		border: 1px solid #8a8a8c;
+		background: none;
+		color: var(--white);
+	}
+	.raction-head .rbadge-itd {
+		border-color: var(--blacktext);
+		color: var(--blacktext);
+	}
+	.ritd-note {
+		color: var(--white);
+	}
+	.rbadge-itd, .rap-small, .rpop-foot, .rpop-actions {
+		font-size: var(--type-note);
+	}
+
+	/* On the fresh orange of a rule just gone to, orange words are at 2.5 */
+	.rflash .rname, .rflash .rphase-name, .rflash .rap-small, .rflash .kt-rgrid th, .rflash .rnumbered > strong:first-child {
+		color: var(--white);
+	}
+	.raction-head .rname {
+		color: inherit;
+	}
+}
+@media screen and (max-width: 767.98px) {
+	.kt-rgrid table {
+		min-width: 100%;
+	}
+}
+@media screen and (prefers-reduced-motion: reduce) {
+	.rflash {
+		animation-timing-function: step-end;
+	}
 }
 
 /* Painting pages */
