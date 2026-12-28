@@ -3451,8 +3451,18 @@ var app = angular.module("kt", ['ngSanitize'])
 				.then(function(response) {
 					let fresh = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 					$scope.currentuser.rosters = $scope.currentuser.rosters.map((r) => r.rosterid == fresh.rosterid ? fresh : r);
+					let old = $scope.dashboardroster;
 					$scope.dashboardroster = fresh;
 					$scope.loadDashboardStats(fresh);
+
+					// You took the opponent's roster: your old side is the opponent now. No new timer: the one that runs reads the roster with this id
+					let opponent = $scope.dashboardopponentroster;
+					if (old != null && opponent != null && opponent.rosterid == fresh.rosterid && old.rosterid != fresh.rosterid) {
+						$scope.dashboardopponentrosterid = old.rosterid;
+						localStorage.setItem("ktdash21.dashboardopponentrosterid", old.rosterid);
+						KTOffer.trimRoster(old);
+						$scope.dashboardopponentroster = old;
+					}
 				});
 			}
 			
@@ -3598,6 +3608,19 @@ var app = angular.module("kt", ['ngSanitize'])
 						let p = $scope.dashboardroster.killteam.ploys.strat[i];
 						p.active = false;
 						$scope.toggleStratPloy($scope.dashboardroster, p, false);
+					}
+
+					// A Turning Point ends for both sides. Only the ticks are sent: the copy of the opponent's roster in this page
+					// is as old as the last look at the Opponent tab, and saving all of it could bring old values back
+					let opponent = $scope.dashboardopponentroster;
+					if (opponent != null) {
+						opponent.operatives.forEach((op) => {
+							op.activated = 0;
+							$scope.commitRosterOp({ rosteropid: op.rosteropid, activated: 0 });
+						});
+						opponent.killteam.ploys.strat.forEach((p) => KTPloys.show(opponent, p, false));
+						opponent.ployids = "";
+						$scope.commitRoster({ rosterid: opponent.rosterid, ployids: "" });
 					}
 				}
 				
