@@ -224,12 +224,12 @@ export function ruleBody(text: string, drawing?: string): ReactNode {
 function NameGrid({ title, rules, drawing }: { title: string; rules: RuleText[]; drawing?: (id: string) => string | undefined }) {
   if (!rules.length) return null;
   return (
-    <div className="p-1 line-top-light">
+    <div className="p-1 line-top-light kt-names">
       <div className="row m-0 p-0">
         <h6 className="col-6 ps-0">{title}</h6>
         {rules.map((r) => {
           const name = `${r.name || 'Rule'}${r.kind === 'action' ? ` (${r.ap ?? 1} AP)` : ''}`;
-          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
+          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} className="kt-opens" body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
         })}
       </div>
     </div>
@@ -291,7 +291,7 @@ export function OpCard(props: OpCardProps) {
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
             <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />
             <NameGrid title={edition === 'kt18' ? 'Wargear' : 'Equipment'} rules={wargear} />
-            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="p-1 line-top-light"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
+            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="p-1 line-top-light kt-names kt-plainly"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
             {props.children}
           </>
         )}
@@ -320,7 +320,7 @@ export function OpGrid({ children }: { children: ReactElement[] }) {
 export function CardNotes({ children, filled }: { children: ReactNode; filled: boolean }) {
   const [open, setOpen] = useState(filled);
   return (
-    <div className="p-1 line-top-light">
+    <div className="p-1 line-top-light kt-cardnotes">
       <h6 className="m-0"><button type="button" className="kt-plain" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'chevron-down' : 'chevron-right'} /> Notes</button></h6>
       {open && children}
     </div>

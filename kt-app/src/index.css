@@ -1860,7 +1860,7 @@ button.kt-score-open {
 		position: relative;
 		justify-self: start;
 		max-width: 75%;
-		padding: 0 12px 12px;
+		margin: 0 12px 12px;
 		color: #cfcfcf;
 		font-size: var(--type-note);
 	}
@@ -1875,9 +1875,6 @@ button.kt-score-open {
 		z-index: -1;
 		background: rgba(10, 10, 11, .8);
 		box-shadow: 0 0 7px 4px rgba(10, 10, 11, .8); /* Ends above the band */
-	}
-	.kt-pictured .card-title > .small::before {
-		inset: 0 12px 12px;
 	}
 
 	/* What stands beside the name: the pencil, the dots, and in a game the heart or the skull, at the top right */
@@ -2073,6 +2070,9 @@ button.kt-score-open {
 	.kt-weapons td:first-child img {
 		margin-right: 3px;
 	}
+	.kt-weapons td:first-child .rsym {
+		text-indent: 0;
+	}
 	.kt-weapons td:first-child em {
 		color: var(--greytext);
 		font-style: normal;
@@ -2112,6 +2112,64 @@ button.kt-score-open {
 		max-width: 100%;
 		margin-left: 12px;
 		text-indent: 0;
+	}
+
+	/* Abilities, unique actions and the like: the heading in a column of its own, all names beside it, on as many lines as they need. Where the card is
+	   narrower than 21rem, which on a phone is so with larger text, the clamp() of both paddings turns over: the names take the whole width under the
+	   heading. Specialisms are the same, as text */
+	.opcard .kt-names {
+		position: relative;
+		padding: 0 !important;
+		border-top-color: var(--line);
+	}
+	.opcard .kt-names > .row, .opcard .kt-plainly {
+		display: block;
+		padding: clamp(0px, (21rem - 100%) * 999, 1.75rem) 12px 0 calc(12px + clamp(0px, (100% - 21rem) * 999, 8.5rem)) !important;
+	}
+	.opcard .kt-names h6 {
+		position: absolute;
+		top: 4px;
+		left: 12px;
+		width: auto;
+		margin: 0;
+		padding: 0;
+		color: var(--maincolor);
+		font-size: var(--type-label);
+		line-height: 2rem;
+	}
+	.opcard .kt-names .row > div {
+		display: inline-block;
+		width: auto;
+		max-width: 100%;
+		margin: 4px 16px 4px 0;
+		padding: 0;
+		vertical-align: top;
+	}
+	.opcard .kt-names .row > div > button {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2rem;
+		max-width: 100%;
+		vertical-align: top;
+	}
+	.opcard .kt-plainly {
+		padding-top: calc(8px + clamp(0px, (21rem - 100%) * 999, 1.75rem)) !important;
+		padding-bottom: 8px !important;
+	}
+	.opcard .kt-cardnotes {
+		padding: 8px 12px !important;
+		border-top-color: var(--line);
+	}
+	/* The keywords */
+	.opcard > .card-footer {
+		padding: 8px 12px !important;
+		border-color: var(--line);
+		border-radius: 0;
+		color: #bdbdbd;
+	}
+	.opcard > .card-footer > em {
+		font-size: var(--type-note);
+		font-style: normal;
 	}
 }
 /* Where a card is dark glass over the team's picture (--glass, above) its lines let the picture through as well: over that glass the grey one is never
@@ -2165,6 +2223,16 @@ button.kt-score-open {
 	}
 	.kt-weapons label ~ em {
 		padding: 10px 0;
+	}
+	.opcard .kt-names .row > div > button {
+		min-width: max(44px, 2.75rem);
+		min-height: max(44px, 2.75rem);
+	}
+	.opcard .kt-names h6 {
+		line-height: max(44px, 2.75rem);
+	}
+	.opcard .kt-plainly h6 {
+		line-height: 2rem;
 	}
 }
 @media screen and (pointer: coarse) {
