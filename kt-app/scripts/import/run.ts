@@ -9,8 +9,9 @@
 //                     --prices <BattleScribe KT2018 folder>   (only the points of the KT18 pack in the output folder, without a fresh import)
 //                     --cards   (puts the cards of kt18-cards.json into the KT18 pack of the output folder, without a fresh import)
 //                     --names   (puts the names of kt24-names.json right in the KT24 pack of the output folder, without a fresh import)
-//                     --texts <kt18, kt21 or kt24>   (puts the texts of kt18-texts.json, kt21-texts.json or kt24-texts.json right in the output folder, without a fresh import)
-//                     --no-texts   (an import without those corrections and without the cards of kt18-cards.json, for a source that is only a part: the tests)
+//                     --texts <kt18, kt21 or kt24>   (puts the texts of kt18-texts.json, kt21-texts.json or kt24-texts.json right in the output folder, without a fresh import;
+//                                                   kt24 also puts in the rules of kt24-rules.json)
+//                     --no-texts   (an import without those corrections, the cards of kt18-cards.json and the rules of kt24-rules.json, for a source that is only a part: the tests)
 //
 // Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,6 +26,7 @@ import { importKtdashMaps } from './maps.ts';
 import { withOwnCards } from './kt18-cards.ts';
 import { withPricesOf, withRightPrices } from './kt18-prices.ts';
 import { withRightNames } from './kt24-names.ts';
+import { withOwnRules } from './kt24-rules.ts';
 import { copyPictures, withPictures } from './portraits.ts';
 import { correctKt21File, withRightTexts } from './texts.ts';
 
@@ -59,8 +61,8 @@ function dataEntry(p: DataPack): PackIndexEntry {
 }
 
 const saved = new Set<string>();
-/** What every pack gets before it is written: our own corrections of the texts, our own cards, the pictures. */
-const finished = (p: DataPack): DataPack => withPictures(process.argv.includes('--no-texts') ? p : withOwnCards(withRightTexts(p)));
+/** What every pack gets before it is written: our own corrections of the texts, our own cards and rules, the pictures. */
+const finished = (p: DataPack): DataPack => withPictures(process.argv.includes('--no-texts') ? p : withOwnRules(withOwnCards(withRightTexts(p))));
 function savePack(p: DataPack) {
   const pack = finished(p);
   saved.add(pack.id);
