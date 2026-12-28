@@ -1,23 +1,44 @@
 // The menus, lists, tabs and the two-part switch (../src/ui/components/ui.tsx), as far as they can be drawn: what they open is drawn
-// only in a browser, at the end of <body>. And the rule about a trembling second tap, with a clock of its own.
+// only in a browser, at the end of <body>. And the rule about a trembling second tap (../src/ui/steady.ts), with a clock of its own.
+// No test sees what needs a browser, so whoever changes a menu, list, box or tab tries it there: that a list hands on what was chosen in
+// it, that a tap on a tab changes it, that a link closes its menu, that a greyed entry cannot be pressed, and that a second tap, sent
+// without waiting for the page and on a slowed one, does nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createElement } from 'react';
 import { draw, parse, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
-import { steady } from '../src/ui/steady.ts';
+import { afterChoice, guard, mayClose, steady, wait } from '../src/ui/steady.ts';
 
 const { Halves, Loading, Menu, Select, Tabs } = await load<Record<string, unknown>>('ui/components/ui.tsx');
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
-/** A menu or list with the rule on it: `press` is a tap on its button, at a time in ms. */
+/** A tap made at a time in ms, and whether it was refused. A key's has no `detail`. */
+function tap(at: number, detail = 1, x = 0, y = 0) {
+  const t = { timeStamp: at, detail, isTrusted: true, clientX: x, clientY: y, refused: 0, preventDefault: () => { t.refused++; }, stopPropagation: () => { t.refused++; } };
+  return t;
+}
+
+/** A menu or list with the rule on it: `press` is a tap on its button, made at a time in ms and heard `late` ms after it. */
 function trembling() {
   let clock = 0;
   let open = false;
-  const change = steady(() => clock);
-  const ask = (next: boolean, reason: string) => { let refused = false; change(next, { reason, cancel: () => { refused = true; } }); if (!refused) open = next; return open; };
-  return { press: (at: number) => { clock = at; return ask(!open, 'trigger-press'); }, close: (at: number, reason: string) => { clock = at; return ask(false, reason); } };
+  let choices = 0;
+  const { onOpenChange, entries } = steady(() => clock, () => { choices++; });
+  const ask = (next: boolean, reason: string, at: number, late = 0, detail = 1) => {
+    clock = at + late;
+    let refused = false;
+    onOpenChange(next, { reason, event: { timeStamp: at, detail }, cancel: () => { refused = true; } });
+    if (!refused) open = next;
+    return open;
+  };
+  return {
+    press: (at: number, late?: number) => ask(!open, 'trigger-press', at, late),
+    close: (at: number, reason: string, detail?: number) => ask(false, reason, at, 0, detail),
+    entry: (at: number, detail?: number) => { const t = tap(at, detail); entries.onClickCapture(t); return t.refused > 0; },
+    choices: () => choices,
+  };
 }
 
 test('a trembling second tap leaves a menu open, a later one closes it', () => {
@@ -43,6 +64,98 @@ test('an entry, a tap beside it and Escape close it at once', () => {
     m.press(1000);
     assert.equal(m.close(1050, reason), false, reason);
   }
+});
+
+test('a menu goes by the time of the finger: a tap the page hears late is still a second tap', () => {
+  const m = trembling();
+  assert.equal(m.press(1000, 500), true, 'the page is slow: it opens at 1500');
+  assert.equal(m.press(1120, 900), true, 'made before it opened, heard 0.5 s after');
+  assert.equal(m.press(1700, 900), true, '0.2 s after it opened, heard after the wait');
+  assert.equal(m.press(2060, 40), false, '0.36 s after the refused one');
+});
+
+test('a second tap chooses no entry that has just come under it; a later one and a key do', () => {
+  const m = trembling();
+  m.press(1000);
+  assert.deepEqual([m.entry(1120), m.entry(1120, 0), m.entry(1460), m.entry(1820)], [true, false, true, false]);
+});
+
+test('only an entry chosen by tap starts the wait after a choice', () => {
+  const m = trembling();
+  for (const [reason, detail] of [['item-press', 0], ['escape-key', 0], ['outside-press', 1], ['trigger-press', 1]] as const) { m.press(1000); m.close(5000, reason, detail); }
+  assert.equal(m.choices(), 0);
+  for (const reason of ['item-press', 'link-press']) { m.press(1000); m.close(5000, reason); }
+  assert.equal(m.choices(), 2);
+});
+
+test('after a choice a second tap on its spot does nothing; a tap elsewhere, a later one and a key work', () => {
+  let clock = 0;
+  const page = afterChoice(() => clock);
+  const hear = (at: number, x: number, y: number, more = {}) => { const t = Object.assign(tap(at, 1, x, y), more); page.hear(t); return t.refused === 2; };
+  assert.equal(hear(1000, 100, 200), false, 'nothing was chosen yet');
+  clock = 1400; // a slow page: it hears the tap of 1000 only now, and the list closes
+  page.chosen();
+  assert.equal(hear(1120, 104, 210), true, 'made before the list closed');
+  assert.equal(hear(1500, 100, 230), false, '30 px away');
+  assert.equal(hear(1600, 100, 200, { detail: 0 }), false, 'a key');
+  assert.equal(hear(1740, 100, 224), true, '24 px away');
+  assert.equal(hear(2080, 100, 200), true, '0.34 s after the refused one');
+  assert.equal(hear(2440, 100, 200), false, '0.36 s after that');
+});
+
+test('a choice by letting a mouse go: the click made for it has no place of its own', () => {
+  const page = afterChoice(() => 1000);
+  page.hear(tap(1000, 1, 100, 200));
+  page.hear(Object.assign(tap(1000), { isTrusted: false }));
+  page.chosen();
+  const second = tap(1150, 1, 101, 200);
+  page.hear(second);
+  assert.equal(second.refused, 2);
+});
+
+test('a box refuses a tap made before it came, however late the page hears it, and takes one from 0.35 s on', () => {
+  let clock = 1000;
+  const own = wait(() => clock);
+  const { onMouseDownCapture, onMouseUpCapture, onClickCapture } = guard(own);
+  const refused = (hear: typeof onClickCapture, at: number, detail?: number) => { const t = tap(at, detail); hear(t); return t.refused === 2; };
+  own.begin();
+  clock = 1700; // 0.8 s after the tap of 900
+  for (const hear of [onMouseDownCapture, onMouseUpCapture, onClickCapture]) assert.equal(refused(hear, 900), true);
+  assert.equal(refused(onClickCapture, 1370), false, 'the refused one was made before the box came: it does not lengthen the wait');
+  assert.equal(refused(onClickCapture, 1100, 0), false, 'a key');
+  assert.equal(refused(onClickCapture, 1300), true);
+  assert.equal(refused(onClickCapture, 1640), true, '0.34 s after the refused one');
+  assert.equal(refused(onClickCapture, 2000), false);
+});
+
+test('a press on the dark closes a box unless it trembles or the box is held; X, buttons and Escape always do', () => {
+  const box = () => { const own = wait(() => 1000); own.begin(); return own; };
+  assert.equal(mayClose(box(), 'outside-press', 900), false, 'made before the box came');
+  assert.equal(mayClose(box(), 'outside-press', 1340), false);
+  assert.equal(mayClose(box(), 'outside-press', 1370), true);
+  assert.equal(mayClose(box(), 'outside-press', 1370, true), false, 'held');
+  for (const reason of ['escape-key', 'close-press']) assert.equal(mayClose(box(), reason, 1010, true), true, reason);
+  const own = box();
+  mayClose(own, 'outside-press', 1200, true);
+  assert.equal(own.refuses(1500), true, 'a refused press on the dark starts the wait anew for the box too');
+});
+
+test('every box, menu and list has the rule on it, and the page hears each tap through it first', () => {
+  const ui = read('../src/ui/components/ui.tsx');
+  assert.match(ui, /own\.begin\(\);\s*setOpen\(true\);/, 'the wait of a box begins as it comes');
+  assert.match(ui, /<Popup\s[^>]*\{\.\.\.guard\(own\)\}\s*>/, 'what lands in the box');
+  assert.match(ui, /onPointerDown=\{\(e\) => \{ me\.current\.pressed = e\.timeStamp; \}\}/, 'what lands on the dark');
+  assert.match(ui, /if \(mayClose\(own, why\.reason, me\.current\.pressed, props\.held\)\) close\(\); else why\.cancel\(\);/);
+  for (const kind of ['Menu', 'Select']) {
+    assert.match(ui, new RegExp(`<Base${kind}\\.Root[^>]*onOpenChange=\\{onOpenChange\\}`), kind);
+    assert.match(ui, new RegExp(`<Base${kind}\\.Popup [^>]*\\{\\.\\.\\.entries\\}>`), kind);
+  }
+  assert.match(ui, /\['mousedown', 'mouseup', 'click'\] as const\) globalThis\.addEventListener\?\.\(kind, choice\.hear, true\)/);
+  assert.doesNotMatch(ui, /performance\.now/, 'no time of the page beside the rule');
+});
+
+test('a typed letter finds the entry of a menu: both kinds have their name as Base UI wants it', () => {
+  assert.equal(read('../src/ui/components/ui.tsx').match(/<BaseMenu\.(?:Link)?Item key=\{i\.label\} label=\{i\.label\}/g)?.length, 2);
 });
 
 test('the button of a "..." menu says what it is; its entries are not on the page while it is closed', () => {

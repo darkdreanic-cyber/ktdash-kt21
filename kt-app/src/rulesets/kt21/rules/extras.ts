@@ -62,6 +62,7 @@ export const EXTRAS: RuleSection[] = [
         name: 'Update dataslates',
         text: [
           'In order: a Casualty test for each incapacitated operative (on a 1, a Battle Scar; on a 2+, it gains 3 XP at most); XP and Battle Honours; a Recovery test for each operative with an older Battle Scar (roll a D6 and add 1 for each battle in a row it has rested, that is, was not picked: on a 5+, remove one older scar); complete your operation. Then +1 Requisition point (5 at most) and buy requisitions.',
+          'For each MEDIC operative that you picked for the battle and that wasn\'t incapacitated in it, you can re-roll one Casualty test.',
         ],
       },
       { key: 'so-after', name: 'After a match', text: ['Buy post-game requisitions; may abandon a Spec Op.'] },

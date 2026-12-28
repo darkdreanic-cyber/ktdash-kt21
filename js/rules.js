@@ -228,7 +228,7 @@
 			items: [
 				{ key: 'sen-setup', name: 'Set-up', text: ['DEFENDER: two sentries on [Engage|order-engage]. ATTACKER: one intruder on [Conceal|order-conceal]. Wholly within drop zones; no scouting, no VP until the alarm.'] },
 				{ key: 'sen-patrol', name: 'Patrol rounds', text: ['Each round has two parts, and the rounds go on until the alarm is raised.', '**Sentry phase:** for each sentry, the players roll off. On a tie it does a [Pass|action-pass]; otherwise the winner makes a [Normal Move|action-move] with it of up to D6 \u00d7 {tri}.', '**Intruder phase:** the intruder stays on Conceal and can only [Dash|action-dash], [Move|action-move], [Pass|action-pass] or do mission actions (not Tac Op ones).'] },
-				{ key: 'sen-alarm', name: 'Alarm', text: ['The alarm is raised when any of these happens: the intruder is in a sentry\'s line of sight; it is visible to a sentry and within {square} of it; it is within {pent} of the DEFENDER\'s drop zone; the ATTACKER chooses to raise it; the mission\'s own trigger happens.', 'Then set up the rest (no set-up elsewhere), roll off for initiative; intruder and sentries may change order in Turning Point 1.'] },
+				{ key: 'sen-alarm', name: 'Alarm', text: ['The alarm is raised when any of these happens: the intruder is in a sentry\'s line of sight; it is visible to a sentry and within {square} of it; it is within {pent} of the DEFENDER\'s drop zone; the ATTACKER chooses to raise it; the mission\'s own trigger happens.', 'A sentry\'s line of sight is checked before and after each action, not during it. An intruder that is in line of sight only in the middle of an action doesn\'t raise the alarm that way.', 'Then set up the rest (no set-up elsewhere), roll off for initiative; intruder and sentries may change order in Turning Point 1.'] },
 				{ key: 'sen-missions', name: 'Missions', text: [
 					'Every mission action: while controlling the objective marker.',
 					'**1 Secure the Approach**',
@@ -240,7 +240,7 @@
 					'**Scoring:** at the end of each Turning Point, and again at the end of the battle, you score 1 VP for each of these that is true: you have claimed at least one marker; you have claimed more markers than your opponent; you have claimed your opponent\'s Alpha marker.',
 					'**Alarm:** after three Secure Assets.',
 					'**3 Spike Data-Core**',
-					'**Actions:** Access Terminal (1AP), once per marker per Turning Point. The ATTACKER\'s Breach Defence Layer (1AP) makes a marker the alpha terminal.',
+					'**Actions:** Access Terminal (1AP), once per marker per Turning Point. The ATTACKER\'s Breach Defence Layer (1AP) makes a marker the alpha terminal. Breach Defence Layer can\'t be done once there is an alpha terminal.',
 					'**Scoring:** Access Terminal scores 1 VP, or 2 VP on the alpha terminal.',
 					'**Alarm:** after Breach Defence Layer.',
 					'**4 Designated Priorities.** At the end of the first Initiative phase the DEFENDER designates more markers until there are three, and the rest are removed.',
@@ -277,14 +277,15 @@
 					'**Stockades:** climbing over one costs 2{circle} ({circle} up and {circle} down). They don\'t [obscure|obscured] if the base of the shooter or of the target is higher than their top. They are [Defendable|kr-defendable].'] },
 				{ key: 'kz-bheta-decima', name: 'Bheta-Decima', text: [
 					'**Hazardous area:** no part of an operative\'s base can touch it. An operative with [FLY|rule-fly] can cross it, also with two moves together (such as a [Dash|action-dash] and a [Normal Move|action-move]), but its base can\'t touch it at the start or at the end.',
-					'**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {tri} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed.',
+					'**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {tri} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed. Gantries whose floors touch each other count as one terrain feature.',
 					'**Furnace:** its roof is a Vantage Point, the battlements on the roof are [Light|terrain-light] and [Traversable|terrain-traversable], and all the rest is Heavy and [Scalable|terrain-scalable]. An operative can move up or down through the roof as through a gantry floor, but not through the battlements. From a gantry floor it can start a climb to the roof as it would to a gantry; from the killzone floor it must climb the furnace itself.',
-					'Restricted line of sight, both on the killzone floor: the target is [obscured] if a cover line crosses 2{circle} of a hazardous area.',
-					'Between a [Vantage Point|terrain-vantage] and the killzone floor: the target is obscured if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
+					'Restricted line of sight, both on the killzone floor: the target is not [visible] if a cover line crosses 2{circle} of a hazardous area.',
+					'Between a [Vantage Point|terrain-vantage] and the killzone floor: the target is not visible if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
 					'Vantage Point to Vantage Point: neither applies.',
 					'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle} of it.',
 					'Barricades can be set up on [Vantage Points|terrain-vantage] here.',
-					'On this killzone\'s mission maps, objective markers on terrain go on its Vantage Points, not underneath them.'] },
+					'On this killzone\'s mission maps, objective markers on terrain go on its Vantage Points, not underneath them.',
+					'Distances to areas of this killzone, such as its centre or a drop zone, are measured across only: height doesn\'t count.'] },
 				{ key: 'kz-cyrac', name: 'Gaps under terrain', text: ['Terrain raised a little off the floor, such as pipes: where it should give [cover], the small gap under it counts as part of it. Agree on it before the battle.'] }
 			]
 		},
@@ -302,7 +303,7 @@
 				{ key: 'kr-smoke-haze', name: 'Smoke Haze', text: ['Smoke {circle} around it, unlimited height: [obscured] if every cover line crosses smoke.'] },
 				{ key: 'kr-noxious', name: 'Noxious', text: ['Within {square} of it: [injured] (loses {circle} Movement only if activated within {square}).'] },
 				{ key: 'kr-inventory', name: 'Inventory', text: ['Search (1AP) while controlling it: equip one faction item of up to D3+1 EP, not one it has or a once-only item already selected. Once per feature per Turning Point.'] },
-				{ key: 'kr-dangerous', name: 'Dangerous', text: ['When an operative is activated within {tri} of this terrain, or moves within {tri} of it, roll a D6: 1-2 nothing, 3-4 it suffers 1 mortal wound, 5-6 it suffers 3. Roll only once in each activation.'] },
+				{ key: 'kr-dangerous', name: 'Dangerous', text: ['When an operative is activated within {tri} of this terrain, or moves within {tri} of it, roll a D6: 1-2 nothing, 3-4 it suffers 1 mortal wound, 5-6 it suffers 3. Roll only once in each activation.', 'If the terrain has an area with clear edges that operatives can stand on, such as a pool, you can agree before the battle to use that area in place of {tri}: then roll when an operative is activated with its base touching the area, or moves so that its base touches it.'] },
 				{ key: 'kr-gun-emplacement', name: 'Gun Emplacement', text: ['Before the battle, agree which area counts as in it. When an operative in it makes a shooting attack ([Overwatch|action-overwatch] included), it can re-roll one attack dice if it hasn\'t moved and won\'t move in the current activation.'] },
 				{ key: 'kr-defendable', name: 'Defendable', text: ['On [Engage|order-engage], charged by an enemy whose every cover line to it crosses this: it fights as the attacker.'] },
 				{ key: 'kr-ingress', name: 'Ingress / Door', text: ['Move through it as if it weren\'t there.'] },
@@ -328,7 +329,7 @@
 			items: [
 				{ key: 'so-before', name: 'Before a match', text: ['May remove an operative or strategic asset; buy pre-game requisitions; start a new Spec Op if needed.'] },
 				{ key: 'so-play', name: 'Play the match', text: ['As matched play, but: equipment only from your stash, Tac Ops from any one archetype (up to three faction ones), and your team can be smaller than its list says. Play your Spec Op\'s next operation.', 'Each player adds up the Battle Honours of the operatives they are using and their strategic assets. For every 2 your total is lower than your opponent\'s, choose one: 1 more CP, or 2 more equipment points for this battle.', 'After the battle, each operative gains 1 XP if it incapacitated any enemies (1 in all, not 1 for each), and 1 XP if it performed any mission action other than Operate Hatch or scored VP by controlling an objective marker (1 in all). Each time you met a Tac Op condition, one operative that scored it gains 1 XP.'] },
-				{ key: 'so-update', name: 'Update dataslates', text: ['In order: a Casualty test for each incapacitated operative (on a 1, a Battle Scar; on a 2+, it gains 3 XP at most); XP and Battle Honours; a Recovery test for each operative with an older Battle Scar (roll a D6 and add 1 for each battle in a row it has rested, that is, was not picked: on a 5+, remove one older scar); complete your operation. Then +1 Requisition point (5 at most) and buy requisitions.'] },
+				{ key: 'so-update', name: 'Update dataslates', text: ['In order: a Casualty test for each incapacitated operative (on a 1, a Battle Scar; on a 2+, it gains 3 XP at most); XP and Battle Honours; a Recovery test for each operative with an older Battle Scar (roll a D6 and add 1 for each battle in a row it has rested, that is, was not picked: on a 5+, remove one older scar); complete your operation. Then +1 Requisition point (5 at most) and buy requisitions.', 'For each MEDIC operative that you picked for the battle and that wasn\'t incapacitated in it, you can re-roll one Casualty test.'] },
 				{ key: 'so-after', name: 'After a match', text: ['Buy post-game requisitions; may abandon a Spec Op.'] }
 			]
 		},

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Built files stay out of a work branch (wp/...). It looks at what the commit would hold, compared with main, not at
+# what it changes: so a commit that takes a build out again goes through. More: kt-app/tools/release/README.md
+case "$(git symbolic-ref --quiet --short HEAD)" in wp/*) ;; *) exit 0 ;; esac
+
+name() { git show "$1:sw.js" 2>/dev/null | grep '^var CACHE ='; }
+as_in() { git diff --cached --quiet "$1" -- app && [ "$(name '')" = "$(name "$1")" ]; }
+
+base=$(git merge-base main HEAD 2>/dev/null)
+if [ -z "$base" ]; then echo 'pre-commit: no main to compare with, so nobody looked for built files.' >&2; exit 0; fi
+as_in "$base" && exit 0
+from=$base
+if git rev-parse --quiet --verify MERGE_HEAD >/dev/null; then
+  from=$(git merge-base main MERGE_HEAD)
+  as_in "$from" && exit 0
+elif git diff --quiet "$base" HEAD -- app && [ "$(name HEAD)" = "$(name "$base")" ]; then
+  from=HEAD
+fi
+
+cat >&2 <<END
+Refused: this work branch would hold built files (app/, or a new CACHE name in sw.js). They are built once, on main.
+Take them out, then commit again:
+  git restore --source=$from --staged --worktree -- :/app :/sw.js
+  git clean -fd -- :/app
+This also takes back a line of your own in sw.js that is not in $from: put it in again by hand, never the CACHE name.
+END
+exit 1
