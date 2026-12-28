@@ -41,7 +41,6 @@ export default defineConfig({
     'typescript/array-type': 'off',
     'typescript/consistent-type-imports': 'off',
     'typescript/no-explicit-any': 'off',
-    'typescript/no-floating-promises': 'off',
     'typescript/no-misused-promises': 'off',
     'typescript/no-misused-spread': 'off',
     'typescript/no-non-null-assertion': 'off',
@@ -81,8 +80,15 @@ export default defineConfig({
       },
     },
     {
-      // The preset turns these on again for TypeScript. Off only until each is looked at
-      files: ['**/*.{ts,tsx,mts,cts}'],
+      // test() of node:test gives a promise that nobody has to wait for
+      files: ['**/*.{ts,tsx,js,mjs}'],
+      rules: {
+        'typescript/no-floating-promises': ['error', { allowForKnownSafeCalls: [{ from: 'package', package: 'node:test', name: ['test', 'describe', 'it', 'suite'] }] }],
+      },
+    },
+    {
+      // Whoever runs these two scripts waits for the promise they end with
+      files: ['tools/check/kt18-game.js', 'tools/check/kt24-game.js'],
       rules: {
         'typescript/no-floating-promises': 'off',
       },

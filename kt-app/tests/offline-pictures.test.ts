@@ -181,7 +181,7 @@ test('other sites and anything but GET are left to the browser', () => {
   const sw = worker();
   assert.equal(sw.ask('http://other.test/ktdash-kt21/img/portraits/a.jpg').answer, undefined);
   let answered = false;
-  sw.run('fetch', { request: new Request(portrait('A'), { method: 'POST' }), respondWith: () => { answered = true; } });
+  void sw.run('fetch', { request: new Request(portrait('A'), { method: 'POST' }), respondWith: () => { answered = true; } });
   assert.equal(answered, false);
 });
 
