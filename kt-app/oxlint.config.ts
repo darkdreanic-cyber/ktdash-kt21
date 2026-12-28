@@ -8,6 +8,8 @@ export default defineConfig({
   rules: {
     // One of several names taken apart in one go may change, then the line stays let
     'prefer-const': ['error', { destructuring: 'all' }],
+    // A tap may start something that takes time: src/main.tsx tells the visitor when it fails
+    'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false, properties: false } }],
     // It also reports assertions the types need, as in core/migrations.ts: its own fix does not compile
     'typescript/no-unnecessary-type-assertion': 'off',
 
@@ -34,7 +36,6 @@ export default defineConfig({
     'react/set-state-in-effect': 'off',
     'typescript/array-type': 'off',
     'typescript/no-explicit-any': 'off',
-    'typescript/no-misused-promises': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
