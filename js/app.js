@@ -3624,6 +3624,22 @@ var app = angular.module("kt", ['ngSanitize'])
 					}
 				}
 				
+				// One Turn for both sides: the opponent's becomes yours, also when the two differed. Only what changes is sent, as above
+				let other = $scope.dashboardopponentroster;
+				if (other != null) {
+					let change = { rosterid: other.rosterid, TP: roster.TP };
+					other.TP = change.TP;
+					if (inc == 1 && $scope.settings["autoinccp"] == "y") {
+						// Counted from what is saved: the copy in this page can be old
+						let saved = KTLocal.getRoster(other.rosterid);
+						if (saved != null) {
+							change.CP = other.CP = saved.CP + 1;
+						}
+					}
+					$scope.commitRoster(change);
+				}
+
+				// Yours last: with the same roster on both sides, your own numbers count
 				$scope.commitRoster(roster);
 			}
 		

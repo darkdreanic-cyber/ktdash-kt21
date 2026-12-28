@@ -11,7 +11,7 @@ interface Roster { rosterid: string; CP: number; TP: number; VP: number; ployids
 interface Scope {
   dashboardroster: Roster; dashboardopponentroster: Roster; dashboardopponentrosterid: string;
   initDashboard(rid: string): void; selectDashOpponent(): void; refreshDashOpponent(): void; updateTP(inc: number, roster: Roster): void;
-  updateCP(inc: number, roster: Roster): void; commitRosterOp(op: Op): void; toggleStratPloy(roster: Roster, ploy: Ploy, active: boolean): void; selectDashboardRoster(roster: Roster): void; currentuser: { rosters: Roster[] };
+  updateCP(inc: number, roster: Roster): void; commitRosterOp(op: Op): void; toggleStratPloy(roster: Roster, ploy: Ploy, active: boolean): void; selectDashboardRoster(roster: Roster): void; currentuser: { rosters: Roster[] }; settings: Record<string, string>;
 }
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -198,7 +198,7 @@ for (const [name, mine] of [['the same kill team', ['IMP', 'KAS']], ['another ki
     want.operatives.forEach((o) => { o.activated = 0; });
     want.rosters.forEach((r) => { r.ployids = ''; });
     assert.equal(before.rosters.find((r) => r.rosterid === ids[0])!.TP, 2);
-    assert.deepEqual(g.all(), want, 'Wounds, order, CP, Turn and VP of the opponent stay');
+    assert.deepEqual(g.all(), want, 'Wounds, order, CP and VP of the opponent stay; Turn went one back and one up');
     await g.refresh();
     assert.deepEqual([scope.dashboardopponentroster.operatives[0].activated, ticked(scope.dashboardopponentroster)], [0, []]);
   });
@@ -282,4 +282,110 @@ test('kt21 dashboard: your old side, now the opponent, offers no item of Kill Te
   g.scope.selectDashboardRoster({ rosterid: g.ids[1] } as Roster);
   await wait();
   assert.deepEqual([g.scope.dashboardopponentroster.rosterid, items(g.scope.dashboardopponentroster)], [g.ids[0], 0]);
+});
+
+// WP-113: one Turn for both sides
+const row = (all: Saved, id: string) => all.rosters.find((r) => r.rosterid === id)!;
+
+for (const [name, mine] of [['the same kill team', ['IMP', 'KAS']], ['another kill team', ['AEL', 'MND']]] as [string, [string, string]][]) {
+  test(`kt21 dashboard: against ${name}, one tap on Turn moves the Turn of both sides, up and down`, async () => {
+    const g = await middle(mine, ['IMP', 'KAS']);
+    const { scope, ids } = g;
+    const want = structuredClone(g.all() as Saved);
+    scope.updateTP(1, scope.dashboardroster);
+    assert.deepEqual([scope.dashboardroster.TP, scope.dashboardopponentroster.TP], [3, 3], 'at once, not at the next reading');
+    want.operatives.forEach((o) => { o.activated = 0; });
+    want.rosters.forEach((r) => { r.ployids = ''; r.TP = 3; });
+    assert.deepEqual(g.all(), want, 'nothing else is stored, in either roster');
+    await g.refresh();
+    assert.equal(scope.dashboardopponentroster.TP, 3);
+
+    // Ticks of the new Turning Point: Turn minus leaves them, on both sides
+    g.tap(scope.dashboardopponentroster.killteam.ploys.strat[0].ployid);
+    scope.toggleStratPloy(scope.dashboardroster, scope.dashboardroster.killteam.ploys.strat[0], true);
+    const ticks = structuredClone(g.all() as Saved);
+    scope.updateTP(-1, scope.dashboardroster);
+    ticks.rosters.forEach((r) => { r.TP = 2; });
+    assert.deepEqual(g.all(), ticks, 'Turn minus stores the Turn of both sides and nothing else');
+    for (let i = 0; i < 3; i++) scope.updateTP(-1, scope.dashboardroster);
+    assert.deepEqual([g.saved(0).TP, g.saved(1).TP, scope.dashboardopponentroster.TP], [1, 1, 1], 'never below 1');
+
+    // One phone for both players: the other side shows the same Turn and moves both too
+    scope.updateTP(1, scope.dashboardroster);
+    scope.selectDashboardRoster({ rosterid: ids[1] } as Roster);
+    await wait();
+    assert.deepEqual([scope.dashboardroster.TP, scope.dashboardopponentroster.TP], [2, 2]);
+    scope.updateTP(1, scope.dashboardroster);
+    assert.deepEqual([g.saved(0).TP, g.saved(1).TP], [3, 3]);
+  });
+}
+
+test('kt21 dashboard: two sides with different Turns: looking changes nothing, the next tap gives the opponent yours', async () => {
+  for (const [inc, turn] of [[1, 3], [-1, 1]]) {
+    const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+    g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: g.ids[1], TP: 4 }));
+    await g.refresh();
+    assert.deepEqual([g.scope.dashboardopponentroster.TP, g.saved(0).TP, g.saved(1).TP], [4, 2, 4]);
+    g.scope.updateTP(inc, g.scope.dashboardroster);
+    assert.deepEqual([g.saved(0).TP, g.saved(1).TP, g.scope.dashboardopponentroster.TP], [turn, turn, turn]);
+  }
+});
+
+test('kt21 dashboard: with "Auto-Increment CP" on, Turn up gives both sides 1 CP, counted from what is saved', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope } = g;
+  const cp = () => [g.saved(0).CP, g.saved(1).CP];
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual(cp(), [6, 6], 'off, as it is at first: nobody gets any');
+  scope.settings.autoinccp = 'y';
+  // Changed since in another tab of the browser: the page's copy of the opponent still says 6
+  g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: g.ids[1], CP: 9 }));
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([...cp(), scope.dashboardopponentroster.CP], [7, 10, 10]);
+  scope.updateTP(-1, scope.dashboardroster);
+  assert.deepEqual(cp(), [7, 10], 'Turn minus takes no CP back');
+
+  // Deleted since on the page of rosters: your own side goes on
+  g.local.handle('DELETE', `api/roster.php?rid=${g.ids[1]}`);
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([g.saved(0).TP, g.saved(0).CP, g.saved(1)], [4, 8, undefined]);
+});
+
+test('kt21 dashboard: a reading of the opponent under way while Turn is tapped loses no tap and doubles none', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope } = g;
+  scope.settings.autoinccp = 'y';
+  scope.refreshDashOpponent(); // has read the old numbers, and puts them into the page after the tap
+  scope.updateTP(1, scope.dashboardroster);
+  await wait();
+  assert.equal(scope.dashboardopponentroster.TP, 2, 'the page holds the old copy for a moment');
+  assert.deepEqual([g.saved(1).TP, g.saved(1).CP], [3, 7], 'what is saved is right');
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([g.saved(0).TP, g.saved(1).TP, g.saved(0).CP, g.saved(1).CP], [4, 4, 8, 8]);
+});
+
+test('kt21 dashboard: Turn without an opponent moves your side only, and the same roster on both sides once', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope, ids } = g;
+  scope.settings.autoinccp = 'y';
+  const opponent = scope.dashboardopponentroster;
+  const before = structuredClone(row(g.all() as Saved, ids[1]));
+  (scope as { dashboardopponentroster: Roster | null }).dashboardopponentroster = null;
+  scope.updateTP(1, scope.dashboardroster);
+  scope.updateTP(-1, scope.dashboardroster);
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([g.saved(0).TP, g.saved(0).CP], [3, 8]);
+  assert.deepEqual(row(g.all() as Saved, ids[1]), before, 'no other roster is touched');
+  scope.dashboardopponentroster = opponent;
+
+  scope.dashboardopponentrosterid = ids[0];
+  scope.selectDashOpponent();
+  await wait();
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([g.saved(0).TP, g.saved(0).CP, scope.dashboardopponentroster.TP, scope.dashboardopponentroster.CP], [4, 9, 4, 9]);
+});
+
+test('kt21 dashboard: Turn has one minus and one plus, on your own side; the opponent\'s tab shows the number', () => {
+  assert.deepEqual(html.match(/updateTP\([^)]*\)/g), ['updateTP(-1, dashboardroster)', 'updateTP(1, dashboardroster)']);
+  assert.ok(part('id="opponentdash"', 'id="opponentploys"').includes('<span ng-bind="dashboardopponentroster.TP"></span>'));
 });
