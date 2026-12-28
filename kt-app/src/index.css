@@ -622,10 +622,21 @@ dialog.kt-modal::backdrop {
 	position: sticky;
 	bottom: 0;
 }
-/* Warnings in the foot of a box: at most a third of the box, so the list stays in reach */
+/* Warnings in the foot of a box: three lines and a half from the start, so that no row is covered when one comes. The half line shows that there is more */
 .kt-modal .kt-foot-issues {
-	max-height: calc((100vh - 3.5rem) / 3);
+	height: 5.25rem;
 	overflow-y: auto;
+}
+/* A line whose numbers grow: an unseen copy with the longest ones lies in the same place and keeps as many lines free as it needs */
+.kt-modal .kt-room {
+	display: grid;
+}
+.kt-modal .kt-room > *, .kt-modal .kt-room::after {
+	grid-area: 1 / 1;
+}
+.kt-modal .kt-room::after {
+	content: attr(data-longest);
+	visibility: hidden;
 }
 /* A popup hides the page's scrollbar: keep its width free, so the page stays in place */
 html.kt-scrollbar:has(dialog[open]) {
