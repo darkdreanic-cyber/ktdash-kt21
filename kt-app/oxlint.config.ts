@@ -32,13 +32,14 @@ export default defineConfig({
     'quality/no-reflect-get': 'off',
     // Saved data and files come in as unknown on purpose, then core/migrations.ts checks them
     'quality/no-unknown-returns': 'off',
+    // One import script names unknown Json, which says more
+    'quality/no-unknown-type-aliases': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'quality/no-unknown-type-aliases': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
