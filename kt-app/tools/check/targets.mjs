@@ -1,12 +1,13 @@
 // Measures what a finger can hit and how well text stands out, on one build or on two, and tells what a branch makes better or worse.
-//   node targets.mjs <side> [--against <older side>] --at <address>... --size 390x844 --size 1024x1366:touch [--before <file.js>] [--script <file.js>] [--out <name>]
+//   node targets.mjs <side> [--against <older side>] --at <address>... --size 390x844 --size 1024x1366:touch [--before <file.js>] [--script <file.js>] [--out <name>] [--port <port>]
 // A side is a folder (served for the time of the run) or an address such as http://127.0.0.1:5743/
+// --port: the first folder is served on this port or the next free one, the second on the next free one after it (5743 without it)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { checkOut, cli, say, scratch } from './common.mjs';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { level } from './pages.mjs';
-import { serve } from './serve.mjs';
+import { readPort, serve } from './serve.mjs';
 
 /** A place to tap is at least this wide and high, in CSS pixels. */
 export const FINGER = 44;
@@ -494,9 +495,10 @@ function compare(mine, older) {
 /**
  * Options: `a` (the side to measure) and `b` (an older one to compare it with, if any): folders or addresses; `at` (addresses below
  * them), `sizes`, `before` (a script to run before the pages' own), `script` (one to run at every address once the page is quiet),
- * `out` (a name in out/ of the scratch folder for the full lists), `quiet` (see `Page.quiet`), `browser` (one that is open already).
+ * `out` (a name in out/ of the scratch folder for the full lists), `quiet` (see `Page.quiet`), `browser` (one that is open already),
+ * `port` (the first one tried for a side that is a folder).
  */
-export async function measureTargets({ a, b, at, sizes, before, script, out = 'targets', quiet, scratch: label, limits, browser: given }) {
+export async function measureTargets({ a, b, at, sizes, before, script, out = 'targets', quiet, port = 5743, scratch: label, limits, browser: given }) {
   checkOut(out);
   if (!a || !at?.length || !sizes?.length) throw new Error('Nothing to measure: give a side, at least one address (--at) and one window size (--size)');
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
@@ -509,7 +511,7 @@ export async function measureTargets({ a, b, at, sizes, before, script, out = 't
     for (const s of sides) {
       if (/^http:/.test(s.side)) { s.base = s.side.endsWith('/') ? s.side : `${s.side}/`; continue; }
       if (!existsSync(s.side)) throw new Error(`There is no folder ${s.side}`);
-      servers.push(await serve(s.side, 5743, { next: true }));
+      servers.push(await serve(s.side, port, { next: true }));
       s.base = servers.at(-1).address;
     }
     browser ??= await startEdge({ scratch: label, limits });
@@ -579,9 +581,10 @@ function shorten(report) {
 }
 
 await cli(import.meta, async (args) => {
-  const { values, positionals: [side, more] } = parseArgs({ args, allowPositionals: true, options: { against: { type: 'string' }, at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, script: { type: 'string' }, out: { type: 'string' }, ...LIMIT_OPTIONS } });
+  const { values, positionals: [side, more] } = parseArgs({ args, allowPositionals: true, options: { against: { type: 'string' }, at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, script: { type: 'string' }, out: { type: 'string' }, port: { type: 'string' }, ...LIMIT_OPTIONS } });
   if (!side || more) throw new Error('Which side? node targets.mjs <folder or address> [--against <older folder or address>] --at app/index.html#kt24/rules --size 390x844');
+  const port = values.port === undefined ? undefined : readPort(values.port);
   const read = (file) => file && readFileSync(file, 'utf8');
-  const report = await measureTargets({ a: side, b: values.against, at: values.at, sizes: values.size, before: read(values.before), script: read(values.script), out: values.out, scratch: values.scratch, limits: limitsFrom(values) });
+  const report = await measureTargets({ a: side, b: values.against, at: values.at, sizes: values.size, before: read(values.before), script: read(values.script), out: values.out, port, scratch: values.scratch, limits: limitsFrom(values) });
   return { tool: 'targets', a: side, b: values.against, ...shorten(report), code: targetsExit(report) };
 });

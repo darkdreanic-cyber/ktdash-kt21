@@ -132,6 +132,11 @@ const serveCommand = async (site, place) => {
   const child = spawn(process.execPath, [tool('serve'), site, String(free.port), '--scratch', place], { stdio: ['ignore', 'pipe', 'inherit'] });
   return { child, port: free.port, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
 };
+/** Starts serve.mjs --next as a command: the line it prints says which port it took. */
+const serveNext = async (site, place, ...from) => {
+  const child = spawn(process.execPath, [tool('serve'), site, '--next', ...from, '--scratch', place], { stdio: ['ignore', 'pipe', 'inherit'] });
+  return { child, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
+};
 const count = (compared) => { for (const [k, v] of Object.entries(compared)) sums[k] = (sums[k] ?? 0) + v; };
 const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.slice(0, -1)}${path}`, (r) => { let text = ''; r.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => done({ status: r.statusCode, headers: r.headers, text })); }).on('error', no); });
 
@@ -222,6 +227,49 @@ async function plainTools(folder, at) {
       for (const n of [1, 2, 3]) rmSync(`${place}/processes/${n}.json`);
       assert.deepEqual(await command('stop', '--all', '--scratch', place).then((r) => [r.code, r.answer.done]), [0, []]);
     } finally { child.kill(); }
+  });
+
+  await check('serve.mjs --next: another port beside a taken one, two at once get two, and each answers for its own folder', async () => {
+    const [one, two] = [build(`${at}/next/one`, { 'extra.js': '1' }), build(`${at}/next/two`, { 'extra.js': '2' })];
+    const taken = await serve(one, 5830, { next: true });
+    const started = [];
+    try {
+      // The number given is taken, so a later one is used
+      const beside = await serveNext(one, folder, String(taken.port));
+      started.push(beside);
+      assert(beside.port > taken.port, `${beside.port} is not after ${taken.port}`);
+      assert.equal(beside.address, `http://127.0.0.1:${beside.port}/`);
+      assert.equal((await fetchRaw(beside.address, '/extra.js')).text, '1');
+      // Without a number from 5743 up, and 9009 (which Windows may keep for itself) is passed over
+      for (const [site, ...from] of [[one], [two], [two, '9009']]) started.push(await serveNext(site, folder, ...from));
+      const [, a, b, c] = started;
+      assert(a.port >= 5743 && b.port >= 5743 && c.port >= 9009 && a.port !== b.port, `${a.port}, ${b.port}, ${c.port}`);
+      assert.deepEqual([(await fetchRaw(a.address, '/extra.js')).text, (await fetchRaw(b.address, '/extra.js')).text], ['1', '2']);
+    } finally {
+      await taken.close();
+      for (const s of started) { await stop(folder, s.child.pid).catch(() => {}); s.child.kill(); }
+    }
+  });
+
+  await check('serve.mjs: a named port that is taken ends with 2, a search from a taken 65535 ends with a plain error', async () => {
+    const site = build(`${at}/next/named`);
+    const taken = await serve(site, 5830, { next: true });
+    try {
+      const { code, stdout } = await run(process.execPath, [tool('serve'), site, String(taken.port), '--scratch', folder], { timeout: 20_000 }).catch((e) => e);
+      assert.equal(code, 2);
+      assert.match(JSON.parse(stdout).error, /is taken/);
+    } finally { await taken.close(); }
+    // Something else may be on 65535 already, or Windows may keep it: then it is taken all the same
+    const last = await serve(site, 65535).catch(() => undefined);
+    try { await refuses(() => serve(site, 65535, { next: true }), /^No free port from 65535 to 65535/); } finally { await last?.close(); }
+  });
+
+  await check('targets.mjs and update.mjs refuse what is no port, before anything is looked at', async () => {
+    const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
+    for (const [name, ...args] of [['targets', one, '--at', 'index.html', '--size', '390x844'], ['update', one, two, '--at', 'index.html']]) {
+      const r = await command(name, ...args, '--port', '80', '--scratch', folder);
+      assert.deepEqual([r.code, /"80" is not a port/.test(r.answer.error)], [2, true], `${name}: ${r.answer.error}`);
+    }
   });
 
   await check('the exit code of a comparison and what is wrong with an update, case by case', () => {
@@ -1414,6 +1462,18 @@ async function targets(folder, at) {
       assert.deepEqual([other.code, other.answer.against.new.map((e) => e.words)], [1, ['Added']]);
       const empty = await run1(site, '--at', 'empty.html', '--at', 'sizes.html');
       assert.deepEqual([empty.code, empty.answer.complete, empty.answer.lists.under44.length], [2, false, 1]);
+    });
+    await check('targets.mjs --port serves the first folder on that port or a later one, and the second on a later one still', async () => {
+      // A small button that says on which port its page was served: the words stand in the answer
+      put('port', '', '<p><button id="p" style="height:40px">-</button></p><script>document.getElementById("p").textContent = location.port</script>');
+      const free = await serve(site, 5840, { next: true });
+      await free.close();
+      const r = await command('targets', site, '--against', site, '--at', 'port.html', '--port', String(free.port), '--size', '390x844', '--out', 'selftest-targets', '--scratch', folder);
+      // Both sides are the same folder, so only the port tells them apart: the button is new on the first side and gone on the second
+      const [first, second] = [r.answer.against.new[0]?.words, r.answer.against.gone[0]?.words].map(Number);
+      assert.deepEqual([r.code, r.answer.against.new.length, r.answer.against.gone.length], [1, 1, 1], JSON.stringify(r.answer.against));
+      assert(first >= free.port && second > first, `${first} and ${second}, asked for ${free.port}`);
+      return `${first} and ${second}`;
     });
   } finally { await close(); await server.close(); }
 }
