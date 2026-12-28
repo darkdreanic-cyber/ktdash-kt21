@@ -43,7 +43,7 @@ try {
   await packs.release();
   await page.quiet();
   await page.click("[...document.querySelectorAll('button')].find((b) => /new roster/i.test(b.textContent))"); // a tap; refuses a covered button
-  await page.click('dialog[open] input[type=text]');
+  await page.click('[role=dialog][data-open] input[type=text]'); // an open box; `dialog[open]` in the app before WP-83
   await page.type('Kasrkin');                             // real key events into what has the focus
   console.log(await page.evaluate(() => document.title), page.errors, browser.outside);
   const old = await browser.page({ width: 390, height: 844, touch: true });
@@ -57,7 +57,7 @@ try {
 - `page.wholePicture()` gives a list of parts, `{ y, png }`: `for (const { y, png } of await page.wholePicture()) writeFileSync(`${out}-${y}.png`, png)`. Whole pictures reach the right edge of a window with a scroll bar when the page was opened with a size. Known, not mended: on such a window the last few lines of a page can be missing at the bottom.
 - Give the tools full paths: the shell's folder can have moved between two calls. `--out` of `pages.mjs`, `update.mjs` and `targets.mjs` takes a name, not a path; `--out` of `store.mjs dump` is a file: give it as a full path, as you give folders and scripts.
 - In a script of your own, call `page.scrollThrough()` before `page.wholePicture()`: pictures far down load only when they come near the window (`pages.mjs` does so itself).
-- The rule box on the app's Rules pages is `.kt-rpop` with `role="dialog"`, not a `dialog` element.
+- The rule box on the app's Rules pages is `.kt-rpop` with `role="dialog"` and without `data-open`, which only the app's other boxes have.
 - `click` takes a selector, an expression that begins with `document`, `window` or a list, or a function (which cannot see your script's own variables). It gives back the words of what it hit; nothing given back means "not known": look at the page. A target that never stands still is refused ("it keeps moving"): name the button around it, not a turning icon in it.
 - Text from the page is what the style sheet makes of it: capitals by CSS, as in many headings, come as capitals. Compare without regard to case.
 - Give each download a name of its own. Read a control by its role, not by words on the page.

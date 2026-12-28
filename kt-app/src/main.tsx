@@ -22,7 +22,7 @@ if (HOSTED && 'serviceWorker' in navigator) {
 
 // The last resort: what failed and nobody caught, such as a write to storage, is at least told
 window.addEventListener('unhandledrejection', (e) => {
-  useApp.getState().notify(`Something went wrong, and a change may not be saved: ${reasonOf(e.reason)}`);
+  useApp.getState().notify(`Something went wrong, and a change may not be saved: ${reasonOf(e.reason)}`, true);
 });
 
 // Print asks for Oswald 300 and 700, the screen only for 400 to 600: fetched now, or the first print comes out in another font.

@@ -317,7 +317,7 @@ const APP_FILES = [...filesOf('app/assets', /\.(?:js|css)$/), ...filesOf('kt-app
 
 test('can run the app: everything the list names is a real need, and the app uses nothing newer than the list covers', () => {
   const list = needs();
-  assert.deepEqual(list, ['BroadcastChannel', 'structuredClone', 'Array.prototype.at', 'HTMLDialogElement.prototype.showModal']);
+  assert.deepEqual(list, ['BroadcastChannel', 'structuredClone', 'Array.prototype.at']);
   assert.ok(filesOf('app/assets', /\.js$/).length >= 4 && filesOf('kt-app/src', /\.tsx?$/).length > 50, 'the app is there');
   const texts = APP_FILES.map((file) => [file, read(file)] as const);
   const usedIn = (find: RegExp) => texts.filter(([, text]) => find.test(text)).map(([file]) => file);

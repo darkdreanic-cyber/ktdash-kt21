@@ -1,10 +1,13 @@
 // KTDash's building blocks (Bootstrap 5.1 classes from ../css) as React components.
+import { AlertDialog } from '@base-ui/react/alert-dialog';
+import { Dialog } from '@base-ui/react/dialog';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { create } from 'zustand';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
@@ -194,60 +197,150 @@ export interface HalfOption<T extends string> {
   picture?: ReactNode;
 }
 
-export function Modal(props: { title: ReactNode; icon?: string; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; flush?: boolean }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  // Before the element is removed: only then does closing it give the focus back
+/** The control tapped last. Safari gives a tapped button no focus, so the focus alone does not say what opened a box. */
+let tapped: Element | null = null;
+globalThis.document?.addEventListener('click', (e) => { tapped = (e.target as Element).closest('a, button, input, [role="button"]'); }, true);
+
+/** A box that is or was open: what opened it, and when it opened and the dark around it was last pressed. */
+interface Opened { opener: HTMLElement | null; at: number; pressed: number }
+
+/** The box React takes away in this very step. One that comes in the same step takes its place. */
+let leaving: Opened | undefined;
+
+/** A press on the dark so soon after a box opened is a trembling second tap on what opened it. */
+const TREMBLE = 350;
+
+/**
+ * What every box is: the dark, and over it the box, at the end of the page and above all of it. Screens draw one only while it is open, so
+ * it opens itself once it is there, and tells `onClose` when it has gone. `first` gets the focus; what opened the box gets it back.
+ */
+function Box(props: {
+  alert?: boolean; first: RefObject<HTMLElement | null>; className?: string; onClose: () => void; children: (close: () => void) => ReactNode;
+  /** A press on the dark leaves it open. */ held?: boolean;
+  /** It goes in one step: another box takes its place. */ atOnce?: boolean;
+}) {
+  const { Root, Portal, Backdrop, Popup } = props.alert ? AlertDialog : Dialog;
+  const accent = useApp((s) => s.accent);
+  const [open, setOpen] = useState(false);
+  const [instead, setInstead] = useState(false);
+  const me = useRef<Opened>({ opener: null, at: 0, pressed: Infinity });
   useLayoutEffect(() => {
-    const d = ref.current;
-    const { classList, clientWidth } = document.documentElement;
-    classList.toggle('kt-scrollbar', innerWidth > clientWidth);
-    d?.showModal();
-    return () => d?.close();
+    const own = me.current;
+    if (leaving && leaving !== own) {
+      own.opener = leaving.opener;
+      setInstead(true);
+    } else {
+      const focused = document.activeElement;
+      own.opener = (tapped && focused?.contains(tapped) ? tapped : focused) as HTMLElement | null;
+    }
+    own.at = performance.now();
+    setOpen(true);
+    return () => {
+      leaving = own;
+      queueMicrotask(() => { leaving = undefined; });
+    };
   }, []);
-  // Close on a press that starts and ends on the backdrop, not on a text selection dragged out of the dialog.
-  const pressedBackdrop = useRef(false);
+  const close = () => { if (props.atOnce) props.onClose(); else setOpen(false); };
+  const back = () => { const { opener } = me.current; return opener?.isConnected && opener !== document.body ? opener : false; };
   return (
-    <dialog
-      ref={ref} aria-labelledby={titleId} className={cx('kt-modal', props.wide && 'kt-wide')}
-      onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); props.onClose(); } }}
-      onMouseDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
-      onClick={(e) => { if (pressedBackdrop.current && e.target === e.currentTarget) props.onClose(); }}
+    <Root
+      open={open} onOpenChangeComplete={(now) => { if (!now) props.onClose(); }}
+      onOpenChange={(_, why) => {
+        if (why.reason === 'outside-press' && (props.held || me.current.pressed - me.current.at < TREMBLE)) why.cancel();
+        else close();
+      }}
     >
-      <div className="modal-content dark">
-        <div className="modal-header orange">
-          <div>
-            <h5 className="modal-title" id={titleId}>{props.icon && <Icon name={props.icon} />} {props.title}</h5>
-            {props.sub}
+      <Portal {...accentProps(accent, 'kt-layer')}>
+        {/* onClick, though it does nothing: an iPhone sends no click to what does not listen for one */}
+        <Backdrop forceRender className={cx('kt-veil', instead && 'kt-instead')} onPointerDown={() => { me.current.pressed = performance.now(); }} onClick={() => {}} />
+        <Popup className={cx('kt-modal', instead && 'kt-instead', props.className)} initialFocus={props.first} finalFocus={back}>{props.children(close)}</Popup>
+      </Portal>
+    </Root>
+  );
+}
+
+export function Modal(props: {
+  title: ReactNode; icon?: string; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; flush?: boolean;
+  /** Something in this form was changed: a press on the dark no longer closes it. */ changed?: boolean;
+  /** Closing it leads to another box, which takes its place at once. */ leadsBack?: boolean;
+}) {
+  const x = useRef<HTMLButtonElement>(null); // The focus goes there and not into a field, which would bring up a phone's keyboard
+  return (
+    <Box first={x} className={props.wide ? 'kt-wide' : undefined} held={props.changed} atOnce={props.leadsBack} onClose={props.onClose}>
+      {(close) => (
+        <div className="modal-content dark">
+          <div className="modal-header orange">
+            <Dialog.Title render={<h5 className="modal-title" />}>{props.icon && <Icon name={props.icon} />} {props.title}</Dialog.Title>
+            <button ref={x} type="button" className="btn-close" aria-label="Close" onClick={close} />
           </div>
-          <button type="button" className="btn-close" aria-label="Close" onClick={props.onClose} />
+          {props.sub && <div className="kt-sub orange">{props.sub}</div>}
+          <div className={cx('modal-body dark', props.flush ? 'p-0' : 'p-1')}>{props.children}</div>
+          {props.footer && <div className="modal-footer dark p-1">{props.footer}</div>}
         </div>
-        <div className={cx('modal-body dark', props.flush ? 'p-0' : 'p-1')}>{props.children}</div>
-        {props.footer && <div className="modal-footer dark p-1">{props.footer}</div>}
-      </div>
-    </dialog>
+      )}
+    </Box>
+  );
+}
+
+/** What `ask` asks. `yes` does it, `no` leaves everything as it is. `danger`: something is lost by it. */
+export interface Question { title: string; body?: string; yes: string; no: string; danger?: boolean }
+
+const useAsked = create<{ asked?: Question & { answer: (yes: boolean) => void } }>(() => ({}));
+
+/** Asks before something is lost: true only for a tap on `yes`. Until the answer comes anything can have changed, so read it anew then. */
+export function ask(question: Question): Promise<boolean> {
+  useAsked.getState().asked?.answer(false); // never two at once
+  return new Promise((answer) => { useAsked.setState({ asked: { ...question, answer } }); });
+}
+
+/** The question `ask` asks, drawn once for the whole app. */
+export function QuestionHost() {
+  const asked = useAsked((s) => s.asked);
+  const no = useRef<HTMLButtonElement>(null);
+  // Another page: the answer would be about something no longer in view. An answer that was given stays
+  useEffect(() => useApp.subscribe((now, before) => {
+    if (now.route === before.route) return;
+    useAsked.getState().asked?.answer(false);
+    useAsked.setState({ asked: undefined });
+  }), []);
+  if (!asked) return null;
+  const { title, body, yes, danger, answer } = asked;
+  const { Title, Description } = AlertDialog;
+  return (
+    <Box alert first={no} onClose={() => { answer(false); useAsked.setState((s) => (s.asked === asked ? { asked: undefined } : s)); }}>
+      {(close) => {
+        const button = (sure: boolean) => () => { answer(sure); close(); };
+        return (
+          <div className="modal-content dark">
+            <div className="modal-header orange"><Title render={<h5 className="modal-title" />}>{title}</Title></div>
+            {body && <Description className="modal-body dark m-0">{body}</Description>}
+            <div className="modal-footer dark kt-answers">
+              <button ref={no} type="button" className="btn btn-secondary kt-safe" onClick={button(false)}>{asked.no}</button>
+              <Button kind={danger ? 'danger' : 'secondary'} onClick={button(true)}>{yes}</Button>
+            </div>
+          </div>
+        );
+      }}
+    </Box>
   );
 }
 
 /** Puts a kill team's colour on everything in an element. Under names of its own: .kt-accent in index.css makes them the page's colours, on the screen only. */
-export function accentProps(accent: Accent | undefined): { className?: string; style?: CSSProperties } {
-  return accent ? { className: 'kt-accent', style: { '--team-colour': accent.colour, '--team-ink': accent.ink } as CSSProperties } : {};
+export function accentProps(accent: Accent | undefined, className?: string): { className?: string; style?: CSSProperties } {
+  return accent ? { className: cx('kt-accent', className), style: { '--team-colour': accent.colour, '--team-ink': accent.ink } as CSSProperties } : className ? { className } : {};
 }
 
 /** Shows what `showPopup` in the app store was given: a rule, or a picture. */
 export function PopupHost() {
   const popup = useApp((s) => s.popup);
   const showPopup = useApp((s) => s.showPopup);
-  const accent = useApp((s) => s.accent);
   if (!popup) return null;
   return (
-    <div {...accentProps(accent)}>
-      <Modal title={popup.title} icon={popup.image ? 'camera' : 'far question-circle'} wide={!!popup.image} flush={!!popup.image} onClose={() => showPopup(null)}>
-        {popup.image
-          ? <img src={popup.image} alt={popup.title} width="100%" onError={noImage} />
-          : typeof popup.body === 'string' ? <RulesText text={popup.body} /> : popup.body}
-      </Modal>
-    </div>
+    <Modal title={popup.title} icon={popup.image ? 'camera' : 'far question-circle'} wide={!!popup.image} flush={!!popup.image} onClose={() => showPopup(null)}>
+      {popup.image
+        ? <img src={popup.image} alt={popup.title} width="100%" onError={noImage} />
+        : typeof popup.body === 'string' ? <RulesText text={popup.body} /> : popup.body}
+    </Modal>
   );
 }
 
@@ -363,8 +456,6 @@ export function Select<T extends string | number | boolean>(props: { value: T; o
   const outer = accentProps(accent);
   const button = useRef<HTMLButtonElement | null>(null);
   const [onOpenChange] = useState(() => steady());
-  // A native <dialog> lies over the whole page, so its lists are drawn inside it. Goes when Modal is Base UI's (WP-83 b2)
-  const [box, setBox] = useState<HTMLElement>();
   const { options } = props;
   // A value that is not in the list shows the first entry, as a browser's own list does
   const chosen = options.find((o) => o.value === props.value) ?? options[0];
@@ -382,10 +473,10 @@ export function Select<T extends string | number | boolean>(props: { value: T; o
         value={chosen?.value ?? null} onOpenChange={onOpenChange}
         onValueChange={(v) => { const to = options.find((o) => o.value === v); if (to && to !== chosen) props.onChange(to.value); }}
       >
-        <BaseSelect.Trigger ref={(e: HTMLButtonElement | null) => { button.current = e; if (e) setBox(e.closest('dialog') ?? undefined); }} className="form-select" aria-labelledby={id}>{chosen?.label}<i className="kt-arrow" aria-hidden="true" /></BaseSelect.Trigger>
-        <BaseSelect.Portal container={box}>
+        <BaseSelect.Trigger ref={button} className="form-select" aria-labelledby={id}>{chosen?.label}<i className="kt-arrow" aria-hidden="true" /></BaseSelect.Trigger>
+        <BaseSelect.Portal>
           <BaseSelect.Positioner
-            {...outer} className={cx('kt-layer noprint', outer.className)} positionMethod={box ? 'fixed' : 'absolute'}
+            {...outer} className={cx('kt-layer noprint', outer.className)}
             alignItemWithTrigger={false} align="start" sideOffset={4} collisionPadding={EDGE}
           >
             <BaseSelect.Popup className="kt-list kt-choices">

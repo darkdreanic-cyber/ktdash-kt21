@@ -14,7 +14,7 @@
   const press = async (what, words, root) => (await until(what, () => named(words, root?.() ?? document))).click();
 
   await press('the "new roster" button', /^new roster$/i);
-  const box = () => document.querySelector('dialog[open]') ?? document.createElement('i');
+  const box = () => document.querySelector('dialog[open], [role=dialog][data-open]') ?? document.createElement('i');
   // The list is ours, and draws its entries at the end of the page once it is open. Until WP-83 b3 it was the browser's own, which hears
   // of a value only when it is set past its own setter and followed by a change event
   const list = await until('the list of kill teams', () => [...box().querySelectorAll('select')].find((s) => [...s.options].some((o) => /^Kasrkin/.test(o.text)))
@@ -32,6 +32,6 @@
   await press('Start Game', /^Start Game$/);
   await press('Begin Battle', /^Begin Battle$/);
   await until('the initiative buttons', () => document.querySelector('[role="group"][aria-label="Initiative"] button'));
-  // The message at the foot of the window lies over controls for 3.5 seconds
+  // The message at the foot of the window lies over controls for 6 seconds
   await until('the message to go', () => !document.querySelector('.kt-toast'));
 })()

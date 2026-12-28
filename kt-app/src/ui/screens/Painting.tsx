@@ -16,7 +16,7 @@ import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { ExamplePhoto, Guide, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
-import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
 
@@ -27,7 +27,7 @@ export const schemeHref = (edition: Edition, id: string, guide = false) => route
 const saveFile = (s: ColourScheme) => download(`${s.name}.ktscheme.json`, s);
 
 export async function deleteScheme(s: ColourScheme): Promise<boolean> {
-  if (!confirm(`Delete colour scheme "${s.name}"? This can't be undone.`)) return false;
+  if (!await ask({ title: `Delete colour scheme "${s.name}"?`, body: "This can't be undone.", yes: 'Delete', no: 'Keep It', danger: true })) return false;
   await db.schemes.delete(s.id);
   return true;
 }
@@ -144,7 +144,7 @@ function useOpen(edition: Edition) {
       await db.schemes.put(s);
       go({ edition, page: 'scheme', id: s.id, ...(guide && { view: 'guide' }) });
     } catch (e) {
-      notify(`The scheme could not be saved: ${(e as Error).message}`);
+      notify(`The scheme could not be saved: ${(e as Error).message}`, true);
     }
   };
 }
@@ -443,7 +443,7 @@ function MySchemes({ edition }: { edition: Edition }) {
     try {
       notify(`Imported ${(await importScheme(f)).name}`);
     } catch (e) {
-      notify(`Couldn't import: ${(e as Error).message}`);
+      notify(`Couldn't import: ${(e as Error).message}`, true);
     }
   };
   if (!schemes) return <Loading>Loading Schemes...</Loading>;
@@ -532,6 +532,7 @@ export function SchemeDetails({ edition, scheme, onClose }: { edition: Edition; 
   return (
     <Modal
       title={scheme ? 'Edit Scheme' : 'New Scheme'} icon={scheme ? 'edit' : 'far plus-square'} onClose={onClose}
+      changed={name !== (scheme?.name ?? '') || customName !== (scheme?.customName ?? '') || place.factionId !== scheme?.factionId || place.subfactionId !== scheme?.subfactionId}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={() => void save()}>{scheme ? 'Save' : 'Create'}</Button></>}
     >
       <TextInput className="p-2 pb-0" label="Scheme Name" value={name} onChange={setName} placeholder={scheme?.name ?? fallback} />

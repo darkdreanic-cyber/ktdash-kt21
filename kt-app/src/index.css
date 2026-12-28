@@ -380,13 +380,7 @@ button.kt-chip:disabled {
 	}
 }
 
-/* Menus and lists over the page. Base UI draws them at the end of <body>: so they lie over everything in #root, whatever its z-index */
-#root {
-	isolation: isolate;
-}
-body {
-	position: relative;
-}
+/* Menus and lists over the page. Base UI draws them at the end of <body>: so they lie over everything in #root, whatever its z-index (see Popups below) */
 .kt-layer {
 	z-index: 1060;
 }
@@ -591,29 +585,59 @@ button.form-select {
 	}
 }
 
-/* Popups: KTDash's modal look on a native dialog, which brings focus handling and Escape with it */
-dialog.kt-modal {
-	width: calc(100% - 1rem);
-	max-width: 500px;
-	max-height: calc(100% - 1rem);
-	margin: 0.5rem auto;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--white);
-	overflow-y: auto;
+/* Popups: KTDash's modal look on Base UI's dialog. It is drawn at the end of the body: these two rules put it, and the menus and lists, above all of the app */
+@media screen {
+	#root {
+		isolation: isolate;
+	}
+	body {
+		position: relative;
+	}
 }
-dialog.kt-modal.kt-wide {
-	max-width: 1140px;
+@media print {
+	.kt-layer, .kt-message {
+		display: none;
+	}
 }
-dialog.kt-modal::backdrop {
+.kt-veil {
+	position: fixed;
+	inset: 0;
 	background: rgba(0, 0, 0, 0.5);
 }
+.kt-modal {
+	position: fixed;
+	inset: 0;
+	width: calc(100% - 1rem);
+	height: fit-content;
+	max-width: 500px;
+	max-height: calc(100% - 1rem - var(--kt-told, 0px)); /* A message at the foot covers none of its buttons */
+	margin: 0.5rem auto;
+	outline: 0;
+	color: var(--white);
+	overflow-y: auto;
+	scroll-padding: 4rem 0; /* What gets the focus comes out from under the title and the foot */
+}
+.kt-modal.kt-wide {
+	max-width: 1140px;
+}
 @media (min-width: 576px) {
-	dialog.kt-modal {
+	.kt-modal {
 		margin: 1.75rem auto;
-		max-height: calc(100% - 3.5rem);
+		max-height: calc(100% - 3.5rem - var(--kt-told, 0px));
 	}
+}
+/* The box scrolls, its title with the X and its foot stay in view. What stands under the title scrolls away */
+.kt-modal .modal-header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.kt-modal .modal-header:has(+ .kt-sub) {
+	padding-bottom: 0.5rem; /* The X, 44px high, ends in it */
+	border-bottom: 0;
+}
+.kt-modal .kt-sub {
+	padding: 0 1rem 0.5rem;
 }
 .kt-modal .modal-title {
 	overflow-wrap: anywhere;
@@ -621,11 +645,31 @@ dialog.kt-modal::backdrop {
 .kt-modal .modal-footer {
 	position: sticky;
 	bottom: 0;
+	z-index: 2;
+}
+/* A question: its two answers side by side, equally wide, the safe one first */
+.kt-modal .kt-answers {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	padding: 12px;
+}
+.kt-modal .kt-answers > .btn {
+	margin: 0;
+}
+.kt-modal .btn.kt-safe {
+	border: 1px solid var(--white);
 }
 /* Warnings in the foot of a box: three lines and a half from the start, so that no row is covered when one comes. The half line shows that there is more */
 .kt-modal .kt-foot-issues {
 	height: 5.25rem;
 	overflow-y: auto;
+}
+/* On a phone on its side: one line and a half, so that more of the list stays in view. The rest scrolls */
+@media (max-height: 500px) {
+	.kt-modal .kt-foot-issues {
+		height: 2.25rem;
+	}
 }
 /* A line whose numbers grow: an unseen copy with the longest ones lies in the same place and keeps as many lines free as it needs */
 .kt-modal .kt-room {
@@ -637,13 +681,6 @@ dialog.kt-modal::backdrop {
 .kt-modal .kt-room::after {
 	content: attr(data-longest);
 	visibility: hidden;
-}
-/* A popup hides the page's scrollbar: keep its width free, so the page stays in place */
-html.kt-scrollbar:has(dialog[open]) {
-	scrollbar-gutter: stable;
-}
-body:has(dialog[open]) {
-	overflow: hidden;
 }
 
 /* Rules text keeps its line breaks and lists */
@@ -758,9 +795,8 @@ body:has(dialog[open]) {
 		background-image: var(--kt-noise);
 		opacity: 0.4;
 	}
-	/* Dark glass: a card and a rule let the picture through. Only beside a picture (a page without one stays as it is), and not in
-	   the popups, which are drawn beside it too */
-	.kt-backdrop ~ :not(dialog) .darkcard, .kt-backdrop ~ :not(dialog) .mb-3,
+	/* Dark glass: a card and a rule let the picture through. Only beside a picture: a page without one stays as it is */
+	.kt-backdrop ~ * .darkcard, .kt-backdrop ~ * .mb-3,
 	.kt-backdrop ~ .greytext, body:has(.kt-backdrop) .footer {
 		background-color: var(--glass);
 	}
@@ -783,11 +819,11 @@ body:has(dialog[open]) {
 		background-color: var(--glass-dark);
 	}
 	/* The name of an operative out of action is --grey: 2.7 on --glass, 3.1 here, and as large text it needs 3 */
-	.kt-backdrop ~ :not(dialog) .darkcard:has(h2.greytext) {
+	.kt-backdrop ~ * .darkcard:has(h2.greytext) {
 		background-color: var(--glass-dark);
 	}
 	/* The browser's own grey for the hint in an empty box is 3.4 on --glass */
-	.kt-backdrop ~ :not(dialog) textarea::placeholder {
+	.kt-backdrop ~ * textarea::placeholder {
 		color: var(--greytext);
 	}
 }
@@ -820,27 +856,91 @@ body:has(dialog[open]) {
 	background: #dc3545;
 }
 
-.kt-toast {
+/* The message at the foot, above every box. Only the message itself takes taps */
+.kt-message {
 	position: fixed;
-	inset: auto 0 30px;
+	inset: auto 0.5rem 30px;
 	z-index: 10000;
-	width: fit-content;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+.kt-toast {
+	display: flex;
+	align-items: center;
 	min-width: 250px;
-	max-width: calc(100% - 1rem);
-	margin: 0 auto;
-	padding: 16px;
-	border: 2px solid #000;
-	border-radius: 2px;
-	background: var(--maincolor);
-	color: var(--blacktext);
+	max-width: 40rem;
+	border: 1px solid #8a8a8c;
+	border-left: 5px solid var(--maincolor);
+	background: #202022;
+	color: var(--white);
 	font-size: 1.1em;
+	pointer-events: auto;
+}
+.kt-toast > span {
+	flex: 1;
+	min-width: 0;
+	padding: 12px 4px 12px 12px;
+	overflow-wrap: anywhere;
+}
+.kt-toast > button {
+	flex: none;
+	align-self: stretch;
+	min-width: 44px;
+	min-height: 44px;
 	text-align: center;
+}
+
+/* Movement of the boxes and of the message. Base UI marks what comes and what goes. With reduced motion each goes in one step */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-veil {
+		transition: opacity 0.2s ease-out;
+	}
+	.kt-modal {
+		transition: opacity 0.1s ease-out, transform 0.24s cubic-bezier(.16, 1, .3, 1);
+	}
+	.kt-veil[data-starting-style], .kt-modal[data-starting-style], .kt-veil[data-ending-style], .kt-modal[data-ending-style] {
+		opacity: 0;
+	}
+	.kt-modal[data-starting-style] {
+		transform: translateY(20px);
+	}
+	.kt-veil[data-ending-style], .kt-modal[data-ending-style] {
+		transition: opacity 0.12s ease-out;
+	}
+	/* A box in the place of another: the same dark, no flash of the page between */
+	.kt-instead:not([data-ending-style]) {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+	.kt-toast {
+		animation: kt-fade-in 0.22s ease-out, kt-rise 0.22s cubic-bezier(.16, 1, .3, 1);
+	}
+	.kt-toast.kt-going {
+		animation: kt-fade-out 0.12s ease-out forwards;
+	}
+}
+@keyframes kt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes kt-rise {
+	from {
+		transform: translateY(20px);
+	}
+}
+@keyframes kt-fade-out {
+	to {
+		opacity: 0;
+	}
 }
 
 /* In the Dashboard: stays in view while you scroll, and takes its own place at the end of the page */
 .kt-unsaved {
 	position: sticky;
-	bottom: 0;
+	bottom: var(--kt-told, 0px);
 	z-index: 1010;
 	display: flex;
 	flex-wrap: wrap;
@@ -1248,8 +1348,8 @@ button.kt-paint.kt-picked {
 	white-space: normal;
 	cursor: pointer;
 }
-/* In a dialog the list takes room: the dialog grows with it instead of cutting it off */
-dialog .kt-search .dropdown-menu {
+/* In a box the list takes room: the box grows with it instead of cutting it off */
+.kt-modal .kt-search .dropdown-menu {
 	position: static;
 }
 .kt-search .dropdown-item.active {

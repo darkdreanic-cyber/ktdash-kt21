@@ -101,7 +101,7 @@ export function applyOverrides(team: AnyKillTeam, packId: string, overrides: Ope
     const edited = drawable(stored, op, team.edition) as typeof op | undefined;
     if (!edited) {
       const key = overrideId(packId, team.id, op.id);
-      if (!toldDamaged.has(key)) useApp.getState().notify(`Your edit of the ${op.name} datacard is damaged and is not shown: this is the kill team's own card. To remove the edit: Edit datacard, then Revert.`);
+      if (!toldDamaged.has(key)) useApp.getState().notify(`Your edit of the ${op.name} datacard is damaged and is not shown: this is the kill team's own card. To remove the edit: Edit datacard, then Revert.`, true);
       toldDamaged.add(key);
       return op;
     }
@@ -194,7 +194,7 @@ export function reasonOf(e: unknown): string {
 
 /** Tell the person that something is not stored, and why. */
 export function notSaved(what: string, e: unknown): void {
-  useApp.getState().notify(`${what} could not be saved: ${reasonOf(e)}`);
+  useApp.getState().notify(`${what} could not be saved: ${reasonOf(e)}`, true);
 }
 
 /** Every change to storage that nobody waits for goes through here, so one that fails is told and not lost in silence. True once it is stored. */
