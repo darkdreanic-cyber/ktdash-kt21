@@ -67,7 +67,7 @@ The pictures are in `../img/portraits/`:
 - `MINIS/factions/`: the pictures of eight factions, for all editions: Imperium, Orks and Necrons from the same downloads, Chaos, Aeldari and Votann from White Dwarf 469, 498 and 516, T'au and Tyranids from Warhammer Visions 22 and 27.
 - `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads and, for teams without a photo there, from magazines, a codex and the
   Blackstone Fortress: Escalation booklet.
-- `MINIS/operatives/`: single operatives that had a painting or the wrong model, for all editions, from magazines and books.
+- `MINIS/operatives/`: single operatives that had a painting, the wrong model or no picture, for all editions, from magazines, books and free downloads.
 - For these three folders `tools/books/site-pictures.json` says for each file which factions, kill teams or operatives show it, where it comes from and which
   picture each had before (`was`); `tools/books/site_picture.py` makes it.
 - `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
@@ -84,7 +84,8 @@ then change `tests/fixtures/kill-team-pictures.json` and take the team out of `s
 book in the credits too.
 
 An operative goes back the same way: its `was` in `portraits.json`, or its `portraitRenames` entry back to its `was` without `.jpg` (taken out where `was` is the
-KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`), then its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
+KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`). Where `was` is `null` the card had no picture: take its KT21 id out of `portraitRenames` and out of the list
+`portraits` in `../data/kt21.js`. Then take its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
 (`node tests/card-drawn.test.ts --pin`); the numbers of pictures in `tests/offline-pictures.test.ts` and `../settings.html` can change with it.
 
 Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
