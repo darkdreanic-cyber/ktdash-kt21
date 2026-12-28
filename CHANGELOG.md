@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **27 December 2026, seventy-sixth release:** Nothing changes for visitors. Behind the scenes, the tools that check the site and search the rule books are more reliable.
 - **27 December 2026, seventy-fifth release:** Nothing changes for visitors. The script that publishes the site no longer stops because of a note that a design tool leaves in a finished work folder.
 - **27 December 2026, seventy-fourth release:** Twenty kill teams of Kill Team 2018 and 2021 now show a photograph of painted miniatures in place of a painting or a map, on every page that shows the team's picture. The credits name each magazine and book the photographs come from.
 - **27 December 2026, seventy-third release:** Kill Team 2021 game screen: larger plus and minus buttons for CP, Turn, VP, Wounds and your team's own counter, and larger places to tap for Activated, Engage, Conceal, ploys and Tac Ops. A tap on the words beside a ploy, a Tac Op you have not picked, VP 1 or VP 2 now ticks its box too.
