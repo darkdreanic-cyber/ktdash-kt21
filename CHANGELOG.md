@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **27 December 2026, seventy-seventh release:** Twenty-four operative cards of Kill Team 2018 and 2021 now show a new photograph of a painted miniature, among them the Deathwatch veterans, the Gretchin and the Royal Warden, and the Privateer Support Assets have a picture for the first time. The credits name each book and magazine, and two painters.
 - **27 December 2026, seventy-sixth release:** Nothing changes for visitors. Behind the scenes, the tools that check the site and search the rule books are more reliable.
 - **27 December 2026, seventy-fifth release:** Nothing changes for visitors. The script that publishes the site no longer stops because of a note that a design tool leaves in a finished work folder.
 - **27 December 2026, seventy-fourth release:** Twenty kill teams of Kill Team 2018 and 2021 now show a photograph of painted miniatures in place of a painting or a map, on every page that shows the team's picture. The credits name each magazine and book the photographs come from.
