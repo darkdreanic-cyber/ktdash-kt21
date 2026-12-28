@@ -217,6 +217,8 @@ test('kt21 rules: the points corrected against the books stay corrected (WP-24)'
   assert.ok(words('obscured').includes('any point more than 2" from the target and more than 1" from the shooter'));
   assert.ok(words('terrain-vantage').includes('at least 2" lower') && words('terrain-vantage').includes('shot at'));
   for (const w of ['hazardous area', 'gantry', 'killzone floor']) assert.ok(words('kz-bheta-decima').includes(w), w);
+  // WP-124: the Q2 2024 Balance Dataslate, page 1
+  assert.ok(links('kz-bheta-decima').includes('visible') && !links('kz-bheta-decima').includes('obscured'), 'kz-bheta-decima links to visible');
   for (const l of NEW.flatMap((s) => [...sectionLines(s), ...s.items.flatMap(ruleLines)])) assert.doesNotMatch(newLine(l).words, /2024-edition|light cover/i);
   const check = NEW.find((s) => s.id === 'line-of-sight')?.check;
   assert.ok(check);
