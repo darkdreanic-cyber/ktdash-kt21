@@ -90,8 +90,8 @@ export default defineConfig({
       },
     },
     {
-      // Whoever runs these two scripts waits for the promise they end with
-      files: ['tools/check/kt18-game.js', 'tools/check/kt24-game.js'],
+      // Scripts for a page: whoever runs one waits for the promise it ends with
+      files: ['tools/check/*.js'],
       rules: {
         'typescript/no-floating-promises': 'off',
       },
