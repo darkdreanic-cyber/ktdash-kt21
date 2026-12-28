@@ -62,6 +62,8 @@ export default defineConfig({
     'unicorn/prefer-number-properties': 'off',
     // A matter of taste
     'unicorn/prefer-string-raw': 'off',
+    // The lists are short
+    'unicorn/prefer-set-has': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
@@ -70,7 +72,6 @@ export default defineConfig({
     'unicorn/prefer-array-flat-map': 'off',
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
-    'unicorn/prefer-set-has': 'off',
     'unicorn/prefer-single-call': 'off',
     'unicorn/prefer-structured-clone': 'off',
   },
