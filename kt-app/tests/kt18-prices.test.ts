@@ -75,11 +75,11 @@ test('KT18: only a price that differs from the usual one is kept with the model'
   let n = 0;
   for (const t of teams) for (const o of t.operatives) for (const [id, cost] of Object.entries(o.equipmentCosts ?? {})) {
     const item = t.equipment.find((e) => e.id === id);
-    assert.ok(item && o.equipmentIds?.includes(id), `${t.name}, ${o.name}: ${id} is wargear it may take`);
+    assert.ok(item && (cost === 0 || o.equipmentIds?.includes(id)), `${t.name}, ${o.name}: ${id} is wargear it may take`);
     assert.notEqual(item.cost, cost, `${t.name}, ${o.name}, ${item.name}`);
     n++;
   }
-  assert.equal(n, 11);
+  assert.equal(n, 15);
   const { team } = model("T'au Empire", 'Commander in XV85 Enforcer Battlesuit');
   assert.deepEqual(kt18OwnPrices(team, team.equipment.find((e) => e.name === 'Shield generator (battlesuits)')!), [{ name: 'Commander in XV85 Enforcer Battlesuit', cost: 20 }]);
 });

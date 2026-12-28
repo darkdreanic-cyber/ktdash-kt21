@@ -257,6 +257,7 @@ function Kt18Calc({ start }: CalcProps) {
   const [Sv, setSv] = useState(3);
   const [inv, setInv] = useState(0);
   const [invFightOnly, setInvFightOnly] = useState(false);
+  const [invOnce, setInvOnce] = useState(false);
   const [fw, setFw] = useState(0);
   const [longRange, setLongRange] = useState(false);
   const [obscured, setObscured] = useState(false);
@@ -284,7 +285,9 @@ function Kt18Calc({ start }: CalcProps) {
     const { op } = target.pick(key, opId);
     if (!op) return;
     const s = op.stats as Kt18Stats;
-    setInvFightOnly(!!invulnerableSave(op.abilities.map((a) => a.text))?.fightOnly);
+    const save = invulnerableSave(op.abilities.map((a) => a.text));
+    setInvFightOnly(!!save?.fightOnly);
+    setInvOnce(!!save?.once);
     setT(s.T); setSv(clamp(s.Sv, 2, 7)); setInv(s.inv ?? 0); setFw(0);
   };
   const chooseHalfRange = (on: boolean) => {
@@ -322,10 +325,11 @@ function Kt18Calc({ start }: CalcProps) {
       <div className="d-flex flex-wrap gap-2 mb-2">
         <Num label="T" value={T} min={1} max={10} onChange={setT} />
         <Num label="Sv" value={Sv} min={2} max={7} onChange={setSv} />
-        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(v); setInvFightOnly(false); }} />
+        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(v); setInvFightOnly(false); setInvOnce(false); }} />
         <Num label="Flesh Wounds" value={fw} min={0} max={3} onChange={setFw} />
       </div>
       {!invCounts && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save only counts in the Fight phase, so it is left out of the odds.</p>}
+      {invOnce && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save is lost for the battle the first time it is failed. The odds use it for every wound: once it is lost, set Inv to 0.</p>}
       {!line?.melee && (
         <div className="d-flex flex-wrap gap-3">
           <Checkbox checked={longRange} onChange={chooseLongRange}>Long range</Checkbox>
