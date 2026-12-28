@@ -23,6 +23,22 @@ function Kt21Stat({ printed }: { printed: string }) {
   return <>{drawn(printed, true)}{inches !== undefined && <> <small className="kt-inches">= {inches}"</small></>}</>;
 }
 
+/**
+ * An operative's name, in every place that heads a card with it. On the screen it takes the largest of three sizes that keeps it to two lines
+ * on a phone (three names of the packs need a third), and no word breaks, not at its hyphen either. Only a word longer than any we publish
+ * (18 letters) may: a player typed it.
+ */
+export function OpName({ name }: { name: string }) {
+  const parts = name.split(/(\s+)/);
+  const longest = Math.max(...parts.map((p) => p.length));
+  const size = name.length <= 21 && longest <= 12 ? undefined : name.length <= 23 && longest <= 14 ? 'kt-name-28' : 'kt-name-24';
+  return (
+    <span className={cx('kt-name', size)}>
+      {parts.map((p, i) => (p.length > 20 ? <span key={i} className="kt-breaks">{p}</span> : p.includes('-') ? <span key={i} className="kt-unbroken">{p}</span> : p))}
+    </span>
+  );
+}
+
 /** Stats in rows under orange headings: two per row for KT24, three for KT18 and KT21. `wounds` replaces the wounds cell. */
 function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative; wounds?: ReactNode }) {
   const rs = ruleset(edition);
@@ -242,13 +258,14 @@ export function OpCard(props: OpCardProps) {
   const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
   const wargear = props.selectedOptions ? equipmentFor(team, pack).filter((e) => props.selectedOptions?.includes(e.id)) : [];
   const own = op.abilities.filter((a) => a.kind !== 'rule');
+  const pictured = settings.portraits && !props.collapsed;
   return (
-    <article className="card darkcard m-0 opcard h-100">
+    <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured')}>
       <div className="card-body m-0 p-1">
-        <div className="card-title m-0 p-1">{props.heading ?? <h2 className="m-0">{op.name}</h2>}</div>
+        <div className="card-title m-0 p-1">{props.heading ?? <h2 className="m-0"><OpName name={op.name} /></h2>}</div>
         {!props.collapsed && (
           <>
-            {props.sub && <div className="p-1">{props.sub}</div>}
+            {props.sub && <div className="p-1 kt-below">{props.sub}</div>}
             {op.notes && <p className="small m-0 p-1"><Icon name="exclamation-triangle" /> {op.notes}</p>}
             <div className="row m-0 p-0">
               {settings.portraits && <div className="kt-portrait-col m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>}
@@ -280,7 +297,7 @@ export function cardNames(settings: Settings, index: number, type: string, name?
 /** The grid KTDash lays its operative cards out in. */
 export function OpGrid({ children }: { children: ReactElement[] }) {
   return (
-    <div className="row p-0 m-0">
+    <div className="row p-0 m-0 kt-ops">
       {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-0">{c}</div>)}
     </div>
   );

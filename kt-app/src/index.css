@@ -1730,6 +1730,205 @@ button.kt-score-open {
   }
 }
 
+/* The operative's card (WP-82), Datacard.tsx: the miniature leads, the stats stand on one band. Its markup keeps the order it had, and all of this holds
+   on the screen only: paper gets the card as it always was. The parts follow each other as on the card */
+@media screen {
+	/* 8px to the edge of the window and between two cards */
+	.kt-ops, .kt-ops > div {
+		padding: 4px !important;
+	}
+	.opcard {
+		border-color: var(--outline) !important;
+		border-top: 4px solid var(--maincolor) !important;
+		border-radius: 0;
+	}
+	.opcard > .card-body {
+		padding: 0 !important;
+	}
+
+	/* The head. The picture stands at the top right, the words lie over it on a layer of their own that lets taps through. ::before is as high as the
+	   picture (its width times 140/152) and keeps that room free in every row that lies beside it; the words fill it from below, or make it higher */
+	.opcard .card-title {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template: 1fr auto auto / minmax(0, 1fr);
+		padding: 0 !important;
+		pointer-events: none;
+	}
+	.opcard .card-title :is(button, label, input, [title]), .opcard .kt-orders {
+		pointer-events: auto;
+	}
+	.kt-pictured .card-title::before {
+		content: '';
+		grid-area: 1 / 1 / 4 / 2;
+		padding-top: min(48.8158%, 239.47px);
+	}
+	.kt-pictured .card-title:has(> .kt-orders)::before {
+		grid-row-end: 3;
+	}
+	.opcard .card-title > :first-child {
+		grid-area: 2 / 1;
+		padding: 12px;
+	}
+	.opcard .card-title > :nth-child(2) {
+		grid-area: 3 / 1;
+	}
+	.opcard .card-title > .kt-orders {
+		padding: 8px 12px !important;
+	}
+	/* The box of an operative names him in its title: the picture alone, and without one no head at all */
+	.opcard:not(.kt-pictured) .card-title:has(> span:empty:only-child) {
+		display: none;
+	}
+	.opcard > .card-body > .row {
+		display: block;
+	}
+	.opcard .kt-portrait-col {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: min(53%, 260px);
+		max-width: none;
+	}
+	/* The left edge goes over into the card: 8px, no more, for a blade or a gauntlet begins right behind it */
+	.opcard .kt-portrait {
+		height: auto;
+		aspect-ratio: 152 / 140;
+		border: 0;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 8px);
+		mask-image: linear-gradient(90deg, transparent, #000 8px);
+	}
+	.kt-portrait-col > button.kt-plain:focus-visible {
+		outline-offset: -4px;
+	}
+
+	/* The name */
+	.opcard .card-title h2 {
+		font-size: 1rem;
+		line-height: 1;
+		word-break: normal !important; /* .text-break on two of the headings would break a published word */
+		overflow-wrap: normal !important;
+	}
+	.opcard .card-title h2.greytext {
+		color: var(--greytext); /* --grey needs a ground no lighter than #181818 */
+	}
+	.opcard .kt-name {
+		display: inline-block;
+		position: relative;
+		min-width: min-content;
+		font-size: var(--type-name);
+		line-height: 1.12;
+		text-align: left;
+		vertical-align: top;
+	}
+	.opcard .kt-name-28 {
+		font-size: var(--type-title);
+	}
+	.opcard .kt-name-24 {
+		font-size: var(--type-section);
+	}
+	.kt-unbroken {
+		white-space: nowrap;
+	}
+	.kt-breaks {
+		overflow-wrap: anywhere;
+	}
+	/* In a game the name folds the card, behind an arrow */
+	.opcard .card-title h2 > button.kt-plain {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		min-width: min-content;
+	}
+	.opcard .card-title h2 .h6 {
+		margin: 0;
+	}
+	/* Beside a picture the words keep to the left, and only a word that needs it runs on over the miniature */
+	.kt-pictured .card-title h2 > :is(.kt-name, button:not(.kt-icon)) {
+		max-width: 62%;
+	}
+	/* Base size, points and "max" */
+	.opcard .card-title > .small {
+		position: relative;
+		justify-self: start;
+		max-width: 75%;
+		padding: 0 12px 12px;
+		color: #cfcfcf;
+		font-size: var(--type-note);
+	}
+	.opcard .card-title > h2:has(+ .small) {
+		padding-bottom: 4px;
+	}
+	/* The dark behind the words, under them and nowhere else: the letters stay white over white armour */
+	.kt-pictured .card-title :is(.kt-name, .small)::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: rgba(10, 10, 11, .8);
+		box-shadow: 0 0 10px 6px rgba(10, 10, 11, .8);
+	}
+	.kt-pictured .card-title > .small::before {
+		inset: 0 12px 12px;
+	}
+
+	/* What stands beside the name: the pencil, the dots, and in a game the heart or the skull, at the top right */
+	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+	}
+	.opcard .card-title h2:has(+ .btn-group) > .kt-icon {
+		right: 52px;
+	}
+	.opcard:not(.kt-pictured) .card-title h2:has(> .kt-icon) {
+		min-height: 44px;
+		padding-right: 52px;
+	}
+	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group) {
+		padding-right: 92px;
+	}
+	.kt-pictured .card-title .kt-icon {
+		background-image: radial-gradient(circle closest-side, rgba(10, 10, 11, .8) 65%, transparent);
+	}
+	.opcard .card-title .d-flex > .h2 {
+		font-size: var(--type-section);
+		line-height: 1.12;
+	}
+	.opcard .card-title .d-flex > .h2.greytext {
+		color: var(--greytext);
+	}
+	.kt-pictured .card-title .d-flex > .h2 {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		padding: 4px;
+		background: rgba(10, 10, 11, .8);
+	}
+
+	/* Under the head: a second name, a specialism, the notes of a datacard */
+	.opcard > .card-body > .kt-below, .opcard > .card-body > p.small {
+		padding: 8px 12px !important;
+	}
+	.opcard .kt-below:not(:has(span:not(:empty))) {
+		display: none;
+	}
+}
+/* Room for the larger buttons of a finger */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group {
+		top: 0;
+		right: 0;
+	}
+	.opcard .card-title h2:has(+ .btn-group) > .kt-icon {
+		right: 52px;
+	}
+	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group) {
+		padding-right: 104px;
+	}
+}
+
 /* Pressed at once: everything that takes a tap shows it while the finger is on it, and fades back in 0.15 s. Buttons and - 2 + have
    theirs above. Last in the file, so that it wins over the chosen chip, tab and edition */
 @media screen and (prefers-reduced-motion: no-preference) {

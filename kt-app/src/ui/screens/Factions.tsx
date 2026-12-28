@@ -9,7 +9,7 @@ import { kt18OwnPrices } from '../../rulesets/kt18/index.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { OpCard, OpGrid, WeaponTable } from '../components/Datacard.tsx';
+import { OpCard, OpGrid, OpName, WeaponTable } from '../components/Datacard.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
@@ -245,7 +245,7 @@ export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; o
   return (
     <>
       <h2 className="m-0">
-        {op.name}{onEdit && ' '}
+        <OpName name={op.name} />{onEdit && ' '}
         {onEdit && <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Edit datacard ${op.name}`} title="Edit datacard" onClick={onEdit}><span className="h6"><Icon name="edit" /></span></button>}
       </h2>
       {(facts || op.needsReview) && <div className="small">{facts} {op.needsReview && <Badge tone="warn" title="Read from card images by OCR">Check vs card</Badge>}</div>}
