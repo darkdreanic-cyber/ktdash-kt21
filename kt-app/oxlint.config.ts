@@ -17,7 +17,6 @@ export default defineConfig({
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
-    'no-control-regex': 'off',
     'prefer-arrow-callback': 'off',
     'promise/no-multiple-resolved': 'off',
     'quality/no-array-filter-map': 'off',
@@ -114,6 +113,13 @@ export default defineConfig({
       files: ['tests/kt18-cards.test.ts', 'tests/kt21-extra-rules.test.ts'],
       rules: {
         'no-regex-spaces': 'off',
+      },
+    },
+    {
+      // It takes the colour codes out of npm's answer
+      files: ['tools/release/publish.mjs'],
+      rules: {
+        'no-control-regex': 'off',
       },
     },
   ],
