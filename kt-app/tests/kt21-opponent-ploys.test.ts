@@ -161,6 +161,26 @@ test('kt21 dashboard: the opponent\'s roster chosen as your own side keeps the p
   assert.equal(g.saved(1).ployids, 'REP', 'a change of CP saves the whole roster');
 });
 
+// The page reads the opponent's roster again every second, and a tap may fall between asking and showing
+test('kt21 dashboard: a reading asked for before a tap does not put the older ticks back over it', async () => {
+  const g = await game(['AEL', 'MND'], ['IMP', 'KAS']);
+  g.scope.refreshDashOpponent(); // asked, not yet shown
+  g.tap('REP');
+  await wait(); // the answer, older than the tap
+  g.tap('EP');
+  assert.equal(g.saved(1).ployids, 'REP,EP', 'the first tap is not lost');
+  // A ploy taken off the same way does not come back, in a game of its own
+  const h = await game(['AEL', 'MND'], ['IMP', 'KAS'], 'REP');
+  h.scope.refreshDashOpponent();
+  h.tap('REP');
+  await wait();
+  h.tap('EP');
+  assert.equal(h.saved(1).ployids, 'EP', 'Reposition stays off');
+  // Only that one answer is dropped: the next reading shows what is saved
+  await h.refresh();
+  assert.deepEqual([ticked(h.scope.dashboardopponentroster), cards(h.scope.dashboardopponentroster)], [['EP'], ['[SP] Elimination Pattern']]);
+});
+
 /** Two sides in the middle of a game: ticks, a Wound, CP, Turn and VP on both. */
 async function middle(mine: [string, string], theirs: [string, string]) {
   const g = await game(mine, theirs);
