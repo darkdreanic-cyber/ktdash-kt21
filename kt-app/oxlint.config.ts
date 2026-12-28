@@ -6,6 +6,8 @@ export default defineConfig({
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
+    // One of several names taken apart in one go may change, then the line stays let
+    'prefer-const': ['error', { destructuring: 'all' }],
     // It also reports assertions the types need, as in core/migrations.ts: its own fix does not compile
     'typescript/no-unnecessary-type-assertion': 'off',
 
@@ -17,7 +19,6 @@ export default defineConfig({
     'no-regex-spaces': 'off',
     'oxc/no-accumulating-spread': 'off',
     'prefer-arrow-callback': 'off',
-    'prefer-const': 'off',
     'promise/no-multiple-resolved': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
