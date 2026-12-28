@@ -23,7 +23,6 @@ export default defineConfig({
     'oxc/no-accumulating-spread': 'off',
     'prefer-arrow-callback': 'off',
     'prefer-const': 'off',
-    'preserve-caught-error': 'off',
     'promise/no-multiple-resolved': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',

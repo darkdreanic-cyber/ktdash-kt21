@@ -7,7 +7,7 @@ export function readKt21Data(path: string): ReturnType<typeof parseKt21Data> {
   try {
     return parseKt21Data(readFileSync(path, 'utf8'));
   } catch (e) {
-    throw new Error(`${path}: ${(e as Error).message}`);
+    throw new Error(`${path}: ${(e as Error).message}`, { cause: e });
   }
 }
 

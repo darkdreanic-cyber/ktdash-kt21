@@ -48,6 +48,6 @@ export function preset(name: string, keys: string[], source: SchemeSource, zones
       zones: zones.map(([zone, steps, notes]) => ({ name: zoneName(zone), steps: steps.map(readStep), notes: notes ?? '' })),
     };
   } catch (e) {
-    throw new Error(`Preset "${name}": ${(e as Error).message}`);
+    throw new Error(`Preset "${name}": ${(e as Error).message}`, { cause: e });
   }
 }

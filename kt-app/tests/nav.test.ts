@@ -46,7 +46,7 @@ function sameMenu(actual: unknown, expected: unknown, where: string) {
   try {
     assert.deepEqual(actual, expected);
   } catch (e) {
-    throw new Error(`${BOTH}\nThey differ in ${where}. ${(e as Error).message}`);
+    throw new Error(`${BOTH}\nThey differ in ${where}. ${(e as Error).message}`, { cause: e });
   }
 }
 const words = (entries: readonly { label: string; icon: string; title?: string }[]) => entries.map((e) => [e.label, e.icon, e.title]);
