@@ -486,7 +486,7 @@ test('kt21: nothing is asked for offline, from disk, or without a service worker
 // ---------- which pictures the app asks for ----------
 
 test('the app: the pictures of the Factions page, each once and each there', () => {
-  for (const [name, count] of [['kt18-battlescribe', 32], ['kt24-ktdash', 62]] as const) {
+  for (const [name, count] of [['kt18-battlescribe', 33], ['kt24-ktdash', 62]] as const) {
     const pack = JSON.parse(read(`data/${name}.json`)) as DataPack;
     const index = indexPictures([pack]);
     assert.equal(index.length, count);
@@ -519,7 +519,7 @@ test('every picture of an edition, each once, spelled as on disk, and its size a
     kt24: allPictures([packOf('kt24')]).map((p) => `img/portraits/${p}`),
     kt21: own(oldPages().KTLocal.picturesOf('all')),
   };
-  assert.deepEqual(Object.values(lists).map((l) => l.length), [454, 588, 483]);
+  assert.deepEqual(Object.values(lists).map((l) => l.length), [455, 588, 483]);
   for (const list of Object.values(lists)) {
     assert.equal(new Set(list).size, list.length);
     for (const p of list) assert.ok(portraits.has(p.replace('img/portraits/', '')), p);

@@ -48,7 +48,7 @@ const WAS = [
   ['MINIS/xv26-stealth-battlesuits/mv15-gun-drone.jpg', '55f73494aede2e8d4064334e9dc1586cad467db269674bfc28766972269b9422'],
 ];
 /** `importedAt` in data/index.json before the pictures changed: a device with these packs has the old pictures. */
-const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T19:23:20.035Z', 'kt24-ktdash': '2026-12-26T08:42:19.882Z' };
+const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-27T10:47:27.637Z', 'kt24-ktdash': '2026-12-26T08:42:19.882Z' };
 
 const bytes = (p: string) => readFileSync(new URL(`../../img/portraits/${p}`, import.meta.url));
 const sha = (p: string) => createHash('sha256').update(bytes(p)).digest('hex');
@@ -161,11 +161,16 @@ test('kill team pictures: devices fetch the packs again', () => {
   }
 });
 
+/** One title, several numbers: "White Dwarf 341, 361 and 393" becomes "White Dwarf 341; White Dwarf 361; White Dwarf 393" */
+const spelled = (said: string) => said.replace(/(White Dwarf|Warhammer Visions) (\d+(?:, \d+)*(?: and \d+)?)/g, (_, title: string, numbers: string) => numbers.split(/, | and /).map((n) => `${title} ${n}`).join('; '));
+/** A book by its whole name: "White Dwarf 41" is not named by "White Dwarf 412". */
+const names = (said: string, book: string) => new RegExp(`${book.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`).test(spelled(said));
+
 test('kill team pictures: the credits name every book', () => {
   for (const f of ['about.html', 'kt-app/src/ui/screens/Settings.tsx']) {
     const said = /Photos of kill teams, in all editions[^.]*\./.exec(read(f).replace(/\s+/g, ' '))?.[0];
     assert.ok(said, `${f}: no sentence on the photos of kill teams`);
-    for (const book of new Set(ROWS.flatMap((r) => r.book))) assert.ok(said.includes(book), `${f}: ${book}`);
+    for (const book of new Set(ROWS.flatMap((r) => r.book))) assert.ok(names(said, book), `${f}: ${book}`);
   }
 });
 
@@ -175,8 +180,6 @@ test('kill team pictures: the credits name every source of the single operatives
   for (const f of ['about.html', 'kt-app/src/ui/screens/Settings.tsx', 'README.md']) {
     const said = /Photos of single operatives.*?already on this site\)\./.exec(read(f).replace(/\s+/g, ' '))?.[0];
     assert.ok(said, `${f}: nothing on the photos of single operatives`);
-    // One title, several numbers: "White Dwarf 341, 361 and 393" becomes "White Dwarf 341; White Dwarf 361; White Dwarf 393"
-    const each = said.replace(/(White Dwarf|Warhammer Visions) (\d+(?:, \d+)*(?: and \d+)?)/g, (_, title: string, numbers: string) => numbers.split(/, | and /).map((n) => `${title} ${n}`).join('; '));
-    for (const book of books) assert.ok(new RegExp(`${book.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\d)`).test(each), `${f}: ${book}`);
+    for (const book of books) assert.ok(names(said, book), `${f}: ${book}`);
   }
 });
