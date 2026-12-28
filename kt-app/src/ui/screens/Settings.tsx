@@ -271,11 +271,14 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
               Masters, Farstalker Kinband, Fellgor Ravagers, Gellerpox Infected, Hand of the Archon, Hearthkyn Salvagers, Hernkyn Yaegirs, Hierotek
               Circle, Hunter Clade, Imperial Navy Breachers, Inquisitorial Agents, Kasrkin, Kommandos, Legion of the Damned, Legionaries, Mandrakes,
               Murderwing, Nemesis Claw, Nobz Mob, Novitiates, Pathfinders, Phobos Strike Team, Ratlings, Scout Squad, Tempestus Aquilon, Vespid
-              Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, and from its Terror on Devlan
-              mission pack. Photos of single operatives also come from White Dwarf 341, 361, 393, 413 and 419, Warhammer Visions 22 and 29, the weekly
-              White Dwarf 13, Codex: Orks (4th edition) and the T'au Empire Combat Patrol rules. The Acolyte Hybrid Icon Bearer is completed from
-              several photographs (Kill Team: Compendium, White Dwarf 411 and a photo already on this site). Operatives without a picture of their own show the closest one. The paint colours are approximations, most of them measured
-              from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}
+              Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, from its Terror on Devlan and
+              Joint Ops: Tomb World mission packs, White Dwarf 409, 412, 420, 427, 447, 452, 462, 489 and 505, Warhammer Visions 18 and 30, Codex:
+              Chaos Daemons (7th edition) and the Blackstone Fortress: Escalation booklet. Photos of single operatives also come from White Dwarf 341,
+              361, 393, 413 and 419, Warhammer Visions 22 and 29, the weekly White Dwarf 13, Codex: Orks (4th edition) and the T'au Empire Combat
+              Patrol rules. The Acolyte Hybrid Icon Bearer is completed from several photographs (Kill Team: Compendium, White Dwarf 411 and a photo
+              already on this site). Operatives without a picture of their own show the closest one. The paint colours are approximations, most of
+              them measured from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on
+              the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}
               <a href="https://github.com/paintcommons/catalog">Paint Commons</a>, <a href="https://github.com/s10-steve/paintdex">Paintdex</a> and{' '}
               <a href="https://github.com/alexparlett/hobby-desk-data">Hobby Desk</a> by Alex Parlett (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
               adapted). The painting recipes come from White Dwarf, Games Workshop's books and the guides of{' '}

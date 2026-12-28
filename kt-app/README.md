@@ -63,9 +63,10 @@ schemes, and a library of about 3,100 paints from 18 ranges. The factions, paint
 `scripts/import/portraits.json` says which picture each KT18 and KT24 operative gets; the importer puts it on the datacards.
 The pictures are in `../img/portraits/`:
 
-- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, five faction pictures from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann) and the single operatives below.
+- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, five faction pictures from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann) and the kill teams and single operatives below.
 - `MINIS/factions/`: the pictures of eight factions, for all editions: Imperium, Orks and Necrons from the same downloads, Chaos, Aeldari and Votann from White Dwarf 469, 498 and 516, T'au and Tyranids from Warhammer Visions 22 and 27.
-- `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads.
+- `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads and, for teams without a photo there, from magazines, a codex and the
+  Blackstone Fortress: Escalation booklet.
 - `MINIS/operatives/`: single operatives that had a painting or the wrong model, for all editions, from magazines and books.
 - For these three folders `tools/books/site-pictures.json` says for each file which factions, kill teams or operatives show it, where it comes from and which
   picture each had before (`was`); `tools/books/site_picture.py` makes it.

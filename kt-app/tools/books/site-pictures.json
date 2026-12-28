@@ -1007,5 +1007,213 @@
   "quality": 90,
   "sha256": "b0ac73ef42d022075362665637ec9e2182449e9585d09d30aa2ea12250cbdaca",
   "note": "The stand is cut away."
+ },
+ {
+  "file": "MINIS/kill-teams/ecclesiarchy.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/ECC", "was": "IMP/ECC/ECC.jpg", "wasSha256": "af0dd6dd50c1321adf3c46290b72c88d312752153c0fe5e9f7fa29fe9b145540" },
+   { "edition": "kt18", "id": "adepta-sororitas", "was": "IMP/ECC/ECC.jpg", "wasSha256": "af0dd6dd50c1321adf3c46290b72c88d312752153c0fe5e9f7fa29fe9b145540" }
+  ],
+  "number": null,
+  "book": "White Dwarf 505",
+  "source": "candidates/kill-teams/sources/wd-505_40_4.png",
+  "sourceSha256": "7ece4aad692ba08a7f3783157ad1a2104d1685507e542cc9814c6e62d094ce96",
+  "frame": [270, 212, 900, 600],
+  "quality": 80,
+  "sha256": "7449d2c6b8204bf68f9e6d2f6f6bb3e24b86e8df954b1d1a0e3e663a42fcc53b"
+ },
+ {
+  "file": "MINIS/kill-teams/adeptus-custodes.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "adeptus-custodes", "was": "IMP/TOE/TOE.jpg", "wasSha256": "b84eff74e759d0f2f16d481db5fca3808482bc246110679e27cd50ef50cfaccf" }
+  ],
+  "number": null,
+  "book": "White Dwarf 427",
+  "from": [{ "issue": "White Dwarf 427", "page": 60, "picture": 1 }, { "issue": "White Dwarf 427", "page": 61, "picture": 2 }],
+  "source": "candidates/kill-teams/sources/wd-427_60+61-joined.png",
+  "sourceSha256": "ede8525fffa6b28ffd6aed432bbd7a12da92c7675e6e24f33c4de5a31cb0df37",
+  "frame": [462, 3, 1275, 850],
+  "quality": 85,
+  "sha256": "f7517ae482b08a0953201ed2bb8d601d29776aca8105859c3f0e5379f7826df8",
+  "note": "Two facing pages joined at the fold."
+ },
+ {
+  "file": "MINIS/kill-teams/sisters-of-silence.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "sisters-of-silence", "was": "IMP/TOE/SOS/VIG.jpg", "wasSha256": "0153fe34fb7295400fea9b3d0dd69abfd051cec356f1602574ec386743bf0dfe" }
+  ],
+  "number": null,
+  "book": "White Dwarf 447",
+  "source": "candidates/kill-teams/sources/wd-447_58_4.png",
+  "sourceSha256": "5f8513b5b7a29312a5aa6f96cf65f6cb0e0b179e0c851427b657e10d5bb46ead",
+  "frame": [20, 4, 960, 640],
+  "quality": 90,
+  "sha256": "65fdca98f72a0dffc8e7bfab2a3b9262bc4898dc45eebc1c069f7959db0a8653"
+ },
+ {
+  "file": "MINIS/kill-teams/talons-of-the-emperor.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/TOE", "was": "IMP/TOE/TOE.jpg", "wasSha256": "b84eff74e759d0f2f16d481db5fca3808482bc246110679e27cd50ef50cfaccf" }
+  ],
+  "number": null,
+  "book": "White Dwarf 412",
+  "source": "candidates/kill-teams/sources/wd-412_118_1.png",
+  "sourceSha256": "e1ff68dd9da193fa71cd393ee3fb867b632abfb236ef512a8836d7f586a44745",
+  "frame": [2, 712, 1243, 829],
+  "quality": 90,
+  "sha256": "e2c439c4b24e82dd627d8ce56f6c1449e696ca8221a600f9b89e2e250217fab2"
+ },
+ {
+  "file": "MINIS/kill-teams/imperial-guard.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/IG", "was": "IMP/IG/IG.jpg", "wasSha256": "2c35cfae1daa4f2f81972f0972c3fe263ff8a99a21197f5affeba89123e1e713" },
+   { "edition": "kt18", "id": "astra-militarum", "was": "IMP/IG/IG.jpg", "wasSha256": "2c35cfae1daa4f2f81972f0972c3fe263ff8a99a21197f5affeba89123e1e713" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 30",
+  "source": "candidates/kill-teams/sources/visions-030_37_3.png",
+  "sourceSha256": "674bdc336e796743406cfec5886d53435d018b6392e09f668bc2ce85aff0766f",
+  "frame": [5, 120, 940, 627],
+  "quality": 85,
+  "sha256": "baae559ada8282478eb307614e4df3a169b56ee8be4d4770a4b2da9c7195c5a8"
+ },
+ {
+  "file": "MINIS/kill-teams/chaos-daemons.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "CHAOS/DAEM", "was": "CHAOS/DAEM/DAEM.jpg", "wasSha256": "cd0fb050ff02c31b49c7512bd71ceb5ab29725d29c3cbf821bd63b815c1e0624" },
+   { "edition": "kt18", "id": "chaos-daemons", "was": "CHAOS/DAEM/DAEM.jpg", "wasSha256": "cd0fb050ff02c31b49c7512bd71ceb5ab29725d29c3cbf821bd63b815c1e0624" }
+  ],
+  "number": null,
+  "book": "Codex: Chaos Daemons (7th edition)",
+  "from": [{ "issue": "Codex: Chaos Daemons (7th edition)", "page": 90, "picture": null }, { "issue": "Codex: Chaos Daemons (7th edition)", "page": 91, "picture": null }],
+  "source": "candidates/kill-teams/sources/codex-chaos-daemons-7_90+91-joined.png",
+  "sourceSha256": "df1bd647c784b7dd7e8464f16b0a8a3d570fc743cbf1679d2480395a1b58a28b",
+  "frame": [470, 556, 1266, 844],
+  "quality": 85,
+  "sha256": "b764fa77891f40a2d621b7690ad85f9c9651c72da864f5c1500a95ce14647b39",
+  "note": "Two facing pages joined at the fold."
+ },
+ {
+  "file": "MINIS/kill-teams/grey-knights.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/GK", "was": "IMP/GK/GK.jpg", "wasSha256": "6d6fcb8a37f622b06434b2005a230a7044461ac35ff3d0584b6dcb14cf5850e7" },
+   { "edition": "kt18", "id": "grey-knights", "was": "HBR/GK24/GK24.jpg", "wasSha256": "4b397d36d400013bf75eb20a457c27cf00f61762353d808c10c5327228cfc0f3" }
+  ],
+  "number": null,
+  "book": "Warhammer Visions 18",
+  "kind": "whole",
+  "from": { "issue": "Warhammer Visions 18", "page": 134, "picture": 2 },
+  "source": "candidates/kill-teams/sources/grey-knights-B4.png",
+  "sourceSha256": "7bb6371de01aadc6a4138d1e1d8ed6cdc53b89c798e494d7efe11c38a4cfc821",
+  "quality": 80,
+  "sha256": "f849221d9701a570b1a3a40af05c27b90a75aeb6d9bb0da82d69888242a471b4",
+  "note": "The dark edges are evened out."
+ },
+ {
+  "file": "MINIS/kill-teams/craftworld.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "AEL/CW", "was": "AEL/CW/CW.jpg", "wasSha256": "e4391ae422d204d91ea4e1524651308da506afceb7e5055fbea2f2f18f5946a9" }
+  ],
+  "number": null,
+  "book": "White Dwarf 462",
+  "source": "white-dwarf/wd-462/p0066-5.png",
+  "sourceSha256": "ab8f8d3319e2b52e290331e39142c64048ba2a869a32c07d611ab10745e3c28e",
+  "frame": [70, 220, 1125, 750],
+  "quality": 85,
+  "sha256": "b64a35f139c90d6662148b5bb6a40b1dcc1f8277a89b870063e09bdb4a8e5ac8"
+ },
+ {
+  "file": "MINIS/kill-teams/tyranids.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/HF", "was": "TYR/HF/HF.jpg", "wasSha256": "295348027d5ad3f0934da5f4a26d95d90df36ebd74c0cb5cb09781de87774bc6" },
+   { "edition": "kt18", "id": "tyranids", "was": "TYR/HF/HF.jpg", "wasSha256": "295348027d5ad3f0934da5f4a26d95d90df36ebd74c0cb5cb09781de87774bc6" }
+  ],
+  "number": null,
+  "book": "White Dwarf 409",
+  "source": "candidates/kill-teams/sources/wd-409_26_2.png",
+  "sourceSha256": "4a8ae109ee7517646298a96bd8e2bcc728f79ad5e3615fed483cb64ec558fdb7",
+  "frame": [3, 3, 1100, 733],
+  "quality": 90,
+  "sha256": "4781a2b9f36242e1ff439403da336e55307e1671bccee3579e0cdc1626cf9479"
+ },
+ {
+  "file": "MINIS/kill-teams/tomb-world.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "NEC/TW", "was": "NEC/TW/TW.jpg", "wasSha256": "f19b143aa859ce89b4135098f43ed43ad08fe57b706af6cc0c897ef22f851791" }
+  ],
+  "number": null,
+  "book": "Joint Ops: Tomb World",
+  "source": "kt24-free/eng_19-11_kt_mission_pack_tomb_world-nmh1irpi3k-61f8fzzxqa/p0003-3.png",
+  "sourceSha256": "abc308e996445da420d62332fe9d78e793bfcd13412e6134b47efe3009f74e10",
+  "frame": [420, 150, 1360, 907],
+  "quality": 90,
+  "sha256": "b5b6a346cbeeeede8f9541423288c925cbcab5c6e3ebfd5ecd2e83b2f749c9cf"
+ },
+ {
+  "file": "MINIS/kill-teams/servants-of-the-abyss.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "servants-of-the-abyss", "was": "CHAOS/BLD/BLD.jpg", "wasSha256": "9b167380b708ad2ad9caf4b970c7801f31b59590b0153123ff79d728bad6cfc4" }
+  ],
+  "number": null,
+  "book": "Blackstone Fortress: Escalation",
+  "kind": "whole",
+  "from": { "issue": "Blackstone Fortress: Escalation", "page": 7, "picture": null },
+  "source": "candidates/kill-teams/sources/servants-of-the-abyss-C4.png",
+  "sourceSha256": "1ec1c5a6742d6b45320324146970f82293a3b10e90a80dd866651e3b4540dad4",
+  "quality": 90,
+  "sha256": "7f0c5df57258ecd7f30ffb4c6756cad436dc575a46b2d5e71b71610da8f2f044",
+  "note": "Scanner line filled; brightened."
+ },
+ {
+  "file": "MINIS/kill-teams/unaligned.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "unaligned", "was": "SPEC/SPEC.jpg", "wasSha256": "3a6e6c071558f118dc5a288946b16c263d8cb6df55c4b923c1d7461533b62861" }
+  ],
+  "number": null,
+  "book": "White Dwarf 452",
+  "source": "candidates/kill-teams/sources/wd-452_51_3.png",
+  "sourceSha256": "1ae887edd428f8807bd9b6ae4501e3517d9ae683bdf8c850d039b20a47d99f3f",
+  "frame": [180, 60, 1000, 667],
+  "quality": 90,
+  "sha256": "dde48c899cc557e1ea7e25c4ef92c35794737cd346f9afecc7d03c27b9801dea"
+ },
+ {
+  "file": "MINIS/kill-teams/intercession-squad.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/INTS", "was": "IMP/INTS/INTS.jpg", "wasSha256": "282432778c4948926caded8c1246855460fa9f1fb0ab96dd2c4843432e8de9a3" }
+  ],
+  "number": null,
+  "book": "White Dwarf 420",
+  "source": "candidates/kill-teams/sources/wd-420_71_1.png",
+  "sourceSha256": "6787d390fa0cd8393fe065ab85511b9e971305509ba53265b139f141754c5025",
+  "frame": [4, 60, 930, 620],
+  "quality": 85,
+  "sha256": "0bc7e13600b89fb6ea0e4d1a844a4386ecdf143c51b1882d6ac36bcbfe861a8b"
+ },
+ {
+  "file": "MINIS/kill-teams/strike-force-justian.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/SFJ", "was": "IMP/SFJ/SFJ.jpg", "wasSha256": "7861e08c147a68cac0da3e67ef982fd0c522b042c10094d0acc5d3cc88db3428" }
+  ],
+  "number": null,
+  "book": "Angels of Death",
+  "source": "kt24-free/eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg/p0014-6.png",
+  "sourceSha256": "7a37c6f01efaefc99dcdb0cd37637d32574009c2ed3715472912a6c3c04e3bfb",
+  "frame": [286, 159, 1116, 744],
+  "quality": 80,
+  "sha256": "bfdf8974490da980476c29b6eb93e032f32963c33337e385242b383d750779ee"
+ },
+ {
+  "file": "MINIS/kill-teams/apprehend-the-prisoner.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "SPEC/ATP", "was": "SPEC/ATP/ATP.jpg", "wasSha256": "5d40bd6561112e50cbf36b4c2c434b88814b87aea039a37974bcbde931eb8da6" }
+  ],
+  "number": null,
+  "book": "White Dwarf 489",
+  "source": "candidates/kill-teams/sources/wd-489_122_1.png",
+  "sourceSha256": "ff0646e1dea5800caaebb0ce7b449e9ad32d4985f83d386eefeb769916fdb25e",
+  "frame": [190, 115, 1050, 700],
+  "quality": 85,
+  "sha256": "9bdfc1c48a992adb99c5394129ec1359e13cda492238d4ff523b3a243b8dfca3"
  }
 ]
