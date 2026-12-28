@@ -2655,9 +2655,8 @@
 										
 										<h3>Strategic Ploys</h3>
 										<ANY ng-repeat="ploy in dashboardopponentroster.killteam.ploys.strat track by $index">
-											<div class="line-top-light">
-	<input type="checkbox" ng-if="MODE == 'Dashboard' && ploy.ploytype == 'S' && ploy.factionid == dashboardroster.factionid && ploy.killteamid == dashboardroster.killteamid" ng-model="ploy.active" ng-change="toggleStratPloy(dashboardroster, ploy, ploy.active)">
-	<h5 class="d-inline">{{ ploy.ployname }}</h5>
+											<div class="line-top-light kt-dash-head">
+	<h5 class="d-inline"><label class="pointer kt-dash-tick"><input type="checkbox" ng-if="MODE == 'Dashboard' && ploy.ploytype == 'S' && ploy.factionid == dashboardopponentroster.factionid && ploy.killteamid == dashboardopponentroster.killteamid" ng-model="ploy.active" ng-change="toggleStratPloy(dashboardopponentroster, ploy, ploy.active)"> {{ ploy.ployname }}</label></h5>
 	
 	<h5 class="d-inline float-end text-end">{{ ploy.CP }} CP&nbsp;&nbsp;</h5>
 </div>
@@ -2669,7 +2668,6 @@
 										<h3>Tactical Ploys</h3>
 										<ANY ng-repeat="ploy in dashboardopponentroster.killteam.ploys.tac track by $index">
 											<div class="line-top-light">
-	<input type="checkbox" ng-if="MODE == 'Dashboard' && ploy.ploytype == 'S' && ploy.factionid == dashboardroster.factionid && ploy.killteamid == dashboardroster.killteamid" ng-model="ploy.active" ng-change="toggleStratPloy(dashboardroster, ploy, ploy.active)">
 	<h5 class="d-inline">{{ ploy.ployname }}</h5>
 	
 	<h5 class="d-inline float-end text-end">{{ ploy.CP }} CP&nbsp;&nbsp;</h5>
