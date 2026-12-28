@@ -3308,16 +3308,21 @@ var app = angular.module("kt", ['ngSanitize'])
 				// Only if "Opponent" is the currently-active tag
 				if ($("#opponentdash-tab").hasClass("active") && !$scope.refreshingDashOpponent) {
 					$scope.refreshingDashOpponent = true;
+					// What is shown while the reading is under way, to tell whether a ploy was tapped meanwhile
+					let shown = $scope.dashboardopponentroster;
+					let shownPloys = shown && shown.ployids;
 					$http.get(APIURL + "roster.php?rid=" + $scope.dashboardopponentrosterid + "&loadrosterdetail=1&skipviewcount=1")
 					.then(function(response)
 						{
+							$scope.refreshingDashOpponent = false;
+							// A reading older than a tap would put the old ticks back: drop it, the next one shows what is saved
+							if (shown && $scope.dashboardopponentroster === shown && shown.ployids !== shownPloys) return;
 							// Got the opposing roster
 							data = JSON.parse($scope.replacePlaceholders(JSON.stringify(response.data)));
 							$scope.applyEqMods(data);
 							KTOffer.trimRoster(data);
 							KTPloys.restore(data); // its ploys in play, on its cards too; saves nothing
 							$scope.dashboardopponentroster = data;
-							$scope.refreshingDashOpponent = false;
 						}
 					);
 				}
