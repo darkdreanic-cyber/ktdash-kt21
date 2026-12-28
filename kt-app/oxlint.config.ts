@@ -37,7 +37,6 @@ export default defineConfig({
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
-    'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
@@ -94,6 +93,7 @@ export default defineConfig({
         'typescript/no-unsafe-assignment': 'off',
         'typescript/no-unsafe-call': 'off',
         'typescript/no-unsafe-member-access': 'off',
+        'typescript/no-unsafe-return': 'off',
       },
     },
     {
@@ -101,6 +101,7 @@ export default defineConfig({
       files: ['tests/**'],
       rules: {
         'typescript/no-unsafe-call': 'off',
+        'typescript/no-unsafe-return': 'off',
       },
     },
   ],
