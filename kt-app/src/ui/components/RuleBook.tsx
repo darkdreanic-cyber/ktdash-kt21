@@ -63,18 +63,12 @@ function AddOnBadge({ id }: { id?: string }) {
   return addOn?.badge ? <span className="rbadge-itd" title={addOn.label}>{addOn.badge}</span> : null;
 }
 
+/** A step: "**1.** Roll off" or "**2. Ready:** gain CP". Not "**1**:", the result of a die. */
+const STEP = /^\*\*\d+\./;
+
 function Lines({ item }: { item: RuleItem }) {
   if (!item.text?.length) return null;
-  return <ul className="rtext">{item.text.map((t, i) => <Line key={i} text={t} />)}</ul>;
-}
-
-/** The number of a step and the rest of its bold opening: "**1.** Roll off", "**2. Ready:** ...". Not "**1**:", the result of a die. */
-const STEP = /^\*\*(\d+\.)(.*?)\*\*/;
-
-function Line({ text }: { text: string }) {
-  const [opening, number, name] = STEP.exec(text) ?? [];
-  if (!opening) return <li><Marked text={text} /></li>;
-  return <li className="rnumbered"><strong><span>{number}</span>{name}</strong><Marked text={text.slice(opening.length)} /></li>;
+  return <ul className="rtext">{item.text.map((t, i) => <li key={i} className={STEP.test(t) ? 'rnumbered' : undefined}><Marked text={t} /></li>)}</ul>;
 }
 
 /** What an expansion changes about a rule. */

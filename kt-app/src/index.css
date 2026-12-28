@@ -1259,19 +1259,18 @@ button.form-select {
 		text-decoration-color: var(--blacktext);
 	}
 
-	/* A step has its number where the others have their dot */
+	/* A step has its number where the others have their dot, and its lines start under its first word. The first letter of a line is
+	   its number with the full stop. No element of its own around it: on paper that moves the letters after it */
 	.rnumbered {
 		list-style: none;
 	}
-	.rnumbered > strong:first-child {
+	.rnumbered > strong:first-child, .rnumbered::first-letter {
 		color: var(--maintext);
+		font-weight: 700;
 	}
-	.rnumbered > strong:first-child > span {
+	.rnumbered::first-letter {
 		float: left;
-		min-width: 1.1em; /* The padding of .rtext */
-		margin-left: -1.1em;
-		padding-right: 0.25em;
-		text-align: right;
+		margin-left: -0.95em; /* Within the padding of .rtext */
 	}
 
 	/* The marks of the expansions, and what one changes about a rule */
@@ -1292,7 +1291,8 @@ button.form-select {
 	}
 
 	/* On the fresh orange of a rule just gone to, orange words are at 2.5 */
-	.rflash .rname, .rflash .rphase-name, .rflash .rap-small, .rflash .kt-rgrid th, .rflash .rnumbered > strong:first-child {
+	.rflash .rname, .rflash .rphase-name, .rflash .rap-small, .rflash .kt-rgrid th, .rflash .rnumbered > strong:first-child,
+	.rflash .rnumbered::first-letter {
 		color: var(--white);
 	}
 	.raction-head .rname {
