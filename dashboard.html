@@ -1568,7 +1568,7 @@
 										<span ng-bind-html="operative.M"></span>
 									</td>
 									<td>
-										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operaive, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
+										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operative, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
 									</td>
 									<td>
 										{{ operative.GA }}<sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'GA')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'GA')[0].eqname, getOpEq(operative, 'OpMod', 'GA')[0][0].eqdescription);">*</sup>
@@ -1580,11 +1580,12 @@
 										&nbsp;{{ operative.SV }}
 									</td>
 									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
-										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+										<span class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
 										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
 										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
+										<span ng-if="operative.baseoperative.W == '-'">-</span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
@@ -1652,7 +1653,7 @@
 								</tr>
 								<tr class="kt-dash-row">
 									<td>
-										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operaive, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
+										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operative, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
 									</td>
 									<td ng-style="{ color: operative.isinjured && MODE == 'Dashboard' ? 'gainsboro' : '' }" nowrap="true">
 										&nbsp;{{ operative.M }}
@@ -1661,11 +1662,12 @@
 										&nbsp;{{ operative.SV }}
 									</td>
 									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
-										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+										<span class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
 										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
 										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
+										<span ng-if="operative.baseoperative.W == '-'">-</span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
@@ -2308,7 +2310,7 @@
 										<span ng-bind-html="operative.M"></span>
 									</td>
 									<td>
-										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operaive, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
+										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operative, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
 									</td>
 									<td>
 										{{ operative.GA }}<sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'GA')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'GA')[0].eqname, getOpEq(operative, 'OpMod', 'GA')[0][0].eqdescription);">*</sup>
@@ -2320,11 +2322,12 @@
 										&nbsp;{{ operative.SV }}
 									</td>
 									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
-										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+										<span class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
 										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
 										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
+										<span ng-if="operative.baseoperative.W == '-'">-</span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}
@@ -2392,7 +2395,7 @@
 								</tr>
 								<tr class="kt-dash-row">
 									<td>
-										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operaive, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
+										<span ng-show="!opHasEq(operative, 'OpMod', 'APL')">{{ operative.APL }}</span><span ng-repeat="eq in getOpEq(operative, 'OpMod', 'APL')">{{ eq.eqvar2 }}</span><sup class="text-tiny" ng-if="opHasEq(operative, 'OpMod', 'APL')" ng-click="showpopup('Equipment: ' + getOpEq(operative, 'OpMod', 'APL')[0].eqname, getOpEq(operative, 'OpMod', 'APL')[0].eqdescription);">*</sup>
 									</td>
 									<td ng-style="{ color: operative.isinjured && MODE == 'Dashboard' ? 'gainsboro' : '' }" nowrap="true">
 										&nbsp;{{ operative.M }}
@@ -2401,11 +2404,12 @@
 										&nbsp;{{ operative.SV }}
 									</td>
 									<td ng-if="MODE == 'Dashboard'" class="kt-dash-w">
-										<span class="kt-dash-wounds"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
+										<span class="kt-dash-wounds" ng-if="operative.baseoperative.W != '-'"><button type="button" class="kt-dash-step" aria-label="Wounds minus: {{ operative.opname }}" ng-click="updateOpW(operative, -1);"><i class="far fa-minus-square fa-fw" aria-hidden="true"></i></button>
 										
 										<span class="kt-dash-n">{{ operative.curW }}</span>
 										
 										<button type="button" class="kt-dash-step" aria-label="Wounds plus: {{ operative.opname }}" ng-click="updateOpW(operative, 1);"><i class="far fa-plus-square fa-fw" aria-hidden="true"></i></button></span>
+										<span ng-if="operative.baseoperative.W == '-'">-</span>
 									</td>
 									<td ng-if="MODE != 'Dashboard'">
 										{{ operative.W }}

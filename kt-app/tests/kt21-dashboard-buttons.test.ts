@@ -82,3 +82,26 @@ test('kt21 dashboard: minus, Wounds and plus stand on one line at every window a
   assert.match(read('css/offline.css'), /\.opinfo > \.row > \.col-5\.h-100,/);
   assert.equal(html.match(/<div class="row m-0 p-0">\s*(?:<!--[\s\S]*?-->\s*)?<div ng-if="[^"]*" class="col-5 m-0 p-0 pointer h-100"/g)?.length, 2, 'picture and stats: own side and the opponent\'s');
 });
+
+test('kt21 dashboard: VP 1 and VP 2 of a Tac Op hand over both ticks in their order, and the head of a ploy or Tac Op is one row', () => {
+  for (const n of [1, 2]) {
+    const box = html.match(new RegExp(`<input type="checkbox" id="\\{\\{ tacop\\.tacopid \\}\\}-VP${n}"[^\\n]*?/> VP ${n}</label>`, 'g')) ?? [];
+    assert.equal(box.length, 1);
+    assert.match(box[0], new RegExp(`ng-model="tacop\\.VP${n}" ng-true-value="1" ng-false-value="0" ng-change="setTacOpScore\\(dashboardroster, tacop, tacop\\.VP1, tacop\\.VP2\\);"`));
+  }
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
+  const screen = css.slice(css.indexOf('@media screen {'), css.indexOf('@media screen and'));
+  assert.ok(screen.includes('.kt-dash-head { display: flex; align-items: center; justify-content: space-between; }'));
+  assert.ok(screen.includes('.kt-dash-head > * { margin-bottom: 0; }'));
+  assert.ok(screen.includes('.kt-dash-head > h5:first-child { display: flex !important; align-items: center; }'));
+  const heads = [...html.matchAll(/<div class="line-top-light kt-dash-head">\r?\n([\s\S]*?ng-change="(\w+)\()/g)].map((m) => m[2]);
+  assert.deepEqual(heads, ['toggleStratPloy', 'activateTacOp', 'activateTacOp', 'toggleStratPloy'], 'your Strategic Ploys, a Tac Op in play, the other Tac Ops, the Strategic Ploys of the opponent');
+});
+
+test('kt21 dashboard: the list view asks for the operative by its name, and has no minus and plus where there are no Wounds', () => {
+  assert.doesNotMatch(html, /operaive/);
+  assert.equal(html.match(/<span ng-show="!opHasEq\(operative, 'OpMod', 'APL'\)">\{\{ operative\.APL \}\}<\/span><span ng-repeat="eq in getOpEq\(operative, 'OpMod', 'APL'\)">\{\{ eq\.eqvar2 \}\}<\/span>/g)?.length, 4);
+  // Card view and list view, own side and the opponent's, and the tables of 2024 nobody sees
+  assert.equal(html.match(/class="kt-dash-wounds" ng-if="operative\.baseoperative\.W != '-'">/g)?.length, 8);
+  assert.equal(html.match(/ ng-if="operative\.baseoperative\.W == '-'">\s*-\s*</g)?.length, 8);
+});
