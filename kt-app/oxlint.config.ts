@@ -52,6 +52,8 @@ export default defineConfig({
     'import/consistent-type-specifier-style': 'off',
     // Small helpers stand beside the one place that uses them
     'unicorn/consistent-function-scoping': 'off',
+    // replace with /g does the same
+    'unicorn/prefer-string-replace-all': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
@@ -66,7 +68,6 @@ export default defineConfig({
     'unicorn/prefer-set-has': 'off',
     'unicorn/prefer-single-call': 'off',
     'unicorn/prefer-string-raw': 'off',
-    'unicorn/prefer-string-replace-all': 'off',
     'unicorn/prefer-structured-clone': 'off',
   },
   overrides: [
