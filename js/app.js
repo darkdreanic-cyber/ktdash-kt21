@@ -3657,6 +3657,29 @@ var app = angular.module("kt", ['ngSanitize'])
 
 				// Yours last: with the same roster on both sides, your own numbers count
 				$scope.commitRoster(roster);
+
+				// Say what Turn up did. The page shows it only while this roster still stands at this Turn; stored nowhere
+				if (inc == 1) {
+					let note = {
+						rosterid: roster.rosterid,
+						TP: roster.TP,
+						CP: roster.CP,
+						text: "Turning Point " + roster.TP + ". Everyone is ready again. " + ($scope.settings["autoinccp"] == "y" ? "Your CP has been added." : "Add your CP.")
+					};
+					$scope.turnnote = note;
+					$scope.endTurnNote(note, 8000);
+				}
+			}
+
+			// Takes the message away after a while. A tap on it waits a moment too: the second tap of a shaky hand must not reach a button under it
+			$scope.endTurnNote = function(note, ms) {
+				setTimeout(() => {
+					// A later press has a note, and a time, of its own
+					if (note && $scope.turnnote === note) {
+						$scope.turnnote = null;
+						$scope.$apply();
+					}
+				}, ms);
 			}
 		
 			// Increment Resource Points (e.g. Faith Points for Novitiates)

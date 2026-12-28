@@ -113,6 +113,9 @@
 				.kt-dash-injured:has(+ .opinfo:not(.show):not(.collapsing)) { display: none; }
 				/* An operative that is out: name, pencil and skull in a lighter grey than .greytext (5.7 to 1 on the card, not 2.8) */
 				.opcard .card-title .greytext { color: #999 !important; }
+				/* What Turn up did: over the page, so nothing on it moves. Above the bars, below the boxes. A tap on it only closes it */
+				.kt-dash-note { position: fixed; z-index: 1030; right: 12px; bottom: 12px; left: 12px; max-width: 30rem; margin: 0 auto; }
+				.kt-dash-note > p { margin: 0; padding: 12px 16px; border: 2px solid var(--maincolor); border-radius: 4px; background: #202020; color: #fff; font: 400 1.25rem/1.4 Oswald, sans-serif; text-align: center; }
 			}
 			@media print {
 				.kt-dash-step { display: none; }
@@ -362,6 +365,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
+				<p class="oswald m-0 p-1">Pick the kill team whose models you have. <span ng-class="{invisible: !newroster.fill}">It comes filled in.</span></p>
 				<h5 class="oswald mt-2 mb-1">Faction</h5>
 				<select class="form-select oswald" ng-model="newroster.faction">
 					<option ng-repeat="faction in factions" ng-value="faction">
@@ -489,6 +493,7 @@
 			</div>
 			<div class="modal-body dark p-2">
 				Start a new game? CP, VP, the Turning Point, wounds and Tac Ops go back to the start.
+				<p class="m-0 mt-2">You start with {{ settings['startcp'] }} CP and {{ settings['startvp'] }} VP. Settings says why.</p>
 			</div>
 			<div class="modal-footer dark p-1">
 				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="min-height: 44px;">Cancel</button>
@@ -2752,6 +2757,8 @@
 
 			<!-- Toast Container -->
 			<div id="toast"></div>
+			<!-- What Turn up did. The empty box is always there: a screen reader reads out only what changes inside it -->
+			<div class="kt-dash-note ng-cloak" role="status" ng-click="endTurnNote(turnnote, 400);"><p ng-if="turnnote && turnnote.rosterid == dashboardroster.rosterid && turnnote.TP == dashboardroster.TP && turnnote.CP == dashboardroster.CP" ng-bind="turnnote.text"></p></div>
 			<br/>
 		</div>
 
