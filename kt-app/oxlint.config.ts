@@ -49,7 +49,6 @@ export default defineConfig({
     'unicorn/prefer-string-raw': 'off',
     'unicorn/prefer-string-replace-all': 'off',
     'unicorn/prefer-structured-clone': 'off',
-    'unicorn/text-encoding-identifier-case': 'off',
   },
   overrides: [
     {
@@ -126,6 +125,13 @@ export default defineConfig({
       files: ['tools/check/serve.mjs'],
       rules: {
         'promise/no-multiple-resolved': 'off',
+      },
+    },
+    {
+      // pdftotext wants its encoding written UTF-8
+      files: ['tools/books/compare.mjs'],
+      rules: {
+        'unicorn/text-encoding-identifier-case': 'off',
       },
     },
   ],
