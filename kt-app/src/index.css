@@ -2000,7 +2000,8 @@ button.kt-score-open {
 		font-size: 1.25rem; /* 20px */
 	}
 	.kt-band .kt-wounds button {
-		font-size: 1.375rem; /* As large as before the band; WP-84 makes them 44px */
+		font-size: min(calc(1.3rem + .6vw), 1.75rem); /* As large as before the band; WP-84 makes them 44px */
+		line-height: 1.2;
 	}
 
 	/* The one sign for "this opens a rule", on a card and in a weapon table anywhere: a line in the accent under the word, whatever the word's colour */
@@ -2093,8 +2094,8 @@ button.kt-score-open {
 		line-height: 1.5;
 		text-indent: 0;
 	}
-	/* Not taken: at 0.6 the accent is 2.5 to 1, so the word is white and the line under it says what it is */
-	.kt-nottaken em .kt-opens {
+	/* Not taken: at 0.6 the accent is 2.5 to 1 and the grey 2.9, so all of it is white, and the line under a rule says what it is */
+	.kt-nottaken td:first-child em, .kt-nottaken em .kt-opens {
 		color: var(--white);
 	}
 	/* With ticks. Outside the line of the words the tick and its name are one place, so the rules behind it are a box of their own */
@@ -2205,8 +2206,8 @@ button.kt-score-open {
 	}
 	/* The name that folds a card: 44px, upwards, and nothing moves for it */
 	.opcard .card-title h2 > button:not(.kt-icon) {
-		margin-top: -10px;
-		padding-top: 10px;
+		margin-top: -13px;
+		padding-top: 13px;
 	}
 	/* A line with a rule to tap is 45px high, and the place of the rule fills it: the words are 24 of it, the rest is their padding */
 	.kt-weapons tr:has(.kt-opens) > td {
@@ -2216,6 +2217,14 @@ button.kt-score-open {
 	.kt-weapons em .kt-opens {
 		padding-top: 10.2px;
 		padding-bottom: 10.2px;
+	}
+	/* Also where only its first, short word stands on the line */
+	.kt-weapons em .kt-opens::before {
+		content: '';
+		position: absolute;
+		width: 44px;
+		height: 44px;
+		margin: -10px 0 0 -11px;
 	}
 	.kt-weapons .kt-oneline {
 		margin-top: -18px;
