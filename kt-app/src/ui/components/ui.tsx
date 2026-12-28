@@ -13,7 +13,7 @@ import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
-import { steady } from '../steady.ts';
+import { STEADY, steady } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -201,14 +201,11 @@ export interface HalfOption<T extends string> {
 let tapped: Element | null = null;
 globalThis.document?.addEventListener('click', (e) => { tapped = (e.target as Element).closest('a, button, input, [role="button"]'); }, true);
 
-/** A box that is or was open: what opened it, and when it opened and the dark around it was last pressed. */
+/** A box that is or was open: what opened it, when it opened or last refused a trembling tap, and when the dark around it was last pressed. */
 interface Opened { opener: HTMLElement | null; at: number; pressed: number }
 
 /** The box React takes away in this very step. One that comes in the same step takes its place. */
 let leaving: Opened | undefined;
-
-/** A press on the dark so soon after a box opened is a trembling second tap on what opened it. */
-const TREMBLE = 350;
 
 /**
  * What every box is: the dark, and over it the box, at the end of the page and above all of it. Screens draw one only while it is open, so
@@ -240,20 +237,40 @@ function Box(props: {
       queueMicrotask(() => { leaving = undefined; });
     };
   }, []);
+  // A tap so soon after the box opened is a trembling second one on what opened it, wherever it lands: on the dark, or on a Cancel or
+  // Delete that came under the finger. It does nothing, and the wait starts anew, as with a menu. A key or a script has no `detail`
+  const early = (e: React.MouseEvent) => {
+    const now = performance.now();
+    if (!e.detail || now - me.current.at >= STEADY) return;
+    me.current.at = now;
+    e.preventDefault();
+    e.stopPropagation();
+  };
   const close = () => { if (props.atOnce) props.onClose(); else setOpen(false); };
   const back = () => { const { opener } = me.current; return opener?.isConnected && opener !== document.body ? opener : false; };
   return (
     <Root
       open={open} onOpenChangeComplete={(now) => { if (!now) props.onClose(); }}
       onOpenChange={(_, why) => {
-        if (why.reason === 'outside-press' && (props.held || me.current.pressed - me.current.at < TREMBLE)) why.cancel();
-        else close();
+        const own = me.current;
+        const trembles = own.pressed - own.at < STEADY;
+        if (why.reason !== 'outside-press' || !props.held && !trembles) return close();
+        if (trembles) own.at = own.pressed;
+        why.cancel();
       }}
     >
       <Portal {...accentProps(accent, 'kt-layer')}>
-        {/* onClick, though it does nothing: an iPhone sends no click to what does not listen for one */}
-        <Backdrop forceRender className={cx('kt-veil', instead && 'kt-instead')} onPointerDown={() => { me.current.pressed = performance.now(); }} onClick={() => {}} />
-        <Popup className={cx('kt-modal', instead && 'kt-instead', props.className)} initialFocus={props.first} finalFocus={back}>{props.children(close)}</Popup>
+        {/* A press that leaves the box open takes no focus out of it. onClick, though it does nothing: an iPhone sends no click to what does not listen for one */}
+        <Backdrop
+          forceRender className={cx('kt-veil', instead && 'kt-instead')} onPointerDown={() => { me.current.pressed = performance.now(); }}
+          onMouseDown={(e) => e.preventDefault()} onClick={() => {}}
+        />
+        <Popup
+          className={cx('kt-modal', instead && 'kt-instead', props.className)} initialFocus={props.first} finalFocus={back}
+          onMouseDownCapture={early} onClickCapture={early}
+        >
+          {props.children(close)}
+        </Popup>
       </Portal>
     </Root>
   );
