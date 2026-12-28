@@ -97,7 +97,7 @@ function cleanComposition(text: string): string {
   const out: string[] = [];
   for (let l of lines) {
     if (/^KILL TEAM$/i.test(l) || /ARCHETYPES?/i.test(l) || /^OPERATIVES$/i.test(l)) continue;
-    if (out.length === 0 && /^[A-Z' \-]+$/.test(l)) continue; // team name heading
+    if (out.length === 0 && /^[A-Z' -]+$/.test(l)) continue; // team name heading
     l = l.replace(/[®©]|@/g, '').replace(/^(?:N[.y]?|»|>|\|)\s+(?=\d)/, '');
     l = l.replace(/^(?:°|e|«|\*?•)\s+(?=[A-Z])/, '• ').replace(/\s+(?:°|e|«)\s+(?=[A-Z]{2})/g, '\n• ');
     out.push(l);

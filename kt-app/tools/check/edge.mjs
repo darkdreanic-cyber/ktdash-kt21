@@ -638,7 +638,7 @@ export class Page {
    * keeps moving, something lies over it, or the click landed elsewhere.
    */
   async click(what) {
-    const element = typeof what === 'function' ? `(${what})()` : /^[(\[]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
+    const element = typeof what === 'function' ? `(${what})()` : /^[([]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
     await this.front();
     // Rows further up may take their real height only once they come near the window, so the place is measured until it is the same four times
     const at = await this.evaluate(`(async () => {
