@@ -206,9 +206,10 @@ Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the
 | In a row | What |
 |:--|:--|
 | `file` | The picture, under `img/portraits/` |
-| `shows` | Every kill team, faction or operative that shows it: edition, id (an operative: `<team>/<operative>`, in KT21 as in `portraitRenames`), the picture it had before (`was`) and that file's sha256. The old file stays |
+| `shows` | Every kill team, faction or operative that shows it: edition, id (an operative: `<team>/<operative>`, in KT21 as in `portraitRenames`), the picture it had before (`was`) and that file's sha256, both `null` where it had none. The old file stays |
 | `number` | Its number on the sheets the owner picked from, or `null` |
 | `book` | The download, book or magazine issue, as the credits name it; a list when there are several |
+| `painter` | Only where a book names who painted the model: the credits name them too |
 | `source`, `sourceSha256` | The pulled picture, under `books-pictures/` (`KTDASH_BOOKS_PICTURES` moves it). Its name is the PDF page and the picture's number |
 | `turn` | Only in a row whose photograph was straightened: degrees clockwise, before the cut |
 | `frame`, `quality`, `sha256` | How it was cut and saved, and the result |
