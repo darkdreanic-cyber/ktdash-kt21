@@ -14,7 +14,7 @@
   "adepta-sororitas": {
    "faction": "IMP",
    "description": "IMP/ECC",
-   "portrait": "IMP/ECC/ECC.jpg",
+   "portrait": "MINIS/kill-teams/ecclesiarchy.jpg",
    "operatives": {
     "fec1-0fa3-951f-f82e": "BOOKS/adepta-sororitas/battle-sister.jpg",
     "ef5f-e0ca-ea93-4eec": "BOOKS/adepta-sororitas/battle-sister-gunner.jpg",
@@ -101,7 +101,7 @@
   "adeptus-custodes": {
    "faction": "IMP",
    "description": "IMP/TOE",
-   "portrait": "IMP/TOE/TOE.jpg",
+   "portrait": "MINIS/kill-teams/adeptus-custodes.jpg",
    "operatives": {
     "71ef-5547-b88f-bf2e": "BOOKS/adeptus-custodes/shield-captain.jpg",
     "8f81-71d1-bb20-a3eb": "BOOKS/adeptus-custodes/custodian-guard.jpg",
@@ -141,7 +141,7 @@
   "astra-militarum": {
    "faction": "IMP",
    "description": "IMP/IG",
-   "portrait": "IMP/IG/IG.jpg",
+   "portrait": "MINIS/kill-teams/imperial-guard.jpg",
    "operatives": {
     "b337-5c5f-60fd-247f": "BOOKS/astra-militarum/feodor-lasko.jpg",
     "d5bc-71b5-c24f-4e96": "BOOKS/astra-militarum/guardsman.jpg",
@@ -204,7 +204,7 @@
   "chaos-daemons": {
    "faction": "CHAOS",
    "description": "CHAOS/DAEM",
-   "portrait": "CHAOS/DAEM/DAEM.jpg",
+   "portrait": "MINIS/kill-teams/chaos-daemons.jpg",
    "operatives": {
     "c058-5ee5-febb-85ea": "BOOKS/chaos-daemons/bloodletter.jpg",
     "aa55-f453-08c3-6a0e": "BOOKS/chaos-daemons/bloodletter-hornblower.jpg",
@@ -223,7 +223,7 @@
     "03f3-36eb-4ca6-1606": "BOOKS/chaos-daemons/plaguebearer.jpg",
     "0078-3abc-7038-7476": "BOOKS/chaos-daemons/plagueridden.jpg",
     "c86a-8c11-e3e1-bbf1": "BOOKS/chaos-daemons/plaguebearer-hornblower.jpg",
-    "f894-4ee0-0fe8-c2e1": "CHAOS/DAEM/PB/IB.jpg"
+    "f894-4ee0-0fe8-c2e1": "MINIS/operatives/plaguebearer-icon-bearer.jpg"
    }
   },
   "death-guard": {
@@ -259,9 +259,9 @@
     "2b01-d779-3708-a858": "BOOKS/deathwatch/incursor-sergeant.jpg",
     "9da8-7b1a-aa3f-b4e3": "BOOKS/deathwatch/assault-intercessor.jpg",
     "1fbe-e595-052d-0758": "BOOKS/deathwatch/assault-intercessor-sergeant.jpg",
-    "50e6-375c-f7a3-2a9d": "MINIS/deathwatch/aegis.jpg",
-    "e868-203a-914d-e11d": "MINIS/deathwatch/blademaster.jpg",
-    "c95f-1eae-da79-71af": "MINIS/deathwatch/gunner.jpg",
+    "50e6-375c-f7a3-2a9d": "MINIS/operatives/deathwatch-company-veteran.jpg",
+    "e868-203a-914d-e11d": "MINIS/operatives/deathwatch-veteran-sergeant.jpg",
+    "c95f-1eae-da79-71af": "MINIS/operatives/deathwatch-heavy-gunner.jpg",
     "64b0-a0f2-6647-1a01": "BOOKS/deathwatch/eliminator.jpg",
     "e6b4-4aa3-3a5e-b06d": "BOOKS/deathwatch/eliminator-sergeant.jpg",
     "eccd-5c7b-3922-be7d": "MINIS/deathwatch/breacher.jpg",
@@ -272,10 +272,10 @@
     "0ab6-c95f-c30a-4140": "BOOKS/deathwatch/infiltrator-helix-adept.jpg",
     "0788-7ccf-0597-5dc4": "BOOKS/deathwatch/suppressor.jpg",
     "13fe-7a85-f9ee-569c": "BOOKS/deathwatch/suppressor-sergeant.jpg",
-    "3a43-b32d-507b-c8d3": "MINIS/deathwatch/watch-sergeant.jpg",
-    "fe35-3207-26cd-c3ce": "MINIS/deathwatch/bombard.jpg",
-    "bdd0-e085-dacc-1f66": "BOOKS/deathwatch/deathwatch-veteran.jpg",
-    "7bf0-9686-9554-6193": "IMP/SM/DW/HGNR.jpg",
+    "3a43-b32d-507b-c8d3": "MINIS/operatives/deathwatch-sergeant.jpg",
+    "fe35-3207-26cd-c3ce": "MINIS/operatives/deathwatch-veteran-gunner.jpg",
+    "bdd0-e085-dacc-1f66": "MINIS/operatives/deathwatch-warrior.jpg",
+    "7bf0-9686-9554-6193": "MINIS/operatives/black-shield.jpg",
     "bdf5-75c6-34b5-399c": "BOOKS/deathwatch/reiver.jpg",
     "ab50-b2a6-3aef-2c3b": "BOOKS/deathwatch/reiver-sergeant.jpg",
     "ee3a-47ed-cf7b-dd49": "MINIS/deathwatch/marksman.jpg",
@@ -394,7 +394,7 @@
   "grey-knights": {
    "faction": "IMP",
    "description": "IMP/GK",
-   "portrait": "HBR/GK24/GK24.jpg",
+   "portrait": "MINIS/kill-teams/grey-knights.jpg",
    "operatives": {
     "38a8-583b-e25a-a707": "BOOKS/grey-knights/grey-knight.jpg",
     "db0b-99bf-7acc-bc81": "BOOKS/grey-knights/grey-knight-gunner.jpg",
@@ -432,7 +432,7 @@
     "fbfb-6b86-a0fb-5600": "MINIS/operatives/cultist-gunner.jpg",
     "4075-809f-9ee0-32ad": "MINIS/legionaries/warrior.jpg",
     "058a-4851-7cd8-27d4": "MINIS/legionaries/gunner.jpg",
-    "84a8-bc92-4068-06ac": "MINIS/legionaries/chosen.jpg",
+    "84a8-bc92-4068-06ac": "MINIS/operatives/exalted-champion.jpg",
     "e14f-c786-8a3c-56eb": "BOOKS/heretic-astartes/sorcerer.jpg",
     "bba2-068a-6667-9a3f": "BOOKS/heretic-astartes/greater-possessed.jpg",
     "11ed-36fe-5b38-662f": "BOOKS/heretic-astartes/master-of-executions.jpg",
@@ -468,7 +468,7 @@
    "operatives": {
     "6061-4ef0-1488-7b3f": "BOOKS/necrons/ankra-the-colossus.jpg",
     "b503-f02c-ac0d-2b32": "MINIS/hierotek-circle/chronomancer.jpg",
-    "eff7-c84a-1e7e-ff51": "MINIS/hierotek-circle/immortal-despotek.jpg",
+    "eff7-c84a-1e7e-ff51": "MINIS/operatives/royal-warden.jpg",
     "b1e7-3dee-f5e0-133a": "MINIS/hierotek-circle/technomancer.jpg",
     "972c-3633-2422-0168": "BOOKS/necrons/plasmancer.jpg",
     "13b8-9058-68cc-4b33": "MINIS/hierotek-circle/psychomancer.jpg",
@@ -490,7 +490,7 @@
     "abf8-465d-6ae9-7595": "BOOKS/orks/gitzog-wurldkilla.jpg",
     "6f0a-a880-0cbc-22f2": "BOOKS/orks/burna-boy.jpg",
     "026a-c710-eb0b-06f3": "MINIS/operatives/loota-spanner.jpg",
-    "92c6-fec5-4112-23bf": "BOOKS/orks/gretchin.jpg",
+    "92c6-fec5-4112-23bf": "MINIS/operatives/gretchin.jpg",
     "b607-ad76-1669-9052": "BOOKS/orks/ork-boy-gunner.jpg",
     "613e-9476-9f7f-8225": "BOOKS/orks/ork-boy.jpg",
     "f673-5da0-38c6-bfb6": "BOOKS/orks/boss-nob-boyz.jpg",
@@ -514,7 +514,7 @@
   "servants-of-the-abyss": {
    "faction": "CHAOS",
    "description": null,
-   "portrait": "CHAOS/BLD/BLD.jpg",
+   "portrait": "MINIS/kill-teams/servants-of-the-abyss.jpg",
    "operatives": {
     "76b8-a660-b8d3-dcf1": "MINIS/blooded/trooper.jpg",
     "9050-39fd-b1e6-eaed": "MINIS/blooded/gunner.jpg",
@@ -535,7 +535,7 @@
   "sisters-of-silence": {
    "faction": "IMP",
    "description": "IMP/TOE",
-   "portrait": "IMP/TOE/SOS/VIG.jpg",
+   "portrait": "MINIS/kill-teams/sisters-of-silence.jpg",
    "operatives": {
     "5c3b-d7ee-dcb8-9fe6": "BOOKS/sisters-of-silence/witchseeker-superior.jpg",
     "b044-5642-0a19-8777": "BOOKS/sisters-of-silence/witchseeker.jpg",
@@ -597,7 +597,7 @@
   "tyranids": {
    "faction": "TYR",
    "description": "TYR/HF",
-   "portrait": "TYR/HF/HF.jpg",
+   "portrait": "MINIS/kill-teams/tyranids.jpg",
    "operatives": {
     "6103-5c42-0893-7a5c": "BOOKS/tyranids/nemesis-9-tyrantis.jpg",
     "cf37-0d24-cf30-6e28": "BOOKS/tyranids/termagant.jpg",
@@ -617,7 +617,7 @@
   "unaligned": {
    "faction": "SPEC",
    "description": null,
-   "portrait": "SPEC/SPEC.jpg",
+   "portrait": "MINIS/kill-teams/unaligned.jpg",
    "operatives": {
     "c524-36b9-651e-7742": "BOOKS/unaligned/ambull.jpg",
     "6b81-fa59-194d-056a": "BOOKS/unaligned/borewyrm-infestation.jpg",

@@ -13,7 +13,7 @@ import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
-import { Badge, Button, Checkbox, Icon, TitleBar, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Checkbox, Icon, Select, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
 import { SourceLink } from './Factions.tsx';
@@ -66,10 +66,8 @@ function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting
   return (
     <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
       <div className="d-flex align-items-center gap-3 pb-1">
-        <h5 className="m-0"><label htmlFor={id}>{def.title}</label></h5>
-        <select id={id} className="form-select w-auto" value={String(value)} onChange={(e) => setSetting(edition, def.key, options.find((o) => String(o.value) === e.target.value)?.value)}>
-          {options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
-        </select>
+        <h5 className="m-0">{def.title}</h5>
+        <Select label={def.title} hideLabel value={value as string | number | boolean} options={options} onChange={(v) => setSetting(edition, def.key, v)} />
       </div>
       {def.about}
     </div>
@@ -156,8 +154,11 @@ function PicturesForOffline({ edition, packs }: { edition: Edition; packs: DataP
     import('../../data/presets/photos.ts').then((m) => setPhotos(m.photoFiles().map(paintingAddress))).catch((e: unknown) => console.warn('No list of the Painting photos', e));
   }, []);
   const portraits = useMemo(() => allPictures((packs ?? []).filter((p) => p.edition === edition)).map(portraitAddress), [packs, edition]);
-  const remove = () => {
-    if (confirm('Remove every picture saved for offline, of all editions and Painting? Maps you have opened, rosters, games and schemes stay.')) void removePictures();
+  const remove = async () => {
+    if (await ask({
+      title: 'Remove every picture saved for offline, of all editions and Painting?', body: 'Maps you have opened, rosters, games and schemes stay.',
+      yes: 'Remove', no: 'Keep It', danger: true,
+    })) void removePictures();
   };
   return (
     <>
@@ -195,12 +196,13 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
   const reload = async () => {
     const { changed, failed } = await syncBundledPacks(true);
     const missed = failed.length ? `Could not load ${failed.join(', ')}. Check your connection and try again.` : '';
-    notify(changed.length ? [`Reloaded: ${changed.join(', ')}.`, missed].join(' ').trim() : missed || (HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.'));
+    notify(changed.length ? [`Reloaded: ${changed.join(', ')}.`, missed].join(' ').trim() : missed || (HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.'), !changed.length || !!missed);
   };
   const importFiles = async () => {
     const results: string[] = [];
-    for (const f of await pickFiles(true)) results.push(await importPackFile(f).catch((e: Error) => `${f.name} not imported: ${e.message}`));
-    if (results.length) notify(results.join(' · '));
+    let failed = false;
+    for (const f of await pickFiles(true)) results.push(await importPackFile(f).catch((e: Error) => { failed = true; return `${f.name} not imported: ${e.message}`; }));
+    if (results.length) notify(results.join(' · '), failed);
   };
   const restore = async () => {
     const [f] = await pickFiles();
@@ -209,9 +211,9 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
       const done = await restoreBackup(f);
       useMatch.getState().close(); // the open game may be an older or newer copy of a restored one
       announceMatch();
-      notify(done);
+      notify(done, done.includes('Left out, because damaged'));
     } catch (e) {
-      notify(`Restore failed: ${(e as Error).message}`);
+      notify(`Restore failed: ${(e as Error).message}`, true);
     }
   };
   return (
@@ -250,7 +252,15 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
                 <span className="small greytext">{p.title} · <SourceLink source={p.source} /> · {p.source.importedAt.slice(0, 10)}</span>
                 {!HOSTED && p.source.kind !== 'sample' && (
                   <>
-                    {' '}<Button small kind="danger" onClick={async () => { if (confirm(`Remove ${p.title}? Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.`)) await db.packs.delete(p.id); }}>Remove</Button>
+                    {' '}<Button
+                      small kind="danger"
+                      onClick={async () => {
+                        const body = 'Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.';
+                        if (await ask({ title: `Remove ${p.title}?`, body, yes: 'Remove', no: 'Keep It', danger: true })) await db.packs.delete(p.id);
+                      }}
+                    >
+                      Remove
+                    </Button>
                   </>
                 )}
               </p>
@@ -271,11 +281,18 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
               Masters, Farstalker Kinband, Fellgor Ravagers, Gellerpox Infected, Hand of the Archon, Hearthkyn Salvagers, Hernkyn Yaegirs, Hierotek
               Circle, Hunter Clade, Imperial Navy Breachers, Inquisitorial Agents, Kasrkin, Kommandos, Legion of the Damned, Legionaries, Mandrakes,
               Murderwing, Nemesis Claw, Nobz Mob, Novitiates, Pathfinders, Phobos Strike Team, Ratlings, Scout Squad, Tempestus Aquilon, Vespid
-              Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, and from its Terror on Devlan
-              mission pack. Photos of single operatives also come from White Dwarf 341, 361, 393, 413 and 419, Warhammer Visions 22 and 29, the weekly
-              White Dwarf 13, Codex: Orks (4th edition) and the T'au Empire Combat Patrol rules. The Acolyte Hybrid Icon Bearer is completed from
-              several photographs (Kill Team: Compendium, White Dwarf 411 and a photo already on this site). Operatives without a picture of their own show the closest one. The paint colours are approximations, most of them measured
-              from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}
+              Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, from its Terror on Devlan and
+              Joint Ops: Tomb World mission packs, White Dwarf 409, 412, 420, 427, 447, 452, 462, 489 and 505, Warhammer Visions 18 and 30, Codex:
+              Chaos Daemons (7th edition) and the Blackstone Fortress: Escalation booklet. Photos of single operatives also come from White Dwarf 341,
+              361, 393, 410, 413, 419 and 424, Warhammer Visions 22 and 29, the weekly White Dwarf 13, Codex: Orks (4th edition), Codex: Chaos
+              Daemons (7th edition), Codex: Deathwatch (7th edition), Codex: Orks (7th edition), Codex: Chaos Space Marines (8th edition), Codex:
+              Genestealer Cults (10th edition), Codex: Necrons (10th edition), the Battlefleet Gothic rulebook, the Hierotek Circle team rules and
+              the T'au Empire Combat Patrol rules. The light cruiser was painted by its designer, Dave Andrews (Battlefleet Gothic rulebook), the
+              Acolyte Hybrid Gunner and the Hybrid Metamorph Leader by Tom Winstone (White Dwarf 424). The Acolyte Hybrid Icon Bearer is completed
+              from several photographs (Kill Team: Compendium, White Dwarf 411 and a photo already on this site). Operatives without a picture of
+              their own show the closest one. The paint colours are approximations, most of
+              them measured from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on
+              the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}
               <a href="https://github.com/paintcommons/catalog">Paint Commons</a>, <a href="https://github.com/s10-steve/paintdex">Paintdex</a> and{' '}
               <a href="https://github.com/alexparlett/hobby-desk-data">Hobby Desk</a> by Alex Parlett (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
               adapted). The painting recipes come from White Dwarf, Games Workshop's books and the guides of{' '}

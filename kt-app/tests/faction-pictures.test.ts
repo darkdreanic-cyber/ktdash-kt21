@@ -34,7 +34,7 @@ const NEW: Record<string, string> = {
   'votann-white-dwarf-516.jpg': 'addb2f63aadd706683406759276f2416c2ab5b333fa1b2a9e744e85d1daed132',
 };
 /** `importedAt` in data/index.json before the pictures changed: a device with these packs has the old pictures. */
-const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-26T19:23:20.035Z', 'kt24-ktdash': '2026-12-26T08:42:19.882Z' };
+const BEFORE: Record<string, string> = { 'kt18-battlescribe': '2026-12-27T22:28:51.899Z', 'kt24-ktdash': '2026-12-26T08:42:19.882Z' };
 
 const bytes = (p: string) => readFileSync(new URL(`../../img/portraits/${p}`, import.meta.url));
 const pack = (id: string) => JSON.parse(read(`data/${id}.json`)) as DataPack;

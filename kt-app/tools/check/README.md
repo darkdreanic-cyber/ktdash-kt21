@@ -20,11 +20,17 @@ node main-copy.mjs ab23501 before              a copy of that commit in <scratch
 A commit of `main` holds its built `app/`. A branch holds source only: in its copy run `npm ci` and `npm run build:site` in `kt-app`. Give a branch by its name or commit: `HEAD` is refused, because it would be `main`.
 
 ```text
-node serve.mjs "<scratch>/before" 5743         serves until stopped: start it in the background; prints its process id
+node serve.mjs "<scratch>/before" 5743         serves until stopped: start it in the background; prints its process id, its port and its address
+node serve.mjs "<scratch>/before" --next       the same on the next free port from 5743 up, or from the number after --next
 node serve.mjs --swap "<scratch>/after" 5743   the same address serves the other folder from now on
 node stop.mjs <pid>                            also --list, and --all to clear up after a run that was cut off
 ```
-The port you give is the one it takes: when that is taken it stops and says so, and you give the next free one. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
+A port you name without `--next` is the one it takes: when that is taken it stops and says so, and you name another, or use `--next`. With `--next` the port is the `port` in the answer. Use the printed `127.0.0.1` address, never `localhost` with the same number: another server may answer there.
+
+`node stop.mjs --list --scratch <label>` shows the servers of a label with their addresses; `running: false` is a server that was cut off, and its port is free. The servers that `pages.mjs`, `targets.mjs` and `update.mjs` open for a run are not on that list. A port of your own does not replace a label of your own: `stop.mjs --all` stops everything on the label's list. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
+
+`targets.mjs` and `update.mjs` take `--port <number>`: the first folder is served on it or the next free one, and in `targets.mjs` the second on the next free one after that. Without it they begin at 5743.
+
 The server is strict where the live site is: `Img/a.jpg` does not find `img/a.jpg`. It sends no header about caching.
 
 ```text
@@ -43,7 +49,7 @@ try {
   await packs.release();
   await page.quiet();
   await page.click("[...document.querySelectorAll('button')].find((b) => /new roster/i.test(b.textContent))"); // a tap; refuses a covered button
-  await page.click('dialog[open] input[type=text]');
+  await page.click('[role=dialog][data-open] input[type=text]'); // an open box; `dialog[open]` in the app before WP-83
   await page.type('Kasrkin');                             // real key events into what has the focus
   console.log(await page.evaluate(() => document.title), page.errors, browser.outside);
   const old = await browser.page({ width: 390, height: 844, touch: true });
@@ -57,7 +63,7 @@ try {
 - `page.wholePicture()` gives a list of parts, `{ y, png }`: `for (const { y, png } of await page.wholePicture()) writeFileSync(`${out}-${y}.png`, png)`. Whole pictures reach the right edge of a window with a scroll bar when the page was opened with a size. Known, not mended: on such a window the last few lines of a page can be missing at the bottom.
 - Give the tools full paths: the shell's folder can have moved between two calls. `--out` of `pages.mjs`, `update.mjs` and `targets.mjs` takes a name, not a path; `--out` of `store.mjs dump` is a file: give it as a full path, as you give folders and scripts.
 - In a script of your own, call `page.scrollThrough()` before `page.wholePicture()`: pictures far down load only when they come near the window (`pages.mjs` does so itself).
-- The rule box on the app's Rules pages is `.kt-rpop` with `role="dialog"`, not a `dialog` element.
+- The rule box on the app's Rules pages is `.kt-rpop` with `role="dialog"` and without `data-open`, which only the app's other boxes have.
 - `click` takes a selector, an expression that begins with `document`, `window` or a list, or a function (which cannot see your script's own variables). It gives back the words of what it hit; nothing given back means "not known": look at the page. A target that never stands still is refused ("it keeps moving"): name the button around it, not a turning icon in it.
 - Text from the page is what the style sheet makes of it: capitals by CSS, as in many headings, come as capitals. Compare without regard to case.
 - Give each download a name of its own. Read a control by its role, not by words on the page.
@@ -74,7 +80,7 @@ In a path `*` is one step, `**` any number. `ignored` lists what your paths hid,
 ```text
 node pages.mjs "<scratch>/before" "<scratch>/after" --at index.html --at "app/index.html#kt24/rules" --size 390x844 --size 1366x1024
 ```
-`pages.mjs` takes no port: for two folders it takes free ones from 5743 up; to use ports you were given, serve both folders yourself and give the two addresses. For a package that changes a data pack, `--ignore "indexedDB/kt-app/tables/packs/rows/kt18-battlescribe"` (the path of that one pack; every other path is refused) keeps that pack out of the exit code: compare the pack files themselves, and read `values`, `unused` and `ignored.json` in the note.
+`pages.mjs` takes no port: for two folders it takes free ones from 5743 up; to use ports you were given, serve both folders yourself (`serve.mjs`, above) and give the two addresses. For a package that changes a data pack, `--ignore "indexedDB/kt-app/tables/packs/rows/kt18-battlescribe"` (the path of that one pack; every other path is refused) keeps that pack out of the exit code: compare the pack files themselves, and read `values`, `unused` and `ignored.json` in the note.
 
 Text, HTML, a picture of the whole page, console errors, files that did not load, requests to other hosts, and at the end the stored data. Pages are visited in the order given, each side in its own empty storage. What differs is saved in `<scratch>/out/pages/`: look at it. A picture that differs is taken again up to twice, and all takes are judged point by point (`compareTakes` in `picture.mjs`). Where the last takes of the two builds are more than 40 of 255 apart it is always a difference. `noise` holds what is not counted as a difference, saved and said in the progress line: points where the older build itself drew the colour the newer one drew (drawing both ways); a flash of up to 24 of 255 that was gone on another take; and `faint: true`, a lasting change by no more than 1 of 255 on at most 500 points of the whole page (`most` is the strongest noise of the page and `beside` tells of stronger noise on it). A change is otherwise a difference, however few its points: 400 points of full red no longer pass. A stronger flash is `picture, the first time only` or `picture, not every time`. When only the picture of a page differs, `pages.mjs` also looks at the older build again, against itself, up to three rounds in two new contexts, each visited as often as the two sides were taken (`controls` counts the rounds; a look counts only when address, text, HTML and what the fields hold are as on the first take). No such control is made when text or HTML differ (the picture entry can then hold noise beside the real change), when a part has another size, or when more than 623,536 points differ. **What is not seen:** when the first takes of both sides are equal, nothing is taken again, and text and HTML are compared on the first take only. So a fault that shows from the second visit on, or that the older build has on its first visit too, goes unnoticed. A lasting change of the page's height is always a difference. Look at the pictures of a noise entry whose `most` is above 40. **What that second look can and cannot show:** it shows that the older build itself draws a spot the newer one's way, when it happens to do so in the few looks it gets. It cannot show that it never would. Some spots come up the second way too seldom for that: on the Kill Team 2024 rules page at phone size one small patch never did in 24 looks of the older build against itself, and most of the flicker in one operative's photo on the Hunter Clade page did not either. So the tool can then name a difference that is none (a false alarm), but it never hides a change this way. A page that keeps doing that is reported, not argued away. A noise entry's saved pictures are those of the take on which the two sides differ most. The names of the offline caches go under `notes` (`cache name`) while there are as many on both sides; another number is a difference, and so is a change of the picture cache `ktdash-media-`, which must keep its name. A page whose text says "Kill team not found" or "Faction not found" (with "Show all factions.") on both sides was not looked at: exit code 2, so is the address right? An address that is meant to show it therefore always ends with 2: give it a run of its own, quote the entry, and read `differences` (text, HTML and picture were compared). Not covered: an address the app does not know opens the edition's home page, and the old Kill Team 2021 pages have no such sentence. Narrower than 700 is a phone (finger); write `1024x1366:touch` for an iPad.
 

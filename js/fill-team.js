@@ -191,6 +191,24 @@
 		return out;
 	}
 
+	/**
+	 * It holds exactly the operatives of the ready-made team, with the same weapons. No other roster: these pages do not check
+	 * the limits of a kill team (one of each kind, no weapon twice), so of a changed one they cannot say that it is ready.
+	 */
+	function complete(roster) {
+		var s = roster && starter(roster.factionid, roster.killteamid);
+		if (!s) return false;
+		var have = (roster.operatives || []).slice();
+		var ids = function (weapons) { return (weapons || []).map(function (w) { return String(w.wepid); }).filter(function (id, i, all) { return all.indexOf(id) === i; }).sort().join(); };
+		return s.parts.every(function (p) {
+			return p.ops.every(function (o) {
+				var own = have.filter(function (h) { return h.opid === o.op.opid && h.fireteamid === o.op.fireteamid && ids(h.weapons) === ids(o.weapons); })[0];
+				if (own) have.splice(have.indexOf(own), 1);
+				return !!own;
+			});
+		}) && have.length === 0;
+	}
+
 	/** "9 of 10 operatives", or "Guardsman 7 of 7, Tempestus Scions 4 of 5" */
 	function countText(roster) {
 		var n = (roster.operatives || []).length;
@@ -251,6 +269,7 @@
 			count: function (roster) { return roster ? countText(roster) : ''; },
 			saved: function (r) { return countText({ factionid: r.factionid, killteamid: r.killteamid, operatives: r.ops }); },
 			rest: function (roster) { return roster && roster.rosterid ? rest(roster) : []; },
+			complete: complete,
 			create: function (roster) { add(roster, scope.fill.ready(roster, roster)); },
 			run: function (roster) { add(roster, rest(roster)); reload(); },
 
@@ -285,5 +304,5 @@
 		scope.$applyAsync();
 	}
 
-	global.KTFill = { STARTERS: STARTERS, starter: starter, counts: counts, rest: rest, countText: countText, attach: attach };
+	global.KTFill = { STARTERS: STARTERS, starter: starter, counts: counts, rest: rest, complete: complete, countText: countText, attach: attach };
 })(typeof window === 'undefined' ? this : window);

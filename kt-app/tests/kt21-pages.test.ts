@@ -1106,14 +1106,14 @@ const tooOld = (): string[][] => [...needs().map((need) => [need]), needs()];
 const SOME_ON: Shipped = { rules: true, factions: false };
 
 test('kt21 pages, old browser: it can run the app only when it has everything the app needs', () => {
-  assert.deepEqual(needs(), ['BroadcastChannel', 'structuredClone', 'Array.prototype.at', 'HTMLDialogElement.prototype.showModal']);
+  assert.deepEqual(needs(), ['BroadcastChannel', 'structuredClone', 'Array.prototype.at']);
   for (const address of ['index.html', 'rules.html#cover', 'settings.html', 'app/index.html#kt21/rules', 'file:///C:/ktdash/rules.html']) {
     for (const storage of ['works', 'blocked', 'refuses'] as const) {
       assert.equal(open(address, { storage }).pages.canRunApp(), true, address);
       for (const lacks of tooOld()) assert.equal(open(address, { storage, lacks }).pages.canRunApp(), false, `${address} without ${lacks}`);
     }
   }
-  assert.equal(tooOld().length, 5);
+  assert.equal(tooOld().length, 4);
   // Something of that name that is not a function does not count, and a missing step on the way does not throw
   const run = (more: Record<string, unknown>) => {
     const page: Record<string, unknown> = { ...browser(), location: new URL('https://example.test/index.html'), ...more };
@@ -1123,7 +1123,7 @@ test('kt21 pages, old browser: it can run the app only when it has everything th
     return (page.KT21Pages as Pages).canRunApp();
   };
   assert.equal(run({}), true);
-  for (const more of [{ BroadcastChannel: {} }, { structuredClone: 'yes' }, { HTMLDialogElement: {} }, { HTMLDialogElement: undefined }, { HTMLDialogElement: class {} }, { Array: {} }, { Array: null }]) {
+  for (const more of [{ BroadcastChannel: {} }, { structuredClone: 'yes' }, { Array: {} }, { Array: null }]) {
     assert.equal(run(more), false, Object.keys(more)[0]);
   }
 });
@@ -1154,7 +1154,7 @@ test('kt21 pages, old browser: no old page hands over, whatever is shipped, trie
       }
     }
   }
-  assert.equal(cases, 5 * 4 * 3 * 3 * 7);
+  assert.equal(cases, 4 * 4 * 3 * 3 * 7);
   // The same browser with everything it needs is handed over: the cases above test the browser and not the state
   assert.deepEqual(open('rules.html#cover', { shipped: SOME_ON }).replaced, [site('app/index.html#kt21/rules/cover')]);
   assert.deepEqual(open('rules.html#cover', { shipped: OFF, canTry: ALL_NEW, trial: '1' }).replaced, [site('app/index.html#kt21/rules/cover')]);
