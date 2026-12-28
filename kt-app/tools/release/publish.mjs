@@ -464,7 +464,7 @@ async function release(argv) {
   }
 
   async function waitForRuns(repository, commit) {
-    let runs = null, err = null;
+    let runs = null, err;
     for (const end = Date.now() + 4 * 60 * 1000; ; wait(10)) {
       await look();
       const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,name,headSha');

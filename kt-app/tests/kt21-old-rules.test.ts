@@ -453,7 +453,7 @@ test('rules pages: every linked word the old page writes is dark on paper, with 
   assert.ok(links > 200, links + ' links');
   for (const [what, tags] of seen) {
     for (const state of ['', ':visited', ':hover', ':focus', ':active']) {
-      let at = tags.length, colour = '';
+      let at = tags.length, colour: string;
       do colour = colourOf([...old], tags.slice(0, at), 'print', state); while ((!colour || colour === 'inherit') && --at);
       assert.equal(colour, '#000', what + state);
     }
