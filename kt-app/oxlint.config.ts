@@ -74,10 +74,11 @@ export default defineConfig({
     'unicorn/prefer-import-meta-properties': 'off',
     // One push for each kind of damage keeps the list readable
     'unicorn/prefer-single-call': 'off',
+    // \x1b is how a colour code is known
+    'unicorn/no-hex-escape': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
-    'unicorn/no-hex-escape': 'off',
     'unicorn/no-useless-spread': 'off',
   },
   overrides: [
