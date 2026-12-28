@@ -10,7 +10,7 @@ import { condensed } from '../../rulesets/kt24/shown.ts';
 import { useSettings } from '../../store/settings.ts';
 import { useDiceTeams } from '../hooks.ts';
 import { EQUIPMENT, UnitPicker, WeaponSelect, isTarget, useUnit, weaponLines, type Unit, type WeaponLine } from './UnitPicker.tsx';
-import { Badge, Checkbox, Icon, Stepper, TextInput } from './ui.tsx';
+import { Badge, Checkbox, Halves, Icon, Stepper, TextInput } from './ui.tsx';
 
 /** One number to set: KTDash's −/+ with its name in front. */
 function Num(props: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
@@ -167,10 +167,10 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
   const rulesLabel = edition === 'kt21' ? 'Special Rules' : 'Weapon Rules';
   return (
     <div className="p-1">
-      <div className="btn-group" role="group" aria-label="What to work out">
-        <button type="button" aria-pressed={!melee} className={melee ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => chooseMode(false)}>Shooting</button>
-        <button type="button" aria-pressed={melee} className={melee ? 'btn btn-primary' : 'btn btn-secondary'} onClick={() => chooseMode(true)}>Fight (estimate)</button>
-      </div>
+      <Halves
+        label="What to work out" value={melee ? 'fight' : 'shooting'} onChange={(v) => chooseMode(v === 'fight')}
+        options={[{ value: 'shooting', label: 'Shooting' }, { value: 'fight', label: 'Fight (estimate)' }]}
+      />
       <h4 className="line-top-light mt-3 pt-1">Attacker</h4>
       <UnitPicker who="Attacker" teams={teams} unit={attacker} onPick={chooseAttacker} />
       <WeaponSelect label="Weapon" lines={weapons} value={weapon} onChange={chooseWeapon} />

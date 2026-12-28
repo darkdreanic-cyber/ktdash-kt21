@@ -13,7 +13,7 @@ import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
-import { Badge, Button, Checkbox, Icon, TitleBar, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Checkbox, Icon, Select, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
 import { SourceLink } from './Factions.tsx';
@@ -66,10 +66,8 @@ function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting
   return (
     <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
       <div className="d-flex align-items-center gap-3 pb-1">
-        <h5 className="m-0"><label htmlFor={id}>{def.title}</label></h5>
-        <select id={id} className="form-select w-auto" value={String(value)} onChange={(e) => setSetting(edition, def.key, options.find((o) => String(o.value) === e.target.value)?.value)}>
-          {options.map((o) => <option key={String(o.value)} value={String(o.value)}>{o.label}</option>)}
-        </select>
+        <h5 className="m-0">{def.title}</h5>
+        <Select label={def.title} hideLabel value={value as string | number | boolean} options={options} onChange={(v) => setSetting(edition, def.key, v)} />
       </div>
       {def.about}
     </div>
@@ -156,8 +154,11 @@ function PicturesForOffline({ edition, packs }: { edition: Edition; packs: DataP
     import('../../data/presets/photos.ts').then((m) => setPhotos(m.photoFiles().map(paintingAddress))).catch((e: unknown) => console.warn('No list of the Painting photos', e));
   }, []);
   const portraits = useMemo(() => allPictures((packs ?? []).filter((p) => p.edition === edition)).map(portraitAddress), [packs, edition]);
-  const remove = () => {
-    if (confirm('Remove every picture saved for offline, of all editions and Painting? Maps you have opened, rosters, games and schemes stay.')) void removePictures();
+  const remove = async () => {
+    if (await ask({
+      title: 'Remove every picture saved for offline, of all editions and Painting?', body: 'Maps you have opened, rosters, games and schemes stay.',
+      yes: 'Remove', no: 'Keep It', danger: true,
+    })) void removePictures();
   };
   return (
     <>
@@ -195,12 +196,13 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
   const reload = async () => {
     const { changed, failed } = await syncBundledPacks(true);
     const missed = failed.length ? `Could not load ${failed.join(', ')}. Check your connection and try again.` : '';
-    notify(changed.length ? [`Reloaded: ${changed.join(', ')}.`, missed].join(' ').trim() : missed || (HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.'));
+    notify(changed.length ? [`Reloaded: ${changed.join(', ')}.`, missed].join(' ').trim() : missed || (HOSTED ? 'The data could not be loaded. Check your connection and try again.' : 'No bundled data found in data/index.json. Run npm run import first.'), !changed.length || !!missed);
   };
   const importFiles = async () => {
     const results: string[] = [];
-    for (const f of await pickFiles(true)) results.push(await importPackFile(f).catch((e: Error) => `${f.name} not imported: ${e.message}`));
-    if (results.length) notify(results.join(' · '));
+    let failed = false;
+    for (const f of await pickFiles(true)) results.push(await importPackFile(f).catch((e: Error) => { failed = true; return `${f.name} not imported: ${e.message}`; }));
+    if (results.length) notify(results.join(' · '), failed);
   };
   const restore = async () => {
     const [f] = await pickFiles();
@@ -209,9 +211,9 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
       const done = await restoreBackup(f);
       useMatch.getState().close(); // the open game may be an older or newer copy of a restored one
       announceMatch();
-      notify(done);
+      notify(done, done.includes('Left out, because damaged'));
     } catch (e) {
-      notify(`Restore failed: ${(e as Error).message}`);
+      notify(`Restore failed: ${(e as Error).message}`, true);
     }
   };
   return (
@@ -250,7 +252,15 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
                 <span className="small greytext">{p.title} · <SourceLink source={p.source} /> · {p.source.importedAt.slice(0, 10)}</span>
                 {!HOSTED && p.source.kind !== 'sample' && (
                   <>
-                    {' '}<Button small kind="danger" onClick={async () => { if (confirm(`Remove ${p.title}? Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.`)) await db.packs.delete(p.id); }}>Remove</Button>
+                    {' '}<Button
+                      small kind="danger"
+                      onClick={async () => {
+                        const body = 'Rosters using it will show as missing until you import it again. Bundled packs come back when the app restarts.';
+                        if (await ask({ title: `Remove ${p.title}?`, body, yes: 'Remove', no: 'Keep It', danger: true })) await db.packs.delete(p.id);
+                      }}
+                    >
+                      Remove
+                    </Button>
                   </>
                 )}
               </p>

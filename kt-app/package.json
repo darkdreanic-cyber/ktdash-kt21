@@ -23,6 +23,7 @@
     "cap:android": "npm run cap:sync && cap open android"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@capacitor/android": "^7.4.0",
     "@capacitor/core": "^7.4.0",
     "dexie": "^4.2.0",
