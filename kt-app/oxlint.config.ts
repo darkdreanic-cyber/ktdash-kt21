@@ -19,7 +19,6 @@ export default defineConfig({
     'import/consistent-type-specifier-style': 'off',
     'no-control-regex': 'off',
     'no-regex-spaces': 'off',
-    'oxc/no-accumulating-spread': 'off',
     'prefer-arrow-callback': 'off',
     'promise/no-multiple-resolved': 'off',
     'quality/no-array-filter-map': 'off',
@@ -102,6 +101,13 @@ export default defineConfig({
       rules: {
         'typescript/no-unsafe-call': 'off',
         'typescript/no-unsafe-return': 'off',
+      },
+    },
+    {
+      // The records copied there have a handful of fields
+      files: ['src/rulesets/kt21/shown.ts'],
+      rules: {
+        'oxc/no-accumulating-spread': 'off',
       },
     },
   ],
