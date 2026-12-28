@@ -46,11 +46,12 @@ export default defineConfig({
     '@nkzw/no-instanceof': 'off',
     // The code writes short bodies on one line: 2080 places
     curly: 'off',
+    // The code writes T[]: 1446 places
+    'typescript/array-type': 'off',
 
     // Off only until each is looked at, one commit per rule
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'typescript/array-type': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-hex-escape': 'off',
