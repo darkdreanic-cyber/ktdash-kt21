@@ -140,6 +140,9 @@ button.kt-chip:disabled {
 	.navbar-brand h1 {
 		font-size: min(1.6rem, 25.6px);
 	}
+	.kt-editions {
+		font-size: min(1rem, 20px); /* or the bar takes two lines at 360px with the largest letters */
+	}
 }
 @media screen and (min-width: 400.02px) and (max-width: 450px) {
 	.navbar-brand h1 {
