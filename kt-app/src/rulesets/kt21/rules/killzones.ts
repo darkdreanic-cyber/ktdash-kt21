@@ -53,7 +53,7 @@ export const KILLZONES: RuleSection[] = [
         name: 'Bheta-Decima',
         text: [
           '**Hazardous area:** no part of an operative\'s base can touch it. An operative with [FLY|rule-fly] can cross it, also with two moves together (such as a [Dash|action-dash] and a [Normal Move|action-move]), but its base can\'t touch it at the start or at the end.',
-          '**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {triangle|1"} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed.',
+          '**Gantries:** their floors are Vantage Points and their pillars are [Heavy|terrain-heavy]. An operative can start a [climb|terrain-climb] to a floor when its base is within {triangle|1"} of that floor, measured across, at any height: it need not be near a pillar. It can also move up or down through a floor as if it weren\'t there, but must end where it can be placed. Gantries whose floors touch each other count as one terrain feature.',
           '**Furnace:** its roof is a Vantage Point, the battlements on the roof are [Light|terrain-light] and [Traversable|terrain-traversable], and all the rest is Heavy and [Scalable|terrain-scalable]. An operative can move up or down through the roof as through a gantry floor, but not through the battlements. From a gantry floor it can start a climb to the roof as it would to a gantry; from the killzone floor it must climb the furnace itself.',
           'Restricted line of sight, both on the killzone floor: the target is [obscured] if a cover line crosses 2{circle|2"} of a hazardous area.',
           'Between a [Vantage Point|terrain-vantage] and the killzone floor: the target is obscured if a cover line goes into and out of the footprint of a gantry that neither operative is on.',
@@ -61,6 +61,7 @@ export const KILLZONES: RuleSection[] = [
           'Operatives a ploy sets up outside the drop zone (e.g. Sneaky Git) must be wholly within 2{circle|2"} of it.',
           'Barricades can be set up on [Vantage Points|terrain-vantage] here.',
           'On this killzone\'s mission maps, objective markers on terrain go on its Vantage Points, not underneath them.',
+          'Distances to areas of this killzone, such as its centre or a drop zone, are measured across only: height doesn\'t count.',
         ],
       },
       {
@@ -119,6 +120,7 @@ export const KILLZONES: RuleSection[] = [
         name: 'Dangerous',
         text: [
           'When an operative is activated within {triangle|1"} of this terrain, or moves within {triangle|1"} of it, roll a D6: 1-2 nothing, 3-4 it suffers 1 mortal wound, 5-6 it suffers 3. Roll only once in each activation.',
+          'If the terrain has an area with clear edges that operatives can stand on, such as a pool, you can agree before the battle to use that area in place of {triangle|1"}: then roll when an operative is activated with its base touching the area, or moves so that its base touches it.',
         ],
       },
       {
