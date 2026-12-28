@@ -64,6 +64,8 @@ export default defineConfig({
     'unicorn/prefer-string-raw': 'off',
     // The lists are short
     'unicorn/prefer-set-has': 'off',
+    // The JSON round trip is meant: it makes plain objects of what comes out of another script context
+    'unicorn/prefer-structured-clone': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
@@ -73,7 +75,6 @@ export default defineConfig({
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
     'unicorn/prefer-single-call': 'off',
-    'unicorn/prefer-structured-clone': 'off',
   },
   overrides: [
     {
