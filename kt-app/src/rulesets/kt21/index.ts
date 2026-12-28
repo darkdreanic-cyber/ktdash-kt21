@@ -91,7 +91,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   newRosterOperative(type) {
     return { uid: uid('op'), typeId: type.id, weaponIds: usualWeaponIds(type), equipmentIds: [] };
   },
-  fillTeam: (roster, team) => kt21Fill(roster, team, kt21.newRosterOperative),
+  fillTeam: (roster, team) => kt21Fill(roster, team, (type) => kt21.newRosterOperative(type)),
   costs(roster, team) {
     return [
       { key: 'ep', label: 'Equipment points', value: kt21Ep(roster, team), limit: KT21_EP_LIMIT },
