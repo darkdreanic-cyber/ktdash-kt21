@@ -1346,7 +1346,12 @@
 				expr += 'cardcols = ' + size.cols + '; ';
 			} else {
 				var cols = qs('cols') === '1' ? 1 : 2;
-				if (cols === 1) addStyle('@media print { body { zoom: 100% !important; } }');
+				if (cols === 1) {
+					// "Plain Text (big)": a part longer than a sheet starts where the one before it ends; one rule stays whole
+					addStyle('@media print { body { zoom: 100% !important; } .kt-part > br { display: none; } ' +
+						'.kt-part, .kt-part .twocols, .kt-half { page-break-inside: auto !important; break-inside: auto !important; } ' +
+						'.kt-one { page-break-inside: avoid; break-inside: avoid; } .kt-part h2 { page-break-after: avoid; break-after: avoid; } }');
+				}
 				expr += 'printcols = ' + cols + '; ';
 			}
 			preload.init(expr + "initRosterForPrint('" + rid + "', true);");
