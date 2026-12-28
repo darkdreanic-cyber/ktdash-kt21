@@ -268,7 +268,8 @@ async function release(argv) {
     }
     say(`13. Removed the tag, the branch ${o.branch}${worktree ? ` and its worktree ${worktree}` : ''}`);
     return done(facts);
-  } catch (e) {
+  } catch (error) {
+    let e = error;
     if (!state.sent) await look().catch((key) => { e = key; }); // the command failed because of the key: say that
     const why = e instanceof Stop ? e.message : `Something unexpected went wrong: ${e?.stack ?? e}`;
     if (state.sent) {
