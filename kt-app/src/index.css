@@ -1934,10 +1934,10 @@ button.kt-score-open {
 	.kt-band-kt18 {
 		grid-template-columns: repeat(20, minmax(0, 1fr));
 	}
-	/* In a game the wounds stand between a minus and a plus, and with larger text they take the width all of that needs: black on orange, a plus
-	   outside the band could not be seen */
+	/* In a game the wounds stand between a minus and a plus, and with larger text every column takes the width its figures need: a Move
+	   of 12" would run into the Save, and a plus outside the band, black on orange, could not be seen */
 	.kt-band-kt24.kt-counts {
-		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 2fr);
+		grid-template-columns: repeat(3, minmax(max-content, 1fr)) minmax(max-content, 2fr);
 	}
 	.kt-band-kt21.kt-counts {
 		grid-template-columns: minmax(0, 1.5fr) repeat(6, minmax(0, 1fr));
