@@ -37,7 +37,6 @@ export default defineConfig({
     'typescript/array-type': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
-    'typescript/no-unsafe-call': 'off',
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
@@ -94,6 +93,14 @@ export default defineConfig({
       rules: {
         'typescript/no-explicit-any': 'off',
         'typescript/no-unsafe-assignment': 'off',
+        'typescript/no-unsafe-call': 'off',
+      },
+    },
+    {
+      // Tests read data files and old scripts that have no types
+      files: ['tests/**'],
+      rules: {
+        'typescript/no-unsafe-call': 'off',
       },
     },
   ],
