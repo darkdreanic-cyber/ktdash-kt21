@@ -18,7 +18,6 @@ export default defineConfig({
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'no-control-regex': 'off',
-    'no-regex-spaces': 'off',
     'prefer-arrow-callback': 'off',
     'promise/no-multiple-resolved': 'off',
     'quality/no-array-filter-map': 'off',
@@ -108,6 +107,13 @@ export default defineConfig({
       files: ['src/rulesets/kt21/shown.ts'],
       rules: {
         'oxc/no-accumulating-spread': 'off',
+      },
+    },
+    {
+      // These tests look for lines of source with their indent
+      files: ['tests/kt18-cards.test.ts', 'tests/kt21-extra-rules.test.ts'],
+      rules: {
+        'no-regex-spaces': 'off',
       },
     },
   ],
