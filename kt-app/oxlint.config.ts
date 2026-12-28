@@ -14,6 +14,8 @@ export default defineConfig({
     'typescript/no-unnecessary-type-assertion': 'off',
     // For the React Compiler, which this app does not use; the five places are meant
     'react/set-state-in-effect': 'off',
+    // For the React Compiler, which this app does not use
+    'react/immutability': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -27,7 +29,6 @@ export default defineConfig({
     'quality/no-unknown-returns': 'off',
     'quality/no-unknown-type-aliases': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
-    'react/immutability': 'off',
     'react/no-unescaped-entities': 'off',
     'react/preserve-manual-memoization': 'off',
     'react/purity': 'off',
