@@ -24,13 +24,14 @@ export default defineConfig({
     'react/no-unescaped-entities': 'off',
     // Its remedy, iterator helpers, is missing in the oldest Safari the app has to run in
     'quality/no-array-filter-map': 'off',
+    // Edition types meet in shared code, and tests build damaged records: 96 places
+    'quality/no-chained-type-assertions': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
     'quality/no-reflect-get': 'off',
     'quality/no-unknown-returns': 'off',
