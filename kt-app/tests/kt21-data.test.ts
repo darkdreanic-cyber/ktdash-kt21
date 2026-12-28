@@ -428,13 +428,13 @@ test('kt21: every item is in exactly one list', () => {
     equipment: teams.flatMap((x) => x.equipment).length, campaign: teams.flatMap((x) => x.campaign ?? []).length,
     sharedCampaign: campaign.length, unlisted: unlisted.length,
   }, { equipment: 432, campaign: 379, sharedCampaign: 42, unlisted: 12 });
-  const isShared = new Set(shared.map((e) => e.eqid));
+  const isShared = new Set(shared.map((e) => String(e.eqid)));
   const sameId: string[] = [];
   for (const [i, x] of teams.entries()) {
     const all = items(x).map((e) => e.id);
     assert.equal(new Set(all).size, all.length, `${x.name}: an id twice`);
     assert.deepEqual([...all].sort(), ids(ownItems(data.killteams[i]).map((e) => e.eqid)).sort(), x.name);
-    assert.deepEqual(items(x).map((e) => e.name).sort(), ownItems(data.killteams[i]).map((e) => e.eqname).sort(), `${x.name}: its own items only`);
+    assert.deepEqual(items(x).map((e) => e.name).sort(), ownItems(data.killteams[i]).map((e) => String(e.eqname)).sort(), `${x.name}: its own items only`);
     for (const e of items(x)) if (isShared.has(e.id)) sameId.push(`${x.name} ${e.id}: ${e.name}, shared: ${campaign.find((c) => c.id === e.id)?.name}`);
   }
   assert.equal(isShared.size, 54);
@@ -459,7 +459,7 @@ test('kt21: all 185 equipment effects can be read', () => {
   const isMod = (e: EquipmentItem) => /^(WepMod|OpMod)$/.test(e.effect?.type ?? '');
   assert.deepEqual(Object.fromEntries(Object.entries(lists).map(([k, l]) => [k, (l as EquipmentItem[]).filter(isMod).length])),
     { equipment: 101, campaign: 67, sharedCampaign: 17, unlisted: 0 }); // 185
-  assert.deepEqual([...new Set(Object.values(lists).flatMap((l) => (l as EquipmentItem[]).map((e) => e.effect?.type)))].sort(),
+  assert.deepEqual([...new Set(Object.values(lists).flatMap((l) => (l as EquipmentItem[]).map((e) => e.effect?.type ?? 'none')))].sort(),
     ['Ability', 'Action', 'OpMod', 'Weapon', 'Weapon,Action', 'WepMod']);
 });
 

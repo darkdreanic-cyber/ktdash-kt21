@@ -125,7 +125,7 @@ function worker({ caches: before = {}, navigator = {}, online = () => new Respon
     ask, get, keep, run, begun, requests, lookups, seen,
     activate: () => Promise.all(run('activate', {})),
     names: () => [...all.keys()].sort(),
-    inCache: (name: string) => [...(all.get(name) ?? new Map()).keys()].map((u) => u.replace(SITE, '')).sort(),
+    inCache: (name: string) => [...(all.get(name)?.keys() ?? [])].map((u) => u.replace(SITE, '')).sort(),
   };
 }
 

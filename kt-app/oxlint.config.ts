@@ -43,7 +43,6 @@ export default defineConfig({
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
-    'typescript/require-array-sort-compare': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
@@ -75,6 +74,13 @@ export default defineConfig({
       files: ['tools/check/kt18-game.js', 'tools/check/kt24-game.js'],
       rules: {
         'typescript/no-floating-promises': 'off',
+      },
+    },
+    {
+      // Names and addresses are sorted there, and without types the rule cannot tell
+      files: ['**/*.mjs'],
+      rules: {
+        'typescript/require-array-sort-compare': 'off',
       },
     },
   ],
