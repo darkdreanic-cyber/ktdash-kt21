@@ -600,7 +600,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				display: 'card',
 				showopseq: 'n',
 				startvp: 2,
-				startcp: 3,
+				startcp: 2,
 				applyeqmods: 'y',
 				showrostereqsonops: 'n',
 				hideappliedeqmods: 'n',
@@ -623,7 +623,7 @@ var app = angular.module("kt", ['ngSanitize'])
 					$scope.setSetting("display", "card", true);
 					$scope.setSetting("showopseq", "n", true);
 					$scope.setSetting("startvp", "2", true);
-					$scope.setSetting("startcp", "3", true);
+					$scope.setSetting("startcp", "2", true);
 					$scope.setSetting("applyeqmods", "y", true);
 					$scope.setSetting("showrostereqsonops", "n", true);
 					$scope.setSetting("hideappliedeqmods", "n", true);
@@ -650,7 +650,14 @@ var app = angular.module("kt", ['ngSanitize'])
 					$scope.setSetting("startvp", "2", true);
 				}
 				if (!$scope.settings["startcp"]) {
-					$scope.setSetting("startcp", "3", true);
+					$scope.setSetting("startcp", "2", true);
+				}
+				// Before WP-114 the first visit stored a start of 3 CP, chosen or not. It becomes 2 once; a 3 chosen after that stays
+				if (!$scope.settings["startcpset"]) {
+					if ($scope.settings["startcp"] == "3") {
+						$scope.setSetting("startcp", "2", true);
+					}
+					$scope.setSetting("startcpset", "y", true);
 				}
 				if (!$scope.settings["applyeqmods"]) {
 					$scope.setSetting("applyeqmods", "y", true);

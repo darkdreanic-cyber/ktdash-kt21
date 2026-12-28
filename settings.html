@@ -898,15 +898,15 @@
 				<div class="col-12 col-md-6 m-0 p-0">
 					<h5>Portraits</h5>
 					Displays the portraits for operatives and rosters if enabled.<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('display', 'card');" ng-class="settings['display'] == 'card' || settings['display'] == null ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Portraits: On" ng-click="setSetting('display', 'card');" ng-class="settings['display'] == 'card' || settings['display'] == null ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer far fa-id-card fa-fw"></i><br/>
-						Show
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('display', 'list');" ng-class="settings['display'] == 'list' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Portraits: Off" ng-click="setSetting('display', 'list');" ng-class="settings['display'] == 'list' ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-list fa-fw"></i><br/>
-						Hide
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -930,15 +930,15 @@
 				<div class="col-12 col-md-6 m-0 p-0">
 					<h5>Auto-Generate Operative Names</h5>
 					Auto-generates operative names if enabled. If disabled, uses the operative type as its name.<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('useoptypeasname', 'n');" ng-class="settings['useoptypeasname'] == 'n' || settings['useoptypeasname'] == null ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Auto-Generate Operative Names: On" ng-click="setSetting('useoptypeasname', 'n');" ng-class="settings['useoptypeasname'] == 'n' || settings['useoptypeasname'] == null ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-check fa-fw"></i><br/>
-						Auto-Generate
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('useoptypeasname', 'y');" ng-class="settings['useoptypeasname'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Auto-Generate Operative Names: Off" ng-click="setSetting('useoptypeasname', 'y');" ng-class="settings['useoptypeasname'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-times fa-fw"></i><br/>
-						Use Type
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -946,15 +946,15 @@
 				<div class="col-12 col-md-6 m-0 p-0">
 					<h5>Operative Numbers</h5>
 					Displays operative numbers in the roster and dashboard if enabled.<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('showopseq', 'y');" ng-class="settings['showopseq'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Operative Numbers: On" ng-click="setSetting('showopseq', 'y');" ng-class="settings['showopseq'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-list-ol fa-fw"></i><br/>
-						Show
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('showopseq', 'n');" ng-class="settings['showopseq'] == 'n' || settings['showopseq'] == null ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Operative Numbers: Off" ng-click="setSetting('showopseq', 'n');" ng-class="settings['showopseq'] == 'n' || settings['showopseq'] == null ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-bars fa-fw"></i><br/>
-						Hide
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -962,15 +962,15 @@
 				<div class="col-12 col-md-6 m-0 p-0">
 					<h5>Operative IDs</h5>
 					Displays operative IDs (e.g. "[HGNR]" for Heavy Gunner) in the roster and dashboard if enabled.<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('showopid', 'y');" ng-class="settings['showopid'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Operative IDs: On" ng-click="setSetting('showopid', 'y');" ng-class="settings['showopid'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-list-ol fa-fw"></i><br/>
-						Show
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('showopid', 'n');" ng-class="settings['showopid'] == 'n' || settings['showopid'] == null ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Operative IDs: Off" ng-click="setSetting('showopid', 'n');" ng-class="settings['showopid'] == 'n' || settings['showopid'] == null ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-bars fa-fw"></i><br/>
-						Hide
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -999,15 +999,15 @@
 					<h5>Auto-Apply Equipment Modifiers</h5>
 					Automatically applies equipment and option modifiers to operatives and weapons if enabled (e.g. Chapter Tactics, Marks of Chaos, etc.).
 					<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('applyeqmods', 'y');" ng-class="settings['applyeqmods'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Auto-Apply Equipment Modifiers: On" ng-click="setSetting('applyeqmods', 'y');" ng-class="settings['applyeqmods'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-magic fa-fw"></i><br/>
-						Enable
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('applyeqmods', 'n');" ng-class="settings['applyeqmods'] == 'n' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Auto-Apply Equipment Modifiers: Off" ng-click="setSetting('applyeqmods', 'n');" ng-class="settings['applyeqmods'] == 'n' ? 'btn-primary': 'btn-secondary'">
 						
 						<i class="pointer fas fa-bars fa-fw"></i><br/>
-						Disable
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -1018,13 +1018,13 @@
 					<h5>Spec Ops</h5>
 					Shows or hides Spec Ops narrative play: XP and rank, Battle Honours, Battle Scars, Rare Equipment and each roster's Narrative Info.
 					<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('shownarrative', 'y');" ng-class="settings['shownarrative'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Spec Ops: On" ng-click="setSetting('shownarrative', 'y');" ng-class="settings['shownarrative'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						<i class="pointer fas fa-check fa-fw"></i><br/>
-						Show
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('shownarrative', 'n');" ng-class="settings['shownarrative'] == 'n' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Spec Ops: Off" ng-click="setSetting('shownarrative', 'n');" ng-class="settings['shownarrative'] == 'n' ? 'btn-primary': 'btn-secondary'">
 						<i class="pointer fas fa-times fa-fw"></i><br/>
-						Hide
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -1033,13 +1033,13 @@
 					<h5>Close Quarters</h5>
 					Into the Dark: automatically adds Lethal 5+ to weapons with the Blast x, Splash x and/or Torrent x rules.
 					<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('closequarters', 'y');" ng-class="settings['closequarters'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Close Quarters: On" ng-click="setSetting('closequarters', 'y');" ng-class="settings['closequarters'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						<i class="pointer fas fa-check fa-fw"></i><br/>
-						Enable
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('closequarters', 'n');" ng-class="settings['closequarters'] == 'n' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Close Quarters: Off" ng-click="setSetting('closequarters', 'n');" ng-class="settings['closequarters'] == 'n' ? 'btn-primary': 'btn-secondary'">
 						<i class="pointer fas fa-times fa-fw"></i><br/>
-						Disable
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -1056,7 +1056,8 @@
 							<option value="2">2</option>
 						</select>
 					</div>
-					How many Victory Points your roster should start with when deployed or reset
+					How many Victory Points a new roster starts with. "New game (reset)" goes back to it.
+					2 is the bonus for a roster painted to Battle Ready standard, which the rules award at the end of the battle. Choose 0 if yours is not fully painted.
 					<br/><br/>
 				</div>
 				
@@ -1071,7 +1072,8 @@
 							<option value="4">4</option>
 						</select>
 					</div>
-					How many Command Points your roster should start with when deployed or reset
+					How many Command Points a new roster starts with. "New game (reset)" goes back to it.
+					2 is the Core Book's start for a team with a LEADER (0 without). Each player gains 1 more in every Strategy phase, the first one included. With the Critical Ops cards, start at 3.
 					<br/><br/>
 				</div>
 				
@@ -1079,13 +1081,13 @@
 					<h5>Auto-Increment CP</h5>
 					Automatically increases Command Points when moving to the next Turning Point if enabled.
 					<br/>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('autoinccp', 'y');" ng-class="settings['autoinccp'] == 'y' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Auto-Increment CP: On" ng-click="setSetting('autoinccp', 'y');" ng-class="settings['autoinccp'] == 'y' ? 'btn-primary': 'btn-secondary'">
 						<i class="pointer fas fa-check fa-fw"></i><br/>
-						Yes
+						On
 					</button>
-					<button class="btn h3" style="width: 120px;" ng-click="setSetting('autoinccp', 'n');" ng-class="settings['autoinccp'] == 'n' ? 'btn-primary': 'btn-secondary'">
+					<button class="btn h3" style="width: 120px;" aria-label="Auto-Increment CP: Off" ng-click="setSetting('autoinccp', 'n');" ng-class="settings['autoinccp'] == 'n' ? 'btn-primary': 'btn-secondary'">
 						<i class="pointer fas fa-times fa-fw"></i><br/>
-						No
+						Off
 					</button>
 					<br/><br/>
 				</div>
@@ -1139,7 +1141,7 @@
 				<h2 class="line-top-light" id="pictures">Pictures for Offline</h2>
 				<div class="m-2 kt-pictures">
 					<p class="oswald">
-						The Factions pictures and those of your own teams are saved by themselves.
+						The Factions pictures and those of your own teams are saved automatically.
 						Here you save the rest, for when there is no connection.
 					</p>
 					<h5>Every picture of Kill Team 2021: 488 pictures, about 25 MB</h5>
