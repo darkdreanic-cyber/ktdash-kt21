@@ -22,7 +22,7 @@ import { PRESETS } from '../src/data/presets/index.ts';
 
 const { PaintingScreen, PresetCard, SchemeCard } = await load<{ PaintingScreen: unknown; PresetCard: unknown; SchemeCard: unknown }>('ui/screens/Painting.tsx');
 const { SchemeView } = await load<{ SchemeView: unknown }>('ui/screens/Scheme.tsx');
-const { Guide, PaletteBar, PaintPicker } = await load<{ Guide: unknown; PaletteBar: unknown; PaintPicker: unknown }>('ui/components/Paint.tsx');
+const { Guide, PaintBrowser, PaletteBar, PickerFoot } = await load<{ Guide: unknown; PaintBrowser: unknown; PaletteBar: unknown; PickerFoot: unknown }>('ui/components/Paint.tsx');
 
 // The pages sort names the way the machine's language does, and GitHub's check has none (LANG=C.UTF-8): capitals would come first there. Here always as in English
 const compare = String.prototype.localeCompare;
@@ -44,7 +44,8 @@ function pages(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const edition of ['kt18', 'kt21', 'kt24']) out[`#${edition}/paint`] = page(undefined, edition);
   for (const id of ['orks', 'orks.goffs', 'orks.custom', 'orks.kommandos', 'guides', 'guides.orks', 'guides.orks.goffs', 'saved', 'paints']) out[`#kt24/paint/${id}`] = page(id);
-  out['paint picker'] = draw(PaintPicker, { title: 'Add Paints: Skin', onPick: nothing, onClose: nothing, added: ['citadel:abaddon-black'] });
+  // What the box Add Paints holds. The box itself is drawn only in a browser
+  out['paint picker'] = draw(PaintBrowser, { onPick: nothing }) + draw(PickerFoot, { added: ['citadel:abaddon-black'], onDone: nothing });
   for (const name of ['recipe-loaded', 'built-in-the-editor', 'paint-that-is-gone', 'empty']) {
     const s = migrateScheme(structuredClone(SAVED[name].saved)); // as a device holds it: the database upgrade reads it with this
     out[`scheme ${name}, editor`] = draw(SchemeView, { scheme: s, edition: 'kt24', guide: false });
@@ -108,7 +109,7 @@ test('painting drawn: the drawings hold what they are there to guard', () => {
   assert.ok(all['#kt24/paint/orks.goffs'].includes('Load Scheme') && all['#kt24/paint/orks.goffs'].includes('img/painting/goffs-white-dwarf-454-may-2020-pp-30-31.webp'));
   assert.ok(all['scheme recipe-loaded, guide'].includes('img/painting/goffs-white-dwarf-454-may-2020-pp-30-31.webp') && !all['scheme recipe-loaded, editor'].includes('img/painting/'));
   assert.ok(all['scheme paint-that-is-gone, guide'].includes('Unknown paint') && all['My Schemes card recipe-loaded'].includes('Orks: Goffs'));
-  assert.ok(all['paint picker'].includes('Add Paints: Skin'));
+  assert.ok(all['paint picker'].includes('Added: ') && all['paint picker'].includes('Abaddon Black') && all['paint picker'].includes('Done'));
   // The words of a step are drawn in the order they are saved in
   assert.ok(draw(Guide, { zones: migrateScheme(structuredClone(SAVED['techniques-in-saved-order'].saved)).zones }).replace(/<[^>]+>/g, '').includes('Airbrush + Basecoat: '));
 });

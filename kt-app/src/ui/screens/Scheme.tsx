@@ -12,7 +12,7 @@ import { updateScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { Guide, PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch, Techniques, isExplained } from '../components/Paint.tsx';
-import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, useDraft } from '../components/ui.tsx';
+import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, ask, useDraft } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
 
@@ -89,7 +89,7 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
                 key={z.id} zone={z} first={i === 0} last={i === zones.length - 1}
                 onMove={(by) => setZones((all) => moved(all, z.id, by))}
                 onRename={() => setDialog({ kind: 'zone', zoneId: z.id })}
-                onRemove={() => { if ((!z.steps.length && !z.notes.trim()) || confirm(`Remove "${z.name}" with its paints and notes?`)) setZones((all) => all.filter((x) => x.id !== z.id)); }}
+                onRemove={async () => { if ((!z.steps.length && !z.notes.trim()) || await ask({ title: `Remove "${z.name}" with its paints and notes?`, yes: 'Remove', no: 'Keep It', danger: true })) setZones((all) => all.filter((x) => x.id !== z.id)); }}
                 onAdd={() => setDialog({ kind: 'add', zoneId: z.id, added: [] })}
                 onNotes={(notes) => setZone(z.id, (x) => ({ ...x, notes }))}
                 onOpen={(kind, stepId) => setDialog({ kind, zoneId: z.id, stepId })}
@@ -125,10 +125,10 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
         />
       )}
       {dialog?.kind === 'change' && at && step && (
-        <PaintPicker title={`${current ? 'Change Paint' : 'Mix In a Paint'}: ${at.name}`} onClose={cancel} onPick={(p) => swap(at.id, step.id, p)} />
+        <PaintPicker title={`${current ? 'Change Paint' : 'Mix In a Paint'}: ${at.name}`} onClose={cancel} leadsBack={dialog.back} onPick={(p) => swap(at.id, step.id, p)} />
       )}
       {dialog?.kind === 'similar' && at && step && current && (
-        <Modal title="Find Similar Paint" icon="exchange-alt" onClose={cancel}>
+        <Modal title="Find Similar Paint" icon="exchange-alt" onClose={cancel} leadsBack={dialog.back}>
           <PaintHead paint={current} />
           <SimilarPaints paint={current} onUse={(p) => swap(at.id, step.id, p)} />
         </Modal>
@@ -258,7 +258,7 @@ function ZoneName({ zone, onSave, onClose }: { zone?: SchemeZone; onSave: (name:
   const [name, setName] = useState(zone?.name ?? '');
   return (
     <Modal
-      title={zone ? 'Rename Zone' : 'Add Zone'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose}
+      title={zone ? 'Rename Zone' : 'Add Zone'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose} changed={name !== (zone?.name ?? '')}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" disabled={!name.trim()} onClick={() => onSave(name.trim())}>{zone ? 'Save' : 'Add'}</Button></>}
     >
       <TextInput className="p-1" label="Zone Name" value={name} onChange={setName} placeholder="e.g. Skin, Leather, Eye lenses" />

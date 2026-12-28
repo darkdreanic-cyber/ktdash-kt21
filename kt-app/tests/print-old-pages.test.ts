@@ -31,7 +31,7 @@ test('paper, Rules pages: a heading stays with its rules; the check, the ITD sig
     'body > .rpop:not(.kt-rpop) { display: none; }');
   assert.ok(read('rules.html').includes('<div class="container oswald rules-page">'), 'the old page has both classes');
   assert.ok(read('kt-app/src/ui/screens/Rules.tsx').includes('className="container rules-page"'), 'the app has one of them');
-  assert.ok(read('kt-app/src/ui/components/RuleBook.tsx').includes('className="rpop kt-rpop"'), 'and a name of its own for its box');
+  assert.ok(read('kt-app/src/ui/components/RuleBook.tsx').includes("className={cx('rpop kt-rpop'"), 'and a name of its own for its box');
 });
 
 test('paper: the white weapon signs turn black, and the black ones of the print cards stay', () => {
@@ -72,6 +72,9 @@ test('"Plain Text (big)": its parts may run on, a ploy or an item stays whole, n
   const from = lines.findIndex((l) => l.includes('if (cols === 1) {'));
   const big = lines.slice(from, lines.findIndex((l, i) => i > from && l.trim() === '}')).join('\n');
   for (const s of ["'@media print { body { zoom: 100% !important; } .kt-part > br, .kt-op > br, .kt-list > :last-child > br:last-child { display: none; } ' +", '.kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ', '.kt-one { page-break-inside: avoid; break-inside: avoid; }', '.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5, .kt-op h6 { page-break-after: avoid; break-after: avoid; } ', '.kt-part tr, .kt-op tr { page-break-inside: avoid; break-inside: avoid; } ', '.kt-part tr:has(> th), .kt-op tr:has(> th) { page-break-after: avoid; break-after: avoid; } }']) assert.ok(big.includes(s), s);
-  for (const f of ['css/styles.css', 'css/offline.css', 'css/rules.css', 'kt-app/src/index.css', 'printroster.html']) assert.ok(!/\.kt-(part|half|one|run|op|list)\b/.test(read(f)), `${f}: only the big print has these rules`);
+  for (const f of ['css/styles.css', 'css/offline.css', 'css/rules.css', 'printroster.html']) assert.ok(!/\.kt-(part|half|one|run|op|list)\b/.test(read(f)), `${f}: only the big print has these rules`);
+  // The app's menus are called kt-list too: the two never meet, as this page has no sheet of the app and the app has no local-api.js
+  assert.ok(!/\.kt-(part|half|one|run|op)\b/.test(read('kt-app/src/index.css')), 'the app has none of the other names');
+  assert.ok(!page.includes('app/assets') && !read('kt-app/index.html').includes('local-api') && !read('kt-app/vite.config.ts').includes('local-api'), 'the two lists never meet');
   assert.equal(count(read('js/local-api.js'), '.kt-part'), 9);
 });
