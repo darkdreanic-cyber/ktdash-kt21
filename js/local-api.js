@@ -1347,10 +1347,13 @@
 			} else {
 				var cols = qs('cols') === '1' ? 1 : 2;
 				if (cols === 1) {
-					// "Plain Text (big)": a part longer than a sheet starts where the one before it ends; one rule stays whole
-					addStyle('@media print { body { zoom: 100% !important; } .kt-part > br { display: none; } ' +
-						'.kt-part, .kt-part .twocols, .kt-half { page-break-inside: auto !important; break-inside: auto !important; } ' +
-						'.kt-one { page-break-inside: avoid; break-inside: avoid; } .kt-part h2 { page-break-after: avoid; break-after: avoid; } }');
+					// "Plain Text (big)": a part starts where the one before it ends. A ploy or an item stays whole; an ability or a unique
+					// action can be longer than a column and runs on. A name stays with its first words. Empty lines at the end of the
+					// list, of an operative and before a part go: they made blank sheets
+					addStyle('@media print { body { zoom: 100% !important; } .kt-part > br, .kt-op > br, .kt-list > :last-child > br:last-child { display: none; } ' +
+						'.kt-part, .kt-part .twocols, .kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ' +
+						'.kt-one { page-break-inside: avoid; break-inside: avoid; } ' +
+						'.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5 { page-break-after: avoid; break-after: avoid; } }');
 				}
 				expr += 'printcols = ' + cols + '; ';
 			}

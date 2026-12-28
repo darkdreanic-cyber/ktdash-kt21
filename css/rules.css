@@ -553,6 +553,11 @@ body:not(.rules-itd) .ritd-only {
 	.oswald.rules-page .rflow-help, .oswald.rules-page .rflow-path {
 		color: #000;
 	}
+	/* Its buttons too, with grounds and without (css/styles.css colours a button with !important) */
+	.oswald.rules-page .rflow .btn {
+		background: none !important;
+		color: #000 !important;
+	}
 	/* White letters: they need their ground, also where a browser leaves grounds out */
 	.oswald.rules-page .rbadge-itd {
 		-webkit-print-color-adjust: exact;

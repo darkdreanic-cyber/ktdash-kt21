@@ -26,6 +26,7 @@ test('paper, Rules pages: a heading stays with its rules; the check, the ITD sig
     '.rsection[open] > .rsection-head { page-break-after: avoid; break-after: avoid; }',
     '.oswald.rules-page .rflow, .oswald.rules-page .rflow-result { background: none; }',
     '.oswald.rules-page .rflow-help, .oswald.rules-page .rflow-path { color: #000; }',
+    '.oswald.rules-page .rflow .btn { background: none !important; color: #000 !important; }',
     '.oswald.rules-page .rbadge-itd { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
     'body > .rpop:not(.kt-rpop) { display: none; }');
   assert.ok(read('rules.html').includes('<div class="container oswald rules-page">'), 'the old page has both classes');
@@ -59,15 +60,18 @@ test('paper: the buttons of the old roster stay off it', () => {
   }
 });
 
-test('"Plain Text (big)": its parts may run on, a rule stays whole, and plain text and cards are as they were', () => {
+test('"Plain Text (big)": its parts may run on, a ploy or an item stays whole, no empty line makes a sheet, and plain text and cards are as they were', () => {
   const page = read('printroster.html');
   assert.equal(count(page, 'kt-part"'), 4);
   assert.equal(count(page, 'kt-half"'), 2);
-  assert.equal(count(page, 'class="kt-one"'), 4);
+  assert.equal(count(page, 'class="kt-one"'), 3); // both kinds of ploys and the equipment
+  assert.ok(page.includes('<div class="kt-run" style="page-break-inside: avoid; page-break-before:auto;" ng-repeat="ua in'), 'a unique action may be longer than a column');
+  assert.ok(page.includes('<div class="mx-1 p-0 kt-op" style="page-break-inside: avoid;'), 'the box of an operative');
+  assert.match(page, /kt-list">\s*<!-- Roster Summary -->\s*<div [^>]*ng-repeat="op in/, 'the list of operatives');
   const lines = read('js/local-api.js').split('\n');
   const from = lines.findIndex((l) => l.includes('if (cols === 1) {'));
   const big = lines.slice(from, lines.findIndex((l, i) => i > from && l.trim() === '}')).join('\n');
-  for (const s of ["'@media print { body { zoom: 100% !important; } .kt-part > br { display: none; } ' +", 'break-inside: auto !important; } ', '.kt-one { page-break-inside: avoid; break-inside: avoid; }', '.kt-part h2 { page-break-after: avoid; break-after: avoid; }']) assert.ok(big.includes(s), s);
-  for (const f of ['css/styles.css', 'css/offline.css', 'css/rules.css', 'kt-app/src/index.css', 'printroster.html']) assert.ok(!/\.kt-(part|half|one)\b/.test(read(f)), `${f}: only the big print has these rules`);
-  assert.equal(count(read('js/local-api.js'), '.kt-part'), 4);
+  for (const s of ["'@media print { body { zoom: 100% !important; } .kt-part > br, .kt-op > br, .kt-list > :last-child > br:last-child { display: none; } ' +", '.kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ', '.kt-one { page-break-inside: avoid; break-inside: avoid; }', '.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5 { page-break-after: avoid; break-after: avoid; }']) assert.ok(big.includes(s), s);
+  for (const f of ['css/styles.css', 'css/offline.css', 'css/rules.css', 'kt-app/src/index.css', 'printroster.html']) assert.ok(!/\.kt-(part|half|one|run|op|list)\b/.test(read(f)), `${f}: only the big print has these rules`);
+  assert.equal(count(read('js/local-api.js'), '.kt-part'), 7);
 });
