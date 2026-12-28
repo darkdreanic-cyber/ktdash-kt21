@@ -1353,7 +1353,7 @@
 					addStyle('@media print { body { zoom: 100% !important; } .kt-part > br, .kt-op > br, .kt-list > :last-child > br:last-child { display: none; } ' +
 						'.kt-part, .kt-part .twocols, .kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ' +
 						'.kt-one { page-break-inside: avoid; break-inside: avoid; } ' +
-						'.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5 { page-break-after: avoid; break-after: avoid; } }');
+						'.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5, .kt-op h6 { page-break-after: avoid; break-after: avoid; } }');
 				}
 				expr += 'printcols = ' + cols + '; ';
 			}
