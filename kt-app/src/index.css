@@ -1873,6 +1873,8 @@ button.kt-score-open {
 @media screen {
 	/* The line above a title that leads to the page's section (TitleBar) */
 	.kt-back {
+		position: relative;
+		z-index: 1; /* The letters of the title reach up out of their line: a faction's name in it would take the taps at the foot of this one */
 		padding: 0 0.5rem;
 	}
 	.kt-back > a {
@@ -1927,6 +1929,7 @@ button.kt-score-open {
 	}
 	.kt-cards > .card > h4.orange, .kt-cards > .card > .orange > h4 {
 		font-size: var(--type-title);
+		line-height: 2.125rem; /* Whole points, or the buttons under it start between two */
 	}
 	.kt-cards > .card > div:has(> .kt-zonelist) {
 		padding: 0 !important;
@@ -1983,6 +1986,12 @@ button.kt-score-open {
 	/* Beside each other they are as high as the highest of their row */
 	.kt-preset {
 		contain-intrinsic-height: auto 820px;
+	}
+}
+/* Not 44: a button that starts between two points of the screen would be a little less */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.kt-cards .btn {
+		min-height: max(45px, 2.75rem);
 	}
 }
 /* Steps to read from a chair: with a finger at any width, and with a mouse in a window that is not wide */
