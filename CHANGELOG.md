@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **28 December 2026, seventy-ninth release:** Kill Team 2021 game screen: you can now tick the opponent's Strategic Ploys on the opponent's tab. They show on the opponent's cards, are kept with that roster, and no longer change your own ploys when you both play the same kill team.
 - **27 December 2026, seventy-eighth release:** The Kill Team 2021 Rules page gains six small conditions from the books, among them when a sentry's line of sight raises the alarm and the re-roll a MEDIC gives to Casualty tests.
 - **27 December 2026, seventy-seventh release:** Twenty-four operative cards of Kill Team 2018 and 2021 now show a new photograph of a painted miniature, among them the Deathwatch veterans, the Gretchin and the Royal Warden, and the Privateer Support Assets have a picture for the first time. The credits name each book and magazine, and two painters.
 - **27 December 2026, seventy-sixth release:** Nothing changes for visitors. Behind the scenes, the tools that check the site and search the rule books are more reliable.
