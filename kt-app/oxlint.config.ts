@@ -35,7 +35,6 @@ export default defineConfig({
     'typescript/array-type': 'off',
     'typescript/no-explicit-any': 'off',
     'typescript/no-misused-promises': 'off',
-    'typescript/no-misused-spread': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
@@ -81,6 +80,13 @@ export default defineConfig({
       files: ['**/*.mjs'],
       rules: {
         'typescript/require-array-sort-compare': 'off',
+      },
+    },
+    {
+      // The tests spread a list into an object on purpose, to damage it
+      files: ['tests/**'],
+      rules: {
+        'typescript/no-misused-spread': 'off',
       },
     },
   ],
