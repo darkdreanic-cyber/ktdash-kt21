@@ -1,0 +1,5 @@
+[
+  { "operative": "CHAOS-BLD-OGR", "after": "CHAOS-BLD-OGR-A-CE", "id": "CHAOS-BLD-OGR-A-SW", "name": "Slow-witted", "kind": "ability",
+    "text": "You must spend 1 additional AP for this operative to perform the Pick Up Marker and mission actions (excluding Breach and Operate Hatch).",
+    "seen": "Blooded team rules (the publisher's file), PDF page 3" }
+]

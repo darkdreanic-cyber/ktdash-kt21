@@ -76,6 +76,7 @@ export const MISSIONS: RuleSection[] = [
         name: 'Alarm',
         text: [
           'The alarm is raised when any of these happens: the intruder is in a sentry\'s line of sight; it is visible to a sentry and within {square|3"} of it; it is within {pentagon|6"} of the DEFENDER\'s drop zone; the ATTACKER chooses to raise it; the mission\'s own trigger happens.',
+          'A sentry\'s line of sight is checked before and after each action, not during it. An intruder that is in line of sight only in the middle of an action doesn\'t raise the alarm that way.',
           'Then set up the rest (no set-up elsewhere), roll off for initiative; intruder and sentries may change order in Turning Point 1.',
         ],
       },
@@ -93,7 +94,7 @@ export const MISSIONS: RuleSection[] = [
           '**Scoring:** at the end of each Turning Point, and again at the end of the battle, you score 1 VP for each of these that is true: you have claimed at least one marker; you have claimed more markers than your opponent; you have claimed your opponent\'s Alpha marker.',
           '**Alarm:** after three Secure Assets.',
           '**3 Spike Data-Core**',
-          '**Actions:** Access Terminal (1AP), once per marker per Turning Point. The ATTACKER\'s Breach Defence Layer (1AP) makes a marker the alpha terminal.',
+          '**Actions:** Access Terminal (1AP), once per marker per Turning Point. The ATTACKER\'s Breach Defence Layer (1AP) makes a marker the alpha terminal. Breach Defence Layer can\'t be done once there is an alpha terminal.',
           '**Scoring:** Access Terminal scores 1 VP, or 2 VP on the alpha terminal.',
           '**Alarm:** after Breach Defence Layer.',
           '**4 Designated Priorities.** At the end of the first Initiative phase the DEFENDER designates more markers until there are three, and the rest are removed.',

@@ -16,7 +16,7 @@ const { applyOverrides } = await load<{ applyOverrides: (team: AnyKillTeam, pack
 const DATA = join(import.meta.dirname, '../../data');
 const FILE: Record<TextEdition, string> = { kt18: 'kt18-battlescribe.json', kt21: 'kt21.js', kt24: 'kt24-ktdash.json' };
 /** Rows and places of each list. A package that adds or takes out rows changes its line here. An edition whose part is not built yet has 0. */
-const COUNT: Record<TextEdition, [number, number]> = { kt18: [0, 0], kt21: [335, 480], kt24: [173, 333] };
+const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [345, 498], kt24: [221, 456] };
 const EDITIONS = (['kt18', 'kt21', 'kt24'] as const).filter((e) => COUNT[e][0]);
 
 const parse = (src: string): unknown => JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
@@ -42,7 +42,10 @@ test('texts: every row says where the right words were read, and moves no figure
   // A figure is a rule. The rows that do change one are named here, and nothing is added without a look at the page
   const MAY = ['in the hu8nt for any their', 'krak grenades\n(pg 8)', 'roll one 1D6: On',
     // WP-95: a distance or a figure that was lost, or typed as a letter, a dot or a word
-    'wholly within• of', 'and within S of', 'that activation within of the', 'is within (square) of', 'results of l.', 'Markerlight (l AP)', 'operative, add l to'];
+    'wholly within• of', 'and within S of', 'that activation within of the', 'is within (square) of', 'results of l.', 'Markerlight (l AP)', 'operative, add l to',
+    // WP-117, Kill Team 2024: an example with a die or an option too few, a reminder that does not belong there, a 2 for "to", "6+" in a reminder
+    '6, 5, 5, 4, 2, 1 and your opponent rolled 6, 5, 4, 4, 3, 1, you would inflict 4D3', 'your five selections could be Reposition (2), Trip Alarm (1), Booby',
+    'from the killzone.\n\nAccurate 1: You can retain 1 Attack Die as a normal success without rolling it.', 'each operative visible 2 and within 2"', 'Inflict critical hits on _ instead of 6+.'];
   for (const e of EDITIONS) {
     for (const f of readTextFixes(e)) {
       for (const from of [f.from].flat()) {
@@ -104,7 +107,7 @@ test('texts: a pack of another source is left alone', () => {
   assert.equal(withRightTexts(pack), pack);
 });
 
-if (COUNT.kt24[0]) test('texts: a Kill Team 2024 list of operatives is read as before, but for the Death World Veteran, who is found in it now', () => {
+if (COUNT.kt24[0]) test('texts: a Kill Team 2024 list of operatives is read as before, but for the operatives whose limit is found in it now', () => {
   const [old, live] = [before('kt24'), now('kt24')] as DataPack[];
   const read = (t: Kt24Team) => [teamSize(t), t.operatives.map((o) => [o.id, typeLimit(o, t) ?? 'no limit', startingLoadout(o, t)])];
   const [was, is] = [old, live].map((p) => p.teams.map((t) => read(t as Kt24Team)));
@@ -113,6 +116,14 @@ if (COUNT.kt24[0]) test('texts: a Kill Team 2024 list of operatives is read as b
   const vet = (was[inq][1] as unknown[][]).find((o) => o[0] === 'IMP-INQ-INQ24-VET')!;
   assert.equal(vet[1], 'no limit');
   vet[1] = 1;
+  // WP-117: the Nemesis Claw's list has its last line again, and the Death Cult Assassin is called on the card what the list says
+  for (const [team, ids] of [['CHAOS-NC', ['FRM', 'GNR', 'HGNR', 'SCR', 'SKT', 'VEN']], ['IMP-SANC', ['ASS']]] as const) {
+    for (const id of ids) {
+      const o = (was[live.teams.findIndex((t) => t.id === team)][1] as unknown[][]).find((x) => x[0] === `${team}-${id}`)!;
+      assert.equal(o[1], 'no limit', id);
+      o[1] = 1;
+    }
+  }
   assert.deepEqual(is, was);
 });
 

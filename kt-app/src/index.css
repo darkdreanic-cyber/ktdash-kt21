@@ -392,6 +392,7 @@ button.kt-chip:disabled {
 	padding: 4px;
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	color-scheme: dark; /* With a mouse a long one has a scrollbar */
 	border: 1px solid #8a8a8c;
 	border-radius: 4px;
 	outline: 0;
@@ -575,6 +576,21 @@ button.form-select {
 	}
 }
 
+/* With colours of the reader's own (forced colours) the orange is gone: the line, the chosen half and the page you are on take the colour of what is chosen */
+@media screen and (forced-colors: active) {
+	.nav-tabs > .kt-line:not([hidden]), .kt-halves:is(.kt-at-1, .kt-at-2)::before {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+	.kt-halves > .btn.btn-primary {
+		forced-color-adjust: none;
+		color: HighlightText !important;
+	}
+	.kt-entry[aria-current] {
+		border-left: 4px solid Highlight;
+	}
+}
+
 /* The three lines: at every width the only way to the sections, so they are white in a clear edge, and 44px. As on Maps and About & Help */
 @media screen {
 	.navbar > .navbar-toggler {
@@ -582,6 +598,12 @@ button.form-select {
 		min-height: 44px;
 		border-color: #8a8a8c;
 		color: var(--white);
+	}
+}
+/* The smallest phones: they stay beside the editions */
+@media screen and (max-width: 340px) {
+	.navbar > .navbar-brand {
+		margin-right: 0;
 	}
 }
 
@@ -665,11 +687,29 @@ button.form-select {
 	height: 5.25rem;
 	overflow-y: auto;
 }
-/* On a phone on its side: one line and a half, so that more of the list stays in view. The rest scrolls */
+/* On a phone on its side: one line and a half, the rest scrolls. They stand beside the buttons, and the box is as high as it can be: so a whole row of the list is in view */
 @media (max-height: 500px) {
+	.kt-modal {
+		margin: 0.5rem auto;
+		max-height: calc(100% - 1rem - var(--kt-told, 0px));
+	}
 	.kt-modal .kt-foot-issues {
 		height: 2.25rem;
 	}
+}
+@media (max-height: 500px) and (min-width: 480px) {
+	.kt-modal .modal-footer:has(.kt-foot-issues) {
+		flex-wrap: nowrap;
+	}
+	.kt-modal .kt-foot-issues {
+		width: auto !important;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+/* A picture that loads late takes no room from the words beside it, or the rows would move */
+.kt-modal .modal-body img {
+	flex: none;
 }
 /* A line whose numbers grow: an unseen copy with the longest ones lies in the same place and keeps as many lines free as it needs */
 .kt-modal .kt-room {
