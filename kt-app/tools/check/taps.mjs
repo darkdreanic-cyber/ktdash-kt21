@@ -171,10 +171,14 @@ async function tapCase(page, o, getBox, { address, script, share, dy, which, pat
   const call = (fn, ...more) => page.evaluate(`(${fn})(${JSON.stringify(o)}, ${getBox}, ${more.map((a) => (typeof a === 'function' ? `${a}` : JSON.stringify(a))).join(', ')})`);
   // Twice at the least: what comes near the window may take its real height only then. Again while it was not found where it was left
   let off = 0;
+  // In front, or it draws no frame, and a page hears that it was scrolled only when it draws one
+  await page.front();
   for (let i = 0; i < 2 || (off > 2 && i < 8); i++) {
     const scrolled = await call(scrollRows, share, findRows);
     if (scrolled.no) throw Object.assign(new Error(scrolled.no), { ofPage: true });
     off = scrolled.off;
+    // Two frames: the page has then heard of it and done what it does about it, before anybody looks where it stands
+    await page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
     await quiet(page);
   }
   // Not "ofPage": another place of the same page may well hold, so the run goes on
