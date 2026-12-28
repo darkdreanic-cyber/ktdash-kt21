@@ -6,6 +6,8 @@ export default defineConfig({
   env: cloudflare.env,
   ignorePatterns: cloudflare.ignorePatterns,
   rules: {
+    // It also reports assertions the types need, as in core/migrations.ts: its own fix does not compile
+    'typescript/no-unnecessary-type-assertion': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
@@ -37,7 +39,6 @@ export default defineConfig({
     'typescript/no-misused-promises': 'off',
     'typescript/no-misused-spread': 'off',
     'typescript/no-non-null-assertion': 'off',
-    'typescript/no-unnecessary-type-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
     'typescript/no-unsafe-call': 'off',
