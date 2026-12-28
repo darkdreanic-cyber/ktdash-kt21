@@ -463,6 +463,12 @@ button.kt-chip:disabled {
 	height: 5.25rem;
 	overflow-y: auto;
 }
+/* On a phone on its side: one line and a half, so that more of the list stays in view. The rest scrolls */
+@media (max-height: 500px) {
+	.kt-modal .kt-foot-issues {
+		height: 2.25rem;
+	}
+}
 /* A line whose numbers grow: an unseen copy with the longest ones lies in the same place and keeps as many lines free as it needs */
 .kt-modal .kt-room {
 	display: grid;
