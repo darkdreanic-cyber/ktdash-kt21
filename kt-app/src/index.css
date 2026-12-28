@@ -1994,7 +1994,7 @@ button.kt-score-open {
 		font-weight: 600;
 	}
 	.kt-band .kt-wounds > .d-flex {
-		padding: 0 8px;
+		padding: 0 4px;
 	}
 	.kt-band .kt-wounds .h6 {
 		font-size: 1.25rem; /* 20px */
@@ -2079,6 +2079,7 @@ button.kt-score-open {
 	}
 	/* The name of a weapon rule is something to tap. What is tapped is larger than its words, up to 44px each way under a finger, and nothing moves for it */
 	.kt-weapons em .kt-opens {
+		position: relative; /* Above the bracket behind it, which would take 11px of its place */
 		padding: 6px 11px;
 		margin: 0 -11px;
 		color: var(--maincolor);
@@ -2201,6 +2202,11 @@ button.kt-score-open {
 	}
 	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group > .kt-icon) {
 		padding-right: 104px;
+	}
+	/* The name that folds a card: 44px, upwards, and nothing moves for it */
+	.opcard .card-title h2 > button:not(.kt-icon) {
+		margin-top: -10px;
+		padding-top: 10px;
 	}
 	/* A line with a rule to tap is 45px high, and the place of the rule fills it: the words are 24 of it, the rest is their padding */
 	.kt-weapons tr:has(.kt-opens) > td {
