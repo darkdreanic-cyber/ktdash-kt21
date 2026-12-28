@@ -28,13 +28,14 @@ export default defineConfig({
     'quality/no-chained-type-assertions': 'off',
     // A matter of taste: spreading {} and null give the same
     'quality/no-conditional-empty-object-spread': 'off',
+    // One test stands in for a table and has to pass every read on
+    'quality/no-reflect-get': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'quality/no-reflect-get': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unknown-type-aliases': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
