@@ -1215,5 +1215,282 @@
   "frame": [190, 115, 1050, 700],
   "quality": 85,
   "sha256": "9bdfc1c48a992adb99c5394129ec1359e13cda492238d4ff523b3a243b8dfca3"
+ },
+ {
+  "file": "MINIS/operatives/privateer-support-assets.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/ESS/ESS/PSA", "was": null, "wasSha256": null }
+  ],
+  "number": null,
+  "book": "Battlefleet Gothic rulebook",
+  "painter": "Dave Andrews",
+  "kind": "whole",
+  "from": { "issue": "Battlefleet Gothic rulebook", "page": 65, "picture": null },
+  "source": "candidates/magazines/operatives/privateer-support-assets.png",
+  "sourceSha256": "b4642836112e803704ad1fbc4bc92075f53fb0b9f212d2e7821868c2f9dfc7ef",
+  "quality": 90,
+  "sha256": "38b20b3bc84d899bf04d8c8035ad8bf80c7ae52ce95463c7eb083e9332376f57"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-sergeant.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/3a43-b32d-507b-c8d3", "was": "MINIS/deathwatch/watch-sergeant.jpg", "wasSha256": "4e880b7a9569729fbd56795df9dcd8bf297965376bc3fee1d888a6c8772010bf" },
+   { "edition": "kt21", "id": "IMP/SM/DW/SGT", "was": "MINIS/deathwatch/watch-sergeant.jpg", "wasSha256": "4e880b7a9569729fbd56795df9dcd8bf297965376bc3fee1d888a6c8772010bf" }
+  ],
+  "number": null,
+  "book": "White Dwarf 410",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 410", "page": 22, "picture": 5 },
+  "source": "candidates/magazines/operatives/deathwatch-sergeant.png",
+  "sourceSha256": "64c14a4cf6990ad4042d39ba5f8df664177a969913177c663507bc1ffe0443ba",
+  "quality": 90,
+  "sha256": "93252693443248c1e257057e25a20c51f7bd83d3277b2734ceeb2066448f1ecc"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-warrior.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/bdd0-e085-dacc-1f66", "was": "BOOKS/deathwatch/deathwatch-veteran.jpg", "wasSha256": "06a73580861b14b926dc1ff2760f338462049e20f2626c0c7bf0c661be4e2dcc" },
+   { "edition": "kt21", "id": "IMP/SM/DW/WAR", "was": "MINIS/deathwatch/marksman.jpg", "wasSha256": "e4c100892bd9a827bec3040bc0426b18fc552d86a98b5f9feaa83e35e1cbde4a" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 66, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-warrior.png",
+  "sourceSha256": "5802191347767e3f678a954213c03cbc22bfa4796d1082b7c82ad2510737a3b1",
+  "quality": 90,
+  "sha256": "f6a3ba542e492eaad0f9215e71346e6d95c80aa54060eeb70fa4ec83ae40dfab"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-fighter.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/SM/DW/FTR", "was": "MINIS/deathwatch/demolisher.jpg", "wasSha256": "e063ed9f3d077d51a9e3453c4b4a6971c5a5d7ea567b1197a720411e4f23670e" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 66, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-fighter.png",
+  "sourceSha256": "c26799516c5933ff8edf751f52b63fbc70e06584224a2a2cde3bcf843fe0430c",
+  "quality": 90,
+  "sha256": "c6a12266e8430f4c38c31aabbb32648a0d55e862012564adef30491462d65cf5"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-gunner.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "IMP/SM/DW/GNR", "was": "MINIS/deathwatch/gunner.jpg", "wasSha256": "545343e25aa41749f25c2b1028707823474251d067d4452e4e355ca63b7852d7" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 67, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-gunner.png",
+  "sourceSha256": "8f1680386b52a86cea7428bfc2a845bf101def0451bd0b8195725acbc8be49e0",
+  "quality": 90,
+  "sha256": "f9f77af40314942d0c6b97eb3a4bea545da0aa68fe7a1e33edf1ddf04e46ca8a"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-heavy-gunner.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/c95f-1eae-da79-71af", "was": "MINIS/deathwatch/gunner.jpg", "wasSha256": "545343e25aa41749f25c2b1028707823474251d067d4452e4e355ca63b7852d7" },
+   { "edition": "kt21", "id": "IMP/SM/DW/HGNR", "was": "MINIS/deathwatch/bombard.jpg", "wasSha256": "6212858ab31d1c59fb44f68ecfef10600fed9ff33b04fe69b3e988d8bdb432de" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 66, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-heavy-gunner.png",
+  "sourceSha256": "3a8dce27bcd6539cff51ce140e086231f0db4924badfd06d6d5b019034a9b290",
+  "quality": 90,
+  "sha256": "bcd94e69156e031913e88274aafa6cc7225e18af42d37ad9c1489ed9a6dabfd2"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-veteran-gunner.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/fe35-3207-26cd-c3ce", "was": "MINIS/deathwatch/bombard.jpg", "wasSha256": "6212858ab31d1c59fb44f68ecfef10600fed9ff33b04fe69b3e988d8bdb432de" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 66, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-veteran-gunner.png",
+  "sourceSha256": "77ae643fef595ffae56495fa0a208b4da1d05b5e666f0fadb2d4203d801447cb",
+  "quality": 90,
+  "sha256": "2411e6d70323497cb2833b3167a0f85a100b81ce1b9600c928eadf527fe9ebf7"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-company-veteran.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/50e6-375c-f7a3-2a9d", "was": "MINIS/deathwatch/aegis.jpg", "wasSha256": "59681798e8597db67d2285fe55383d2264bb730ead8cb7a2e9cfd7e85744bdc6" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 66, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-company-veteran.png",
+  "sourceSha256": "ee222060455dd3c91b2916a333fe9aae3546fdc5e2107f8e1b1487def525f1dc",
+  "quality": 90,
+  "sha256": "baa58c644b3a564272f23c7f33041d7de51d66d9bd9b80a55a15e849bd00ee8d"
+ },
+ {
+  "file": "MINIS/operatives/deathwatch-veteran-sergeant.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/e868-203a-914d-e11d", "was": "MINIS/deathwatch/blademaster.jpg", "wasSha256": "b34ee82e36f0f2408257db0ef175bef5b2b0b5f6355c73e33cec0d264428dab4" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 67, "picture": null },
+  "source": "candidates/magazines/operatives/deathwatch-veteran-sergeant.png",
+  "sourceSha256": "c18f7845ea09b0c3604589c55cce9bdcbc07434d358e3926b1fc4dc1bb0a31c5",
+  "quality": 90,
+  "sha256": "eaabbca4b5b589099cc9bc268127f6a6a2f60dae93b4902ce4218a4c84ce43a7"
+ },
+ {
+  "file": "MINIS/operatives/black-shield.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "deathwatch/7bf0-9686-9554-6193", "was": "IMP/SM/DW/HGNR.jpg", "wasSha256": "8037796ef8799acf05225fda876d739f59951376c829beca50f3694f6446387a" }
+  ],
+  "number": null,
+  "book": "Codex: Deathwatch (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Deathwatch (7th edition)", "page": 66, "picture": null },
+  "source": "candidates/magazines/operatives/black-shield.png",
+  "sourceSha256": "ed4784da63a1a3fb72f58ea699b109642570edc0783c8fcc0ccf687efc125a43",
+  "quality": 90,
+  "sha256": "349b09b2d25ec46d0e165a326b8396bb97a32e4818e56f6d9b2866919724aa28"
+ },
+ {
+  "file": "MINIS/operatives/gretchin.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "orks/92c6-fec5-4112-23bf", "was": "BOOKS/orks/gretchin.jpg", "wasSha256": "54abe8032c733fdc3363711c8dc2b4674718646b97c178f1ccaa51da0a543848" },
+   { "edition": "kt21", "id": "ORK/GSK/BOY/GRE", "was": "BOOKS/nobz-mob/knife-grot.jpg", "wasSha256": "1af77534d6b799263f7b8c60c0914a9c21ed1bbba76bf279331f09264ffa0934" }
+  ],
+  "number": null,
+  "book": "Codex: Orks (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Orks (7th edition)", "page": 140, "picture": null },
+  "source": "candidates/magazines/operatives/gretchin.png",
+  "sourceSha256": "dd5f1cc462f4999725f29983b228421521d13f1ae929cabb9632a42b75af6a1a",
+  "quality": 90,
+  "sha256": "7839e85eb8f069b8766703068df8f07d6154d89fab9daa5449644b9d0821c6ed"
+ },
+ {
+  "file": "MINIS/operatives/plaguebearer-icon-bearer.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "chaos-daemons/f894-4ee0-0fe8-c2e1", "was": "CHAOS/DAEM/PB/IB.jpg", "wasSha256": "f378a2183f00da8d8cabc3471ca5a11c30ba07cc154053096ba8c4f05cc06699" },
+   { "edition": "kt21", "id": "CHAOS/DAEM/PB/IB", "was": "BOOKS/chaos-daemons/plaguebearer.jpg", "wasSha256": "e4af32a11f5f15973dd2775a44f2f0833d870e724273bfb5cf4ab4593cdcf102" }
+  ],
+  "number": null,
+  "book": "Codex: Chaos Daemons (7th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Chaos Daemons (7th edition)", "page": 80, "picture": null },
+  "source": "candidates/magazines/operatives/plaguebearer-icon-bearer.png",
+  "sourceSha256": "74cf288f355b20ad502dadb5d0df188042706c4047f418ba7a6c2d9c691daba4",
+  "quality": 90,
+  "sha256": "0e8d13fdf09ad820eea4540ed80255bcde7a89ee6c83188509e042600a89f537"
+ },
+ {
+  "file": "MINIS/operatives/acolyte-gunner.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/BC/AH/GNR", "was": "BOOKS/genestealer-cults/acolyte-hybrid.jpg", "wasSha256": "4b3c2e529176b67e74e5b7fd69768a69d3f2b26c040a54c461fd074c699db4ca" }
+  ],
+  "number": null,
+  "book": "White Dwarf 424",
+  "painter": "Tom Winstone",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 424", "page": 97, "picture": 8 },
+  "source": "candidates/magazines/operatives/acolyte-gunner.png",
+  "sourceSha256": "bdde966d799b0ea37ea4591fc43ebd8c6d1a719aeafe4d58c4c4168df91179f7",
+  "quality": 90,
+  "sha256": "b10a51e5bfeafd6256577c668a58524cb53cb89ea6c5683db2fce951bfe2146b"
+ },
+ {
+  "file": "MINIS/operatives/metamorph-fighter.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/BC/HM/FTR", "was": "BOOKS/genestealer-cults/hybrid-metamorph.jpg", "wasSha256": "f832def2740fa33c9164567ff3ac95e34a2a84d0adb5d9a11ba79d54e39bb80b" }
+  ],
+  "number": null,
+  "book": "Codex: Genestealer Cults (10th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Genestealer Cults (10th edition)", "page": 97, "picture": null },
+  "source": "candidates/magazines/operatives/metamorph-fighter.png",
+  "sourceSha256": "93cfab95d294a7601023dd347c71eae122cc6f491d90b073773729af61f98dba",
+  "quality": 90,
+  "sha256": "2a4e06b6e41cb084cf4c7e0f01fb9ac23ad5e397382993a1a305ccbb33ea168e"
+ },
+ {
+  "file": "MINIS/operatives/metamorph-leader.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/BC/HM/LDR", "was": "BOOKS/genestealer-cults/metamorph-leader.jpg", "wasSha256": "048ada5043f55f31b7cb9cb07371269528189b9e3fa63e39d9318112c580a7fe" }
+  ],
+  "number": null,
+  "book": "Codex: Genestealer Cults (10th edition)",
+  "painter": "Tom Winstone",
+  "kind": "whole",
+  "from": { "issue": "Codex: Genestealer Cults (10th edition)", "page": 97, "picture": null },
+  "source": "candidates/magazines/operatives/metamorph-leader.png",
+  "sourceSha256": "d16aefd498e42873efd83dfefe31f22c5c70ef923e67c817e89dccda2d35b046",
+  "quality": 90,
+  "sha256": "7d0de94e16228900b9e336d833f0587ffcdaf7893cd37c968879167d68e89e99"
+ },
+ {
+  "file": "MINIS/operatives/tyranid-warrior-leader.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "TYR/HF/TW/LDR", "was": "BOOKS/tyranids/tyranid-prime.jpg", "wasSha256": "a1bb97241ed1a11bcb7e37d2b799ff4990079e17c6fa38315b13c55c997e6141" }
+  ],
+  "number": null,
+  "book": "White Dwarf 361",
+  "kind": "whole",
+  "from": { "issue": "White Dwarf 361", "page": 69, "picture": 4 },
+  "source": "candidates/magazines/operatives/tyranid-warrior-leader.png",
+  "sourceSha256": "77a015f9374695466a105177663fe175dc7b8ed8415109dcf7c431211e059da0",
+  "quality": 90,
+  "sha256": "10dd74f5421409ae53875075035936aa1baa44f9ae13907dbb671be720e4e55f",
+  "note": "Toned down to match the other Hive Fleet cards."
+ },
+ {
+  "file": "MINIS/operatives/exalted-champion.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "heretic-astartes/84a8-bc92-4068-06ac", "was": "MINIS/legionaries/chosen.jpg", "wasSha256": "2a2216616b464bd18191da2782906d8b1209b9951db4fb4c879eb94228b467fe" }
+  ],
+  "number": null,
+  "book": "Codex: Chaos Space Marines (8th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Chaos Space Marines (8th edition)", "page": 112, "picture": null },
+  "source": "candidates/magazines/operatives/exalted-champion.png",
+  "sourceSha256": "d51eacbac1d5d9605ee10d92907b205c5df919d1e67665232ecaad9a7e6f6840",
+  "quality": 90,
+  "sha256": "92ffc499f91daa17e02882ff625f2c2a9be15bfc04b5208274c749ae8bbac924"
+ },
+ {
+  "file": "MINIS/operatives/royal-warden.jpg",
+  "shows": [
+   { "edition": "kt18", "id": "necrons/eff7-c84a-1e7e-ff51", "was": "MINIS/hierotek-circle/immortal-despotek.jpg", "wasSha256": "e2c69714e82bf3dc5d6bc6f56241bc1457145f0fdf1583b41c4308ba2e06bd80" }
+  ],
+  "number": null,
+  "book": "Codex: Necrons (10th edition)",
+  "kind": "whole",
+  "from": { "issue": "Codex: Necrons (10th edition)", "page": 56, "picture": null },
+  "source": "candidates/magazines/operatives/royal-warden.png",
+  "sourceSha256": "93dce9ba1be8cb3e2e1a25791ed82d32c7c39bca994d2131c00214429b26ae17",
+  "quality": 90,
+  "sha256": "79d017ecfb2264d2053050207dba4a7cd400f290d010cdcf21cfb274bc0f0f65"
+ },
+ {
+  "file": "MINIS/operatives/immortal-leader.jpg",
+  "shows": [
+   { "edition": "kt21", "id": "NEC/TW/IMM/LDR", "was": "MINIS/hierotek-circle/immortal-despotek.jpg", "wasSha256": "e2c69714e82bf3dc5d6bc6f56241bc1457145f0fdf1583b41c4308ba2e06bd80" }
+  ],
+  "number": null,
+  "book": "Hierotek Circle",
+  "also": "MINIS/hierotek-circle/immortal-guardian.jpg",
+  "kind": "whole",
+  "from": { "issue": "Hierotek Circle", "page": 17, "picture": 16 },
+  "source": "candidates/magazines/operatives/immortal-leader.png",
+  "sourceSha256": "1871feaf0471c6d8f1479f17e2d32b9398845f365458d1a3fe6b8c9a4db7680c",
+  "quality": 90,
+  "sha256": "4ce3b0bf555f3216b024d060309196b789d7b2db502dcc4135da55b75642ca97",
+  "note": "The site's photograph on a wider ground, so that the card shows the base."
  }
 ]
