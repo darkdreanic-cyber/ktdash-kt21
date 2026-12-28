@@ -1,6 +1,6 @@
 // KTDash's My Rosters and roster pages.
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
@@ -295,7 +295,7 @@ function RosterView({ roster }: { roster: Roster }) {
         ]}
         sub={(
           <>
-            <a href={teamHref(team, roster.packId)}>{team.name}</a>{'  '}{rs.costs(roster, team).map((c) => <span key={c.key} className="text-nowrap me-2">{costText(c)}</span>)}
+            <a href={teamHref(team, roster.packId)}>{team.name}</a>{'  '}<span className="d-inline-block">{rs.costs(roster, team).map((c) => <span key={c.key} className="d-inline-block me-2">{costText(c)}</span>)}</span>
           </>
         )}
       >
@@ -510,24 +510,15 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
   const fireteamName = (id?: string) => team.fireteams?.find((f) => f.id === id)?.name;
   // What the roster page says is wrong, here too: a plus at the limit can still be tapped
   const issues = roster.operatives.length ? rs.validate(roster, team) : [];
-  // At the very end of a scrolled list the rows would drop as a warning goes: the foot keeps the room until it can give it back
-  const warnings = useRef<HTMLDivElement>(null);
-  const warningRoom = useRef(0);
-  useLayoutEffect(() => {
-    const el = warnings.current;
-    if (!el) return; // the box is not drawn yet
-    const box = el.closest('.kt-modal')!;
-    el.style.minHeight = `${warningRoom.current}px`; // first, before anything is measured: else the list has already moved
-    const spare = el.getBoundingClientRect().height - (el.firstElementChild?.getBoundingClientRect().height ?? 0);
-    if (!box.scrollTop || box.scrollHeight - box.clientHeight - box.scrollTop >= spare - 1) el.style.minHeight = '';
-    warningRoom.current = el.getBoundingClientRect().height;
-  });
+  // The longest the line under the title gets, with 0 as the widest digit: eight commanders are over a thousand points, a selection can be a half, and nobody takes a hundred of anything
+  const longest = costs.map((c) => costText(c).replace(/^[\d.]+/, { points: '0000', ops: '00.0' }[c.key] ?? '00')).join(', ');
   return (
     <Modal
-      title="Operatives" icon="users" sub={<span role="status">{costs.map(costText).join(', ')}</span>} onClose={onClose}
+      title="Operatives" icon="users" onClose={onClose}
+      sub={<div className="kt-room" data-longest={longest}><span role="status">{costs.map(costText).join(', ')}</span></div>}
       footer={<>
-        {/* In the foot, over the list: under the title they pushed the rows down under the finger */}
-        <div ref={warnings} role="status" className="kt-foot-issues w-100 m-0">{issues.length > 0 && <Issues className="px-1 pb-1" issues={issues} />}</div>
+        {/* A fixed place in the foot, there also without a warning: whatever grows here or under the title moves or covers the rows under the finger */}
+        <div role="status" className="kt-foot-issues w-100 m-0">{issues.length > 0 && <Issues className="px-1 pb-1" issues={issues} />}</div>
         {onFill && <Button onClick={onFill}><Icon name="magic" /> {roster.operatives.length ? 'Fill the Rest' : 'Fill My Team'}</Button>}
         <Button kind="primary" onClick={onClose}>Done</Button>
       </>}
