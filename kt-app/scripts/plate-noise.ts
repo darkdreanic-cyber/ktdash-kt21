@@ -50,6 +50,7 @@ const chunk = (name: string, data: Uint8Array) => {
 export function noisePicture(): string {
   const steps = noise().map((n) => Math.round(15 * Math.min(1, Math.max(0, 6 * n - 3.3))));
   const rows = Buffer.alloc(SIZE * (1 + SIZE / 2));
+  // eslint-disable-next-line oxc/bad-bitwise-operator -- two points of 4 bits share a byte
   steps.forEach((v, i) => { const [x, y] = [i % SIZE, Math.floor(i / SIZE)]; rows[y * (1 + SIZE / 2) + 1 + (x >> 1)] |= x % 2 ? v : v << 4; });
   const head = Buffer.alloc(13);
   head.writeUInt32BE(SIZE, 0);
