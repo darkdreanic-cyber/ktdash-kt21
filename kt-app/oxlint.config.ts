@@ -58,6 +58,8 @@ export default defineConfig({
     'unicorn/numeric-separators-style': 'off',
     // The code writes e
     'unicorn/catch-error-name': 'off',
+    // parseInt and Number.parseInt are the same function; isNaN is not, but nothing here hands it text
+    'unicorn/prefer-number-properties': 'off',
 
     // Off only until each is looked at, one commit per rule
     'prefer-arrow-callback': 'off',
@@ -66,7 +68,6 @@ export default defineConfig({
     'unicorn/prefer-array-flat-map': 'off',
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-import-meta-properties': 'off',
-    'unicorn/prefer-number-properties': 'off',
     'unicorn/prefer-set-has': 'off',
     'unicorn/prefer-single-call': 'off',
     'unicorn/prefer-string-raw': 'off',
