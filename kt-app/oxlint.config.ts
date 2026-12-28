@@ -30,13 +30,14 @@ export default defineConfig({
     'quality/no-conditional-empty-object-spread': 'off',
     // One test stands in for a table and has to pass every read on
     'quality/no-reflect-get': 'off',
+    // Saved data and files come in as unknown on purpose, then core/migrations.ts checks them
+    'quality/no-unknown-returns': 'off',
 
     // Off only until each is looked at, one commit per rule
     '@nkzw/no-instanceof': 'off',
     curly: 'off',
     'import/consistent-type-specifier-style': 'off',
     'prefer-arrow-callback': 'off',
-    'quality/no-unknown-returns': 'off',
     'quality/no-unknown-type-aliases': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'typescript/array-type': 'off',
