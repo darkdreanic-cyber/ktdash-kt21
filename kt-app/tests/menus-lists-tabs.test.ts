@@ -154,6 +154,16 @@ test('every box, menu and list has the rule on it, and the page hears each tap t
   assert.doesNotMatch(ui, /performance\.now/, 'no time of the page beside the rule');
 });
 
+test('the box that explains a rule has the rule on it: what lands in it, and what lands beside it once it closed, moved or changed its size', () => {
+  const box = read('../src/ui/components/RuleBook.tsx');
+  assert.match(box, /useLayoutEffect\(\(\) => \{\s*const el = box\.current;[^]*?own\.begin\(\);\s*\}, \[key, at, own\]\);/, 'its wait begins with each rule it shows');
+  assert.match(box, /<div key=\{key\} className=\{cx\('rpop kt-rpop'.* ref=\{box\} \{\.\.\.guard\(own\)\}>/, 'what lands in the box');
+  assert.match(box, /className="rpop-close" aria-label="Close" onClick=\{\(\) => \{ choice\.chosen\(\); onClose\(\);/, 'its X');
+  const page = read('../src/ui/screens/Rules.tsx');
+  assert.match(page, /const goTo = \(key: string\) => \{\s*choice\.chosen\(\);/, '"Show in the rules" and the list of sections');
+  assert.match(page, /const explain = useCallback\([^]*?\n    if \(el\.closest\('\.rpop'\)\) choice\.chosen\(\);[^]*?setExplained\(/, 'a word in the box');
+});
+
 test('a typed letter finds the entry of a menu: both kinds have their name as Base UI wants it', () => {
   assert.equal(read('../src/ui/components/ui.tsx').match(/<BaseMenu\.(?:Link)?Item key=\{i\.label\} label=\{i\.label\}/g)?.length, 2);
 });

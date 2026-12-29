@@ -129,6 +129,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
   };
   const explain = useCallback((key: string, el: HTMLElement) => {
     const { left, top, bottom } = el.getBoundingClientRect();
+    if (el.closest('.rpop')) choice.chosen(); // The next box has another size: a trembling second tap beside it does nothing on the page
     // A term in the explanation takes its place
     setExplained((x) => (x && el.closest('.rpop') ? { ...x, key } : { key, words: el, at: { left: left + scrollX, top: top + scrollY, bottom: bottom + scrollY } }));
   }, []);
