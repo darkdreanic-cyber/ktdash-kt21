@@ -27,7 +27,7 @@ node stop.mjs <pid>                            also --list, and --all to clear u
 ```
 A port you name without `--next` is the one it takes: when that is taken it stops and says so, and you name another, or use `--next`. With `--next` the port is the `port` in the answer. Use the printed `127.0.0.1` address, never `localhost` with the same number: another server may answer there.
 
-`node stop.mjs --list --scratch <label>` shows the servers of a label with their addresses; `running: false` is a server that was cut off, and its port is free. The servers that `pages.mjs`, `targets.mjs`, `update.mjs` and `phone.mjs` open for a run are not on that list. A port of your own does not replace a label of your own: `stop.mjs --all` stops everything on the label's list. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
+`node stop.mjs --list --scratch <label>` shows the servers of a label with their addresses; `running: false` is a server that was cut off, and its port is free. The servers that `pages.mjs`, `targets.mjs`, `update.mjs` and `phone.mjs` open for a run are not on that list. A port of your own does not replace a label of your own: `stop.mjs --all` stops everything on the label's list, the browsers of your own other checks too: while another one runs, stop one server by its number, `node stop.mjs <pid>`. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
 
 `targets.mjs`, `update.mjs` and `phone.mjs` take `--port <number>`: the first folder is served on it or the next free one, and in `targets.mjs` the second on the next free one after that. Without it they begin at 5743.
 
@@ -111,7 +111,7 @@ Finger size and contrast, measured on the first side (the branch) and compared w
 - Read `not measured`: a field with a picture in it (the arrow of `form-select`) stands there, its hint too. The opponent's tab of the old game screen reads itself anew every second (`js/app.js`, `setInterval($scope.refreshDashOpponent, 1000)`): the tool ends with 2 there. In a script of your own stop that one timer (a `--before` that wraps `setInterval` and starts no function whose text holds `opponentdash-tab`).
 - Two game scripts lie beside the tools and each works from one address only: `kt24-game.js` from `app/index.html#kt24/rosters`, `kt18-game.js` from `app/index.html#kt18/rules`. Each makes a roster and a running game by pressing the app's buttons.
 - The last line holds at most 25 entries of each list; all of them are in `<scratch>/out/targets/` (`--out` gives another name, not a path): `lists.json`, and every control and text in `a.json` and `b.json`.
-- A page that did not load, has no control or no text, keeps moving, or gives two different answers when measured twice in a row is an error, and the exit code is 2.
+- A page that did not load, has no control or no text, keeps moving, or gives two different answers when measured twice in a row is an error, and the exit code is 2. A box with a list of its own that scrolls is measured as `--script` left it, and so is the page behind it: that page need not be hidden. A control behind the box stands under `covered`, with the thing that covers it; a line of text behind it is counted under `textsNotMeasured`. A list that the page itself scrolls is an error when the tool finds it elsewhere than where it put it; while the tool is scrolling that list it cannot tell.
 
 ```text
 node update.mjs "<scratch>/before" "<scratch>/after" --at "app/index.html#kt24" --script fill.js
@@ -141,7 +141,7 @@ Taps the plus of a row three times at one place, measured once, as a finger does
 ```text
 npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about nine minutes, and up to seventeen on a busy PC, plus the group `taps` (fourteen to twenty), so run it in the background
 ```
-It needs Edge, so it is not part of `npm test`. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands, taps).
+It needs Edge, so it is not part of `npm test`. Every browser of the run starts with the usual limit of 120 Edge processes. Only when the architect has named another limit for that day, lower or higher, give it with `node selftest.mjs --max-edge <number>` (in this folder; with or without groups): it holds for every browser of the run, and the answer names it under `maxEdge`, and under `LOOSENED` when it is higher than usual. `noBrowser` names the checks that failed only because no browser could start: they were not checked, so run their groups again. A whole group can stand there (`the group pages ran to its end`): then the checks after that point did not run, and they are missing from the number of checks. Run it under a scratch label that nothing else uses at that time, or its last check finds the other run's browsers and fails. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, driver, update, targets, commands, taps).
 
 ## The guard for the PC
 

@@ -153,6 +153,10 @@ Switched off: `git -C "G:/Claude Code Environment/ktdash-kt21" config --unset co
 
 The setting points at the file in the main checkout: should the release that brought the check ever be taken back there, the check is off without a word.
 
+## The script's own test
+
+`kt-app/tests/publish-script.test.ts` starts the whole script many times. Cut into parts that ran side by side it failed in all of them, and alone it passed (WP-99, part 99b). When it is red on a busy PC, run it alone before you look for a fault: `node --test tests/publish-script.test.ts` in `kt-app`.
+
 ## A real Ctrl+C at a chosen moment
 
 `ctrlc/ctrlc.py` runs a program in a Windows pseudo-console and types Ctrl+C into it, as a terminal does, so it shows what the program does when somebody stops it. It waits for words in the output (`--after`, `""` for none), then `--delay` seconds, and presses `--presses` times, a second apart. `--timeout` (90 seconds unless given) ends the program, and `--cwd` is where it starts. From `ctrlc/`:
