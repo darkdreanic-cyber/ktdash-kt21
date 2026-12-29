@@ -23,7 +23,27 @@ function Kt21Stat({ printed }: { printed: string }) {
   return <>{drawn(printed, true)}{inches !== undefined && <> <small className="kt-inches">= {inches}"</small></>}</>;
 }
 
-/** Stats in rows under orange headings: two per row for KT24, three for KT18 and KT21. `wounds` replaces the wounds cell. */
+/**
+ * An operative's name, in every place that heads a card with it. On the screen it takes the largest of three sizes that keeps it to two lines
+ * on a phone (three names of the packs need a third), and no word breaks, not at its hyphen either. Only a word longer than any we publish
+ * (18 letters) may: a player typed it. Each word is a box of its own, so that the dark behind it is no wider than its letters.
+ */
+export function OpName({ name }: { name: string }) {
+  const parts = name.split(/(\s+)/);
+  const longest = Math.max(...parts.map((p) => p.length));
+  const size = name.length <= 21 && longest <= 12 ? undefined : name.length <= 23 && longest <= 14 ? 'kt-name-28' : 'kt-name-24';
+  return (
+    <span className={cx('kt-name', size)}>
+      {parts.map((p, i) => (p.trim() ? <span key={i} className={p.length > 20 ? 'kt-breaks' : 'kt-unbroken'}>{p}</span> : p))}
+    </span>
+  );
+}
+
+/**
+ * Stats, two per row for KT24, three for KT18 and KT21: so on paper. On the screen the style sheet makes one orange band of them (`.kt-band`), and
+ * KT18's last four stand in a second line. A table drawn as a grid can lose its meaning for a screen reader: hence the roles by hand.
+ * `wounds` replaces the wounds cell, which is then the widest.
+ */
 function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative; wounds?: ReactNode }) {
   const rs = ruleset(edition);
   const perRow = edition === 'kt24' ? 2 : 3;
@@ -32,14 +52,20 @@ function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative
     const printed = rs.formatStat(op as never, key);
     return edition === 'kt21' ? <Kt21Stat printed={printed} /> : glyphify(printed);
   };
+  const isWounds = (key: string) => key === 'W' || key === 'wounds';
+  const place = (key: string) => {
+    const n = rs.statColumns.findIndex((c) => c.key === key);
+    const low = edition === 'kt18' && n >= 5;
+    return cx(low && 'kt-low', (n === 0 || (low && n === 5)) && 'kt-first', !!wounds && isWounds(key) && 'kt-wounds');
+  };
   return (
-    <table className={cx('text-center w-100 h3 cinzel mb-0', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
+    <table role="table" className={cx('text-center w-100 h3 cinzel mb-0 kt-band', `kt-band-${edition}`, !!wounds && 'kt-counts', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
       {rows.map((cols) => (
-        <tbody key={cols[0].key}>
-          <tr className="orange">{cols.map((c) => <th key={c.key} scope="col" className="fw-normal p-0 text-center">{SHORT[c.key] ?? c.label}</th>)}</tr>
-          <tr>
+        <tbody key={cols[0].key} role="rowgroup">
+          <tr role="row" className="orange">{cols.map((c) => <th key={c.key} role="columnheader" scope="col" className={cx('fw-normal p-0 text-center', place(c.key))}>{SHORT[c.key] ?? c.label}</th>)}</tr>
+          <tr role="row">
             {cols.map((c) => (
-              <td key={c.key} className="p-0">{wounds && (c.key === 'W' || c.key === 'wounds') ? wounds : stat(c.key)}</td>
+              <td key={c.key} role="cell" className={cx('p-0', place(c.key))}>{wounds && isWounds(c.key) ? wounds : stat(c.key)}</td>
             ))}
           </tr>
         </tbody>
@@ -78,7 +104,7 @@ export function WeaponRules({ edition, title, rules, op, pack }: { edition: Edit
     <em>
       {' ('}
       <PopupButton
-        title={title} inline className="dottedline fst-italic"
+        title={title} inline className="dottedline fst-italic kt-opens"
         body={body.map(({ rule, text, key }) => (
           <div key={rule} className="p-1">
             <h6 className="m-0">{drawn(rule)}</h6>
@@ -109,7 +135,7 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
     return {
       cells: [p.range === null ? '-' : `${p.range}"`, p.S, String(p.AP), p.D],
       extra: <em> ({p.type})</em>,
-      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline small fst-italic dottedline">{p.abilities}</PopupButton>,
+      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline small fst-italic dottedline kt-opens">{p.abilities}</PopupButton>,
     };
   }
   if (edition === 'kt21') {
@@ -138,6 +164,9 @@ export function WeaponTable(props: {
   const shown = open && (props.folds || props.onToggle) ? props.weapons : props.weapons.filter(taken);
   const choose = open ? props.onToggle : undefined;
   if (!props.weapons.length || (!shown.length && !folds)) return null;
+  // Black and grey by turns, through all the weapons: the name of one with several settings is a line too
+  let lines = 0;
+  const shade = () => (lines++ % 2 ? 'kt-light' : 'kt-dark');
   const heads = HEADINGS[edition];
   // KTDash's four pictures. Only Kill Team 2021 has weapons of a kind of their own
   const icon = (w: Weapon<unknown>) => (w.kind === 'equipment' ? ['E', 'Equipment'] : w.kind === 'psychic' ? ['P', 'Psychic'] : w.type === 'melee' ? ['M', 'Melee'] : ['R', 'Ranged']);
@@ -152,7 +181,7 @@ export function WeaponTable(props: {
   ) : label(w));
   const cells = (l: Omit<Line, 'name'>) => l.cells.map((c, i) => <td key={i} className="text-center h5 text-nowrap">{c}</td>);
   return (
-    <table className="line-top-light w-100">
+    <table className="line-top-light w-100 kt-weapons">
       <thead>
         <tr>
           <th scope="col">
@@ -170,14 +199,14 @@ export function WeaponTable(props: {
         <tbody key={w.id} className={open && props.folds && !taken(w) ? 'kt-nottaken' : undefined}>
           {w.profiles.length === 1 ? (() => {
             const l = line(edition, w.profiles[0], w.name, op, pack);
-            return <tr><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
+            return <tr className={shade()}><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
           })() : (
             <>
-              <tr><td colSpan={heads.length + 1}>{first(w)}</td></tr>
+              <tr className={shade()}><td colSpan={heads.length + 1}>{first(w)}</td></tr>
               {w.profiles.map((profile, i) => {
                 const name = (profile as { name?: string }).name ?? w.name;
                 const l = line(edition, profile, `${w.name}: ${name}`, op, pack);
-                return <tr key={i}><td className="ps-3" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
+                return <tr key={i} className={shade()}><td className="ps-3 kt-setting-of" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
               })}
             </>
           )}
@@ -195,12 +224,12 @@ export function ruleBody(text: string, drawing?: string): ReactNode {
 function NameGrid({ title, rules, drawing }: { title: string; rules: RuleText[]; drawing?: (id: string) => string | undefined }) {
   if (!rules.length) return null;
   return (
-    <div className="p-1 line-top-light">
+    <div className="p-1 line-top-light kt-names">
       <div className="row m-0 p-0">
         <h6 className="col-6 ps-0">{title}</h6>
         {rules.map((r) => {
           const name = `${r.name || 'Rule'}${r.kind === 'action' ? ` (${r.ap ?? 1} AP)` : ''}`;
-          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
+          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} className="kt-opens" body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
         })}
       </div>
     </div>
@@ -242,13 +271,14 @@ export function OpCard(props: OpCardProps) {
   const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
   const wargear = props.selectedOptions ? equipmentFor(team, pack).filter((e) => props.selectedOptions?.includes(e.id)) : [];
   const own = op.abilities.filter((a) => a.kind !== 'rule');
+  const pictured = settings.portraits && !props.collapsed;
   return (
-    <article className="card darkcard m-0 opcard h-100">
+    <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured')}>
       <div className="card-body m-0 p-1">
-        <div className="card-title m-0 p-1">{props.heading ?? <h2 className="m-0">{op.name}</h2>}</div>
+        <div className="card-title m-0 p-1">{props.heading ?? <h2 className="m-0"><OpName name={op.name} /></h2>}</div>
         {!props.collapsed && (
           <>
-            {props.sub && <div className="p-1">{props.sub}</div>}
+            {props.sub && <div className="p-1 kt-below">{props.sub}</div>}
             {op.notes && <p className="small m-0 p-1"><Icon name="exclamation-triangle" /> {op.notes}</p>}
             <div className="row m-0 p-0">
               {settings.portraits && <div className="kt-portrait-col m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>}
@@ -261,7 +291,7 @@ export function OpCard(props: OpCardProps) {
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
             <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />
             <NameGrid title={edition === 'kt18' ? 'Wargear' : 'Equipment'} rules={wargear} />
-            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="p-1 line-top-light"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
+            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="p-1 line-top-light kt-names kt-plainly"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
             {props.children}
           </>
         )}
@@ -280,7 +310,7 @@ export function cardNames(settings: Settings, index: number, type: string, name?
 /** The grid KTDash lays its operative cards out in. */
 export function OpGrid({ children }: { children: ReactElement[] }) {
   return (
-    <div className="row p-0 m-0">
+    <div className="row p-0 m-0 kt-ops">
       {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-0">{c}</div>)}
     </div>
   );
@@ -290,7 +320,7 @@ export function OpGrid({ children }: { children: ReactElement[] }) {
 export function CardNotes({ children, filled }: { children: ReactNode; filled: boolean }) {
   const [open, setOpen] = useState(filled);
   return (
-    <div className="p-1 line-top-light">
+    <div className="p-1 line-top-light kt-cardnotes">
       <h6 className="m-0"><button type="button" className="kt-plain" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'chevron-down' : 'chevron-right'} /> Notes</button></h6>
       {open && children}
     </div>
