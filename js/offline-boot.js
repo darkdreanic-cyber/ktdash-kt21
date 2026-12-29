@@ -326,6 +326,7 @@
 		var opened = 0; // when the finger opened the list, or made the tap refused last
 		var pressed = 0; // when the finger tapped the three lines, until the list has answered
 		var inList = false;
+		var gone = { at: -Infinity, x: 0, y: 0 }; // the tap the list heard last: when and where
 		// A trembling hand, as in the app (kt-app/src/ui/steady.ts): a tap within 0.35 s does nothing and starts the time
 		// anew. The finger's time counts, not the page's, which on a slow phone hears a tap late. Bootstrap's events do
 		// not carry it: it is noted before Bootstrap hears the tap. A key that sends no click leaves the event's own
@@ -341,6 +342,19 @@
 			e.preventDefault();
 			return true;
 		}
+		// The list closes at once, and a second tap would fall on what lay under it: on Maps a double tap takes a token
+		// away. After a tap the list heard, the page hears none on that spot for 0.35 s, each refused one starting the time
+		// anew, and no double tap for 0.6 s. A tap elsewhere and a key work at once
+		function after(e) {
+			var double = e.type === 'dblclick';
+			if (e.type === 'click' && !e.detail) return; // a key
+			if (e.timeStamp - gone.at >= (double ? 600 : 350)) return;
+			if (Math.abs(e.clientX - gone.x) > 24 || Math.abs(e.clientY - gone.y) > 24) return;
+			if (!double) gone.at = Math.max(gone.at, e.timeStamp);
+			e.preventDefault();
+			e.stopPropagation();
+		}
+		['pointerdown', 'click', 'dblclick'].forEach(function (type) { window.addEventListener(type, after, true); });
 		function measure() {
 			bar.style.setProperty('--kt-bar', bar.offsetHeight + 'px');
 		}
@@ -355,6 +369,7 @@
 			var box = list.getBoundingClientRect();
 			var on = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
 			if (e.detail && on && tooSoon(e, e.timeStamp)) e.stopPropagation();
+			else if (e.detail) gone = { at: e.timeStamp, x: e.clientX, y: e.clientY };
 		}, true);
 		bar.addEventListener('hide.bs.dropdown', function (e) {
 			// A second tap on the button. A tap elsewhere comes with its clickEvent

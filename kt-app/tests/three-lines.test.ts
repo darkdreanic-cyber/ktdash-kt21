@@ -50,6 +50,9 @@ function page(classes: string) {
     getBoundingClientRect: () => ({ left: 100, right: 320, top: 50, bottom: 400 }),
   });
   const window = new EventTarget();
+  const capture: string[] = [];
+  const listen = window.addEventListener.bind(window);
+  window.addEventListener = (...all: Parameters<EventTarget['addEventListener']>) => { if (all[2] === true) capture.push(all[0]); listen(...all); };
   const noop = () => { /* not used */ };
   const document = { readyState: 'complete', activeElement: undefined as unknown, getElementById: (id: string) => (id === 'navbarNav' ? list : null), addEventListener: noop, body: {} };
   vm.runInNewContext(read('js/offline-boot.js'), {
@@ -67,7 +70,15 @@ function page(classes: string) {
   };
   // A finger's tap on the three lines, as the window hears it before Bootstrap does
   const press = () => { window.dispatchEvent(at(new Event('click'))); };
-  return { clock, bar, set, window, document, entry, focused, fire, tap, press };
+  // What the page under the list is about to hear, a finger's by default on the spot of `tap`. True when it gets there
+  const under = (type: string, more = {}) => {
+    let stopped = false;
+    const e = at(Object.assign(new Event(type, { cancelable: true }), { detail: type === 'pointerdown' ? 0 : 1, clientX: 200, clientY: 75, stopPropagation: () => { stopped = true; } }, more));
+    window.dispatchEvent(e);
+    assert.equal(stopped, e.defaultPrevented, 'a refused tap is not heard by the page');
+    return !e.defaultPrevented;
+  };
+  return { clock, bar, set, window, document, entry, focused, capture, fire, tap, press, under };
 }
 
 test('the list: a trembling second tap leaves it open, a tap on an entry closes it at once', () => {
@@ -126,6 +137,7 @@ test('the list: a key, and a tap beside it, are heard at once', () => {
   p.clock.now += 50;
   assert.equal(p.tap({ detail: 0 }), true, 'Enter on an entry');
   assert.equal(p.tap({ clientX: 20 }), true, 'left of the list');
+  assert.equal(p.tap({ clientX: 340 }), true, 'right of the list');
   assert.equal(p.tap({ clientY: 500 }), true, 'under the list');
 });
 
@@ -147,6 +159,51 @@ test('the list: the wait counts from the finger on the three lines, not from whe
   p.press(); // the second tap on the button, heard 0.2 s later
   p.clock.now += 200;
   assert.equal(p.fire('hide'), false, 'it was made 0.3 s after the first');
+});
+
+/** The list opened, and a while later a meant tap on it closed it: by default on its first entry. */
+function chosen(more = {}) {
+  const p = page('dropdown-menu');
+  p.fire('show'); p.fire('shown');
+  p.clock.now += 1000;
+  assert.equal(p.tap(more), true);
+  return p;
+}
+
+test('after the list: a trembling second tap does not reach the page, on the spot of an entry or beside the list', () => {
+  for (const at of [{}, { clientX: 20, clientY: 500 }]) {
+    const p = chosen(at);
+    assert.deepEqual([...p.capture].sort(), ['click', 'click', 'dblclick', 'pointerdown'], 'heard before the page and Bootstrap hear them');
+    p.clock.now += 100;
+    for (const type of ['pointerdown', 'click', 'dblclick']) assert.equal(p.under(type, at), false, type);
+    const near = { clientX: (at.clientX ?? 200) + 24, clientY: (at.clientY ?? 75) - 24 };
+    assert.equal(p.under('pointerdown', near), false, '24 px off both ways');
+  }
+});
+
+test('after the list: a tap elsewhere, one 0.35 s later and a key are heard', () => {
+  const p = chosen();
+  p.clock.now += 100;
+  assert.equal(p.under('pointerdown', { clientX: 225 }), true, '25 px to the side');
+  assert.equal(p.under('pointerdown', { clientY: 50 }), true, '25 px higher');
+  assert.equal(p.under('click', { detail: 0 }), true, 'a key');
+  p.clock.now += 260;
+  assert.equal(p.under('pointerdown'), true, '0.36 s after');
+  assert.equal(p.under('click'), true);
+  assert.equal(p.under('dblclick', { detail: 2 }), false, 'two taps the browser still counts as one double, 0.36 s apart');
+  p.clock.now += 250;
+  assert.equal(p.under('dblclick', { detail: 2 }), true, '0.61 s after');
+});
+
+test('after the list: of three taps 0.25 s apart on one spot the third is refused too', () => {
+  const p = chosen();
+  for (const which of ['the second', 'the third']) {
+    p.clock.now += 250;
+    assert.equal(p.under('pointerdown'), false, which);
+    assert.equal(p.under('click'), false, which);
+  }
+  p.clock.now += 360;
+  assert.equal(p.under('pointerdown'), true, 'a while after the last refused tap');
 });
 
 test('a page with the row is left alone', () => {
