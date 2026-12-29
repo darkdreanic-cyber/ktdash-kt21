@@ -1,5 +1,5 @@
 // Headless Microsoft Edge for checks: a throwaway profile in the scratch folder, signed in to nothing, and never too many at once.
-//   node edge.mjs <address> [--size 390x844] [--picture <file.png>] [--scratch <label>] [--max-edge 40] [--max-memory 75]
+//   node edge.mjs <address> [--size 390x844] [--picture <file.png>] [--scratch <label>] [--max-edge 120] [--max-memory 75]
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -7,7 +7,7 @@ import { browserProcesses, cli, end, forget, isInside, look, plain, profileOf, r
 import { isAbsolute } from 'node:path';
 
 /** When a browser may start: at most `processes` Edge processes on the PC and `memory` per cent of its memory promised. Looks again every `every` seconds, for `giveUp` seconds. */
-export const LIMITS = { processes: 40, memory: 75, every: 30, giveUp: 600 };
+export const LIMITS = { processes: 120, memory: 75, every: 30, giveUp: 600 };
 const AT_ONCE = 2;
 // The frames and workers of a page. Its offline worker is left out: the browser reports that one itself, and it belongs to no single page
 const BELOW_PAGE = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'service_worker', exclude: true }, {}] };
