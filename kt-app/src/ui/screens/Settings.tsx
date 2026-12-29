@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { db } from '../../core/db.ts';
 import { aboutMB, allPictures, PAINTING_BYTES, pictureStatus, PORTRAIT_BYTES } from '../../core/pictures.ts';
 import type { AnySetting, SettingGroup, Settings } from '../../core/settings.ts';
+import { TEXT_SIZES } from '../../core/textSize.ts';
 import { EDITION_LABEL, type DataPack, type Edition } from '../../core/types.ts';
 import { importPackFile, restoreBackup, syncBundledPacks } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
@@ -11,7 +12,7 @@ import { HOSTED, ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
-import { addOnShown, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings } from '../../store/settings.ts';
+import { addOnShown, chooseTextSize, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings, useTextSize } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
 import { Badge, Button, Checkbox, Icon, Select, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
@@ -74,6 +75,19 @@ function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting
   );
 }
 
+/** For every page of the app, and kept on this device only. */
+export function TableSize() {
+  return (
+    <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
+      <div className="d-flex flex-wrap align-items-center gap-3 pb-1">
+        <h5 className="m-0">Table Size</h5>
+        <Select hideLabel label="Table Size" className="w-auto" value={useTextSize()} options={TEXT_SIZES} onChange={chooseTextSize} />
+      </div>
+      How large the letters are. Same as Device follows the text size set on your iPhone or iPad. The older Kill Team 2021 pages keep their size.
+    </div>
+  );
+}
+
 /** The expansions of the Rules page, which has the same checkboxes. */
 function Expansions({ edition }: { edition: Edition }) {
   const { addOns } = ruleset(edition).rules;
@@ -106,6 +120,7 @@ function EditionSettings({ edition }: { edition: Edition }) {
         <h2 className="line-top-light pt-2">{g.title}</h2>
         {g.note && <p className="mx-2 mb-2 greytext">{g.note}</p>}
         <div className="row m-2">
+          {g.id === 'display' && <TableSize />}
           {own.map((d) => <Setting key={d.key} edition={edition} def={d} settings={settings} />)}
           {g.id === 'game' && <Expansions edition={edition} />}
         </div>
