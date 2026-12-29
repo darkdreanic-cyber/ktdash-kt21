@@ -5,10 +5,10 @@
 //                 [--box <expression>] [--script <file.js>] [--before <file.js>] [--size 375x812]...
 // Sizes: 375x812 and 390x844 unless given, each a touch window as a phone's (a size ending in :mouse is not). --box is the thing
 // that holds the rows (the page itself without it). --script brings the page to the state with the rows, as in targets.mjs.
-// A case is one size, one scroll place (top, middle, end: all that scrolls the rows is scrolled there at once), one height (the
-// middle of the plus, 15 px above and below it) and one row (first, middle and lowest of those whose plus lies under the point):
-// 54 cases with the two sizes. Each case opens the page anew in a storage of its own. A count is the whole number its text begins
-// with ("0 of 1" is 0).
+// A case is one size, one scroll place (top, middle, end: all that is found to scroll the rows is scrolled there at once), one
+// height (the middle of the plus, 15 px above and below it) and one row (first, middle and lowest of those whose plus lies under
+// the point): 54 cases with the two sizes. Each case opens the page anew in a storage of its own. A count is the whole number its
+// text begins with ("0 of 1" is 0).
 // Exit code: 0 every case good; 1 a tap was lost, hit a neighbour, moved the row or counted more than once; 2 something could not
 // be measured (nothing worse found), or there was an error (also beside lost taps). Takes minutes on the built app: run it in the
 // background, input closed.
@@ -49,10 +49,11 @@ function findRows(o, getBox) {
 }
 
 /**
- * Scrolls everything that scrolls the rows, all to the same share of its way: each box around any row that scrolls up and down, the
- * body included, out to a fixed box, and the page too when no fixed box stands around that row. The way runs from where the box
- * itself stops at one end to where it stops at the other (a list that begins at its foot counts upwards from 0). Answers how far the
- * furthest of them stood from that share before.
+ * Scrolls everything found to scroll the rows, all to the same share of its way: each box around any row that scrolls up and down,
+ * the body included, and the page too. Around means out through a slot and out of a shadow tree, as far as a fixed box that nothing
+ * carries along (one with no offsetParent). The way runs from where a box itself stops at one end to where it stops at the other (a
+ * list that begins at its foot counts upwards from 0). Answers how far the furthest of them stood from that share before (`off`),
+ * and whether rows lie out of view that nothing found scrolls (`away`, not looked at for share 0).
  */
 function scrollRows(o, getBox, share, find) {
   const found = find(o, getBox);
@@ -60,24 +61,46 @@ function scrollRows(o, getBox, share, find) {
   const scrollers = new Set();
   for (const row of found.rows) {
     let p = row;
-    for (; p && p !== document.documentElement; p = p.parentElement) {
+    for (; p && p !== document.documentElement; p = p.assignedSlot ?? p.parentElement ?? p.getRootNode().host) {
       const style = getComputedStyle(p);
       if (/auto|scroll/.test(style.overflowY) && p.scrollHeight > p.clientHeight + 1) scrollers.add(p);
-      if (style.position === 'fixed') break;
+      if (style.position === 'fixed' && !p.offsetParent) break;
     }
-    if (p === document.documentElement) scrollers.add(document.scrollingElement);
+    // None in a page without a doctype whose body scrolls: the body was added above then
+    if (p === document.documentElement && document.scrollingElement) scrollers.add(document.scrollingElement);
   }
   let off = 0;
+  let moving = false;
   const left = [...scrollers].map((s) => {
     const was = s.scrollTop;
     const go = (top) => { s.scrollTo({ top, behavior: 'instant' }); return s.scrollTop; };
     const low = go(-1e7);
-    const top = go(low + (go(1e7) - low) * share);
+    const high = go(1e7);
+    const top = go(low + (high - low) * share);
+    if (high - low > 1) moving = true;
     off = Math.max(off, Math.abs(top - was));
     return { s, top };
   });
   globalThis.ktLeft = left;
-  return { off };
+  // A row is out of view when what lies at the middle of its plus is no part of it
+  const out = (row) => {
+    const plus = row.querySelector(o.plus);
+    const b = plus.getBoundingClientRect();
+    return row.checkVisibility({ visibilityProperty: true }) && plus.checkVisibility({ visibilityProperty: true }) && b.width > 0 && b.height > 0
+      && !row.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+  };
+  // With nothing that moves, every place is the top once more. Else the browser is asked to bring each row out of view into view,
+  // and what was found is put back: a row that then stands elsewhere is scrolled by something that was not taken to this place
+  const away = share > 0 && found.rows.some((row) => {
+    if (!out(row)) return false;
+    if (!moving) return true;
+    const before = row.getBoundingClientRect().top;
+    const xs = left.map(({ s }) => s.scrollLeft);
+    row.querySelector(o.plus).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    left.forEach(({ s, top }, i) => s.scrollTo({ top, left: xs[i], behavior: 'instant' }));
+    return Math.abs(row.getBoundingClientRect().top - before) > 2;
+  });
+  return { off, away };
 }
 
 /** Whether everything that was scrolled still stands where it was left. */
@@ -171,18 +194,20 @@ async function tapCase(page, o, getBox, { address, script, share, dy, which, pat
   const call = (fn, ...more) => page.evaluate(`(${fn})(${JSON.stringify(o)}, ${getBox}, ${more.map((a) => (typeof a === 'function' ? `${a}` : JSON.stringify(a))).join(', ')})`);
   // Twice at the least: what comes near the window may take its real height only then. Again while it was not found where it was left
   let off = 0;
+  let away = false;
   // In front, or it draws no frame, and a page hears that it was scrolled only when it draws one
   await page.front();
   for (let i = 0; i < 2 || (off > 2 && i < 8); i++) {
     const scrolled = await call(scrollRows, share, findRows);
     if (scrolled.no) throw Object.assign(new Error(scrolled.no), { ofPage: true });
-    off = scrolled.off;
+    ({ off, away } = scrolled);
     // Two frames: the page has then heard of it and done what it does about it, before anybody looks where it stands
     await page.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
     await quiet(page);
   }
   // Not "ofPage": another place of the same page may well hold, so the run goes on
   if (off > 2 || !(await page.evaluate(`(${stayed})()`))) throw Object.assign(new Error('the page does not stay where it was scrolled to: this place was not tried'), { ofPage: false });
+  if (away) throw Object.assign(new Error('rows lie out of view and nothing was found that scrolls them: this place was not tried'), { ofPage: false });
   const chosen = await call(chooseRow, dy, which, findRows);
   if (chosen.no) throw Object.assign(new Error(chosen.no), { ofPage: !/in view/.test(chosen.no) });
   if (chosen.none) return { none: true };

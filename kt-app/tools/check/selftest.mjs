@@ -1423,7 +1423,7 @@ async function targets(folder, at) {
 
 // Rows 60 px high that touch each other, each with a plus 44 px high and a count, in a box. A tapped point lies at least 5 px inside
 // or outside a plus at every moment, and no page lets Edge hold a scrolled list still by itself. `tapped` is what a tap does besides.
-const tapPage = ({ css = '', top = '', tapped = '', built = '', rows = 30, first = '0' }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Taps</title><link rel="icon" href="data:,">
+const tapPage = ({ doctype = '<!doctype html>', css = '', top = '', tapped = '', built = '', rows = 30, first = '0' }) => `${doctype}<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Taps</title><link rel="icon" href="data:,">
 <style>* { box-sizing: border-box; margin: 0; overflow-anchor: none } body { font: 16px sans-serif } .row { display: flex; align-items: center; height: 60px; padding: 0 10px } .row output { margin-left: auto; width: 60px } .plus { width: 44px; height: 44px } ${css}</style></head><body>${top}<div id="box"><div id="list"></div></div><script>
 for (let i = 0; i < ${rows}; i++) list.insertAdjacentHTML('beforeend', '<div class="row">Row ' + i + '<output>' + (i ? '0' : '${first}') + '</output><button class="plus">+</button></div>');
 ${built}
@@ -1470,6 +1470,16 @@ async function taps(folder, at) {
     shown: { built: "list.lastElementChild.style.display = 'none';", tapped: "list.lastElementChild.style.display = 'flex'" },
     // A row that is not there before the first tap comes with it
     added: { tapped: "if (taps === 1) list.insertAdjacentHTML('beforeend', '<div class=\"row\">New<output>0</output><button class=\"plus\">+</button></div>')" },
+    // The list stands in the slot of a web component, and the box around the slot scrolls
+    slot: { css: `${FOOT} #foot.up { height: 80px }`, top: '<div id="foot"></div>', built: "const host = document.createElement('x-list'); box.before(host); host.attachShadow({ mode: 'open' }).innerHTML = '<div style=\"height:844px;overflow-y:auto\"><slot></slot></div>'; host.append(box);", tapped: "if (document.querySelector('x-list').shadowRoot.firstChild.scrollTop > 100) foot.className = 'up'" },
+    // A fixed box inside something with a transform moves with the page. The foot lies above it, though it comes first in the page
+    moved: { css: `${FOOT} #foot.up { height: 80px; z-index: 1 } #wrap { transform: translateZ(0); height: 1800px } #sheet { position: fixed; left: 0; right: 0; top: 0 }`, top: '<div id="foot"></div>', built: "const wrap = document.createElement('div'), sheet = document.createElement('div'); wrap.id = 'wrap'; sheet.id = 'sheet'; box.before(wrap); wrap.append(sheet); sheet.append(box);", tapped: "if (scrollY > 100) foot.className = 'up'" },
+    // Without a doctype, html and body as high as the window and both free to scroll: the document names no scrolling element
+    quirks: { doctype: '', css: `${FOOT} #foot.up { height: 80px } html { height: 100%; overflow-y: auto } body { height: 100%; overflow-y: auto }`, top: '<div id="foot"></div>', tapped: "if (document.body.scrollTop > 100) foot.className = 'up'" },
+    // What scrolls inside a details element is no box the tool can find, and the page has nothing to scroll
+    details: { css: 'details::details-content { height: 800px; overflow-y: auto }', built: "const details = document.createElement('details'); details.open = true; box.before(details); details.append(box);" },
+    // A box that only the page's own button moves, in a page that scrolls a little: the page can be scrolled, those rows cannot
+    locked: { css: '#box { height: 780px; overflow: hidden } #under { height: 400px }', built: "box.insertAdjacentHTML('afterend', '<button onclick=\"box.scrollBy(0, 300)\">Down</button><div id=\"under\"></div>');" },
   };
   for (const [name, more] of Object.entries(PAGES)) writeFileSync(`${site}/${name}.html`, tapPage(more));
   const server = await serve(site, 5830, { next: true });
@@ -1586,6 +1596,9 @@ async function taps(folder, at) {
       ['sideways', "document.querySelector('#box')", ['middle', 'end'], 'a box made for sideways scrolling, 3 px too low, in a page that scrolls'],
       ['two', "document.querySelector('#box')", ['middle', 'end'], 'rows in two lists, the second of which scrolls'],
       ['reverse', "document.querySelector('#box')", ['top', 'middle'], 'a list that begins at its foot'],
+      ['slot', "document.querySelector('#box')", ['middle', 'end'], 'a list in the slot of a web component that scrolls'],
+      ['moved', "document.querySelector('#box')", ['middle', 'end'], 'a fixed box inside a transformed one, which moves with the page'],
+      ['quirks', undefined, ['middle', 'end'], 'a page without a doctype, whose body scrolls'],
     ]) {
       await check(`taps.mjs scrolls all that scrolls the rows, to its real way: ${words}`, async () => {
         const r = await run(name, { box, places: PLACED });
@@ -1597,6 +1610,16 @@ async function taps(folder, at) {
       assert.deepEqual([tapsExit(r), r.cases.tried, r.cases.good, r.complete, r.errors.map((e) => e.place)], [2, 27, 9, false, ['middle', 'end']]);
       for (const e of r.errors) assert.match(e.error, /does not stay where it was scrolled to/);
     });
+    for (const [name, words] of [
+      ['details', 'the content of a details element, in a page with nothing to scroll'],
+      ['locked', 'a box that only a button moves, in a page that does scroll'],
+    ]) {
+      await check(`taps.mjs ends with 2, not good, when rows lie out of view and nothing is found that scrolls them: ${words}`, async () => {
+        const r = await run(name, { box: "document.querySelector('#box')", places: PLACED });
+        assert.deepEqual([tapsExit(r), r.cases.tried, r.cases.good, r.complete, r.errors.map((e) => e.place)], [2, 27, 9, false, ['middle', 'end']]);
+        for (const e of r.errors) assert.match(e.error, /rows lie out of view and nothing was found that scrolls them/);
+      });
+    }
     await check('taps.mjs: a row that comes with a tap, hidden before or new, is "not measured", not good', async () => {
       for (const name of ['shown', 'added']) {
         const r = await run(name, { places: PLACED });
