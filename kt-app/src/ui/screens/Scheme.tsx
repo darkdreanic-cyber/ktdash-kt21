@@ -62,7 +62,7 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
   return (
     <>
       <TitleBar
-        icon="palette" sub={placeName(scheme)}
+        icon="palette" sub={placeName(scheme)} back={{ label: 'Painting', href: routeHref({ edition, page: 'paint', id: 'saved' }) }}
         menu={[
           { icon: 'edit', label: 'Edit Name & Faction', onClick: () => setDialog({ kind: 'details' }) },
           { icon: 'print', label: 'Print Painting Guide', onClick: () => { show('guide'); setTimeout(() => print(), 300); } },

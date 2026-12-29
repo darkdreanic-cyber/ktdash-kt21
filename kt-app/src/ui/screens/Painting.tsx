@@ -250,7 +250,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
                 <Icon name="paint-brush" className="orangetext" /> There is no ready-made scheme for {here}{subfactionId === CUSTOM ? '' : ' yet'}. Build one from
                 scratch{groups.length ? ', or start from one below' : ''}.
               </p>
-              <Button kind="primary" onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>
+              <Button kind={groups.length ? 'secondary' : 'primary'} onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>
             </div>
           )}
           {all.length > 8 && (
