@@ -44,6 +44,12 @@ export function partAt(parts: readonly { left: number; bottom: number }[], line:
   return at < 0 ? parts.length - 1 : at;
 }
 
+/** How a page is being scrolled: `up`, and the `place` it is at. `turned`: where it last went up. */
+export interface Way { place: number; up: boolean; turned: number }
+/** The way on to the next place. Up it stays until it has gone down by more than `turn`: a finger that trembles sends the page down a little on its way up. */
+export const wayOn = ({ place, up, turned }: Way, next: number, turn: number): Way =>
+  next < place ? { place: next, up: true, turned: next } : { place: next, up: up && next - turned <= turn, turned };
+
 let asked: Reading | undefined;
 /** The row was tapped: the next guide that opens goes to the part the row named, if it is this one. The whole entry, because another guide
  *  may have been opened since the row was drawn: what is kept is then that one's. */

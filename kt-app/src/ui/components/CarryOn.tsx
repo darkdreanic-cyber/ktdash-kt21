@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import type { SchemeZone } from '../../core/paint.ts';
 import { choice } from '../steady.ts';
-import { askPlace, keepReading, lastRead, partAt, partNow, placeAsked, placeDone, type Reading } from '../../store/reading.ts';
+import { askPlace, keepReading, lastRead, partAt, partNow, placeAsked, placeDone, wayOn, type Reading, type Way } from '../../store/reading.ts';
 import { Guide, drawnZones } from './Paint.tsx';
 import { Icon, cx } from './ui.tsx';
 
@@ -12,6 +12,10 @@ type Zone = Omit<SchemeZone, 'id' | 'steps'> & { steps: Omit<SchemeZone['steps']
 const GAP = 8;
 /** A part is the one being read until its lower edge is this near the title. More than GAP, so that the part gone to is the one kept. */
 const LINE = 32;
+/** On the way up a page, a part is kept when the page has stood still for so long: "<- Painting" is at the top, and who goes there only passes the parts. In ms. */
+const REST = 1000;
+/** And it has turned round when it went down by more than this. A finger that goes back a little as it lets go sends the page down by up to 67 (measured). */
+const TURN = 150;
 
 /** The part to name in the row and to go to: undefined for the first one, where a guide starts anyway, and for one that is gone or empty now. */
 export function partReached<T extends { name: string; steps: readonly unknown[]; notes: string }>(last: Reading, zones: readonly T[]): T | undefined {
@@ -49,11 +53,14 @@ export function ReadGuide({ kind, id, zones, own = zones, className }: Pick<Read
     let from: number | undefined;
     let moved = false; // by the visitor
     let at = -1;
+    let way: Way = { place: place(), up: false, turned: 0 };
+    let resting: ReturnType<typeof setTimeout> | undefined;
     const goTo = () => {
       if (!shown()) return;
       const part = parts()[wanted];
       if (part) (box ?? window).scrollBy({ top: part.getBoundingClientRect().top - edge() - GAP, behavior: 'instant' });
       from = place();
+      way = { place: from, up: false, turned: from };
     };
     // Not at once: the router puts a new page at its top in the next frame, and asked for it before this
     const frame = requestAnimationFrame(() => {
@@ -66,12 +73,17 @@ export function ReadGuide({ kind, id, zones, own = zones, className }: Pick<Read
     const read = () => {
       if (!shown() || from === undefined || (!moved && Math.abs(place() - from) < GAP)) return; // the visitor has not scrolled
       moved = true;
+      way = wayOn(way, place(), TURN);
+      clearTimeout(resting);
+      if (!box && el.getBoundingClientRect().top > edge()) return; // what stands above the guide is in view: the way out, not its first part
       const next = partAt(parts().map((p) => p.getBoundingClientRect()), edge() + LINE);
-      if (next !== undefined && next !== at) keep(at = next);
+      if (next === undefined || next === at) return;
+      if (box || !way.up) keep(at = next);
+      else resting = setTimeout(() => { if (shown()) keep(at = next); }, REST);
     };
     const what = box ?? document;
     what.addEventListener('scroll', read, { passive: true });
-    return () => { cancelAnimationFrame(frame); above.disconnect(); what.removeEventListener('scroll', read); };
+    return () => { cancelAnimationFrame(frame); clearTimeout(resting); above.disconnect(); what.removeEventListener('scroll', read); };
   }, [kind, id]);
   return <div ref={root} className={className}><Guide zones={zones} /></div>;
 }

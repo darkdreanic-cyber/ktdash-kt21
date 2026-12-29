@@ -14,9 +14,11 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 
 interface Reading { kind: 'recipe' | 'scheme'; id: string; part: number; name: string }
 type Parts = { name: string }[];
-const { lastRead, keepReading, partNow, partAt, askPlace, placeAsked, placeDone } = await load<{
+interface Way { place: number; up: boolean; turned: number }
+const { lastRead, keepReading, partNow, partAt, askPlace, placeAsked, placeDone, wayOn } = await load<{
   lastRead(): Reading | undefined; keepReading(r: Reading): void; partNow(r: { part: number; name: string }, parts: Parts): number; partAt(parts: { left: number; bottom: number }[], line: number): number | undefined;
   askPlace(r: Reading): void; placeAsked(r: Pick<Reading, 'kind' | 'id'>): Reading | undefined; placeDone(): void;
+  wayOn(way: Way, next: number, turn: number): Way;
 }>('store/reading.ts');
 const { exportSettings } = await load<{ exportSettings(): object }>('store/settings.ts');
 const { PaintingScreen } = await load<{ PaintingScreen: unknown }>('ui/screens/Painting.tsx');
@@ -57,6 +59,18 @@ test('carry on: the part being read is the first that reaches below the line', (
   assert.equal(partAt(below(-40, 100, 480), 100), 2); // an edge on the line is above it
   assert.equal(partAt(below(-300, -200, 20), 100), 2);
   assert.equal(partAt([...below(-300, 700), { left: 370, bottom: 900 }], 100), undefined); // in columns nobody can say
+});
+
+test('carry on: up a page counts as up until it has clearly turned, so that a trembling finger keeps no part it only passes', () => {
+  const along = (...places: number[]) => {
+    let way: Way = { place: 1000, up: false, turned: 1000 };
+    return places.map((next) => (way = wayOn(way, next, 32)).up);
+  };
+  assert.deepEqual(along(1001, 1400), [false, false], 'down is down at once');
+  assert.deepEqual(along(999, 700, 700), [true, true, true]);
+  assert.deepEqual(along(700, 710, 732, 733, 734), [true, true, true, false, false], 'down by more than 32 from where it turned');
+  assert.deepEqual(along(700, 720, 690, 715, 722, 723), [true, true, true, true, true, false], 'up again: counted anew from there');
+  assert.deepEqual(along(700, 900, 899), [true, false, true]);
 });
 
 test('carry on: only the guide whose row was tapped goes to its part, and only once', () => {
