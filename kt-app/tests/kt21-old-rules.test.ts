@@ -390,7 +390,7 @@ const sheet = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '');
     tags, classes, [href] and states, and reads > as a space; a selector with anything else in it (:not, +, #id) is passed over. */
 function colourOf(sheets: string[], path: Tag[], medium: 'screen' | 'print', state: string): string {
   const fits = (part: string, el: Tag) => (part.match(/\[href\]|[.:]*[\w-]+/g) ?? []).every((p) => (
-    p === '[href]' ? !!el.href : p[0] === ':' ? el.tag === 'a' && (p === ':link' || p === state)
+    p === '[href]' ? !!el.href : p[0] === ':' ? el.tag === 'a' && ((p === ':link' && state !== ':visited') || p === state)
       : p[0] === '.' ? el.classes.includes(p.slice(1)) : p === el.tag));
   const reaches = (parts: string[], at: number): boolean => fits(parts[parts.length - 1], path[at])
     && (parts.length === 1 || path.slice(0, at).some((_, i) => reaches(parts.slice(0, -1), i)));
