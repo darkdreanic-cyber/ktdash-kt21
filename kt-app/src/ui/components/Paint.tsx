@@ -389,9 +389,12 @@ function besideOthers(r: (typeof RANGES)[number]): string {
 export function RangePills(props: { value: RangeChoice; onChange: (r: RangeChoice) => void; all: string }) {
   const maker = props.value ? rangesChosen(props.value)[0].brand : '';
   const open = MAKERS.find((m) => m.brand === maker && m.ranges.length > 1);
-  const chip = (value: RangeChoice, title: string, pressed: boolean, word: ReactNode) => (
-    <button key={value} type="button" className="kt-chip" aria-pressed={pressed} title={title} onClick={() => props.onChange(value)}>{word}</button>
+  // `name`: what a screen reader says in place of the button's words (M292)
+  const chip = (value: RangeChoice, title: string, pressed: boolean, word: ReactNode, name?: string) => (
+    <button key={value} type="button" className="kt-chip" aria-pressed={pressed} aria-label={name} title={title} onClick={() => props.onChange(value)}>{word}</button>
   );
+  // A range is said by its full name only where that holds the words on the button, so that voice control still finds the button by them
+  const rangeChip = (id: PaintRangeId, pressed: boolean, word: string) => chip(id, RANGE_NAMES[id], pressed, word, RANGE_NAMES[id].includes(word) ? RANGE_NAMES[id] : undefined);
   const together = (m: (typeof MAKERS)[number]) => `${m.brand}: ${m.ranges.map(besideOthers).join(', ')}`;
   return (
     <div role="group" aria-label="Paint range">
@@ -400,16 +403,16 @@ export function RangePills(props: { value: RangeChoice; onChange: (r: RangeChoic
         {MAKERS.map((m) => {
           const [r] = m.ranges;
           return m.ranges.length > 1
-            ? chip(`maker:${m.brand}`, together(m), maker === m.brand, <>{m.brand} <small className="opacity-75">{m.ranges.length}</small></>)
+            ? chip(`maker:${m.brand}`, together(m), maker === m.brand, <>{m.brand} <small className="opacity-75">{m.ranges.length}</small></>, `${m.brand}, ${m.ranges.length} ranges`)
             // A range named like its maker is written out ("Green Stuff World", not "GSW")
-            : chip(r.id, RANGE_NAMES[r.id], maker === m.brand, r.label === m.brand ? r.label : r.short);
+            : rangeChip(r.id, maker === m.brand, r.label === m.brand ? r.label : r.short);
         })}
       </div>
       {open && (
         <div className="ps-2 ms-1" style={{ borderLeft: '3px solid var(--maincolor)' }}>
           <div className="kt-chips gap-2">
             {chip(`maker:${open.brand}`, together(open), props.value === `maker:${open.brand}`, `All ${open.brand}`)}
-            {open.ranges.map((r) => chip(r.id, RANGE_NAMES[r.id], props.value === r.id, besideOthers(r)))}
+            {open.ranges.map((r) => rangeChip(r.id, props.value === r.id, besideOthers(r)))}
           </div>
         </div>
       )}

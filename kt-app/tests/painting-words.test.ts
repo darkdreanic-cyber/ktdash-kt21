@@ -65,7 +65,7 @@ function rows(value: string) {
     words: buttons(row).map(words),
     titles: buttons(row).map((b) => b.attrs.title),
     pressed: buttons(row).filter((b) => b.attrs['aria-pressed'] === 'true').map(words),
-    labelled: buttons(row).filter((b) => b.attrs['aria-label'] !== undefined).length,
+    names: buttons(row).map((b) => b.attrs['aria-label']),
   }));
 }
 const MAKER_WORDS = ['All', 'Games Workshop 2', 'AK', 'Vallejo 3', 'Army Painter', 'Pro Acryl', 'Scale75 4', 'Green Stuff World', 'Two Thin Coats', 'P3', 'Ionic', 'TTCombat', 'Inks & Oils'];
@@ -83,7 +83,6 @@ test('painting words: the row has one button for each maker, in the order of the
     'Scale75: Scalecolor, Metal & Alchemy, Instant, Fantasy & Games', 'Green Stuff World', 'Trans Atlantis Games Two Thin Coats', 'Steamforged Games P3', 'AMMO by Mig and Big Child Creatives Ionic',
     'TTCombat Washes', 'Several makers: Inks, Oils & Pigments']);
   assert.deepEqual(row.pressed, ['All']);
-  assert.equal(row.labelled, 0, 'the name a screen reader says is the word on the button');
   // The Paint Library uses this row
   assert.deepEqual(buttons(all(page('paints'), (e) => e.attrs['aria-label'] === 'Paint range')[0]).map(words), MAKER_WORDS);
   for (const text of ['AK: White', 'Vallejo MC: Ice Yellow', 'Vallejo GC: Velvet Red (Xpress)']) assert.ok(paintNamed(text), `recipes still find their paints by the short name: ${text}`);
@@ -97,7 +96,6 @@ test('painting words: a maker with several ranges opens them in a second row, "A
     assert.equal(second.titles[0], `${maker}: ${names.join(', ')}`);
     assert.deepEqual(second.pressed, [`All ${maker}`], maker);
     assert.deepEqual(row.pressed, [`${maker} ${names.length}`], maker);
-    assert.equal(second.labelled, 0);
   }
   const [row, second] = rows('vallejo-game');
   assert.deepEqual([row.pressed, second.pressed], [['Vallejo 3'], ['Game Color']], 'the maker stays chosen while one of its ranges is');
@@ -105,6 +103,19 @@ test('painting words: a maker with several ranges opens them in a second row, "A
     const drawn = rows(value);
     assert.equal(drawn.length, 1, `no second row for "${value}"`);
     assert.deepEqual(drawn[0].pressed, [pressed]);
+  }
+});
+
+test('painting words: a screen reader hears the fuller name of a maker or range, and it holds the words on the button (M292)', () => {
+  const full = (maker: string) => RANGES.filter((r) => r.brand === maker).map((r) => RANGE_NAMES[r.id]);
+  assert.deepEqual(rows('')[0].names, [undefined, 'Games Workshop, 2 ranges', 'AK Interactive 3rd Gen', 'Vallejo, 3 ranges', 'The Army Painter', 'Monument Hobbies Pro Acryl', 'Scale75, 4 ranges',
+    'Green Stuff World', 'Trans Atlantis Games Two Thin Coats', 'Steamforged Games P3', 'AMMO by Mig and Big Child Creatives Ionic', 'TTCombat Washes',
+    undefined], '"Inks & Oils" is not part of "Several makers: Inks, Oils & Pigments", so that button has none');
+  for (const maker of Object.keys(SECOND)) assert.deepEqual(rows(`maker:${maker}`)[1].names, [undefined, ...full(maker)], maker);
+  for (const value of ['', ...Object.keys(SECOND).map((maker) => `maker:${maker}`)]) {
+    for (const row of rows(value)) {
+      for (const [i, name] of row.names.entries()) if (name !== undefined) assert.ok(name.includes(row.words[i].replace(/ \d+$/, '')), `"${name}" does not hold the words "${row.words[i]}"`);
+    }
   }
 });
 
