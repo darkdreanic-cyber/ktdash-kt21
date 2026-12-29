@@ -71,10 +71,30 @@ test('"Plain Text (big)": its parts may run on, a ploy or an item stays whole, n
   const lines = read('js/local-api.js').split('\n');
   const from = lines.findIndex((l) => l.includes('if (cols === 1) {'));
   const big = lines.slice(from, lines.findIndex((l, i) => i > from && l.trim() === '}')).join('\n');
-  for (const s of ["'@media print { body { zoom: 100% !important; } .kt-part > br, .kt-op > br, .kt-list > :last-child > br:last-child { display: none; } ' +", '.kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ', '.kt-one { page-break-inside: avoid; break-inside: avoid; }', '.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5, .kt-op h6 { page-break-after: avoid; break-after: avoid; } ', '.kt-part tr, .kt-op tr { page-break-inside: avoid; break-inside: avoid; } ', '.kt-part tr:has(> th), .kt-op tr:has(> th) { page-break-after: avoid; break-after: avoid; } }']) assert.ok(big.includes(s), s);
+  // Read as rules, not as a text: another order, spacing or line break of the same rules is no fault
+  const css = [...big.matchAll(/'([^'\n]*)'/g)].map((m) => m[1]).join('');
+  assert.match(css, /^@media print \{.*\}$/, 'on paper only');
+  const says = new Map<string, string>();
+  for (const [, selectors, body] of css.slice(css.indexOf('{') + 1, -1).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const s of selectors.split(',')) for (const d of body.split(';')) {
+      const [property, value] = d.split(':').map((x) => x.trim());
+      if (value) says.set(`${s.trim()} | ${property}`, value);
+    }
+  }
+  const expect = (property: string, value: string, ...selectors: string[]) => { for (const s of selectors) assert.equal(says.get(`${s} | ${property}`), value, `${s}: ${property}`); };
+  expect('zoom', '100% !important', 'body');
+  expect('display', 'none', '.kt-part > br', '.kt-op > br', '.kt-list > :last-child > br:last-child');
+  // Both spellings: an older browser knows only the first
+  for (const inside of ['page-break-inside', 'break-inside']) {
+    expect(inside, 'auto !important', '.kt-part', '.kt-part .twocols', '.kt-half', '.kt-run');
+    expect(inside, 'avoid', '.kt-one', '.kt-part tr', '.kt-op tr');
+  }
+  for (const after of ['page-break-after', 'break-after']) {
+    expect(after, 'avoid', '.kt-part h2', '.kt-part h3', '.kt-part h4', '.kt-part h5', '.kt-op h6', '.kt-part tr:has(> th)', '.kt-op tr:has(> th)');
+  }
+  assert.equal(says.size, 32, 'no other rule for this print');
   for (const f of ['css/styles.css', 'css/offline.css', 'css/rules.css', 'printroster.html']) assert.ok(!/\.kt-(part|half|one|run|op|list)\b/.test(read(f)), `${f}: only the big print has these rules`);
   // The app's menus are called kt-list too: the two never meet, as this page has no sheet of the app and the app has no local-api.js
   assert.ok(!/\.kt-(part|half|one|run|op)\b/.test(read('kt-app/src/index.css')), 'the app has none of the other names');
   assert.ok(!page.includes('app/assets') && !read('kt-app/index.html').includes('local-api') && !read('kt-app/vite.config.ts').includes('local-api'), 'the two lists never meet');
-  assert.equal(count(read('js/local-api.js'), '.kt-part'), 9);
 });

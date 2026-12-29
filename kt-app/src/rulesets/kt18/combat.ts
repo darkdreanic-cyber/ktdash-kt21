@@ -65,11 +65,16 @@ export function weaponStrength(S: string, user: number): number | undefined {
   return /^\d+$/.test(v) ? Number(v) : undefined;
 }
 
-/** The invulnerable save these ability texts give the model itself, and whether it only counts in the Fight phase. */
-export function invulnerableSave(texts: string[]): { save: number; fightOnly: boolean; /** Lost for the battle at the first failed save (Shadowfield). */ once?: true } | undefined {
-  for (const sentence of texts.flatMap((t) => t.split(/[.\n]/))) {
+/**
+ * The invulnerable save these ability texts give the model itself, and whether it only counts in the Fight phase.
+ * `once`: it is lost for the battle at the first failed save (Shadowfield).
+ */
+export function invulnerableSave(texts: string[]): { save: number; fightOnly: boolean; once?: true } | undefined {
+  for (const text of texts) for (const sentence of text.split(/[.\n]/)) {
     const m = sentence.match(/(\d)\+\s*invulnerable save|invulnerable save of (\d)\+/i);
-    if (m) return { save: Number(m[1] ?? m[2]), fightOnly: /\bin the fight\b/i.test(sentence), ...(texts.some((t) => t.includes(sentence) && /first time this invulnerable save is failed/i.test(t)) && { once: true as const }) };
+    if (!m) continue;
+    const found = { save: Number(m[1] ?? m[2]), fightOnly: /\bin the fight\b/i.test(sentence) };
+    return /first time this invulnerable save is failed/i.test(text) ? { ...found, once: true } : found;
   }
   return undefined;
 }
