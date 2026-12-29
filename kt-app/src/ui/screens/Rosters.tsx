@@ -18,7 +18,7 @@ import { routeHref } from '../../store/route.ts';
 import { useSettings } from '../../store/settings.ts';
 import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
-import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
+import { CardNotes, OpCard, OpGrid, OpName, WeaponTable, cardNames } from '../components/Datacard.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
   Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, ask, cx, pickFiles, portraitUrl,
@@ -258,7 +258,7 @@ function RosterView({ roster }: { roster: Roster }) {
   if (!team) {
     return (
       <>
-        <TitleBar>{roster.name}</TitleBar>
+        <TitleBar back={{ label: 'My Rosters', href: routeHref({ edition, page: 'rosters' }) }}>{roster.name}</TitleBar>
         <Empty>The kill team for this roster isn't loaded. Load its data in <a href={routeHref({ edition, page: 'settings' })}>Settings</a>.</Empty>
       </>
     );
@@ -285,6 +285,7 @@ function RosterView({ roster }: { roster: Roster }) {
     <TeamPage edition={edition} teamId={roster.teamId}>
       {settings.portraits && <Backdrop portraits={[team.portrait, pack?.factions.find((f) => f.id === team.factionId)?.portrait]} />}
       <TitleBar
+        back={{ label: 'My Rosters', href: routeHref({ edition, page: 'rosters' }) }}
         menu={[
           { icon: 'far plus-square', label: 'Operatives', onClick: add },
           { icon: 'edit', label: 'Edit Name', onClick: () => setRenaming(true) },
@@ -398,7 +399,7 @@ function RosterOpCard(props: { ro: RosterOperative; index: number; team: AnyKill
       heading={(
         <div className="d-flex">
           <h2 className="m-0 flex-grow-1 text-break">
-            {title}{' '}
+            <OpName name={title} />{' '}
             <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Edit ${name}`} title="Edit Operative" onClick={props.onEdit}><span className="h6"><Icon name="edit" /></span></button>
           </h2>
           <Menu label={`More for ${name}`} items={props.menu} />

@@ -204,10 +204,17 @@ export function App() {
       <div className="footer noprint">
         <br />
         <hr />
-        <div className="container-fluid">
-          {HOSTED && <><a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a> &nbsp;&nbsp;&nbsp;</>}
-          <a href={backup}><Icon name="save" /> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-          <span className="greytext">KTDash {ruleset(route.edition).short} &middot; Unofficial {EDITION_LABEL[route.edition]} fan tool &middot; Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
+        <div className="container-fluid kt-footline">
+          <div>
+            {HOSTED && <a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a>}{' '}
+            <a href={backup}><Icon name="save" /> Backup &amp; Restore</a>
+          </div>
+          {/* Breaks only between its three parts, and on a phone no dot is left at the end of a line (but with much larger text) */}
+          <span className="greytext">
+            <span className="d-inline-block">KTDash {ruleset(route.edition).short} &middot;</span>{' '}
+            <span className="d-inline-block">Unofficial {EDITION_LABEL[route.edition]} fan tool<span className="d-none d-md-inline"> &middot;</span></span>{' '}
+            <span className="d-block d-md-inline-block">Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
+          </span>
         </div>
         <br />
       </div>
