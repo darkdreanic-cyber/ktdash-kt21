@@ -283,7 +283,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
       </PlacePicker>
       {!faction ? (
         <>
-          <p className="px-2 pt-1 pb-1 m-0 noprint">A colour scheme is the paints for a whole force. A painting guide is how one model was painted, step by step. A recipe is the steps for one part of a model.</p>
+          <p className="px-2 pt-1 pb-3 m-0 noprint">A colour scheme is the paints for a whole force. A painting guide is how one model was painted, step by step. A recipe is the steps for one part of a model.</p>
           <FactionList edition={edition} />
         </>
       ) : (

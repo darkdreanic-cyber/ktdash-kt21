@@ -403,7 +403,7 @@ export function RangePills(props: { value: RangeChoice; onChange: (r: RangeChoic
         {MAKERS.map((m) => {
           const [r] = m.ranges;
           return m.ranges.length > 1
-            ? chip(`maker:${m.brand}`, together(m), maker === m.brand, <>{m.brand} <small className="opacity-75">{m.ranges.length}</small></>, `${m.brand}, ${m.ranges.length} ranges`)
+            ? chip(`maker:${m.brand}`, together(m), maker === m.brand, <>{m.brand} <small className={maker === m.brand ? undefined : 'opacity-75'}>{m.ranges.length}</small></>, `${m.brand}, ${m.ranges.length} ranges`)
             // A range named like its maker is written out ("Green Stuff World", not "GSW")
             : rangeChip(r.id, maker === m.brand, r.label === m.brand ? r.label : r.short);
         })}
