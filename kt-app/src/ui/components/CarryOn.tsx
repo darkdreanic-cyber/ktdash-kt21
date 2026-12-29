@@ -31,6 +31,9 @@ export function ReadGuide({ kind, id, zones, own = zones, className }: Pick<Read
     const parts = () => [...el.querySelectorAll<HTMLElement>('.kt-guide > section')];
     // In a box its title stays in view, on a page the bar at the top: css/offline.css says how high
     const edge = () => box?.querySelector('.modal-header')?.getBoundingClientRect().bottom ?? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    // Another page is on its way: while its file is fetched React keeps this one, hidden, and the window gets shorter, which is a scroll too.
+    // Every part then stands at 0, and the last one would be kept
+    const shown = () => el.getClientRects().length > 0;
     const place = () => (box ? box.scrollTop : scrollY);
     const keep = (at: number) => {
       const zone = drawnZones(now.current.zones)[at];
@@ -47,6 +50,7 @@ export function ReadGuide({ kind, id, zones, own = zones, className }: Pick<Read
     let moved = false; // by the visitor
     let at = -1;
     const goTo = () => {
+      if (!shown()) return;
       const part = parts()[wanted];
       if (part) (box ?? window).scrollBy({ top: part.getBoundingClientRect().top - edge() - GAP, behavior: 'instant' });
       from = place();
@@ -60,7 +64,7 @@ export function ReadGuide({ kind, id, zones, own = zones, className }: Pick<Read
     const above = new ResizeObserver(() => { if (from !== undefined && !moved) goTo(); });
     if (wanted >= 0 && el.previousElementSibling) above.observe(el.previousElementSibling);
     const read = () => {
-      if (from === undefined || (!moved && Math.abs(place() - from) < GAP)) return; // the visitor has not scrolled
+      if (!shown() || from === undefined || (!moved && Math.abs(place() - from) < GAP)) return; // the visitor has not scrolled
       moved = true;
       const next = partAt(parts().map((p) => p.getBoundingClientRect()), edge() + LINE);
       if (next !== undefined && next !== at) keep(at = next);
