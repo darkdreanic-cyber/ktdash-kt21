@@ -6,11 +6,12 @@ import { readFileSync } from 'node:fs';
 import { all, draw, parse, words, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import { ZONES, newScheme } from '../src/core/paint.ts';
-import { PAINTS, RANGES, paintNamed } from '../src/data/paints/index.ts';
+import { PAINTS, RANGES, RANGE_NAMES, paintNamed } from '../src/data/paints/index.ts';
 import { PRESETS } from '../src/data/presets/index.ts';
 
 const { PaintingScreen, Source } = await load<{ PaintingScreen: unknown; Source: unknown }>('ui/screens/Painting.tsx');
 const { SchemeView } = await load<{ SchemeView: unknown }>('ui/screens/Scheme.tsx');
+const { RangePills, rangesChosen } = await load<{ RangePills: unknown; rangesChosen: (choice: string) => readonly { id: string }[] }>('ui/components/Paint.tsx');
 const page = (id?: string, edition = 'kt24') => parse(draw(PaintingScreen, { edition, id }));
 const buttons = (el: El) => all(el, (e) => e.tag === 'button');
 const source = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
@@ -57,14 +58,67 @@ test('painting words: the box for a new scheme says that the faction is picked f
   assert.match(source('ui/screens/Painting.tsx'), />Pick the faction from the list, or it won't be saved\.<\/p>\s*<PlacePicker stacked /);
 });
 
-test('painting words: every range in the row begins with its maker, and recipes still find their paints by the short name', () => {
-  const row = all(page('paints'), (e) => e.attrs['aria-label'] === 'Paint range')[0];
-  const names = buttons(row).map(words);
-  assert.equal(names.shift(), 'All');
-  assert.equal(names.length, RANGES.length);
-  for (const [i, r] of RANGES.entries()) assert.ok(names[i].startsWith(r.brand), `${r.id}: "${names[i]}" does not begin with ${r.brand}`);
-  assert.equal(new Set(names).size, names.length);
-  for (const text of ['AK: White', 'Vallejo MC: Ice Yellow', 'Vallejo GC: Velvet Red (Xpress)']) assert.ok(paintNamed(text), text);
+/** The row of ranges as it is drawn with `value` chosen: each row of buttons in it. */
+function rows(value: string) {
+  const drawn = parse(draw(RangePills, { value, onChange: () => {}, all: 'All' }));
+  return all(drawn, (e) => e.attrs.class?.split(' ').includes('kt-chips') === true).map((row) => ({
+    words: buttons(row).map(words),
+    titles: buttons(row).map((b) => b.attrs.title),
+    pressed: buttons(row).filter((b) => b.attrs['aria-pressed'] === 'true').map(words),
+    labelled: buttons(row).filter((b) => b.attrs['aria-label'] !== undefined).length,
+  }));
+}
+const MAKER_WORDS = ['All', 'Games Workshop 2', 'AK', 'Vallejo 3', 'Army Painter', 'Pro Acryl', 'Scale75 4', 'Green Stuff World', 'Two Thin Coats', 'P3', 'Ionic', 'TTCombat', 'Inks & Oils'];
+const SECOND = {
+  'Games Workshop': ['Citadel', 'Tone Pro'],
+  Vallejo: ['Model Color', 'Game Color', 'Air'],
+  Scale75: ['Scalecolor', 'Metal & Alchemy', 'Instant', 'Fantasy & Games'],
+};
+
+test('painting words: the row has one button for each maker, in the order of the ranges, with a number where a maker has several', () => {
+  const [row, ...more] = rows('');
+  assert.equal(more.length, 0, 'no second row before a maker is chosen');
+  assert.deepEqual(row.words, MAKER_WORDS);
+  assert.deepEqual(row.titles, ['All', 'Games Workshop: Citadel, Tone Pro', 'AK Interactive 3rd Gen', 'Vallejo: Model Color, Game Color, Air', 'The Army Painter', 'Monument Hobbies Pro Acryl',
+    'Scale75: Scalecolor, Metal & Alchemy, Instant, Fantasy & Games', 'Green Stuff World', 'Trans Atlantis Games Two Thin Coats', 'Steamforged Games P3', 'AMMO by Mig and Big Child Creatives Ionic',
+    'TTCombat Washes', 'Several makers: Inks, Oils & Pigments']);
+  assert.deepEqual(row.pressed, ['All']);
+  assert.equal(row.labelled, 0, 'the name a screen reader says is the word on the button');
+  // The Paint Library uses this row
+  assert.deepEqual(buttons(all(page('paints'), (e) => e.attrs['aria-label'] === 'Paint range')[0]).map(words), MAKER_WORDS);
+  for (const text of ['AK: White', 'Vallejo MC: Ice Yellow', 'Vallejo GC: Velvet Red (Xpress)']) assert.ok(paintNamed(text), `recipes still find their paints by the short name: ${text}`);
+});
+
+test('painting words: a maker with several ranges opens them in a second row, "All" first; any other button closes it', () => {
+  for (const [maker, names] of Object.entries(SECOND)) {
+    const [row, second] = rows(`maker:${maker}`);
+    assert.deepEqual(second.words, [`All ${maker}`, ...names], maker);
+    assert.deepEqual(second.titles.slice(1), RANGES.filter((r) => r.brand === maker).map((r) => RANGE_NAMES[r.id]), maker);
+    assert.equal(second.titles[0], `${maker}: ${names.join(', ')}`);
+    assert.deepEqual(second.pressed, [`All ${maker}`], maker);
+    assert.deepEqual(row.pressed, [`${maker} ${names.length}`], maker);
+    assert.equal(second.labelled, 0);
+  }
+  const [row, second] = rows('vallejo-game');
+  assert.deepEqual([row.pressed, second.pressed], [['Vallejo 3'], ['Game Color']], 'the maker stays chosen while one of its ranges is');
+  for (const [value, pressed] of [['', 'All'], ['ak', 'AK'], ['green-stuff-world', 'Green Stuff World']]) {
+    const drawn = rows(value);
+    assert.equal(drawn.length, 1, `no second row for "${value}"`);
+    assert.deepEqual(drawn[0].pressed, [pressed]);
+  }
+});
+
+test('painting words: a chosen maker shows the paints of all its ranges, in the Paint Library and in Similar Paints', () => {
+  const ids = (choice: string) => rangesChosen(choice).map((r) => r.id);
+  assert.deepEqual(ids('maker:Games Workshop'), ['citadel', 'tone-pro']);
+  assert.deepEqual(ids('maker:Vallejo'), ['vallejo-model', 'vallejo-game', 'vallejo-air']);
+  assert.deepEqual(ids('maker:Scale75'), ['scalecolor', 'metal-alchemy', 'instant-colours', 'fantasy-games']);
+  assert.deepEqual(ids('vallejo-air'), ['vallejo-air']);
+  assert.deepEqual(ids(''), RANGES.map((r) => r.id));
+  // What is chosen is kept in the two lists' own state, which a drawing cannot set: that both read it through rangesChosen is read in the source
+  const text = source('ui/components/Paint.tsx');
+  assert.match(text, /const ids = new Set\(rangesChosen\(range\)\.map\(/);
+  assert.match(text, /similarPaints\(paint, rangesChosen\(range\)\.flatMap\(/);
 });
 
 test('painting words: "(digital edition)" stands beside the pages of three guides, and in no stored title', () => {

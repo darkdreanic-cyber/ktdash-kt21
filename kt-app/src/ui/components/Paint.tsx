@@ -370,12 +370,49 @@ const WORDS = new Map(PAINTS.map((p) => {
 const PAGE = 150;
 const MORE = 300;
 
-function RangePills(props: { value: PaintRangeId | ''; onChange: (r: PaintRangeId | '') => void; all: string }) {
+/** What the row of ranges has chosen: all of them (''), one range, or all the ranges of one maker. */
+type RangeChoice = PaintRangeId | '' | `maker:${string}`;
+
+/** The makers in the order of their first range, each with its ranges. */
+const MAKERS = [...new Set(RANGES.map((r) => r.brand))].map((brand) => ({ brand, ranges: RANGES.filter((r) => r.brand === brand) }));
+
+export function rangesChosen(choice: RangeChoice) {
+  return choice ? RANGES.filter((r) => r.id === choice || `maker:${r.brand}` === choice) : RANGES;
+}
+
+/** A range among its maker's others: "Model Color" where the short name repeats the maker ("Vallejo MC"), else the short name. */
+function besideOthers(r: (typeof RANGES)[number]): string {
+  return r.short.startsWith(`${r.brand} `) ? r.label.slice(r.brand.length + 1) : r.short;
+}
+
+/** One button for each maker; a maker with several ranges opens them in a second row. */
+export function RangePills(props: { value: RangeChoice; onChange: (r: RangeChoice) => void; all: string }) {
+  const maker = props.value ? rangesChosen(props.value)[0].brand : '';
+  const open = MAKERS.find((m) => m.brand === maker && m.ranges.length > 1);
+  const chip = (value: RangeChoice, title: string, pressed: boolean, word: ReactNode) => (
+    <button key={value} type="button" className="kt-chip" aria-pressed={pressed} title={title} onClick={() => props.onChange(value)}>{word}</button>
+  );
+  const together = (m: (typeof MAKERS)[number]) => `${m.brand}: ${m.ranges.map(besideOthers).join(', ')}`;
   return (
-    <div className="kt-chips" role="group" aria-label="Paint range">
-      {[{ id: '' as const, name: props.all, label: props.all }, ...RANGES.map((r) => ({ id: r.id, name: RANGE_NAMES[r.id], label: r.label }))].map((r) => (
-        <button key={r.id} type="button" className="kt-chip" aria-pressed={props.value === r.id} title={r.label} onClick={() => props.onChange(r.id)}>{r.name}</button>
-      ))}
+    <div role="group" aria-label="Paint range">
+      <div className="kt-chips gap-2">
+        {chip('', props.all, !props.value, props.all)}
+        {MAKERS.map((m) => {
+          const [r] = m.ranges;
+          return m.ranges.length > 1
+            ? chip(`maker:${m.brand}`, together(m), maker === m.brand, <>{m.brand} <small className="opacity-75">{m.ranges.length}</small></>)
+            // A range named like its maker is written out ("Green Stuff World", not "GSW")
+            : chip(r.id, RANGE_NAMES[r.id], maker === m.brand, r.label === m.brand ? r.label : r.short);
+        })}
+      </div>
+      {open && (
+        <div className="ps-2 ms-1" style={{ borderLeft: '3px solid var(--maincolor)' }}>
+          <div className="kt-chips gap-2">
+            {chip(`maker:${open.brand}`, together(open), props.value === `maker:${open.brand}`, `All ${open.brand}`)}
+            {open.ranges.map((r) => chip(r.id, RANGE_NAMES[r.id], props.value === r.id, besideOthers(r)))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -383,7 +420,7 @@ function RangePills(props: { value: PaintRangeId | ''; onChange: (r: PaintRangeI
 /** All paints with search and filters. */
 export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint) => void; picked?: string[]; verb: string }) {
   const [query, setQuery] = useState('');
-  const [range, setRange] = useState<PaintRangeId | ''>('');
+  const [range, setRange] = useState<RangeChoice>('');
   const [finish, setFinish] = useState('');
   const [retired, setRetired] = useState(false);
   const [limit, setLimit] = useState(PAGE);
@@ -391,7 +428,10 @@ export function PaintBrowser({ onPick, picked = [], verb }: { onPick: (p: Paint)
   const top = useRef<HTMLDivElement>(null);
   // Type at once; on a touch screen that would only bring up the keyboard
   useEffect(() => { if (matchMedia('(pointer: fine)').matches) top.current?.querySelector('input')?.focus({ preventScroll: true }); }, []);
-  const inRange = useMemo(() => PAINTS.filter((p) => (!range || p.range === range) && (retired || !p.retired)), [range, retired]);
+  const inRange = useMemo(() => {
+    const ids = new Set(rangesChosen(range).map((r) => r.id));
+    return PAINTS.filter((p) => ids.has(p.range) && (retired || !p.retired));
+  }, [range, retired]);
   const finishes = FINISHES.filter((f) => inRange.some((p) => hasFinish(p, f.id)));
   const chosen = finishes.some((f) => f.id === finish) ? finish : '';
   const found = useMemo(
@@ -456,9 +496,9 @@ export function PaintPicker(props: { title: string; onPick: (p: Paint) => void; 
 
 /** The closest paints in the other ranges, or in one of them. With `onUse` each can be taken. */
 export function SimilarPaints({ paint, onUse }: { paint: Paint; onUse?: (p: Paint) => void }) {
-  const [range, setRange] = useState<PaintRangeId | ''>('');
+  const [range, setRange] = useState<RangeChoice>('');
   const matches = useMemo((): Match[] => {
-    if (range) return similarPaints(paint, rangeOf(range).paints);
+    if (range) return similarPaints(paint, rangesChosen(range).flatMap((r) => r.paints));
     return RANGES.filter((r) => r.id !== paint.range || paint.retired).flatMap((r) => similarPaints(paint, r.paints, 1)).sort((a, b) => Number(b.sameJob) - Number(a.sameJob) || a.distance - b.distance);
   }, [paint, range]);
   return (
