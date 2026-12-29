@@ -3670,6 +3670,7 @@ var app = angular.module("kt", ['ngSanitize'])
 			
 			$scope.updateTP = function(inc, roster) {
 				//te("dashboard", "TP", "inc", roster.rosterid, inc);
+				let back = inc == 1 ? turnBefore(roster) : null;
 				roster.TP += inc;
 				if (roster.TP < 1) {
 					roster.TP = 1;
@@ -3741,8 +3742,96 @@ var app = angular.module("kt", ['ngSanitize'])
 						text: "Turning Point " + roster.TP + ". Everyone is ready again. " + ($scope.settings["autoinccp"] == "y" ? "Your CP has been added." : "Add your CP.")
 					};
 					$scope.turnnote = note;
-					$scope.endTurnNote(note, 8000);
+					if (back) {
+						// The way back: what to put back, and all that is saved now, to see when something else changes. It stays until then
+						Object.assign(note, { back: back, left: localStorage.getItem("ktdash21.db"), since: performance.now() });
+					} else {
+						$scope.endTurnNote(note, 8000);
+					}
 				}
+			}
+
+			// What Turn up is about to change, of both sides, as it is saved: the page's copy of the opponent can be old. Yours first;
+			// the same roster on both sides counts once. Nothing when your roster is no longer saved (deleted in another tab)
+			function turnBefore(roster) {
+				let other = $scope.dashboardopponentroster;
+				let ids = [roster.rosterid].concat(other != null && other.rosterid != roster.rosterid ? other.rosterid : []);
+				let saved = ids.map((id) => KTLocal.getRoster(id));
+				return saved[0] == null ? null : saved.filter((r) => r != null).map((r) => ({
+					rosterid: r.rosterid,
+					TP: r.TP,
+					CP: r.CP,
+					ployids: r.ployids,
+					activated: r.operatives.filter((op) => op.activated).map((op) => op.rosteropid)
+				}));
+			}
+
+			// turnNoteStands()
+			// Whether the message may stand. One with a way back goes for good at the first change of anything saved, also one taken back again
+			$scope.turnNoteStands = function(note) {
+				if (note && note.back && localStorage.getItem("ktdash21.db") !== note.left) {
+					note.back = null;
+					if ($scope.turnnote === note) $scope.turnnote = null;
+					return false;
+				}
+				return !!note;
+			}
+
+			// The second tap of a shaky hand on a message that has just come: does nothing, and the time starts anew. A key has no detail
+			function tooSoon(note, e) {
+				return !!e.detail && e.timeStamp - note.since < 350;
+			}
+
+			// tapTurnNote()
+			// A tap on the message closes it. With a way back on it a tap beside the button does nothing: a near miss must not lose the turn
+			$scope.tapTurnNote = function(note, e) {
+				if (!note || !note.back) $scope.endTurnNote(note, 400);
+				else if (tooSoon(note, e)) note.since = Math.max(note.since, e.timeStamp);
+			}
+
+			// undoTurn()
+			// Puts back what Turn up changed, on both sides, and nothing else
+			$scope.undoTurn = function(note, e) {
+				if (note && note.back && tooSoon(note, e)) return; // tapTurnNote hears the same tap, and starts the time anew
+				e.stopPropagation();
+				if (!$scope.turnNoteStands(note) || !note.back) return;
+				let mine = note.back[0];
+				// Yours last, as in updateTP
+				note.back.slice().reverse().forEach((side) => {
+					side.activated.forEach((id) => $scope.commitRosterOp({ rosteropid: id, activated: 1 }));
+					$scope.commitRoster({ rosterid: side.rosterid, TP: side.TP, CP: side.CP, ployids: side.ployids });
+					[$scope.dashboardroster, $scope.dashboardopponentroster].filter((r) => r != null && r.rosterid == side.rosterid).forEach((r) => {
+						Object.assign(r, { TP: side.TP, CP: side.CP, ployids: side.ployids });
+						r.operatives.forEach((op) => { op.activated = side.activated.includes(op.rosteropid) ? 1 : 0; });
+						KTPloys.restore(r);
+					});
+				});
+				$scope.turnnote = {
+					rosterid: mine.rosterid,
+					TP: mine.TP,
+					CP: mine.CP,
+					text: "Back in Turning Point " + mine.TP + ". Ploys and Activated ticks are as they were."
+				};
+				$scope.endTurnNote($scope.turnnote, 8000);
+				if (e.detail) hushSpot(e);
+				// The button goes: who stood on it with a key or a screen reader stays with the message
+				let box = e.target && e.target.closest(".kt-dash-note");
+				if (box && box.contains(document.activeElement)) box.focus({ preventScroll: true });
+			}
+
+			// Without its button the message is lower, and an operative may lie where the button was. That spot hears no tap for 0.35 s,
+			// each refused one starting the time anew, as after the list in js/offline-boot.js. On the window: before anything else hears it
+			let hush = null;
+			function hushSpot(e) {
+				let first = !hush;
+				hush = { at: performance.now(), x: e.clientX, y: e.clientY };
+				if (first) ["pointerdown", "click"].forEach((type) => window.addEventListener(type, (tap) => {
+					if (type == "click" && !tap.detail) return; // a key
+					if (tap.timeStamp - hush.at >= 350 || Math.abs(tap.clientX - hush.x) > 24 || Math.abs(tap.clientY - hush.y) > 24) return;
+					hush.at = Math.max(hush.at, tap.timeStamp);
+					tap.preventDefault();
+					tap.stopPropagation();
+				}, true));
 			}
 
 			// Takes the message away after a while. A tap on it waits a moment too: the second tap of a shaky hand must not reach a button under it

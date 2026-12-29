@@ -8,7 +8,12 @@ import vm from 'node:vm';
 interface Op { rosteropid: string; opname: string; curW: number; activated: number; oporder: string; abilities: { title: string }[] }
 interface Ploy { ployid: string; ployname: string; active?: boolean }
 interface Roster { rosterid: string; CP: number; TP: number; VP: number; ployids: string; operatives: Op[]; killteam: { ploys: { strat: Ploy[]; tac: Ploy[] } } }
+interface Side { rosterid: string; TP: number; CP: number; ployids: string; activated: string[] }
+interface Note { rosterid: string; TP: number; CP: number; text: string; since: number; back?: Side[] | null }
+interface Tap { detail: number; timeStamp: number; clientX: number; clientY: number; preventDefault(): void; stopPropagation(): void }
 interface Scope {
+  turnnote?: Note | null; turnNoteStands(n?: Note | null): boolean; undoTurn(n: Note | null | undefined, e: Tap): void; tapTurnNote(n: Note | null | undefined, e: Tap): void;
+  updateVP(inc: number, roster: Roster): void; updateOpW(op: Op, inc: number): void; setOperativeOrder(op: Op, order: string): void;
   dashboardroster: Roster; dashboardopponentroster: Roster; dashboardopponentrosterid: string;
   initDashboard(rid: string): void; selectDashOpponent(): void; refreshDashOpponent(): void; updateTP(inc: number, roster: Roster): void;
   updateCP(inc: number, roster: Roster): void; commitRosterOp(op: Op): void; toggleStratPloy(roster: Roster, ploy: Ploy, active: boolean): void; selectDashboardRoster(roster: Roster): void; currentuser: { rosters: Roster[] }; settings: Record<string, string>;
@@ -43,6 +48,7 @@ const wait = () => new Promise((done) => setTimeout(done, 20));
 async function game(mine: [string, string], theirs: [string, string], theirPloys = '') {
   const store = new Map<string, string>();
   const noop = () => { /* nothing to do */ };
+  const heard: { type: string; fn: (tap: Tap) => void }[] = [], timers: { run: () => void; ms: number }[] = [];
   let controller: ((scope: unknown, root: unknown, http: unknown) => void) | undefined;
   const module: Record<string, unknown> = new Proxy({}, { get: (_, name) => (...a: unknown[]) => { if (name === 'controller') controller = a[1] as typeof controller; return module; } });
   const jq: unknown = Object.assign(() => ({ on: noop, modal: noop, hasClass: () => true }), {
@@ -51,7 +57,9 @@ async function game(mine: [string, string], theirs: [string, string], theirPloys
   });
   const page: Record<string, unknown> = {
     localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) },
-    console, crypto, setTimeout, clearTimeout, setInterval: noop, Promise, URL, Blob, Response, URLSearchParams, addEventListener: noop,
+    console, crypto, performance, clearTimeout, setInterval: noop, Promise, URL, Blob, Response, URLSearchParams,
+    setTimeout: (run: () => void, ms: number) => { if (ms === 400 || ms === 8000) timers.push({ run, ms }); else setTimeout(run, ms); },
+    addEventListener: (type: string, fn: (tap: Tap) => void) => { heard.push({ type, fn }); },
     location: { search: '', href: 'http://localhost/dashboard.html', pathname: '/dashboard.html' },
     document: { addEventListener: noop, body: { setAttribute: noop }, readyState: 'complete', getElementById: () => null, querySelectorAll: () => [] },
     navigator: {}, angular: { module: () => module }, $: jq, GetQS: () => null, toast: noop, te: noop,
@@ -91,6 +99,8 @@ async function game(mine: [string, string], theirs: [string, string], theirPloys
   const attr = (name: string) => box.match(new RegExp(`${name}="([^"]*)"`))![1];
   return {
     scope,
+    heard,
+    timers,
     saved: (i: number) => saved().rosters.find((r) => r.rosterid === ids[i])!,
     all: saved,
     ids,
@@ -470,3 +480,164 @@ for (const [name, change] of [
     assert.equal(g.scope.dashboardopponentroster.rosterid, want);
   });
 }
+
+// WP-132: "Undo turn", the way back of Turn plus
+const condition = html.match(/<p ng-if="([^"]*)"><span ng-bind="turnnote\.text">/)?.[1] ?? 'missing';
+/** What the message says, by the page's own condition; '' when it is not there. */
+const says = (scope: Scope): string => {
+  const holds = vm.runInThisContext(`(turnnote, dashboardroster, turnNoteStands) => !!(${condition})`) as (...a: unknown[]) => boolean;
+  return holds(scope.turnnote, scope.dashboardroster, scope.turnNoteStands) ? scope.turnnote!.text : '';
+};
+/** A finger's tap at a time of the page's clock, and what was done with it. */
+const finger = (timeStamp: number, x = 100, y = 700, detail = 1) => {
+  const did: string[] = [];
+  return { detail, timeStamp, clientX: x, clientY: y, preventDefault: () => { did.push('prevented'); }, stopPropagation: () => { did.push('stopped'); }, did };
+};
+/** The tap on "Undo turn" a second after the message came. */
+const undo = (scope: Scope, note = scope.turnnote) => { scope.undoTurn(note, finger((note?.since ?? 0) + 1000)); };
+const shownOf = (r: Roster) => [r.TP, r.CP, r.VP, r.ployids, ticked(r), cards(r), [...r.operatives].map((op) => [op.activated, op.curW, op.oporder])];
+
+for (const [name, mine] of [['the same kill team', ['IMP', 'KAS']], ['another kill team', ['AEL', 'MND']]] as [string, [string, string]][]) {
+  for (const auto of ['n', 'y']) {
+    test(`kt21 dashboard: against ${name}, Undo turn puts back all that is saved, with "Auto-Increment CP" ${auto === 'y' ? 'on' : 'off'}`, async () => {
+      const g = await middle(mine, ['IMP', 'KAS']);
+      const { scope } = g;
+      scope.settings.autoinccp = auto;
+      // Two sides that differ, his changed in another tab of the browser: the page's copy of him is old
+      g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: g.ids[1], TP: 4, CP: 9, ployids: 'REP,EP' }));
+      const before = g.all(), seen = shownOf(scope.dashboardroster);
+      scope.updateTP(1, scope.dashboardroster);
+      assert.deepEqual([g.saved(0).TP, g.saved(1).TP, g.saved(1).CP, g.saved(1).ployids], [3, 3, auto === 'y' ? 10 : 9, '']);
+      assert.equal(says(scope), `Turning Point 3. Everyone is ready again. ${auto === 'y' ? 'Your CP has been added.' : 'Add your CP.'}`);
+      assert.equal(g.timers.length, 0, 'with its button it does not leave by itself');
+      undo(scope);
+      assert.deepEqual(g.all(), before, 'every field of both rosters');
+      assert.deepEqual(shownOf(scope.dashboardroster), seen, 'your side on the page');
+      const his = scope.dashboardopponentroster;
+      assert.deepEqual([his.TP, his.CP, ticked(his), his.operatives[0].activated], [4, 9, ['EP', 'REP'], 1], 'his side on the page, at once');
+      await g.refresh();
+      assert.deepEqual([scope.dashboardopponentroster.TP, scope.dashboardopponentroster.operatives[0].activated], [4, 1]);
+      assert.equal(says(scope), 'Back in Turning Point 2. Ploys and Activated ticks are as they were.');
+      assert.deepEqual([scope.turnnote!.back, g.timers.map((t) => t.ms)], [undefined, [8000]], 'no button, and it leaves as messages do');
+      g.timers[0].run();
+      assert.equal(says(scope), '');
+    });
+  }
+}
+
+test('kt21 dashboard: Undo turn without an opponent, and with the same roster on both sides at Turning Point 5', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope } = g;
+  scope.settings.autoinccp = 'y';
+  (scope as { dashboardopponentroster: Roster | null }).dashboardopponentroster = null;
+  let before = g.all();
+  scope.updateTP(1, scope.dashboardroster);
+  undo(scope);
+  assert.deepEqual(g.all(), before);
+
+  scope.dashboardopponentrosterid = g.ids[0];
+  scope.selectDashOpponent();
+  await wait();
+  scope.dashboardroster.TP = 4;
+  scope.updateCP(1, scope.dashboardroster);
+  before = g.all();
+  scope.updateTP(1, scope.dashboardroster);
+  assert.deepEqual([scope.turnnote!.back!.length, g.saved(0).TP], [1, 5], 'one roster, once');
+  undo(scope);
+  assert.deepEqual(g.all(), before);
+  assert.deepEqual([scope.dashboardopponentroster.TP, scope.dashboardopponentroster.operatives[0].activated], [4, 1], 'the copy on the other tab too');
+});
+
+test('kt21 dashboard: the way back goes with the first change of anything saved, and does not come back', async () => {
+  type Game = Awaited<ReturnType<typeof game>>;
+  const op = (r: Roster) => r.operatives[0];
+  const changes: [string, (s: Scope, g: Game) => void][] = [
+    ['a Wound', (s) => { s.updateOpW(op(s.dashboardroster), -1); }],
+    ['a tick', (s) => { op(s.dashboardroster).activated = 1; s.commitRosterOp(op(s.dashboardroster)); }],
+    ['a tick of the opponent', (s) => { op(s.dashboardopponentroster).activated = 1; s.commitRosterOp(op(s.dashboardopponentroster)); }],
+    ['a ploy', (s) => { s.toggleStratPloy(s.dashboardroster, s.dashboardroster.killteam.ploys.strat[0], true); }],
+    ['a ploy of the opponent', (_, g) => { g.tap('EP'); }],
+    ['an order', (s) => { s.setOperativeOrder(op(s.dashboardroster), 'conceal'); }],
+    ['CP, and back again', (s) => { s.updateCP(1, s.dashboardroster); says(s); s.updateCP(-1, s.dashboardroster); }],
+    ['VP, and back again', (s) => { s.updateVP(1, s.dashboardroster); says(s); s.updateVP(-1, s.dashboardroster); }],
+    ['Turn minus', (s) => { s.updateTP(-1, s.dashboardroster); }],
+    ['a Tac Op', (_, g) => { g.local.handle('POST', 'api/rostertacop.php', JSON.stringify({ rosterid: g.ids[0], tacopid: 'X', VP1: 1 })); }],
+    ['another tab of the browser, not seen before the tap', (_, g) => { g.local.handle('POST', 'api/roster.php', JSON.stringify({ rosterid: g.ids[1], VP: 9 })); }],
+  ];
+  for (const [name, change] of changes) {
+    const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+    const { scope } = g;
+    scope.updateTP(1, scope.dashboardroster);
+    assert.notEqual(says(scope), '', name);
+    const note = scope.turnnote, up = g.all();
+    change(scope, g);
+    if (!name.startsWith('another tab')) assert.equal(says(scope), '', name);
+    const after = g.all();
+    if (!name.includes('back again')) assert.notDeepEqual(after, up, `${name} is saved`);
+    undo(scope, note);
+    assert.deepEqual(g.all(), after, `${name}: a tap that comes too late changes nothing`);
+    assert.equal(says(scope), '', name);
+  }
+});
+
+test('kt21 dashboard: a second Turn plus has a way back for itself only, and the other side hides the message', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope, ids } = g;
+  scope.updateTP(1, scope.dashboardroster);
+  const first = scope.turnnote, one = g.all();
+  scope.updateTP(1, scope.dashboardroster);
+  const two = g.all();
+  undo(scope, first);
+  assert.deepEqual(g.all(), two, 'the way back of the first press is over');
+
+  scope.selectDashboardRoster({ rosterid: ids[1] } as Roster);
+  await wait();
+  assert.equal(says(scope), '');
+  scope.selectDashboardRoster({ rosterid: ids[0] } as Roster);
+  await wait();
+  assert.match(says(scope), /^Turning Point 4\./);
+  undo(scope);
+  assert.deepEqual(g.all(), one);
+  assert.deepEqual([scope.dashboardroster.TP, scope.dashboardopponentroster.TP], [3, 3], 'the rosters read anew are the ones put back');
+});
+
+test('kt21 dashboard: Undo turn sends only the ticks, Turn, CP and ploys, yours last', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope } = g;
+  scope.updateTP(1, scope.dashboardroster);
+  const sent: object[] = [];
+  Object.assign(scope, { commitRoster: (x: object) => { sent.push(x); }, commitRosterOp: (x: object) => { sent.push(x); } });
+  undo(scope);
+  assert.deepEqual(sent.map((x) => Object.keys(x).join()), ['rosteropid,activated', 'rosterid,TP,CP,ployids', 'rosteropid,activated', 'rosterid,TP,CP,ployids']);
+  assert.equal((sent.at(-1) as Roster).rosterid, g.ids[0]);
+});
+
+test('kt21 dashboard: the second tap of a shaky hand neither presses Undo turn nor reaches what lies under it', async () => {
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  const { scope } = g;
+  const before = g.all();
+  scope.updateTP(1, scope.dashboardroster);
+  const up = g.all(), note = scope.turnnote!, came = note.since;
+  for (const ms of [-20, 50, 300, 600]) { // each refused one starts the time anew
+    const tap = finger(came + ms);
+    scope.undoTurn(note, tap);
+    assert.deepEqual([g.all(), tap.did], [up, []], `${ms} ms: refused, and the box around the button hears it`);
+    scope.tapTurnNote(note, tap);
+  }
+  scope.tapTurnNote(note, finger(came + 5000));
+  assert.deepEqual([says(scope) !== '', g.timers.length], [true, 0], 'a tap beside the button closes nothing');
+  assert.ok(!g.heard.some((h) => h.type === 'click'), 'nothing listens on the window before it is needed');
+  const press = finger(came + 5000);
+  scope.undoTurn(note, press);
+  assert.deepEqual([g.all(), press.did], [before, ['stopped']], 'the box does not hear it: it would close the new message');
+
+  // The spot where the button was
+  const ear = g.heard.find((h) => h.type === 'click')!.fn, now = performance.now();
+  const again = (ms: number, x = 100, y = 700, detail = 1) => { const tap = finger(now + ms, x, y, detail); ear(tap); return tap.did.length; };
+  assert.deepEqual([again(100, 110, 690), again(400), again(420, 100, 400), again(430, 100, 700, 0), again(760)], [2, 2, 0, 0, 0]);
+
+  // A key presses the button at once
+  scope.updateTP(1, scope.dashboardroster);
+  scope.undoTurn(scope.turnnote, finger(scope.turnnote!.since + 10, 0, 0, 0));
+  assert.deepEqual(g.all(), before);
+});

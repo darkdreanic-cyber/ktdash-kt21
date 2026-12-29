@@ -113,9 +113,13 @@
 				.kt-dash-injured:has(+ .opinfo:not(.show):not(.collapsing)) { display: none; }
 				/* An operative that is out: name, pencil and skull in a lighter grey than .greytext (5.7 to 1 on the card, not 2.8) */
 				.opcard .card-title .greytext { color: #999 !important; }
-				/* What Turn up did: over the page, so nothing on it moves. Above the bars, below the boxes. A tap on it only closes it */
+				/* What Turn up did: over the page, so nothing on it moves. Above the bars, below the boxes. With its button, a tap beside the button does nothing */
 				.kt-dash-note { position: fixed; z-index: 1030; right: 12px; bottom: 12px; left: 12px; max-width: 30rem; margin: 0 auto; }
 				.kt-dash-note > p { margin: 0; padding: 12px 16px; border: 2px solid var(--maincolor); border-radius: 4px; background: #202020; color: #fff; font: 400 1.25rem/1.4 Oswald, sans-serif; text-align: center; }
+				.kt-dash-undo { display: block; width: 100%; min-height: max(52px, 3.25rem); margin: 10px 0 0; padding: 4px 8px; border: 2px solid #fff; border-radius: 6px; background: #000; color: #fff; font: 600 1.3125rem/1.2 Oswald, sans-serif; touch-action: manipulation; }
+				.kt-dash-undo:active { background: #3a3a3a; }
+				.kt-dash-undo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+				.kt-dash-note small { display: block; margin-top: 6px; color: #a8a8a8; font-size: .9375rem; }
 			}
 			@media print {
 				.kt-dash-step { display: none; }
@@ -2758,7 +2762,7 @@
 			<!-- Toast Container -->
 			<div id="toast"></div>
 			<!-- What Turn up did. The empty box is always there: a screen reader reads out only what changes inside it -->
-			<div class="kt-dash-note ng-cloak" role="status" ng-click="endTurnNote(turnnote, 400);"><p ng-if="turnnote && turnnote.rosterid == dashboardroster.rosterid && turnnote.TP == dashboardroster.TP && turnnote.CP == dashboardroster.CP" ng-bind="turnnote.text"></p></div>
+			<div class="kt-dash-note ng-cloak" role="status" tabindex="-1" ng-click="tapTurnNote(turnnote, $event);"><p ng-if="turnNoteStands(turnnote) && turnnote.rosterid == dashboardroster.rosterid && turnnote.TP == dashboardroster.TP && turnnote.CP == dashboardroster.CP"><span ng-bind="turnnote.text"></span><button type="button" class="kt-dash-undo" ng-if="turnnote.back" ng-click="undoTurn(turnnote, $event);">Undo turn</button><small ng-if="turnnote.back">Back to Turning Point {{ turnnote.back[0].TP }} as it was</small></p></div>
 			<br/>
 		</div>
 
