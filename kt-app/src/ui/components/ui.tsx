@@ -547,7 +547,7 @@ export function RulesText({ text }: { text: string }) {
 /** KTDash's ploy and equipment entries: a line above, the name left, its cost or type right, the text below. */
 export function RuleEntry(props: { name: ReactNode; right?: ReactNode; text: string; children?: ReactNode }) {
   return (
-    <div className="mb-3">
+    <div className="mb-3 kt-ruling">
       <div className="line-top-light d-flex justify-content-between">
         <h5 className="m-0">{props.name}</h5>
         {props.right && <span className="text-end ps-2 pe-2">{props.right}</span>}

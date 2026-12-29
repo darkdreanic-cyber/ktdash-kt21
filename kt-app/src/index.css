@@ -1230,6 +1230,13 @@ button.form-select {
 		font-size: var(--type-section);
 		line-height: 1.25;
 	}
+	/* A long title on a narrow phone with large letters breaks inside the box, beside its icon */
+	.rsection-head {
+		flex-wrap: wrap;
+	}
+	.rsection-head > h2 {
+		max-width: calc(100% - 3.2rem);
+	}
 	.rsection[open] > .rsection-head {
 		border-bottom: 0;
 		border-radius: 0;
@@ -1377,6 +1384,108 @@ button.form-select {
 @media screen and (prefers-reduced-motion: reduce) {
 	.rflash {
 		animation-timing-function: step-end;
+	}
+}
+
+/* ---------- The entries of a kill team: ploys, equipment, wargear, rules and Tac Ops, on its page and in a game (WP-86b) ----------
+   A group has a white heading on a line and one box; its entries are black and grey by turns. On the screen only: paper keeps the rows,
+   the cells and the grey lines. Bootstrap's spaces (.m-0, .p-1, .mb-3 ...) stay in the markup for paper and are !important, so what
+   takes their place here is too */
+.kt-crew { /* The names under a roster */
+	text-align: justify;
+}
+@media screen {
+	.kt-rules, .kt-crew {
+		text-align: left;
+	}
+	h3:has(+ .kt-rulings) {
+		margin: 12px 12px 0 !important;
+		padding: 0 0 4px !important;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	/* The entries run down its columns, and so do the grounds */
+	.kt-rulings {
+		display: block;
+		columns: 4 26rem;
+		column-gap: 1rem;
+		column-rule: 1px solid var(--line);
+		margin: 8px !important;
+		padding: 0 !important;
+		border: 1px solid var(--white);
+	}
+	.kt-rulings > * {
+		break-inside: avoid;
+	}
+	.kt-rulings > [class*="col-"] {
+		width: auto;
+		padding: 0;
+	}
+	[class*="col-"]:has(> .kt-rulings) { /* Round the two groups of ploys */
+		padding: 0;
+	}
+	/* Over --picture the grey is never lighter than #232323: orange 4.6, --greytext 5.5 */
+	.kt-ruling {
+		margin: 0 !important;
+		border-bottom: 1px solid var(--line);
+	}
+	.kt-rulings > .kt-ruling:nth-child(odd), .kt-rulings > :nth-child(odd) > .kt-ruling {
+		background-color: var(--glass-dark);
+	}
+	.kt-rulings > .kt-ruling:nth-child(even), .kt-rulings > :nth-child(even) > .kt-ruling {
+		background-color: rgba(24, 24, 24, 0.87);
+	}
+	.kt-rulings > .kt-ruling:last-child, .kt-rulings > :last-child > .kt-ruling {
+		border-bottom: 0;
+	}
+	/* Its head: the first box, for the table of a weapon has .line-top-light too */
+	.kt-ruling > div:first-child {
+		align-items: baseline;
+		padding: 8px 12px 0;
+		border-top: 0;
+	}
+	.kt-ruling > div:first-child > h5 {
+		min-width: 0;
+		color: var(--white);
+		font-size: var(--type-entry);
+		overflow-wrap: anywhere;
+	}
+	.kt-ruling > div:first-child > span {
+		flex: none;
+		padding-right: 0 !important;
+	}
+	.kt-price {
+		display: inline-block;
+		margin: 0;
+		padding: 0 6px;
+		background-color: var(--maincolor);
+		color: var(--blacktext);
+		font-size: 1.0625rem;
+		white-space: nowrap;
+	}
+	/* The words: a full line holds about 85 letters */
+	.kt-ruling > .kt-rules {
+		max-width: calc(32rem + 24px);
+		padding: 4px 12px 8px !important;
+		font-size: var(--type-body);
+	}
+	.kt-ruling > p.small { /* What a kind of model pays for it, in Kill Team 2018 */
+		padding: 0 12px;
+	}
+	.kt-ruling > p.small:last-child {
+		padding-bottom: 8px;
+	}
+	.kt-lede { /* The words beside the picture of a faction or a kill team */
+		max-width: 32rem;
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-rulings > .kt-ruling:nth-child(odd), .kt-rulings > :nth-child(odd) > .kt-ruling {
+		background-color: var(--row-dark);
+	}
+	.kt-rulings > .kt-ruling:nth-child(even), .kt-rulings > :nth-child(even) > .kt-ruling {
+		background-color: var(--row-light);
 	}
 }
 

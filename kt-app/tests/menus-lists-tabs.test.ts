@@ -161,7 +161,7 @@ test('the box that explains a rule has the rule on it: what lands in it, and wha
   assert.match(box, /className="rpop-close" aria-label="Close" onClick=\{\(\) => \{ choice\.chosen\(\); onClose\(\);/, 'its X');
   const page = read('../src/ui/screens/Rules.tsx');
   assert.match(page, /const goTo = \(key: string\) => \{\s*choice\.chosen\(\);/, '"Show in the rules" and the list of sections');
-  assert.match(page, /const explain = useCallback\([^]*?\n    if \(el\.closest\('\.rpop'\)\) choice\.chosen\(\);[^]*?setExplained\(/, 'a word in the box');
+  assert.match(page, /const explain = useCallback\([^]*?\n    choice\.chosen\(\);[^]*?setExplained\(/, 'a word of the page or in the box');
 });
 
 test('a typed letter finds the entry of a menu: both kinds have their name as Base UI wants it', () => {
