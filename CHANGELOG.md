@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, hundred-and-fifth release:** Nothing to see: the top of every operative's card was tidied inside, so that later changes to the game screen are safer. Cards look, tap and print as before.
 - **29 December 2026, hundred-and-fourth release:** On the Kill Team 2021 game screen, Turn plus now has a way back: a large "Undo turn" button puts back the Turning Point, the added CP, the ploys in use and the Activated ticks of both sides, until something else in the game is changed. A quick second tap on Turn plus is ignored.
 - **29 December 2026, hundred-and-third release:** Nothing changes for visitors. The tools that check the site can now measure an open box as a visitor sees it.
 - **29 December 2026, hundred-and-second release:** Kill Team 2018: many models now show abilities of their datasheets and cards that were missing, several wrong rules are put right, and the dice calculator counts the Bladeguard's storm shield. The camo cloak and the Legendary Hunter abilities are always there for the models that have them, so an Eliminator, or a Captain or Librarian in Phobos Armour, saved without the cloak costs 1 point more.
