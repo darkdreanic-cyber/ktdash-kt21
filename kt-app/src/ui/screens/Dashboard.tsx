@@ -424,33 +424,23 @@ function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative
   const { title, below } = cardNames(settings, props.index, type?.name ?? op.name, op.name);
   const down = op.incapacitated;
   const hurt = badges.some((b) => /Injur|flesh/i.test(b));
-  const heading = (
+  const mark = down ? { icon: 'skull', title: badges[0] } : hurt ? { icon: 'heartbeat', title: 'Injured' } : undefined;
+  const orders = !down && (
     <>
-      <div className="d-flex align-items-start gap-2">
-        <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
-          <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> <OpName name={title} /></button>
-        </h2>
-        {hurt && !down && <span className="h2 m-0" title="Injured"><Icon name="heartbeat" /></span>}
-        {down && <span className="h2 m-0 greytext" title={badges[0]}><Icon name="skull" /></span>}
-      </div>
-      {!down && (
-        <div className="d-flex justify-content-between align-items-center gap-2 pt-1 kt-orders">
-          <label className="pointer d-flex align-items-center gap-2 py-1">
-            <input
-              type="checkbox" className="pointer" style={{ width: 22, height: 22, flexShrink: 0 }} checked={op.activated} aria-label={`${op.name}: ${edition === 'kt18' ? 'acted' : 'activated'}`}
-              onChange={() => apply((m) => toggleFlag(m, op.uid, 'activated'))}
-            />
-            {edition === 'kt18' ? 'Acted' : 'Activated'}
-          </label>
-          {op.order && (
-            <div className="btn-group" role="group" aria-label={`${op.name}: order`}>
-              {(['engage', 'conceal'] as const).map((x) => (
-                <button key={x} type="button" aria-pressed={op.order === x} className={cx('btn btn-sm', op.order === x ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => setOrder(m, op.uid, x))}>
-                  <img style={{ height: '1.1em' }} alt="" src={`${ROOT}img/icons/${x === 'engage' ? 'Engage' : 'Conceal'}White.png`} /> {x === 'engage' ? 'Engage' : 'Conceal'}
-                </button>
-              ))}
-            </div>
-          )}
+      <label className="pointer d-flex align-items-center gap-2 py-1">
+        <input
+          type="checkbox" className="pointer" style={{ width: 22, height: 22, flexShrink: 0 }} checked={op.activated} aria-label={`${op.name}: ${edition === 'kt18' ? 'acted' : 'activated'}`}
+          onChange={() => apply((m) => toggleFlag(m, op.uid, 'activated'))}
+        />
+        {edition === 'kt18' ? 'Acted' : 'Activated'}
+      </label>
+      {op.order && (
+        <div className="btn-group" role="group" aria-label={`${op.name}: order`}>
+          {(['engage', 'conceal'] as const).map((x) => (
+            <button key={x} type="button" aria-pressed={op.order === x} className={cx('btn btn-sm', op.order === x ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => setOrder(m, op.uid, x))}>
+              <img style={{ height: '1.1em' }} alt="" src={`${ROOT}img/icons/${x === 'engage' ? 'Engage' : 'Conceal'}White.png`} /> {x === 'engage' ? 'Engage' : 'Conceal'}
+            </button>
+          ))}
         </div>
       )}
     </>
@@ -491,15 +481,23 @@ function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative
   );
   if (!type) {
     return (
+      // Its type is not in the data: a plain card, without the look and the head of the others
       <article className="card darkcard h-100 p-1">
-        {heading}
+        <div className="d-flex align-items-start gap-2">
+          <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
+            <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> <OpName name={title} /></button>
+          </h2>
+          {mark && <span className={cx('h2 m-0', down && 'greytext')} title={mark.title}><Icon name={mark.icon} /></span>}
+        </div>
+        {orders && <div className="d-flex justify-content-between align-items-center gap-2 pt-1 kt-orders">{orders}</div>}
         {!folded && <><div className="h3 cinzel m-0" style={{ maxWidth: 160 }}>{wounds}</div>{status}</>}
       </article>
     );
   }
   return (
     <OpCard
-      edition={edition} op={type} team={team!} pack={pack} framed collapsed={folded} heading={heading} wounds={wounds} status={status}
+      edition={edition} op={type} team={team!} pack={pack} framed collapsed={folded} wounds={wounds} status={status}
+      head={{ name: title, tone: down ? 'down' : op.activated ? undefined : 'ready', fold: { folded, onFold: props.onFold }, mark, orders }}
       injured={belowHalfWounds(op.wounds, op.maxWounds)}
       selectedWeapons={props.taken.weaponIds} selectedOptions={props.taken.equipmentIds}
       sub={<div className="d-flex justify-content-between small"><span>{[below, props.taken.specialism].filter(Boolean).join(' · ')}</span>{down && <span>{badges[0]}</span>}</div>}

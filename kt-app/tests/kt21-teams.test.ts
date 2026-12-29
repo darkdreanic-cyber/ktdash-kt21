@@ -6,8 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { indexPictures, teamPictures } from '../src/core/pictures.ts';
-import type { AnyKillTeam, DataPack, Edition } from '../src/core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition } from '../src/core/types.ts';
+import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
 import { load } from './fixtures/browser.ts';
+import { draw } from './fixtures/draw.ts';
 
 const at = (p: string) => new URL(`../../${p}`, import.meta.url);
 const read = (p: string) => readFileSync(at(p), 'utf8');
@@ -162,7 +164,7 @@ test('kt21 teams: a borrowed edition asks the database for no kill team, and its
   assert.equal(linesWith(hooks, 'const data = borrowed ? lent : stored;').length, 2);
 });
 
-test('kt21 teams: a borrowed edition has no Edit pencil and never opens the editor that stores a datacard', () => {
+test('kt21 teams: a borrowed edition has no Edit pencil and never opens the editor that stores a datacard', async () => {
   const screens = read(FACTIONS);
   assert.equal(linesWith(screens, 'const edits = !isBorrowed(edition);').length, 1);
   const editor = linesWith(screens, '<OperativeEditor');
@@ -170,9 +172,22 @@ test('kt21 teams: a borrowed edition has no Edit pencil and never opens the edit
   assert.ok(editor[0].trim().startsWith('{edits && editing && <OperativeEditor '));
   const opens = linesWith(screens, 'setEditing(op)');
   assert.equal(opens.length, 1);
-  assert.ok(opens[0].includes('onEdit={edits ? () => setEditing(op) : undefined}'));
-  assert.equal(linesWith(screens, '{onEdit && <button type="button"').length, 1);
-  assert.equal(linesWith(screens, 'aria-label={`Edit datacard ${op.name}`}').length, 1);
+  assert.ok(opens[0].includes('head={CompendiumHeading({ edition, op, onEdit: edits ? () => setEditing(op) : undefined })}'));
+  // The pencil goes three steps, each in one place: the screen hands it over, the heading passes it on, the head draws it
+  assert.deepEqual(linesWith(screens, 'Edit datacard').map((l) => l.trim()), ["edit: onEdit && { label: `Edit datacard ${op.name}`, title: 'Edit datacard', onEdit },"]);
+  const cards = read('kt-app/src/ui/components/Datacard.tsx');
+  assert.equal(linesWith(cards, 'name="edit"').length, 1);
+  assert.equal(linesWith(cards, 'kt-ch-edit').length, 1);
+  assert.ok(linesWith(cards, 'kt-ch-edit')[0].trim().startsWith("{edit && <>{' '}<button type=\"button\""));
+  // And drawn: a 2021 card without onEdit has no pencil, with it one
+  const { OpCard } = await load<{ OpCard: unknown }>('ui/components/Datacard.tsx');
+  const { CompendiumHeading } = await load<{ CompendiumHeading(p: { edition: Edition; op: AnyOperative; onEdit?: () => void }): object }>('ui/screens/Factions.tsx');
+  const team = convertKtdash21(parseKt21Data(read('data/kt21.js'))).teams[0];
+  const op = team.operatives[0] as AnyOperative;
+  const card = (onEdit?: () => void) => draw(OpCard, { edition: 'kt21', op, team, head: CompendiumHeading({ edition: 'kt21', op, onEdit }) });
+  assert.ok(card().includes('kt-ch-name'));
+  assert.doesNotMatch(card(), /fa-edit|Edit datacard/);
+  assert.equal(card(() => {}).match(/fa-edit/g)?.length, 1);
   for (const file of [FACTIONS, HOOKS, 'kt-app/src/ui/components/Datacard.tsx']) {
     assert.doesNotMatch(body(file), /saveOverride|db\.|localStorage/, file);
   }

@@ -10,7 +10,7 @@ import { kt18OwnPrices } from '../../rulesets/kt18/index.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { OpCard, OpGrid, OpName, WeaponTable } from '../components/Datacard.tsx';
+import { OpCard, OpGrid, WeaponTable, type CardHeadProps } from '../components/Datacard.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
@@ -267,7 +267,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           )}
           <OpGrid>
             {(team.operatives as AnyOperative[]).map((op) => (
-              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} heading={<CompendiumHeading edition={edition} op={op} onEdit={edits ? () => setEditing(op) : undefined} />} />
+              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} head={CompendiumHeading({ edition, op, onEdit: edits ? () => setEditing(op) : undefined })} />
             ))}
           </OpGrid>
         </>
@@ -291,18 +291,14 @@ export function Composition({ team }: { team: AnyKillTeam }) {
   );
 }
 
-/** The name of a datacard on a kill team page, and under it what the pack says besides. Kill Team 2021 gets the name only: its old page shows no more, and nobody has checked its 43 "max" numbers. */
-export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; op: AnyOperative; onEdit?: () => void }) {
+/** The head of a datacard on a kill team page: its name, and under it what the pack says besides. Kill Team 2021 gets the name only: its old page shows no more, and nobody has checked its 43 "max" numbers. */
+export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; op: AnyOperative; onEdit?: () => void }): CardHeadProps {
   const facts = edition === 'kt21' ? '' : [op.max === 0 ? 'Not bought with points' : op.cost !== undefined && `${op.cost} pts`, op.max && `max ${op.max}`, op.baseSize && `${op.baseSize}mm base`].filter(Boolean).join(' · ');
-  return (
-    <>
-      <h2 className="m-0">
-        <OpName name={op.name} />{onEdit && ' '}
-        {onEdit && <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Edit datacard ${op.name}`} title="Edit datacard" onClick={onEdit}><span className="h6"><Icon name="edit" /></span></button>}
-      </h2>
-      {(facts || op.needsReview) && <div className="small">{facts} {op.needsReview && <Badge tone="warn" title="Read from card images by OCR">Check vs card</Badge>}</div>}
-    </>
-  );
+  return {
+    name: op.name,
+    edit: onEdit && { label: `Edit datacard ${op.name}`, title: 'Edit datacard', onEdit },
+    note: (facts || op.needsReview) && <>{facts} {op.needsReview && <Badge tone="warn" title="Read from card images by OCR">Check vs card</Badge>}</>,
+  };
 }
 
 /** Entries in one box, down its columns on the screen and in rows on paper. */

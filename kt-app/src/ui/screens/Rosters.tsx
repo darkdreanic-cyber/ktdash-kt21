@@ -18,7 +18,7 @@ import { routeHref } from '../../store/route.ts';
 import { useSettings } from '../../store/settings.ts';
 import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
-import { CardNotes, OpCard, OpGrid, OpName, WeaponTable, cardNames } from '../components/Datacard.tsx';
+import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
   Badge, Button, CardImage, Checkbox, DraftTextarea, Empty, Icon, Loading, Menu, Modal, PopupButton, Select, TextInput, TitleBar, ask, cx, pickFiles, portraitUrl,
@@ -396,15 +396,7 @@ function RosterOpCard(props: { ro: RosterOperative; index: number; team: AnyKill
   return (
     <OpCard
       edition={edition} op={type} team={team} pack={pack} framed selectedWeapons={ro.weaponIds} selectedOptions={ro.equipmentIds} onWeapon={props.onWeapon}
-      heading={(
-        <div className="d-flex">
-          <h2 className="m-0 flex-grow-1 text-break">
-            <OpName name={title} />{' '}
-            <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Edit ${name}`} title="Edit Operative" onClick={props.onEdit}><span className="h6"><Icon name="edit" /></span></button>
-          </h2>
-          <Menu label={`More for ${name}`} items={props.menu} />
-        </div>
-      )}
+      head={{ name: title, edit: { label: `Edit ${name}`, title: 'Edit Operative', onEdit: props.onEdit }, menu: { label: `More for ${name}`, items: props.menu } }}
       sub={(
         <div className="d-flex justify-content-between">
           <span>{below}</span>
@@ -548,7 +540,7 @@ function AddOperative({ team, pack, roster, onClose, onAdd, onRemove, onFill }: 
       {!list.length && <Empty>No operatives match “{q}”.</Empty>}
       {reading && (
         <Modal title={reading.name} onClose={() => setReading(null)}>
-          <OpCard edition={roster.edition} op={reading} team={team} pack={pack} heading={<span />} />
+          <OpCard edition={roster.edition} op={reading} team={team} pack={pack} head="none" />
         </Modal>
       )}
     </Modal>

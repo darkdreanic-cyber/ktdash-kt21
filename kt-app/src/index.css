@@ -2438,37 +2438,36 @@ button.kt-score-open {
 
 	/* The head. The picture stands at the top right, the words lie over it on a layer of their own that lets taps through. ::before is as high as the
 	   picture (its width times 140/152) and keeps that room free in every row that lies beside it; the words fill it from below, or make it higher */
-	.opcard .card-title {
+	.kt-ch {
 		position: relative;
 		z-index: 1;
 		display: grid;
 		grid-template: 1fr auto auto / minmax(0, 1fr);
-		padding: 0 !important;
 		pointer-events: none;
 	}
-	.opcard .card-title :is(button, label, input, [title]), .opcard .kt-orders {
+	.kt-ch :is(button, label, input, [title]), .kt-ch-orders {
 		pointer-events: auto;
 	}
-	.kt-pictured .card-title::before {
+	.kt-pictured .kt-ch::before {
 		content: '';
 		grid-area: 1 / 1 / 4 / 2;
 		padding-top: min(48.8158%, 239.47px);
 	}
-	.kt-pictured .card-title:has(> .kt-orders)::before {
+	.kt-pictured .kt-ch-with-orders::before {
 		grid-row-end: 3;
 	}
-	.opcard .card-title > :first-child {
+	.kt-ch-row {
 		grid-area: 2 / 1;
 		padding: 12px;
 	}
-	.opcard .card-title > :nth-child(2) {
+	.kt-ch-note, .kt-ch-orders {
 		grid-area: 3 / 1;
 	}
-	.opcard .card-title > .kt-orders {
-		padding: 8px 12px !important;
+	.kt-ch-orders {
+		padding: 8px 12px;
 	}
 	/* The box of an operative names him in its title: the picture alone, and without one no head at all */
-	.opcard:not(.kt-pictured) .card-title:has(> span:empty:only-child) {
+	.opcard:not(.kt-pictured) .kt-ch-none {
 		display: none;
 	}
 	.opcard > .card-body > .row {
@@ -2494,13 +2493,12 @@ button.kt-score-open {
 	}
 
 	/* The name */
-	.opcard .card-title h2 {
+	.kt-ch-name {
 		font-size: 1rem;
 		line-height: 1;
-		word-break: normal !important; /* .text-break on two of the headings would break a published word */
-		overflow-wrap: normal !important;
+		overflow-wrap: normal; /* Bootstrap's .card would break a published word */
 	}
-	.opcard .card-title h2.greytext {
+	.kt-ch .greytext {
 		color: var(--greytext); /* --grey needs a ground no lighter than #181818 */
 	}
 	.opcard .kt-name {
@@ -2529,24 +2527,21 @@ button.kt-score-open {
 		overflow-wrap: anywhere;
 	}
 	/* In a game the name folds the card, behind an arrow */
-	.opcard .card-title h2 > button:not(.kt-icon) {
+	.kt-ch-fold {
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
 		min-width: min-content;
 	}
-	.opcard .card-title h2 .h6 {
-		margin: 0;
-	}
 	/* Beside a picture the words keep to the left, and only a word that needs it runs on over the miniature */
-	.kt-pictured .card-title h2 > .kt-name {
+	.kt-pictured .kt-ch-name > .kt-name {
 		max-width: 62%;
 	}
-	.kt-pictured .card-title h2 > button:not(.kt-icon) {
+	.kt-pictured .kt-ch-fold {
 		max-width: calc(62% + 1.5rem); /* The arrow besides */
 	}
 	/* Base size, points and "max" */
-	.opcard .card-title > .small {
+	.kt-ch-note {
 		position: relative;
 		justify-self: start;
 		max-width: 75%;
@@ -2554,11 +2549,11 @@ button.kt-score-open {
 		color: #cfcfcf;
 		font-size: var(--type-note);
 	}
-	.opcard .card-title > h2:has(+ .small) {
+	.kt-ch-with-note .kt-ch-row {
 		padding-bottom: 4px;
 	}
 	/* The dark behind the words, under them and nowhere else: the letters stay white over white armour */
-	.kt-pictured .card-title :is(.kt-name > span, .small)::before {
+	.kt-pictured .kt-ch :is(.kt-name > span, .kt-ch-note)::before {
 		content: '';
 		position: absolute;
 		inset: -1px; /* The seam to the shadow, half a point of light, lies outside the letters */
@@ -2568,32 +2563,30 @@ button.kt-score-open {
 	}
 
 	/* What stands beside the name: the pencil, the dots, and in a game the heart or the skull, at the top right */
-	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group:has(> .kt-icon) {
+	.kt-ch-edit, .kt-ch-menu {
 		position: absolute;
 		top: 12px;
 		right: 12px;
 	}
-	.opcard .card-title h2:has(+ .btn-group > .kt-icon) > .kt-icon {
+	.kt-ch-with-menu .kt-ch-edit {
 		right: 52px;
 	}
-	.opcard:not(.kt-pictured) .card-title h2:has(> .kt-icon) {
+	.opcard:not(.kt-pictured) .kt-ch-with-edit .kt-ch-name {
 		min-height: 44px;
 		padding-right: 52px;
 	}
-	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group > .kt-icon) {
+	.opcard:not(.kt-pictured) .kt-ch-with-menu .kt-ch-name {
 		padding-right: 92px;
 	}
-	.kt-pictured .card-title .kt-icon {
+	.kt-pictured .kt-ch .kt-icon {
 		background-image: radial-gradient(circle closest-side, rgba(10, 10, 11, .8) 65%, transparent);
 	}
-	.opcard .card-title .d-flex > .h2 {
+	.kt-ch-mark {
 		font-size: var(--type-section);
+		font-weight: 500;
 		line-height: 1.12;
 	}
-	.opcard .card-title .d-flex > .h2.greytext {
-		color: var(--greytext);
-	}
-	.kt-pictured .card-title .d-flex > .h2 {
+	.kt-pictured .kt-ch-mark {
 		position: absolute;
 		top: 8px;
 		right: 8px;
@@ -2894,18 +2887,15 @@ button.kt-score-open {
 }
 /* Room for the larger buttons of a finger */
 @media screen and (max-width: 991.98px), screen and (pointer: coarse) {
-	.opcard .card-title h2 > .kt-icon, .opcard .card-title .btn-group:has(> .kt-icon) {
+	.kt-ch-edit, .kt-ch-menu {
 		top: 0;
 		right: 0;
 	}
-	.opcard .card-title h2:has(+ .btn-group > .kt-icon) > .kt-icon {
-		right: 52px;
-	}
-	.opcard:not(.kt-pictured) .card-title h2:has(+ .btn-group > .kt-icon) {
+	.opcard:not(.kt-pictured) .kt-ch-with-menu .kt-ch-name {
 		padding-right: 104px;
 	}
 	/* The name that folds a card: 44px, upwards, and nothing moves for it */
-	.opcard .card-title h2 > button:not(.kt-icon) {
+	.kt-ch .kt-ch-fold {
 		margin-top: -13px;
 		padding-top: 13px;
 	}
@@ -2968,6 +2958,22 @@ button.kt-score-open {
 	}
 	.kt-weapons label > input {
 		margin-right: calc(var(--tick) - 1.25rem - .25em);
+	}
+}
+/* The head on paper: as Bootstrap's .p-1, .text-break, .small and .pt-1 drew it before its parts had classes of their own. No icon is printed, so the
+   mark needs nothing */
+@media print {
+	.kt-ch {
+		padding: .25rem;
+	}
+	.kt-ch-row > .kt-ch-name {
+		word-break: break-word; /* Beside a menu or a mark: else a name of one endless word runs out of the card */
+	}
+	.kt-ch-note {
+		font-size: .875em;
+	}
+	.kt-ch-orders {
+		padding-top: .25rem;
 	}
 }
 
