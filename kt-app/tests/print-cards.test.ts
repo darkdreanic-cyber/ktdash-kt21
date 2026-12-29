@@ -86,6 +86,12 @@ test('a rule with a drawing keeps its name, its words and its drawing together i
   assert.match(read('css/styles.css'), /\.nopagebreak \{\s*page-break-inside: avoid;/);
 });
 
+test('no row of a table is cut between two columns of the long rules behind the cards', () => {
+  const rule = read('js/local-api.js').match(/if \(kind === 'cards'\) \{([\s\S]*?)\} else \{/)![1];
+  assert.match(rule, /addStyle\('@media print \{[^;]*\.opcard [\s\S]*'\.twocols\.nopagebreak tr \{ page-break-inside: avoid; break-inside: avoid; \} \}'\);/);
+  assert.match(read('printcards.html'), /<div class="twocols nopagebreak">\s*<!-- Long Abilities -->/);
+});
+
 test('the app does not load js/local-api.js, whose print rules use a class name of the app (kt-list)', () => {
   const code = readdirSync(new URL('../src/', import.meta.url), { recursive: true }).map(String).filter((f) => /\.(tsx?|css)$/.test(f));
   assert.ok(code.length > 50);

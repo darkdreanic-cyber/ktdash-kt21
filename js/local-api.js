@@ -1342,7 +1342,8 @@
 			var expr = 'printploys = ' + (qs('printploys') === '1') + '; printeqs = ' + (qs('printeqs') === '1') + '; ';
 			if (kind === 'cards') {
 				var size = CARD_SIZES[qs('cardsize')] || CARD_SIZES.PV;
-				addStyle('@media print { .opcard { width: ' + size.w + ' !important; height: ' + size.h + ' !important; } }');
+				addStyle('@media print { .opcard { width: ' + size.w + ' !important; height: ' + size.h + ' !important; } ' +
+					'.twocols.nopagebreak tr { page-break-inside: avoid; break-inside: avoid; } }'); // no row of a table is cut in the list behind the cards
 				setAttr('cardsize', [size.w, size.h]); // for KTBacks in js/app.js
 				expr += 'cardcols = ' + size.cols + '; ';
 			} else {
