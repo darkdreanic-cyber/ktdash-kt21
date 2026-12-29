@@ -12,6 +12,7 @@ import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
 import { PRESETS } from '../../data/presets/index.ts';
 import { ARMY_SCHEMES, GUIDES, TOPICS, zonesOn, type Topic } from '../../data/presets/models.ts';
 import { photoOf } from '../../data/presets/photos.ts';
+import { sourceTitle } from '../../data/presets/source-title.ts';
 import { FACTIONS, factionOf, isUnder, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
@@ -158,8 +159,8 @@ function useOpen(edition: Edition) {
 function LoadButtons({ name, load }: { name: string; load: (guide: boolean) => void }) {
   return (
     <>
-      <Button small kind="primary" title={`Save ${name} to My Schemes and open its painting guide`} onClick={() => load(true)}>Load Scheme</Button>{' '}
-      <Button small title={`Save ${name} to My Schemes and change it`} onClick={() => load(false)}>Customize</Button>
+      <Button small kind="primary" title={`Save ${name} to My Schemes and open its painting guide`} onClick={() => load(true)}>Save</Button>{' '}
+      <Button small title={`Save ${name} to My Schemes and change it`} onClick={() => load(false)}>Save and change</Button>
     </>
   );
 }
@@ -280,7 +281,12 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
       >
         {(exact || overview) && <Button onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>}
       </PlacePicker>
-      {!faction ? <FactionList edition={edition} /> : (
+      {!faction ? (
+        <>
+          <p className="px-2 pt-1 pb-1 m-0 noprint">A colour scheme is the paints for a whole force. A painting guide is how one model was painted, step by step. A recipe is the steps for one part of a model.</p>
+          <FactionList edition={edition} />
+        </>
+      ) : (
         <>
           {!exact && !overview && (
             <div className="px-2 pb-1">
@@ -422,7 +428,7 @@ export function Source({ source }: { source: SchemeSource }) {
   return (
     <span>
       <Icon name={SOURCE_ICON[source.kind]} />{' '}
-      {url ? <>Painting guide by <a href={url} target="_blank" rel="noreferrer">{source.title}</a></> : source.kind === 'standard' ? 'Usual colours of this force, not a recipe from a book' : source.title}
+      {url ? <>Painting guide by <a href={url} target="_blank" rel="noreferrer">{source.title}</a></> : source.kind === 'standard' ? 'Usual colours of this force, not a recipe from a book' : sourceTitle(source.title)}
     </span>
   );
 }
@@ -456,7 +462,7 @@ export function PresetCard({ preset: p, suits, topic, actions, onPreview }: { pr
       <div className="p-1 flex-grow-1"><ZoneList zones={zones} /></div>
       {suits && <div className="px-1 small greytext"><Icon name="users" /> {suits}</div>}
       <div className="p-1 small greytext"><Source source={p.source} /></div>
-      <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>View</Button></div>
+      <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>Read</Button></div>
     </div>
   );
 }
@@ -501,7 +507,7 @@ function MySchemes({ edition }: { edition: Edition }) {
   return (
     <>
       <div className="p-2">
-        {!schemes.length && <p className="mb-2">You don't have any colour schemes yet. Load one from <a href={routeHref({ edition, page: 'paint' })}>your faction</a>, build a new scheme or import a scheme file.</p>}
+        {!schemes.length && <p className="mb-2">You don't have any colour schemes yet. Save one from <a href={routeHref({ edition, page: 'paint' })}>your faction</a>, build a new scheme or import a scheme file.</p>}
         <Button kind="primary" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Scheme</Button>{' '}
         <Button onClick={() => void importFile()}><Icon name="file-import" /> Import Scheme File</Button>
       </div>
@@ -574,6 +580,7 @@ export function SchemeDetails({ edition, scheme, onClose }: { edition: Edition; 
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={() => void save()}>{scheme ? 'Save' : 'Create'}</Button></>}
     >
       <TextInput className="p-2 pb-0" label="Scheme Name" value={name} onChange={setName} placeholder={scheme?.name ?? fallback} />
+      <p className="px-2 pt-2 m-0">Pick the faction from the list, or it won't be saved.</p>
       <PlacePicker stacked {...place} customName={customName} onCustomName={setCustomName} onChange={(factionId, subfactionId) => setPlace({ factionId, subfactionId })} />
     </Modal>
   );

@@ -84,6 +84,7 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
         <div className="p-2">No paints yet: add them under <button type="button" className="kt-plain text-decoration-underline" onClick={() => show('edit')}>Colour Scheme</button>.</div>
       ) : <ReadGuide kind="scheme" id={id} zones={zones} className="p-2" /> : (
         <div className="p-1">
+          <p className="px-1 pb-2 m-0 noprint">One box for each part of the model. Add the paints for that part in the order you use them.</p>
           <div className="kt-zones">
             {zones.map((z, i) => (
               <ZoneCard
@@ -99,7 +100,7 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
               />
             ))}
           </div>
-          <Button onClick={() => setDialog({ kind: 'zone' })}><Icon name="far plus-square" /> Add Zone</Button>
+          <Button onClick={() => setDialog({ kind: 'zone' })}><Icon name="far plus-square" /> Add a part</Button>
         </div>
       )}
       {dialog?.kind === 'details' && <SchemeDetails edition={edition} scheme={scheme} onClose={close} />}
@@ -155,9 +156,9 @@ function ZoneCard(props: {
         <Menu
           label={`More for ${z.name}`}
           items={[
-            { icon: 'edit', label: 'Rename Zone', onClick: props.onRename },
+            { icon: 'edit', label: 'Rename part', onClick: props.onRename },
             { icon: 'far plus-square', label: 'Add Paint', onClick: props.onAdd },
-            { icon: 'trash-alt', label: 'Remove Zone', onClick: props.onRemove },
+            { icon: 'trash-alt', label: 'Remove part', onClick: props.onRemove },
           ]}
         />
       </div>
@@ -259,10 +260,10 @@ function ZoneName({ zone, onSave, onClose }: { zone?: SchemeZone; onSave: (name:
   const [name, setName] = useState(zone?.name ?? '');
   return (
     <Modal
-      title={zone ? 'Rename Zone' : 'Add Zone'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose} changed={name !== (zone?.name ?? '')}
+      title={zone ? 'Rename part' : 'Add a part'} icon={zone ? 'edit' : 'far plus-square'} onClose={onClose} changed={name !== (zone?.name ?? '')}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" disabled={!name.trim()} onClick={() => onSave(name.trim())}>{zone ? 'Save' : 'Add'}</Button></>}
     >
-      <TextInput className="p-1" label="Zone Name" value={name} onChange={setName} placeholder="e.g. Skin, Leather, Eye lenses" />
+      <TextInput className="p-1" label="Name of the part" value={name} onChange={setName} placeholder="e.g. Skin, Leather, Eye lenses" />
     </Modal>
   );
 }

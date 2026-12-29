@@ -6,7 +6,7 @@ import { matchWord, paintsOf, palette, similarPaints, type Match, type Paint, ty
 import type { Edition } from '../../core/types.ts';
 import { GLOSSARY } from '../../data/glossary.ts';
 import { alternatives, type Alternative } from '../../data/paints/alternatives.ts';
-import { FINISHES, PAINTS, RANGES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
+import { FINISHES, PAINTS, RANGES, RANGE_NAMES, hasFinish, paintById, rangeOf } from '../../data/paints/index.ts';
 import { plateOf } from '../../data/paints/plate.ts';
 import type { Photo } from '../../data/presets/photos.ts';
 import { ROOT } from '../../site.ts';
@@ -373,8 +373,8 @@ const MORE = 300;
 function RangePills(props: { value: PaintRangeId | ''; onChange: (r: PaintRangeId | '') => void; all: string }) {
   return (
     <div className="kt-chips" role="group" aria-label="Paint range">
-      {[{ id: '' as const, short: props.all, label: props.all }, ...RANGES].map((r) => (
-        <button key={r.id} type="button" className="kt-chip" aria-pressed={props.value === r.id} title={r.label} onClick={() => props.onChange(r.id)}>{r.short}</button>
+      {[{ id: '' as const, name: props.all, label: props.all }, ...RANGES.map((r) => ({ id: r.id, name: RANGE_NAMES[r.id], label: r.label }))].map((r) => (
+        <button key={r.id} type="button" className="kt-chip" aria-pressed={props.value === r.id} title={r.label} onClick={() => props.onChange(r.id)}>{r.name}</button>
       ))}
     </div>
   );
