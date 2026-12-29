@@ -19,7 +19,7 @@ import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { usePlayerName, useSettings } from '../../store/settings.ts';
 import { Calculator } from '../components/Calculator.tsx';
-import { OpCard, OpGrid, cardNames } from '../components/Datacard.tsx';
+import { OpCard, OpGrid, OpName, cardNames } from '../components/Datacard.tsx';
 import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import { teamKey } from '../components/UnitPicker.tsx';
@@ -432,13 +432,13 @@ function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative
     <>
       <div className="d-flex align-items-start gap-2">
         <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
-          <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> {title}</button>
+          <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> <OpName name={title} /></button>
         </h2>
         {hurt && !down && <span className="h2 m-0" title="Injured"><Icon name="heartbeat" /></span>}
         {down && <span className="h2 m-0 greytext" title={badges[0]}><Icon name="skull" /></span>}
       </div>
       {!down && (
-        <div className="d-flex justify-content-between align-items-center gap-2 pt-1">
+        <div className="d-flex justify-content-between align-items-center gap-2 pt-1 kt-orders">
           <label className="pointer d-flex align-items-center gap-2 py-1">
             <input
               type="checkbox" className="pointer" style={{ width: 22, height: 22, flexShrink: 0 }} checked={op.activated} aria-label={`${op.name}: ${edition === 'kt18' ? 'acted' : 'activated'}`}

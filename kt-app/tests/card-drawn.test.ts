@@ -74,6 +74,56 @@ test('cards drawn: no KT18 or KT24 card draws a range shape, a weapon of Kill Te
   }
 });
 
+// ---------- All three editions: the lines of the weapons, and what opens a rule ----------
+
+test('cards: weapon lines are black and grey by turns, and what opens a rule can be pressed and has the line under it', () => {
+  const packs = [...PACKS.map((id) => JSON.parse(read(`../../data/${id}.json`)) as DataPack), convertKtdash21(parseKt21Data(read('../../data/kt21.js')))];
+  const seen: Record<string, Record<string, number>> = {};
+  for (const pack of packs) {
+    const n = seen[pack.edition] = { cards: 0, lines: 0, rules: 0, names: 0, types: 0 };
+    for (const team of pack.teams) {
+      for (const op of team.operatives as AnyOperative[]) {
+        const root = parse(card(pack.edition, pack, team, op));
+        const at = `${pack.edition}, ${team.name}, ${op.name}`;
+        n.cards++;
+        // Through all bodies of the table: each weapon is one, so a rule in the style sheet would start again at every weapon
+        const lines = all(root, (e) => has(e, 'kt-weapons')).flatMap((t) => all(t, isTag('tbody'))).flatMap((b) => all(b, isTag('tr')));
+        assert.equal(lines.length > 0, op.weapons.length > 0, at);
+        assert.deepEqual(lines.map((l) => [has(l, 'kt-dark'), has(l, 'kt-light')]), lines.map((_, i) => [i % 2 === 0, i % 2 === 1]), at);
+        n.lines += lines.length;
+        const opens = (e: El) => (e.tag === 'button' || (e.attrs.role === 'button' && e.attrs.tabindex === '0')) && has(e, 'kt-opens');
+        for (const l of lines) {
+          for (const em of all(l, isTag('em'))) {
+            if (pack.edition === 'kt18') { // A weapon type opens nothing
+              assert.match(words(em), /^\(.+\)$/, at);
+              assert.deepEqual([em, ...all(em, () => true)].filter((e) => e.tag === 'button' || !!e.attrs.role || has(e, 'kt-opens')), [], `${at}: ${words(em)}`);
+              n.types++;
+            } else {
+              const parts = em.kids.filter((k) => typeof k !== 'string');
+              assert.ok(parts.length === 1 && opens(parts[0]), `${at}: ${words(em)}`);
+              n.rules++;
+            }
+          }
+          for (const below of all(l, (e) => has(e, 'kt-oneline'))) {
+            assert.ok(opens(below), `${at}: ${words(below)}`);
+            n.rules++;
+          }
+        }
+        for (const list of all(root, (e) => has(e, 'kt-names') && e.kids.some((k) => typeof k !== 'string' && has(k, 'row')))) {
+          const names = (list.kids[0] as El).kids.slice(1) as El[];
+          assert.ok(names.length > 0 && names.every((d) => d.kids.length === 1 && opens(d.kids[0] as El)), `${at}: ${words(list)}`);
+          n.names += names.length;
+        }
+      }
+    }
+  }
+  assert.deepEqual(Object.keys(seen), ['kt18', 'kt24', 'kt21']);
+  for (const [edition, n] of Object.entries(seen)) {
+    const { types, ...every } = n;
+    assert.ok(Object.values(every).every((v) => v > 400) && (types > 400) === (edition === 'kt18'), `${edition}: ${JSON.stringify(n)}`);
+  }
+});
+
 // ---------- Kill Team 2021: the card against the old kill team page ----------
 
 const source = read('../../data/kt21.js');
