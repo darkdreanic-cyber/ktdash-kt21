@@ -493,7 +493,7 @@ function watchNetwork() {
 
 async function guard(folder) {
   await check('the guard waits while the PC is full, goes on when it is not, and gives up with a plain sentence', async () => {
-    assert.deepEqual(LIMITS, { processes: 40, memory: 75, every: 30, giveUp: 600 });
+    assert.deepEqual(LIMITS, { processes: 120, memory: 75, every: 30, giveUp: 600 });
     assert.deepEqual(readLimits({ processes: undefined, memory: '0' }), { ...LIMITS, memory: 0 });
     // A lock of its own: these looks are made up, so other agents need not wait for them, nor they for others
     const gate = `selftest-${process.pid}`;
@@ -502,20 +502,20 @@ async function guard(folder) {
     const quick = { every: 0.05, giveUp: 0.4 };
     // Lets go at once when it is let through against expectation, so that the next checks can still start
     const enter = async (limits, measure) => { await (await waitForRoom(limits, measure, gate)).release(); };
-    const room = await waitForRoom({ every: 0.05 }, scene({ browsers: 41, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 40, memory: 75 }), gate);
+    const room = await waitForRoom({ every: 0.05 }, scene({ browsers: 121, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 120, memory: 75 }), gate);
     try {
       assert.deepEqual([room.looks, seen.length], [3, 3]);
       // Until this start says it is done, no other gets past
       await refuses(() => enter(quick, scene({ browsers: 0, memory: 1 })), /another check is starting its browser/);
     } finally { await room.release(); }
-    assert.match(await refuses(() => enter(quick, scene({ browsers: 53, memory: 90 })), /No browser was started/), /53 Edge processes are running \(the limit is 40\) and 90% of the memory/);
+    assert.match(await refuses(() => enter(quick, scene({ browsers: 133, memory: 90 })), /No browser was started/), /133 Edge processes are running \(the limit is 120\) and 90% of the memory/);
     await refuses(() => enter(quick, scene({ browsers: NaN, memory: 1 })), /could not be read/);
     for (const limits of [{ processes: 'many' }, { memory: Infinity }, { giveUp: '' }, { proceses: 9 }]) await refuses(() => enter(limits, scene({ browsers: 0, memory: 1 })), /is not a limit/);
     await enter(quick, scene({ browsers: 0, memory: 1 }));
     // Loosened: said, never silent
     assert.deepEqual(loosened(LIMITS), []);
     assert.deepEqual(loosened(readLimits({ processes: 1, memory: 1, every: 1, giveUp: 1 })), []);
-    assert.match(loosened(readLimits({ processes: 1e9, memory: 76 }), () => {}).join('; '), /up to 1000000000 Edge processes instead of 40; up to 76% of the memory instead of 75%; the PC was looked at by a function of the caller/);
+    assert.match(loosened(readLimits({ processes: 1e9, memory: 76 }), () => {}).join('; '), /up to 1000000000 Edge processes instead of 120; up to 76% of the memory instead of 75%; the PC was looked at by a function of the caller/);
   });
 
   await check('the guard says how many of the Edge processes are of this scratch folder, and how many of others', async () => {
@@ -525,27 +525,27 @@ async function guard(folder) {
     const processes = [
       // 30 of this folder: one browser with a profile in it and its 29 children, which name none
       edge(100, 1, profile(own)), ...Array.from({ length: 29 }, (_, i) => edge(101 + i, 100, '--type=renderer')),
-      // 20 of others: folders whose names begin like this one, one that names no profile, one a relative one, one of another program
-      ...Array.from({ length: 10 }, (_, i) => edge(200 + i, 1, profile(`${folder}b/profiles/x`))),
+      // 100 of others: folders whose names begin like this one, one that names no profile, one a relative one, one of another program
+      ...Array.from({ length: 90 }, (_, i) => edge(200 + i, 1, profile(`${folder}b/profiles/x`))),
       ...Array.from({ length: 8 }, (_, i) => edge(300 + i, 1, profile(`G:/elsewhere/${i}`))),
       edge(400, 1, ''), edge(401, 1, '--user-data-dir=profiles/own'),
       { pid: 500, parent: 100, started: '5', name: 'node.exe', command: '' },
     ];
     const gate = `selftest-counts-${process.pid}`;
-    const look = async () => ({ browsers: 50, memory: 10, processes });
+    const look = async () => ({ browsers: 130, memory: 10, processes });
     const lines = [];
     const { error } = console;
     console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
     let said;
     try { said = await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, look, gate, folder), /No browser was started/); } finally { console.error = error; }
-    const counted = 'Edge processes: 30 of this scratch folder, 20 of others.';
+    const counted = 'Edge processes: 30 of this scratch folder, 100 of others.';
     assert(said.endsWith(`see what is running. ${counted}`), said);
-    assert.match(lines[0], new RegExp(`^Waiting 0\\.05 seconds: 50 Edge processes are running \\(the limit is 40\\)\\. ${counted.replace('.', '\\.')}$`));
-    const room = await waitForRoom({ processes: 50 }, look, gate, folder);
+    assert.match(lines[0], new RegExp(`^Waiting 0\\.05 seconds: 130 Edge processes are running \\(the limit is 120\\)\\. ${counted.replace('.', '\\.')}$`));
+    const room = await waitForRoom({ processes: 130 }, look, gate, folder);
     await room.release();
-    assert.deepEqual([room.own, room.others], [30, 20]);
+    assert.deepEqual([room.own, room.others], [30, 100]);
     // Left out without a folder, and with a look that holds no processes
-    for (const [measured, from] of [[look, undefined], [async () => ({ browsers: 50, memory: 10 }), folder]]) assert(!/scratch folder/.test(await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, measured, gate, from), /No browser was started/)));
+    for (const [measured, from] of [[look, undefined], [async () => ({ browsers: 130, memory: 10 }), folder]]) assert(!/scratch folder/.test(await refuses(() => waitForRoom({ every: 0.05, giveUp: 0.2 }, measured, gate, from), /No browser was started/)));
   });
 
   await check('closing a browser means its own processes and no other, told by the whole profile path', () => {
@@ -590,7 +590,7 @@ async function guard(folder) {
     const one = await startEdge({ scratch: folder, profile: pro });
     try {
       assert.equal(one.guard.LOOSENED, undefined);
-      assert.deepEqual(one.guard.limits, { processes: 40, memory: 75 });
+      assert.deepEqual(one.guard.limits, { processes: 120, memory: 75 });
       // What the running browser was really started with
       const { command: line } = (await look()).processes.find((p) => p.pid === one.pid);
       flagsAreSafe(words(line));
@@ -676,7 +676,7 @@ async function pages(folder, at) {
       assert.deepEqual([r.differences, r.errors, r.noise, r.notes, r.outside, r.complete], [[], [], [], [], [], true]);
       assert.deepEqual([r.compared.visits, r.compared.texts, r.compared.htmls, r.compared.pictures], [6, 6, 6, 10]);
       assert.deepEqual([r.stored.localStorage, r.stored.databases, r.stored.tables, r.stored.rows, r.compared.storedValues > 20], [2, 2, 3, 3, true]);
-      assert(!r.guard.LOOSENED && r.guard.limits.processes === 40, JSON.stringify(r.guard));
+      assert(!r.guard.LOOSENED && r.guard.limits.processes === 120, JSON.stringify(r.guard));
       return `${r.compared.visits} visits: ${r.compared.texts} texts, ${r.compared.htmls} HTML, ${r.compared.pictures} pictures, ${r.compared.storedValues} stored values`;
     });
     await check('pages.mjs leaves a browser that was given as it found it: no context stays open, and the number of its processes comes back down', async () => {
@@ -1714,7 +1714,7 @@ async function commands(folder, at) {
   });
   await check('update.mjs as a command ends with 1 when the update does not arrive', async () => {
     const { code, answer } = await command('update', a, build(`${at}/commands/late`, { 'index.html': ['Seven', 'Eight'] }), '--at', 'index.html', '--port', '5785', '--out', 'selftest-commands', '--scratch', folder);
-    assert.deepEqual([code, answer.wrong, answer.browser.guard.limits.processes], [1, ['second load after the update: the build is first, not the second'], 40]);
+    assert.deepEqual([code, answer.wrong, answer.browser.guard.limits.processes], [1, ['second load after the update: the build is first, not the second'], 120]);
   });
   await check('edge.mjs as a command ends with 1 when the page asked for another host', async () => {
     writeFileSync(`${a}/calls.html`, '<!doctype html><title>Calls</title><link rel="icon" href="low.svg"><p>It calls.</p><img src="http://other.example.invalid/x.png" alt="">');

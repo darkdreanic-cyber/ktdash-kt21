@@ -15,7 +15,7 @@
 			var waiting = Array.prototype.some.call(document.images, function (img) {
 				return img.getAttribute('src') && !img.complete;
 			});
-			if (waiting && Date.now() - started < 6000) {
+			if ((waiting || window.KTBacks && window.KTBacks.busy) && Date.now() - started < 6000) {
 				setTimeout(check, 200);
 				return;
 			}
@@ -429,6 +429,7 @@
 			window.KTSpecOps.attach(scope);
 		}
 		if (window.KTFill && scope) window.KTFill.attach(scope);
+		if (window.KTBacks && scope && scope.myRoster && window.KTLocal.preloaded.cardsize) window.KTBacks.fit(scope); // before autoPrint
 		if (document.body.getAttribute('data-autoprint') === '1') {
 			autoPrint();
 		}
