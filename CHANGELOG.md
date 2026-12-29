@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, hundred-and-second release:** Kill Team 2018: many models now show abilities of their datasheets and cards that were missing, several wrong rules are put right, and the dice calculator counts the Bladeguard's storm shield. The camo cloak and the Legendary Hunter abilities are always there for the models that have them, so an Eliminator, or a Captain or Librarian in Phobos Armour, saved without the cloak costs 1 point more.
 - **29 December 2026, hundred-and-first release:** The Rules pages of all three editions have clearer black headings, shaded tables and numbered steps, a section slides open when you tap it, and a trembling second tap in a rule box no longer opens something else. About & Help is now one easy-to-read column.
 - **29 December 2026, hundredth release:** Nothing changes for visitors. A new check for the builders fills a test phone with rosters, games and edited cards of all three editions and shows whether an update loses any of them.
 - **29 December 2026, ninety-ninth release:** Printed cards of Kill Team 2021 no longer hide the end of a rule: a card that is too full says "(See Below)" and the rule stands in the list behind the cards. On A4 the cards now come out in their true size.
