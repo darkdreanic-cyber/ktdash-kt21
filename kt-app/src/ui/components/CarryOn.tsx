@@ -29,7 +29,7 @@ export function ReadGuide({ kind, id, zones, own = zones, className }: Pick<Read
     const el = root.current!;
     const box = el.closest<HTMLElement>('.kt-modal');
     const parts = () => [...el.querySelectorAll<HTMLElement>('.kt-guide > section')];
-    // In a box its title stays in view, on a page the bar at the top: css/offline.css says how high
+    // In a box its title stays in view, on a page the bar at the top: scroll-padding-top in index.css says how high
     const edge = () => box?.querySelector('.modal-header')?.getBoundingClientRect().bottom ?? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
     // Another page is on its way: while its file is fetched React keeps this one, hidden, and the window gets shorter, which is a scroll too.
     // Every part then stands at 0, and the last one would be kept
