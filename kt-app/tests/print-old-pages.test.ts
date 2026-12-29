@@ -42,7 +42,7 @@ test('paper: the white weapon signs turn black, and the black ones of the print 
 
 test('paper: the linked words of About & Help and Settings are as dark as their sentence', () => {
   only('css/offline.css', '.kt-links a[href] { color: inherit; }');
-  for (const [page, tag] of [['about.html', '<div class="container oswald kt-links">'], ['settings.html', '<div class="container kt-links">']]) {
+  for (const [page, tag] of [['about.html', '<div class="container oswald kt-read kt-links">'], ['settings.html', '<div class="container kt-links">']]) {
     const [before, after] = read(page).split(tag);
     assert.ok(after, page);
     assert.ok(!/<p[ >][^]*<a [^]*<\/p>/.test(before.slice(before.lastIndexOf('<h1'))), `${page}: no sentence before it`);

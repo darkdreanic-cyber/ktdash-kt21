@@ -666,3 +666,56 @@ span[ng-click^="updateOpW"] {
 	max-width: calc(3 * var(--kt-banner));
 	margin: 0 auto;
 }
+
+/* ---------- About & Help, and the ground of a root page (WP-86a) ----------
+   Every page of the site loads this file, so all of it hangs on two classes, on the screen only. Root pages do not load
+   kt-app/src/index.css: the sizes of its --type-... are written out here in rem.
+   .kt-ground on the body: the dark ground with grit that the app has. Only about.html has it: maps.html gets it with WP-87, and
+   name.html waits. No other old Kill Team 2021 page gets it.
+   .kt-read on the .container of a page that is read: a column in the middle, lines of about 75 letters */
+@media screen {
+	:root {
+		/* 2.9 KB, made by kt-app/scripts/ground-grit.ts; its lightest speck on this ground is #222224. The app draws it on its own body
+		   (index.css) and takes it from here */
+		--kt-grit: url("data:image/png;base64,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");
+	}
+	.kt-ground {
+		--blackbg: #161618; /* For what is drawn on the page too: the bar at the top and its boxes */
+		background-image: var(--kt-grit);
+	}
+	.kt-read > * {
+		max-width: 27rem;
+		margin-left: auto;
+		margin-right: auto;
+	}
+	.kt-read > h2 {
+		margin-top: 1rem;
+		padding-bottom: 2px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		font-size: 1.625rem;
+	}
+	.kt-read > ol {
+		padding-left: 1.5rem;
+	}
+	.kt-read li {
+		margin-bottom: 4px;
+	}
+	.kt-read li::marker {
+		color: var(--maincolor);
+		font-family: Anton, Oswald, sans-serif;
+	}
+	.kt-read a[href] {
+		text-decoration-line: underline; /* One by one: Safari does not know them together */
+		text-decoration-style: solid;
+		text-decoration-color: var(--maincolor);
+		text-decoration-thickness: 1px;
+		text-decoration-skip-ink: none;
+		text-underline-offset: 0.25em;
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-ground {
+		background-image: none;
+	}
+}
