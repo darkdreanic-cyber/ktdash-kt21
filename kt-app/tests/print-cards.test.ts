@@ -91,3 +91,17 @@ test('the app does not load js/local-api.js, whose print rules use a class name 
   assert.ok(code.length > 50);
   for (const f of code) assert.doesNotMatch(read(`kt-app/src/${f.replaceAll('\\', '/')}`), /(import|src=)[^\n]*local-api/, f);
 });
+
+test('the gap that saves an empty sheet on A4 stays off US Letter, whatever the margins, and off paper printed sideways', () => {
+  const page = read('printcards.html');
+  const [, media, css] = page.match(/<style media="([^"]+)">([\s\S]*?)<\/style>/)!;
+  assert.equal(page.split('<style').length, 2);
+  assert.match(css.replace(/\s+/g, ' '), /body > div > br \{ display: none !important; \} body > div > br ~ \.twocols \{ margin-top: 3em; \}/);
+  const [, width, w, h] = media.match(/^print and \(max-width: (\d+)px\) and \(max-aspect-ratio: (\d+)\/(\d+)\)$/)!.map(Number);
+  // Edge compares the sheet less its margins (10 mm unless others are chosen); measured 28 December 2026
+  const holds = ([x, y]: number[], margin: number) => Math.round((x - 2 * margin) * 96) <= width && (x - 2 * margin) * h <= (y - 2 * margin) * w;
+  const LETTER = [8.5, 11], A4 = [8.27, 11.69];
+  assert.equal(width, 720); // at 719 Edge does not take A4
+  assert.ok(holds(A4, 10 / 25.4));
+  for (const margin of [0, 0.25, 10 / 25.4, 0.5, 0.75, 1]) for (const paper of [LETTER, [...LETTER].reverse(), [...A4].reverse()]) assert.ok(!holds(paper, margin), `${paper} with ${margin} in`);
+});

@@ -26,6 +26,13 @@
 		<!-- Styles -->
 		<link rel="stylesheet" href="css/styles.css">
 		<link rel="stylesheet" href="css/offline.css">
+		<!-- Paper narrower than US Letter (A4): a gap in place of the empty lines before each part behind the cards, which could run over onto
+			a sheet of their own. The width a browser compares is the sheet's less margins: 720px for A4 and 742px for Letter in Edge, but Letter
+			with half-inch margins is 720px too. So the shape counts as well: A4 is taller for its width. Letter stays as it is -->
+		<style media="print and (max-width: 720px) and (max-aspect-ratio: 5/7)">
+			body > div > br { display: none !important; }
+			body > div > br ~ .twocols { margin-top: 3em; }
+		</style>
 
 		<!-- AngularJS 1.8.3 -->
 		<script src="vendor/angular/angular.min.js"></script>
