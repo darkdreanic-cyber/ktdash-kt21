@@ -613,6 +613,19 @@ span[ng-click^="updateOpW"] {
 	.kt-drawing .kt-mark {
 		stroke: #000;
 	}
+	/* It stays with the last words of its rule */
+	.kt-drawing {
+		page-break-before: avoid;
+		break-before: avoid;
+	}
+	/* The white weapon signs. The print cards load the black pictures themselves: turned over, those would be white */
+	img[src*="img/icons/weptype"]:not([src*="_Black"]) {
+		filter: invert(1);
+	}
+	/* About & Help and Settings: the site's colour for links is nearly white */
+	.kt-links a[href] {
+		color: inherit;
+	}
 	.noprint, .footer, nav.navbar {
 		display: none !important;
 	}

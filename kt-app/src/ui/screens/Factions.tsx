@@ -1,5 +1,6 @@
 // KTDash's Factions, faction and kill team pages.
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type Weapon,
 } from '../../core/types.ts';
@@ -16,6 +17,7 @@ import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
   Badge, Banner, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
 } from '../components/ui.tsx';
+import { still } from '../fade.ts';
 import { equipmentFor, offeredTeams, teamHref, useTeam, useTeams, useTitle } from '../hooks.ts';
 
 interface Group {
@@ -58,6 +60,56 @@ function Credits({ edition, packs }: { edition: Edition; packs: DataPack[] }) {
   ));
 }
 
+/** A faction's text: three lines of it, and a button for the rest where there is more. The whole text is always on the page, the style sheet cuts it. */
+function CutText({ children }: { children: string }) {
+  const box = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(true); // comes back only when the text has folded
+  const [more, setMore] = useState(false);
+  const from = useRef<number>(undefined); // the height at the tap, also in the middle of a slide
+
+  useLayoutEffect(() => {
+    const el = box.current!;
+    if (!cut) return;
+    const measure = () => setMore(el.scrollHeight - el.clientHeight > 1);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    void document.fonts.ready.then(measure);
+    return () => watch.disconnect();
+  }, [cut]);
+
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const start = from.current;
+    if (start === undefined) return;
+    from.current = undefined;
+    const fold = () => flushSync(() => setCut(true));
+    if (still()) { if (!open) setCut(true); return; }
+    el.classList.toggle('kt-cut', !open);
+    const end = el.getBoundingClientRect().height;
+    el.classList.remove('kt-cut');
+    const slide = el.animate(
+      { maxHeight: [`${start}px`, `${end}px`] },
+      { duration: open ? 240 : 160, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: open ? 'none' : 'forwards' },
+    );
+    if (!open) slide.onfinish = () => { fold(); slide.cancel(); };
+    return () => { slide.onfinish = null; slide.cancel(); };
+  }, [open]);
+
+  const turn = () => {
+    from.current = box.current!.getBoundingClientRect().height;
+    setCut(false);
+    setOpen(!open);
+  };
+  return (
+    <>
+      <p ref={box} className={cx('card-text p-2 m-0 kt-rules kt-lines', cut && 'kt-cut')}>{children}</p>
+      {(more || open) && <button type="button" className="kt-plain kt-more text-decoration-underline noprint" aria-expanded={open} onClick={turn}>{open ? 'Read less' : 'Read more'}</button>}
+    </>
+  );
+}
+
 export function FactionsScreen({ edition }: { edition: Edition }) {
   const { groups, packs, onlySamples, loading } = useFactions(edition);
   const [q, setQ] = useState('');
@@ -83,12 +135,12 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
           <div className="card-group kt-banner-row">
             {shown.map(({ faction, teams }) => (
               <div key={faction.id} className="col-12 col-md-6 col-xl-4 p-1 kt-banner-col">
-                <div className="card darkcard h-100">
+                <div className="card darkcard h-100 kt-faction">
                   <CardImage src={portraitUrl(faction.portrait, teams[0].team.portrait)} />
                   <h1 className="card-title orange text-center"><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a></h1>
-                  {faction.description && <p className="card-text p-2 m-0 kt-rules">{faction.description}</p>}
+                  {faction.description && <CutText>{faction.description}</CutText>}
                   <div className="card-footer m-0 p-1 line-top-light">
-                    <div style={{ columnWidth: 150 }}>
+                    <div className="kt-teams">
                       {teams.map(({ packId, team }) => <div key={`${packId}/${team.id}`}><a href={teamHref(team, packId)}>{team.name}</a>{team.needsReview && <> <Unchecked /></>}</div>)}
                     </div>
                   </div>
@@ -126,7 +178,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
   return (
     <>
       <div className="kt-backdrop noprint" style={{ backgroundImage: `url("${portrait}")` }} />
-      <TitleBar>{faction.name}</TitleBar>
+      <TitleBar back={{ label: 'Factions', href: routeHref({ edition, page: 'factions' }) }}>{faction.name}</TitleBar>
       <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={faction.description} /></div>
       <br />
@@ -197,7 +249,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   return (
     <TeamPage edition={edition} teamId={id}>
       <Backdrop portraits={[team.portrait, faction?.portrait]} />
-      <TitleBar>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
+      <TitleBar back={{ label: 'Factions', href: routeHref({ edition, page: 'factions' }) }}>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
       <OldPageLink />
       <div className="pt-2"><Hero portrait={portrait} description={team.description} /></div>
       <br />
