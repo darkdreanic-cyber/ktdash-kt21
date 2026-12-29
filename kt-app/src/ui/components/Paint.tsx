@@ -226,10 +226,13 @@ export function ZoneName({ name, words }: { name: string; words: readonly Glossa
   return remark ? [link, ` ${remark}`] : [link];
 }
 
+/** The parts a guide draws: those with a step or a note. */
+export const drawnZones = <T extends { steps: readonly unknown[]; notes: string }>(zones: readonly T[]): T[] => zones.filter((z) => z.steps.length || z.notes.trim());
+
 /** The recipe zone by zone, to paint from. `words`: the glossary, which a test may leave empty. */
 export function Guide({ zones, words = GLOSSARY }: { zones: { name: string; steps: Omit<PaintStep, 'id'>[]; notes: string }[]; words?: readonly GlossaryWord[] }) {
   const tiled = useTiles();
-  const drawn = zones.filter((z) => z.steps.length || z.notes.trim());
+  const drawn = drawnZones(zones);
   const explained = drawn.some((z) => wordOfZone(z.name, words) || z.steps.some((s) => isExplained(s.techniques, words)));
   return (
     <>

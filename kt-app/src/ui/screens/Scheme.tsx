@@ -11,7 +11,8 @@ import { placeName } from '../../data/schemes.ts';
 import { updateScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
-import { Guide, PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch, Techniques, isExplained } from '../components/Paint.tsx';
+import { ReadGuide } from '../components/CarryOn.tsx';
+import { PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch, Techniques, isExplained } from '../components/Paint.tsx';
 import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, ask, useDraft } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
@@ -79,9 +80,9 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
         {guide ? <Example presetId={scheme.presetId} name={scheme.name}><PaletteBar zones={zones} others /></Example> : <PaletteBar zones={zones} />}
         {scheme.source && <p className="small greytext m-0 pt-1">Started from: <Source source={scheme.source} /></p>}
       </div>
-      {guide ? (
-        <div className="p-2">{empty ? <>No paints yet: add them under <button type="button" className="kt-plain text-decoration-underline" onClick={() => show('edit')}>Colour Scheme</button>.</> : <Guide zones={zones} />}</div>
-      ) : (
+      {guide ? empty ? (
+        <div className="p-2">No paints yet: add them under <button type="button" className="kt-plain text-decoration-underline" onClick={() => show('edit')}>Colour Scheme</button>.</div>
+      ) : <ReadGuide kind="scheme" id={id} zones={zones} className="p-2" /> : (
         <div className="p-1">
           <div className="kt-zones">
             {zones.map((z, i) => (
