@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readModelFixes, withRightModels, type ModelFix } from '../scripts/import/kt18-models.ts';
 import { invulnerableSave } from '../src/rulesets/kt18/combat.ts';
-import { kt18, kt18ModelCost } from '../src/rulesets/kt18/index.ts';
-import type { DataPack, Kt18Operative, Kt18Team, Roster } from '../src/core/types.ts';
+import { kt18ModelCost } from '../src/rulesets/kt18/index.ts';
+import type { DataPack, Kt18Operative, Kt18Team } from '../src/core/types.ts';
 
 const pack = JSON.parse(readFileSync(new URL('../../data/kt18-battlescribe.json', import.meta.url), 'utf8')) as DataPack;
 const model = (team: string, name: string): { team: Kt18Team; op: Kt18Operative } => {

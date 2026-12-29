@@ -85,11 +85,11 @@ if (prices) {
   else savePack({ ...next, source: { ...next.source, importedAt: new Date().toISOString() } });
 }
 
-const cards = process.argv.includes('--cards');
-const models = process.argv.includes('--models');
-if (cards || models) {
+// Two names for one thing: finished() puts in all our own corrections, whichever is asked for
+const own18 = ['--cards', '--models'].some((flag) => process.argv.includes(flag));
+if (own18) {
   const pack = JSON.parse(readFileSync(join(out, 'kt18-battlescribe.json'), 'utf8')) as DataPack;
-  if (JSON.stringify(finished(pack)) === JSON.stringify(pack)) console.log(`✔ ${cards ? 'cards' : 'models'}: nothing to put right`);
+  if (JSON.stringify(finished(pack)) === JSON.stringify(pack)) console.log('✔ models and cards: nothing to put right');
   else savePack({ ...pack, source: { ...pack.source, importedAt: new Date().toISOString() } });
 }
 
@@ -144,7 +144,7 @@ if (portraits) {
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !cards && !models && !names && !texts && !prices) {
+if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !own18 && !names && !texts && !prices) {
   console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder>, --prices <BattleScribe KT2018 folder>, --cards, --models, --names and/or --texts <edition>.');
   process.exitCode = 1;
 }

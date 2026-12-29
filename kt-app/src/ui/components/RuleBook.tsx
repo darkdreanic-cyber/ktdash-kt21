@@ -222,7 +222,7 @@ export function Section(props: {
   // Only a tap or a key on its own head slides it. The search, a link, Expand All and the browser's own search open it at once, so
   // that the page lands on its rule. It stays open in the page until it has slid shut
   const tap = (e: MouseEvent) => {
-    if (still() || !body.current?.animate) return; // The browser opens and closes it
+    if (still()) return; // The browser opens and closes it
     e.preventDefault();
     tapped.current = true;
     setMoves(props.open ? 'shut' : 'open');
