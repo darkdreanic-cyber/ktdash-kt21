@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { all, draw, element, has, parse, words, type El } from './fixtures/draw.ts';
+import { all, draw, has, parse, words, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt21Stats } from '../src/core/types.ts';
@@ -16,8 +16,8 @@ import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt21S
 type Raw = Record<string, any>;
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-const { OpCard } = await load<{ OpCard: unknown }>('ui/components/Datacard.tsx');
-const { CompendiumHeading, EquipmentList, Composition } = await load<{ CompendiumHeading: unknown; EquipmentList: unknown; Composition: unknown }>('ui/screens/Factions.tsx');
+const { OpCard, CardHead } = await load<{ OpCard: unknown; CardHead: unknown }>('ui/components/Datacard.tsx');
+const { CompendiumHeading, EquipmentList, Composition } = await load<{ CompendiumHeading(p: { edition: Edition; op: AnyOperative; onEdit?: () => void }): object; EquipmentList: unknown; Composition: unknown }>('ui/screens/Factions.tsx');
 const { RulesText } = await load<{ RulesText: unknown }>('ui/components/ui.tsx');
 const { equipmentFor } = await load<{ equipmentFor(team: AnyKillTeam, pack?: DataPack): EquipmentItem[] }>('ui/hooks.ts');
 const gauges = await load<{
@@ -26,7 +26,7 @@ const gauges = await load<{
 }>('rulesets/kt21/gauges.ts');
 
 /** A datacard as a kill team page draws it. */
-const card = (edition: Edition, pack: DataPack, team: AnyKillTeam, op: AnyOperative) => draw(OpCard, { edition, op, team, pack, heading: element(CompendiumHeading, { edition, op }) });
+const card = (edition: Edition, pack: DataPack, team: AnyKillTeam, op: AnyOperative) => draw(OpCard, { edition, op, team, pack, head: CompendiumHeading({ edition, op }) });
 
 // ---------- KT18 and KT24: drawn as before ----------
 
@@ -72,6 +72,56 @@ test('cards drawn: no KT18 or KT24 card draws a range shape, a weapon of Kill Te
     for (const mark of ['rsym', 'ktsym', 'kt-inches', 'weptypeE', 'weptypeP']) assert.ok(!html.includes(mark), `${id}: ${mark}`);
     assert.ok(html.includes('weptypeR') && html.includes('weptypeM'));
   }
+});
+
+// ---------- The head: its parts, and the style sheet that goes by their names ----------
+
+/** The names of the head in a text: kt-ch and kt-ch-..., not kt-chip, kt-choices or kt-chosen. */
+const headNames = (text: string) => new Set(text.match(/(?<![\w-])kt-ch(?:-[a-z]+)*(?![\w-])/g));
+
+test('cards: each part of a head has a class of its own, and the card\'s block of the style sheet names those and no others', () => {
+  const pack = JSON.parse(read('../../data/kt24-ktdash.json')) as DataPack;
+  const team = pack.teams[0];
+  const op = team.operatives[0] as AnyOperative;
+  const no = () => {};
+  const edit = { label: 'Edit it', title: 'Edit', onEdit: no };
+  const mark = { icon: 'heartbeat', title: 'Injured' };
+  const inCard = (head?: unknown) => draw(OpCard, { edition: 'kt24', op, team, pack, head });
+  const alone = (head: object) => draw(CardHead, head);
+  const page = { edition: 'kt24' as const, op };
+  // Per head: the parts it is to have, and the state of the head that moves one of them
+  const heads: [string, string, string[], string[]][] = [
+    ['kill team page', inCard(CompendiumHeading(page)), ['row name', 'note'], ['note']],
+    ['kill team page with the pencil', inCard(CompendiumHeading({ ...page, onEdit: no })), ['row name', 'edit', 'note'], ['edit', 'note']],
+    ['read from a card', alone(CompendiumHeading({ edition: 'kt24', op: { ...op, needsReview: true } })), ['row name', 'note'], ['note']],
+    ['Kill Team 2021', alone(CompendiumHeading({ edition: 'kt21', op })), ['row name'], []],
+    ['roster', alone({ name: 'A', edit, menu: { label: 'More for A', items: [] } }), ['row', 'name', 'edit', 'menu'], ['edit', 'menu']],
+    ['game, ready', alone({ name: 'A', tone: 'ready', fold: { folded: false, onFold: no }, orders: 'x' }), ['row', 'name', 'fold', 'orders'], ['orders']],
+    ['game, injured', alone({ name: 'A', fold: { folded: true, onFold: no }, mark, orders: 'x' }), ['row', 'name', 'fold', 'mark', 'orders'], ['orders']],
+    ['game, out of action', alone({ name: 'A', tone: 'down', fold: { folded: false, onFold: no }, mark: { icon: 'skull' } }), ['row', 'name', 'fold', 'mark'], []],
+    ['the name alone', inCard(), ['row name'], []],
+    ['none', inCard('none'), ['row'], ['none']],
+  ];
+  const drawn = new Set<string>();
+  for (const [what, html, parts, states] of heads) {
+    const boxes = all(parse(html), (e) => has(e, 'kt-ch'));
+    assert.equal(boxes.length, 1, what);
+    assert.ok(has(boxes[0], 'card-title'), what);
+    const names = (e: El) => [...headNames(e.attrs.class ?? '')].map((n) => n.slice('kt-ch-'.length));
+    assert.deepEqual(names(boxes[0]).filter(Boolean).map((n) => n.replace(/^with-/, '')), states, `${what}: its states`);
+    assert.deepEqual(all(boxes[0], (e) => names(e).length > 0).map((e) => names(e).sort().reverse().join(' ')).sort(), [...parts].sort(), `${what}: its parts`);
+    for (const n of headNames(html)) drawn.add(n);
+  }
+  assert.match(heads[2][1], />Check vs card</);
+  assert.ok(!heads[0][1].includes('Check vs card'));
+  // A title or a colour that a player goes by
+  assert.match(heads[6][1], /<span class="kt-ch-mark" title="Injured">/);
+  assert.match(heads[7][1], /<h2 class="[^"]*\bgreytext"/);
+  assert.match(heads[5][1], /<h2 class="[^"]*\borangetext"/);
+
+  const [, block] = read('../src/index.css').match(/(\/\* The operative's card \(WP-82\)[\s\S]*?)\/\* Pressed at once/) ?? [];
+  assert.ok(block, 'the card\'s block is in the style sheet');
+  assert.deepEqual([...headNames(block.replace(/\/\*[\s\S]*?\*\//g, ''))].sort(), [...drawn].sort(), 'the names of the block, and the names that are drawn');
 });
 
 // ---------- All three editions: the lines of the weapons, and what opens a rule ----------

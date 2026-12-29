@@ -9,10 +9,11 @@ import { drawingUnder } from '../../rulesets/kt21/drawings.ts';
 import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
 import { printedCells } from '../../rulesets/kt21/shown.ts';
 import { ROOT } from '../../site.ts';
+import { useApp } from '../../store/appStore.ts';
 import { pageHref } from '../../store/links.ts';
 import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
-import { Icon, OpPortrait, PopupButton, RulesText, cx, drawn, portraitUrl, richText } from './ui.tsx';
+import { Icon, MenuButton, OpPortrait, PopupButton, RulesText, cx, drawn, portraitUrl, richText, type MenuItem } from './ui.tsx';
 
 /** Headings as KTDash shortens them, so they fit next to the portrait. */
 const SHORT: Record<string, string> = { move: 'MOV', save: 'SAV', wounds: 'WND' };
@@ -36,6 +37,58 @@ export function OpName({ name }: { name: string }) {
     <span className={cx('kt-name', size)}>
       {parts.map((p, i) => (p.trim() ? <span key={i} className={p.length > 20 ? 'kt-breaks' : 'kt-unbroken'}>{p}</span> : p))}
     </span>
+  );
+}
+
+export interface CardHeadProps {
+  name: string;
+  /** Out of action, or still to act in a game: the colour of the name. */
+  tone?: 'down' | 'ready';
+  /** In a game: arrow and name fold the card. */
+  fold?: { folded: boolean; onFold: () => void };
+  /** The pencil: what it says and does. */
+  edit?: { label: string; title: string; onEdit: () => void };
+  menu?: { label: string; items: MenuItem[] };
+  /** In a game, so with `fold`: the heart or the skull. */
+  mark?: { icon: string; title?: string };
+  /** What the small line under the name on a kill team page holds. */
+  note?: ReactNode;
+  /** What the row of a game holds: the tick and the orders. */
+  orders?: ReactNode;
+}
+
+function HeadMenu({ label, items }: { label: string; items: MenuItem[] }) {
+  const accent = useApp((s) => s.accent);
+  return <div className="btn-group kt-ch-menu"><MenuButton items={items} label={label} icon="ellipsis-h" className="kt-plain kt-tap kt-icon" accent={accent} /></div>;
+}
+
+/**
+ * The head of an operative's card. Each part has a class of its own, `kt-ch-...`, which the style sheet goes by; `kt-ch-row` is the first row,
+ * whatever it is drawn as, and `kt-ch-with-...` on the head says that a part is there which moves another one.
+ */
+export function CardHead({ name, tone, fold, edit, menu, mark, note, orders }: CardHeadProps) {
+  // Beside a menu or a mark the name stands in a row with them
+  const inRow = !!menu || !!fold;
+  const title = (
+    <h2 className={cx('m-0 kt-ch-name', inRow ? 'flex-grow-1' : 'kt-ch-row', tone === 'down' ? 'greytext' : tone === 'ready' && 'orangetext')}>
+      {fold
+        ? <button type="button" className="kt-plain kt-ch-fold" aria-expanded={!fold.folded} onClick={fold.onFold}><span className="h6 m-0"><Icon name={fold.folded ? 'chevron-right' : 'chevron-down'} /></span> <OpName name={name} /></button>
+        : <OpName name={name} />}
+      {edit && <>{' '}<button type="button" className="kt-plain kt-tap kt-icon kt-ch-edit" aria-label={edit.label} title={edit.title} onClick={edit.onEdit}><span className="h6 m-0"><Icon name="edit" /></span></button></>}
+    </h2>
+  );
+  return (
+    <div className={cx('card-title m-0 kt-ch', edit && 'kt-ch-with-edit', menu && 'kt-ch-with-menu', !!note && 'kt-ch-with-note', !!orders && 'kt-ch-with-orders')}>
+      {inRow ? (
+        <div className={cx('d-flex kt-ch-row', fold && 'align-items-start gap-2')}>
+          {title}
+          {mark && <span className={cx('kt-ch-mark', tone === 'down' && 'greytext')} title={mark.title}><Icon name={mark.icon} /></span>}
+          {menu && <HeadMenu {...menu} />}
+        </div>
+      ) : title}
+      {note && <div className="kt-ch-note">{note}</div>}
+      {orders && <div className="d-flex justify-content-between align-items-center gap-2 kt-ch-orders">{orders}</div>}
+    </div>
   );
 }
 
@@ -246,16 +299,16 @@ export interface OpCardProps {
   selectedOptions?: string[];
   /** Lets the weapons be picked on the card, once all of them are shown. */
   onWeapon?: (id: string) => void;
-  /** Replaces the plain name at the top. */
-  heading?: ReactNode;
-  /** A line under the heading. */
+  /** What the head holds; left out, the name alone. `none`: the card stands in a box with the name in its title. */
+  head?: CardHeadProps | 'none';
+  /** A line under the head. */
   sub?: ReactNode;
   /** Below half its wounds: the settings may show that in its stats. */
   injured?: boolean;
   /** Replaces the wounds number, for example by one with −/+. */
   wounds?: ReactNode;
   framed?: boolean;
-  /** Only the heading shows. */
+  /** Only the head shows. */
   collapsed?: boolean;
   /** Extra rows after the portrait and stats. */
   status?: ReactNode;
@@ -275,7 +328,9 @@ export function OpCard(props: OpCardProps) {
   return (
     <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured')}>
       <div className="card-body m-0 p-1">
-        <div className="card-title m-0 p-1">{props.heading ?? <h2 className="m-0"><OpName name={op.name} /></h2>}</div>
+        {props.head === 'none'
+          ? <div className="card-title m-0 kt-ch kt-ch-none"><span className="kt-ch-row" /></div> // Beside a picture it keeps the picture's room
+          : <CardHead {...(props.head ?? { name: op.name })} />}
         {!props.collapsed && (
           <>
             {props.sub && <div className="p-1 kt-below">{props.sub}</div>}
