@@ -3,31 +3,44 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [driver] [update] [targets] [commands] [taps]     only these groups; without a name all of them
+//   node selftest.mjs [guard] [tools] [pages] [driver] [update] [targets] [commands] [taps] [--max-edge <number>]     only these groups; without a name all of them
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, get } from 'node:http';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { prepare } from './env.mjs';
-import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge, waitForRoom } from './edge.mjs';
+import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
-import { LARGE, NOISE, comparePages, exitCode, level } from './pages.mjs';
+import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level } from './pages.mjs';
 import { checkIgnore, compare as comparePhones, phoneExit, whatIsMissing } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { cacheNames, diff, dump } from './store.mjs';
-import { checkTaps, tapsExit } from './taps.mjs';
-import { measureTargets } from './targets.mjs';
-import { updatePhone, whatIsWrong } from './update.mjs';
+import { checkTaps as checkTapsWith, tapsExit } from './taps.mjs';
+import { measureTargets as measureTargetsWith } from './targets.mjs';
+import { updatePhone as updatePhoneWith, whatIsWrong } from './update.mjs';
 
 const run = promisify(execFile);
 const HERE = import.meta.dirname;
 const tool = (name) => join(HERE, `${name}.mjs`);
+
+/* ---- The limit of Edge processes, for every browser this run starts, itself or through a tool ---- */
+
+// Empty, or what --max-edge says; set once, before the first group. The rows on made-up looks at the PC do not read it: there the usual 120 is asserted
+const limits = {};
+// A limit that a row gives itself comes last and so counts
+const within = (start, l = limits) => (options = {}) => start({ ...options, limits: { ...l, ...options.limits } });
+const [startEdge, comparePages, checkTaps, measureTargets, updatePhone] = [startEdgeWith, comparePagesWith, checkTapsWith, measureTargetsWith, updatePhoneWith].map((start) => within(start));
+/** The same for a tool run as a command: nothing for one that starts no browser. */
+const limitArgs = (name, l) => (l.processes !== undefined && existsSync(tool(name)) && /\.\.\.LIMIT_OPTIONS\b/.test(readFileSync(tool(name), 'utf8')) ? ['--max-edge', String(l.processes)] : []);
+const loose = () => { const l = loosened(readLimits(limits)); return l.length ? l : undefined; };
+/** A browser was started with the limits of this run, and says so when they are higher than usual. */
+const guardIs = (guard) => assert.deepEqual([guard.limits, guard.LOOSENED], [{ processes: readLimits(limits).processes, memory: LIMITS.memory }, loose()]);
 
 /* ---- The fixture: three pages (one of three pictures high), a script that stores two keys and two databases, an offline worker ---- */
 
@@ -90,7 +103,7 @@ async function check(name, act) {
     results.push({ name, ok: true });
     say(`ok    ${name}${more ? `: ${more}` : ''} (${((performance.now() - start) / 1000).toFixed(1)} s)`);
   } catch (e) {
-    results.push({ name, ok: false, error: e.message });
+    results.push({ name, ok: false, error: e.message, noBrowser: /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(e.message) });
     say(`FAIL  ${name}\n      ${e.stack.split('\n').slice(0, 40).join('\n      ')}`);
   }
   return results.at(-1).ok;
@@ -123,9 +136,18 @@ const comes = async (what, act, seconds = 30) => {
   }
 };
 /** Runs a tool as a command: its exit code, the JSON line and the notes. */
-const command = async (name, ...args) => {
-  const { code = 0, stdout, stderr } = await run(process.execPath, [tool(name), ...args]).catch((e) => e);
-  return { code, answer: JSON.parse(stdout), notes: stderr };
+const commandWith = (l) => async (name, ...args) => {
+  const { code = 0, stdout, stderr } = await run(process.execPath, [tool(name), ...limitArgs(name, l), ...args]).catch((e) => e);
+  let answer;
+  try { answer = JSON.parse(stdout); } catch { throw new Error(`${name}.mjs gave no answer (exit code ${code}): ${(stderr ?? '').trim().slice(-1500) || 'and no word on stderr'}`); }
+  return { code, answer, notes: stderr };
+};
+const command = commandWith(limits);
+/** The same where the tool must do its work: when it could not (no browser, no folder), its own reason is the error, not a value that is missing later on. */
+const works = async (name, ...args) => {
+  const r = await command(name, ...args);
+  assert.equal(r.answer.error, undefined, `${name}.mjs could not do its work: ${r.answer.error}`);
+  return r;
 };
 /** Starts serve.mjs as a command on a port that is free now. */
 const serveCommand = async (site, place) => {
@@ -272,6 +294,29 @@ async function plainTools(folder, at) {
       const r = await command(name, ...args, '--port', '80', '--scratch', folder);
       assert.deepEqual([r.code, /"80" is not a port/.test(r.answer.error)], [2, true], `${name}: ${r.answer.error}`);
     }
+  });
+
+  await check('the self-test says why a command gave no answer, and hands its Edge limit to every tool that starts a browser', async () => {
+    const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
+    await refuses(() => works('pages', one, two, '--at', 'index.html', '--size', '390x844', '--scratch', folder), /^pages\.mjs could not do its work: There is no folder/);
+    await refuses(() => command('no-such-tool'), /^no-such-tool\.mjs gave no answer \(exit code 1\): .*Cannot find module/s);
+    const names = readdirSync(HERE).filter((f) => f.endsWith('.mjs') && f !== 'selftest.mjs').map((f) => f.slice(0, -4));
+    const [asked, others] = [names.filter((n) => limitArgs(n, { processes: 7 }).length), names.filter((n) => !limitArgs(n, { processes: 7 }).length)];
+    for (const n of ['edge', 'pages', 'phone', 'store', 'taps', 'targets', 'update']) assert(asked.includes(n), `${n} starts a browser and gets no limit`);
+    for (const n of ['common', 'env', 'main-copy', 'picture', 'serve', 'stop']) assert(others.includes(n), `${n} starts no browser and gets a limit`);
+    // So that a new tool is not forgotten: whatever starts a browser takes the limit
+    for (const n of names) assert.equal(asked.includes(n), /\bstartEdge\b/.test(readFileSync(tool(n), 'utf8')), `${n}.mjs starts a browser without ...LIMIT_OPTIONS, or takes them and starts none`);
+    assert.deepEqual([limitArgs('pages', { processes: 100 }), limitArgs('pages', {}), limitArgs('stop', { processes: 100 })], [['--max-edge', '100'], [], []]);
+    // The option is read by each of them: with a word in place of the number none gets as far as a browser
+    const site = build(`${at}/limits`);
+    const page = ['--at', 'index.html', '--size', '390x844'];
+    const calls = { edge: ['http://127.0.0.1:1/'], pages: [site, site, ...page], store: ['dump', 'http://127.0.0.1:1/', '--out', `${at}/limits.json`], taps: ['http://127.0.0.1:1/', '--rows', 'p', '--plus', 'b', '--count', 'i'], phone: [site, site, '--port', '5820'], targets: [site, ...page], update: [site, site, '--at', 'index.html', '--port', '5820'] };
+    for (const [name, args] of Object.entries(calls)) {
+      const r = await commandWith({ processes: 'many' })(name, ...args, '--scratch', folder);
+      assert.deepEqual([r.code, r.answer.error], [2, '"processes: NaN" is not a limit'], name);
+    }
+    await refuses(() => within(startEdgeWith, { processes: 'many' })({ scratch: folder, measure }), /^"processes: NaN" is not a limit/);
+    return `${asked.join(', ')}; ${Object.keys(calls).length} tools refused a word`;
   });
 
   await check('the exit code of a comparison and what is wrong with an update, case by case', () => {
@@ -738,7 +783,7 @@ async function guard(folder) {
   const clear = () => { for (const p of [pro, profile, `${folder}/profiles/selftest-signed`]) rmSync(p, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); };
   const on = async (dir) => (await look()).processes.filter((p) => slashes(profileOf(p.command) ?? '').toLowerCase() === dir.toLowerCase()).length;
   clear();
-  await check('the real guard: a memory limit of 0 starts nothing; the usual limits start a browser; a third browser is refused; closing one leaves the other', async () => {
+  await check('the real guard: a memory limit of 0 starts nothing; the limits of this run start a browser; a third browser is refused; closing one leaves the other', async () => {
     const before = recorded(folder).map((e) => e.pid);
     await refusesInTurn(() => startEdge({ scratch: folder, profile: pro, limits: { memory: 0, every: 1, giveUp: 3 } }), /% of the memory Windows can promise is in use \(the limit is 0%\), and that did not change in 3 seconds/);
     assert.equal(await on(pro), 0);
@@ -746,8 +791,7 @@ async function guard(folder) {
     let closed;
     const one = await startEdge({ scratch: folder, profile: pro });
     try {
-      assert.equal(one.guard.LOOSENED, undefined);
-      assert.deepEqual(one.guard.limits, { processes: 120, memory: 75 });
+      guardIs(one.guard);
       // What the running browser was really started with
       const { command: line } = (await look()).processes.find((p) => p.pid === one.pid);
       flagsAreSafe(words(line));
@@ -802,7 +846,7 @@ async function guard(folder) {
   clear();
 
   await check('a tool that is cut off leaves no browser running', async () => {
-    const code = `const { startEdge } = await import(${JSON.stringify(new URL('./edge.mjs', import.meta.url).href)}); const b = await startEdge({ scratch: ${JSON.stringify(folder)} }); console.log(JSON.stringify({ pid: b.pid, dir: b.dir })); setInterval(() => {}, 1000);`;
+    const code = `const { startEdge } = await import(${JSON.stringify(new URL('./edge.mjs', import.meta.url).href)}); const b = await startEdge({ scratch: ${JSON.stringify(folder)}, limits: ${JSON.stringify(limits)} }); console.log(JSON.stringify({ pid: b.pid, dir: b.dir })); setInterval(() => {}, 1000);`;
     const child = spawn(process.execPath, ['--input-type=module', '-e', code], { stdio: ['ignore', 'pipe', 'inherit'] });
     const { pid, dir } = JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('it ended by itself'))); }));
     const before = await look();
@@ -833,7 +877,7 @@ async function pages(folder, at) {
       assert.deepEqual([r.differences, r.errors, r.noise, r.notes, r.outside, r.complete], [[], [], [], [], [], true]);
       assert.deepEqual([r.compared.visits, r.compared.texts, r.compared.htmls, r.compared.pictures], [6, 6, 6, 10]);
       assert.deepEqual([r.stored.localStorage, r.stored.databases, r.stored.tables, r.stored.rows, r.compared.storedValues > 20], [2, 2, 3, 3, true]);
-      assert(!r.guard.LOOSENED && r.guard.limits.processes === 120, JSON.stringify(r.guard));
+      guardIs(r.guard);
       return `${r.compared.visits} visits: ${r.compared.texts} texts, ${r.compared.htmls} HTML, ${r.compared.pictures} pictures, ${r.compared.storedValues} stored values`;
     });
     await check('pages.mjs leaves a browser that was given as it found it: no context stays open, and the number of its processes comes back down', async () => {
@@ -1179,11 +1223,12 @@ async function driver(folder, at) {
       for (const [name, text] of [['late', LATE], ['moving', MOVING], ['swap', SWAP], ['off', DEAD]]) writeFileSync(`${site}/${name}.html`, text);
       const p = await browser.page({ context: await browser.newContext() });
       const left = async () => assert.equal(await p.evaluate("Symbol.for('ktdash-check') in globalThis"), false, 'the mark of click is still there');
-      const heard = async (act) => {
+      // Rows of another group run beside this one and print to the same place: only what names this target counts
+      const heard = async (target, act) => {
         const lines = [];
         const { error } = console;
         console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
-        try { return [await act(), lines]; } finally { console.error = error; }
+        try { return [await act(), lines.filter((l) => l.includes(` on ${target}:`) || l.includes(` on ${target} `))]; } finally { console.error = error; }
       };
       for (const size of ['390x844', '1366x1024']) {
         await p.size(...Object.values(readSize(size)).slice(0, 2), readSize(size));
@@ -1202,17 +1247,17 @@ async function driver(folder, at) {
       await refuses(() => p.click('#t'), /Clicked something else than #t: "Other"/);
       await left();
       await p.open(`${server.address}off.html`);
-      const [off, lines] = await heard(() => p.click('#t'));
+      const [off, lines] = await heard('#t', () => p.click('#t'));
       assert.equal(off, undefined);
       assert(lines.includes('No click was seen on #t: not known whether it was hit. Look at the page.'), lines.join('\n'));
       await left();
       // A page that has lost the mark of click stands for another document, without a race
-      const [wiped, said] = await heard(() => p.click('#wipe'));
+      const [wiped, said] = await heard('#wipe', () => { say('(a line as another group prints it, in the middle of this click)'); return p.click('#wipe'); });
       assert.equal(wiped, undefined);
       assert.deepEqual(said, [`After the click on #wipe another document is there: ${server.address}off.html. Look whether it is the right one.`]);
       await left();
       // A real link: the words when they were read before the new document came, else the sentence that says it is there
-      const [word, after] = await heard(() => p.click('#away'));
+      const [word, after] = await heard('#away', () => p.click('#away'));
       assert(word === 'Away' ? !after.length : word === undefined && /^After the click on #away another document is there: (.*two\.html|not readable yet)\./.test(after.join()), `${word}: ${after.join()}`);
       await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
       await left();
@@ -1368,7 +1413,7 @@ async function update(folder, at) {
       for (const edition of ['kt18', 'kt24']) {
         const mend = `The app's words or buttons have changed: mend ${edition}-game.js`;
         const file = `${at}/update/game-${edition}.json`;
-        const r = await command('store', 'dump', `${server.address}app/index.html#${edition}/${edition === 'kt18' ? 'rules' : 'rosters'}`, '--out', file, '--script', join(HERE, `${edition}-game.js`), '--scratch', folder);
+        const r = await works('store', 'dump', `${server.address}app/index.html#${edition}/${edition === 'kt18' ? 'rules' : 'rosters'}`, '--out', file, '--script', join(HERE, `${edition}-game.js`), '--scratch', folder);
         assert.equal(r.code, 0, `${mend} (${r.answer.error})`);
         const { tables } = JSON.parse(readFileSync(file, 'utf8')).indexedDB['kt-app'];
         for (const table of ['rosters', 'matches']) assert.deepEqual(Object.values(tables[table].rows).map((row) => row.edition), [edition], `${mend} (the table ${table})`);
@@ -1480,6 +1525,22 @@ async function targets(folder, at) {
   put('select', 'select { appearance: none; width: 200px; height: 44px; color: #777777; background: #fff url(low.svg) no-repeat right center }', '<select aria-label="Team"><option>Kasrkin</option></select>');
   // The app's boxes, at the end of the page over a veil that the page shows through
   put('popup', '.v { position: fixed; inset: 200px 0 0; background: rgba(0, 0, 0, 0.5) } .x { position: fixed; top: 300px; left: 0; width: 200px } #y { top: 400px } #z { top: 500px; background: #fff; color: #777777 }', '<div class="v"></div><div class="x" role="dialog" data-open><p>In a box</p></div><div class="x" id="y" role="alertdialog" data-open><p>In a question</p></div><div class="x" id="z" role="dialog" data-open><p>With a ground</p></div>');
+  // A box with a list of its own that scrolls, over a long page. What covers the page behind depends on how far that list is scrolled
+  const BOX = '#x { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: #fff } #x div { height: 100px } .b { position: absolute; left: 200px }';
+  const list = Array.from({ length: 40 }, (_, i) => `<div class="r${i}"><button>In ${i}</button></div>`).join('');
+  const behind = '<button class="b" style="top:0">Top</button><button class="b" style="top:1500px">Middle</button><div style="height:3000px"></div>';
+  put('box', BOX, `${behind}<div id="x" role="dialog" data-open>${list}</div>`);
+  // The same, left by the page's own script with the list scrolled: that is the state to measure
+  put('box-left', BOX, `${behind}<div id="x" role="dialog" data-open>${list}</div><script>document.querySelector("#x").scrollTop = 1000</script>`);
+  // The same with the box first in the document, as the app's own boxes were: the tool has been through the list before it comes to the page behind
+  put('box-first', `${BOX} #x { z-index: 1 }`, `<div id="x" role="dialog" data-open>${list}</div>${behind}`);
+  // Rows that the browser leaves undrawn until they come near the window, as the paints of the app: 52 px high until then, 60 after
+  put('undrawn', `${BOX} #x .p { display: block; width: 300px; height: auto; content-visibility: auto; contain-intrinsic-height: auto 52px } .p span { display: block; height: 60px }`,
+    `<div id="x" role="dialog" data-open>${Array.from({ length: 300 }, (_, i) => `<button class="p" aria-label="Add ${i}"><span>Paint ${i}</span></button>`).join('')}</div>`);
+  // One whose list the page itself scrolls all the time: to put it back and say nothing would hide that
+  put('box-rolling', BOX, `${behind}<div id="x" role="dialog" data-open>${list}</div><script>setInterval(() => { const x = document.querySelector("#x"); x.scrollTop = (x.scrollTop + 7) % 3000; }, 20)</script>`);
+  // One that does change when its list is scrolled: still an error
+  put('box-restless', BOX, `<div id="x" role="dialog" data-open>${list}</div><script>document.querySelector("#x").addEventListener("scroll", () => { const b = document.querySelector(".r9 button"); b.style.height = (b.offsetHeight - 1) + "px"; })</script>`);
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
   const server = await serve(site, 5800, { next: true });
@@ -1612,13 +1673,62 @@ async function targets(folder, at) {
       writeFileSync(`${site}/restless.html`, sheet('restless', '', '<div style="height:3000px"></div><button id="r">Restless</button><script>addEventListener("scroll", () => { const r = document.querySelector("#r"); r.style.height = (r.offsetHeight - 1) + "px"; })</script>'));
       assert.match((await measure('restless', { empty: true })).errors[0].error, /not the same when measured twice/);
     });
+    await check('targets.mjs measures a box over a long page, with its list as the page left it, and the page behind it', async () => {
+      const covered = async (page) => (await measure(page)).lists.covered.map((e) => `${e.words}: ${e.covered}`);
+      assert.deepEqual(await covered('box'), ['Good: button', 'Top: div.r0', 'Middle: div.r4']);
+      // The lines of text behind the box: Good, Readable., Top, Middle
+      assert.equal((await measure('box')).totals.a['390x844'].textsNotMeasured.covered, 4);
+      assert.deepEqual(await covered('box-left'), ['Good: button', 'Top: div.r10', 'Middle: div.r14']);
+      assert.deepEqual(await covered('box-first'), ['Good: button', 'Top: div.r0', 'Middle: div.r4']);
+    });
+    await check('targets.mjs: rows the browser draws late have their own words and their full height, all 300', async () => {
+      const r = await measure('undrawn');
+      const rows = JSON.parse(readFileSync(`${r.folder}/a.json`, 'utf8')).filter((e) => e.kind === 'control' && e.selector === 'button.p');
+      assert.equal(rows.length, 300);
+      assert.deepEqual(rows.filter((e, i) => e.state !== 'measured' || e.words !== `Paint ${i}` || e.box[1] !== 60).map((e) => [e.words, e.box]), []);
+    });
+    await check('targets.mjs: a box that changes while its list is scrolled is still an error', async () => {
+      assert.match((await measure('box-restless', { empty: true })).errors[0].error, /not the same when measured twice/);
+    });
+    await check('targets.mjs: a list that the page itself scrolls is an error, and is not put back in silence', async () => {
+      assert.match((await measure('box-rolling', { empty: true })).errors[0].error, /the page itself scrolled div#x while it was measured/);
+    });
+    await check('targets.mjs: boxes made up by chance, each control behind them held against a page opened anew and asked by hand', async () => {
+      // Another seed at every run; the one of a red run is given back with KTDASH_SEED
+      const seed = Number(process.env.KTDASH_SEED ?? Date.now() % 1e6);
+      let s = seed;
+      const pick = (from, to) => { s = (s * 1103515245 + 12345) % 2147483648; return from + 2 * Math.floor((s / 2147483648) * ((to - from) / 2 + 1)); };
+      let tried = 0;
+      for (let n = 0; n < 8; n++) {
+        const [top, bottom, rows, start] = [pick(0, 200), pick(0, 200), pick(20, 60), pick(0, 900)];
+        const inside = Array.from({ length: rows }, (_, i) => `<div class="r${i}" style="height:${pick(60, 160)}px"><button>In ${i}</button></div>`).join('');
+        const back = Array.from({ length: 6 }, (_, i) => `<button class="b" id="b${i}" style="top:${i * 600 + (i ? pick(0, 400) : 0)}px">Back ${i}</button>`).join('');
+        // The first control stands at the top of the page, so on most pages it is above the box: a tool that calls every control covered is caught
+        // The box stands first in the document on every other page, last on the rest
+        const [box, page] = [`<div id="x" role="dialog" data-open>${inside}</div>`, `${back}<div style="height:4200px"></div>`];
+        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 }`, `${n % 2 ? box + page : page + box}<script>document.querySelector("#x").scrollTop = ${start}</script>`);
+        const found = JSON.parse(readFileSync(`${(await measure(`chance-${n}`)).folder}/a.json`, 'utf8'));
+        const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
+        for (let i = 0; i < 6; i++) {
+          await p.open(`${server.address}chance-${n}.html`);
+          // Not the tool's own way: one control, on a page nobody has touched, its middle put to the middle of the window as far as the page goes
+          const there = await p.evaluate(`(() => { const e = document.querySelector('#b${i}'); const t = e.offsetTop + 22 - innerHeight / 2; window.scrollTo(0, Math.max(0, t)); const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + 30, r.top + 22); return h === e ? 'itself' : h.localName + [...h.classList].map((c) => '.' + c).join(''); })()`);
+          const mine = found.find((e) => e.kind === 'control' && e.words === `Back ${i}`);
+          assert.equal(mine.state === 'covered' ? mine.covered : mine.state === 'measured' ? 'itself' : `${mine.state}: ${mine.not}`, there, `seed ${seed}, page ${n}, Back ${i}`);
+          tried++;
+        }
+        await browser.closeContext(p.context);
+      }
+      assert.equal(tried, 48);
+      return `seed ${seed}, ${tried} controls`;
+    });
     // The command starts a browser of its own, and the other row holds the second place
     await close();
     await check('targets.mjs as a command ends with 0 for no difference, 1 for a difference, 2 for a page without anything', async () => {
       const [a, same, more] = ['a', 'same', 'more'].map((n) => `${at}/targets/cmp-${n}`);
-      const run1 = (...args) => command('targets', ...args, '--size', '390x844', '--out', 'selftest-targets', '--scratch', folder);
+      const run1 = (...args) => works('targets', ...args, '--size', '390x844', '--out', 'selftest-targets', '--scratch', folder);
       const none = await run1(same, '--against', a, '--at', 'index.html');
-      assert.deepEqual([none.code, none.answer.browser.left, none.answer.outside, none.answer.guard.LOOSENED], [0, 0, [], undefined]);
+      assert.deepEqual([none.code, none.answer.browser.left, none.answer.outside, none.answer.guard.LOOSENED], [0, 0, [], loose()]);
       const other = await run1(more, '--against', a, '--at', 'index.html');
       assert.deepEqual([other.code, other.answer.against.new.map((e) => e.words)], [1, ['Added']]);
       const empty = await run1(site, '--at', 'empty.html', '--at', 'sizes.html');
@@ -1629,7 +1739,7 @@ async function targets(folder, at) {
       put('port', '', '<p><button id="p" style="height:40px">-</button></p><script>document.getElementById("p").textContent = location.port</script>');
       const free = await serve(site, 5840, { next: true });
       await free.close();
-      const r = await command('targets', site, '--against', site, '--at', 'port.html', '--port', String(free.port), '--size', '390x844', '--out', 'selftest-targets', '--scratch', folder);
+      const r = await works('targets', site, '--against', site, '--at', 'port.html', '--port', String(free.port), '--size', '390x844', '--out', 'selftest-targets', '--scratch', folder);
       // Both sides are the same folder, so only the port tells them apart: the button is new on the first side and gone on the second
       const [first, second] = [r.answer.against.new[0]?.words, r.answer.against.gone[0]?.words].map(Number);
       assert.deepEqual([r.code, r.answer.against.new.length, r.answer.against.gone.length], [1, 1, 1], JSON.stringify(r.answer.against));
@@ -1851,7 +1961,7 @@ async function taps(folder, at) {
     await check('taps.mjs as a command ends with 2 for a page without rows, and takes --box, --script, --before and --size', async () => {
       writeFileSync(`${site}/state.js`, 'document.title = "script";');
       writeFileSync(`${site}/early.js`, 'window.early = 1;');
-      const r = await command('taps', address('none'), '--rows', '.row', '--plus', '.plus', '--count', 'output', '--box', "document.querySelector('#box')", '--script', `${site}/state.js`, '--before', `${site}/early.js`, '--size', '390x844', '--scratch', folder);
+      const r = await works('taps', address('none'), '--rows', '.row', '--plus', '.plus', '--count', 'output', '--box', "document.querySelector('#box')", '--script', `${site}/state.js`, '--before', `${site}/early.js`, '--size', '390x844', '--scratch', folder);
       assert.deepEqual([r.code, r.answer.tried.sizes, r.answer.outside, r.answer.browser.left], [2, ['390x844'], [], 0]);
       assert.match(r.answer.errors[0].error, /there is no row/);
     });
@@ -1862,7 +1972,7 @@ async function taps(folder, at) {
 
 async function commands(folder, at) {
   const [a, b] = [build(`${at}/commands/a`), build(`${at}/commands/b`, { 'index.html': ['Seven', 'Eight'] })];
-  const compare = (to, address) => command('pages', a, to, '--at', address, '--size', '390x844', '--out', 'selftest-commands', '--scratch', folder);
+  const compare = (to, address) => works('pages', a, to, '--at', address, '--size', '390x844', '--out', 'selftest-commands', '--scratch', folder);
   await check('pages.mjs as a command ends with 0 for no difference, 1 for a difference, 2 for a page it could not look at', async () => {
     const [same, other, none] = [await compare(a, 'index.html'), await compare(b, 'index.html'), await compare(b, 'none.html')];
     assert.deepEqual([same.code, same.answer.differences.length, same.answer.compared.visits], [0, 0, 1]);
@@ -1870,26 +1980,26 @@ async function commands(folder, at) {
     assert.deepEqual([none.code, none.answer.complete, none.answer.compared.visits], [2, false, 0]);
   });
   await check('update.mjs as a command ends with 1 when the update does not arrive', async () => {
-    const { code, answer } = await command('update', a, build(`${at}/commands/late`, { 'index.html': ['Seven', 'Eight'] }), '--at', 'index.html', '--port', '5785', '--out', 'selftest-commands', '--scratch', folder);
-    assert.deepEqual([code, answer.wrong, answer.browser.guard.limits.processes], [1, ['second load after the update: the build is first, not the second'], 120]);
+    const { code, answer } = await works('update', a, build(`${at}/commands/late`, { 'index.html': ['Seven', 'Eight'] }), '--at', 'index.html', '--port', '5785', '--out', 'selftest-commands', '--scratch', folder);
+    assert.deepEqual([code, answer.wrong, answer.browser.guard.limits.processes], [1, ['second load after the update: the build is first, not the second'], readLimits(limits).processes]);
   });
   await check('edge.mjs as a command ends with 1 when the page asked for another host', async () => {
     writeFileSync(`${a}/calls.html`, '<!doctype html><title>Calls</title><link rel="icon" href="low.svg"><p>It calls.</p><img src="http://other.example.invalid/x.png" alt="">');
     const server = await serve(a, 5795, { next: true });
     try {
-      const { code, answer } = await command('edge', `${server.address}calls.html`, '--scratch', folder);
+      const { code, answer } = await works('edge', `${server.address}calls.html`, '--scratch', folder);
       assert.deepEqual([code, answer.title, answer.outside.map((o) => o.url)], [1, 'Calls', ['http://other.example.invalid/x.png']]);
     } finally { await server.close(); }
   });
   await check('edge.mjs and store.mjs as commands: a loosened guard is loud, a dump and its differences', async () => {
     const server = await serve(a, 5795, { next: true });
     try {
-      const seen = await command('edge', `${server.address}index.html`, '--max-memory', '75.1', '--scratch', folder);
-      assert.deepEqual([seen.code, seen.answer.title, seen.answer.guard.LOOSENED], [0, 'One', ['up to 75.1% of the memory instead of 75%']]);
+      const seen = await works('edge', `${server.address}index.html`, '--max-memory', '75.1', '--scratch', folder);
+      assert.deepEqual([seen.code, seen.answer.title, seen.answer.guard.LOOSENED], [0, 'One', [...(loose() ?? []), 'up to 75.1% of the memory instead of 75%']]);
       assert.match(seen.notes, /WARNING: the guard that keeps this PC from freezing is loosened/);
       const file = `${at}/commands/dump.json`;
-      const dumped = await command('store', 'dump', `${server.address}index.html`, '--out', file, '--scratch', folder);
-      assert.deepEqual([dumped.code, dumped.answer.counts.rows, dumped.answer.outside, dumped.answer.guard.LOOSENED], [0, 3, [], undefined]);
+      const dumped = await works('store', 'dump', `${server.address}index.html`, '--out', file, '--scratch', folder);
+      assert.deepEqual([dumped.code, dumped.answer.counts.rows, dumped.answer.outside, dumped.answer.guard.LOOSENED], [0, 3, [], loose()]);
       const changed = `${at}/commands/changed.json`;
       writeFileSync(changed, readFileSync(file, 'utf8').replace('Kasrkin', 'Kommandos'));
       assert.equal((await command('store', 'diff', file, file)).code, 0);
@@ -1913,9 +2023,12 @@ async function commands(folder, at) {
 const GROUPS = { guard, tools: plainTools, pages, driver, update, targets, commands, taps };
 
 await cli(import.meta, async (args) => {
-  const groups = args.length ? args : Object.keys(GROUPS);
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' } } });
+  const groups = positionals.length ? positionals : Object.keys(GROUPS);
   const unknown = groups.filter((g) => !Object.hasOwn(GROUPS, g));
   if (unknown.length) throw new Error(`There is no group ${unknown.join(', ')}: the groups are ${Object.keys(GROUPS).join(', ')}`);
+  if (values['max-edge'] !== undefined) limits.processes = readLimits({ processes: values['max-edge'] }).processes;
+  if (loose()) say(`WARNING: every browser of this run may start beside ${loose().join('; ')}.`);
   const start = performance.now();
   const folder = scratch(process.env.KTDASH_CHECK ?? 'check-tools');
   const at = `${folder}/out/selftest`;
@@ -1941,8 +2054,10 @@ await cli(import.meta, async (args) => {
     assert.deepEqual([left.map((p) => p.name), after.records.filter((p) => !before.records.includes(p)), after.profiles.filter((p) => !before.profiles.includes(p))], [[], [], []]);
   });
   const failed = results.filter((r) => !r.ok);
+  const noBrowser = failed.filter((r) => r.noBrowser).map((r) => r.name);
+  if (noBrowser.length) say(`${noBrowser.length} of the ${failed.length} that failed got no browser: they were not checked, which is no pass. Where a whole group is named, the checks after that point did not run and are not in the count. Run their groups again.`);
   if (!failed.length) rmSync(at, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   if (groups.length < Object.keys(GROUPS).length) say(`Only the groups ${groups.join(', ')} were run.`);
   say(`${results.length - failed.length} of ${results.length} checks passed in ${Math.round((performance.now() - start) / 1000)} seconds. Compared: ${Object.entries(sums).map(([k, v]) => `${v} ${k}`).join(', ')}.`);
-  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), compared: sums, edgeItself, code: failed.length ? 1 : 0 };
+  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), noBrowser, maxEdge: readLimits(limits).processes, LOOSENED: loose(), compared: sums, edgeItself, code: failed.length ? 1 : 0 };
 });

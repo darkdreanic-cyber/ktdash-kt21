@@ -36,6 +36,17 @@ function install() {
   const name = (e) => `${e.localName}${e.id ? `#${e.id}` : ''}${[...e.classList].map((c) => `.${c}`).join('')}`;
   const inWindow = (r) => ({ left: Math.max(r.left, 0), top: Math.max(r.top, 0), right: Math.min(r.right, innerWidth), bottom: Math.min(r.bottom, innerHeight) });
 
+  // Where each box stood before this tool scrolled it for the first time. back() puts them there again: before each measure of the page,
+  // and before anything outside the box is measured. Else the tool names what its own scrolling has put over the page behind the box
+  const stood = new Map();
+  /** A box that back() has put back and that stands elsewhere at the next look was scrolled by the page itself: to put it back in silence would hide that. */
+  const rests = (p, at) => { if (at.put && (Math.abs(p.scrollLeft - at.put.left) > 1 || Math.abs(p.scrollTop - at.put.top) > 1)) throw new Error(`the page itself scrolled ${name(p)} while it was measured`); };
+  const move = (p, by) => { const at = stood.get(p) ?? { left: p.scrollLeft, top: p.scrollTop }; stood.set(p, at); rests(p, at); at.put = undefined; p.scrollBy({ ...by, behavior: 'instant' }); };
+  /** All of them, or all but those that hold the element about to be measured. */
+  const back = (e = null) => { for (const [p, at] of stood) if (p.isConnected && !p.contains(e)) { rests(p, at); p.scrollTo({ left: at.left, top: at.top, behavior: 'instant' }); at.put = { left: p.scrollLeft, top: p.scrollTop }; } };
+  /** Whether an element and its inside are drawn. The browser calls one with a content-visibility of its own visible also while its inside is left out: it then has no words and only a guessed height. */
+  const laidOut = (e) => e.checkVisibility({ contentVisibilityAuto: true }) && (getComputedStyle(e).contentVisibility !== 'auto' || Boolean(e.firstElementChild?.checkVisibility({ contentVisibilityAuto: true })));
+
   /** The boxes a thing lies in, from the inside out, without those it is taken out of by its position. */
   function* boxes(e, itself) {
     let free = false; // position: absolute passes over every box that is not positioned
@@ -69,19 +80,20 @@ function install() {
    * also moves boxes that no visitor can move and so shows what nobody sees.
    */
   async function bring(e, get) {
+    back(e);
     // Twice: rows with content-visibility change their height once they are near the window
     for (let i = 0; i < 2; i++) {
       for (const [p, s] of boxes(e, false)) {
         const r = get();
         if (!r) return;
         const b = p.getBoundingClientRect();
-        if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight) p.scrollBy({ top: (r.top + r.bottom - b.top - b.bottom) / 2, behavior: 'instant' });
-        if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth) p.scrollBy({ left: (r.left + r.right - b.left - b.right) / 2, behavior: 'instant' });
+        if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight) move(p, { top: (r.top + r.bottom - b.top - b.bottom) / 2 });
+        if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth) move(p, { left: (r.left + r.right - b.left - b.right) / 2 });
       }
       const r = get();
       if (!r) return;
       scrollBy({ top: (r.top + r.bottom - innerHeight) / 2, left: r.left < 0 || r.right > innerWidth ? (r.left + r.right - innerWidth) / 2 : 0, behavior: 'instant' });
-      if (e.checkVisibility({ contentVisibilityAuto: true })) { if (i || Math.abs((get()?.top ?? 0) + (get()?.bottom ?? 0) - innerHeight) < 2) return; } else await frames();
+      if (laidOut(e)) { if (i || Math.abs((get()?.top ?? 0) + (get()?.bottom ?? 0) - innerHeight) < 2) return; } else await frames();
     }
   }
   const here = (e) => { if (!e.isConnected) throw new Error(`the page put something else in the place of ${name(e)} while it was measured`); };
@@ -369,7 +381,7 @@ function install() {
       const middle = () => { const r = get(); return r && (r.top + r.bottom) / 2; };
       // Under a line that stands well inside the window already, nothing is moved
       const inBox = () => { const r = get() && cut(get(), e, !field); return r && seen(r) ? r : undefined; };
-      if (!inBox() || !(middle() > innerHeight / 4 && middle() < innerHeight * 3 / 4) || !e.checkVisibility({ contentVisibilityAuto: true })) await bring(e, get);
+      if (!inBox() || !(middle() > innerHeight / 4 && middle() < innerHeight * 3 / 4) || !laidOut(e)) await bring(e, get);
       here(e);
       const r = inBox();
       if (!r) continue;
@@ -410,7 +422,7 @@ function install() {
     },
     // Movements that are under way and will end; an endless one (a spinner) is left out
     moving: () => document.getAnimations().filter((a) => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect?.getComputedTiming().endTime)).length,
-    home: async () => { scrollTo({ top: 0, left: 0, behavior: 'instant' }); await frames(); },
+    home: async () => { scrollTo({ top: 0, left: 0, behavior: 'instant' }); back(); await frames(); },
   };
 }
 
