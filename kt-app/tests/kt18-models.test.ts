@@ -78,6 +78,23 @@ test('KT18 models, Psychic Hood: every Librarian has it once, in the same words'
   }
 });
 
+test('KT18 models, Grav-chute: whoever has the keyword from the start has the rule on the card, once', () => {
+  const chutes = (pack.teams as Kt18Team[]).flatMap((t) => t.operatives.filter((o) => o.keywords.includes('GRAV-CHUTE')).map((o) => `${t.id}: ${o.name}`));
+  assert.deepEqual(chutes.sort(), [
+    'adeptus-astartes: Lieutenant in Phobos Armour', 'adeptus-astartes: Suppressor', 'adeptus-astartes: Suppressor Sergeant',
+    'deathwatch: Lieutenant in Phobos Armour', 'deathwatch: Suppressor', 'deathwatch: Suppressor Sergeant',
+  ]);
+  for (const c of chutes) {
+    const [team, name] = c.split(': ');
+    const { op } = model(team, name);
+    const texts = op.abilities.filter((a) => a.name === 'Grav-chute').map((a) => a.text);
+    assert.equal(texts.length, 1, c);
+    // no falling damage, not onto another model, where it lands instead, and how near an enemy that may be
+    assert.match(texts[0], /never suffers falling damage, and never falls on another model\..* as close as possible to .* landed\..* within 1" of an enemy model\.$/, c);
+    assert.deepEqual(op.equipmentIds, [], `${c}: nothing to tick`);
+  }
+});
+
 test('KT18 models, always carried: a new model and a saved one, with or without the old tick, cost the same', () => {
   const { team, op } = model('adeptus-astartes', 'Bladeguard Veteran');
   const guns = op.weapons.filter((w) => w.isDefault).map((w) => w.id);
