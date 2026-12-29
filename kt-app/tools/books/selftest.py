@@ -229,6 +229,37 @@ def main() -> None:
     script('survey.py'), script('read.py')
     left = sorted(f.name for f in pond.glob('p0*'))
     check('a PDF replaced by a shorter one leaves no old page behind', left == ['p0001.json', 'p0001.txt'] and 'teapot' in (pond / 'p0001.txt').read_text(encoding='utf8') and len((pond / 'pages.jsonl').read_text(encoding='utf8').splitlines()) == 1, left)
+
+    # find.py never passes over a book in silence: "not found" must mean that every book chosen was looked at
+    def find(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(HERE / 'find.py'), 'teapot', *args], capture_output=True, text=True, encoding='utf8')
+
+    def says(p: subprocess.CompletedProcess) -> str:
+        return f'exit {p.returncode}: {p.stdout}{p.stderr}'
+
+    teapots = OUT / 'kt24' / 'Teapots'
+    # A space inside the name, not at its end: Windows finds "Teapots " all the same
+    teapots.rename(teapots.with_name('Tea pots'))
+    p = find('--book', 'Teapots')
+    check('find.py: a book without its folder is named, and it ends with 2', p.returncode == 2 and 'Teapots' in p.stderr, says(p))
+    teapots.with_name('Tea pots').rename(teapots)
+    page = OUT / 'kt24' / 'Old scan' / 'p0001.json'
+    page.rename(WORK / 'p0001.json.away')
+    p = find('--book', 'Old scan')
+    check('find.py: a book that lacks a page file is named, and it ends with 2', p.returncode == 2 and 'Old scan' in p.stderr, says(p))
+    (WORK / 'p0001.json.away').rename(page)
+    # A copy must come later in the alphabet: the first of two equal files is the one that is read
+    (WORK / 'books' / 'Kill Team 2024' / 'Urn.pdf').write_bytes((WORK / 'books' / 'Kill Team 2024' / 'Teapots.pdf').read_bytes())
+    script('survey.py')
+    p = find('--book', 'Urn')
+    check('find.py: the name of a copy searches the book it is a copy of', p.returncode == 0 and 'teapot' in p.stdout and 'Teapots' in p.stderr, says(p))
+    p = find('--book', 'No such book')
+    check('find.py: a --book that matches no book ends with 2', p.returncode == 2 and 'No such book' in p.stderr, says(p))
+    without = find('--book', 'Teapots')
+    (OUT / 'kt24' / 'Stray').mkdir()
+    p = find('--book', 'Teapots')
+    check('find.py: a folder that no entry names is named, and the search ends as without it', (p.returncode, p.stdout) == (without.returncode, without.stdout) and 'Stray' in p.stderr, says(p))
+    (OUT / 'kt24' / 'Stray').rmdir()
     print(f'{sum(said)} of {len(said)} checks passed')
     if all(said):
         import shutil

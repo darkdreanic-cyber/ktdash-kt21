@@ -48,6 +48,8 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
 ```
 
+`scripts/import/kt24-rules.json` holds whole rules of a Kill Team 2024 datacard that his data lacks, with the page where the card was read. Every import puts them in, and so does `--texts kt24`; it stops when the operative or the place is gone, or when the card has a rule of that name under another id.
+
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
@@ -63,10 +65,11 @@ schemes, and a library of about 3,100 paints from 18 ranges. The factions, paint
 `scripts/import/portraits.json` says which picture each KT18 and KT24 operative gets; the importer puts it on the datacards.
 The pictures are in `../img/portraits/`:
 
-- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, five faction pictures from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann) and the single operatives below.
+- `MINIS/`: photos of the painted miniatures from Games Workshop's free Kill Team downloads, five faction pictures from its magazines (Chaos, Aeldari, T'au, Tyranids, Votann) and the kill teams and single operatives below.
 - `MINIS/factions/`: the pictures of eight factions, for all editions: Imperium, Orks and Necrons from the same downloads, Chaos, Aeldari and Votann from White Dwarf 469, 498 and 516, T'au and Tyranids from Warhammer Visions 22 and 27.
-- `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads.
-- `MINIS/operatives/`: single operatives that had a painting or the wrong model, for all editions, from magazines and books.
+- `MINIS/kill-teams/`: the pictures of kill teams, for all editions, from the same downloads and, for teams without a photo there, from magazines, a codex and the
+  Blackstone Fortress: Escalation booklet.
+- `MINIS/operatives/`: single operatives that had a painting, the wrong model or no picture, for all editions, from magazines, books and free downloads.
 - For these three folders `tools/books/site-pictures.json` says for each file which factions, kill teams or operatives show it, where it comes from and which
   picture each had before (`was`); `tools/books/site_picture.py` makes it.
 - `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
@@ -83,7 +86,8 @@ then change `tests/fixtures/kill-team-pictures.json` and take the team out of `s
 book in the credits too.
 
 An operative goes back the same way: its `was` in `portraits.json`, or its `portraitRenames` entry back to its `was` without `.jpg` (taken out where `was` is the
-KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`), then its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
+KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`). Where `was` is `null` the card had no picture: take its KT21 id out of `portraitRenames` and out of the list
+`portraits` in `../data/kt21.js`. Then take its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
 (`node tests/card-drawn.test.ts --pin`); the numbers of pictures in `tests/offline-pictures.test.ts` and `../settings.html` can change with it.
 
 Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
@@ -120,6 +124,8 @@ npm run import -- --kt18 "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill
 npm run import -- --prices "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill Team (2018)" --out ../data
 # Only the cards that the catalogues have no model for (scripts/import/kt18-cards.json); a full import makes them too
 npm run import -- --cards --out ../data
+# Only the models that the catalogues have wrong or short (scripts/import/kt18-models.json); a full import puts them right too
+npm run import -- --models --out ../data
 
 # Kill Team 2021 + killzone maps — KTDash offline build (reads data/kt21.js, data/maps.js, copies maps/)
 npm run import -- --ktdash "C:\Users\<you>\Downloads\ktdash-2\ktdash-offline"   # add --no-images to skip the pictures

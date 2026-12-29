@@ -22,7 +22,7 @@ Object.assign(globalThis, {
 });
 const KEY = 'kt-app.paint.tiles';
 const { showTiles, exportSettings } = await load<{ showTiles(on: boolean): void; exportSettings(): object }>('store/settings.ts');
-type Drawn = Record<'PaintSwatch' | 'StepSwatch' | 'PaintHead' | 'Guide' | 'PaletteBar' | 'PaletteStrip' | 'PaintPicker' | 'SimilarPaints', unknown>;
+type Drawn = Record<'PaintSwatch' | 'StepSwatch' | 'PaintHead' | 'Guide' | 'PaletteBar' | 'PaletteStrip' | 'PaintBrowser' | 'PickerFoot' | 'SimilarPaints', unknown>;
 const ui = await load<Drawn>('ui/components/Paint.tsx');
 const { SchemeView } = await load<{ SchemeView: unknown }>('ui/screens/Scheme.tsx');
 
@@ -107,11 +107,12 @@ test('tiles: only a box that is large enough, and one known paint', () => {
   const scheme = { id: 's', schemaVersion: 2, name: 's', zones: [{ id: 'z', ...zones[0] }], createdAt: '', updatedAt: '' };
   assert.equal(plates(draw(SchemeView, { scheme, edition: 'kt24', guide: false })), 1);
   assert.equal(plates(draw(SchemeView, { scheme, edition: 'kt24', guide: true })), 1);
-  const picker = draw(ui.PaintPicker, { title: 't', onPick() {}, onClose() {}, added: ['citadel:abaddon-black'] });
-  assert.equal(plates(picker), 150);
-  assert.ok(all(parse(picker), (e) => has(e, 'kt-small')).every((e) => !has(e, 'kt-plate')));
+  const list = () => draw(ui.PaintBrowser, { onPick() {} });
+  assert.equal(plates(list()), 150);
+  const added = all(parse(draw(ui.PickerFoot, { added: ['citadel:abaddon-black'], onDone() {} })), (e) => has(e, 'kt-small'));
+  assert.ok(added.length === 1 && !has(added[0], 'kt-plate'));
   // One element for each swatch, tiles or not
-  const elements = both(() => all(parse(draw(ui.PaintPicker, { title: 't', onPick() {}, onClose() {} })), () => true).length);
+  const elements = both(() => all(parse(list()), () => true).length);
   assert.equal(elements[0], elements[1]);
 });
 

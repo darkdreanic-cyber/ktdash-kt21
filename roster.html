@@ -270,6 +270,7 @@
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
+				<p class="oswald m-0 p-1">Pick the kill team whose models you have. <span ng-class="{invisible: !newroster.fill}">It comes filled in.</span></p>
 				<h5 class="oswald mt-2 mb-1">Faction</h5>
 				<select class="form-select oswald" ng-model="newroster.faction">
 					<option ng-repeat="faction in factions" ng-value="faction">
@@ -1235,9 +1236,10 @@
 		<div class="ng-cloak p-0 m-1" ng-hide="loading">
 			<div class="p-1 text-center" ng-if="MODE == 'MyRoster'">
 				<p class="m-1" ng-if="!myRoster.operatives.length">This roster has no operatives yet.</p>
-				<button type="button" class="btn btn-primary m-1" ng-click="fill.open();"><i class="fas fa-users fa-fw"></i> {{ myRoster.operatives.length ? 'Change Operatives' : 'Choose Operatives' }}</button>
-				<button type="button" class="btn btn-secondary m-1" ng-if="fill.rest(myRoster).length" ng-click="fill.run(myRoster);"><i class="fas fa-magic fa-fw"></i> {{ myRoster.operatives.length ? 'Fill the Rest (' + fill.rest(myRoster).length + ')' : 'Fill My Team' }}</button>
-				<button type="button" class="btn btn-secondary m-1" ng-if="myRoster.operatives.length" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Deploy</button>
+				<p class="m-1 noprint" ng-if="myRoster.operatives.length" ng-class="{invisible: !fill.complete(myRoster)}">This is a complete team, ready to play.</p>
+				<button type="button" class="btn btn-primary m-1 noprint" ng-click="fill.open();"><i class="fas fa-users fa-fw"></i> {{ myRoster.operatives.length ? 'Change Operatives' : 'Choose Operatives' }}</button>
+				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="fill.rest(myRoster).length" ng-click="fill.run(myRoster);"><i class="fas fa-magic fa-fw"></i> {{ myRoster.operatives.length ? 'Fill the Rest (' + fill.rest(myRoster).length + ')' : 'Fill My Team' }}</button>
+				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="myRoster.operatives.length" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Deploy</button>
 			</div>
 
 			<!-- Show this roster's operatives -->
@@ -1567,7 +1569,7 @@
 							<td width="55%">
 								<h6>
 									Weapons
-									<a href="" class="small ms-2 kt-tap" ng-if="MODE != 'Print' && (operative.allweapons || fill.hides(operative))" ng-click="fill.showAll(operative);">{{ operative.allweapons ? 'Show chosen' : 'Show all' }}</a>
+									<a href="" class="small ms-2 kt-tap noprint" ng-if="MODE != 'Print' && (operative.allweapons || fill.hides(operative))" ng-click="fill.showAll(operative);">{{ operative.allweapons ? 'Show chosen' : 'Show all' }}</a>
 								</h6>
 							</td>
 							<td class="text-center" width="10%">

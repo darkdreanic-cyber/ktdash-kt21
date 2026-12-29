@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { db } from './core/db.ts';
 import { EDITIONS, EDITION_LABEL } from './core/types.ts';
 import { isBorrowed, syncBundledPacks } from './data/packs.ts';
@@ -10,7 +11,8 @@ import { isHere, pageHref } from './store/links.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
-import { Empty, Icon, Loading, PopupHost, cx } from './ui/components/ui.tsx';
+import { Empty, Icon, Loading, MenuButton, PopupHost, QuestionHost, accentProps, cx } from './ui/components/ui.tsx';
+import { fadeIn } from './ui/fade.ts';
 import { navLinks } from './ui/nav.ts';
 import { DashboardScreen } from './ui/screens/Dashboard.tsx';
 import { FactionScreen, FactionsScreen, TeamScreen } from './ui/screens/Factions.tsx';
@@ -28,15 +30,14 @@ const lateScreen = <P,>(load: () => Promise<React.ComponentType<P>>) => lazy<Rea
 const PaintingScreen = lateScreen(() => import('./ui/screens/Painting.tsx').then((m) => m.PaintingScreen));
 const SchemeScreen = lateScreen(() => import('./ui/screens/Scheme.tsx').then((m) => m.SchemeScreen));
 
+/** The bar on top of every page. The sections stand behind the three lines at every width (M181). */
 function Nav({ route }: { route: Route }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [route]);
   const { edition } = route;
   const match = useMatch((s) => s.match);
   // The dashboard link goes back to the game you were playing
   const links = navLinks(route, { hosted: HOSTED, root: ROOT, href: pageHref }, match?.edition === edition ? match.id : undefined);
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
+    <nav className="navbar navbar-dark sticky-top dark noprint py-0 px-2 m-0">
       <a className="navbar-brand" href={HOSTED && edition === 'kt21' ? KTDASH.home : routeHref({ edition, page: 'home' })}>
         <h1 className="d-inline"><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
       </a>
@@ -47,20 +48,10 @@ function Nav({ route }: { route: Route }) {
           </a>
         ))}
       </span>
-      <button type="button" className="navbar-toggler p-1 m-0 shadow-none" aria-controls="navbarNav" aria-expanded={open} aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
-        <Icon name="bars" />
-      </button>
-      <div className={cx('navbar-collapse collapse', open && 'show')} id="navbarNav">
-        <ul className="navbar-nav ms-auto">
-          {links.map((n) => (
-            <li key={n.key} className="nav-item">
-              <a className={cx('nav-link', n.active && 'active')} aria-current={n.active ? 'page' : undefined} title={n.title} href={n.href} onClick={() => setOpen(false)}>
-                <Icon name={n.icon} />&nbsp;{n.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <MenuButton
+        label="Menu" icon="bars" className="navbar-toggler p-1 m-0 shadow-none"
+        items={links.map((n) => ({ icon: n.icon, label: n.label, href: n.href, title: n.title, here: n.active }))}
+      />
     </nav>
   );
 }
@@ -84,6 +75,13 @@ function Screen({ route }: { route: Route }) {
   }
 }
 
+/** A page. With a `key` of its own for each, so that every new one fades in. */
+function Sheet({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => fadeIn(box.current!), []);
+  return <div ref={box}>{children}</div>;
+}
+
 /** On the published site the maps are KTDash's. (KT21's address for them is handed over, see `away` in App.) */
 function shown(route: Route): Route {
   return HOSTED && route.edition !== 'kt21' && route.page === 'maps' ? { edition: route.edition, page: 'home' } : route;
@@ -105,15 +103,49 @@ function screenKey(r: Route): string {
   return STAYS.includes(r.page) ? `${r.edition}/${r.page}` : routeHref(r);
 }
 
+/** How long a message stands, in ms. One that `stays` waits for its X. */
+const TOLD = 6000;
+
+/** The message at the foot of the window, above every box. */
 function Toast() {
-  const toast = useApp((s) => s.toast);
-  const notify = useApp((s) => s.notify);
+  const { toast, toastStays, toastNo, accent, notify } = useApp();
+  const box = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState<{ words: string; no: number }>(); // also while it goes
   useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => notify(null), 3500);
+    if (!toast || toastStays) return;
+    const t = setTimeout(() => notify(null), TOLD);
     return () => clearTimeout(t);
-  }, [toast, notify]);
-  return <div role="status">{toast && <div className="kt-toast">{toast}</div>}</div>;
+  }, [toast, toastStays, toastNo, notify]);
+  useLayoutEffect(() => {
+    if (toast) return setShown({ words: toast, no: toastNo });
+    let still = true;
+    void Promise.allSettled(box.current?.getAnimations().map((a) => a.finished) ?? []).then(() => { if (still) setShown(undefined); });
+    return () => { still = false; };
+  }, [toast, toastNo]);
+  // An open box, and the warning in a game, end above the message: --kt-told is the height it takes at the foot of the window
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !toast) return;
+    const { style } = document.documentElement;
+    const measure = () => style.setProperty('--kt-told', `${Math.ceil(innerHeight - el.parentElement!.getBoundingClientRect().top) + 8}px`);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    addEventListener('resize', measure);
+    return () => { watch.disconnect(); removeEventListener('resize', measure); style.removeProperty('--kt-told'); };
+  }, [toast, shown]);
+  // On the page from the start with aria-live, or an open box would keep a screen reader from it
+  return createPortal(
+    <div {...accentProps(accent, 'kt-message')} role="status" aria-live="polite">
+      {shown && (
+        <div key={shown.no} className={cx('kt-toast', !toast && 'kt-going')} ref={box}>
+          <span>{shown.words}</span>
+          {/* The press takes no focus: it stays in the box that is open */}
+          <button type="button" className="kt-plain" aria-label="Close this message" onMouseDown={(e) => e.preventDefault()} onClick={() => notify(null)}><Icon name="times" /></button>
+        </div>
+      )}
+    </div>, document.body,
+  );
 }
 
 export function App() {
@@ -147,7 +179,7 @@ export function App() {
     };
     sync()
       .catch((e: Error) => {
-        if (db.isOpen()) notify(`Kill team data could not be saved: ${e.message}`);
+        if (db.isOpen()) notify(`Kill team data could not be saved: ${e.message}`, true);
         else useApp.setState({ blocked: true });
       })
       .finally(syncDone);
@@ -166,20 +198,28 @@ export function App() {
       {away ? <Loading>Loading...</Loading> : (!blocked || !needsSaved(route)) && (
         // Any other address clears an error, also one that keeps the same screen
         <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} />}>
-          <Suspense fallback={<Loading>Loading...</Loading>}><Screen key={screenKey(route)} route={route} /></Suspense>
+          <Suspense fallback={<Loading>Loading...</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
         </ErrorBoundary>
       )}
       <div className="footer noprint">
         <br />
         <hr />
-        <div className="container-fluid">
-          {HOSTED && <><a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a> &nbsp;&nbsp;&nbsp;</>}
-          <a href={backup}><Icon name="save" /> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-          <span className="greytext">KTDash {ruleset(route.edition).short} &middot; Unofficial {EDITION_LABEL[route.edition]} fan tool &middot; Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
+        <div className="container-fluid kt-footline">
+          <div>
+            {HOSTED && <a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a>}{' '}
+            <a href={backup}><Icon name="save" /> Backup &amp; Restore</a>
+          </div>
+          {/* Breaks only between its three parts, and on a phone no dot is left at the end of a line (but with much larger text) */}
+          <span className="greytext">
+            <span className="d-inline-block">KTDash {ruleset(route.edition).short} &middot;</span>{' '}
+            <span className="d-inline-block">Unofficial {EDITION_LABEL[route.edition]} fan tool<span className="d-none d-md-inline"> &middot;</span></span>{' '}
+            <span className="d-block d-md-inline-block">Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
+          </span>
         </div>
         <br />
       </div>
       <PopupHost />
+      <QuestionHost />
       <Toast />
     </>
   );

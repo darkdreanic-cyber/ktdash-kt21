@@ -1,8 +1,8 @@
 /* Only what KTDash's own stylesheets (linked in index.html) don't have. */
 
-/* KTDash styles its title bars as children of <body> */
-#root > h1.orange, #root > .orange.container-fluid,
-#root > :where(.kt-team) > h1.orange, #root > :where(.kt-team) > .orange.container-fluid {
+/* KTDash styles its title bars as children of <body>. Here they stand in the box of the page (Sheet in App.tsx) */
+#root > h1.orange, #root > :where(div) > h1.orange, #root > :where(div) > .orange.container-fluid,
+#root > :where(div) > :where(.kt-team) > h1.orange, #root > :where(div) > :where(.kt-team) > .orange.container-fluid {
 	margin: 0;
 	padding: 0 0.5rem;
 }
@@ -45,6 +45,83 @@ button.kt-chip:disabled {
 	content: '';
 	position: absolute;
 	inset: -8px -4px;
+}
+
+/* Letters. vendor/fonts/fonts.css offers Oswald at 300 and 700 only, so what asks for 400 was drawn thin. The same five files hold every
+   weight from 200 to 700: here they are offered for 400 to 600, on the screen only (print and the old pages stay). The build in
+   vite.config.ts points these addresses at the files the site has, or the app would load each of them twice */
+@media screen {
+	/* cyrillic-ext */
+	@font-face {
+		font-family: 'Oswald';
+		font-style: normal;
+		font-weight: 400 600;
+		font-display: swap;
+		src: url(../../vendor/fonts/TK3iWkUHHAIjg752FD8Ghe4.woff2) format('woff2');
+		unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+	}
+	/* cyrillic */
+	@font-face {
+		font-family: 'Oswald';
+		font-style: normal;
+		font-weight: 400 600;
+		font-display: swap;
+		src: url(../../vendor/fonts/TK3iWkUHHAIjg752HT8Ghe4.woff2) format('woff2');
+		unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+	}
+	/* vietnamese */
+	@font-face {
+		font-family: 'Oswald';
+		font-style: normal;
+		font-weight: 400 600;
+		font-display: swap;
+		src: url(../../vendor/fonts/TK3iWkUHHAIjg752Fj8Ghe4.woff2) format('woff2');
+		unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+	}
+	/* latin-ext */
+	@font-face {
+		font-family: 'Oswald';
+		font-style: normal;
+		font-weight: 400 600;
+		font-display: swap;
+		src: url(../../vendor/fonts/TK3iWkUHHAIjg752Fz8Ghe4.woff2) format('woff2');
+		unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+	}
+	/* latin */
+	@font-face {
+		font-family: 'Oswald';
+		font-style: normal;
+		font-weight: 400 600;
+		font-display: swap;
+		src: url(../../vendor/fonts/TK3iWkUHHAIjg752GT8G.woff2) format('woff2');
+		unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+	}
+	/* Names and controls in Oswald Medium. What is set in Anton, asks for 600 or is bold keeps that */
+	.btn,
+	label.pointer,
+	.dropdown-item,
+	table.line-top-light tbody td:first-child, /* a weapon in a card's table */
+	[role="tablist"][aria-label="Side"] .nav-link, /* the players' names over a game */
+	.orange.container-fluid > .d-flex + div, /* the line under an orange title */
+	.card > .orange + .p-1, /* a roster's kill team, a saved game's players */
+	.kt-home .line-top-light > :is(a, .greytext), /* rosters and their kill teams on Home */
+	.card-footer.line-top-light a, /* the kill teams of a faction */
+	.kt-factions a,
+	.kt-parts a > span:first-child {
+		font-weight: 500;
+	}
+	/* What stands after a weapon's name is reading text */
+	table.line-top-light tbody td:first-child :is(em, .kt-oneline) {
+		font-weight: 400;
+	}
+}
+
+/* A phone with its text set larger: the fuller letters would push the menu button onto a second line. At the usual size nothing changes */
+@media screen and (max-width: 400px) {
+	.kt-editions a {
+		padding-left: min(0.5rem, 8px);
+		padding-right: min(0.5rem, 8px);
+	}
 }
 
 /* Buttons: one solid one for each screen or box, the others an outline. Print keeps Bootstrap's look. `.btn.btn-...` is as strong as
@@ -91,6 +168,76 @@ button.kt-chip:disabled {
 	}
 	.btn.btn-primary:hover {
 		border-color: var(--white) !important;
+	}
+}
+
+/* Dark fields. Bootstrap's are white with a blue glow. A wrong entry (.is-invalid) keeps Bootstrap's red outline: its rules are stronger.
+   16px at least, or an iPhone zooms in. color-scheme draws what the browser draws itself (a tick box, the X of a search) for a dark ground */
+@media screen {
+	.form-control, .form-select, textarea.darkcard {
+		color-scheme: dark;
+		font-size: max(1rem, 16px);
+	}
+	input[type="checkbox"] {
+		color-scheme: dark;
+	}
+	.form-control, .form-select {
+		border-color: #8a8a8c;
+		background-color: #0c0c0d;
+		color: var(--white);
+	}
+	.form-control:focus, .form-select:focus {
+		border-color: var(--maincolor);
+		background-color: #0c0c0d;
+		color: var(--white);
+		box-shadow: 0 0 0 1px var(--maincolor);
+	}
+	.form-control::placeholder, .form-select::placeholder {
+		color: var(--greytext);
+	}
+	.form-control:disabled, .form-select:disabled {
+		border-color: var(--outline);
+		background-color: #0c0c0d;
+		color: var(--greytext);
+	}
+	/* Bootstrap's arrow is dark grey: the same one, light */
+	.form-select {
+		--kt-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23eeeeee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+		background-image: var(--kt-arrow);
+	}
+	/* A list of ours (Select). Its arrow lies beside the words and not behind them */
+	button.form-select {
+		position: relative;
+		background-image: none;
+	}
+	.form-select > .kt-arrow {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		right: .75rem;
+		width: 16px;
+		background: var(--kt-arrow) center / 16px 12px no-repeat;
+	}
+	.form-select:disabled {
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23999999' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+	}
+	/* DraftTextarea writes its colours in the markup */
+	textarea.darkcard {
+		border-color: #8a8a8c !important;
+		background-color: #0c0c0d !important;
+		color: var(--white) !important;
+	}
+	textarea.darkcard::placeholder {
+		color: var(--greytext) !important;
+	}
+	textarea.darkcard:focus {
+		border-color: var(--maincolor) !important;
+		outline: 1px solid var(--maincolor);
+		outline-offset: 0;
+	}
+	/* The list of a box you type in */
+	.kt-search .dropdown-menu {
+		background-color: #0c0c0d;
 	}
 }
 
@@ -161,7 +308,7 @@ button.kt-chip:disabled {
 	.rules-buttons .btn::after {
 		content: none;
 	}
-	.form-control, .kt-search .form-select {
+	.form-control, .form-select {
 		min-height: 44px;
 	}
 	.kt-count > button {
@@ -211,6 +358,10 @@ button.kt-chip:disabled {
 	.kt-icon.kt-tap::after {
 		content: none;
 	}
+	/* The info sign beside a roster's name sat too high in the larger button */
+	button.kt-icon > sup {
+		top: 0;
+	}
 	/* The ? stays beside its tick and does not slip under it */
 	div:has(> label.pointer):has(> .kt-icon) {
 		display: flex;
@@ -229,29 +380,286 @@ button.kt-chip:disabled {
 	}
 }
 
-/* Popups: KTDash's modal look on a native dialog, which brings focus handling and Escape with it */
-dialog.kt-modal {
-	width: calc(100% - 1rem);
-	max-width: 500px;
-	max-height: calc(100% - 1rem);
-	margin: 0.5rem auto;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--white);
+/* Menus and lists over the page. Base UI draws them at the end of <body>: so they lie over everything in #root, whatever its z-index (see Popups below) */
+.kt-layer {
+	z-index: 1060;
+}
+.kt-list {
+	box-sizing: border-box;
+	min-width: min(13.75rem, var(--available-width));
+	max-width: var(--available-width);
+	max-height: var(--available-height);
+	padding: 4px;
 	overflow-y: auto;
+	overscroll-behavior: contain;
+	color-scheme: dark; /* With a mouse a long one has a scrollbar */
+	border: 1px solid #8a8a8c;
+	border-radius: 4px;
+	outline: 0;
+	background: #202022;
+	color: var(--white);
+	font-size: 1rem;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.67);
 }
-dialog.kt-modal.kt-wide {
-	max-width: 1140px;
+.kt-entry {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: max(44px, 2.75rem);
+	padding: 4px 12px;
+	border-radius: 3px;
+	color: var(--white);
+	font-weight: 500;
+	line-height: 1.3;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
 }
-dialog.kt-modal::backdrop {
+.kt-entry > .fa-fw {
+	flex: none;
+}
+a.kt-entry:hover {
+	color: var(--white);
+}
+/* Under the mouse, or reached with the arrow keys: those also get the ring, inside the entry, for the list cuts off what stands out */
+.kt-entry[data-highlighted] {
+	background: #303032;
+}
+.kt-entry:focus {
+	outline: 0;
+}
+.kt-entry:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: -2px;
+}
+/* The page you are on */
+.kt-entry[aria-current] {
+	box-shadow: inset 4px 0 var(--maincolor);
+}
+.kt-entry[data-disabled] {
+	background: none;
+	color: var(--greytext);
+	cursor: default;
+}
+
+/* A list to choose from: as wide as its button, or wider for a long name */
+.kt-choices {
+	min-width: min(var(--anchor-width), var(--available-width));
+}
+.kt-entry > .kt-tick {
+	flex: none;
+	margin-left: auto;
+	color: var(--maincolor);
+}
+.kt-group {
+	padding: 12px 12px 4px;
+	color: var(--greytext);
+	font-weight: 500;
+}
+/* Its button shows the chosen entry whole, on more lines when it is long */
+button.form-select {
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+
+/* Tabs: a line under the open one, which glides to the next. Print keeps Bootstrap's box */
+.kt-chosen > [aria-hidden], .nav-tabs > .kt-line {
+	display: none;
+}
+@media screen {
+	.nav-tabs {
+		position: relative;
+	}
+	.nav-tabs > li:not(.kt-line) {
+		max-width: 100%; /* A tab that does not fit goes onto the next row; only one longer than the window breaks */
+	}
+	.nav-tabs .nav-link, .nav-tabs .nav-link.active {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		max-width: 100%;
+		min-height: max(44px, 2.75rem);
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: var(--white);
+		font-weight: 500;
+		overflow-wrap: anywhere;
+	}
+	.nav-tabs .nav-link.active {
+		font-weight: 600;
+	}
+	.nav-tabs > .kt-line:not([hidden]) {
+		display: block;
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: var(--active-tab-width);
+		height: 3px;
+		background: var(--maincolor);
+		pointer-events: none;
+		transform: translate(var(--active-tab-left), calc(var(--active-tab-top) + var(--active-tab-height) - 3px));
+	}
+	/* The room of the bold words from the start: they lie over an unseen bold copy of themselves */
+	.kt-chosen {
+		display: inline-grid;
+		max-width: 100%;
+	}
+	.kt-chosen > * {
+		grid-area: 1 / 1;
+		min-width: 0;
+	}
+	.kt-chosen > [aria-hidden] {
+		display: block;
+		visibility: hidden;
+		font-weight: 600;
+	}
+}
+
+/* Two joined halves. The ground, the edge and the orange belong to the pair, so that the orange can glide under both words */
+@media screen {
+	.kt-halves {
+		display: inline-grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		max-width: 100%;
+		isolation: isolate;
+		background-color: var(--glass);
+		box-shadow: inset 0 0 0 1px #8a8a8c;
+	}
+	.kt-halves.kt-fill {
+		display: grid;
+		width: 100%;
+	}
+	.kt-halves > .btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: .4em;
+		min-height: max(44px, 2.75rem);
+		margin: 0;
+		border-radius: 0;
+		overflow-wrap: anywhere;
+	}
+	.kt-halves > .btn.btn-primary, .kt-halves > .btn.btn-secondary {
+		border-color: transparent !important;
+		background-color: transparent !important;
+		background-clip: padding-box;
+	}
+	.kt-halves > .btn-primary {
+		font-weight: 600;
+	}
+	.kt-halves:is(.kt-at-1, .kt-at-2)::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		top: 0;
+		left: 0;
+		width: 50%;
+		height: 100%;
+		background: var(--maincolor);
+	}
+	.kt-halves.kt-at-2::before {
+		transform: translateX(100%);
+	}
+	/* Neither chosen: a line between them */
+	.kt-halves:not(.kt-at-1, .kt-at-2) > .btn + .btn {
+		box-shadow: inset 1px 0 #8a8a8c;
+	}
+}
+@media screen and (hover: hover) {
+	.kt-halves > .btn.btn-secondary:hover:not(:active) {
+		background-color: #303032 !important;
+	}
+}
+
+/* With colours of the reader's own (forced colours) the orange is gone: the line, the chosen half and the page you are on take the colour of what is chosen */
+@media screen and (forced-colors: active) {
+	.nav-tabs > .kt-line:not([hidden]), .kt-halves:is(.kt-at-1, .kt-at-2)::before {
+		forced-color-adjust: none;
+		background: Highlight;
+	}
+	.kt-halves > .btn.btn-primary {
+		forced-color-adjust: none;
+		color: HighlightText !important;
+	}
+	.kt-entry[aria-current] {
+		border-left: 4px solid Highlight;
+	}
+}
+
+/* The three lines: at every width the only way to the sections, so they are white in a clear edge, and 44px. As on Maps and About & Help */
+@media screen {
+	.navbar > .navbar-toggler {
+		min-width: 44px;
+		min-height: 44px;
+		border-color: #8a8a8c;
+		color: var(--white);
+	}
+}
+/* The smallest phones: they stay beside the editions */
+@media screen and (max-width: 340px) {
+	.navbar > .navbar-brand {
+		margin-right: 0;
+	}
+}
+
+/* Popups: KTDash's modal look on Base UI's dialog. It is drawn at the end of the body: these two rules put it, and the menus and lists, above all of the app */
+@media screen {
+	#root {
+		isolation: isolate;
+	}
+	body {
+		position: relative;
+	}
+}
+@media print {
+	.kt-layer, .kt-message {
+		display: none;
+	}
+}
+.kt-veil {
+	position: fixed;
+	inset: 0;
 	background: rgba(0, 0, 0, 0.5);
 }
+.kt-modal {
+	position: fixed;
+	inset: 0;
+	width: calc(100% - 1rem);
+	height: fit-content;
+	max-width: 500px;
+	max-height: calc(100% - 1rem - var(--kt-told, 0px)); /* A message at the foot covers none of its buttons */
+	margin: 0.5rem auto;
+	outline: 0;
+	color: var(--white);
+	overflow-y: auto;
+	scroll-padding: 4rem 0; /* What gets the focus comes out from under the title and the foot */
+}
+.kt-modal.kt-wide {
+	max-width: 1140px;
+}
 @media (min-width: 576px) {
-	dialog.kt-modal {
+	.kt-modal {
 		margin: 1.75rem auto;
-		max-height: calc(100% - 3.5rem);
+		max-height: calc(100% - 3.5rem - var(--kt-told, 0px));
 	}
+}
+/* The box scrolls, its title with the X and its foot stay in view. What stands under the title scrolls away */
+.kt-modal .modal-header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+.kt-modal .modal-header:has(+ .kt-sub) {
+	padding-bottom: 0.5rem; /* The X, 44px high, ends in it */
+	border-bottom: 0;
+}
+.kt-modal .kt-sub {
+	padding: 0 1rem 0.5rem;
 }
 .kt-modal .modal-title {
 	overflow-wrap: anywhere;
@@ -259,13 +667,60 @@ dialog.kt-modal::backdrop {
 .kt-modal .modal-footer {
 	position: sticky;
 	bottom: 0;
+	z-index: 2;
 }
-/* A popup hides the page's scrollbar: keep its width free, so the page stays in place */
-html.kt-scrollbar:has(dialog[open]) {
-	scrollbar-gutter: stable;
+/* A question: its two answers side by side, equally wide, the safe one first */
+.kt-modal .kt-answers {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	padding: 12px;
 }
-body:has(dialog[open]) {
-	overflow: hidden;
+.kt-modal .kt-answers > .btn {
+	margin: 0;
+}
+.kt-modal .btn.kt-safe {
+	border: 1px solid var(--white);
+}
+/* Warnings in the foot of a box: three lines and a half from the start, so that no row is covered when one comes. The half line shows that there is more */
+.kt-modal .kt-foot-issues {
+	height: 5.25rem;
+	overflow-y: auto;
+}
+/* On a phone on its side: one line and a half, the rest scrolls. They stand beside the buttons, and the box is as high as it can be: so a whole row of the list is in view */
+@media (max-height: 500px) {
+	.kt-modal {
+		margin: 0.5rem auto;
+		max-height: calc(100% - 1rem - var(--kt-told, 0px));
+	}
+	.kt-modal .kt-foot-issues {
+		height: 2.25rem;
+	}
+}
+@media (max-height: 500px) and (min-width: 480px) {
+	.kt-modal .modal-footer:has(.kt-foot-issues) {
+		flex-wrap: nowrap;
+	}
+	.kt-modal .kt-foot-issues {
+		width: auto !important;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+/* A picture that loads late takes no room from the words beside it, or the rows would move */
+.kt-modal .modal-body img {
+	flex: none;
+}
+/* A line whose numbers grow: an unseen copy with the longest ones lies in the same place and keeps as many lines free as it needs */
+.kt-modal .kt-room {
+	display: grid;
+}
+.kt-modal .kt-room > *, .kt-modal .kt-room::after {
+	grid-area: 1 / 1;
+}
+.kt-modal .kt-room::after {
+	content: attr(data-longest);
+	visibility: hidden;
 }
 
 /* Rules text keeps its line breaks and lists */
@@ -334,6 +789,7 @@ body:has(dialog[open]) {
    to that; the picture does not (--picture), so words standing straight on it are white, and all others stand on --glass */
 @media screen {
 	:root {
+		--kt-glide: cubic-bezier(.16, 1, .3, 1); /* The one curve for what travels (M146) */
 		--blackbg: #161618; /* The old Kill Team 2021 pages keep the #202020 of css/styles.css, print its white */
 		/* 2.9 KB, made by scripts/ground-grit.ts; its lightest speck on this ground is #222224 */
 		--kt-grit: url("data:image/png;base64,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");
@@ -341,6 +797,17 @@ body:has(dialog[open]) {
 			(Planning/handoffs/WP-81/no-grit.js measures on it): it is white under the .584 of .kt-backdrop::before, so change both or neither. No test guards them */
 		--glass: rgba(10, 10, 11, 0.74); /* Over --picture never lighter than #232324: orange 4.6, --greytext 5.6 */
 		--glass-dark: rgba(10, 10, 11, 0.86); /* Never lighter than #181818, for --grey */
+		/* The one set of sizes (rule 13 of the new look), in rem so that the phone's text size can scale them. Name them, type no other size */
+		--type-note: .875rem; /* 14 px */
+		--type-label: .9375rem; /* 15 */
+		--type-body: 1rem; /* 16 */
+		--type-figure: 1.1875rem; /* 19 */
+		--type-entry: 1.375rem; /* 22 */
+		--type-section: 1.5rem; /* 24 */
+		--type-head: 1.625rem; /* 26 */
+		--type-title: 1.75rem; /* 28 */
+		--type-name: 2rem; /* 32 */
+		--type-stat: 2.375rem; /* 38 */
 	}
 	body {
 		background-image: var(--kt-grit);
@@ -368,9 +835,8 @@ body:has(dialog[open]) {
 		background-image: var(--kt-noise);
 		opacity: 0.4;
 	}
-	/* Dark glass: a card and a rule let the picture through. Only beside a picture (a page without one stays as it is), and not in
-	   the popups, which are drawn beside it too */
-	.kt-backdrop ~ :not(dialog) .darkcard, .kt-backdrop ~ :not(dialog) .mb-3,
+	/* Dark glass: a card and a rule let the picture through. Only beside a picture: a page without one stays as it is */
+	.kt-backdrop ~ * .darkcard, .kt-backdrop ~ * .mb-3,
 	.kt-backdrop ~ .greytext, body:has(.kt-backdrop) .footer {
 		background-color: var(--glass);
 	}
@@ -393,11 +859,11 @@ body:has(dialog[open]) {
 		background-color: var(--glass-dark);
 	}
 	/* The name of an operative out of action is --grey: 2.7 on --glass, 3.1 here, and as large text it needs 3 */
-	.kt-backdrop ~ :not(dialog) .darkcard:has(h2.greytext) {
+	.kt-backdrop ~ * .darkcard:has(h2.greytext) {
 		background-color: var(--glass-dark);
 	}
 	/* The browser's own grey for the hint in an empty box is 3.4 on --glass */
-	.kt-backdrop ~ :not(dialog) textarea::placeholder {
+	.kt-backdrop ~ * textarea::placeholder {
 		color: var(--greytext);
 	}
 }
@@ -430,27 +896,91 @@ body:has(dialog[open]) {
 	background: #dc3545;
 }
 
-.kt-toast {
+/* The message at the foot, above every box. Only the message itself takes taps */
+.kt-message {
 	position: fixed;
-	inset: auto 0 30px;
+	inset: auto 0.5rem 30px;
 	z-index: 10000;
-	width: fit-content;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+.kt-toast {
+	display: flex;
+	align-items: center;
 	min-width: 250px;
-	max-width: calc(100% - 1rem);
-	margin: 0 auto;
-	padding: 16px;
-	border: 2px solid #000;
-	border-radius: 2px;
-	background: var(--maincolor);
-	color: var(--blacktext);
+	max-width: 40rem;
+	border: 1px solid #8a8a8c;
+	border-left: 5px solid var(--maincolor);
+	background: #202022;
+	color: var(--white);
 	font-size: 1.1em;
+	pointer-events: auto;
+}
+.kt-toast > span {
+	flex: 1;
+	min-width: 0;
+	padding: 12px 4px 12px 12px;
+	overflow-wrap: anywhere;
+}
+.kt-toast > button {
+	flex: none;
+	align-self: stretch;
+	min-width: 44px;
+	min-height: 44px;
 	text-align: center;
+}
+
+/* Movement of the boxes and of the message. Base UI marks what comes and what goes. With reduced motion each goes in one step */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-veil {
+		transition: opacity 0.2s ease-out;
+	}
+	.kt-modal {
+		transition: opacity 0.1s ease-out, transform 0.24s cubic-bezier(.16, 1, .3, 1);
+	}
+	.kt-veil[data-starting-style], .kt-modal[data-starting-style], .kt-veil[data-ending-style], .kt-modal[data-ending-style] {
+		opacity: 0;
+	}
+	.kt-modal[data-starting-style] {
+		transform: translateY(20px);
+	}
+	.kt-veil[data-ending-style], .kt-modal[data-ending-style] {
+		transition: opacity 0.12s ease-out;
+	}
+	/* A box in the place of another: the same dark, no flash of the page between */
+	.kt-instead:not([data-ending-style]) {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+	.kt-toast {
+		animation: kt-fade-in 0.22s ease-out, kt-rise 0.22s cubic-bezier(.16, 1, .3, 1);
+	}
+	.kt-toast.kt-going {
+		animation: kt-fade-out 0.12s ease-out forwards;
+	}
+}
+@keyframes kt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes kt-rise {
+	from {
+		transform: translateY(20px);
+	}
+}
+@keyframes kt-fade-out {
+	to {
+		opacity: 0;
+	}
 }
 
 /* In the Dashboard: stays in view while you scroll, and takes its own place at the end of the page */
 .kt-unsaved {
 	position: sticky;
-	bottom: 0;
+	bottom: var(--kt-told, 0px);
 	z-index: 1010;
 	display: flex;
 	flex-wrap: wrap;
@@ -582,6 +1112,36 @@ body:has(dialog[open]) {
 /* The rule just gone to flashes instead */
 .ritem:focus:not(.rdrawn, .rmatch) {
 	outline: none;
+}
+/* The rule box at a word comes and goes as a menu does */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-rpop {
+		transition: opacity .12s ease-out;
+	}
+	.kt-rpop.kt-comes {
+		animation: kt-ground .08s ease-out, kt-drop .16s var(--kt-glide);
+	}
+	.kt-rpop.kt-comes > * {
+		animation: kt-ground .16s ease-out;
+	}
+	.kt-rpop[data-side="top"] {
+		--kt-from: 8px;
+	}
+	.kt-rpop[data-ending-style] {
+		animation: none;
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+@keyframes kt-ground {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes kt-drop {
+	from {
+		transform: translateY(var(--kt-from, -8px));
+	}
 }
 /* A long rule or list scrolls in its box, under the title and the X */
 .kt-rpop {
@@ -828,8 +1388,8 @@ button.kt-paint.kt-picked {
 	white-space: normal;
 	cursor: pointer;
 }
-/* In a dialog the list takes room: the dialog grows with it instead of cutting it off */
-dialog .kt-search .dropdown-menu {
+/* In a box the list takes room: the box grows with it instead of cutting it off */
+.kt-modal .kt-search .dropdown-menu {
 	position: static;
 }
 .kt-search .dropdown-item.active {
@@ -841,10 +1401,7 @@ dialog .kt-search .dropdown-menu {
 	right: 2.2rem;
 	top: 50%;
 	transform: translateY(-50%);
-	color: #333 !important;
-}
-button.kt-clear:focus-visible {
-	outline-color: var(--blacktext);
+	color: var(--white) !important;
 }
 /* What to use in place of a paint */
 .kt-stands {
@@ -1211,4 +1768,426 @@ button.kt-score-open {
   .rules-hidden .btn {
     min-height: 44px;
   }
+}
+
+/* WP-85a: Home, Factions and the foot line. Sizes by their names (--type-...), and "screen", so that print stays as it is */
+@media screen {
+	/* The head of Home. Its picture and the veil over it stand in Home.tsx */
+	.kt-head {
+		padding-top: 12px;
+	}
+	.kt-head h4 {
+		font-size: var(--type-section);
+	}
+	.kt-head .kt-hero-text {
+		padding: 4px 1rem 12px;
+	}
+	.kt-home h3 {
+		font-size: var(--type-title);
+	}
+	.kt-home h3 > .nav-link {
+		min-height: 3.125rem;
+	}
+	.kt-home .kt-desc {
+		color: var(--white);
+		font-size: var(--type-body);
+	}
+	.kt-home .kt-tiles {
+		column-gap: 8px;
+	}
+	/* Factions: the picture, the bar with the name, three lines of text, the kill teams */
+	.kt-faction > .card-title {
+		margin: 0;
+		font-size: var(--type-title);
+	}
+	.kt-faction > .card-title > a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: max(44px, 2.75rem);
+		padding: 0 12px;
+	}
+	/* No room at its foot: the fourth line would show in it */
+	.kt-lines {
+		padding: 12px 12px 0 !important;
+		overflow: hidden;
+		text-align: left;
+	}
+	/* The text runs on over its empty line, which would take one of the three */
+	.kt-lines.kt-cut {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		white-space: normal;
+	}
+	.kt-lines + .card-footer {
+		margin-top: 12px !important;
+	}
+	button.kt-more {
+		align-self: flex-start;
+		min-height: 2.125rem;
+		padding: 0 12px;
+	}
+	.kt-more, .kt-teams a {
+		text-decoration-color: var(--maincolor) !important; /* Bootstrap's class for the line sets it too */
+		text-underline-offset: 4px;
+	}
+	.kt-faction > .card-footer {
+		padding: 0 12px 4px !important;
+	}
+	/* Two columns, read across. As rows, so that the lines of both meet where a name takes two */
+	.kt-teams {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 16px;
+	}
+	.kt-teams > div {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.kt-teams > div:nth-child(n + 3) {
+		border-top: 1px solid var(--line);
+	}
+	.kt-teams a {
+		display: flex;
+		flex: 1 0 auto;
+		align-items: center;
+		max-width: 100%;
+		min-height: 2.125rem;
+		overflow-wrap: anywhere;
+	}
+	/* The foot line of every page */
+	.kt-footline {
+		text-align: center;
+	}
+	.kt-footline > div {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 24px;
+	}
+}
+/* A finger needs 44px */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.kt-home .line-top-light {
+		padding: 0 !important;
+	}
+	.kt-home .line-top-light:first-child {
+		margin-top: 8px; /* Between the bar My Rosters and the first roster */
+	}
+	.kt-home .line-top-light > a, .kt-home p > a, .kt-footline > div > a {
+		display: inline-flex;
+		align-items: center;
+		max-width: 100%;
+		min-height: max(44px, 2.75rem);
+		overflow-wrap: anywhere;
+	}
+	.kt-home p:has(> a) {
+		padding: 0 !important;
+	}
+	.kt-footline > div > a {
+		gap: .25em;
+		padding: 0;
+	}
+	button.kt-more, .kt-teams a {
+		min-height: max(44px, 2.75rem);
+	}
+	button.kt-more {
+		margin-bottom: 8px; /* The first kill teams stand right under the line */
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-head {
+		background: var(--blackbg) !important;
+	}
+}
+/* On paper the kill teams run down, in as many columns as fit */
+@media print {
+	.kt-teams {
+		column-width: 150px;
+	}
+}
+
+/* WP-85b: the line that leads back, and Painting. Sizes by their names, and "screen", so that print stays as it is */
+@media screen {
+	/* The line above a title that leads to the page's section (TitleBar) */
+	.kt-back {
+		position: relative;
+		z-index: 1; /* The letters of the title reach up out of their line: a faction's name in it would take the taps at the foot of this one */
+		padding: 0 0.5rem;
+	}
+	.kt-back > a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: max(44px, 2.75rem);
+		font-size: var(--type-body);
+		font-weight: 500;
+	}
+	/* A painting guide: numbered steps, shaded by turns, under the name of their part */
+	.kt-guide > section {
+		border-top: 0;
+		margin-bottom: 12px;
+	}
+	.kt-guide h5 {
+		padding: 4px 8px;
+		border-bottom: 2px solid var(--maincolor);
+		font-size: var(--type-section);
+	}
+	.kt-guide ol {
+		counter-reset: step;
+	}
+	.kt-guide li {
+		counter-increment: step;
+		align-items: center;
+		padding: 0.5rem 8px;
+		background: var(--row-dark);
+	}
+	.kt-guide li:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-guide li::before {
+		content: counter(step);
+		flex: none;
+		min-width: 1.5rem;
+		text-align: center;
+		font: 400 var(--type-title)/1 Anton;
+	}
+	/* The places of two neighbouring steps must not meet: with it goes the room above and below a step */
+	.kt-guide li .kt-word::after {
+		inset: -10px -6px;
+	}
+	/* A card of Painting: the name on the bar, the photograph, the colours, the parts in shaded rows, the source, the buttons */
+	.kt-cards > .card > .orange, .kt-cards > .card > .p-1, .kt-cards > .card > .px-1 {
+		padding-left: 12px !important;
+		padding-right: 12px !important;
+	}
+	.kt-cards > .card > .orange.d-flex {
+		align-items: center;
+		padding-right: 4px !important;
+	}
+	.kt-cards > .card > h4.orange, .kt-cards > .card > .orange > h4 {
+		font-size: var(--type-title);
+		line-height: 2.125rem; /* Whole points, or the buttons under it start between two */
+	}
+	.kt-cards > .card > div:has(> .kt-zonelist) {
+		padding: 0 !important;
+	}
+	.kt-zonelist {
+		font-size: var(--type-body);
+	}
+	.kt-zonelist li {
+		min-height: 2.125rem;
+		padding: 0.1rem 12px;
+		border-bottom: 0;
+		background: var(--row-dark);
+	}
+	.kt-zonelist li:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-cards > .kt-preset > div:last-child {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 8px !important;
+	}
+	/* Or a black paint at the end of the strip vanishes on the dark card */
+	.kt-strip {
+		outline: 1px solid #888;
+		outline-offset: -1px;
+	}
+	/* No text under 14 px */
+	:is(.kt-paints, .kt-palette, .kt-guide, .kt-steps, .kt-cards) .badge, div:has(> .kt-swatch.kt-large) .badge, .kt-pair ~ div .badge,
+	.kt-chip .small, .kt-palette .small, .kt-hex {
+		font-size: var(--type-note);
+	}
+	.kt-hex {
+		width: 4rem;
+	}
+	/* What the browser reckons with for a card and a paint it has not drawn: the middle of the measured heights */
+	.kt-preset {
+		contain-intrinsic-height: auto 710px;
+	}
+	button.kt-paint {
+		contain-intrinsic-height: auto 57px;
+	}
+}
+/* The columns of a palette: room for the longest tag beside its box, "Fantasy & Games" */
+@media screen and (max-width: 767.98px) {
+	.kt-palette {
+		grid-auto-columns: 12.75rem;
+	}
+}
+@media screen and (min-width: 768px) {
+	.kt-palette {
+		grid-template-columns: repeat(auto-fill, minmax(12.75rem, 1fr));
+	}
+	/* Beside each other they are as high as the highest of their row */
+	.kt-preset {
+		contain-intrinsic-height: auto 820px;
+	}
+}
+/* Not 44: a button that starts between two points of the screen would be a little less */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.kt-cards .btn {
+		min-height: max(45px, 2.75rem);
+	}
+}
+/* Steps to read from a chair: with a finger at any width, and with a mouse in a window that is not wide */
+@media screen and (max-width: 1199.98px), screen and (pointer: coarse) {
+	.kt-guide li {
+		min-height: max(60px, 3.75rem);
+		font-size: 1.25rem;
+	}
+	.kt-guide h5 .kt-word::after {
+		inset: -15px -6px 2px;
+	}
+}
+
+/* Pressed at once: everything that takes a tap shows it while the finger is on it, and fades back in 0.15 s. Buttons and - 2 + have
+   theirs above. Last in the file, so that it wins over the chosen chip, tab and edition */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.btn, .kt-count > button, .nav-link, .kt-chip, .kt-editions a, .navbar-toggler, .navbar-brand, button.kt-icon, button.kt-tap, .rpop-close,
+	.btn-close, .rtoc-link, .dropdown-item, .kt-entry, button.kt-plain, button.kt-paint, button.kt-step, button.kt-score-open, summary, label.pointer,
+	[role="button"], a, a > img.card-img-top, a > .kt-strip, .kt-factions .line-top-light, .card-footer.line-top-light div div,
+	.kt-home .line-top-light {
+		transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out, filter .15s ease-out;
+	}
+}
+@media screen {
+	/* A word in a sentence: the team's colour at 35%, made as the flat colour with 65% of the ground laid over it */
+	a:not(.btn, .nav-link, .dropdown-item, .kt-entry, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
+	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .col-6 > button.kt-plain:active,
+	.navbar-brand:active {
+		background-color: var(--maincolor);
+		background-image: linear-gradient(rgba(22, 22, 24, .65), rgba(22, 22, 24, .65));
+		color: var(--white);
+		transition: none;
+	}
+	/* Small things */
+	.nav-tabs .nav-link:active, button.kt-chip:active:not(:disabled), .rtoc-link:active, .kt-editions a:active,
+	.navbar-dark .navbar-toggler:active, button.kt-icon:active:not(:disabled), button.kt-tap:not(.text-decoration-underline):active:not(:disabled),
+	button.rpop-close:active {
+		background: #eee;
+		color: var(--blacktext);
+		transition: none;
+	}
+	.kt-search button.kt-clear:active {
+		color: var(--blacktext) !important;
+	}
+	.kt-modal .btn-close:active {
+		background-color: #eee;
+		transition: none;
+	}
+	/* Wide dark rows, over their whole width. Orange words on this grey are 3.3: they turn white */
+	.dropdown-menu .dropdown-item:active:not(:disabled):not(.disabled), .kt-entry:active:not([data-disabled]), button.kt-score-open:active,
+	button.kt-plain.flex-grow-1:active, h1 > button.kt-plain:active, h2 > button.kt-plain:active, h6 > button.kt-plain[aria-expanded]:active,
+	summary:active, button.kt-step:active,
+	button.kt-paint:active:not(:disabled), label.pointer:active, .kt-parts a:active, .kt-factions .line-top-light:has(> a:active),
+	.card-footer.line-top-light div:has(> a:active), .kt-home .line-top-light:has(> a:active) {
+		background: #3a3a3d;
+		color: var(--white);
+		transition: none;
+	}
+	.dropdown-menu .dropdown-item:active .orangetext, button.kt-score-open:active .orangetext, button.kt-plain.flex-grow-1:active .orangetext,
+	h2 > button.kt-plain:active .orangetext, summary:active .orangetext, summary:active .fas, button.kt-step:active .orangetext,
+	button.kt-paint:active .orangetext, label.pointer:active .orangetext {
+		color: var(--white) !important;
+	}
+	/* The small grey words of a row are 4.0 on it */
+	.kt-factions .line-top-light:has(> a:active) .greytext, .kt-home .line-top-light:has(> a:active) .greytext, .kt-parts a:active .greytext {
+		color: var(--white);
+	}
+	/* The row has the ground: the link in it takes none of its own */
+	.kt-factions .line-top-light > a:active, .card-footer.line-top-light div > a:active, .kt-home .line-top-light > a:active {
+		background: none;
+	}
+	/* A bar of Home, and a link on any other orange bar: a white veil */
+	.orange a:active, .orange button.kt-plain.text-decoration-underline:active, .orange [role="button"]:active {
+		background: rgba(255, 255, 255, .35);
+		color: var(--blacktext);
+		transition: none;
+	}
+	/* A picture hides the ground behind it: it turns lighter */
+	button.kt-plain.d-block.w-100:active, .kt-preset > button.kt-plain:active, a:active > img.card-img-top, a:active > .kt-strip,
+	button.kt-plain.card:active {
+		filter: brightness(1.35);
+		transition: none;
+	}
+	/* A part's card has the ground: its strip of colours stays true */
+	.kt-parts a:active > .kt-strip {
+		filter: none;
+	}
+}
+
+/* The movement of menus, lists, tabs and the two-part switch: what travels has one curve, and nothing here holds a tap up */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-list {
+		transition: opacity .08s ease-out, transform .16s var(--kt-glide);
+	}
+	.kt-list[data-starting-style] {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+	.kt-list[data-side="top"][data-starting-style] {
+		transform: translateY(8px);
+	}
+	/* The ground is solid sooner than the words on it */
+	.kt-list > * {
+		transition: opacity .16s ease-out, background-color .15s ease-out, color .15s ease-out;
+	}
+	.kt-list[data-starting-style] > * {
+		opacity: 0;
+	}
+	.kt-list[data-ending-style] {
+		opacity: 0;
+		transition: opacity .12s ease-out;
+	}
+	.nav-tabs > .kt-line {
+		transition: transform .22s var(--kt-glide), width .22s var(--kt-glide);
+	}
+	.kt-halves::before {
+		transition: transform .22s var(--kt-glide);
+	}
+	/* The words change in one step, when the orange is under them */
+	.kt-halves.kt-glides > .btn {
+		transition: color 0s .07s, font-weight 0s .07s, background-color .15s ease-out;
+	}
+	.kt-halves.kt-glides > .btn img {
+		transition: filter 0s .07s;
+	}
+}
+
+/* A new page fades in where it stands. Opacity only, and only while it plays: anything more would take a kill team's fixed picture along */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-fade {
+		animation: kt-fade .22s ease-out;
+	}
+	/* The picture behind a page would lie over it meanwhile */
+	.footer {
+		position: relative;
+	}
+}
+@keyframes kt-fade {
+	from {
+		opacity: .4;
+	}
+}
+
+/* Loading: the words show at once, the turning icon only after 0.3 s, so that a page that is there at once shows no spinner */
+@media screen {
+	.rotate {
+		animation: rotation 2s infinite linear, kt-late .3s;
+	}
+}
+@keyframes kt-late {
+	from, to {
+		opacity: 0;
+	}
+}
+@media screen and (prefers-reduced-motion: reduce) {
+	.rotate {
+		animation: kt-late .3s;
+	}
 }

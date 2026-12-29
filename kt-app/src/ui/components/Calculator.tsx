@@ -10,7 +10,7 @@ import { condensed } from '../../rulesets/kt24/shown.ts';
 import { useSettings } from '../../store/settings.ts';
 import { useDiceTeams } from '../hooks.ts';
 import { EQUIPMENT, UnitPicker, WeaponSelect, isTarget, useUnit, weaponLines, type Unit, type WeaponLine } from './UnitPicker.tsx';
-import { Badge, Checkbox, Icon, Stepper, TextInput } from './ui.tsx';
+import { Badge, Checkbox, Halves, Icon, Stepper, TextInput } from './ui.tsx';
 
 /** One number to set: KTDash's −/+ with its name in front. */
 function Num(props: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
@@ -167,10 +167,10 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
   const rulesLabel = edition === 'kt21' ? 'Special Rules' : 'Weapon Rules';
   return (
     <div className="p-1">
-      <div className="btn-group" role="group" aria-label="What to work out">
-        <button type="button" aria-pressed={!melee} className={melee ? 'btn btn-secondary' : 'btn btn-primary'} onClick={() => chooseMode(false)}>Shooting</button>
-        <button type="button" aria-pressed={melee} className={melee ? 'btn btn-primary' : 'btn btn-secondary'} onClick={() => chooseMode(true)}>Fight (estimate)</button>
-      </div>
+      <Halves
+        label="What to work out" value={melee ? 'fight' : 'shooting'} onChange={(v) => chooseMode(v === 'fight')}
+        options={[{ value: 'shooting', label: 'Shooting' }, { value: 'fight', label: 'Fight (estimate)' }]}
+      />
       <h4 className="line-top-light mt-3 pt-1">Attacker</h4>
       <UnitPicker who="Attacker" teams={teams} unit={attacker} onPick={chooseAttacker} />
       <WeaponSelect label="Weapon" lines={weapons} value={weapon} onChange={chooseWeapon} />
@@ -257,6 +257,7 @@ function Kt18Calc({ start }: CalcProps) {
   const [Sv, setSv] = useState(3);
   const [inv, setInv] = useState(0);
   const [invFightOnly, setInvFightOnly] = useState(false);
+  const [invOnce, setInvOnce] = useState(false);
   const [fw, setFw] = useState(0);
   const [longRange, setLongRange] = useState(false);
   const [obscured, setObscured] = useState(false);
@@ -284,7 +285,9 @@ function Kt18Calc({ start }: CalcProps) {
     const { op } = target.pick(key, opId);
     if (!op) return;
     const s = op.stats as Kt18Stats;
-    setInvFightOnly(!!invulnerableSave(op.abilities.map((a) => a.text))?.fightOnly);
+    const save = invulnerableSave(op.abilities.map((a) => a.text));
+    setInvFightOnly(!!save?.fightOnly);
+    setInvOnce(!!save?.once);
     setT(s.T); setSv(clamp(s.Sv, 2, 7)); setInv(s.inv ?? 0); setFw(0);
   };
   const chooseHalfRange = (on: boolean) => {
@@ -322,10 +325,11 @@ function Kt18Calc({ start }: CalcProps) {
       <div className="d-flex flex-wrap gap-2 mb-2">
         <Num label="T" value={T} min={1} max={10} onChange={setT} />
         <Num label="Sv" value={Sv} min={2} max={7} onChange={setSv} />
-        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(v); setInvFightOnly(false); }} />
+        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(v); setInvFightOnly(false); setInvOnce(false); }} />
         <Num label="Flesh Wounds" value={fw} min={0} max={3} onChange={setFw} />
       </div>
       {!invCounts && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save only counts in the Fight phase, so it is left out of the odds.</p>}
+      {invOnce && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save is lost for the battle the first time it is failed. The odds use it for every wound: once it is lost, set Inv to 0.</p>}
       {!line?.melee && (
         <div className="d-flex flex-wrap gap-3">
           <Checkbox checked={longRange} onChange={chooseLongRange}>Long range</Checkbox>

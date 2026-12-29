@@ -45,6 +45,13 @@ export function otherNode(workflow, own) {
   if (theirs === own.split('.')[0]) return null;
   return `These tests ran on Node ${own}, and GitHub's check runs ${theirs ? `Node ${theirs}` : 'one that check.yml does not name'}: a test can pass here and fail there.`;
 }
+/**
+ * Of the files that git ignores in a worktree (as `git ls-files --directory` names them), those that would be lost with it. Not counted:
+ * what npm, the build and the Mac make again, and the one note the design plugin's hook leaves, .impeccable/hook.cache.json. Git names a
+ * folder that holds nothing but ignored files as well as the files in it; its line counts only when it stands alone, without its files (WP-107).
+ */
+export const lostWith = (ignored) => ignored.filter((f) => !/(^|\/)(node_modules|dist)\/?$|\.tsbuildinfo$|(^|\/)\.DS_Store$|^\.impeccable\/hook\.cache\.json$/.test(f)
+  && !(f === '.impeccable/' && ignored.some((g) => g !== f && g.startsWith(f))));
 export const cacheName = (sw) => sw.match(/var CACHE = '([^']+)';/)?.[1] ?? null;
 /**
  * The ids of the two runs in the answer of `gh run list`, for this commit only: { check, pages }, or null while one is missing.
@@ -384,7 +391,7 @@ async function release(argv) {
     const open = changes(worktree);
     if (open.length) stop(`The worktree ${worktree} holds work that is not committed: ${open.slice(0, 5).map((c) => c.slice(3)).join(', ')}.`);
     const ignored = names('-C', worktree, 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory');
-    const own = ignored.filter((f) => !/(^|\/)(node_modules|dist)\/?$|\.tsbuildinfo$|(^|\/)\.DS_Store$/.test(f));
+    const own = lostWith(ignored);
     if (own.length) stop(`The worktree ${worktree} holds files that git ignores and that would be lost with it: ${own.slice(0, 5).join(', ')}.`);
     const linked = ignored.filter((f) => lstatSync(join(worktree, f.replace(/\/$/, ''))).isSymbolicLink());
     if (linked.length) stop(`${linked.join(', ')} in the worktree ${worktree} is a link to another folder: remove the link by hand first.`);

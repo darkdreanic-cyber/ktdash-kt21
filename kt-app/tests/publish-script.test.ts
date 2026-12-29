@@ -438,6 +438,28 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.ok(existsSync(join(p.worktree, 'kt-app/public/data/pack.json')));
   });
 
+  test('the note of the design plugin in a worktree does not stop it, and anything beside that note does', async () => {
+    const p = await place();
+    const args = ['--worktree', p.worktree];
+    // As the plugin writes it: into the list of ignored files that all worktrees share
+    writeFileSync(join(p.repo, '.git/info/exclude'), '.impeccable/hook.cache.json\n.impeccable/hook.pending.json\n.impeccable/config.local.json\n');
+    put(p.worktree, { '.impeccable/hook.cache.json': '{}' });
+    const r = await publish(p, args);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.ok(existsSync(join(p.worktree, '.impeccable/hook.cache.json')), 'a rehearsal takes nothing away');
+    put(p.worktree, { '.impeccable/config.local.json': '{}' });
+    await stops(p, /would be lost with it: \.impeccable\/config\.local\.json\./, args);
+    rmSync(join(p.worktree, '.impeccable/config.local.json'));
+    const exclude = readFileSync(join(p.repo, '.git/info/exclude'));
+    // The whole folder ignored: git then names the folder alone, and what lies in it is not known
+    writeFileSync(join(p.repo, '.git/info/exclude'), '.impeccable/\n');
+    await stops(p, /would be lost with it: \.impeccable\/\./, args);
+    writeFileSync(join(p.repo, '.git/info/exclude'), exclude);
+    const out = await publish(p, [...forReal(p), ...args]);
+    assert.equal(out.code, 0, out.out + out.err);
+    assert.ok(!existsSync(p.worktree), 'git removes the worktree with the note in it');
+  });
+
   test('a locked worktree stops it at the start, not after the push', async () => {
     const p = await place();
     git(p.repo, 'worktree', 'lock', '--reason', 'on a stick', p.worktree);

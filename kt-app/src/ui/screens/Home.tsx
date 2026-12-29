@@ -6,7 +6,7 @@ import { ruleset } from '../../rulesets/index.ts';
 import { HOSTED, KTDASH, ROOT, mapsOf } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref, type Page } from '../../store/route.ts';
-import { Icon } from '../components/ui.tsx';
+import { Button, Icon } from '../components/ui.tsx';
 import { offeredTeams, useTeams, useTitle } from '../hooks.ts';
 import { NewRoster, importRoster, useRosters } from './Rosters.tsx';
 
@@ -15,6 +15,13 @@ const DASHBOARD: Record<Edition, string> = {
   kt18: 'Play a game: track wounds, injury rolls, flesh wounds, shaken models, CP, VP and the battle round.',
   kt21: 'Play a game: track wounds, orders, activations, ploys, CP, VP and the Turning Point.',
   kt24: 'Play a game: track wounds, orders, counteracting, ploys, CP, the kill grade, VP and the turning point.',
+};
+
+/** Under "Your First Game", made from the hint beside that chapter on the Rules page. */
+const FIRST_GAME: Record<Edition, string> = {
+  kt18: 'Never played? One page to start with: the goal, a battle round, moving, shooting and fighting.',
+  kt21: 'Never played? One page to start with: the goal, a turn, orders, shooting and fighting.',
+  kt24: 'Never played? One page to start with: the goal, a turn, orders, shooting and fighting.',
 };
 
 function Tile({ icon, title, href, about }: { icon: string; title: string; href: string; about: string }) {
@@ -42,9 +49,9 @@ function MyRosters({ edition }: { edition: Edition }) {
       ))}
       {rosters?.length === 0 && <p className="m-0 py-1">You don't have any rosters yet.</p>}
       {rosters && rosters.length > 3 && <p className="m-0 py-1"><a href={all}>All {rosters.length} rosters</a></p>}
-      <div className="kt-chips py-1">
-        <button type="button" className="kt-chip" disabled={!teams.length} title="Build a roster for one of the kill teams" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Roster</button>
-        <button type="button" className="kt-chip" title="Add a roster from a roster file" onClick={() => void importRoster(edition, notify)}><Icon name="file-import" /> Import Roster File</button>
+      <div className="d-flex flex-wrap justify-content-center gap-2 py-2">
+        <Button kind="primary" disabled={!teams.length} title="Build a roster for one of the kill teams" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Roster</Button>
+        <Button title="Add a roster from a roster file" onClick={() => void importRoster(edition, notify)}><Icon name="file-import" /> Import Roster File</Button>
       </div>
       {creating && <NewRoster edition={edition} teams={offeredTeams(teams)} onClose={() => setCreating(false)} />}
     </div>
@@ -60,20 +67,20 @@ export function HomeScreen({ edition }: { edition: Edition }) {
   return (
     <>
       <div
-        className="m-0 p-0"
-        style={{ background: `linear-gradient(rgba(32, 32, 32, 0.5), rgba(32, 32, 32, 0.75), var(--blackbg)), url("${ROOT}img/homesplash_5.jpg") center / cover` }}
+        className="kt-head"
+        // The veil keeps the orange line at 3 and the sentence at 4.5 on the lightest point the picture could have
+        style={{ background: `linear-gradient(rgba(22, 22, 24, 0.84), rgba(22, 22, 24, 0.84) 60%, var(--blackbg)), url("${ROOT}img/homesplash_5.jpg") center / cover` }}
       >
-        <br />
-        <h1 className="m-0 p-0 text-center" style={{ fontSize: 64 }}>KTDash</h1>
         <h4 className="m-0 p-0 text-center orangetext">{EDITION_LABEL[edition]} &middot; Works Offline</h4>
         <p className="kt-hero-text">
-          KTDash {short} is an unofficial app for running your {EDITION_LABEL[edition]} games. Your rosters stay in this browser, and the app
-          keeps working without a connection.
+          KTDash {short} is an unofficial app for running your {EDITION_LABEL[edition]} games.
         </p>
       </div>
       <div className="kt-home">
         <h3 className="orange"><a className="nav-link" href={to('rosters')}><Icon name="users" /> My Rosters</a></h3>
         {!blocked && <MyRosters edition={edition} />}
+        {/* Outside the grid: in it, it would stand alone in the last row */}
+        <Tile icon="flag-checkered" title="Your First Game" href={routeHref({ edition, page: 'rules', id: 'first-game' })} about={FIRST_GAME[edition]} />
         <div className="kt-tiles pt-1">
           <Tile icon="dice" title="Dashboard" href={to('dashboard')} about={DASHBOARD[edition]} />
           <Tile icon="book-dead" title="Factions" href={to('factions')} about={`Every kill team, with its operatives, weapons${edition === 'kt18' ? ' and wargear' : ', ploys and equipment'}.`} />
