@@ -548,12 +548,13 @@ export class Page {
   async quiet({ ms = 400, timeout = 20_000, status = true } = {}) {
     const start = performance.now();
     for (let why = ''; ;) {
+      const asked = performance.now();
       const now = await this.read(`({ ready: document.readyState === 'complete' && document.fonts.status === 'loaded', still: performance.now() - changed, at: location.href,
         loading: (document.body?.innerText.match(/^\\s*Loading( [\\w ]+)?(\\.\\.\\.|…)\\s*$/m) ?? [''])[0].trim() })`).catch((e) => {
         if (/closed or crashed|Edge/.test(e.message)) throw e;
         return { why: 'its document is being replaced' };
       });
-      const silent = performance.now() - (this.heard ?? 0);
+      const silent = asked - (this.heard ?? 0);
       why = now.why ?? (!now.ready ? 'its document is not complete' : now.loading ? `it says "${now.loading}"`
         : this.#busy.size ? `it waits for ${[...this.#busy].slice(0, 3).map((id) => this.requests.get(id)?.url).join(', ')}` : now.still < ms ? 'it keeps changing' : silent < ms ? 'it keeps asking for files' : '');
       if (!why) {

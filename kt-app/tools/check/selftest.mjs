@@ -10,10 +10,11 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createServer, get } from 'node:http';
 import { join } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
+import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { prepare } from './env.mjs';
-import { FLAGS, LIMITS, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
+import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level } from './pages.mjs';
 import { checkIgnore, compare as comparePhones, phoneExit, whatIsMissing } from './phone.mjs';
@@ -659,6 +660,60 @@ async function plainTools(folder, at) {
     for (const profile of ['', ' ', null, 7]) await refuses(() => startEdge({ scratch: folder, profile, measure }), /The profile has no name/);
     for (const args of [['--user-data-dir=G:/x'], ['--disable-features=Translate'], ['--enable-features=msImplicitSignin'], ['--remote-debugging-port=9222'], ['--host-resolver-rules='], ['--proxy-server=127.0.0.1:9'], ['http://127.0.0.1/']]) await refuses(() => startEdge({ scratch: folder, args, measure }), /is not allowed/);
     assert(!existsSync(`${ROOT}/other`));
+  });
+
+  await lateRows();
+}
+
+/* ---- The wait for a page while the pictures of another are compared ---- */
+
+// Made-up pages in a thread, so that they go on while this process is busy. The last file of page i ends i * 12 ms before that of
+// page 0, and its row is drawn 300 ms after its file. Each answer holds what was so when it was asked for, and comes 40 ms later
+const LATE_ROWS = `const { parentPort } = require('node:worker_threads');
+const pages = Array.from({ length: 24 }, (_, i) => {
+  const page = { row: false, changed: performance.now() }, ends = 700 - i * 12, tell = (...event) => parentPort.postMessage({ i, event });
+  setTimeout(tell, 20, 'Network.requestWillBeSent', { requestId: '1', type: 'Fetch', request: { url: 'http://127.0.0.1:1/last.json' } });
+  setTimeout(() => { tell('Network.loadingFinished', { requestId: '1' }); setTimeout(() => { page.row = true; page.changed = performance.now(); }, 300); }, ends);
+  return page;
+});
+parentPort.on('message', ({ i, id }) => { const { row, changed } = pages[i]; const value = { ready: true, still: performance.now() - changed, at: '', loading: '', row }; setTimeout(() => parentPort.postMessage({ i, id, value }), 40); });`;
+
+async function lateRows() {
+  await check('a page is not called quiet before its last row is drawn, at whichever moment the pictures of another page are compared', async () => {
+    const [wide, high] = [390, 4000];
+    const chunk = (kind, data) => { const b = Buffer.alloc(12 + data.length); b.writeUInt32BE(data.length, 0); b.write(kind, 4, 'latin1'); data.copy(b, 8); b.writeUInt32BE(crc32(b.subarray(4, 8 + data.length)), 8 + data.length); return b; };
+    const picture = (shade) => {
+      const head = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0]);
+      head.writeUInt32BE(wide, 0);
+      head.writeUInt32BE(high, 4);
+      const raw = Buffer.alloc((wide * 3 + 1) * high, shade);
+      for (let y = 0; y < high; y++) raw[y * (wide * 3 + 1)] = 0;
+      return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw, { level: 1 })), chunk('IEND', Buffer.alloc(0))]);
+    };
+    const [a, b] = [picture(10), picture(20)];
+    const thread = new Worker(LATE_ROWS, { eval: true });
+    try {
+      const asked = new Map();
+      const last = [];
+      let id = 0;
+      const pages = Array.from({ length: 24 }, (_, i) => {
+        const send = () => new Promise((done) => { asked.set(++id, done); thread.postMessage({ i, id }); });
+        return Object.assign(new Page({ leaves: () => false, send }, {}), { world: 1, address: `page ${i}` });
+      });
+      let compared;
+      thread.on('message', ({ i, event, id: which, value }) => {
+        if (!event) { last[i] = value; asked.get(which)({ result: { value } }); return; }
+        pages[i].hear(...event);
+        // The file of page 0 is the last to end. So the comparison starts 5 to 281 ms after the file of each page, and always before its row
+        if (i === 0 && event[0] === 'Network.loadingFinished') setTimeout(() => { const start = performance.now(); while (performance.now() - start < 600) compareTakes([a, a, a], [b, b, b]); compared = performance.now() - start; }, 5);
+      });
+      // They do not all ask at the same moment: an answer is asked for about every 100 ms, so some are under way whenever the comparison starts
+      await Promise.all(pages.map(async (page, i) => { await sleep(i * 13 % 100); await page.quiet({ status: false }); }));
+      assert(compared > 0, 'no pictures were compared');
+      const early = last.flatMap((v, i) => (v.row ? [] : [i]));
+      assert.deepEqual(early, [], `called quiet without their row: ${early.length} of 24`);
+      return `24 pages, beside a comparison of ${Math.round(compared)} ms`;
+    } finally { await thread.terminate(); }
   });
 }
 
