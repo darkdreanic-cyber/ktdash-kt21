@@ -258,7 +258,7 @@ function RosterView({ roster }: { roster: Roster }) {
   if (!team) {
     return (
       <>
-        <TitleBar>{roster.name}</TitleBar>
+        <TitleBar back={{ label: 'My Rosters', href: routeHref({ edition, page: 'rosters' }) }}>{roster.name}</TitleBar>
         <Empty>The kill team for this roster isn't loaded. Load its data in <a href={routeHref({ edition, page: 'settings' })}>Settings</a>.</Empty>
       </>
     );
@@ -285,6 +285,7 @@ function RosterView({ roster }: { roster: Roster }) {
     <TeamPage edition={edition} teamId={roster.teamId}>
       {settings.portraits && <Backdrop portraits={[team.portrait, pack?.factions.find((f) => f.id === team.factionId)?.portrait]} />}
       <TitleBar
+        back={{ label: 'My Rosters', href: routeHref({ edition, page: 'rosters' }) }}
         menu={[
           { icon: 'far plus-square', label: 'Operatives', onClick: add },
           { icon: 'edit', label: 'Edit Name', onClick: () => setRenaming(true) },
