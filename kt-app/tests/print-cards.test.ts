@@ -86,10 +86,11 @@ test('a rule with a drawing keeps its name, its words and its drawing together i
   assert.match(read('css/styles.css'), /\.nopagebreak \{\s*page-break-inside: avoid;/);
 });
 
-test('no row of a table is cut between two columns of the long rules behind the cards', () => {
+test('no row of a table is cut between two columns of the long rules behind the cards, and in a list with a drawing its headings stay with the row under them', () => {
   const rule = read('js/local-api.js').match(/if \(kind === 'cards'\) \{([\s\S]*?)\} else \{/)![1];
-  assert.match(rule, /addStyle\('@media print \{[^;]*\.opcard [\s\S]*'\.twocols\.nopagebreak tr \{ page-break-inside: avoid; break-inside: avoid; \} \}'\);/);
+  assert.match(rule, /addStyle\('@media print \{[^;]*\.opcard [\s\S]*'\.twocols\.nopagebreak tr \{ page-break-inside: avoid; break-inside: avoid; \} '[\s\S]*'\.twocols\.nopagebreak:has\(\.kt-drawing\) tr:has\(> th\) \{ page-break-after: avoid; break-after: avoid; \} \}'\);/);
   assert.match(read('printcards.html'), /<div class="twocols nopagebreak">\s*<!-- Long Abilities -->/);
+  assert.match(read('printcards.html'), /<div class="kt-drawing" ng-if="drawingOf\(ab\)"/);
 });
 
 test('the app does not load js/local-api.js, whose print rules use a class name of the app (kt-list)', () => {

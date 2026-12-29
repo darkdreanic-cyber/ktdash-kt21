@@ -1343,7 +1343,8 @@
 			if (kind === 'cards') {
 				var size = CARD_SIZES[qs('cardsize')] || CARD_SIZES.PV;
 				addStyle('@media print { .opcard { width: ' + size.w + ' !important; height: ' + size.h + ' !important; } ' +
-					'.twocols.nopagebreak tr { page-break-inside: avoid; break-inside: avoid; } }'); // no row of a table is cut in the list behind the cards
+					'.twocols.nopagebreak tr { page-break-inside: avoid; break-inside: avoid; } ' + // no row of a table is cut in the list behind the cards
+					'.twocols.nopagebreak:has(.kt-drawing) tr:has(> th) { page-break-after: avoid; break-after: avoid; } }'); // a rule with a drawing stays whole and moves what follows: there a heading stays with its row
 				setAttr('cardsize', [size.w, size.h]); // for KTBacks in js/app.js
 				expr += 'cardcols = ' + size.cols + '; ';
 			} else {
