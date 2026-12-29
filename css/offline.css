@@ -670,7 +670,7 @@ span[ng-click^="updateOpW"] {
 /* ---------- About & Help, and the ground of a root page (WP-86a) ----------
    Every page of the site loads this file, so all of it hangs on two classes, on the screen only. Root pages do not load
    kt-app/src/index.css: the sizes of its --type-... are written out here in rem.
-   .kt-ground on the body: the dark ground with grit that the app has. Only about.html has it: maps.html gets it with WP-87, and
+   .kt-ground on the body: the dark ground with grit that the app has. about.html and maps.html have it, and
    name.html waits. No other old Kill Team 2021 page gets it.
    .kt-read on the .container of a page that is read: a column in the middle, lines of about 75 letters */
 @media screen {
@@ -717,5 +717,22 @@ span[ng-click^="updateOpW"] {
 @media screen and (prefers-contrast: more) {
 	.kt-ground {
 		background-image: none;
+	}
+}
+
+/* ---------- Names (name.html), WP-87b ----------
+   Only this page asks for a name when its body starts: the selectors below meet nothing else */
+@media screen {
+	body[ng-init^="generatename"] .h1.orange[aria-live] {
+		padding: 1rem 0.5rem;
+		font-size: 2.5rem;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
+	}
+}
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	body[ng-init^="generatename"] .btn[ng-click^="generatename"],
+	body[ng-init^="generatename"] select[ng-model="generatenametype"] {
+		min-height: max(44px, 2.75rem);
 	}
 }
