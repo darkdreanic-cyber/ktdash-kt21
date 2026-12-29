@@ -678,8 +678,7 @@
 
 	/* The tools keep their rows. What the larger ones cost the map, the padding gives back as far as it can */
 	.mt-toolbar {
-		padding-top: 2px;
-		padding-bottom: 2px;
+		padding: 2px 8px; /* 8px from the side panel beside it, where that stands open */
 	}
 
 	.mt-title {
@@ -702,9 +701,18 @@
 		white-space: nowrap;
 	}
 
-	/* 8px between two fields or buttons under each other or side by side */
+	/* 8px between two fields or buttons under each other or side by side, the tabs above them included */
+	.mt-panel {
+		padding-top: 8px;
+	}
+
 	.mt-filters {
 		gap: 8px;
+	}
+
+	.mt-gen {
+		gap: 8px;
+		margin-bottom: 4px; /* and the 4px above the buttons under it */
 	}
 
 	.mt-tpl {
@@ -712,7 +720,7 @@
 	}
 
 	#mtGenerateSeed {
-		margin-left: 4px;
+		margin-left: 6px;
 	}
 
 	/* The box over the map: also where its buttons wrap */
