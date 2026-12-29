@@ -744,3 +744,27 @@
 		padding-bottom: 0.625rem;
 	}
 }
+
+/* A small or enlarged window: the tools fill each row, the map keeps a smallest height and the area under the top bar scrolls */
+@media screen and (max-width: 991.98px) {
+	.mt-toolbar {
+		gap: 3px;
+	}
+
+	.mt-group {
+		display: contents;
+	}
+
+	.mt-main {
+		overflow-y: auto;
+	}
+
+	.mt-title {
+		flex-shrink: 0;
+	}
+
+	.mt-stage {
+		flex-shrink: 0;
+		min-height: min(77vw, 300px);
+	}
+}
