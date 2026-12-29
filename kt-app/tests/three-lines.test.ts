@@ -38,9 +38,17 @@ test('the rules of the list reach no other page', () => {
   assert.doesNotMatch(mine, /transform|filter|will-change/, 'the part of the list that lies over the page would shrink to the list');
 });
 
-/** js/offline-boot.js on a page with the list: the bar, the list and the button take real events, `clock` says when each was. */
-function page(classes: string) {
+/**
+ * js/offline-boot.js on a page with the list: the bar, the list and the button take real events, `clock` says when each was.
+ * `clock.now` is the page's own clock and `began` what the shared one read when that began. `store` is sessionStorage.
+ */
+function page(classes: string, { began = 50_000, store = new Map<string, string>(), blocked = false } = {}) {
   const clock = { now: 1000 };
+  const sessionStorage = {
+    getItem: (k: string) => { if (blocked) throw new Error('blocked'); return store.get(k) ?? null; },
+    setItem: (k: string, v: string) => { if (blocked) throw new Error('blocked'); store.set(k, v); },
+    removeItem: (k: string) => { if (blocked) throw new Error('blocked'); store.delete(k); },
+  };
   const focused: string[] = [];
   const entry = {};
   const set: Record<string, string> = {};
@@ -56,14 +64,17 @@ function page(classes: string) {
   const noop = () => { /* not used */ };
   const document = { readyState: 'complete', activeElement: undefined as unknown, getElementById: (id: string) => (id === 'navbarNav' ? list : null), addEventListener: noop, body: {} };
   vm.runInNewContext(read('js/offline-boot.js'), {
-    window, document, angular: { module: noop }, KTLocal: { installAngular: noop, ready: { then: noop } }, location: { protocol: 'file:' }, navigator: {},
+    window, document, angular: { module: noop }, KTLocal: { installAngular: noop, ready: { then: noop } }, location: { protocol: 'file:', pathname: '/maps.html' }, navigator: {},
+    sessionStorage, performance: { now: () => clock.now }, Date: { now: () => began + clock.now },
   });
   const at = (e: Event) => Object.defineProperty(e, 'timeStamp', { value: clock.now });
   const fire = (name: string, more = {}) => { const e = at(Object.assign(new Event(`${name}.bs.dropdown`, { cancelable: true, bubbles: true }), more)); bar.dispatchEvent(e); return !e.defaultPrevented; };
   // A click on the list, by default a finger's on its first entry. True when it goes on: to the entry, and to Bootstrap, which closes the list
-  const tap = (more = {}) => {
+  // `to` is the page the tapped entry leads to; without it the finger is on no link
+  const tap = ({ to, ...more }: { to?: string; detail?: number; clientX?: number; clientY?: number } = {}) => {
     let stopped = false;
     const e = at(Object.assign(new Event('click', { cancelable: true }), { detail: 1, clientX: 200, clientY: 75, stopPropagation: () => { stopped = true; } }, more));
+    if (to) Object.defineProperty(e, 'target', { value: { closest: (s: string) => (s === 'a[href]' ? { pathname: to } : null) } });
     list.dispatchEvent(e);
     assert.equal(stopped, e.defaultPrevented, 'a refused tap neither leads on nor closes the list');
     return !e.defaultPrevented;
@@ -162,8 +173,8 @@ test('the list: the wait counts from the finger on the three lines, not from whe
 });
 
 /** The list opened, and a while later a meant tap on it closed it: by default on its first entry. */
-function chosen(more = {}) {
-  const p = page('dropdown-menu');
+function chosen(more = {}, store?: Map<string, string>) {
+  const p = page('dropdown-menu', { store });
   p.fire('show'); p.fire('shown');
   p.clock.now += 1000;
   assert.equal(p.tap(more), true);
@@ -204,6 +215,75 @@ test('after the list: of three taps 0.25 s apart on one spot the third is refuse
   }
   p.clock.now += 360;
   assert.equal(p.under('pointerdown'), true, 'a while after the last refused tap');
+});
+
+/** The page a tap on an entry led to, `later` seconds after that tap: a page with the row, as dashboard.html. */
+function nextPage(first: ReturnType<typeof page>, store: Map<string, string>, later: number, more = {}) {
+  const p = page('navbar-collapse collapse', { began: 50_000 + first.clock.now + later * 1000 - 100, store, ...more });
+  p.clock.now = 100; // 0.1 s after it began to load
+  return p;
+}
+const AWAY = { to: '/dashboard.html' };
+
+test('the next page: a trembling second tap on the spot of the entry that led there is refused', () => {
+  const store = new Map<string, string>();
+  const first = chosen(AWAY, store);
+  assert.equal(store.size, 1);
+  const p = nextPage(first, store, 0.3);
+  assert.equal(store.size, 0, 'the note is taken, so no later page reads it');
+  assert.deepEqual([...p.capture].sort(), ['click', 'dblclick', 'pointerdown'], 'heard before anything on the page');
+  for (const type of ['pointerdown', 'click', 'dblclick']) assert.equal(p.under(type), false, type);
+  assert.equal(p.under('click', { detail: 0 }), true, 'a key, or a screen reader');
+  assert.equal(p.under('pointerdown', { clientX: 225 }), true, 'a tap elsewhere');
+});
+
+test('the next page: a meant tap is heard, and of three taps 0.25 s apart both later ones are refused', () => {
+  const meant = new Map<string, string>();
+  assert.equal(nextPage(chosen(AWAY, meant), meant, 0.36).under('pointerdown'), true, '0.36 s after');
+  const store = new Map<string, string>();
+  const first = chosen(AWAY, store);
+  const p = nextPage(first, store, 0.25);
+  assert.equal(p.under('click'), false, 'the second tap');
+  p.clock.now += 250;
+  assert.equal(p.under('click'), false, 'the third');
+  p.clock.now += 360;
+  assert.equal(p.under('click'), true);
+});
+
+test('the next page: a second tap still heard by the first page starts the wait anew there too', () => {
+  const store = new Map<string, string>();
+  const first = chosen(AWAY, store);
+  first.clock.now += 250;
+  assert.equal(first.under('pointerdown'), false, 'the second tap, before the next page came');
+  assert.equal(nextPage(first, store, 0.25).under('pointerdown'), false, 'the third, 0.5 s after the first');
+});
+
+test('the next page: no note for a tap that leads nowhere, and blocked storage stops nothing', () => {
+  for (const more of [{ to: '/maps.html' }, { clientX: 20, clientY: 500 }]) {
+    const store = new Map<string, string>();
+    chosen(more, store);
+    assert.equal(store.size, 0, JSON.stringify(more));
+  }
+  const store = new Map<string, string>();
+  const p = page('dropdown-menu', { store, blocked: true });
+  p.fire('show'); p.fire('shown');
+  p.clock.now += 1000;
+  assert.equal(p.tap(AWAY), true);
+  p.clock.now += 100;
+  assert.equal(p.under('pointerdown'), false, 'this page is guarded all the same');
+  const next = page('navbar-collapse collapse', { store, blocked: true });
+  assert.deepEqual(next.capture, []);
+  assert.equal(next.under('pointerdown'), true);
+});
+
+test('the next page: a note that is not one, or that the clock has put in the future, locks nothing', () => {
+  for (const bad of ['', 'x', '{}', '{"at":"soon","x":200,"y":75}']) {
+    const p = page('navbar-collapse collapse', { store: new Map([['ktdash.list-tap', bad]]) });
+    assert.equal(p.under('pointerdown'), true, bad);
+  }
+  const p = page('navbar-collapse collapse', { store: new Map([['ktdash.list-tap', '{"at":9e12,"x":200,"y":75}']]) });
+  p.clock.now += 360;
+  assert.equal(p.under('pointerdown'), true, 'no longer than 0.35 s from when the page read it');
 });
 
 test('a page with the row is left alone', () => {

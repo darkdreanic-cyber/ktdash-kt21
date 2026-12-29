@@ -316,6 +316,52 @@
 		}).catch(failedToCount);
 	}
 
+	// A trembling hand after a tap the list behind the three lines heard (threeLines, below). The list closes at once, or
+	// the next page comes, and a second tap would fall on what lay under it: on Maps a double tap takes a token away, on
+	// the Dashboard it moves the Turning Point on. So the page hears none on that spot for 0.35 s, each refused one starting
+	// the time anew, and no double tap for 0.6 s. A tap elsewhere and a key work at once
+	var gone = { at: -Infinity, x: 0, y: 0, away: false }; // the tap: when, where, and whether it led to another page
+	var LIST_TAP = 'ktdash.list-tap'; // sessionStorage: the same tap, for the page it led to
+
+	// When this page's clock read 0, by the clock all pages share
+	function began() { return Date.now() - performance.now(); }
+
+	function leaveNote() {
+		try {
+			sessionStorage.setItem(LIST_TAP, JSON.stringify({ at: began() + gone.at, x: gone.x, y: gone.y }));
+		} catch (e) { /* storage is blocked: the next page is not guarded */ }
+	}
+
+	function after(e) {
+		var double = e.type === 'dblclick';
+		if (e.type === 'click' && !e.detail) return; // a key
+		if (e.timeStamp - gone.at >= (double ? 600 : 350)) return;
+		if (Math.abs(e.clientX - gone.x) > 24 || Math.abs(e.clientY - gone.y) > 24) return;
+		if (!double) {
+			gone.at = Math.max(gone.at, e.timeStamp);
+			if (gone.away) leaveNote(); // the next page has not come yet: it counts from this tap
+		}
+		e.preventDefault();
+		e.stopPropagation();
+	}
+
+	// On the window and in the capture phase: before the page and Bootstrap hear the tap. Added once, however often called
+	function guard() {
+		['pointerdown', 'click', 'dblclick'].forEach(function (type) { window.addEventListener(type, after, true); });
+	}
+
+	// On the page the list led to. Run as this script is read, before anything on the page answers a tap
+	function cameFromTheList() {
+		try {
+			var note = JSON.parse(sessionStorage.getItem(LIST_TAP));
+			sessionStorage.removeItem(LIST_TAP);
+			if (!note || !(note.at > 0)) return;
+			// Not later than now: a clock set back meanwhile would keep the spot shut
+			gone = { at: Math.min(note.at - began(), performance.now()), x: note.x, y: note.y, away: false };
+			guard();
+		} catch (e) { /* storage is blocked, or this is no note of ours */ }
+	}
+
 	// Maps and About & Help: the sections stand behind the three lines at every width (.kt-three-lines in css/offline.css).
 	// Bootstrap opens and closes the list; this adds what it leaves out
 	function threeLines() {
@@ -326,7 +372,6 @@
 		var opened = 0; // when the finger opened the list, or made the tap refused last
 		var pressed = 0; // when the finger tapped the three lines, until the list has answered
 		var inList = false;
-		var gone = { at: -Infinity, x: 0, y: 0 }; // the tap the list heard last: when and where
 		// A trembling hand, as in the app (kt-app/src/ui/steady.ts): a tap within 0.35 s does nothing and starts the time
 		// anew. The finger's time counts, not the page's, which on a slow phone hears a tap late. Bootstrap's events do
 		// not carry it: it is noted before Bootstrap hears the tap. A key that sends no click leaves the event's own
@@ -342,19 +387,7 @@
 			e.preventDefault();
 			return true;
 		}
-		// The list closes at once, and a second tap would fall on what lay under it: on Maps a double tap takes a token
-		// away. After a tap the list heard, the page hears none on that spot for 0.35 s, each refused one starting the time
-		// anew, and no double tap for 0.6 s. A tap elsewhere and a key work at once
-		function after(e) {
-			var double = e.type === 'dblclick';
-			if (e.type === 'click' && !e.detail) return; // a key
-			if (e.timeStamp - gone.at >= (double ? 600 : 350)) return;
-			if (Math.abs(e.clientX - gone.x) > 24 || Math.abs(e.clientY - gone.y) > 24) return;
-			if (!double) gone.at = Math.max(gone.at, e.timeStamp);
-			e.preventDefault();
-			e.stopPropagation();
-		}
-		['pointerdown', 'click', 'dblclick'].forEach(function (type) { window.addEventListener(type, after, true); });
+		guard();
 		function measure() {
 			bar.style.setProperty('--kt-bar', bar.offsetHeight + 'px');
 		}
@@ -369,7 +402,11 @@
 			var box = list.getBoundingClientRect();
 			var on = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
 			if (e.detail && on && tooSoon(e, e.timeStamp)) e.stopPropagation();
-			else if (e.detail) gone = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+			else if (e.detail) {
+				var link = e.target.closest && e.target.closest('a[href]');
+				gone = { at: e.timeStamp, x: e.clientX, y: e.clientY, away: !!link && link.pathname !== location.pathname };
+				if (gone.away) leaveNote();
+			}
 		}, true);
 		bar.addEventListener('hide.bs.dropdown', function (e) {
 			// A second tap on the button. A tap elsewhere comes with its clickEvent
@@ -400,6 +437,8 @@
 		scrollToHash();
 		keepPictures();
 	}
+
+	cameFromTheList();
 
 	function start() {
 		threeLines();
