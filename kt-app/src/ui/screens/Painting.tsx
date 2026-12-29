@@ -9,13 +9,16 @@ import { EVERYDAY, type GlossaryWord } from '../../core/glossary.ts';
 import type { Edition } from '../../core/types.ts';
 import { GLOSSARY } from '../../data/glossary.ts';
 import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
+import { PRESETS } from '../../data/presets/index.ts';
 import { ARMY_SCHEMES, GUIDES, TOPICS, zonesOn, type Topic } from '../../data/presets/models.ts';
 import { photoOf } from '../../data/presets/photos.ts';
 import { FACTIONS, factionOf, isUnder, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
+import { lastRead, type Reading } from '../../store/reading.ts';
 import { routeHref } from '../../store/route.ts';
-import { ExamplePhoto, Guide, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
+import { CarryOnRow, ReadGuide, partReached } from '../components/CarryOn.tsx';
+import { ExamplePhoto, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, drawnZones, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
 import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
@@ -45,7 +48,10 @@ export function PaintingScreen({ edition, id }: { edition: Edition; id?: string 
   useTitle(tab === 'words' ? 'Painting Words' : 'Painting');
   return (
     <>
-      <TitleBar icon="palette">Painting</TitleBar>
+      <>{/* One place for the two: another place in this list would give every field below a new id */}
+        <TitleBar icon="palette">Painting</TitleBar>
+        {tab !== 'words' && <CarryOn edition={edition} at={id} />}
+      </>
       <Tabs
         label="Painting" value={tab} onChange={(t) => go({ edition, page: 'paint', id: t === 'factions' ? undefined : t })}
         options={[{ value: 'factions', label: 'Factions' }, { value: 'guides', label: 'Painting Guides' }, { value: 'saved', label: 'My Schemes' }, { value: 'paints', label: 'Paint Library' }]}
@@ -163,8 +169,40 @@ function Preview({ preset: p, topic, actions, onClose }: { preset: Preset; topic
   return (
     <Modal title={p.name} icon="palette" wide sub={<Source source={p.source} />} onClose={onClose} footer={actions}>
       <Example presetId={p.id} name={p.name}><PaletteBar zones={p.zones} others /></Example>
-      <div className="p-1 pt-2"><Guide zones={[...first, ...p.zones.filter((z) => !first.includes(z))]} /></div>
+      <ReadGuide kind="recipe" id={p.id} zones={[...first, ...p.zones.filter((z) => !first.includes(z))]} own={p.zones} className="p-1 pt-2" />
     </Modal>
+  );
+}
+
+/** The row at the top of Painting: back to the guide read last. It is looked up when an address of Painting opens, not under an open box: the page would move. */
+function CarryOn({ edition, at }: { edition: Edition; at?: string }) {
+  const [closed, setClosed] = useState(0);
+  const last = useMemo(lastRead, [at, closed]);
+  if (!last) return null;
+  // The key closes the box of the row when the address changes under it, as with the browser's Back button
+  return last.kind === 'scheme'
+    ? <CarryOnScheme key={last.id} edition={edition} last={last} />
+    : <CarryOnRecipe key={at ?? ''} edition={edition} last={last} onClosed={() => setClosed((n) => n + 1)} />;
+}
+
+function CarryOnScheme({ edition, last }: { edition: Edition; last: Reading }) {
+  // Where the browser refuses to store schemes there is no row, and Painting works without
+  const s = useLiveQuery(() => db.schemes.get(last.id).then((x) => x ?? null, () => null), [last.id]);
+  if (s === null || (s && !drawnZones(s.zones).length)) return null;
+  return <CarryOnRow last={last} title={s?.name} part={s ? partReached(last, s.zones)?.name : last.part > 0 ? last.name : undefined} href={schemeHref(edition, last.id, true)} />;
+}
+
+function CarryOnRecipe({ edition, last, onClosed }: { edition: Edition; last: Reading; onClosed: () => void }) {
+  const [shown, setShown] = useState(false);
+  const open = useOpen(edition);
+  const p = PRESETS.find((x) => x.id === last.id);
+  if (!p) return null;
+  const load = (guide: boolean) => void open(newScheme(placeFor(p, parseSelector(p.for[0]).factionId), p.name, p), guide);
+  return (
+    <>
+      <CarryOnRow last={last} title={p.name} part={partReached(last, p.zones)?.name} onOpen={() => setShown(true)} />
+      {shown && <Preview preset={p} actions={<LoadButtons name={p.name} load={load} />} onClose={() => { setShown(false); onClosed(); }} />}
+    </>
   );
 }
 
