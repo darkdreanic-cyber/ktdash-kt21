@@ -1,0 +1,67 @@
+// The printed cards of Kill Team 2021 (WP-111 part c): which rules leave a back that is too full, and the paper's size.
+// Whether a back is too full is measured in a browser only (KTBacks.tooHigh in js/app.js).
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+interface Rule { title: string; description: string; $$hashKey?: string }
+const rule = (title: string, letters: number): Rule => ({ title, description: title[0].repeat(letters), $$hashKey: `object:${title}` });
+const SEE = '<em>(See Below)</em>';
+function backs() {
+  const chain: unknown = new Proxy(function () { /* any call */ }, { get: () => chain, apply: () => chain });
+  const page: Record<string, any> = { angular: { module: () => chain }, $: chain, navigator: {}, document: { addEventListener: () => {} } };
+  page.window = page;
+  vm.createContext(page);
+  new vm.Script(read('js/app.js')).runInContext(page);
+  return page.KTBacks;
+}
+const roster = () => ({ longabilities: [] as Rule[], longuniqueactions: [] as Rule[] });
+/** Too high while more than this many letters stand on the back. */
+const room = (op: { abilities: Rule[]; uniqueactions: Rule[] }, letters: number) => () => [...op.abilities, ...op.uniqueactions].reduce((n, r) => n + r.description.length, 0) > letters;
+
+test('a back that fits is left alone', () => {
+  const op = { abilities: [rule('A', 300)], uniqueactions: [rule('B', 200)] };
+  const before = structuredClone(op);
+  const list = roster();
+  assert.equal(backs().trim(op, list, room(op, 500)), 0);
+  assert.deepEqual(op, before);
+  assert.deepEqual(list, roster());
+});
+
+test('a back that is too full gives up its longest rule first, to the list of its kind, and no more than it must', () => {
+  const op = { abilities: [rule('A', 300), rule('B', 100)], uniqueactions: [rule('C', 400)] };
+  const list = roster();
+  assert.equal(backs().trim(op, list, room(op, 450)), 1);
+  assert.equal(op.uniqueactions[0].description, SEE);
+  assert.equal(op.abilities[0].description.length, 300);
+  assert.equal(JSON.stringify(list), JSON.stringify({ longabilities: [], longuniqueactions: [{ title: 'C', description: 'C'.repeat(400) }] }));
+});
+
+test('a rule two operatives share stands in the list once', () => {
+  const list = roster();
+  for (let i = 0; i < 2; i++) { const op = { abilities: [rule('A', 300)], uniqueactions: [] }; backs().trim(op, list, room(op, 100)); }
+  assert.equal(list.longabilities.length, 1);
+});
+
+test('it ends when nothing is left that would make room, and a rule as short as the words "See Below" stays', () => {
+  const op = { abilities: [rule('A', 300), rule('B', 2 * SEE.length)], uniqueactions: [] };
+  assert.equal(backs().trim(op, roster(), () => true), 1);
+  assert.equal(op.abilities[1].description.length, 2 * SEE.length);
+});
+
+test('the page measures before it prints, and each back can be found', () => {
+  assert.equal(read('printcards.html').split('opcard" data-back="{{ operative.rosteropid }}"').length, 2);
+  const boot = read('js/offline-boot.js');
+  assert.ok(boot.indexOf('window.KTBacks.fit(scope)') > 0 && boot.indexOf('window.KTBacks.fit(scope)') < boot.lastIndexOf('autoPrint();'));
+  assert.ok(boot.includes("(waiting || window.KTBacks && window.KTBacks.busy)"));
+});
+
+test('no style sheet orders a size of paper; the terrain templates choose their own', () => {
+  const sheets = readdirSync(new URL('../../css/', import.meta.url)).filter((f) => f.endsWith('.css'));
+  assert.ok(sheets.includes('styles.css'));
+  for (const f of sheets) for (const [page] of read(`css/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@page[^{]*\{[^}]*\}/g)) assert.doesNotMatch(page, /\bsize\s*:/, f);
+  assert.match(read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, ''), /@page \{\s*margin: \.5in;\s*\}/);
+  assert.ok(read('js/templates.js').includes("'@page { size: ' + paper.page"));
+});

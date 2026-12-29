@@ -1343,6 +1343,7 @@
 			if (kind === 'cards') {
 				var size = CARD_SIZES[qs('cardsize')] || CARD_SIZES.PV;
 				addStyle('@media print { .opcard { width: ' + size.w + ' !important; height: ' + size.h + ' !important; } }');
+				setAttr('cardsize', [size.w, size.h]); // for KTBacks in js/app.js
 				expr += 'cardcols = ' + size.cols + '; ';
 			} else {
 				var cols = qs('cols') === '1' ? 1 : 2;
