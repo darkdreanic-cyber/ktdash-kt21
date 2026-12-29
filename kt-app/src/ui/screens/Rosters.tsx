@@ -308,9 +308,9 @@ function RosterView({ roster }: { roster: Roster }) {
         )}
       </TitleBar>
       <div className="p-1 d-flex flex-wrap gap-1 align-items-center justify-content-center">
-        <Button kind={roster.operatives.length ? 'secondary' : 'primary'} onClick={add}><Icon name="users" /> {roster.operatives.length ? 'Change Operatives' : 'Add Operatives'}</Button>
-        {rest.length > 0 && <Button onClick={fill}><Icon name="magic" /> {roster.operatives.length ? `Fill the Rest (${rest.length})` : 'Fill My Team'}</Button>}
-        <a className={cx('btn', roster.operatives.length ? 'btn-primary' : 'btn-secondary')} href={deploy}><Icon name="dice" /> Deploy</a>
+        <Button className="noprint" kind={roster.operatives.length ? 'secondary' : 'primary'} onClick={add}><Icon name="users" /> {roster.operatives.length ? 'Change Operatives' : 'Add Operatives'}</Button>
+        {rest.length > 0 && <Button className="noprint" onClick={fill}><Icon name="magic" /> {roster.operatives.length ? `Fill the Rest (${rest.length})` : 'Fill My Team'}</Button>}
+        <a className={cx('btn noprint', roster.operatives.length ? 'btn-primary' : 'btn-secondary')} href={deploy}><Icon name="dice" /> Deploy</a>
         {edition === 'kt18' && (
           <Select
             label="Points limit" hideLabel value={roster.settings.pointsLimit ?? 100} options={KT18_POINTS_PRESETS}
