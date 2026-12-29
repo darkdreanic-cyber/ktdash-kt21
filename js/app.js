@@ -3670,6 +3670,7 @@ var app = angular.module("kt", ['ngSanitize'])
 			
 			$scope.updateTP = function(inc, roster) {
 				//te("dashboard", "TP", "inc", roster.rosterid, inc);
+				if (inc == 1 && secondPlus(window.event)) return;
 				let back = inc == 1 ? turnBefore(roster) : null;
 				roster.TP += inc;
 				if (roster.TP < 1) {
@@ -3749,6 +3750,16 @@ var app = angular.module("kt", ['ngSanitize'])
 						$scope.endTurnNote(note, 8000);
 					}
 				}
+			}
+
+			// The second tap of a shaky hand on Turn plus does nothing at all: it would raise the Turning Point by two. 0.35 s, by the finger's time,
+			// from the last press that counted: a refused tap does not start the wait again, so steady taps all count. A key has no detail
+			let plusAt = -Infinity;
+			function secondPlus(e) {
+				if (!e) return false;
+				if (e.detail && e.timeStamp - plusAt < 350) return true;
+				plusAt = e.timeStamp;
+				return false;
 			}
 
 			// What Turn up is about to change, of both sides, as it is saved: the page's copy of the opponent can be old. Yours first;

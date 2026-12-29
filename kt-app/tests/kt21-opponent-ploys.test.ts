@@ -101,6 +101,12 @@ async function game(mine: [string, string], theirs: [string, string], theirPloys
     scope,
     heard,
     timers,
+    /** Turn plus as the page hears it: `at` is the finger's time in ms; a key has no detail. */
+    plus: (at: number, detail = 1) => {
+      page.event = { timeStamp: at, detail };
+      scope.updateTP(1, scope.dashboardroster);
+      page.event = undefined;
+    },
     saved: (i: number) => saved().rosters.find((r) => r.rosterid === ids[i])!,
     all: saved,
     ids,
@@ -640,4 +646,46 @@ test('kt21 dashboard: the second tap of a shaky hand neither presses Undo turn n
   scope.updateTP(1, scope.dashboardroster);
   scope.undoTurn(scope.turnnote, finger(scope.turnnote!.since + 10, 0, 0, 0));
   assert.deepEqual(g.all(), before);
+});
+
+// M285: the second tap of a shaky hand on Turn plus itself
+for (const ms of [50, 100, 300, 349]) {
+  test(`kt21 dashboard: a second tap on Turn plus after ${ms} ms does nothing, and Undo turn goes back to before the first`, async () => {
+    const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+    const { scope } = g;
+    scope.settings.autoinccp = 'y';
+    const before = g.all();
+    g.plus(1000);
+    const up = g.all(), seen = shownOf(scope.dashboardroster), note = scope.turnnote;
+    assert.equal(g.saved(0).TP, 3);
+    g.plus(1000 + ms);
+    assert.deepEqual([g.all(), shownOf(scope.dashboardroster)], [up, seen], 'saved and shown as after one press');
+    assert.equal(scope.turnnote, note, 'the same message');
+    assert.match(says(scope), /^Turning Point 3\./);
+    assert.ok(note!.back, 'with its button');
+    undo(scope);
+    assert.deepEqual(g.all(), before);
+  });
+}
+
+test('kt21 dashboard: Turn plus counts steady taps, a tap after a refused one, and every key', async () => {
+  // When each press comes, whether it is a key, and the Turning Point it leaves; the game stands at 2
+  const runs: [string, [number, number, number][]][] = [
+    ['taps 0.36 s apart all count', [[1000, 1, 3], [1360, 1, 4], [1720, 1, 5]]],
+    ['a refused tap does not start the wait again', [[1000, 1, 3], [1300, 1, 3], [1400, 1, 4]]],
+    ['a key counts at once', [[1000, 1, 3], [1100, 0, 4], [1200, 0, 5]]],
+    ['the first tap counts, however soon after the page came', [[10, 1, 3]]],
+  ];
+  for (const [name, presses] of runs) {
+    const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+    for (const [at, detail, turn] of presses) {
+      g.plus(at, detail);
+      assert.deepEqual([g.saved(0).TP, g.saved(1).TP], [turn, turn], `${name}: ${at}`);
+    }
+  }
+  // Turn minus has no wait
+  const g = await middle(['AEL', 'MND'], ['IMP', 'KAS']);
+  g.plus(1000);
+  g.scope.updateTP(-1, g.scope.dashboardroster);
+  assert.equal(g.saved(0).TP, 2);
 });
