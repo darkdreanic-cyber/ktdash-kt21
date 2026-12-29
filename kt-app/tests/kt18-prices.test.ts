@@ -79,9 +79,21 @@ test('KT18: only a price that differs from the usual one is kept with the model'
     assert.notEqual(item.cost, cost, `${t.name}, ${o.name}, ${item.name}`);
     n++;
   }
-  assert.equal(n, 15);
+  assert.equal(n, 23);
   const { team } = model("T'au Empire", 'Commander in XV85 Enforcer Battlesuit');
   assert.deepEqual(kt18OwnPrices(team, team.equipment.find((e) => e.name === 'Shield generator (battlesuits)')!), [{ name: 'Commander in XV85 Enforcer Battlesuit', cost: 20 }]);
+});
+
+test('KT18: the Wargear tab names no price of a model that always carries the thing', async () => {
+  const { draw } = await import('./fixtures/draw.ts');
+  const { EquipmentTab } = await load<{ EquipmentTab: unknown }>('ui/screens/Factions.tsx');
+  const { team } = model('Adeptus Astartes', 'Eliminator');
+  const own = (name: string) => kt18OwnPrices(team, team.equipment.find((e) => e.name.toLowerCase() === name)!).map((o) => o.name);
+  assert.deepEqual(own('camo cloak'), []);
+  assert.ok(own('storm shield').includes('Captain in Terminator Armour') && !own('storm shield').some((n) => /Bladeguard/.test(n)));
+  const drawn = draw(EquipmentTab, { edition: 'kt18', team, items: team.equipment, pack });
+  assert.match(drawn, />Captain in Terminator Armour: 15 pts</);
+  assert.doesNotMatch(drawn, /Bladeguard Veteran[^<]*: 0 pts|Eliminator[^<]*: 0 pts/);
 });
 
 test('KT18: a roster saved with the old prices opens as it was, shows the new points, and says when it is over its limit', () => {

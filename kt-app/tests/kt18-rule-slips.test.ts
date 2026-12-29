@@ -13,7 +13,7 @@ const count = (words: string) => all.reduce((n, t) => n + t.split(words).length 
 /** What it said, what it says, and how often. */
 const LINES: [string, string, number][] = [
   ['one or more of the profiles', 'choose one or both of the profiles. If you choose both', 13],
-  ['(rather than shaken', '(other than shaken models)', 3],
+  ['(rather than shaken', '(other than shaken models)', 5], // 3 that were wrong, and Like Fighting a Shadow of Sly Marbo and Deathleaper (WP-118)
   ['wound rolls for 1', 'You can re-roll wound rolls of 1 in the Fight phase for attacks made by models', 2],
   ['enemy model with 18"', 'choose an enemy model within 18" of this model', 4],
   ['ADEPTUS MECHANICUM', 'or ADEPTUS MECHANICUS models within 6"', 4],

@@ -63,9 +63,9 @@ export function kt18GearCost(type: Kt18Operative, item: Pick<EquipmentItem, 'id'
   return type.equipmentCosts?.[item.id] ?? item.cost ?? 0;
 }
 
-/** The models that pay another price for a piece of wargear than its usual one. */
+/** The models that may take a piece of wargear at another price than its usual one. One that always carries it pays for it in its own points. */
 export function kt18OwnPrices(team: Kt18Team, item: Pick<EquipmentItem, 'id' | 'cost'>): { name: string; cost: number }[] {
-  return team.operatives.filter((o) => o.equipmentCosts?.[item.id] !== undefined).map((o) => ({ name: o.name, cost: kt18GearCost(o, item) }));
+  return team.operatives.filter((o) => o.equipmentCosts?.[item.id] !== undefined && (!o.equipmentIds || o.equipmentIds.includes(item.id))).map((o) => ({ name: o.name, cost: kt18GearCost(o, item) }));
 }
 
 export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]): number {

@@ -47,3 +47,11 @@ test('KT18 saved rosters: a datacard edited before keeps its words and pays the 
   assert.equal(mine.operatives.find((o) => o.id === now.id)!.name, 'My guard');
   for (const gear of [[], [SHIELD]]) assert.equal(kt18Points(saved(t.id, 100, [[now.id, undefined, gear]]), mine), 29);
 });
+
+// part b
+test('KT18 saved rosters: a cloak that was not ticked is paid now, and may put a roster over its limit', () => {
+  const CLOAK = '3baf-6762-885e-5268';
+  const [eliminator, sergeant] = ['Eliminator', 'Intercessor Sergeant'].map(byName);
+  const eliminators = open(saved('adeptus-astartes', 53, [[sergeant, 'Leader'], [eliminator, undefined, [CLOAK]], [eliminator]]));
+  assert.deepEqual([eliminators.points, eliminators.lines], [54, ['error: 54 points is over the 53 point limit.']]);
+});
