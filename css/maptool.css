@@ -765,6 +765,18 @@
 
 	.mt-stage {
 		flex-shrink: 0;
-		min-height: min(77vw, 300px);
+		min-height: max(min(77vw, 300px), min(97vw, 44vh)); /* the second figure is for maps drawn taller than wide */
+	}
+}
+
+/* A large touch screen: less room between the tools and inside them, so that they keep to one row */
+@media screen and (min-width: 992px) and (pointer: coarse) {
+	.mt-toolbar {
+		column-gap: 4px;
+	}
+
+	.mt-btn {
+		padding-left: 4px;
+		padding-right: 4px;
 	}
 }
