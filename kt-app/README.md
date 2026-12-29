@@ -124,6 +124,8 @@ npm run import -- --kt18 "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill
 npm run import -- --prices "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill Team (2018)" --out ../data
 # Only the cards that the catalogues have no model for (scripts/import/kt18-cards.json); a full import makes them too
 npm run import -- --cards --out ../data
+# Only the models that the catalogues have wrong or short (scripts/import/kt18-models.json); a full import puts them right too
+npm run import -- --models --out ../data
 
 # Kill Team 2021 + killzone maps — KTDash offline build (reads data/kt21.js, data/maps.js, copies maps/)
 npm run import -- --ktdash "C:\Users\<you>\Downloads\ktdash-2\ktdash-offline"   # add --no-images to skip the pictures
