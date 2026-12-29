@@ -185,7 +185,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
       <h1 className="px-2">Kill Teams</h1>
       <div className="card-group kt-banner-row">
         {teams.map(({ packId, team }) => (
-          <div key={`${packId}/${team.id}`} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-1 kt-banner-col">
+          <div key={`${packId}/${team.id}`} className="col-12 col-md-6 col-xl-4 col-xxl-3 kt-five p-1 kt-banner-col">
             <div className="card darkcard h-100">
               <CardImage src={portraitUrl(team.portrait, faction.portrait)} />
               <h2 className="card-title orange text-center"><a href={teamHref(team, packId)}>{team.name}</a>{team.needsReview && <> <Unchecked /></>}</h2>
