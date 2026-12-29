@@ -248,11 +248,12 @@ async function fillOld(page, at) {
   const hurt = { id: first.rosteropid, name: first.opname, wounds: first.curW - 1 };
   // First of all: a new Turning Point takes the ticks away
   await tap(page, 'the next Turning Point', labelled('Turn plus'));
-  await calm(page);
   const { CP } = await stored(page, 'The Turning Point of the 2021 game', (data) => now(data).roster.TP === TURN && now(data).roster);
   const cp = CP + 1;
   await tap(page, 'a Command Point', labelled('CP plus'));
   await stored(page, 'The Command Point of the 2021 game', (data) => now(data).roster.CP === cp);
+  // The message of Turn plus, with its "Undo turn", does not go by itself: the Command Point took it away
+  await calm(page);
   await tap(page, 'one wound less', labelled(`Wounds minus: ${hurt.name}`));
   await stored(page, 'The lost wound of the 2021 game', (data) => one(hurt.id, data).curW === hurt.wounds);
 
