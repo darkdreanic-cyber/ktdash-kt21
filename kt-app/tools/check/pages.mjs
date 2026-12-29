@@ -1,10 +1,11 @@
 // Compares the same addresses on two builds: visible text, HTML, pictures of the whole page, requests, errors, stored data.
-//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>] [--ignore <path of one pack>]...
+//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>] [--ignore <path of one pack>]... [--lanes 1 or 2]
 // <a> and <b> are folders (served for the time of the run) or addresses such as http://127.0.0.1:5743/
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { checkOut, cli, say, scratch } from './common.mjs';
+import { browserEnded, notReached, readLanes, runLanes } from './lanes.mjs';
 import { compareTakes, pictureDiff } from './picture.mjs';
 import { serve } from './serve.mjs';
 import { cacheNames, diff, dump } from './store.mjs';
@@ -39,6 +40,14 @@ export const FLASH = 24;
  * stays: a low number costs only a false alarm. It only decides whether the older build is looked at again, so a high number hides nothing.
  */
 export const LARGE = 623_536;
+
+/**
+ * How many window sizes at once: at most, and when nobody says. One is the usual number because with more every size starts with empty
+ * storage: what an address shows only on a later visit is then not seen, while with one lane the second size is such a visit.
+ */
+export const LANES = { most: 2, usual: 1 };
+/** The pages a lane has open at most: both sides, and two of the older build while a picture that differs is looked at again. */
+const LANE_PAGES = 4;
 
 /**
  * 0: everything was looked at and nothing differs but what stands under `noise` and `notes`: read both. `noise` also holds a
@@ -104,15 +113,20 @@ const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} 
  * Options: `a`, `b` (folders or addresses), `at` (addresses below them), `sizes`, `before` (a script to run before the pages'
  * own), `out` (a name in out/ of the scratch folder for the texts and pictures that differ), `bypass` (default: past the offline worker),
  * `quiet` (see `Page.quiet`), `browser` (one that is open already), `ignore` (paths of data packs, for stored data only: never
- * text, HTML or pictures; see `ONE_PACK`).
+ * text, HTML or pictures; see `ONE_PACK`), `lanes` (how many window sizes at once, see `LANES`), `measure` (takes the place of the
+ * look at the PC before a further lane, for the self-test).
  */
-export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given, ignore = [] }) {
+export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given, ignore = [], lanes = LANES.usual, measure }) {
   if (!at?.length || !sizes?.length) throw new Error('Nothing to compare: give at least one address (--at) and one window size (--size)');
   checkOut(out);
+  const asked = readLanes(lanes, LANES.most);
   for (const path of ignore) if (!ONE_PACK.test(path)) throw new Error(`--ignore ${path} is too wide: it takes the path of one data pack only, such as indexedDB/kt-app/tables/packs/rows/kt18-battlescribe`);
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
   const servers = [];
+  // Whether each size gets storage of its own. That follows from what was asked for, never from how many lanes could be opened: the
+  // answer must not depend on how busy the PC is. The offline worker is only tried by a visitor who comes back, so with it all sizes share
+  const apart = asked > 1 && windows.length > 1 && bypass;
   const report = {
     compared: { addresses: at.length, sizes: sizes.length, visits: 0, texts: 0, htmls: 0, pictures: 0, storedValues: 0, letters: 0, controls: 0 },
     // Each with its address, its window, its kind and a short piece of both sides
@@ -128,7 +142,6 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     folder: undefined,
   };
   let browser = given;
-  const contexts = [];
   const save = (name, data) => { mkdirSync(folder, { recursive: true }); report.folder = folder; writeFileSync(`${folder}/${name}`, data); };
   try {
     const bases = [];
@@ -139,41 +152,34 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
       bases.push(servers.at(-1).address);
     }
     browser ??= await startEdge({ scratch: label, limits });
-    const sides = [];
     // Both sides at once. When one fails the other is still waited for: a page that is busy with this address must not be sent to the next one
-    const both = async (act) => {
+    const bothOf = (sides) => async (act) => {
       const ends = await Promise.allSettled(sides.map(async ({ page, base }) => act(page, base)));
       const failed = ends.findIndex((e) => e.status === 'rejected');
       if (failed >= 0) throw new Error(`on ${ends.every((e) => e.status === 'rejected') ? 'both sides, a' : 'ab'[failed]}: ${ends[failed].reason.message}`);
       return ends.map((e) => e.value);
     };
-    for (const base of bases) {
-      contexts.push(await browser.newContext());
-      const page = await browser.page({ context: contexts.at(-1) });
-      if (before) await page.before(before);
-      await page.bypassWorker(bypass);
-      sides.push({ base, page });
-    }
-    for (const w of windows) for (const address of at) {
+    // One address at one size. `number` is its place among all visits: the same page has the same file names in every run
+    const compareOne = async (found, both, { w, address, number }) => {
       const label = { address, size: w.name };
       const told = [];
       try {
         const look = () => both(async (page, base) => { await page.size(w.width, w.height, w); return visit(page, base, address, quiet); });
         const [x, y] = await look();
-        report.compared.visits++;
+        found.compared.visits++;
         // Both say it: nothing differs, and nothing was looked at. On one side only it shows as a difference of the text
         const gone = [x, y].map((v) => v.text.match(NOT_FOUND)?.[0]);
         if (gone.every(Boolean)) {
           const error = `the page says "${gone[0]}" on both sides: is the address right?`;
-          report.errors.push({ ...label, error });
+          found.errors.push({ ...label, error });
           told.push(`ERROR ${error}`);
         }
-        const file = `${String(report.compared.visits).padStart(3, '0')}-${address.replace(/\W+/g, '-').slice(0, 60)}-${w.width}x${w.height}`;
-        const differ = (kind, sides) => { told.push(kind); report.differences.push({ ...label, kind, ...sides }); };
+        const file = `${String(number).padStart(3, '0')}-${address.replace(/\W+/g, '-').slice(0, 60)}-${w.width}x${w.height}`;
+        const differ = (kind, sides) => { told.push(kind); found.differences.push({ ...label, kind, ...sides }); };
         if (x.where !== y.where) differ('address', { a: x.where, b: y.where });
         for (const kind of ['text', 'html']) {
-          report.compared[`${kind}s`]++;
-          report.compared.letters += x[kind].length;
+          found.compared[`${kind}s`]++;
+          found.compared.letters += x[kind].length;
           if (x[kind] === y[kind]) continue;
           differ(kind, part(x[kind], y[kind]));
           for (const [side, v] of [['a', x], ['b', y]]) save(`${file}-${side}.${kind === 'text' ? 'txt' : 'html'}`, v[kind]);
@@ -181,10 +187,10 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
         for (const [kind, name] of [['errors', 'console error'], ['outside', 'request to another host'], ['refused', 'file that did not load'], ['unseen', 'picture that did not load']]) {
           if (x[kind].join('\n') !== y[kind].join('\n')) differ(name, listDiff(x[kind], y[kind]));
           const shared = x[kind].filter((v) => y[kind].includes(v));
-          if (shared.length) report.notes.push({ ...label, on: 'both sides', kind: name, what: shared.slice(0, 5), ...(shared.length > 5 ? { more: shared.length - 5 } : {}) });
+          if (shared.length) found.notes.push({ ...label, on: 'both sides', kind: name, what: shared.slice(0, 5), ...(shared.length > 5 ? { more: shared.length - 5 } : {}) });
         }
         const first = picturesDiff(x.pictures, y.pictures);
-        report.compared.pictures += x.pictures.length;
+        found.compared.pictures += x.pictures.length;
         if (first) {
           // All takes are kept: as[k] and bs[k] are the parts of take k of each side, control the parts of more looks at the older build
           const [as, bs, control] = [[x.pictures], [y.pictures], []];
@@ -216,7 +222,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
           const needed = () => { const c = [...j.change, ...j.flash]; return same && !c.some((f) => f.size) && pointsOf(c) <= LARGE && ((j.change.length && !faint(j.change)) || j.flash.some(strong)); };
           let rounds = 0;
           for (; rounds < 3 && needed(); j = judge()) {
-            rounds++; report.compared.controls++;
+            rounds++; found.compared.controls++;
             const opened = [];
             try {
               for (const g of await Promise.allSettled([0, 1].map(async () => {
@@ -253,47 +259,86 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
               const points = pointsOf(j.change);
               told.push(`faint drawing noise (${points} points by 1 of 255, still there when taken again)${beside.length ? `; beside it noise by up to ${strongest(beside)} of 255` : ''}`);
               // `points` and `what` are of the faint change alone; `most` is the strongest of the page, and `beside` tells of the rest
-              report.noise.push({ ...label, faint: true, points, most: strongest([...j.change, ...beside, ...takes.flat()]), ...pics(worst), what: describe(j.change), ...(beside.length ? { beside: describe(beside) } : {}) });
+              found.noise.push({ ...label, faint: true, points, most: strongest([...j.change, ...beside, ...takes.flat()]), ...pics(worst), what: describe(j.change), ...(beside.length ? { beside: describe(beside) } : {}) });
             } else {
               const [points, most] = [pointsOf(beside), strongest(beside)];
               told.push(`drawing noise (${points} points by up to ${most} of 255, ${j.flash.length ? 'some of them gone on another take' : 'drawn both ways by the older build'})`);
-              report.noise.push({ ...label, points, most, control: rounds, ...pics(worst), what: describe(beside) || 'a part that only some takes of the older build have' });
+              found.noise.push({ ...label, points, most, control: rounds, ...pics(worst), what: describe(beside) || 'a part that only some takes of the older build have' });
             }
           }
         }
       } catch (e) {
-        report.errors.push({ ...label, error: e.message });
+        found.errors.push({ ...label, error: e.message });
         told.push(`ERROR ${e.message}`);
         if (/^Edge|closed or crashed/.test(e.message.replace(/^on (both sides, )?[ab]: /, ''))) throw e;
       }
       say(`${address} at ${w.name}: ${told.join(', ') || 'no difference'}`);
-    }
+    };
     // What the visits left in storage. A release renames the cache of the site's files: that is told under `notes`. Another number of
     // caches, or another name of the cache of saved pictures, is a difference of its own kind (see `cacheNames`)
-    try {
-      const [x, y] = await both(async (page) => { await page.workerSettled(); return dump(page); });
-      // A path that ends at the row is taken for what is below it, so that a pack that is missing on one side stays a difference
-      const paths = ignore.map((path) => (/\/rows\/[^/]+$/.test(path) ? `${path}/**` : path));
-      const d = diff(x.data, y.data, { ignore: paths });
-      report.compared.storedValues = d.compared;
-      report.stored = x.counts;
-      const kept = cacheNames(x.data, y.data, d.differences);
-      for (const note of kept.notes) report.notes.push({ address: 'stored data', size: 'after all visits', ...note });
-      for (const { path, ...values } of kept.differences) report.differences.push({ address: path, size: 'after all visits', kind: path.startsWith('caches') ? 'cache name' : 'stored data', ...values });
-      if (ignore.length) {
-        const file = d.ignored.length ? 'ignored.json' : undefined;
-        if (file) { save(file, JSON.stringify(d.ignored, null, 1)); say(`--ignore hid ${d.ignored.length} stored values: see ${folder}/${file}`); }
-        report.notes.push({ address: 'stored data', size: 'after all visits', kind: 'left out by --ignore', paths: ignore, values: d.ignored.length, such: d.ignored.slice(0, 3).map((i) => i.path), unused: ignore.filter((_, i) => d.unused.includes(paths[i])), file });
+    const compareStored = async (found, both, sides, { own, from, after, during }) => {
+      try {
+        const [x, y] = await both(async (page) => { await page.workerSettled(); return dump(page); });
+        // A path that ends at the row is taken for what is below it, so that a pack that is missing on one side stays a difference
+        const paths = ignore.map((path) => (/\/rows\/[^/]+$/.test(path) ? `${path}/**` : path));
+        const d = diff(x.data, y.data, { ignore: paths });
+        found.compared.storedValues = d.compared;
+        found.stored = x.counts;
+        const kept = cacheNames(x.data, y.data, d.differences);
+        for (const note of kept.notes) found.notes.push({ address: 'stored data', size: after, ...note });
+        for (const { path, ...values } of kept.differences) found.differences.push({ address: path, size: after, kind: path.startsWith('caches') ? 'cache name' : 'stored data', ...values });
+        if (ignore.length) {
+          const file = d.ignored.length ? `ignored${apart ? `-${from + 1}` : ''}.json` : undefined;
+          if (file) { save(file, JSON.stringify(d.ignored, null, 1)); say(`--ignore hid ${d.ignored.length} stored values${apart ? ` at ${own[0].name}` : ''}: see ${folder}/${file}`); }
+          found.notes.push({ address: 'stored data', size: after, kind: 'left out by --ignore', paths: ignore, values: d.ignored.length, such: d.ignored.slice(0, 3).map((i) => i.path), unused: ignore.filter((_, i) => d.unused.includes(paths[i])), file });
+        }
+      } catch (e) { found.errors.push({ address: 'stored data', size: after, error: e.message }); }
+      // The offline worker is shared by the pages, so its requests and errors cannot be given to one address
+      const workers = sides.map(({ page }) => [...new Set(page.workerErrors.map(level))].sort());
+      if (workers[0].join('\n') !== workers[1].join('\n')) found.differences.push({ address: 'offline worker', size: during, kind: 'console error', ...listDiff(...workers) });
+    };
+    /** The work of a lane: the sizes `own`, the first of them number `from`, in one pair of contexts. Gives back its part of the report. */
+    const group = (own, from) => async (opened) => {
+      const found = { compared: Object.fromEntries(['visits', 'texts', 'htmls', 'pictures', 'storedValues', 'letters', 'controls'].map((k) => [k, 0])), stored: undefined, differences: [], noise: [], errors: [], notes: [] };
+      const [after, during] = ['after all visits', 'all visits'].map((words) => (apart ? `${own[0].name}, ${words}` : words));
+      const visits = own.flatMap((w, i) => at.map((address, k) => ({ w, address, number: (from + i) * at.length + k + 1 })));
+      const contexts = [];
+      const sides = [];
+      let begun = 0;
+      try {
+        for (const base of bases) {
+          contexts.push(await browser.newContext());
+          const page = await browser.page({ context: contexts.at(-1) });
+          if (before) await page.before(before);
+          await page.bypassWorker(bypass);
+          sides.push({ base, page });
+        }
+        opened();
+        const both = bothOf(sides);
+        for (const v of visits) { begun++; await compareOne(found, both, v); }
+        await compareStored(found, both, sides, { own, from, after, during });
+      } catch (e) {
+        // A page that broke, or an answer that did not come, ends the work of its own size only; without the browser no size can go on
+        if (!apart || browserEnded(e.message)) throw e;
+        for (const { w, address } of visits.slice(begun)) found.errors.push({ address, size: w.name, error: notReached(e.message) });
+        found.errors.push({ address: 'stored data', size: after, error: notReached(e.message) });
+        say(`${own[0].name}: ERROR the rest of this size was not looked at: ${e.message}`);
+      } finally {
+        // Each side holds several processes, and the guard for the PC looks only when a browser or a lane starts: so nothing stays open for the next size, or in a browser of the caller
+        if (given || apart) for (const c of contexts) await browser.closeContext(c).catch((e) => say(`A context was not closed: ${e.message}`));
       }
-    } catch (e) { report.errors.push({ address: 'stored data', size: 'after all visits', error: e.message }); }
-    // The offline worker is shared by the pages, so its requests and errors cannot be given to one address
-    const workers = sides.map(({ page }) => [...new Set(page.workerErrors.map(level))].sort());
-    if (workers[0].join('\n') !== workers[1].join('\n')) report.differences.push({ address: 'offline worker', size: 'all visits', kind: 'console error', ...listDiff(...workers) });
+      return found;
+    };
+    const done = await runLanes(apart ? windows.map((w, i) => group([w], i)) : [group(windows, 0)], { asked, browser, pages: LANE_PAGES, measure });
+    report.lanes = { ...done.lanes, ...(asked > 1 && !bypass ? { why: 'with the offline worker (--worker) all sizes share one storage, so one lane does them in turn' } : {}) };
+    for (const found of done.results) {
+      for (const [k, n] of Object.entries(found.compared)) report.compared[k] += n;
+      for (const k of ['differences', 'noise', 'errors', 'notes']) report[k].push(...found[k]);
+    }
+    report.stored = apart ? Object.fromEntries(done.results.map((found, i) => [windows[i].name, found.stored])) : done.results[0].stored;
     report.outside = [...new Map(browser.outside.map((o) => [`${o.by} ${o.url}`, o])).values()];
   } finally {
-    // A browser of the caller goes on, so what was opened in it is closed here: each side holds several processes, and the guard for the PC looks only when a browser starts
-    if (given) for (const c of contexts) await browser.closeContext(c).catch((e) => say(`Not closed in the browser that was given: ${e.message}`));
-    else report.browser = await browser?.close();
+    if (!given) report.browser = await browser?.close();
     for (const s of servers) await s.close();
   }
   report.guard = browser.guard;
@@ -305,8 +350,8 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
 }
 
 await cli(import.meta, async (args) => {
-  const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ignore: { type: 'string', multiple: true }, ...LIMIT_OPTIONS } });
+  const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ignore: { type: 'string', multiple: true }, lanes: { type: 'string' }, ...LIMIT_OPTIONS } });
   if (!a || !b) throw new Error('Which two builds? node pages.mjs <folder or address> <folder or address> --at app/index.html#kt24/rules --size 390x844');
-  const report = await comparePages({ a, b, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, ignore: values.ignore, scratch: values.scratch, limits: limitsFrom(values) });
+  const report = await comparePages({ a, b, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, ignore: values.ignore, lanes: values.lanes, scratch: values.scratch, limits: limitsFrom(values) });
   return { tool: 'pages', a, b, ...report, code: exitCode(report) };
 });

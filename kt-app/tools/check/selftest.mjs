@@ -3,7 +3,7 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [driver] [update] [targets] [commands] [taps] [--max-edge <number>]     only these groups; without a name all of them
+//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [--max-edge <number>]     only these groups; without a name all of them
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -1244,6 +1244,132 @@ async function pages(folder, at) {
   } finally { await browser.close(); }
 }
 
+/* ---- lanes.mjs: several pages at once in pages.mjs and targets.mjs ---- */
+
+async function severalAtOnce(folder, at) {
+  const SIZES = ['390x844', '1366x1024'];
+  const a = build(`${at}/lanes/a`);
+  let n = 0;
+  const changed = (changes) => build(`${at}/lanes/b${++n}`, changes);
+  // A check that needs two lanes and got one because the PC is full has checked nothing: the words of the guard put it under `noBrowser`
+  const opened = (r, used = r.lanes.asked) => { if (r.lanes.used < used) throw new Error(r.lanes.why); assert.equal(r.lanes.used, used); };
+  await check('pages.mjs and targets.mjs refuse a number of lanes that is none, or above their most, before a browser starts', async () => {
+    for (const [name, rest, most] of [['pages', [a, a], 2], ['targets', [a], 4]]) {
+      for (const wrong of ['0', 'two', '1.5', String(most + 1)]) {
+        const { code, answer } = await command(name, ...rest, '--at', 'index.html', '--size', '390x844', '--lanes', wrong, '--scratch', folder);
+        assert.deepEqual([code, answer], [2, { error: `"${wrong}" is not a number of lanes: give a whole number from 1 to ${most} (--lanes)` }]);
+      }
+    }
+  });
+  const browser = await startEdge({ scratch: folder });
+  const compare = async (b, options = {}) => {
+    const r = await comparePages({ a, b, at: ['index.html', 'two.html', 'long.html'], sizes: SIZES, lanes: 2, out: `selftest-lanes/${++n}`, scratch: folder, browser, ...options });
+    count(r.compared);
+    return r;
+  };
+  const measureBoth = (options = {}) => measureTargets({ a: options.a ?? a, b: a, at: ['index.html', 'plain.html'], sizes: SIZES, lanes: 4, out: `selftest-lanes/${++n}`, scratch: folder, browser, ...options });
+  const contexts = async () => (await browser.send('Target.getBrowserContexts')).browserContextIds;
+  const places = (list) => list.map((d) => `${d.kind}: ${d.address} at ${d.size}`);
+  // targets.mjs wants a control and a text on every page
+  writeFileSync(`${a}/plain.html`, `${PLAIN}<button style="width:60px;height:60px">Plain</button><p>Words.</p>`);
+  try {
+    await check('the answer says how many lanes were asked for and used, never more than there is work for', async () => {
+      const two = await compare(a);
+      opened(two);
+      assert.deepEqual([two.lanes, two.differences, two.errors, two.notes, two.compared.visits], [{ asked: 2, used: 2 }, [], [], [], 6]);
+      assert.deepEqual((await compare(a, { sizes: ['390x844'] })).lanes, { asked: 2, used: 1 });
+      assert.deepEqual((await compare(a, { sizes: ['390x844'], at: ['two.html'], lanes: undefined })).lanes, { asked: 1, used: 1 });
+      const four = await measureBoth();
+      opened(four);
+      assert.deepEqual([four.lanes, four.errors, four.pages.length], [{ asked: 4, used: 4 }, [], 8]);
+      assert.deepEqual((await measureBoth({ b: undefined, at: ['plain.html'], sizes: ['390x844'] })).lanes, { asked: 4, used: 1 });
+      assert.deepEqual(await contexts(), []);
+    });
+    await check('without room for a further lane the open one does its work, and the answer is the same', async () => {
+      const b = changed({ 'index.html': ['Seven', 'Eight'], 'app/assets/index-AAAA_aaa.js': ["'last', 'kt24'", "'last', 'kt18'"] });
+      // Just at the limit: a browser may still start there, a further lane may not
+      const full = { measure: () => ({ browsers: browser.guard.limits.processes, memory: 1 }) };
+      const [free, held] = [await compare(b), await compare(b, full)];
+      opened(free);
+      assert.deepEqual([held.lanes.asked, held.lanes.used, typeof held.lanes.measure], [2, 1, 'string']);
+      assert.match(held.lanes.why, /^No browser was started: (\d+ Edge processes are running|another check is starting its browser)/);
+      const answer = ({ differences, errors, notes, compared: { controls, ...compared }, stored }) => JSON.stringify([differences, errors, notes, compared, stored]).replaceAll(/box [\d,]+|\d+ points/g, '');
+      assert.equal(answer(held), answer(free));
+      assert.equal(held.differences.length, 8);
+      const [wide, one] = [await measureBoth(), await measureBoth(full)];
+      opened(wide);
+      assert.deepEqual([one.lanes.used, one.pages, one.totals], [1, wide.pages, wide.totals]);
+      for (const file of ['a', 'b', 'lists']) assert(readFileSync(`${one.folder}/${file}.json`).equals(readFileSync(`${wide.folder}/${file}.json`)), `${file}.json differs`);
+    });
+    await check('a page that is closed ends the work of its own lane only, and what that lane no longer came to is named', async () => {
+      // The page of 390 wide goes in the middle of a call at its second address
+      const page = browser.page;
+      const broken = async (act) => {
+        browser.page = async (...options) => {
+          const p = await page.apply(browser, options);
+          const { open } = p;
+          let visits = 0;
+          p.open = async (...given) => {
+            if (p.width !== 390 || ++visits !== 2) return open.apply(p, given);
+            const waiting = p.send('Runtime.evaluate', { expression: 'new Promise(() => {})', awaitPromise: true });
+            await Promise.all([waiting, browser.send('Target.closeTarget', { targetId: p.id })]);
+          };
+          return p;
+        };
+        try { return await act(); } finally { delete browser.page; }
+      };
+      const r = await broken(() => compare(changed({ 'long.html': ['Long page.', 'Longer page.'] })));
+      opened(r);
+      assert.deepEqual(r.errors.map((e) => `${e.address} at ${e.size}`), ['two.html at 390x844', 'long.html at 390x844', 'stored data at 390x844, after all visits']);
+      assert.match(r.errors[0].error, /^on both sides, a: The page was closed or crashed$/);
+      for (const e of r.errors.slice(1)) assert.match(e.error, /^it was not looked at: .*closed or crashed/);
+      assert.deepEqual([places(r.differences), r.compared.visits, exitCode(r)], [['text: long.html at 1366x1024', 'html: long.html at 1366x1024', 'picture: long.html at 1366x1024'], 4, 2]);
+      const t = await broken(() => measureBoth({ at: ['index.html', 'plain.html', 'index.html'] }));
+      opened(t);
+      assert.deepEqual(t.errors.map((e) => `${e.side}: ${e.address} at ${e.size}, ${/^it was not/.test(e.error)}`), ['a', 'b'].flatMap((s) => [`${s}: plain.html at 390x844, false`, `${s}: index.html at 390x844, true`]));
+      assert.deepEqual([t.pages.filter((p) => p.size === SIZES[1]).length, targetsExit(t)], [6, 2]);
+      assert.deepEqual(await contexts(), [], 'a context stayed open');
+      // With one lane it stops the tool, as it always did
+      await refuses(() => broken(() => compare(a, { lanes: 1 })), /closed or crashed/);
+      assert.deepEqual(await contexts(), [], 'a context stayed open');
+    });
+    await check('pages.mjs with the offline worker uses one lane and one storage, whatever was asked, and says so', async () => {
+      const r = await compare(a, { bypass: false });
+      assert.deepEqual([r.lanes.asked, r.lanes.used, /--worker/.test(r.lanes.why)], [2, 1, true]);
+      assert.deepEqual([r.differences, r.errors, r.stored.localStorage], [[], [], 2]);
+    });
+    // The first address keeps the narrow window waiting, so the wide one ends long before it
+    const slow = "if (innerWidth < 700) { let k = 0; const t = setInterval(() => { document.body.dataset.k = ++k; if (k > 40) clearInterval(t); }, 100); }";
+    await check('what is found stands in the order of the sizes and addresses given, and under the same file names, whichever lane ends first', async () => {
+      const [one, two] = [{ 'extra.js': slow }, { 'extra.js': slow, 'long.html': ['Long page.', 'Longer page.'], 'index.html': ['Seven', 'Eight'] }].map(changed);
+      const ends = [];
+      const { closeContext } = browser;
+      const width = (context) => [...browser.pages].find((p) => p.context === context)?.width;
+      browser.closeContext = (context) => { ends.push(width(context)); return closeContext.call(browser, context); };
+      let r;
+      try { r = await compare(two, { a: one }); } finally { delete browser.closeContext; }
+      opened(r);
+      assert(ends.lastIndexOf(1366) < ends.indexOf(390) || ends.at(-1) === 390, `the wide window did not end first: ${ends}`);
+      const each = ['text: index.html', 'html: index.html', 'picture: index.html', 'text: long.html', 'html: long.html', 'picture: long.html'];
+      assert.deepEqual(places(r.differences), SIZES.flatMap((s) => each.map((e) => `${e} at ${s}`)));
+      assert.deepEqual(r.differences.filter((d) => d.kind === 'picture').map((d) => d.a), ['001-index-html-390x844-a.png', '003-long-html-390x844-a.png', '004-index-html-1366x1024-a.png', '006-long-html-1366x1024-a.png']);
+      const t = await measureBoth({ a: one, at: ['index.html'] });
+      opened(t);
+      assert.deepEqual(t.pages.map((p) => `${p.side} ${p.size}`), ['a', 'b'].flatMap((s) => SIZES.map((w) => `${s} ${w}`)));
+    });
+    await check('pages.mjs names a stored value that differs once for each size, with the size, and --ignore speaks for each size', async () => {
+      const b = changed({ 'app/assets/index-AAAA_aaa.js': ["'last', 'kt24'", "'last', 'kt18'"] });
+      const path = 'indexedDB/kt-app/tables/packs/rows/none';
+      const [two, one] = [await compare(b, { ignore: [path] }), await compare(b, { ignore: [path], lanes: 1 })];
+      opened(two);
+      assert.deepEqual(places(two.differences), SIZES.map((s) => `stored data: localStorage/last at ${s}, after all visits`));
+      assert.deepEqual(places(one.differences), ['stored data: localStorage/last at after all visits']);
+      assert.deepEqual(two.notes.map((x) => [x.kind, x.size]), SIZES.map((s) => ['left out by --ignore', `${s}, after all visits`]));
+      assert.deepEqual([Object.keys(two.stored), two.stored[SIZES[1]], two.compared.storedValues], [SIZES, one.stored, 2 * one.compared.storedValues]);
+    });
+  } finally { await browser.close(); }
+}
+
 /* ---- The driver, store.mjs in a real page, update.mjs ---- */
 
 async function driver(folder, at) {
@@ -2075,7 +2201,7 @@ async function commands(folder, at) {
 
 /* ---- All of it ---- */
 
-const GROUPS = { guard, tools: plainTools, pages, driver, update, targets, commands, taps };
+const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps };
 
 await cli(import.meta, async (args) => {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' } } });
@@ -2101,7 +2227,7 @@ await cli(import.meta, async (args) => {
   const go = async (group) => { if (groups.includes(group)) await GROUPS[group](folder, at).catch((e) => check(`the group ${group} ran to its end`, () => { throw e; })); };
   await go('guard');
   // Then two rows side by side, each with one browser at a time ("tools" needs none)
-  await Promise.all([['tools'], ['pages', 'commands'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
+  await Promise.all([['tools'], ['pages', 'lanes', 'commands'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
   await check('every process of the self-test is gone, and nothing of it is left on the list', async () => {
     // Its PowerShell, which looks at the processes, is still there while it looks
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));
