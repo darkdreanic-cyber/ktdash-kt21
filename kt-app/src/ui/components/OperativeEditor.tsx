@@ -26,7 +26,7 @@ function FieldInput({ k, v, onChange }: { k: string; v: unknown; onChange: (v: u
     else if (nullable && !t.trim()) onChange(null);
   };
   return (
-    <label style={kind === 'number' ? { width: 72 } : { minWidth: 110, flex: kind === 'list' ? '1 1 220px' : '1 1 110px' }}>
+    <label style={kind === 'number' ? { width: '4.5rem' } : { minWidth: '6.875rem', flex: kind === 'list' ? '1 1 13.75rem' : '1 1 6.875rem' }}>
       <span className="small greytext text-uppercase">{k}</span>
       <input
         type="text" inputMode={kind === 'number' ? 'numeric' : undefined} aria-invalid={!ok}
