@@ -80,3 +80,14 @@ test('no style sheet orders a size of paper; the terrain templates choose their 
   assert.match(read('css/styles.css').replace(/\/\*[\s\S]*?\*\//g, ''), /@page \{\s*margin: \.5in;\s*\}/);
   assert.ok(read('js/templates.js').includes("'@page { size: ' + paper.page"));
 });
+
+test('a rule with a drawing keeps its name, its words and its drawing together in the list behind the cards', () => {
+  assert.match(read('printcards.html'), /<div ng-repeat="ab in myRoster\.longabilities" class="[^"]*" ng-class="\{nopagebreak: drawingOf\(ab\)\}">/);
+  assert.match(read('css/styles.css'), /\.nopagebreak \{\s*page-break-inside: avoid;/);
+});
+
+test('the app does not load js/local-api.js, whose print rules use a class name of the app (kt-list)', () => {
+  const code = readdirSync(new URL('../src/', import.meta.url), { recursive: true }).map(String).filter((f) => /\.(tsx?|css)$/.test(f));
+  assert.ok(code.length > 50);
+  for (const f of code) assert.doesNotMatch(read(`kt-app/src/${f.replaceAll('\\', '/')}`), /(import|src=)[^\n]*local-api/, f);
+});
