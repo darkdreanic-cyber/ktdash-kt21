@@ -5,6 +5,7 @@ import { reasonOf } from './data/packs.ts';
 import './index.css';
 import { HOSTED } from './site.ts';
 import { startRouting, useApp } from './store/appStore.ts';
+import { followTextSize } from './ui/textSize.ts';
 
 declare global {
   interface Window {
@@ -29,6 +30,7 @@ window.addEventListener('unhandledrejection', (e) => {
 // Where they cannot be fetched nothing is lost on screen, so no message
 for (const weight of [300, 700]) document.fonts.load(`${weight} 1em Oswald`).catch(() => {});
 
+followTextSize();
 startRouting();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

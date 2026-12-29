@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { settingsFrom, type SettingKey, type Settings } from '../core/settings.ts';
+import { asTextSize, type TextSize } from '../core/textSize.ts';
 import { EDITIONS, type Edition } from '../core/types.ts';
 import { ruleset } from '../rulesets/index.ts';
 
@@ -63,12 +64,30 @@ export function showTiles(on: boolean): void {
   setTiles(on);
 }
 
+// ---------- the size of the letters, for every edition and this device only: not in the backup file ----------
+
+const TEXT_SIZE = 'kt-app.text-size';
+let textChoice = asTextSize(read(TEXT_SIZE));
+const sizedWith = new Set<() => void>();
+export const textSize = (): TextSize => textChoice;
+export const watchTextSize = (on: () => void) => { sizedWith.add(on); return () => { sizedWith.delete(on); }; };
+function setTextChoice(size: TextSize): void {
+  textChoice = size;
+  for (const draw of sizedWith) draw();
+}
+export const useTextSize = (): TextSize => useSyncExternalStore(watchTextSize, textSize, textSize);
+export function chooseTextSize(size: TextSize): void {
+  write(TEXT_SIZE, size);
+  setTextChoice(size);
+}
+
 // Changed in another tab. The tests, which run without a page, have no such event.
 const page = globalThis as { addEventListener?: (type: 'storage', on: (e: { key: string | null }) => void) => void };
 page.addEventListener?.('storage', ({ key }) => {
   if (key === KEY || key === null) useStore.setState({ saved: stored() });
   if (key === NAME || key === null) useStore.setState({ playerName: read(NAME)?.trim() ?? '' });
   if (key === TILES || key === null) setTiles(read(TILES) !== '0');
+  if (key === TEXT_SIZE || key === null) setTextChoice(asTextSize(read(TEXT_SIZE)));
 });
 
 export function useSettings(edition: Edition): Settings {
