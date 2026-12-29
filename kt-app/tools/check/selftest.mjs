@@ -437,23 +437,35 @@ async function plainTools(folder, at) {
 
   // A phone as phone.mjs leaves it, made up: what it says it made, what the browser stored, and the words of each thing's own page
   const phone = () => {
-    const op = (rosteropid, rosterid, opname, more) => ({ rosteropid, rosterid, opname, curW: 13, oporder: 'engage', ...more });
+    const op = (rosteropid, rosterid, opname, more) => ({ rosteropid, rosterid, opname, curW: 13, oporder: 'engage', activated: 0, eqids: '', notes: '', ...more });
     const old = {
-      rosters: [{ rosterid: 'r0', rostername: 'Played', VP: 1, ployids: 'p1' }, ...['r1', 'r2', 'r3'].map((rosterid) => ({ rosterid, rostername: rosterid, VP: 2, ployids: '' }))],
-      operatives: [op('o0', 'r0', 'Leader', { curW: 12 }), op('o1', 'r0', 'Fighter', { oporder: 'conceal' }), op('o2', 'r1', 'Gunner'), op('o3', 'r2', 'Scout'), op('o4', 'r3', 'Medic')],
+      rosters: [{ rosterid: 'r0', rostername: 'Played', VP: 1, TP: 2, CP: 3, notes: 'mine', ployids: 'p1' }, ...['r1', 'r2', 'r3'].map((rosterid) => ({ rosterid, rostername: rosterid, VP: 2, ployids: '' }))],
+      operatives: [op('o0', 'r0', 'Leader', { curW: 12, activated: 1, notes: 'mine' }), op('o1', 'r0', 'Fighter', { oporder: 'conceal', eqids: 'CH,ROP' }), op('o2', 'r1', 'Gunner'), op('o3', 'r2', 'Scout'), op('o4', 'r3', 'Medic')],
     };
-    const made = { kt21: { ids: { 'ORK-KOM': 'r0', 'IMP-KAS': 'r1', 'AEL-MND': 'r2', 'IMP-SFJ': 'r3' }, battle: { rosterid: 'r0', hurt: { id: 'o0', name: 'Leader', wounds: 12 }, order: { id: 'o1', name: 'Fighter', order: 'conceal' }, ploy: { id: 'p1', name: 'A PLOY' } } } };
+    const made = { kt21: { ids: { 'ORK-KOM': 'r0', 'IMP-KAS': 'r1', 'AEL-MND': 'r2', 'IMP-SFJ': 'r3' }, battle: { rosterid: 'r0', hurt: { id: 'o0', name: 'Leader', wounds: 12 }, order: { id: 'o1', name: 'Fighter', order: 'conceal' }, cp: 3, gear: { id: 'o1', eqid: 'ROP' }, ploy: { id: 'p1', name: 'A PLOY' } } } };
     const tables = { rosters: { rows: {} }, matches: { rows: {} }, overrides: { rows: {} }, packs: { rows: { 'kt18-battlescribe': { teams: [1] } } } };
     const words = {
-      '2021 Dashboard, operatives': ['"Wounds minus: Leader" stands beside 12', 'pressed: Conceal (Fighter: order)', '"VP minus" stands beside 1'], '2021 Dashboard, ploys': ['ticked: A ploy'],
+      '2021 Dashboard, operatives': ['"Wounds minus: Leader" stands beside 12', 'pressed: Conceal (Fighter: order)', '"VP minus" stands beside 1', '"Turn minus" stands beside 2', '"CP minus" stands beside 3', 'ticked: Activated', 'Climbing Rope (1 EP)'],
+      '2021 Dashboard, ploys': ['ticked: A ploy'], '2021 Dashboard, notes': ['field: mine ()'],
       '2021 roster IMP-KAS': ['GUNNER'], '2021 roster AEL-MND': ['SCOUT'], '2021 roster IMP-SFJ': ['MEDIC'],
     };
-    for (const [e, year] of [['kt18', '2018'], ['kt24', '2024']]) {
-      made[e] = { roster: `${e}-r`, game: `${e}-m`, hurt: { uid: 'u', name: 'Rider', wounds: 3, flesh: 0 }, card: { id: `${e}-c`, team: 't', name: 'Rider', stat: 'M', value: 11 } };
-      tables.rosters.rows[`${e}-r`] = { id: `${e}-r`, edition: e, name: `Team of ${year}`, operatives: [{ uid: 'u' }] };
-      tables.matches.rows[`${e}-m`] = { id: `${e}-m`, edition: e, operatives: [{ uid: 'u', name: 'Rider', wounds: 3, fleshWounds: 0 }] };
-      tables.overrides.rows[`${e}-c`] = { operative: { stats: { M: 11 }, notes: 'mine' } };
-      Object.assign(words, { [`${year} roster`]: [`TEAM OF ${year}`], [`${year} game`]: ['"Rider: 1 damage" stands beside 3 / 4'], [`${year} edited card`]: ['11"', 'mine'] });
+    words['2021 My Rosters'] = ['PLAYED', 'R1', 'R2', 'R3'];
+    // In 2018 a model carries its equipment, in 2024 the team; the game has a copy of its own
+    for (const [e, year, carried, point] of [['kt18', '2018', 'Iron Will', 'Mission VP'], ['kt24', '2024', 'ticked: Foregrip', 'Crit Op']]) {
+      const ids = (here) => ({ equipmentIds: here ? ['x'] : [] });
+      const own = e === 'kt18';
+      made[e] = { roster: `${e}-r`, game: `${e}-m`, hurt: { uid: '0-u', name: 'Rider', wounds: 3, flesh: 0 }, card: { id: `${e}-c`, team: 't', name: 'Rider', stat: 'M', value: 11 }, gear: { ...(own && { uid: 'g' }), id: 'x' } };
+      tables.rosters.rows[`${e}-r`] = { id: `${e}-r`, edition: e, name: `Team of ${year}`, notes: 'mine', ...ids(!own), operatives: [{ uid: 'u', notes: 'mine', ...ids() }, { uid: 'g', ...ids(own) }] };
+      tables.matches.rows[`${e}-m`] = {
+        id: `${e}-m`, edition: e, title: `Team of ${year} vs Opponent`, turn: 2, sides: [{ vp: { [own ? 'mission' : 'crit']: 1 }, ...ids(!own) }, { vp: {} }],
+        operatives: [{ uid: '0-u', name: 'Rider', wounds: 3, fleshWounds: 0, activated: true, ...ids() }, { uid: '0-g', name: 'Porter', wounds: 1, activated: false, ...ids(own) }],
+      };
+      tables.overrides.rows[`${e}-c`] = { packId: `${e}-pack`, operative: { stats: { M: 11 }, notes: 'mine' } };
+      Object.assign(words, {
+        [`${year} roster`]: [`TEAM OF ${year}`, carried, 'field: mine (Notes on Rider)', 'field: mine (Roster notes)'], [`${year} edited card`]: ['11"', 'mine'],
+        [`${year} game`]: ['"Rider: 1 damage" stands beside 3 / 4', '2/6', `SCORE ${point} 1 · Other 0`, 'ticked: Rider: acted', own ? carried : 'Equip'],
+        [`${year} My Rosters`]: [`TEAM OF ${year}`], [`${year} saved games`]: [`Team of ${year} vs Opponent`],
+      });
     }
     return { made, words, data: { caches: ['ktdash-media-v1', 'ktdash21-aaa'], cookies: [], localStorage: { 'ktdash21.db': JSON.stringify(old) }, indexedDB: { 'kt-app': { tables } } } };
   };
@@ -463,6 +475,7 @@ async function plainTools(folder, at) {
   await check('phone.mjs: whatever was not stored, or does not show on its own page, is named, and the run ends with 2', () => {
     const told = (act) => { const p = phone(); act(p); return whatIsMissing(p.made, p.data, p.words); };
     assert.deepEqual(told(() => {}), [], 'a full phone');
+    assert.deepEqual(told((p) => { p.made.kt18.hurt.flesh = 1; table(p, 'matches')['kt18-m'].operatives[0].fleshWounds = 1; p.words['2018 game'].push('1 FLESH WOUND'); }), [], 'a flesh wound in place of a lost one');
     const faults = [
       [(p) => { p.made.kt21.ids = {}; }, /^No roster of Kill Team 2021 was made/],
       [(p) => onOld(p, (db) => { db.rosters.pop(); }), /^The 2021 roster IMP-SFJ is not in what the browser stored/],
@@ -476,47 +489,95 @@ async function plainTools(folder, at) {
       [(p) => { p.words['2021 Dashboard, operatives'][2] = '"VP minus" stands beside 12'; }, /^The victory point of the 2021 game: its page/],
       [(p) => onOld(p, (db) => { db.rosters[0].ployids = ''; }), /^The ticked ploy of the 2021 game is not in/],
       [(p) => { p.words['2021 Dashboard, ploys'] = ['empty box: A ploy']; }, /^The ticked ploy of the 2021 game: its page/],
+      [(p) => { p.words['2021 My Rosters'][3] = 'R3 and more'; }, /^The 2021 roster IMP-SFJ: its page .2021 My Rosters. does not show/],
+      [(p) => { p.made.kt18.hurt.flesh = 1; }, /^The lost wound of the 2018 game is not in/],
+      [(p) => { p.made.kt18.hurt.flesh = 1; p.words['2018 game'].push('11 flesh wounds'); }, /^The lost wound of the 2018 game: its page/],
+      [(p) => onOld(p, (db) => { for (const o of db.operatives) o.eqids = ''; }), /^The equipment of the 2021 game is not in/],
+      [(p) => onOld(p, (db) => { db.operatives[1].eqids = 'CH,ROPE'; }), /^The equipment of the 2021 game is not in/],
+      [(p) => { p.words['2021 Dashboard, operatives'].splice(6, 1); }, /^The equipment of the 2021 game: its page/],
+      [(p) => onOld(p, (db) => { db.rosters[0].TP = 1; }), /^The Turning Point of the 2021 game is not in/],
+      [(p) => { p.words['2021 Dashboard, operatives'][3] = '"Turn minus" stands beside 1'; }, /^The Turning Point of the 2021 game: its page/],
+      [(p) => onOld(p, (db) => { db.rosters[0].CP = 2; }), /^The Command Point of the 2021 game is not in/],
+      [(p) => { p.words['2021 Dashboard, operatives'][4] = '"CP minus" stands beside 2'; }, /^The Command Point of the 2021 game: its page/],
+      [(p) => onOld(p, (db) => { db.operatives[0].activated = 0; }), /^The activated operative of the 2021 game is not in/],
+      [(p) => { p.words['2021 Dashboard, operatives'][5] = 'empty box: Activated'; }, /^The activated operative of the 2021 game: its page/],
+      [(p) => onOld(p, (db) => { db.rosters[0].notes = ''; }), /^The note on the 2021 roster is not in/],
+      [(p) => { p.words['2021 Dashboard, notes'] = ['field:  ()']; }, /^The note on the 2021 roster: its page/],
+      [(p) => onOld(p, (db) => { db.operatives[0].notes = ''; }), /^The note on an operative of 2021 is not in/],
       ...[['kt18', '2018'], ['kt24', '2024']].flatMap(([e, year]) => [
+        [(p) => { p.words[`${year} My Rosters`] = []; }, new RegExp(`^The ${year} roster: its page .${year} My Rosters`)],
+        [(p) => { p.words[`${year} saved games`] = []; }, new RegExp(`^The ${year} game: its page`)],
+        // The game is there, and only what was done in it is not
+        [(p) => { table(p, 'matches')[`${e}-m`].operatives[0].wounds = 4; }, new RegExp(`^The lost wound of the ${year} game is not in`)],
+        [(p) => { table(p, 'matches')[`${e}-m`].turn = 1; }, new RegExp(`^The turn of the ${year} game is not in`)],
+        [(p) => { p.words[`${year} game`][1] = '1/6'; }, new RegExp(`^The turn of the ${year} game: its page`)],
+        [(p) => { table(p, 'matches')[`${e}-m`].sides[0].vp = {}; }, new RegExp(`^The victory point of the ${year} game is not in`)],
+        [(p) => { p.words[`${year} game`][2] = 'SCORE Mission VP 0 · Crit Op 0'; }, new RegExp(`^The victory point of the ${year} game: its page`)],
+        [(p) => { table(p, 'matches')[`${e}-m`].operatives[0].activated = false; }, new RegExp(`^The activated operative of the ${year} game is not in`)],
+        [(p) => { p.words[`${year} game`][3] = 'empty box: Rider: acted'; }, new RegExp(`^The activated operative of the ${year} game: its page`)],
+        [(p) => { const r = table(p, 'rosters')[`${e}-r`]; for (const x of [r, ...r.operatives]) x.equipmentIds = []; }, new RegExp(`^The equipment of the ${year} roster is not in`)],
+        [(p) => { p.words[`${year} roster`][1] = 'empty box: Foregrip'; }, new RegExp(`^The equipment of the ${year} roster: its page`)],
+        [(p) => { const m = table(p, 'matches')[`${e}-m`]; for (const x of [...m.sides, ...m.operatives]) x.equipmentIds = []; }, new RegExp(`^The equipment of the ${year} game is not in`)],
+        [(p) => { p.words[`${year} game`].pop(); }, new RegExp(`^The equipment of the ${year} game: its page`)],
+        [(p) => { delete table(p, 'rosters')[`${e}-r`].notes; }, new RegExp(`^The note on the ${year} roster is not in`)],
+        [(p) => { table(p, 'rosters')[`${e}-r`].operatives[0].notes = ''; }, new RegExp(`^The note on an operative of ${year} is not in`)],
+        [(p) => { p.words[`${year} roster`].splice(2, 1); }, new RegExp(`^The note on an operative of ${year}: its page`)],
+        [(p) => { p.words[`${year} roster`].pop(); }, new RegExp(`^The note on the ${year} roster: its page`)],
         [(p) => { delete table(p, 'rosters')[`${e}-r`]; }, new RegExp(`^The ${year} roster is not in`)],
         [(p) => { p.words[`${year} roster`] = ['New roster']; }, new RegExp(`^The ${year} roster: its page`)],
         [(p) => { delete table(p, 'matches')[`${e}-m`]; }, new RegExp(`^The lost wound of the ${year} game is not in`)],
-        [(p) => { p.words[`${year} game`] = ['"Rider: 1 damage" stands beside 4 / 4']; }, new RegExp(`^The lost wound of the ${year} game: its page`)],
+        [(p) => { p.words[`${year} game`][0] = '"Rider: 1 damage" stands beside 4 / 4'; }, new RegExp(`^The lost wound of the ${year} game: its page`)],
         [(p) => { table(p, 'overrides')[`${e}-c`].operative.stats.M = 4; }, new RegExp(`^The edited card of ${year} is not in`)],
         [(p) => { p.words[`${year} edited card`][0] = '4"'; }, new RegExp(`^The edited card of ${year}: its page`)],
         [(p) => { delete p.words[`${year} edited card`]; }, new RegExp(`^The edited card of ${year}: its page`)],
       ]),
     ];
     for (const [act, words] of faults) { const said = told(act); assert(said.some((m) => words.test(m)), `${words}: ${said.join(' | ') || 'nothing was said'}`); }
-    assert.equal(phoneExit({ errors: told((p) => { delete table(p, 'rosters')['kt18-r']; }), differences: [{}], byLooking: [], words: [] }), 2, 'before a difference');
+    assert.equal(phoneExit({ errors: told((p) => { delete table(p, 'rosters')['kt18-r']; }), differences: [{}], byLooking: [], bySaving: [], words: [] }), 2, 'before a difference');
     return `${faults.length} things taken away one by one`;
   });
 
   await check('phone.mjs: a lost roster, a changed wound and changed words are named; a renamed site cache is a note, a renamed picture cache a difference', () => {
-    // `updated` changes the phone at the update, `looked` when its pages are opened again
-    const told = (updated = () => {}, looked = () => {}, ignore = []) => {
-      const [before, after, last] = [phone(), phone(), phone()];
-      updated(after); updated(last); looked(last);
-      const r = comparePhones({ before: before.data, after: after.data, looked: last.data, words: { before: before.words, after: last.words }, ignore });
-      return { code: phoneExit({ ...r, errors: [] }), paths: r.differences.map((d) => d.path), byLooking: r.byLooking.map((d) => d.path), words: r.words, notes: r.notes.map((n) => n.kind), ignored: r.ignored, unused: r.unused };
+    // `updated` changes the phone at the update, `looked` when its pages are opened again, `saved` at the tap after that
+    const told = (updated = () => {}, looked = () => {}, ignore = [], saved = () => {}) => {
+      const [before, after, last, tapped] = [phone(), phone(), phone(), phone()];
+      for (const p of [after, last, tapped]) updated(p);
+      for (const p of [last, tapped]) looked(p);
+      saved(tapped);
+      const r = comparePhones({ before: before.data, after: after.data, looked: last.data, saved: tapped.data, words: { before: before.words, after: last.words }, ignore });
+      return { code: phoneExit({ ...r, errors: [] }), paths: r.differences.map((d) => d.path), byLooking: r.byLooking.map((d) => d.path), bySaving: r.bySaving.map((d) => d.path), words: r.words, notes: r.notes.map((n) => n.kind), ignored: r.ignored, unused: r.unused };
     };
-    const same = { code: 0, paths: [], byLooking: [], words: [], notes: [], ignored: [], unused: [] };
+    const same = { code: 0, paths: [], byLooking: [], bySaving: [], words: [], notes: [], ignored: [], unused: [] };
     assert.deepEqual(told(), same);
     const row = 'indexedDB/kt-app/tables';
     assert.deepEqual(told((p) => { delete table(p, 'rosters')['kt24-r']; }), { ...same, code: 1, paths: [`${row}/rosters/rows/kt24-r`] });
-    assert.deepEqual(told((p) => onOld(p, (db) => { db.rosters[1].rostername = 'Another'; })), { ...same, code: 1, paths: ['localStorage/ktdash21.db/rosters/1/rostername'] });
-    assert.deepEqual(told((p) => { table(p, 'matches')['kt18-m'].operatives[0].wounds = 4; }), { ...same, code: 1, paths: [`${row}/matches/rows/kt18-m/operatives/0/wounds`] });
-    assert.deepEqual(told((p) => { p.words['2024 game'] = ['New Game', '"Rider: 1 damage" stands beside 3 / 4']; }), { ...same, code: 1, words: [{ page: '2024 game', before: [], after: ['New Game'] }] });
+    assert.deepEqual(told((p) => onOld(p, (db) => { db.rosters[1].rostername = 'Another'; })), { ...same, code: 1, paths: ['localStorage/ktdash21.db/rosters/r1/rostername'] });
+    // One lost entry is one difference: those behind it have moved up, and are the same
+    assert.deepEqual(told((p) => onOld(p, (db) => { db.operatives.splice(1, 1); })), { ...same, code: 1, paths: ['localStorage/ktdash21.db/operatives/o1'] });
+    assert.deepEqual(told((p) => onOld(p, (db) => { db.rosters.shift(); })).paths, ['localStorage/ktdash21.db/rosters/r0']);
+    assert.deepEqual(told((p) => { table(p, 'rosters')['kt24-r'].operatives.shift(); table(p, 'matches')['kt18-m'].operatives.shift(); }).paths, [`${row}/rosters/rows/kt24-r/operatives/u`, `${row}/matches/rows/kt18-m/operatives/0-u`]);
+    assert.deepEqual(told((p) => { table(p, 'rosters')['kt24-r'].operatives.reverse(); }).paths, [`${row}/rosters/rows/kt24-r/operatives/(order)`], 'the order is the visitor\'s too');
+    assert.deepEqual(told((p) => onOld(p, (db) => { db.operatives.reverse(); })).paths, ['localStorage/ktdash21.db/operatives/(order)']);
+    assert.deepEqual(told((p) => onOld(p, (db) => { db.operatives.push({ ...db.operatives[0] }); })).paths, ['localStorage/ktdash21.db/operatives/o0 (entry 5)'], 'one that is there twice');
+    assert.deepEqual(told((p) => { p.data.localStorage['ktdash21.db'] = JSON.stringify(JSON.parse(p.data.localStorage['ktdash21.db']), null, 1); }).paths, ['localStorage/ktdash21.db/(the same values, written differently)']);
+    assert.deepEqual(told((p) => { p.data.localStorage['ktdash21.db'] = '{'; }).paths, ['localStorage/ktdash21.db'], 'no longer readable');
+    const counts = comparePhones({ before: phone().data, after: (() => { const p = phone(); onOld(p, (db) => { db.operatives.pop(); }); delete table(p, 'matches')['kt24-m']; return p.data; })(), looked: phone().data, words: { before: {}, after: {} } });
+    assert.deepEqual([counts.stored, counts.storedAfter], [5, 4].map((operatives, i) => ({ kt21: { rosters: 4, operatives }, kt18: { rosters: 1, operatives: 2, games: 1, editedCards: 1 }, kt24: { rosters: 1, operatives: 2, games: 1 - i, editedCards: 1 } })));
+    assert.deepEqual(told((p) => { table(p, 'matches')['kt18-m'].operatives[0].wounds = 4; }), { ...same, code: 1, paths: [`${row}/matches/rows/kt18-m/operatives/0-u/wounds`] });
+    assert.deepEqual(told((p) => { p.words['2024 game'].unshift('New Game'); }), { ...same, code: 1, words: [{ page: '2024 game', before: [], after: ['New Game'] }] });
     assert.deepEqual(told((p) => { p.words['2024 edited card'].reverse(); }).words, [{ page: '2024 edited card', before: [], after: [], note: 'the same lines in another order' }]);
     // A line that stood there twice and now once is gone, though its words are still on the page
     assert.deepEqual(comparePhones({ before: {}, after: {}, looked: {}, words: { before: { x: ['a', 'a'] }, after: { x: ['a'] } } }).words, [{ page: 'x', before: ['a'], after: [] }]);
     assert.deepEqual(told(undefined, (p) => { table(p, 'overrides')['kt18-c'].operative.notes = ''; }), { ...same, code: 1, byLooking: [`${row}/overrides/rows/kt18-c/operative/notes`] });
+    // What the newer build no longer read stood there until the first tap wrote the rest back
+    assert.deepEqual(told(undefined, undefined, [], (p) => onOld(p, (db) => { db.operatives = db.operatives.filter((o) => o.rosterid !== 'r2'); })), { ...same, code: 1, bySaving: ['localStorage/ktdash21.db/operatives/o3'] });
     assert.deepEqual(told((p) => { p.data.caches[1] = 'ktdash21-bbb'; }), { ...same, notes: ['cache name'] }, 'an ordinary release');
     assert.deepEqual(told((p) => { p.data.caches[0] = 'ktdash-media-v2'; }), { ...same, code: 1, paths: ['caches/0'] }, 'the picture cache renamed');
     const pack = `${row}/packs/rows/kt18-battlescribe`;
     assert.deepEqual(told((p) => { table(p, 'packs')['kt18-battlescribe'].teams = [2]; }), { ...same, code: 1, paths: [`${pack}/teams/0`] });
     assert.deepEqual(told((p) => { table(p, 'packs')['kt18-battlescribe'].teams = [2]; }, undefined, [pack]), { ...same, ignored: [`${pack}/teams/0`] });
     assert.deepEqual(told(undefined, undefined, [pack]), { ...same, unused: [pack] });
-    for (const [key, code] of [['consoleErrors', 1], ['workerErrors', 1], ['outside', 1], ['errors', 2]]) assert.equal(phoneExit({ errors: [], differences: [], byLooking: [], words: [], [key]: ['x'] }), code, key);
+    for (const [key, code] of [['consoleErrors', 1], ['workerErrors', 1], ['outside', 1], ['errors', 2]]) assert.equal(phoneExit({ errors: [], differences: [], byLooking: [], bySaving: [], words: [], [key]: ['x'] }), code, key);
   });
 
   await check('phone.mjs --ignore takes the path of one data pack: a roster, a game and an edited card are refused', async () => {

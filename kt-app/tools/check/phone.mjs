@@ -1,8 +1,9 @@
 // A phone full of saved things, while the site is updated: rosters, running games and edited cards of all three editions are made on the
-// first folder, the site is updated to the second, and every stored value and the words of every thing's own page are compared.
+// first folder, the site is updated to the second, and every stored value and the words of every thing's own page are compared. Then
+// something is saved on the second, and nothing else may have changed by it.
 //   node phone.mjs <before> <after> [--ignore <path of one pack>]... [--out <name>] [--port <port>] [--patience <seconds>]
-// It does not judge: a package that changes a name shows that name, and you read whether that is all. Not in it: a colour scheme, a photo,
-// Tac Ops, the backup files; of a page only what shows at 390x844 when it opens (and the Ploys tab of the old Dashboard).
+// It does not judge: a package that changes a name shows that name, and you read whether that is all. Not in it: README.md, "Not in it"
+// and "Only at its start". Of a page only what shows at 390x844 when it opens (and the Ploys and Notes tabs of the old Dashboard).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +21,12 @@ const PLAYED = 'ORK-KOM';
 /** What is written on one card of each edition: a number that stands nowhere on it (the check would else find another one), and a word under Notes. */
 const EDIT = { kt18: { stat: 'T', value: 11 }, kt24: { stat: 'move', value: 11 } };
 const NOTE = 'mine';
+/** What is carried, each a name that no other card or rule holds. In Kill Team 2018 a model carries it, and of the Kroot only `model` can: it joins them. In 2024 the team does. */
+const GEAR = { kt21: 'Climbing Rope', kt18: 'Iron Will', kt24: 'Foregrip' };
+const CARRIER = 'Dahyak Grekh';
+const SCORED = { kt18: { key: 'mission', label: 'Mission VP' }, kt24: { key: 'crit', label: 'Crit Op' } };
+/** Every game is played on to here, and one point is scored: a value at its start would not show that it was set back. */
+const TURN = 2;
 
 /* ---- Without a browser: what is stored, what differs ---- */
 
@@ -30,12 +37,20 @@ export function checkIgnore(ignore) {
 }
 
 const row = (data, table, id) => data.indexedDB['kt-app']?.tables[table]?.rows[id];
-const oldRosters = (data) => { const db = JSON.parse(data.localStorage['ktdash21.db'] ?? '{}'); return { rosters: db.rosters ?? [], operatives: db.operatives ?? [] }; };
+const OLD = 'ktdash21.db';
+const parsed = (words) => { try { return JSON.parse(words) ?? undefined; } catch { return undefined; } };
+/** An update can leave anything here: what is no list counts as an empty one. */
+const list = (x) => (Array.isArray(x) ? x : []);
+const oldRosters = (data) => { const db = parsed(data.localStorage?.[OLD]); return { rosters: list(db?.rosters), operatives: list(db?.operatives) }; };
 /** These words as they are, in capitals or not. No digit may touch them: a 12 on the page is not the 1 that was asked for. */
-const literal = (words) => new RegExp(`(?<!\\d)${words.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}(?!\\d)`, 'i');
-const NAMES = { kt18: '2018', kt24: '2024' };
+const escaped = (words) => words.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+const literal = (words) => new RegExp(`(?<!\\d)${escaped(words)}(?!\\d)`, 'i');
+/** A line that is these words and nothing else: some rosters' names are the beginning of another's. */
+const line = (words) => new RegExp(`^${escaped(words)}$`, 'i');
+const NAMES = { kt18: '2018', kt21: '2021', kt24: '2024' };
 const PAGE = {
-  dashboard: '2021 Dashboard, operatives', ploys: '2021 Dashboard, ploys', old: (team) => `2021 roster ${team}`,
+  dashboard: '2021 Dashboard, operatives', ploys: '2021 Dashboard, ploys', notes: '2021 Dashboard, notes', old: (team) => `2021 roster ${team}`,
+  rosters: (e) => `${NAMES[e]} My Rosters`, games: (e) => `${NAMES[e]} saved games`,
   roster: (e) => `${NAMES[e]} roster`, game: (e) => `${NAMES[e]} game`, card: (e) => `${NAMES[e]} edited card`,
 };
 
@@ -53,19 +68,44 @@ export function whatIsMissing(made, data, words) {
   const { ids, battle } = made.kt21;
   const opsOf = (id) => db.operatives.filter((o) => o.rosterid === id);
   if (!Object.keys(ids).length) missing.push('No roster of Kill Team 2021 was made');
-  for (const [team, id] of Object.entries(ids)) if (!db.rosters.some((r) => r.rosterid === id) || !opsOf(id).length) missing.push(`The 2021 roster ${team} is not in what the browser stored, or has no operatives`);
+  for (const [team, id] of Object.entries(ids)) {
+    const own = db.rosters.find((r) => r.rosterid === id);
+    if (!own || !opsOf(id).length) missing.push(`The 2021 roster ${team} is not in what the browser stored, or has no operatives`);
+    else need(`The 2021 roster ${team}`, true, PAGE.rosters('kt21'), line(own.rostername));
+  }
   for (const team of READ) need(`The 2021 roster ${team}`, Boolean(ids[team]), PAGE.old(team), ...opsOf(ids[team]).map((o) => o.opname));
   const played = db.rosters.find((r) => r.rosterid === battle.rosterid);
   const op = (id) => db.operatives.find((o) => o.rosteropid === id);
   need('The lost wound of the 2021 game', op(battle.hurt.id)?.curW === battle.hurt.wounds, PAGE.dashboard, `"Wounds minus: ${battle.hurt.name}" stands beside ${battle.hurt.wounds}`);
   need('The changed order of the 2021 game', op(battle.order.id)?.oporder === battle.order.order, PAGE.dashboard, `pressed: ${battle.order.order} (${battle.order.name}: order)`);
+  need('The equipment of the 2021 game', Boolean(op(battle.gear.id)?.eqids.split(',').includes(battle.gear.eqid)), PAGE.dashboard, GEAR.kt21);
+  need('The Turning Point of the 2021 game', played?.TP === TURN, PAGE.dashboard, `"Turn minus" stands beside ${TURN}`);
+  need('The Command Point of the 2021 game', played?.CP === battle.cp, PAGE.dashboard, `"CP minus" stands beside ${battle.cp}`);
+  need('The activated operative of the 2021 game', op(battle.hurt.id)?.activated === 1, PAGE.dashboard, 'ticked: Activated');
+  need('The note on the 2021 roster', played?.notes === NOTE, PAGE.notes, `field: ${NOTE}`);
+  // Its field is folded away on every page
+  need('The note on an operative of 2021', op(battle.hurt.id)?.notes === NOTE);
   need('The victory point of the 2021 game', played?.VP === 1, PAGE.dashboard, '"VP minus" stands beside 1');
   need('The ticked ploy of the 2021 game', Boolean(played?.ployids.split(',').includes(battle.ploy.id)), PAGE.ploys, `ticked: ${battle.ploy.name}`);
   for (const e of ['kt18', 'kt24']) {
-    const { roster, game, hurt, card } = made[e];
+    const { roster, game, hurt, card, gear } = made[e];
     const r = row(data, 'rosters', roster);
     need(`The ${NAMES[e]} roster`, r?.operatives.length > 0, PAGE.roster(e), r?.name ?? 'its name');
-    const o = row(data, 'matches', game)?.operatives.find((x) => x.uid === hurt.uid);
+    need(`The ${NAMES[e]} roster`, true, PAGE.rosters(e), line(r?.name ?? 'its name'));
+    need(`The note on the ${NAMES[e]} roster`, r?.notes === NOTE, PAGE.roster(e), `field: ${NOTE} (Roster notes)`);
+    const noted = r?.operatives[0];
+    need(`The note on an operative of ${NAMES[e]}`, noted?.notes === NOTE, PAGE.roster(e), `field: ${NOTE} (Notes on `);
+    const m = row(data, 'matches', game);
+    const o = m?.operatives.find((x) => x.uid === hurt.uid);
+    need(`The ${NAMES[e]} game`, Boolean(m), PAGE.games(e), line(m?.title ?? 'its title'));
+    // The game keeps its own copy of what is carried, with the uid of the model behind the number of its side
+    const carries = (x) => Boolean(x?.equipmentIds?.includes(gear.id));
+    const [onRoster, inGame] = gear.uid ? [r?.operatives.find((x) => x.uid === gear.uid), m?.operatives.find((x) => x.uid === `0-${gear.uid}`)] : [r, m?.sides?.[0]];
+    need(`The equipment of the ${NAMES[e]} roster`, carries(onRoster), PAGE.roster(e), gear.uid ? GEAR[e] : `ticked: ${GEAR[e]}`);
+    need(`The equipment of the ${NAMES[e]} game`, carries(inGame), PAGE.game(e), gear.uid ? GEAR[e] : /^Equip$/);
+    need(`The turn of the ${NAMES[e]} game`, m?.turn === TURN, PAGE.game(e), new RegExp(`^${TURN}/\\d+$`));
+    need(`The victory point of the ${NAMES[e]} game`, m?.sides?.[0].vp[SCORED[e].key] === 1, PAGE.game(e), `${SCORED[e].label} 1`);
+    need(`The activated operative of the ${NAMES[e]} game`, o?.activated === true, PAGE.game(e), new RegExp(`^ticked: ${hurt.name}: act`, 'i'));
     need(`The lost wound of the ${NAMES[e]} game`, o?.wounds === hurt.wounds && (o.fleshWounds ?? 0) === hurt.flesh, PAGE.game(e), hurt.flesh ? /(^|\D)1 flesh wound/i : `"${hurt.name}: 1 damage" stands beside ${hurt.wounds}`);
     const edited = row(data, 'overrides', card.id)?.operative;
     need(`The edited card of ${NAMES[e]}`, edited?.stats[card.stat] === card.value && edited.notes === NOTE, PAGE.card(e), new RegExp(`\\b${NOTE}\\b`, 'i'), new RegExp(`(^|\\s)${card.value}["+]?(\\s|$)`));
@@ -76,16 +116,68 @@ export function whatIsMissing(made, data, words) {
 /** The lines two pages do not share, each as often as it is missing on the other side. */
 const without = (x, y) => { const rest = [...y]; return x.filter((v) => { const i = rest.indexOf(v); if (i >= 0) rest.splice(i, 1); return i < 0; }); };
 
-/** Everything that differs. `before`, `after`, `looked` are dumps (`data`): full on the older build, updated, and once every page was opened again. */
-export function compare({ before, after, looked, words, ignore = [] }) {
-  const update = diff(before, after, { ignore });
-  const looking = diff(after, looked, { ignore });
+/**
+ * Two lists as tables by the id of their entries, so that one lost entry is one difference and not every value behind it. Another order
+ * of the entries that are on both sides is a difference of its own, `(order)`. Anything but two lists stays as it is.
+ */
+function byId(x, y, key) {
+  if (!Array.isArray(x) || !Array.isArray(y)) return [x, y];
+  const [a, b] = [x, y].map((list) => {
+    const table = new Map();
+    for (const [i, v] of list.entries()) { const id = v?.[key] ?? `no ${key}`; table.set(table.has(id) || !v?.[key] ? `${id} (entry ${i})` : id, v); }
+    return table;
+  });
+  const order = (t, other) => [...t.keys()].filter((id) => other.has(id)).join(' ');
+  const [p, q] = [order(a, b), order(b, a)];
+  return [[a, p], [b, q]].map(([t, own]) => Object.fromEntries(p === q ? t : [...t, ['(order)', own]]));
+}
+
+/** `diff` of two dumps, with every list of rosters and operatives as such a table. */
+function differ(one, two, ignore) {
+  const both = [one, two].map((d) => ({ ...d, localStorage: { ...d.localStorage }, indexedDB: { ...d.indexedDB } }));
+  const old = both.map((d) => parsed(d.localStorage[OLD]));
+  if (old.every((db) => db && typeof db === 'object')) {
+    for (const [table, key] of [['rosters', 'rosterid'], ['operatives', 'rosteropid']]) [old[0][table], old[1][table]] = byId(old[0][table], old[1][table], key);
+    both.forEach((d, i) => { d.localStorage[OLD] = JSON.stringify(old[i]); });
+  }
+  if (both.every((d) => d.indexedDB['kt-app'])) {
+    for (const d of both) d.indexedDB['kt-app'] = structuredClone(d.indexedDB['kt-app']);
+    for (const table of ['rosters', 'matches']) {
+      const [a, b] = both.map((d) => d.indexedDB['kt-app'].tables[table]?.rows ?? {});
+      for (const id of Object.keys(a)) if (b[id]) [a[id].operatives, b[id].operatives] = byId(a[id].operatives, b[id].operatives, 'uid');
+    }
+  }
+  const found = diff(...both, { ignore });
+  // The tables were written anew, so another way to write the same values has to be looked for in the texts themselves
+  const [a, b] = [one, two].map((d) => d.localStorage?.[OLD]);
+  if (a !== b && !found.differences.some((d) => d.path.startsWith(`localStorage/${OLD}`))) found.differences.push({ path: `localStorage/${OLD}/(the same values, written differently)`, a: `${a?.length} letters`, b: `${b?.length} letters` });
+  return found;
+}
+
+/** How much is stored of what a visitor makes. */
+function tally(data) {
+  const db = oldRosters(data);
+  const of = (table, e) => Object.values(data.indexedDB?.['kt-app']?.tables[table]?.rows ?? {}).filter((r) => (r.edition ?? r.packId?.slice(0, 4)) === e);
+  return {
+    kt21: { rosters: db.rosters.length, operatives: db.operatives.length },
+    ...Object.fromEntries(['kt18', 'kt24'].map((e) => [e, { rosters: of('rosters', e).length, operatives: of('rosters', e).reduce((n, r) => n + list(r.operatives).length, 0), games: of('matches', e).length, editedCards: of('overrides', e).length }])),
+  };
+}
+
+/**
+ * Everything that differs. `before`, `after`, `looked`, `saved` are dumps (`data`): full on the older build, updated, once every page was
+ * opened again, and once something was saved on the newer build.
+ */
+export function compare({ before, after, looked, saved = looked, words, ignore = [] }) {
+  const update = differ(before, after, ignore);
+  const looking = differ(after, looked, ignore);
+  const saving = differ(looked, saved, ignore);
   const told = (list) => list.map(({ path, a, b }) => ({ path, before: a, after: b }));
   const pages = [...new Set([...Object.keys(words.before), ...Object.keys(words.after)])];
   const { differences, notes } = cacheNames(before, after, update.differences);
   return {
-    compared: update.compared, differences: told(differences), byLooking: told(looking.differences),
-    ignored: [...new Set([...update.ignored, ...looking.ignored].map((d) => d.path))], unused: ignore.filter((p) => update.unused.includes(p) && looking.unused.includes(p)),
+    stored: tally(before), storedAfter: tally(after), compared: update.compared, differences: told(differences), byLooking: told(looking.differences), bySaving: told(saving.differences),
+    ignored: [...new Set([update, looking, saving].flatMap((x) => x.ignored).map((d) => d.path))], unused: ignore.filter((p) => [update, looking, saving].every((x) => x.unused.includes(p))),
     // A page that could not be read stands under `errors`, not here
     words: pages.flatMap((page) => {
       const [a, b] = [words.before[page], words.after[page]];
@@ -98,13 +190,14 @@ export function compare({ before, after, looked, words, ignore = [] }) {
 }
 
 /** 2: something could not be made, found or opened, whatever else was found. 1: something differs. */
-export const phoneExit = (r) => (r.errors.length ? 2 : [r.differences, r.byLooking, r.words, r.consoleErrors, r.workerErrors, r.outside].some((l) => l?.length) ? 1 : 0);
+export const phoneExit = (r) => (r.errors.length ? 2 : [r.differences, r.byLooking, r.bySaving, r.words, r.consoleErrors, r.workerErrors, r.outside].some((l) => l?.length) ? 1 : 0);
 
 /* ---- In the browser ---- */
 
 const text = JSON.stringify;
-const button = (words, within = 'document') => `[...${within}.querySelectorAll('button')].find((e) => ${words}.test(e.textContent.trim()) && !e.disabled && e.checkVisibility())`;
+const button = (words, within = 'document') => `[...${within}.querySelectorAll('button, a.btn')].find((e) => ${words}.test(e.textContent.trim()) && !e.disabled && e.checkVisibility())`;
 const labelled = (label, nth = 0) => `[...document.querySelectorAll('button')].filter((e) => e.getAttribute('aria-label') === ${text(label)} && e.checkVisibility())[${nth}]`;
+const ticked = (label, within = 'document') => `[...${within}.querySelectorAll('label')].find((l) => l.textContent.trim().startsWith(${text(label)}) && l.checkVisibility())?.control`;
 const BOX = "(document.querySelector('dialog[open], [role=dialog][data-open]') ?? document.createElement('i'))";
 
 /** Waits for what the site should show, taps it and lets the page come to rest: a box that is still opening, or a field without its focus yet, does not take the next one. */
@@ -125,8 +218,17 @@ async function stored(page, what, find) {
   }
 }
 
-/** The message at the foot of the window goes by itself, and would stand among the words of the page. */
-const calm = async (page) => { await page.until("!document.querySelector('.kt-toast')", { timeout: 20_000 }); await page.quiet(); };
+/** The message at the foot of the window goes by itself, and would stand among the words of the page and over its buttons. */
+const calm = async (page) => { await page.until("!document.querySelector('.kt-toast, #toast.show, .kt-dash-note p')", { timeout: 20_000 }); await page.quiet(); };
+
+/** Types the note into a field that a tap has to open first, or not. */
+async function note(page, field) {
+  await tap(page, 'the field for a note', field);
+  await page.type(NOTE);
+}
+
+const PLOYS_TAB = "document.querySelector('#mytabs #ploy-tab')";
+const NOTES_TAB = "document.querySelector('#mytabs #eq-tab')";
 
 /** The old Kill Team 2021 pages: a roster of every team, and a game with one of them. */
 async function fillOld(page, at) {
@@ -144,10 +246,32 @@ async function fillOld(page, at) {
 
   const first = ops.find((o) => o.curW > 1);
   const hurt = { id: first.rosteropid, name: first.opname, wounds: first.curW - 1 };
+  // First of all: a new Turning Point takes the ticks away
+  await tap(page, 'the next Turning Point', labelled('Turn plus'));
+  await calm(page);
+  const { CP } = await stored(page, 'The Turning Point of the 2021 game', (data) => now(data).roster.TP === TURN && now(data).roster);
+  const cp = CP + 1;
+  await tap(page, 'a Command Point', labelled('CP plus'));
+  await stored(page, 'The Command Point of the 2021 game', (data) => now(data).roster.CP === cp);
   await tap(page, 'one wound less', labelled(`Wounds minus: ${hurt.name}`));
   await stored(page, 'The lost wound of the 2021 game', (data) => one(hurt.id, data).curW === hurt.wounds);
 
+  await tap(page, 'Activated', `document.getElementById(${text(`chkactivated_${hurt.id}`)})`);
+  await stored(page, 'The activated operative of the 2021 game', (data) => one(hurt.id, data).activated === 1);
+  const folded = text(`#opnotes_${hurt.id}`);
+  await tap(page, 'its notes', `[...document.querySelectorAll('[data-bs-target]')].find((e) => e.dataset.bsTarget === ${folded})`);
+  await note(page, `document.querySelector(${folded}).querySelector('textarea')`);
+  await stored(page, 'The note on an operative of 2021', (data) => one(hurt.id, data).notes === NOTE);
+
   const second = ops.find((o) => o !== first);
+  await tap(page, 'the pencil of an operative', `[...document.querySelectorAll('#ops .opcard')].find((c) => c.innerText.toLowerCase().includes(${text(second.opname.toLowerCase())}))?.querySelector('i.fa-edit')`);
+  const box = "document.querySelector('#editopmodal.show')";
+  await tap(page, GEAR.kt21, `[...(${box}?.querySelectorAll('.twocols input[type=checkbox]') ?? [])].find((e) => e.nextElementSibling.textContent.trim().startsWith(${text(GEAR.kt21)}))`);
+  await tap(page, 'Save', `[...(${box}?.querySelectorAll('button') ?? [])].find((e) => /^Save$/.test(e.textContent.trim()))`);
+  const eqid = await stored(page, 'The equipment of the 2021 game', (data) => one(second.rosteropid, data).eqids);
+  await page.until("!document.querySelector('.modal.show, .modal-backdrop')");
+  await calm(page);
+
   const order = { id: second.rosteropid, name: second.opname, order: second.oporder === 'engage' ? 'conceal' : 'engage' };
   await tap(page, 'the other order', `[...document.querySelectorAll('[role=group]')].find((g) => g.getAttribute('aria-label') === ${text(`${order.name}: order`)})?.querySelector('.kt-dash-${order.order}')`);
   await stored(page, 'The changed order of the 2021 game', (data) => one(order.id, data).oporder === order.order);
@@ -159,25 +283,77 @@ async function fillOld(page, at) {
     await stored(page, 'The victory points of the 2021 game', (data) => now(data).roster.VP === wanted);
   }
 
-  await tap(page, 'the Ploys tab', "document.querySelector('#mytabs #ploy-tab')");
+  await tap(page, 'the Notes tab', NOTES_TAB);
+  await note(page, "document.querySelector('#notes textarea')");
+  await stored(page, 'The note on the 2021 roster', (data) => now(data).roster.notes === NOTE);
+
+  await tap(page, 'the Ploys tab', PLOYS_TAB);
   const tick = "document.querySelector('#ploys .kt-dash-tick')";
   await tap(page, 'a strategic ploy', `${tick}?.querySelector('input')`);
   const name = await page.evaluate(`${tick}.innerText.trim()`);
   const id = await stored(page, 'The ticked ploy of the 2021 game', (data) => now(data).roster.ployids);
-  return { ids, battle: { rosterid, hurt, order, ploy: { id, name } } };
+  return { ids, battle: { rosterid, hurt, order, cp, gear: { id: second.rosteropid, eqid }, ploy: { id, name } } };
 }
 
-/** The app's own pages: a roster and a running game by the script beside this one, a lost wound, an edited card of an operative that plays. */
+/**
+ * The app's own pages: a roster and a first game by the script beside this one, then equipment and a note for the roster and a second game
+ * with it, played on to the next turn, with a lost wound, a tick and a point; and an edited card of an operative that plays.
+ */
 async function fillApp(page, at, edition) {
   await page.open(at(`app/index.html#${edition}/${edition === 'kt18' ? 'rules' : 'rosters'}`));
   await page.evaluate(readFileSync(join(import.meta.dirname, `${edition}-game.js`), 'utf8'));
   await calm(page);
-  const game = decodeURIComponent(/\/dashboard\/([^/]+)$/.exec(await page.evaluate('location.hash'))?.[1] ?? '');
-  const { match, roster, pack } = await stored(page, `The ${NAMES[edition]} game`, (data) => {
-    const m = row(data, 'matches', game);
+  const shown = async () => decodeURIComponent(/\/dashboard\/([^/]+)$/.exec(await page.evaluate('location.hash'))?.[1] ?? '');
+  const played = (id, data) => {
+    const m = row(data, 'matches', id);
     const r = m && row(data, 'rosters', m.sides[0].rosterId);
     return r && { match: m, roster: r, pack: row(data, 'packs', r.packId) };
-  });
+  };
+  const opening = await shown();
+  const { roster: { id: rosterId } } = await stored(page, `The ${NAMES[edition]} game`, (data) => played(opening, data));
+
+  await page.open(at(`app/index.html#${edition}/roster/${encodeURIComponent(rosterId)}`));
+  const now = (data) => row(data, 'rosters', rosterId);
+  let gear;
+  if (edition === 'kt18') {
+    await tap(page, 'Change Operatives', button('/^Change Operatives$/'));
+    await tap(page, `Add ${CARRIER}`, button(`/^Add ${CARRIER}$/`, BOX));
+    await tap(page, 'Done', button('/^Done$/', BOX));
+    await tap(page, `Edit ${CARRIER}`, labelled(`Edit ${CARRIER}`));
+    await tap(page, GEAR[edition], ticked(GEAR[edition], BOX));
+    await tap(page, 'Save', button('/^Save$/', BOX));
+    gear = await stored(page, 'The equipment of the 2018 roster', (data) => { const o = now(data).operatives.find((x) => x.equipmentIds.length); return o && { uid: o.uid, id: o.equipmentIds[0] }; });
+  } else {
+    await tap(page, GEAR[edition], ticked(GEAR[edition]));
+    gear = await stored(page, 'The equipment of the 2024 roster', (data) => now(data).equipmentIds.length && { id: now(data).equipmentIds[0] });
+  }
+  await note(page, "document.querySelector('textarea[aria-label=\"Roster notes\"]')");
+  await stored(page, `The note on the ${NAMES[edition]} roster`, (data) => now(data).notes === NOTE);
+
+  await tap(page, 'the notes of an operative', "document.querySelector('.kt-cardnotes button')");
+  await note(page, "document.querySelector('.kt-cardnotes textarea')");
+  await stored(page, `The note on an operative of ${NAMES[edition]}`, (data) => now(data).operatives[0].notes === NOTE);
+
+  await tap(page, 'Deploy', button('/^Deploy$/'));
+  await tap(page, 'Start Game', button('/^Start Game$/'));
+  await page.until(`!!(${button('/^Begin Battle$/')})`);
+  await calm(page);
+  const game = await shown();
+  if (game === opening) throw new Error('no second game was started');
+  await tap(page, 'Begin Battle', button('/^Begin Battle$/'));
+  const turn = (data) => row(data, 'matches', game)?.turn;
+  await stored(page, `The second ${NAMES[edition]} game`, (data) => turn(data) === 1);
+  // As many as the edition has phases: six in 2018, two in 2024
+  for (let i = 0; (await dump(page).then(({ data }) => turn(data))) < TURN; i++) {
+    if (i > 9) throw new Error('the next turn does not come');
+    await tap(page, 'Next Phase', button('/^Next Phase$/'));
+    await sleep(500); // On the screen before it is in storage
+  }
+  await tap(page, 'the initiative', "document.querySelector('[role=group][aria-label=Initiative] button')");
+  await tap(page, 'Score', "document.querySelector('.kt-score-open')");
+  await tap(page, 'a victory point', labelled(`Increase ${SCORED[edition].label}`));
+  await stored(page, `The victory point of the ${NAMES[edition]} game`, (data) => row(data, 'matches', game).sides[0].vp[SCORED[edition].key] === 1);
+  const { match, roster, pack } = await stored(page, `The ${NAMES[edition]} game`, (data) => played(game, data));
 
   // One with more than one wound; a model with one alone gets a flesh wound instead
   const mine = match.operatives.filter((o) => o.side === 0);
@@ -188,6 +364,9 @@ async function fillApp(page, at, edition) {
   if (flesh) await tap(page, 'Flesh Wound', button('/^Flesh Wound$/', `${minus}.closest('article')`));
   const hurt = { uid: o.uid, name: o.name, wounds: flesh ? o.wounds : o.wounds - 1, flesh };
   await stored(page, `The lost wound of the ${NAMES[edition]} game`, (data) => { const x = row(data, 'matches', game).operatives.find((y) => y.uid === o.uid); return x.wounds === hurt.wounds && (x.fleshWounds ?? 0) === flesh; });
+
+  await tap(page, 'activated', `[...document.querySelectorAll('input[type=checkbox]')].filter((e) => e.checkVisibility() && /: (acted|activated)$/.test(e.getAttribute('aria-label')))[${mine.indexOf(o)}]`);
+  await stored(page, `The activated operative of the ${NAMES[edition]} game`, (data) => row(data, 'matches', game).operatives.find((x) => x.uid === o.uid).activated);
 
   const type = pack.teams.find((t) => t.id === roster.teamId).operatives.find((t) => t.id === roster.operatives[0].typeId);
   const { stat, value } = EDIT[edition];
@@ -204,15 +383,19 @@ async function fillApp(page, at, edition) {
   await tap(page, 'Save', button('/^Save$/', BOX));
   await stored(page, `The edited card of ${NAMES[edition]}`, (data) => row(data, 'overrides', card.id)?.operative.notes === NOTE);
   await calm(page);
-  return { roster: roster.id, game, hurt, card };
+  return { roster: roster.id, game, hurt, card, gear };
 }
 
 /** Every page that is read, before the update and after it. `ready` is waited for, but a page may lack it after the update: then its words say so. */
 const pagesOf = ({ kt21, ...made }) => [
   { name: PAGE.dashboard, at: 'dashboard.html', ready: 'button[aria-label^="Wounds minus"]' },
-  { name: PAGE.ploys, at: 'dashboard.html', ready: '#mytabs #ploy-tab', tap: "document.querySelector('#mytabs #ploy-tab')" },
+  { name: PAGE.ploys, at: 'dashboard.html', ready: '#mytabs #ploy-tab', tap: PLOYS_TAB },
+  { name: PAGE.notes, at: 'dashboard.html', ready: '#mytabs #eq-tab', tap: NOTES_TAB },
+  { name: PAGE.rosters('kt21'), at: 'rosters.html', ready: 'h4 a[href^="roster.html"]' },
   ...READ.map((team) => ({ name: PAGE.old(team), at: `roster.html?rid=${kt21.ids[team]}`, ready: '.opcard h2' })),
   ...['kt18', 'kt24'].flatMap((e) => [
+    { name: PAGE.rosters(e), at: `app/index.html#${e}/rosters`, ready: 'a[href*="/roster/"]' },
+    { name: PAGE.games(e), at: `app/index.html#${e}/dashboard`, ready: 'h4 a[href*="/dashboard/"]' },
     { name: PAGE.roster(e), at: `app/index.html#${e}/roster/${encodeURIComponent(made[e].roster)}`, ready: 'article' },
     { name: PAGE.game(e), at: `app/index.html#${e}/dashboard/${encodeURIComponent(made[e].game)}`, ready: 'button[aria-label$=": 1 damage"]' },
     { name: PAGE.card(e), at: `app/index.html#${e}/team/${encodeURIComponent(made[e].card.team)}`, ready: `button[aria-label=${text(`Edit datacard ${made[e].card.name}`)}]`, card: true },
@@ -256,11 +439,11 @@ async function filesOf(page, folders) {
 }
 
 /** The words of every page of the list, and what went wrong on the way. `folder` is the build they must come from. */
-async function readAll(page, at, list, folder) {
+async function readAll(page, at, pages, folder) {
   const words = {};
   const errors = [];
   const consoleErrors = [];
-  for (const p of list) {
+  for (const p of pages) {
     try {
       await page.open(at(p.at));
       await page.until(`!!document.querySelector(${text(p.ready)})`, { timeout: 10_000 }).catch(() => say(`${p.name}: ${p.ready} is not on the page`));
@@ -282,6 +465,21 @@ async function readAll(page, at, list, folder) {
     } catch (e) { errors.push(`${p.name} could not be read: ${e.message}`); }
   }
   return { words, errors, consoleErrors };
+}
+
+/**
+ * One tap on the old Dashboard and one back. The old pages keep every roster in one text and write the whole of it at each tap, so what
+ * a build no longer reads is gone from then on, though until now it still stood there.
+ */
+async function saveOnce(page, at, rosterid) {
+  const cp = (data) => oldRosters(data).rosters.find((r) => r.rosterid === rosterid)?.CP;
+  await page.open(at('dashboard.html'));
+  const was = cp((await dump(page)).data);
+  await tap(page, 'a Command Point', labelled('CP plus'));
+  await stored(page, 'The Command Point', (data) => cp(data) === was + 1);
+  await tap(page, 'the Command Point back', labelled('CP minus'));
+  await stored(page, 'The Command Point taken back', (data) => cp(data) === was);
+  return page.errors.map((error) => ({ page: `${PAGE.dashboard}, saved`, error }));
 }
 
 const cacheOf = (folder) => /CACHE = '([^']+)'/.exec(readFileSync(join(folder, 'sw.js'), 'utf8'))?.[1];
@@ -321,8 +519,8 @@ export async function checkPhone({ before, after, ignore = [], size = '390x844',
     say('Filling the phone: Kill Team 2021');
     const made = { kt21: await fillOld(page, at).catch(mend) };
     for (const e of ['kt18', 'kt24']) { say(`Filling the phone: Kill Team ${NAMES[e]}`); made[e] = await fillApp(page, at, e).catch(mend); }
-    const list = pagesOf(made);
-    const first = await readAll(page, at, list, before);
+    const pages = pagesOf(made);
+    const first = await readAll(page, at, pages, before);
     await home();
     const full = await dump(page);
     keep('stored-before', full.data);
@@ -343,18 +541,20 @@ export async function checkPhone({ before, after, ignore = [], size = '390x844',
     keep('stored-after', updated.data);
     if (!updated.data.caches.includes(cacheOf(after))) errors.push(`The update did not arrive: the offline caches are ${updated.data.caches.join(', ')}, and the newer build's is ${cacheOf(after)}`);
 
-    const second = await readAll(page, at, list, after);
+    const second = await readAll(page, at, pages, after);
     errors.push(...second.errors);
     await home();
     const looked = await dump(page);
     keep('stored-after-looking', looked.data);
     keep('words-after', second.words);
+    // Last of all: it changes what is stored, if only for a moment
+    second.consoleErrors.push(...await saveOnce(page, at, made.kt21.battle.rosterid).catch((e) => { errors.push(`Nothing could be saved on the newer build: ${e.message}`); return []; }));
+    const saved = await dump(page);
+    keep('stored-after-saving', saved.data);
     const known = first.consoleErrors.map(text);
-    const db = oldRosters(full.data);
-    const of = (table, e) => Object.values(full.data.indexedDB['kt-app'].tables[table].rows).filter((r) => (r.edition ?? r.packId.slice(0, 4)) === e).length;
+    const found = compare({ before: full.data, after: updated.data, looked: looked.data, saved: saved.data, words: { before: first.words, after: second.words }, ignore });
     answer = {
-      stored: { kt21: { rosters: db.rosters.length, operatives: db.operatives.length }, ...Object.fromEntries(['kt18', 'kt24'].map((e) => [e, { rosters: of('rosters', e), games: of('matches', e), editedCards: of('overrides', e) }])), ...full.counts },
-      pages: list.length, ...compare({ before: full.data, after: updated.data, looked: looked.data, words: { before: first.words, after: second.words }, ignore }),
+      pages: pages.length, ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
       errors, consoleErrors: second.consoleErrors.filter((e) => !known.includes(text(e))), workerErrors: page.workerErrors, outside: browser.outside, folder,
     };
     if (first.consoleErrors.length) answer.notes.push({ kind: 'errors in the console of the older build', list: first.consoleErrors });
@@ -376,9 +576,10 @@ await cli(import.meta, async (args) => {
   for (const e of r.errors) say(`NOT DONE: ${e}`);
   for (const d of r.differences) say(`${d.path}\n  before: ${d.before}\n  after: ${d.after}`);
   for (const d of r.byLooking) say(`Changed by opening a page: ${d.path}\n  before: ${d.before}\n  after: ${d.after}`);
+  for (const d of r.bySaving) say(`Changed by a tap that saves: ${d.path}\n  before: ${d.before}\n  after: ${d.after}`);
   for (const w of r.words) say(`The words of ${w.page}: ${w.note ?? ''}\n  before: ${w.before.join(' | ')}\n  after: ${w.after.join(' | ')}`);
   // A pack that changed can differ in thousands of values: all of them are in answer.json
-  const totals = Object.fromEntries(['differences', 'byLooking', 'words', 'errors', 'ignored'].map((k) => [k, r[k].length]));
+  const totals = Object.fromEntries(['differences', 'byLooking', 'bySaving', 'words', 'errors', 'ignored'].map((k) => [k, r[k].length]));
   const cut = (list) => list.slice(0, 25);
-  return { tool: 'phone', ...r, totals, differences: cut(r.differences), byLooking: cut(r.byLooking), ignored: cut(r.ignored), words: cut(r.words).map((w) => ({ ...w, before: cut(w.before), after: cut(w.after) })), code: phoneExit(r) };
+  return { tool: 'phone', ...r, totals, differences: cut(r.differences), byLooking: cut(r.byLooking), bySaving: cut(r.bySaving), ignored: cut(r.ignored), words: cut(r.words).map((w) => ({ ...w, before: cut(w.before), after: cut(w.after) })), code: phoneExit(r) };
 });
