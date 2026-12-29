@@ -366,7 +366,7 @@ export function cardNames(settings: Settings, index: number, type: string, name?
 export function OpGrid({ children }: { children: ReactElement[] }) {
   return (
     <div className="row p-0 m-0 kt-ops">
-      {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 p-0">{c}</div>)}
+      {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 kt-five p-0">{c}</div>)}
     </div>
   );
 }

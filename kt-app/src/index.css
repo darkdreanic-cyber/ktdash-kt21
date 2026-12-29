@@ -1775,6 +1775,12 @@ button.kt-paint.kt-picked {
 		max-width: 26rem;
 	}
 }
+/* Very wide windows: five cards in a row, an operative's and a kill team's */
+@media screen and (min-width: 2400px) {
+	.kt-five {
+		width: 20%;
+	}
+}
 /* Imperium, Chaos and Xenos side by side */
 .kt-factions {
 	columns: 260px;
