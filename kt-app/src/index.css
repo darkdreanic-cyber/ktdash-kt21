@@ -47,6 +47,18 @@ button.kt-chip:disabled {
 	inset: -8px -4px;
 }
 
+/* The size of all letters: the browser's usual size times what src/ui/textSize.ts sets. Nothing set is the usual size. On the screen only:
+   paper keeps its size. The bar at the top grows with the letters, so a jump stops lower: 5rem is the 80px of css/offline.css */
+@media screen {
+	html { /* Not :root: the checks lay "html { font-size: 125% }" over it, and it must be able to win */
+		font-size: calc(100% * var(--text-scale, 1));
+		scroll-padding-top: 5rem;
+	}
+	nav.navbar a, nav.navbar button {
+		scroll-margin-top: -5rem;
+	}
+}
+
 /* Letters. vendor/fonts/fonts.css offers Oswald at 300 and 700 only, so what asks for 400 was drawn thin. The same five files hold every
    weight from 200 to 700: here they are offered for 400 to 600, on the screen only (print and the old pages stay). The build in
    vite.config.ts points these addresses at the files the site has, or the app would load each of them twice */
@@ -121,6 +133,24 @@ button.kt-chip:disabled {
 	.kt-editions a {
 		padding-left: min(0.5rem, 8px);
 		padding-right: min(0.5rem, 8px);
+	}
+}
+/* On a phone the name KTDash keeps its usual size, for the same reason. At the usual size nothing changes */
+@media screen and (max-width: 400px) {
+	.navbar-brand h1 {
+		font-size: min(1.6rem, 25.6px);
+	}
+	.kt-editions {
+		font-size: min(1rem, 20px); /* or the bar takes two lines at 360px with the largest letters */
+	}
+}
+@media screen and (min-width: 400.02px) and (max-width: 450px) {
+	.navbar-brand h1 {
+		font-size: min(calc(1.375rem + 1.5vw), calc(22px + 1.5vw));
+	}
+	.kt-editions a {
+		padding-left: min(0.6rem, 9.6px);
+		padding-right: min(0.6rem, 9.6px);
 	}
 }
 
@@ -781,7 +811,7 @@ button.form-select {
 
 /* A choice on the Settings page: the icon above its name */
 .kt-setting {
-	width: 130px;
+	width: 8.125rem; /* 130px, and more with larger letters */
 }
 
 /* The ground of the app: nearly black with a fine grit, and on a faction's and a team's page, a roster and a game the picture behind it.
@@ -1872,6 +1902,23 @@ button.kt-score-open {
 .kt-stepper output {
   min-width: 3.4rem;
   text-align: center;
+}
+/* With larger letters - and + keep their 44px, and where a long name and its count have no room side by side on a phone, the count goes
+   under the name. The mark on <html> is there only when the letters are larger (src/ui/textSize.ts): the usual size stays as it was */
+@media screen {
+  .kt-stepper .btn {
+    width: min(2.75rem, 44px);
+    height: min(2.75rem, 44px);
+  }
+  html[style*="--text-scale"] .kt-modal :has(> .kt-stepper) {
+    flex-wrap: wrap;
+  }
+  html[style*="--text-scale"] .kt-modal :has(> .kt-stepper) > .kt-plain {
+    flex-basis: 0;
+  }
+  html[style*="--text-scale"] .kt-modal .kt-stepper {
+    margin-left: auto;
+  }
 }
 
 /* The Rules page: the ticks for the extra rules, folded under the list of contents */
