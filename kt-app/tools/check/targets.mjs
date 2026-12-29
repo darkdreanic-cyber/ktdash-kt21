@@ -14,8 +14,12 @@ import { readPort, serve } from './serve.mjs';
 export const FINGER = 44;
 // How many controls or lines of text are measured in one call to the page: a call ends with an error after 60 seconds
 const PORTION = 200;
-/** How many sides and window sizes at once: at most, and when nobody says. Each side at each size has storage of its own, with one lane too. */
-export const LANES = { most: 4, usual: 1 };
+/**
+ * How many sides and window sizes at once: at most, and when nobody says. Each side at each size has storage of its own, with one lane too.
+ * Two gave the same files byte for byte in every run. With four, the ids that React numbers itself (`base-ui-_r_d_`) stood otherwise in a
+ * `selector` in two of six runs, and nothing else differed; one page alone in the browser does that too (29 Dec 2026).
+ */
+export const LANES = { most: 4, usual: 2 };
 // How many entries of a list the last line of the output holds; the files hold them all
 const SHORT = 25;
 
