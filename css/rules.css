@@ -541,4 +541,30 @@ body:not(.rules-itd) .ritd-only {
 	.rsection-head::after {
 		display: none;
 	}
+	/* A section's name is not left alone at the foot of a sheet */
+	.rsection[open] > .rsection-head {
+		page-break-after: avoid;
+		break-after: avoid;
+	}
+	/* The old page only: its box has the class oswald, the app's three Rules pages do not */
+	.oswald.rules-page .rflow, .oswald.rules-page .rflow-result {
+		background: none;
+	}
+	.oswald.rules-page .rflow-help, .oswald.rules-page .rflow-path {
+		color: #000;
+	}
+	/* Its buttons too, with grounds and without (css/styles.css colours a button with !important) */
+	.oswald.rules-page .rflow .btn {
+		background: none !important;
+		color: #000 !important;
+	}
+	/* White letters: they need their ground, also where a browser leaves grounds out */
+	.oswald.rules-page .rbadge-itd {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+	/* An open rule box of the old page lies over the rules (the app's has kt-rpop) */
+	body > .rpop:not(.kt-rpop) {
+		display: none;
+	}
 }
