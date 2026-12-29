@@ -3746,6 +3746,7 @@ var app = angular.module("kt", ['ngSanitize'])
 					if (back) {
 						// The way back: what to put back, and all that is saved now, to see when something else changes. It stays until then
 						Object.assign(note, { back: back, left: localStorage.getItem("ktdash21.db"), since: performance.now() });
+						$scope.turnroom = true; // room at the end of the page, until it is left
 					} else {
 						$scope.endTurnNote(note, 8000);
 					}
