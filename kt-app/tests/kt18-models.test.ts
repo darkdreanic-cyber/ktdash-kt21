@@ -2,7 +2,10 @@
 // keeps it, and a saved roster opens with every choice it had.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { readModelFixes, withRightModels, type ModelFix } from '../scripts/import/kt18-models.ts';
 import { invulnerableSave } from '../src/rulesets/kt18/combat.ts';
 import { kt18, kt18ModelCost } from '../src/rulesets/kt18/index.ts';
@@ -21,6 +24,25 @@ const roster = (typeId: string, weaponIds: string[], equipmentIds: string[]) => 
 test('KT18 models: every row stands in the pack, and an import finds nothing more to do', () => {
   assert.deepEqual(withRightModels(pack), pack);
   assert.ok(readModelFixes().every((f) => f.seen && f.what && !/\/id$/.test(f.at)));
+});
+
+test('KT18 models: every way of writing the pack puts them right, a full import too', () => {
+  // A full import writes its pack with the same step as --cards; the catalogues themselves are not in the repository
+  const old = structuredClone(pack);
+  for (const t of old.teams as Kt18Team[]) for (const o of t.operatives) if (o.name === 'Bladeguard Veteran') o.cost = 24;
+  const dir = mkdtempSync(join(tmpdir(), 'kt18-models-'));
+  try {
+    const file = join(dir, 'kt18-battlescribe.json');
+    writeFileSync(file, JSON.stringify(old));
+    const run = spawnSync(process.execPath, [join(import.meta.dirname, '../scripts/import/run.ts'), '--cards', '--no-images', '--out', dir], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual((JSON.parse(readFileSync(file, 'utf8')) as DataPack).teams, pack.teams);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+  const source = readFileSync(new URL('../scripts/import/run.ts', import.meta.url), 'utf8');
+  assert.match(source, /if \(kt18\) \{\s+const pack = [^\n]+\n\s+savePack\(pack\);/);
+  assert.match(source, /function savePack\(p: DataPack\) \{\s+const pack = finished\(p\);/);
 });
 
 test('KT18 models: a row that fits neither the old nor the right value stops the import, and no row changes an id', () => {

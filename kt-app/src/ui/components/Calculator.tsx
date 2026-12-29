@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { resolveShooting, simulateFight } from '../../core/dice.ts';
 import type { Edition, Kt18Stats, Kt18WeaponProfile, Kt21Stats, Kt21WeaponProfile, Kt24Stats, Kt24WeaponProfile } from '../../core/types.ts';
-import { invulnerableSave, kt18Attack, kt18Attacker, pOutOfActionFor } from '../../rulesets/kt18/combat.ts';
+import { invStep, invulnerableSave, kt18Attack, kt18Attacker, pOutOfActionFor, saveBonus } from '../../rulesets/kt18/combat.ts';
 import { glyphify } from '../../rulesets/kt21/gauges.ts';
 import { kt21Fighter, kt21ShotSpecs, parseKt21Rules, splitRules } from '../../rulesets/kt21/weapons.ts';
 import { kt24Fighter, kt24ShotSpecs, parseKt24Rules } from '../../rulesets/kt24/weapons.ts';
@@ -258,6 +258,7 @@ function Kt18Calc({ start }: CalcProps) {
   const [inv, setInv] = useState(0);
   const [invFightOnly, setInvFightOnly] = useState(false);
   const [invOnce, setInvOnce] = useState(false);
+  const [svPlus, setSvPlus] = useState(0);
   const [fw, setFw] = useState(0);
   const [longRange, setLongRange] = useState(false);
   const [obscured, setObscured] = useState(false);
@@ -285,7 +286,9 @@ function Kt18Calc({ start }: CalcProps) {
     const { op } = target.pick(key, opId);
     if (!op) return;
     const s = op.stats as Kt18Stats;
-    const save = invulnerableSave(op.abilities.map((a) => a.text));
+    const texts = op.abilities.map((a) => a.text);
+    const save = invulnerableSave(texts);
+    setSvPlus(saveBonus(texts));
     setInvFightOnly(!!save?.fightOnly);
     setInvOnce(!!save?.once);
     setT(s.T); setSv(clamp(s.Sv, 2, 7)); setInv(s.inv ?? 0); setFw(0);
@@ -301,7 +304,7 @@ function Kt18Calc({ start }: CalcProps) {
   };
   const unarmed = !!attacker.op && !weapons.length;
   const invCounts = !invFightOnly || !!line?.melee;
-  const r = kt18Attack({ attacks, skill, S, AP: -AP, D, T, Sv, inv: (invCounts && inv) || undefined, mods: { longRange, obscured } });
+  const r = kt18Attack({ attacks, skill, S, AP: -AP, D, T, Sv, inv: (invCounts && inv) || undefined, saveBonus: svPlus, mods: { longRange, obscured } });
   const ooa = pOutOfActionFor(D, { fleshWounds: fw, obscuredShot: obscured });
   return (
     <div className="p-1">
@@ -324,10 +327,11 @@ function Kt18Calc({ start }: CalcProps) {
       <UnitPicker who="Target" choices={isTarget} teams={teams} unit={target} onPick={chooseTarget} />
       <div className="d-flex flex-wrap gap-2 mb-2">
         <Num label="T" value={T} min={1} max={10} onChange={setT} />
-        <Num label="Sv" value={Sv} min={2} max={7} onChange={setSv} />
-        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(v); setInvFightOnly(false); setInvOnce(false); }} />
+        <Num label="Sv" value={Sv} min={2} max={7} onChange={(v) => { setSv(v); setSvPlus(0); }} />
+        <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(invStep(inv, v)); setInvFightOnly(false); setInvOnce(false); }} />
         <Num label="Flesh Wounds" value={fw} min={0} max={3} onChange={setFw} />
       </div>
+      {svPlus > 0 && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its shield adds {svPlus} to its normal saves, not to the invulnerable save. The odds count it.</p>}
       {!invCounts && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save only counts in the Fight phase, so it is left out of the odds.</p>}
       {invOnce && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save is lost for the battle the first time it is failed. The odds use it for every wound: once it is lost, set Inv to 0.</p>}
       {!line?.melee && (

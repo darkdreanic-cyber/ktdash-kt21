@@ -43,9 +43,9 @@ export function hitTarget(skill: number, m: Kt18HitMods = {}): number {
   return clampRoll(skill - mod);
 }
 
-/** Save roll after AP (AP given as 0, -1, -2...), using the invulnerable save if it is better. */
-export function saveTarget(Sv: number, AP: number, inv?: number): number {
-  const armour = Sv - AP;
+/** Save roll after AP (AP given as 0, -1, -2...), using the invulnerable save if it is better. `bonus` is added to normal saves only (saveBonus). */
+export function saveTarget(Sv: number, AP: number, inv?: number, bonus = 0): number {
+  const armour = bonus ? Math.max(2, Sv - AP - bonus) : Sv - AP;
   const best = inv ? Math.min(armour, inv) : armour;
   return best;
 }
@@ -74,6 +74,20 @@ export function invulnerableSave(texts: string[]): { save: number; fightOnly: bo
   return undefined;
 }
 
+/** What a shield the model always carries adds to its normal saves. A rule that counts only against some attacks, or for a phase, is left out. */
+export function saveBonus(texts: string[]): number {
+  for (const t of texts) {
+    const m = t.match(/add (\d) to saving throws made for this model \(excluding invulnerable saves\)/i);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
+/** An invulnerable save is 2+ to 6+, or none (0): one step up or down from `now` never stands at 1. */
+export function invStep(now: number, next: number): number {
+  return next === 1 ? (now > 1 ? 0 : 2) : next;
+}
+
 /** What to roll with for one model using one weapon profile; undefined where the card has a special rule instead of a number. */
 export function kt18Attacker(stats: Pick<Kt18Stats, 'WS' | 'BS' | 'S' | 'A'>, p: Kt18WeaponProfile): {
   attacks?: string; skill: number; S?: number; AP: number; /** The AP is rolled for (listed as a positive number); `AP` is the average of a D3. */ rolledAP: boolean; D?: string; rapidFire: boolean;
@@ -100,6 +114,8 @@ export interface Kt18AttackInput {
   T: number;
   Sv: number;
   inv?: number;
+  /** Added to normal saves, never to invulnerable ones. */
+  saveBonus?: number;
   mods?: Kt18HitMods;
 }
 
@@ -117,7 +133,7 @@ export interface Kt18AttackSummary {
 export function kt18Attack(i: Kt18AttackInput): Kt18AttackSummary {
   const hitOn = hitTarget(i.skill, i.mods);
   const woundOn = woundTarget(i.S, i.T);
-  const saveOn = saveTarget(i.Sv, i.AP, i.inv);
+  const saveOn = saveTarget(i.Sv, i.AP, i.inv, i.saveBonus);
   const a = expected(parseDiceExpr(i.attacks));
   const hits = a * pSuccess(hitOn);
   const wounds = hits * pSuccess(woundOn);
