@@ -15,6 +15,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
+import { PAGE_PROCESSES } from './lanes.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level } from './pages.mjs';
 import { checkIgnore, compare as comparePhones, phoneExit, whatIsMissing } from './phone.mjs';
@@ -23,7 +24,7 @@ import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
 import { cacheNames, diff, dump } from './store.mjs';
 import { checkTaps as checkTapsWith, tapsExit } from './taps.mjs';
-import { measureTargets as measureTargetsWith } from './targets.mjs';
+import { measureTargets as measureTargetsWith, targetsExit } from './targets.mjs';
 import { updatePhone as updatePhoneWith, whatIsWrong } from './update.mjs';
 
 const run = promisify(execFile);
@@ -1252,7 +1253,9 @@ async function severalAtOnce(folder, at) {
   let n = 0;
   const changed = (changes) => build(`${at}/lanes/b${++n}`, changes);
   // A check that needs two lanes and got one because the PC is full has checked nothing: the words of the guard put it under `noBrowser`
-  const opened = (r, used = r.lanes.asked) => { if (r.lanes.used < used) throw new Error(r.lanes.why); assert.equal(r.lanes.used, used); };
+  const opened = (r) => { if (r.lanes.used < r.lanes.asked) throw new Error(r.lanes.why); assert.equal(r.lanes.used, r.lanes.asked); };
+  // A tool waits ten seconds for a further lane and then does without it. A check that is about two lanes waits as long as a browser does, for the most pages a lane has open
+  const room = async () => { const { limits: l } = browser.guard; await (await waitForRoom({ ...l, processes: l.processes - 4 * PAGE_PROCESSES }, undefined, undefined, folder)).release(); };
   await check('pages.mjs and targets.mjs refuse a number of lanes that is none, or above their most, before a browser starts', async () => {
     for (const [name, rest, most] of [['pages', [a, a], 2], ['targets', [a], 4]]) {
       for (const wrong of ['0', 'two', '1.5', String(most + 1)]) {
@@ -1274,11 +1277,13 @@ async function severalAtOnce(folder, at) {
   writeFileSync(`${a}/plain.html`, `${PLAIN}<button style="width:60px;height:60px">Plain</button><p>Words.</p>`);
   try {
     await check('the answer says how many lanes were asked for and used, never more than there is work for', async () => {
+      await room();
       const two = await compare(a);
       opened(two);
       assert.deepEqual([two.lanes, two.differences, two.errors, two.notes, two.compared.visits], [{ asked: 2, used: 2 }, [], [], [], 6]);
       assert.deepEqual((await compare(a, { sizes: ['390x844'] })).lanes, { asked: 2, used: 1 });
       assert.deepEqual((await compare(a, { sizes: ['390x844'], at: ['two.html'], lanes: undefined })).lanes, { asked: 1, used: 1 });
+      await room();
       const four = await measureBoth();
       opened(four);
       assert.deepEqual([four.lanes, four.errors, four.pages.length], [{ asked: 4, used: 4 }, [], 8]);
@@ -1289,6 +1294,7 @@ async function severalAtOnce(folder, at) {
       const b = changed({ 'index.html': ['Seven', 'Eight'], 'app/assets/index-AAAA_aaa.js': ["'last', 'kt24'", "'last', 'kt18'"] });
       // Just at the limit: a browser may still start there, a further lane may not
       const full = { measure: () => ({ browsers: browser.guard.limits.processes, memory: 1 }) };
+      await room();
       const [free, held] = [await compare(b), await compare(b, full)];
       opened(free);
       assert.deepEqual([held.lanes.asked, held.lanes.used, typeof held.lanes.measure], [2, 1, 'string']);
@@ -1296,6 +1302,7 @@ async function severalAtOnce(folder, at) {
       const answer = ({ differences, errors, notes, compared: { controls, ...compared }, stored }) => JSON.stringify([differences, errors, notes, compared, stored]).replaceAll(/box [\d,]+|\d+ points/g, '');
       assert.equal(answer(held), answer(free));
       assert.equal(held.differences.length, 8);
+      await room();
       const [wide, one] = [await measureBoth(), await measureBoth(full)];
       opened(wide);
       assert.deepEqual([one.lanes.used, one.pages, one.totals], [1, wide.pages, wide.totals]);
@@ -1318,12 +1325,14 @@ async function severalAtOnce(folder, at) {
         };
         try { return await act(); } finally { delete browser.page; }
       };
+      await room();
       const r = await broken(() => compare(changed({ 'long.html': ['Long page.', 'Longer page.'] })));
       opened(r);
       assert.deepEqual(r.errors.map((e) => `${e.address} at ${e.size}`), ['two.html at 390x844', 'long.html at 390x844', 'stored data at 390x844, after all visits']);
       assert.match(r.errors[0].error, /^on both sides, a: The page was closed or crashed$/);
       for (const e of r.errors.slice(1)) assert.match(e.error, /^it was not looked at: .*closed or crashed/);
       assert.deepEqual([places(r.differences), r.compared.visits, exitCode(r)], [['text: long.html at 1366x1024', 'html: long.html at 1366x1024', 'picture: long.html at 1366x1024'], 4, 2]);
+      await room();
       const t = await broken(() => measureBoth({ at: ['index.html', 'plain.html', 'index.html'] }));
       opened(t);
       assert.deepEqual(t.errors.map((e) => `${e.side}: ${e.address} at ${e.size}, ${/^it was not/.test(e.error)}`), ['a', 'b'].flatMap((s) => [`${s}: plain.html at 390x844, false`, `${s}: index.html at 390x844, true`]));
@@ -1347,6 +1356,7 @@ async function severalAtOnce(folder, at) {
       const width = (context) => [...browser.pages].find((p) => p.context === context)?.width;
       browser.closeContext = (context) => { ends.push(width(context)); return closeContext.call(browser, context); };
       let r;
+      await room();
       try { r = await compare(two, { a: one }); } finally { delete browser.closeContext; }
       opened(r);
       assert(ends.lastIndexOf(1366) < ends.indexOf(390) || ends.at(-1) === 390, `the wide window did not end first: ${ends}`);
@@ -1360,6 +1370,7 @@ async function severalAtOnce(folder, at) {
     await check('pages.mjs names a stored value that differs once for each size, with the size, and --ignore speaks for each size', async () => {
       const b = changed({ 'app/assets/index-AAAA_aaa.js': ["'last', 'kt24'", "'last', 'kt18'"] });
       const path = 'indexedDB/kt-app/tables/packs/rows/none';
+      await room();
       const [two, one] = [await compare(b, { ignore: [path] }), await compare(b, { ignore: [path], lanes: 1 })];
       opened(two);
       assert.deepEqual(places(two.differences), SIZES.map((s) => `stored data: localStorage/last at ${s}, after all visits`));
