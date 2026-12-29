@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, hundred-and-seventh release:** On a very wide screen (from 2400 pixels) the cards of operatives and of a faction's kill teams now stand five in a row instead of four, in Kill Team 2018 and 2024.
 - **29 December 2026, hundred-and-sixth release:** Nothing changes for visitors: six small tidyings in the code behind the Rules pages, Table Size and the Kill Team 2018 saves.
 - **29 December 2026, hundred-and-fifth release:** Nothing to see: the top of every operative's card was tidied inside, so that later changes to the game screen are safer. Cards look, tap and print as before.
 - **29 December 2026, hundred-and-fourth release:** On the Kill Team 2021 game screen, Turn plus now has a way back: a large "Undo turn" button puts back the Turning Point, the added CP, the ploys in use and the Activated ticks of both sides, until something else in the game is changed. A quick second tap on Turn plus is ignored.
