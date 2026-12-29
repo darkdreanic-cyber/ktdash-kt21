@@ -129,6 +129,104 @@ nav.navbar a, nav.navbar button {
 	width: 44px;
 	margin-left: -22px;
 }
+/* Maps and About & Help: the sections stand behind the three lines at every width, in a list over the page.
+   The class stands on the bar of these two pages only; the other pages keep their row. js/offline-boot.js
+   (threeLines) gives the bar's height as --kt-bar: the list scrolls by itself only where the window is lower */
+.kt-three-lines > .dropdown-menu {
+	top: 100%;
+	right: 0.5rem;
+	left: auto;
+	min-width: min(13.75rem, calc(100% - 1rem));
+	max-width: calc(100% - 1rem);
+	max-height: calc(100vh - var(--kt-bar, 4.375rem) - 0.5rem);
+	max-height: calc(100dvh - var(--kt-bar, 4.375rem) - 0.5rem);
+	margin: 0;
+	padding: 0.25rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scroll-padding-top: 2.5rem;
+	color: var(--white);
+	color-scheme: dark; /* With a mouse a long one has a scrollbar */
+	/* The light shade at the foot says that more entries follow. The first layer goes with the entries: at their
+	   end it lies over the shade. A list that shows all its entries has it over the shade from the start */
+	background:
+		linear-gradient(to top, #202022 50%, rgba(32, 32, 34, 0)) bottom / 100% 2rem no-repeat local,
+		linear-gradient(to top, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)) bottom / 100% 1rem no-repeat scroll,
+		#202022;
+	border: 1px solid #8a8a8c;
+	border-radius: 4px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.67);
+	cursor: pointer;
+}
+/* A tap beside the list only closes it: this lies over the page and is part of the list. No transform on the
+   list, also not in its movement: this would then be no larger than the list */
+.kt-three-lines > .dropdown-menu::before {
+	content: '';
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: -1;
+}
+/* The button stays above it. White lines and a clear edge, 44px: from 992px up it is the only way to the sections */
+.kt-three-lines > .navbar-toggler {
+	z-index: 1001;
+	min-width: 44px;
+	min-height: 44px;
+	color: var(--white);
+	border-color: #8a8a8c;
+}
+/* An entry looks as one of the app's own list (.kt-entry in kt-app/src/index.css) */
+.kt-three-lines .navbar-nav .nav-link {
+	display: flex;
+	align-items: center;
+	min-height: max(44px, 2.75rem);
+	padding: 4px 12px;
+	border-radius: 3px;
+	color: var(--white);
+	font-weight: 500;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+	-webkit-tap-highlight-color: transparent;
+	scroll-margin-top: -2.5rem;
+}
+/* The word begins where it does in the app: the hard space follows */
+.kt-three-lines .navbar-nav .nav-link > .fa-fw {
+	flex: none;
+	margin-right: 0.3rem;
+}
+.kt-three-lines .navbar-nav .nav-link:hover, .kt-three-lines .navbar-nav .nav-link:focus {
+	color: var(--white);
+	background: #303032;
+}
+.kt-three-lines .navbar-nav .nav-link:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: -2px;
+}
+.kt-three-lines .navbar-nav .nav-link:active {
+	background: #3a3a3d;
+	transition: none;
+}
+.kt-three-lines .navbar-nav .nav-link.active {
+	color: var(--white);
+	box-shadow: inset 4px 0 var(--maincolor);
+}
+@media (forced-colors: active) {
+	.kt-three-lines .navbar-nav .nav-link.active {
+		border-left: 4px solid Highlight;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.kt-three-lines > .dropdown-menu.show {
+		animation: kt-three-lines 0.16s ease-out;
+	}
+}
+@keyframes kt-three-lines {
+	from { opacity: 0; margin-top: -8px; }
+	50% { opacity: 1; }
+}
+
 @media (max-width: 400px) {
 	.navbar-brand h1 { font-size: 1.6rem; }
 	.navbar-brand { margin-right: 0.5rem; }
