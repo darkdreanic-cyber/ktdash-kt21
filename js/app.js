@@ -562,6 +562,10 @@ var KTDrawings = {
 var KTBacks = {
 	see: '<em>(See Below)</em>',
 	busy: false,
+	// The letters of a rule on paper: the story text in some rules (class "noprint") stays on the screen
+	length: function(rule) {
+		return rule.description.replace(/<(\w+) class="noprint">[\s\S]*?<\/\1>/g, '').length;
+	},
 	// Moves rules of this operative to the list until tooHigh() says no, or no rule is left to move. Gives how many went
 	trim: function(op, roster, tooHigh) {
 		var moved = 0;
@@ -569,7 +573,7 @@ var KTBacks = {
 			var longest = null, list = null;
 			[['abilities', 'longabilities'], ['uniqueactions', 'longuniqueactions']].forEach(function(kind) {
 				(op[kind[0]] || []).forEach(function(rule) {
-					if (rule.description.length > 2 * KTBacks.see.length && (!longest || rule.description.length > longest.description.length)) {
+					if (KTBacks.length(rule) > 2 * KTBacks.see.length && (!longest || KTBacks.length(rule) > KTBacks.length(longest))) {
 						longest = rule;
 						list = roster[kind[1]];
 					}
@@ -593,12 +597,19 @@ var KTBacks = {
 		var card = back.cloneNode(true);
 		card.style.setProperty('width', size[0], 'important');
 		card.style.setProperty('height', size[1], 'important');
+		card.querySelectorAll('.noprint').forEach(function(e) { e.remove(); });
 		// Bootstrap's h4 grows with the window: here as wide as a printed sheet of Letter (7.5in, 720px)
 		card.querySelectorAll('h4').forEach(function(h) { h.style.fontSize = 'calc(1.275rem + 2.16px)'; });
 		box.appendChild(card);
 		document.body.appendChild(box);
 		var body = card.querySelector('.card-body');
-		var high = body.scrollHeight > body.clientHeight;
+		// The words count, not the empty lines and the edge below them: those may run out of the card
+		var edge = body.getBoundingClientRect().bottom, words = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), range = document.createRange(), high = false;
+		while (!high && words.nextNode()) {
+			if (!words.currentNode.data.trim()) continue;
+			range.selectNodeContents(words.currentNode);
+			high = Array.prototype.some.call(range.getClientRects(), function(line) { return line.bottom > edge + 0.5; });
+		}
 		document.body.removeChild(box);
 		return high;
 	},

@@ -51,6 +51,21 @@ test('it ends when nothing is left that would make room, and a rule as short as 
   assert.equal(op.abilities[1].description.length, 2 * SEE.length);
 });
 
+test('the story text that stays off paper does not count', () => {
+  const story = (letters: number) => `<i class="noprint">${'s'.repeat(letters)}</i>`;
+  const op = { abilities: [{ ...rule('A', 200), description: story(300) + 'A'.repeat(200) }, rule('B', 250)], uniqueactions: [{ ...rule('C', 0), description: story(300) + 'C'.repeat(40) }] };
+  const list = roster();
+  assert.equal(backs().trim(op, list, () => true), 2);
+  assert.deepEqual([...list.longabilities].map((r) => r.title), ['B', 'A']); // the longest on paper goes first
+  assert.equal(list.longabilities[1].description, story(300) + 'A'.repeat(200)); // and goes whole
+  assert.equal(list.longuniqueactions.length, 0); // 40 letters: hardly longer than "See Below"
+  // The data marks story text in this one way, and the measured copy leaves it out
+  const data = read('data/kt21.js');
+  assert.equal(data.split('noprint').length - 1, [...data.matchAll(/<(i|em) class=\\"noprint\\">/g)].length);
+  assert.ok(data.includes('noprint'));
+  assert.ok(read('js/app.js').includes("card.querySelectorAll('.noprint').forEach(function(e) { e.remove(); });"));
+});
+
 test('the page measures before it prints, and each back can be found', () => {
   assert.equal(read('printcards.html').split('opcard" data-back="{{ operative.rosteropid }}"').length, 2);
   const boot = read('js/offline-boot.js');

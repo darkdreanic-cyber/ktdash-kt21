@@ -645,7 +645,7 @@
 				<!-- Long Abilities -->
 				<div ng-if="myRoster.longabilities && myRoster.longabilities.length > 0">
 					<h2>Abilities</h2>
-					<div ng-repeat="ab in myRoster.longabilities" class="line-top-light pt-1">
+					<div ng-repeat="ab in myRoster.longabilities" class="line-top-light pt-1" ng-class="{nopagebreak: drawingOf(ab)}">
 						<h6 class="d-inline">{{ ab.title }}:</h6>
 						<span ng-bind-html="ab.description"></span>
 						<div class="kt-drawing" ng-if="drawingOf(ab)" ng-bind-html="drawingOf(ab)"></div>
