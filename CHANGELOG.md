@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, ninety-seventh release:** On Maps and About & Help the sections now open from the three lines at the top right on every device, in the same kind of list as in the app. A tap beside the list, on the three lines again or Escape closes it, and a trembling second tap leaves your tokens and your running Kill Team 2021 game alone.
 - **29 December 2026, ninety-sixth release:** Painting now has a row "Carry on" at its top: one tap opens the painting guide you read last, on a phone at the part you had reached. It appears once you have opened a guide, and the place stays on your own device.
 - **28 December 2026, ninety-fifth release:** Nothing changes for visitors. A new check for our own use taps the plus of a list three times and says when a tap is lost, when the list moves under the finger, or when it could not reach the rows.
 - **28 December 2026, ninety-fourth release:** Settings of Kill Team 2018 and 2024 has a new entry, Table Size: Normal, Large, Extra Large, or Same as Device, which is meant to follow the text size set on an iPhone or iPad. It starts at Normal, so nothing changes until you choose; the older Kill Team 2021 pages keep their size.
