@@ -183,10 +183,10 @@ th, td {
 }
 
 @media print {
+	/* No size: the printer's own paper counts. With US Letter named here, a card came out 2.4 per cent small on A4 */
 	@page {
-    size: 8.5in 11in;
 		margin: .5in;
-  }
+	}
 	/* Print keeps the orange it has always had: the screen's is lighter, too light on white paper */
 	:root {
 		--bs-body-font-size: 24px;
