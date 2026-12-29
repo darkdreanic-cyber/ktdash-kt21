@@ -65,6 +65,19 @@ test('KT18 models, saves: the number of the calculator is the one the rule gives
   assert.deepEqual(invulnerableSave(archon.abilities.map((a) => a.text)), { save: 2, fightOnly: false, once: true });
 });
 
+test('KT18 models, Psychic Hood: every Librarian has it once, in the same words', () => {
+  const librarians = (pack.teams as Kt18Team[]).flatMap((t) => t.operatives.filter((o) => /Librarian/.test(o.name) || o.name === 'Torrvald Orksbane').map((o) => `${t.id}: ${o.name}`));
+  assert.deepEqual(librarians.sort(), [
+    'adeptus-astartes: Librarian in Phobos Armour', 'adeptus-astartes: Librarian in Terminator Armour', 'adeptus-astartes: Primaris Librarian', 'adeptus-astartes: Torrvald Orksbane',
+    'deathwatch: Librarian in Phobos Armour', 'deathwatch: Librarian in Terminator Armour', 'deathwatch: Primaris Librarian', 'grey-knights: Librarian',
+  ]);
+  const text = model('grey-knights', 'Librarian').op.abilities.find((a) => a.name === 'Psychic Hood')!.text;
+  for (const l of librarians) {
+    const [team, name] = l.split(': ');
+    assert.deepEqual(model(team, name).op.abilities.filter((a) => a.name === 'Psychic Hood').map((a) => a.text), [text], l);
+  }
+});
+
 test('KT18 models, always carried: a new model and a saved one, with or without the old tick, cost the same', () => {
   const { team, op } = model('adeptus-astartes', 'Bladeguard Veteran');
   const guns = op.weapons.filter((w) => w.isDefault).map((w) => w.id);

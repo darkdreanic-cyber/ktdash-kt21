@@ -47,6 +47,9 @@ test('the Inv field of the calculator never stands at 1', () => {
   assert.match(source, /setInv\(invStep\(inv, v\)\)/);
   assert.match(source, /setSvPlus\(saveBonus\(texts\)\)/);
   assert.match(source, /kt18Attack\(\{[^}]*saveBonus: svPlus/);
+  // Sv set by hand: the bonus of the chosen target no longer counts, and its line is gone
+  assert.match(source, /label="Sv"[^\n]+onChange=\{\(v\) => \{ setSv\(v\); setSvPlus\(0\); \}\}/);
+  assert.match(source, /\{svPlus > 0 && <p [^\n]+Its shield adds \{svPlus\} to its normal saves, not to the invulnerable save\. The odds count it\.<\/p>\}/);
 });
 
 test('what a chosen weapon rolls with', () => {
