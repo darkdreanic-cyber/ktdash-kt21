@@ -12,7 +12,7 @@ import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { level } from './pages.mjs';
 import { readPort, serve } from './serve.mjs';
 
-export const NOT_MEASURED = 'how a page is drawn (colours, places, letters, a changed style file), stored data, the offline copy, anything behind a tap no script made, and which of several like places got which change (read `places`), pictures drawn by ::before and ::after and inside svg, spaces and line ends in the HTML, and every page and window size the plan does not name';
+export const NOT_MEASURED = 'how a page is drawn (colours, places, letters, a changed style file), stored data, the offline copy, anything behind a tap no script made, and which of several like places got which change (read `places`), pictures drawn by ::before and ::after and inside svg, spaces and line ends in the HTML, every page and window size the plan does not name, errors while the storage is filled or on a page that a script leaves again, whether a picture is hidden by `visibility` or `opacity` only (it counts as shown), and an own photo beyond its size';
 /** What the app says for a team, a faction or data it does not have (`NotFound` and `NotLoaded` in its Factions screen). */
 const NOT_THERE = /(Kill team|Faction) not found\. Show all factions|The kill team data could not be loaded|No kill teams for this edition yet/i;
 /** An address without its server and without what stands after the #, which the app may add to by itself. */
@@ -247,9 +247,10 @@ export function judge(look, plan, older, newer) {
   for (const what of new Set([...plan.pairs.map((p) => p.from)])) {
     const may = plan.stays.filter((s) => s.what === what && s.on.has(look.name)).reduce((n, s) => n + s.times, 0);
     const n = left.html.get(what) ?? 0;
-    const shown = (left.text.get(what) ?? 0) + (left.fields.get(what) ?? 0) + (left.drawn.get(what) ?? 0);
+    // Each kind by itself: what may stay in the HTML once can be shown once, among the words or among the pictures
+    const shown = Math.max(...['text', 'fields', 'drawn'].map((k) => left[k].get(what) ?? 0));
     if (n !== may) wrong.push({ kind: 'still', what, times: n, mayStay: may, beside: stood.html.filter((s) => s.what === what).slice(0, 5).map((s) => wordsAfter(y.html, s.at)) });
-    else if (!may && shown) wrong.push({ kind: 'still', what, times: shown, mayStay: 0, beside: ['not in the HTML: a style sheet or a script shows it'] });
+    else if (shown > may) wrong.push({ kind: 'still', what, times: shown, mayStay: may, beside: [`shown more often than it is in the HTML (${n}): a style sheet or a script shows it`] });
   }
   const done = plan.pairs.map((p) => ({ html: html.changed.filter((c) => c.pair === p).length, shown: [...text.changed, ...fields.changed, ...drawn.changed].filter((c) => c.pair === p).length }));
   plan.pairs.forEach((p, i) => { if (p.on !== 'anywhere' && p.on.has(look.name) && !done[i].html && !done[i].shown) wrong.push({ kind: 'missing', from: p.from, to: p.to, why: x.html.includes(p.from) || lines(x).includes(p.from) ? 'the older build has it, the newer one did not change it' : 'the older build does not have it here' }); });

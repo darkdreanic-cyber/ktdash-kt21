@@ -93,6 +93,13 @@ export const CASES = [
     for (const v of [x, y]) v.drawn.push({ path: OLD, box: '9x9', bytes: 'o' });
     assert.deepEqual([kinds(look(plan(), x, y)), look(plan(), x, y).wrong[0].times], [['still'], 1]);
   }],
+  ['a replaced picture that may stay in the HTML, and that the style sheet shows once more, is left over', () => {
+    const p = plan({ stays: [{ what: OLD, on: ['team.html'], times: 1 }] });
+    const [x, y] = [side(page(card(OLD, 'Map'), card(OLD, 'Leader'))), side(page(card(OLD, 'Map'), card(NEW, 'Leader')))];
+    assert.equal(look(p, x, y).verdict, 'changed as expected');
+    for (const v of [x, y]) v.drawn.push({ path: OLD, box: '9x9', bytes: 'o' });
+    assert.deepEqual([kinds(look(p, x, y)), look(p, x, y).wrong[0].times, look(p, x, y).wrong[0].mayStay], [['still'], 2, 1]);
+  }],
   ['the own photo of a visitor that is lost, or shows a site picture instead, is unexpected', () => {
     const [x, y] = [side(A), side(B)];
     x.drawn.push({ path: 'own photo 300x200', box: '9x9', bytes: '' });
