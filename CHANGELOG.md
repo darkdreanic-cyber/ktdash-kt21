@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **30 December 2026, hundred-and-sixteenth release:** Nothing to see: the operative's card was tidied behind the scenes, on the screen and on paper it looks and works as before.
 - **29 December 2026, hundred-and-fifteenth release:** On phones, and on smaller iPads held sideways, the maps are as large again as before the tools became finger-sized. On low screens the end of the grey help text now waits just below the edge: swipe up on the title to read it.
 - **29 December 2026, hundred-and-fourteenth release:** After a tap in the menu behind the three lines on Maps or About & Help, an accidental second tap on the same spot no longer presses something on the page that opens, such as Turn plus in a running game. On a phone, a second tap after the map list closes no longer removes or places a token.
 - **29 December 2026, hundred-and-thirteenth release:** Text is easier to read: shorter lines on Settings and in the notes of the Rules pages, more room between the lines of a painting guide, and fuller letters on About & Help.
