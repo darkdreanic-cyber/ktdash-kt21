@@ -55,3 +55,14 @@ test('KT18 saved rosters: a cloak that was not ticked is paid now, and may put a
   const eliminators = open(saved('adeptus-astartes', 53, [[sergeant, 'Leader'], [eliminator, undefined, [CLOAK]], [eliminator]]));
   assert.deepEqual([eliminators.points, eliminators.lines], [54, ['error: 54 points is over the 53 point limit.']]);
 });
+
+// part c
+test('KT18 saved rosters: a specialism that is no longer allowed stays, with a yellow line', () => {
+  const orks = team('orks');
+  const id = (n: string) => orks.operatives.find((o) => o.name === n)!.id;
+  assert.deepEqual(open(saved('orks', 100, [[id('Ork Boy'), 'Leader'], [id('Ammo Runt'), 'Medic']])).lines, ["warn: Ork Boy can't normally be the Leader.", "warn: Ammo Runt can't normally take Medic."]);
+  const stars = team('elucidian-starstriders');
+  const vhane = stars.operatives.find((o) => o.name === 'Elucia Vhane')!;
+  assert.ok(!kt18Choices(vhane).includes('Leader'));
+  assert.deepEqual(open(saved(stars.id, 100, [[vhane.id, 'Leader']])).lines, ['warn: Commanders are normally used in Commanders games (200 points).', "warn: Elucia Vhane can't normally be the Leader."]);
+});

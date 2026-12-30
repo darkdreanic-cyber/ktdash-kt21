@@ -92,10 +92,21 @@ export function isCommander(t: Kt18Operative | undefined): boolean {
   return t.keywords.some((k) => k.toUpperCase() === 'COMMANDER') || (!!t.specialisms?.length && t.specialisms.every((s) => COMMANDER_SPECIALISMS.includes(s)));
 }
 
-/** What a model can be: its specialisms, and Leader, which the catalogue leaves out. */
+/** What a model can be: its specialisms, and Leader, which the catalogue leaves out, unless its datasheet does too. */
 export function kt18Choices(t: Kt18Operative): string[] {
-  const own = t.specialisms?.length ? t.specialisms : KT18_SPECIALISMS;
-  return isCommander(t) || own.includes('Leader') ? own : ['Leader', ...own];
+  const own = t.specialisms ?? KT18_SPECIALISMS;
+  return isCommander(t) || !own.length || t.isLeader === false || own.includes('Leader') ? own : ['Leader', ...own];
+}
+
+/** The Specialism box: None, what the model can be, and what a saved roster gave it before its datasheet was put right, so that it can be seen and taken away. */
+export function kt18Offered(t: Kt18Operative, stored?: string): { value: string; label: string }[] {
+  const own = kt18Choices(t);
+  return [{ value: '', label: 'None' }, ...own.map((s) => ({ value: s, label: s })), ...(stored && !own.includes(stored) ? [{ value: stored, label: `${stored} (not on its datasheet)` }] : [])];
+}
+
+/** Commanders, and models with Specialist Retainer, take none of the four specialist places. */
+function takesNoPlace(t: Kt18Operative | undefined): boolean {
+  return isCommander(t) || !!t?.abilities.some((a) => a.name === 'Specialist Retainer');
 }
 
 export type BrokenCheck = { kind: 'auto' | 'test' | 'none'; target?: number; affected: number; total: number };
@@ -161,7 +172,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
       { key: 'models', label: 'Models', value: roster.operatives.length, limit: KT18_MAX_MODELS },
       {
         key: 'specialists', label: 'Specialists',
-        value: roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId))).length,
+        value: roster.operatives.filter((o) => o.specialism && !takesNoPlace(typeOf(team, o.typeId))).length,
         limit: KT18_SPECIALISTS,
       },
     ];
@@ -175,8 +186,8 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     const leaders = roster.operatives.filter((o) => o.specialism === 'Leader');
     if (leaders.length === 0) issues.push({ level: 'error', code: 'leader', message: 'Pick one model as the Leader.' });
     if (leaders.length > 1) issues.push({ level: 'error', code: 'leader', message: 'Only one Leader is allowed.' });
-    const specs = roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId)));
-    if (specs.length > KT18_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
+    const specs = roster.operatives.filter((o) => o.specialism); // Commanders and retainers too: only the count of four leaves them out
+    if (specs.filter((o) => !takesNoPlace(typeOf(team, o.typeId))).length > KT18_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
     const seen = new Map<string, number>();
     for (const o of specs) seen.set(o.specialism!, (seen.get(o.specialism!) ?? 0) + 1);
     for (const [s, n] of seen) if (n > 1) issues.push({ level: 'error', code: 'specialism-dup', message: `${s} is taken ${n} times; each specialism once.` });
@@ -191,7 +202,8 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (commanders.length > 0 && limit < 200) issues.push({ level: 'warn', code: 'commander', message: 'Commanders are normally used in Commanders games (200 points).' });
     for (const o of roster.operatives) {
       const t = typeOf(team, o.typeId);
-      if (o.specialism && o.specialism !== 'Leader' && t?.specialisms?.length && !t.specialisms.includes(o.specialism))
+      if (o.specialism === 'Leader' && t && !kt18Choices(t).includes('Leader')) issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally be the Leader.` });
+      if (o.specialism && o.specialism !== 'Leader' && t?.specialisms && !t.specialisms.includes(o.specialism))
         issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally take ${o.specialism}.` });
     }
     return issues;
