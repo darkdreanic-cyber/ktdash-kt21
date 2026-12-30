@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **30 December 2026, hundred-and-twenty-sixth release:** Nothing changes for visitors: only the tools that check a release before it goes out were improved.
 - **30 December 2026, hundred-and-twenty-fifth release:** In a Kill Team 2018 or 2024 game an operative's card is shorter and easier to tap: larger buttons for Wounds, damage and the order, with room between them, and nothing leaves the screen with large letters. The picture on the card is smaller; a tap on it still opens it large.
 - **30 December 2026, hundred-and-twenty-fourth release:** The app says in each edition's own words what a roster is, Kill Team 2018 says models outside a game, and a ready-made team says it is a complete team, ready to play. Switches read On and Off, and the Dice Calculator says in plain words what it does.
 - **30 December 2026, hundred-and-twenty-third release:** Kill Team 2018: the twelve named Commanders with a level card of their own now cost what the card says at levels 2 to 4, so a roster with one can cost more than before; nothing is taken out and it can still be played. A roster says so when a level is ticked without the ones below it. Seven names are spelt as printed (Ghyrson Starn, Balphamus Vaulk, the three Berzerkers, Heavy Weapon Platform, Voidmaster Nitsch).
