@@ -3,7 +3,7 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [--max-edge <number>]     only these groups; without a name all of them
+//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [--max-edge <number>]     only these groups; without a name all of them
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,6 +13,8 @@ import { parseArgs, promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
+import { CASES } from './changes-cases.mjs';
+import { changesExit, compareChanges, readPlan } from './changes.mjs';
 import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
 import { PAGE_PROCESSES } from './lanes.mjs';
@@ -304,15 +306,16 @@ async function plainTools(folder, at) {
     await refuses(() => command('no-such-tool'), /^no-such-tool\.mjs gave no answer \(exit code 1\): .*Cannot find module/s);
     const names = readdirSync(HERE).filter((f) => f.endsWith('.mjs') && f !== 'selftest.mjs').map((f) => f.slice(0, -4));
     const [asked, others] = [names.filter((n) => limitArgs(n, { processes: 7 }).length), names.filter((n) => !limitArgs(n, { processes: 7 }).length)];
-    for (const n of ['edge', 'pages', 'phone', 'store', 'taps', 'targets', 'update']) assert(asked.includes(n), `${n} starts a browser and gets no limit`);
-    for (const n of ['common', 'env', 'main-copy', 'picture', 'serve', 'stop']) assert(others.includes(n), `${n} starts no browser and gets a limit`);
+    for (const n of ['changes', 'edge', 'pages', 'phone', 'store', 'taps', 'targets', 'update']) assert(asked.includes(n), `${n} starts a browser and gets no limit`);
+    for (const n of ['changes-cases', 'common', 'env', 'main-copy', 'picture', 'serve', 'stop']) assert(others.includes(n), `${n} starts no browser and gets a limit`);
     // So that a new tool is not forgotten: whatever starts a browser takes the limit
     for (const n of names) assert.equal(asked.includes(n), /\bstartEdge\b/.test(readFileSync(tool(n), 'utf8')), `${n}.mjs starts a browser without ...LIMIT_OPTIONS, or takes them and starts none`);
     assert.deepEqual([limitArgs('pages', { processes: 100 }), limitArgs('pages', {}), limitArgs('stop', { processes: 100 })], [['--max-edge', '100'], [], []]);
     // The option is read by each of them: with a word in place of the number none gets as far as a browser
     const site = build(`${at}/limits`);
     const page = ['--at', 'index.html', '--size', '390x844'];
-    const calls = { edge: ['http://127.0.0.1:1/'], pages: [site, site, ...page], store: ['dump', 'http://127.0.0.1:1/', '--out', `${at}/limits.json`], taps: ['http://127.0.0.1:1/', '--rows', 'p', '--plus', 'b', '--count', 'i'], phone: [site, site, '--port', '5820'], targets: [site, ...page], update: [site, site, '--at', 'index.html', '--port', '5820'] };
+    writeFileSync(`${at}/limits-plan.json`, JSON.stringify({ groups: [{ sizes: ['390x844'], looks: ['index.html'] }], texts: [{ from: 'Seven', to: 'Eight', on: ['index.html'] }] }));
+    const calls = { changes: [site, site, '--plan', `${at}/limits-plan.json`, '--port', '5820'], edge: ['http://127.0.0.1:1/'], pages: [site, site, ...page], store: ['dump', 'http://127.0.0.1:1/', '--out', `${at}/limits.json`], taps: ['http://127.0.0.1:1/', '--rows', 'p', '--plus', 'b', '--count', 'i'], phone: [site, site, '--port', '5820'], targets: [site, ...page], update: [site, site, '--at', 'index.html', '--port', '5820'] };
     for (const [name, args] of Object.entries(calls)) {
       const r = await commandWith({ processes: 'many' })(name, ...args, '--scratch', folder);
       assert.deepEqual([r.code, r.answer.error], [2, '"processes: NaN" is not a limit'], name);
@@ -2160,6 +2163,138 @@ async function taps(folder, at) {
   } finally { await close(); await server.close(); }
 }
 
+/* ---- changes.mjs ---- */
+
+// A small site: a team page, a page whose roster comes out of storage under a random id, and pictures drawn by script
+const teamPage = (one, two, more = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Team</title><link rel="icon" href="data:,"></head><body><h1>Team</h1><div><img src="${one}" width="40" height="40" alt=""><b>Leader</b></div><div><img src="${two}" width="40" height="40" alt=""><b>Gunner</b></div>${more}</body></html>`;
+const picture = (colour) => `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="${colour}"/></svg>`;
+const ROSTER = (file) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Roster</title><link rel="icon" href="data:,"></head><body><h1>Rosters</h1><div id="list"></div><script>
+setTimeout(() => { const id = localStorage.getItem('roster'); if (id) list.innerHTML = '<a href="roster.html#' + id + '">My Kasrkin</a><img src="${file}" width="40" height="40" alt="">'; }, 700);
+</script></body></html>`;
+
+async function changes(folder, at) {
+  for (const [name, act] of CASES) await check(`changes.mjs: ${name}`, act);
+  const [OLD, NEW, KEPT] = ['img/old.svg', 'img/new.svg', 'img/kept.svg'];
+  const site = (name, files) => {
+    const place = `${at}/changes/${name}`;
+    const all = { 'team.html': teamPage(OLD, KEPT), 'same.html': teamPage(KEPT, KEPT), 'roster.html': ROSTER(OLD), 'img/old.svg': picture('#336699'), 'img/new.svg': picture('#993333'), 'img/kept.svg': picture('#339933'), ...files };
+    for (const [f, text] of Object.entries(all)) { mkdirSync(join(place, f, '..'), { recursive: true }); writeFileSync(join(place, f), text); }
+    return place;
+  };
+  const FILL = "localStorage.setItem('roster', 'roster_' + crypto.randomUUID())";
+  const raw = () => ({
+    groups: [{ sizes: ['390x844'], looks: ['team.html', { at: 'same.html', shows: 'Gunner' }] }, { sizes: ['390x844'], fill: { at: 'same.html', script: FILL }, looks: [{ name: 'my roster', at: 'roster.html', shows: 'My Kasrkin' }] }],
+    pictures: [{ from: OLD, to: NEW, on: ['team.html', 'my roster'] }],
+  });
+  const good = { 'team.html': teamPage(NEW, KEPT), 'roster.html': ROSTER(NEW) };
+  const older = site('older', {});
+  let browser;
+  let open = false;
+  const close = async () => { if (open) { open = false; await browser.close(); } };
+  const run = (newer, change = () => {}) => { const p = raw(); change(p); return compareChanges({ a: older, b: newer, plan: readPlan(p), browser, scratch: folder, port: 5860, out: 'selftest-changes' }); };
+  const told = (r) => [changesExit(r), r.wrong.map((w) => `${w.look}: ${w.kind === 'unexpected' ? w.what : w.kind}`).sort(), r.errors.length];
+  try {
+    browser = await startEdge({ scratch: folder });
+    open = true;
+    await check('changes.mjs in the browser: the expected change on two pages, one of them behind a roster with a random id, and nothing on the third', async () => {
+      const r = await run(site('good', good));
+      assert.deepEqual([told(r), r.looks, r.changes[0].looks, r.changes[0].shown], [[0, [], 0], { planned: 3, taken: 3, changed: 2, same: 1 }, 2, 2]);
+    });
+    // Each: what is planted, the files, the wrongs it must name
+    const plants = [
+      ['nothing at all', {}, ['my roster: missing', 'my roster: still', 'team.html: missing', 'team.html: still']],
+      ['an old picture back on a second card', { ...good, 'team.html': teamPage(NEW, KEPT, `<img src="${OLD}" width="40" height="40" alt="">`) }, ['team.html: html', 'team.html: pictures shown', 'team.html: still']],
+      ['a card that changed and should not', { ...good, 'team.html': teamPage(NEW, NEW) }, ['team.html: html', 'team.html: pictures shown']],
+      ['other bytes under the same name', { ...good, 'img/kept.svg': picture('#339934') }, ['same.html: picture with the same name and other bytes', 'same.html: picture with the same name and other bytes', 'team.html: picture with the same name and other bytes']],
+      ['a console error', { ...good, 'same.html': teamPage(KEPT, KEPT).replace('</body>', '<script>console.error("oh")</script></body>') }, ['same.html: console error', 'same.html: html']],
+    ];
+    for (const [what, files, expected] of plants) await check(`changes.mjs in the browser names ${what}`, async () => assert.deepEqual(told(await run(site('planted', files))), [1, expected, 0]));
+    await check('changes.mjs in the browser: a new picture that is not on the server is named', async () => {
+      const place = site('gone', good);
+      rmSync(`${place}/img/new.svg`);
+      const r = await run(place);
+      assert.equal(changesExit(r), 1);
+      assert(r.wrong.some((w) => w.what === 'picture that did not load'), JSON.stringify(told(r)));
+    });
+    // Edge asks for a lazy picture only when it comes near the window: without `scrollThrough` it never loads: the new picture is named as one that did not load (1)
+    await check('changes.mjs in the browser: a lazy picture at the end of a page 12,000 points high is loaded and compared', async () => {
+      const tall = (file) => teamPage(KEPT, KEPT, `<div style="height:12000px"></div><img src="${file}" loading="lazy" width="40" height="40" alt="">`);
+      const base = site('tall-older', { 'team.html': tall(OLD) });
+      const p = raw();
+      p.groups = [{ sizes: ['390x844'], looks: ['team.html'] }];
+      p.pictures[0].on = ['team.html'];
+      const r = await compareChanges({ a: base, b: site('tall-newer', { 'team.html': tall(NEW) }), plan: readPlan(p), browser, scratch: folder, port: 5860, out: 'selftest-changes' });
+      assert.deepEqual([told(r), r.errors, r.changes[0].shown], [[0, [], 0], [], 1]);
+    });
+    await check('changes.mjs in the browser: a replaced picture that a style file still shows as a ground is named, also where the HTML may keep it once', async () => {
+      const page = (first) => teamPage(first, OLD, '<link rel="stylesheet" href="look.css"><p id="g">Ground</p>');
+      const ground = (file) => `#g { height: 30px; background-image: url("${file}") }`;
+      const base = site('ground-older', { 'team.html': page(OLD), 'look.css': ground(OLD) });
+      const p = raw();
+      p.groups = [{ sizes: ['390x844'], looks: ['team.html'] }];
+      p.pictures[0].on = ['team.html'];
+      p.stays = [{ what: OLD, on: ['team.html'], times: 1 }];
+      const go = (file) => compareChanges({ a: base, b: site('ground-newer', { 'team.html': page(NEW), 'look.css': ground(file) }), plan: readPlan(p), browser, scratch: folder, port: 5860, out: 'selftest-changes' });
+      const good = await go(NEW);
+      assert.deepEqual([told(good), good.changes[0].html, good.changes[0].shown], [[0, [], 0], 1, 2]);
+      const left = await go(OLD);
+      assert.deepEqual([told(left), left.wrong[0].times, left.wrong[0].mayStay], [[1, ['team.html: still'], 0], 2, 1]);
+    });
+    await check('changes.mjs in the browser: what a text box, a tick box and a list hold is compared, each by itself', async () => {
+      const page = (file) => teamPage(file, KEPT, '<input id="t"><input type="checkbox" id="c"><select id="s"><option>One</option><option>Two</option></select><script src="n.js"></script>');
+      const holds = (words, tick, choice) => `document.querySelector('#t').value = '${words}'; document.querySelector('#c').checked = ${tick}; document.querySelector('#s').selectedIndex = ${choice};`;
+      const base = site('fields-older', { 'team.html': page(OLD), 'n.js': holds('Kasrkin', false, 0) });
+      const p = raw();
+      p.groups = [{ sizes: ['390x844'], looks: ['team.html'] }];
+      p.pictures[0].on = ['team.html'];
+      for (const [what, code, ...now] of [['the same', 0, 'Kasrkin', false, 0], ['text', 1, 'Kommandos', false, 0], ['tick', 1, 'Kasrkin', true, 0], ['list', 1, 'Kasrkin', false, 1]]) {
+        const r = await compareChanges({ a: base, b: site('fields-newer', { 'team.html': page(NEW), 'n.js': holds(...now) }), plan: readPlan(p), browser, scratch: folder, port: 5860, out: 'selftest-changes' });
+        assert.deepEqual([changesExit(r), [...new Set(r.wrong.map((w) => w.what))], r.errors], [code, code ? ['what a field holds'] : [], []], what);
+      }
+    });
+    await check('changes.mjs in the browser: a roster that is not there, or a fill that fails, is not looked at', async () => {
+      const newer = site('good', good);
+      const empty = await run(newer, (p) => { p.groups[1].fill.script = '1'; });
+      assert.deepEqual([changesExit(empty), empty.looks.taken, /never showed "My Kasrkin"/.test(empty.errors[0].error)], [2, 2, true]);
+      const failed = await run(newer, (p) => { p.groups[1].fill.script = "(() => { throw new Error('no room') })()"; });
+      assert.deepEqual([changesExit(failed), failed.looks.taken, /could not be filled.*no room/.test(failed.errors[0].error)], [2, 2, true]);
+    });
+    await check('changes.mjs in the browser: a page that is wrong every time is wrong, one that is wrong on the first look only is not looked at', async () => {
+      // The same HTML on both builds; what the page says comes from a script file
+      const page = (one) => teamPage(one, KEPT, '<p id="n"></p><script src="n.js"></script>');
+      const says = (words) => `document.querySelector('#n').textContent = ${words}`;
+      const base = site('older-says', { 'team.html': page(OLD), 'n.js': says("'Calm'") });
+      const p = raw();
+      p.groups = [{ sizes: ['390x844'], looks: ['team.html'] }];
+      p.pictures[0].on = ['team.html'];
+      const code = async (name, words) => changesExit(await compareChanges({ a: base, b: site(name, { 'team.html': page(NEW), 'n.js': says(words) }), plan: readPlan(p), browser, scratch: folder, port: 5860, out: 'selftest-changes' }));
+      assert.equal(await code('calm', "'Calm'"), 0);
+      assert.equal(await code('chance', 'String(Math.random())'), 1);
+      // Chance on both builds is no change of the newer one
+      writeFileSync(join(base, 'n.js'), says('String(Math.random())'));
+      assert.equal(await code('both', 'String(Math.random())'), 2);
+      writeFileSync(join(base, 'n.js'), says("'Calm'"));
+      assert.equal(await code('once', "localStorage.getItem('seen') ? 'Calm' : (localStorage.setItem('seen', 1), 'First')"), 2);
+    });
+    // The command starts a browser of its own, and the other row holds the second place
+    await close();
+    await check('changes.mjs as a command ends with 0, 1 and 2, and reads the scripts beside its plan', async () => {
+      const file = `${at}/changes/plan.json`;
+      const p = raw();
+      p.groups[1].fill.script = 'fill.js';
+      writeFileSync(`${at}/changes/fill.js`, FILL);
+      writeFileSync(file, JSON.stringify(p));
+      const go = (newer, plan = file) => command('changes', older, newer, '--plan', plan, '--out', 'selftest-changes', '--scratch', folder);
+      const ok = await go(site('good', good));
+      assert.deepEqual([ok.code, ok.answer.looks.taken, ok.answer.outside, ok.answer.browser.left], [0, 3, [], 0]);
+      assert.equal((await go(older)).code, 1, 'the older build twice: nothing changed');
+      writeFileSync(`${at}/changes/empty.json`, JSON.stringify({ ...p, groups: [] }));
+      const none = await go(site('good', good), `${at}/changes/empty.json`);
+      assert.deepEqual([none.code, /empty list/.test(none.answer.error)], [2, true]);
+    });
+  } finally { await close(); }
+}
+
 /* ---- The exit codes, which scripts go by ---- */
 
 async function commands(folder, at) {
@@ -2212,7 +2347,7 @@ async function commands(folder, at) {
 
 /* ---- All of it ---- */
 
-const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps };
+const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps, changes };
 
 await cli(import.meta, async (args) => {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' } } });
@@ -2238,7 +2373,7 @@ await cli(import.meta, async (args) => {
   const go = async (group) => { if (groups.includes(group)) await GROUPS[group](folder, at).catch((e) => check(`the group ${group} ran to its end`, () => { throw e; })); };
   await go('guard');
   // Then two rows side by side, each with one browser at a time ("tools" needs none)
-  await Promise.all([['tools'], ['pages', 'lanes', 'commands'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
+  await Promise.all([['tools'], ['pages', 'lanes', 'commands', 'changes'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
   await check('every process of the self-test is gone, and nothing of it is left on the list', async () => {
     // Its PowerShell, which looks at the processes, is still there while it looks
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));
