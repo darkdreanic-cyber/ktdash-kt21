@@ -90,13 +90,13 @@ export function RostersScreen({ edition }: { edition: Edition }) {
         My Rosters
       </TitleBar>
       <HomeScreenHint />
-      {!rosters ? <Loading>Loading Rosters...</Loading> : (
+      {!rosters ? <Loading>Loading Rosters…</Loading> : (
         <div className="p-2">
           {!rosters.length && <p className="mb-2">You have no roster yet. A roster is your saved team. Build one, or start from a ready-made one.</p>}
           <Button kind="primary" onClick={create} disabled={!teams.length}><Icon name="far plus-square" /> New Roster</Button>{' '}
           <Button onClick={importFile}><Icon name="file-import" /> Import Roster File</Button>
           {rosters.length > 0 && <BackupReminder />}
-          {!teams.length && (loading || syncing) && <p className="m-0 pt-2 greytext" role="status">Loading the kill teams...</p>}
+          {!teams.length && (loading || syncing) && <p className="m-0 pt-2 greytext" role="status">Loading the kill teams…</p>}
         </div>
       )}
       <div className="row p-0 m-0 kt-banner-row">
@@ -234,7 +234,7 @@ const ISSUE_ICONS: Record<Issue['level'], string> = { error: 'times-circle', war
 
 export function RosterScreen({ edition, id }: { edition: Edition; id: string }) {
   const roster = useLiveQuery(async () => (await db.rosters.get(id)) ?? null, [id]);
-  if (roster === undefined) return <Loading>Loading Roster...</Loading>;
+  if (roster === undefined) return <Loading>Loading Roster…</Loading>;
   if (roster) return <RosterView roster={roster} />;
   return (
     <>
@@ -254,7 +254,7 @@ function RosterView({ roster }: { roster: Roster }) {
   const [editing, setEditing] = useState<string | null>(null);
   const settings = useSettings(edition);
   useTitle(roster.name);
-  if (loading || (!team && syncing)) return <Loading>Loading Roster...</Loading>;
+  if (loading || (!team && syncing)) return <Loading>Loading Roster…</Loading>;
   if (!team) {
     return (
       <>

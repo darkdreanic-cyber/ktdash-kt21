@@ -2396,6 +2396,42 @@ button.kt-score-open {
 	}
 }
 
+/* Text to read, in lines of about 75 letters (WP-133). On the screen only: paper keeps its lines. After the blocks of the Rules pages and
+   of the painting guide, whose rules it beats by its place */
+@media screen {
+	.kt-prose, .kt-credits {
+		max-width: 30rem;
+	}
+	.rsection-body > :is(.rintro, .rnote) {
+		max-width: 28rem;
+	}
+	/* Oswald has no slanted letters, the browser only tilts them */
+	.rintro, .rnote, .ritd-note, .rflow-help, .kt-rgrid caption {
+		font-style: normal;
+	}
+	.kt-guide li, .kt-steps .kt-step {
+		line-height: 1.45;
+	}
+	/* Sizes given elsewhere in parts of the letters around them (css/rules.css, css/offline.css, and above), here on the named steps */
+	.rtoc-link, .rflow-help, .rflow-path, .kt-rgrid table {
+		font-size: var(--type-label);
+	}
+	.rdistances, .rflow-q {
+		font-size: var(--type-figure);
+	}
+	#rule-engagement-range {
+		font-size: var(--type-body);
+	}
+}
+/* The long credits on Settings: at most two columns, and none in a low window, where one would read down and then up again */
+@media screen and (min-height: 600px) {
+	.kt-credits {
+		max-width: none;
+		columns: 2 19rem;
+		column-gap: 2rem;
+	}
+}
+
 /* The row "Carry on" at the top of Painting: name and part of the guide read last. Its pressed look is with the others, at the end of this file */
 @media screen {
 	.kt-carry {

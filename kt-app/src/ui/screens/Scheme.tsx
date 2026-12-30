@@ -19,7 +19,7 @@ import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Pain
 
 export function SchemeScreen({ edition, id, guide }: { edition: Edition; id: string; guide: boolean }) {
   const scheme = useLiveQuery(async () => (await db.schemes.get(id)) ?? null, [id]);
-  if (scheme === undefined) return <Loading>Loading Scheme...</Loading>;
+  if (scheme === undefined) return <Loading>Loading Scheme…</Loading>;
   if (scheme) return <SchemeView scheme={scheme} edition={edition} guide={guide} />;
   return (
     <>
@@ -203,7 +203,7 @@ function ZoneCard(props: {
         </div>
         {notesOpen && (
           <div className="pt-1">
-            <DraftTextarea label={`Recipe notes for ${z.name}`} rows={4} value={z.notes} onChange={props.onNotes} placeholder="Thinning, paint mixes, brush or airbrush tips, order of work..." />
+            <DraftTextarea label={`Recipe notes for ${z.name}`} rows={4} value={z.notes} onChange={props.onNotes} placeholder="Thinning, paint mixes, brush or airbrush tips, order of work…" />
           </div>
         )}
       </div>

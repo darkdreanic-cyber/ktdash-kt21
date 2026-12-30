@@ -77,7 +77,7 @@ function Words() {
     <div className="kt-wordspage">
       <h4 className="m-0">Painting Words</h4>
       <p className="m-0 pb-1">What the words of a painting recipe mean. Tap an underlined word, here or in a recipe, to read its meaning.</p>
-      <TextInput type="search" label="Search painting words" hideLabel placeholder="Search: wash, primer, flock..." value={query} onChange={setQuery} />
+      <TextInput type="search" label="Search painting words" hideLabel placeholder="Search: wash, primer, flock…" value={query} onChange={setQuery} />
       {query.trim() ? <Meanings rows={found} /> : (
         <>
           <Meanings rows={GLOSSARY.filter(isEveryday)} />
@@ -490,7 +490,7 @@ function MySchemes({ edition }: { edition: Edition }) {
       notify(`Couldn't import: ${(e as Error).message}`, true);
     }
   };
-  if (!schemes) return <Loading>Loading Schemes...</Loading>;
+  if (!schemes) return <Loading>Loading Schemes…</Loading>;
   // Each box offers what the ones before it leave, so no choice leads to an empty list
   const factions = [...new Map(schemes.filter((s) => s.factionId).map((s) => [s.factionId!, factionOf(s.factionId)?.name ?? s.factionId!]))].sort((a, b) => a[1].localeCompare(b[1]));
   const factionId = factions.some(([id]) => id === faction) ? faction : '';

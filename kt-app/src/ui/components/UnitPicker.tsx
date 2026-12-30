@@ -85,7 +85,7 @@ export function UnitPicker(props: { teams: Teams; unit: Unit; who: string; choic
     value: teamKey(packId, team.id), label: team.name,
     group: teams.packs.find((p) => p.id === packId)?.factions.find((f) => f.id === team.factionId)?.name ?? 'Other',
   }));
-  const none = teams.loading ? 'Loading...' : options.length ? '(set by hand)' : 'No kill teams loaded';
+  const none = teams.loading ? 'Loading…' : options.length ? '(set by hand)' : 'No kill teams loaded';
   return (
     <div className="d-flex gap-2 mb-2">
       {unit.team && (
