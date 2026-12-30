@@ -1,5 +1,6 @@
 import type { AnyKillTeam, AnyOperative, Edition, Roster, RosterOperative, Weapon } from '../core/types.ts';
 import { ruleset } from './index.ts';
+import { kt18Readable } from './kt18/index.ts';
 import { figureWords } from './words.ts';
 
 type Kind = 'ranged' | 'melee';
@@ -22,6 +23,8 @@ export function takeable(edition: Edition, team: AnyKillTeam): AnyOperative[] {
 /** What to sort out in a roster before playing with it, in a few words each. */
 export function notReady(roster: Roster, team: AnyKillTeam): string[] {
   if (!roster.operatives.length) return [`It has no ${figureWords(roster.edition).ops} yet.`];
+  // Its points leave a damaged model out, so that the roster page opens; before a game and for "complete team" that must not pass unsaid
+  if (roster.edition === 'kt18' && !roster.operatives.every(kt18Readable)) throw new Error('damaged model');
   const unarmed = roster.operatives.flatMap((ro) => {
     const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
     return type && openWeaponKinds(roster.edition, team, type, ro).length ? [ro.name || type.name] : [];
