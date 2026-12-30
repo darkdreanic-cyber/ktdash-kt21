@@ -1969,6 +1969,10 @@ async function targets(folder, at) {
   const STRIP = '#x #strip { display: flex; overflow-x: auto; height: auto } #x #strip > div { flex: none; width: 100%; height: auto }';
   const strip = (columns) => `<div id="strip">${columns.map((c) => `<div>${c}</div>`).join('')}</div>`;
   put('late-strip', ...box(strip(['a', 'b', 'c'].map((c) => lateRows(heights.slice(0, 12), 'late', c))), "document.querySelector('#strip').scrollLeft = 390", { css: STRIP }));
+  // Two columns half in view, their rows drawn late: near the top nothing above them is undrawn, and with more than 200 controls the tool comes back to them in a call of its own, when two frames are not enough; far down each column has drifted by its own way since, so no place of the list gives back both
+  const two = (left, top) => `document.querySelector('#strip').scrollLeft = ${left}; document.querySelector('#x').scrollTop = ${top}`;
+  put('late-two', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.slice(i * 7, i * 7 + 70), 'late', c))), two(738, 92), { css: STRIP }));
+  put('late-drifted', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.map((h, n) => (i ? h : 60 + ((n * 13) % 7) * 10)), 'late', c))), two(195, 3000), { css: STRIP }));
   // One whose page scrolls the list 300 px on, once, each time it hears that it was scrolled
   put('box-nudged', ...box(lateRows(heights, 'plain'), "let own = false; const x = document.querySelector('#x'); x.addEventListener('scroll', () => { own = !own; if (own) x.scrollTop += 300; })"));
   // One left at its end, whose rows become lower for good once it is scrolled: the row that stood first cannot stand there again
@@ -2137,6 +2141,7 @@ async function targets(folder, at) {
       ['a box that stands last, its rows drawn late, the list at its top', 'late-top-last'],
       ['the same with the list left scrolled, the box last', 'late-left-last'],
       ['columns in a box, left scrolled sideways', 'late-strip'],
+      ['two columns half in view, the list near its top', 'late-two'],
     ]) await check(`targets.mjs names the cover a visitor sees: ${what}`, async () => {
       const found = (await measure(page)).lists.covered.filter((e) => /^(Top|Middle)$/.test(e.words)).map((e) => `${e.words}: ${e.covered}`);
       const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
@@ -2150,6 +2155,9 @@ async function targets(folder, at) {
     });
     await check('targets.mjs: a list that the page scrolls on, once, each time it hears a scroll, is an error, and is not put back in silence', async () => {
       assert.match((await measure('box-nudged', { empty: true })).errors[0].error, /the page itself scrolled div#x while it was measured/);
+    });
+    await check('targets.mjs: two columns whose rows have been drawn since, each with its own, cannot both be put back: an error, not another name', async () => {
+      assert.match((await measure('late-drifted', { empty: true })).errors[0].error, /the list in div#x could not be put back as it was before it was scrolled/);
     });
     await check('targets.mjs: a list that has become too short to be put back is an error, not another name', async () => {
       assert.match((await measure('box-shrinks', { empty: true })).errors[0].error, /the list in div#x could not be put back as it was before it was scrolled/);
@@ -2186,7 +2194,7 @@ async function targets(folder, at) {
         kinds.columns += more === 2;
         // The first control stands at the top of the page, so on most pages it is above the box: a tool that calls every control covered is caught
         const [box, page] = [`<div id="x" role="dialog" data-open>${more === 1 ? TITLE : ''}${more === 2 ? strip(['a', 'b', 'c'].map(inside)) : inside()}</div>`, `${back}<div style="height:4200px"></div>`];
-        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 } ${LATE_ROWS} ${STUCK} ${STRIP}`, `${n % 2 ? box + page : page + box}<script>${more === 2 ? `document.querySelector('#strip').scrollLeft = ${390 * (1 + (n % 2)) - pick(0, 100)};` : ''} document.querySelector("#x").scrollTop = ${start}</script>`);
+        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 } ${LATE_ROWS} ${STUCK} ${STRIP}`, `${n % 2 ? box + page : page + box}<script>${more === 2 ? `document.querySelector('#strip').scrollLeft = ${390 * (1 + (n % 2))};` : ''} document.querySelector("#x").scrollTop = ${start}</script>`);
         const found = JSON.parse(readFileSync(`${(await measure(`chance-${n}`)).folder}/a.json`, 'utf8'));
         const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
         for (let i = 0; i < 6; i++) {

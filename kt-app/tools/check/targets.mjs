@@ -52,12 +52,12 @@ function install() {
   /** How far below the upper edge of a box something in it begins. */
   const below = (p, e) => e.getBoundingClientRect().top - p.getBoundingClientRect().top;
   /**
-   * The first row a visitor sees in a box, looked for down its middle from its upper edge: the largest thing there that is not higher than
+   * The first row a visitor sees in a box, looked for downwards from its upper edge, `across` of its width from the left: the largest thing there that is not higher than
    * the box's own window and that no title or other thing that stays in its place holds. Nothing when the box is out of the window.
    */
-  const firstRow = (p) => {
+  const firstRow = (p, across = 0.5) => {
     const b = p.getBoundingClientRect();
-    const [x, edge] = [b.left + p.clientLeft + p.clientWidth / 2, b.top + p.clientTop];
+    const [x, edge] = [b.left + p.clientLeft + p.clientWidth * across, b.top + p.clientTop];
     const stays = (e) => /^(sticky|fixed)$/.test(getComputedStyle(e).position);
     const fits = (e) => e.getBoundingClientRect().height <= p.clientHeight;
     for (let y = edge + 1; y < edge + p.clientHeight && y < innerHeight; y += 4) {
@@ -87,12 +87,21 @@ function install() {
   };
   const scrolls = { y: (p, s) => /auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight, x: (p, s) => /auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth };
   /** Notes where a box stands, once. `put` is where back() has put it since, and nobody has touched it then. */
-  const note = (p) => { if (!stood.has(p)) stood.set(p, { at: standing(p), put: undefined }); return stood.get(p); };
+  const note = (p) => { if (!stood.has(p)) stood.set(p, { at: standing(p), beside: [0.1, 0.9].map((across) => ({ row: firstRow(p, across) })), put: undefined }); return stood.get(p); };
   const move = (p, by) => { const s = note(p); if (s.put) rests(p, s.put); s.put = undefined; p.scrollBy({ ...by, behavior: 'instant' }); };
-  /** Waits until what came near the window is drawn. */
+  /** Whether a row in the window is not drawn yet: the browser then names the row in the place of what it holds, and its height is a guess. */
+  const undrawn = (p) => {
+    const b = p.getBoundingClientRect();
+    for (const across of [0.1, 0.5, 0.9]) for (let y = Math.max(b.top, 0) + 1; y < Math.min(b.bottom, innerHeight); y += 20) {
+      const e = document.elementFromPoint(b.left + b.width * across, y);
+      if (e && getComputedStyle(e).contentVisibility === 'auto' && e.firstElementChild && !e.firstElementChild.checkVisibility({ contentVisibilityAuto: true })) return true;
+    }
+    return false;
+  };
+  /** Waits until what came near the window is drawn: two frames are not always enough for it. */
   async function settle(all) {
     const was = all.map((p) => [p, standing(p)]);
-    await frames();
+    for (let i = 0; i < 5 && (!i || all.some(undrawn)); i++) await frames();
     for (const [p, w] of was) rests(p, w);
   }
   /** Puts back all boxes, or all but those that hold the element about to be measured. */
@@ -116,8 +125,9 @@ function install() {
       if (!moved) break;
     }
     for (const [p, s] of off) {
-      // A list that has become too short for it: whatever is named over the page behind the box now, no visitor saw it there
-      if (p.scrollHeight > p.clientHeight + 1 && Math.abs(short(p, s.at)) >= 2) throw new Error(`the list in ${name(p)} could not be put back as it was before it was scrolled`);
+      // A list that has become too short for it, or columns side by side whose rows were drawn since, each with its own: whatever is named
+      // over the page behind the box now, no visitor saw it there
+      if (p.scrollHeight > p.clientHeight + 1 && [s.at, ...s.beside].some((r) => Math.abs(short(p, r)) >= 2)) throw new Error(`the list in ${name(p)} could not be put back as it was before it was scrolled`);
       s.put = standing(p);
     }
   }
