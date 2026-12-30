@@ -10,7 +10,7 @@ import { saved, updateRoster, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import type { CostLine } from '../../rulesets/types.ts';
 import { openWeaponKinds, takeable } from '../../rulesets/loadout.ts';
-import { KT18_POINTS_PRESETS, kt18Choices, kt18GearCost, kt18ModelCost } from '../../rulesets/kt18/index.ts';
+import { KT18_POINTS_PRESETS, kt18Offered, kt18GearCost, kt18ModelCost } from '../../rulesets/kt18/index.ts';
 import { isSpecialTeam } from '../../rulesets/kt24/composition.ts';
 import { KT24_EQUIPMENT_LIMIT, isLeader } from '../../rulesets/kt24/index.ts';
 import { go, useApp } from '../../store/appStore.ts';
@@ -463,7 +463,7 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
         <div className="d-flex gap-2 align-items-end pt-2">
           <Select
             label="Specialism" className="flex-grow-1" value={ro.specialism ?? ''} onChange={(v) => setRo({ ...ro, specialism: v || undefined })}
-            options={[{ value: '', label: 'None' }, ...kt18Choices(type as Kt18Operative).map((s) => ({ value: s, label: s }))]}
+            options={kt18Offered(type as Kt18Operative, ro.specialism)}
           />
           <span className="h4 cinzel">{kt18ModelCost(team as Kt18Team, ro)} pts</span>
         </div>

@@ -178,9 +178,10 @@ export interface OperativeType<S, P> {
    * into play by a rule of another model.
    */
   max?: number;
+  /** KT18: only `false` counts: the datasheet does not let this model be the Leader. */
   isLeader?: boolean;
   fireteamId?: string;
-  /** KT18: specialisms the model can take. KT21: Spec Ops specialisms. */
+  /** KT18: specialisms the model can take; an empty list: none at all; no list: the source does not say. KT21: Spec Ops specialisms. */
   specialisms?: string[];
   baseSize?: number;
   /**
