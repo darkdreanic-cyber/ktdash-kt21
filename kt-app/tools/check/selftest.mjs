@@ -97,6 +97,9 @@ function build(folder, changes = {}) {
 
 /* ---- The frame ---- */
 
+/** Whether an error says that a check got no browser: from the guard itself, or through a tool run as a command. Such a check was not made, which is no fault of what it checks. */
+const gotNoBrowser = (message) => /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(message);
+
 /**
  * Runs the checks and the groups, and holds what came of them. With `given.only` a check whose name does not hold these words (upper and
  * lower case are the same) is passed over, is not counted, and gives back true; one with `always` runs and counts whatever was asked for.
@@ -116,7 +119,7 @@ function frame(given = {}, tell = say) {
       results.push({ name, ok: true });
       tell(`ok    ${name}${more ? `: ${more}` : ''} (${((performance.now() - start) / 1000).toFixed(1)} s)`);
     } catch (e) {
-      results.push({ name, ok: false, error: e.message, noBrowser: /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(e.message) });
+      results.push({ name, ok: false, error: e.message, noBrowser: gotNoBrowser(e.message) });
       tell(`FAIL  ${name}\n      ${e.stack.split('\n').slice(0, 40).join('\n      ')}`);
     }
     return results.at(-1).ok;
@@ -335,6 +338,16 @@ async function plainTools(folder, at) {
     // Something else may be on 65535 already, or Windows may keep it: then it is taken all the same
     const last = await serve(site, 65535).catch(() => undefined);
     try { await refuses(() => serve(site, 65535, { next: true }), /^No free port from 65535 to 65535/); } finally { await last?.close(); }
+  });
+
+  await check('a command that got no browser says so in its answer (noBrowser), and the self-test knows such an error from every other', async () => {
+    // At these limits nothing may start, whatever runs on this PC
+    const { code, answer } = await command('edge', 'http://127.0.0.1:1/', '--scratch', folder, '--max-memory', '0', '--give-up', '0');
+    assert.deepEqual([code, answer.noBrowser, /^No browser was started: /.test(answer.error)], [2, true, true], JSON.stringify(answer));
+    const other = await command('edge', 'http://example.invalid/', '--scratch', folder, '--max-memory', 'many');
+    assert.deepEqual([other.code, 'noBrowser' in other.answer], [2, false], JSON.stringify(other.answer));
+    const said = 'No browser was started: 133 Edge processes are running (the limit is 120), and that did not change in 600 seconds.';
+    assert.deepEqual([said, `pages.mjs could not do its work: ${said}`, 'There is no folder x', `the tool said: ${said}`].map(gotNoBrowser), [true, true, false, false]);
   });
 
   await check('targets.mjs and update.mjs refuse what is no port, before anything is looked at', async () => {
@@ -1363,6 +1376,8 @@ async function severalAtOnce(folder, at) {
       opened(four);
       assert.deepEqual([four.lanes, four.errors, four.pages.length], [{ asked: 4, used: 4 }, [], 8]);
       assert.deepEqual((await measureBoth({ b: undefined, at: ['plain.html'], sizes: ['390x844'] })).lanes, { asked: 4, used: 1 });
+      // Nobody says how many: two of them, the usual number
+      assert.equal((await measureBoth({ lanes: undefined, at: ['plain.html'], sizes: ['390x844'] })).lanes.asked, 2);
       assert.deepEqual(await contexts(), []);
     });
     await check('without room for a further lane the open one does its work, and the answer is the same', async () => {

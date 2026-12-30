@@ -222,7 +222,7 @@ export async function cli(meta, run) {
     ({ code = 0, ...answer } = await run(process.argv.slice(2)));
   } catch (e) {
     code = 2;
-    answer = { error: e.message };
+    answer = { error: e.message, ...(e.message.startsWith('No browser was started') ? { noBrowser: true } : {}) };
     say(process.env.KTDASH_CHECK_STACK ? e.stack : `Stopped: ${e.message}`);
   }
   const { stay, ...line } = answer;
