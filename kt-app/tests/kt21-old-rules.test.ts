@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { STYLES } from './fixtures/styles.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
@@ -381,10 +382,11 @@ test('rules pages: the close cross, "Show in the rules", Expand All, Collapse Al
   assert.equal(rule('.rules-itd-toggle'), 'white-space: nowrap; cursor: pointer;');
 });
 
-// ---------- linked words on paper (css/styles.css, css/rules.css, and kt-app/src/index.css in the app) ----------
+// ---------- linked words on paper (css/styles.css, css/rules.css, and the app's own in the app) ----------
 
 interface Tag { tag: string; classes: string[]; href?: boolean }
-const sheet = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '');
+const bare = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const sheet = (p: string) => bare(read(p));
 
 /** The `color` that wins on the last of these nested elements, by weight and then by place, as in a browser. It knows
     tags, classes, [href] and states, and reads > as a space; a selector with anything else in it (:not, +, #id) is passed over. */
@@ -423,7 +425,7 @@ test('rules pages: on paper a linked word has the colour of its sentence, and on
   const files = [...read('rules.html').matchAll(/href="(css\/(?!bootstrap)[\w.]+)"/g)].map((m) => m[1]);
   assert.deepEqual(files, ['css/styles.css', 'css/offline.css', 'css/rules.css']);
   const old = files.map(sheet);
-  for (const [page, sheets] of [['old page', old], ['app', [...old, sheet('kt-app/src/index.css')]]] as const) {
+  for (const [page, sheets] of [['old page', old], ['app', [...old, bare(STYLES)]]] as const) {
     for (const classes of [['rterm'], []]) { // a word that opens its rule, and a link to another page
       const word = [...sentence, { tag: 'a', classes, href: true }];
       for (const state of ['', ':visited', ':hover', ':focus']) {

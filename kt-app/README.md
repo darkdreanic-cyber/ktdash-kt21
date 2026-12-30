@@ -32,7 +32,7 @@ list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in 
   the site's own `data/kt21.js`.
 - **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
   `public/` is not copied.
-- Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css` holds only what they lack.
+- Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css`, `src/card.css` (the operative's card) and `src/last.css` (what has to win: the pressed look, movement) hold only what they lack.
 
 To update the published KT24 data, import it there. The offline list follows when the site is published (see [../CLAUDE.md](../CLAUDE.md)):
 

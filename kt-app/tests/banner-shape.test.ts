@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { all, draw, has, parse } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
+import { STYLES } from './fixtures/styles.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const { CardImage } = await load<{ CardImage: unknown }>('ui/components/ui.tsx');
@@ -22,7 +23,8 @@ test('one rule: shape and largest width stand once, in css/offline.css', () => {
   assert.match(css, /\n\.kt-banner-col \{\s*max-width: var\(--kt-banner\);\s*\}/);
   assert.match(css, /\n\.kt-banner-row \{\s*justify-content: center;\s*\}/);
   assert.match(css, /\n\.kt-banner-beside \{\s*max-width: calc\(3 \* var\(--kt-banner\)\);\s*margin: 0 auto;\s*\}/);
-  for (const other of ['css/styles.css', 'css/rules.css', 'kt-app/src/index.css']) assert.doesNotMatch(read(other), /kt-banner/, other);
+  for (const other of ['css/styles.css', 'css/rules.css']) assert.doesNotMatch(read(other), /kt-banner/, other);
+  assert.doesNotMatch(STYLES, /kt-banner/, 'the app');
 });
 
 test('the app: a card and the picture beside a description carry the class and no size of their own', () => {
