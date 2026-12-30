@@ -412,7 +412,7 @@ function Ploys({ match, side, team }: { match: MatchState; side: Side; team: Any
   );
 }
 
-function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative; taken: Pick<MatchOperative, 'weaponIds' | 'equipmentIds'> & Pick<RosterOperative, 'specialism'>; team?: AnyKillTeam; pack?: DataPack; folded: boolean; onFold: () => void }) {
+export function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative; taken: Pick<MatchOperative, 'weaponIds' | 'equipmentIds'> & Pick<RosterOperative, 'specialism'>; team?: AnyKillTeam; pack?: DataPack; folded: boolean; onFold: () => void }) {
   const { match, op, team, pack, folded } = props;
   const apply = useMatch((s) => s.apply);
   const rs = ruleset(match.edition);
@@ -446,9 +446,9 @@ function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative
     </>
   );
   const wounds = (
-    <span className="d-flex justify-content-between align-items-center" style={{ touchAction: 'manipulation' }}>
+    <span className="d-flex justify-content-between align-items-center kt-tally" style={{ touchAction: 'manipulation' }}>
       <button type="button" className="kt-plain kt-tap small" aria-label={`${op.name}: 1 damage`} disabled={op.wounds <= 0} onClick={() => damage(1)}><Icon name="far minus-square" /></button>
-      <span>{op.wounds}{edition !== 'kt18' && <span className="h6">/{op.maxWounds}</span>}</span>
+      <span>{op.wounds}{edition !== 'kt18' && <span className="h6 kt-tally-most">/{op.maxWounds}</span>}</span>
       <button type="button" className="kt-plain kt-tap small" aria-label={`${op.name}: heal 1`} disabled={op.wounds >= op.maxWounds} onClick={() => damage(-1)}><Icon name="far plus-square" /></button>
     </span>
   );
@@ -456,7 +456,7 @@ function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative
     <button type="button" aria-pressed={!!op[flag]} className={cx('btn btn-sm', op[flag] ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => toggleFlag(m, op.uid, flag))}>{label}</button>
   );
   const status = (
-    <div className="d-flex flex-wrap align-items-center gap-1 pt-1">
+    <div className="d-flex flex-wrap align-items-center gap-1 pt-1 kt-status">
       {op.maxWounds > 1 && !down && (
         <>
           <span className="h6 cinzel m-0">{edition === 'kt18' && `Wounds ${op.wounds}/${op.maxWounds} · `}Damage</span>

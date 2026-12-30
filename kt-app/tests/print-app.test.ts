@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { STYLES } from './fixtures/styles.ts';
 
 const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
 test('the printed painting guide keeps its colours and its paints whole, and a printed card has no button', () => {
-  const css = read('index.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = STYLES.replace(/\/\*[\s\S]*?\*\//g, '');
   const blocks = /@media print \{((?:[^{}]|\{[^{}]*\})*)\}/g;
   const paper = [...css.matchAll(blocks)].map((m) => m[1]).join('\n').replace(/\s+/g, ' ');
   for (const rule of ['.kt-stands .kt-swatch { print-color-adjust: exact; }', '.kt-palette > div { break-inside: avoid; }', '.opcard thead button { display: none; }']) {

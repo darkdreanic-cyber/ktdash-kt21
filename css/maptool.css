@@ -780,3 +780,75 @@
 		padding-right: 4px;
 	}
 }
+
+/* WP-134. No map is smaller than before the tools grew to 44px. On a touch window too low for the tallest map at full width, the
+   end of the help line gives its room to the map (--mt-under) and waits below the edge of this area, which scrolls. On a higher window
+   nothing moves: the ::after takes --mt-under off the column and gives it back first, before the map grows. A style cannot know the
+   shape of a map: on a low window the help line goes under for wide maps too. 1.44 is for the tallest map (w/h 0.68); a map with a
+   credit line is never taller than wide. Touch only: with a mouse a scroll bar would stand beside the map and take its width */
+@media screen and (max-width: 991.98px) and (pointer: coarse), screen and (min-width: 992px) and (max-width: 1399.98px) and (orientation: landscape) and (pointer: coarse) {
+	.mt-main {
+		--mt-room: 100vw;
+		--mt-under: 1.4375rem; /* one line of help and the padding under it */
+		overflow-y: auto;
+	}
+
+	.mt-main::after {
+		content: '';
+		flex: 1000 0 0px;
+		max-height: var(--mt-under);
+		margin-top: calc(-1 * var(--mt-under));
+		pointer-events: none;
+	}
+
+	.mt-title {
+		flex-shrink: 0;
+	}
+
+	.mt-stage {
+		flex: 1 1 calc(var(--mt-room) * 1.44);
+	}
+
+	.mt-credit:not(:empty) + .mt-stage {
+		flex-basis: var(--mt-room);
+	}
+}
+
+/* Phones held upright and other narrow windows: three rows of tools or more, so two lines of help */
+@media screen and (max-width: 599.98px) and (pointer: coarse) {
+	.mt-main {
+		--mt-under: 2.75rem;
+	}
+}
+
+/* 360px wide: the fifth tool stays in the first row (it missed it by 0.3px) */
+@media screen and (max-width: 374.98px) {
+	.mt-toolbar {
+		padding-left: 4px;
+		padding-right: 4px;
+	}
+}
+
+/* An iPad held sideways: the map list stands beside the map */
+@media screen and (min-width: 992px) and (max-width: 1399.98px) and (orientation: landscape) and (pointer: coarse) {
+	.mt-main {
+		--mt-room: calc(100vw - 330px);
+		--mt-under: 1.3125rem; /* one line of help */
+	}
+
+	.mt-credit {
+		padding-bottom: 0;
+	}
+
+	.mt-help {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+}
+
+/* The large iPad has one row of tools and needs nothing at normal text: 0 there, one line at 125%. The tools need about 1357px for it */
+@media screen and (min-width: 1360px) and (max-width: 1399.98px) and (orientation: landscape) and (pointer: coarse) {
+	.mt-main {
+		--mt-under: max(0px, calc(6.5625rem - 105px));
+	}
+}

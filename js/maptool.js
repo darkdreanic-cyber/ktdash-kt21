@@ -91,7 +91,7 @@
 	// ------------------------------------------------------------------
 	// State
 	// ------------------------------------------------------------------
-	var svg, stage, readout;
+	var svg, stage, readout, main;
 	var layers = {};
 	var cur = null;          // the map on screen
 	var st = { tokens: [], rings: [] };
@@ -211,6 +211,7 @@
 		$('mtCalibrate').classList.remove('active');
 		drawAll();
 		fit();
+		main.scrollTop = 0; // on a low window this area scrolls (WP-134): the tools of a new map start in view
 		showInfo();
 	}
 
@@ -1335,6 +1336,7 @@
 		svg = $('mtSvg');
 		stage = $('mtStage');
 		readout = $('mtReadout');
+		main = document.querySelector('.mt-main');
 
 		$('mtGenKillzone').addEventListener('change', legend);
 

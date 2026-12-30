@@ -404,7 +404,7 @@ function RosterOpCard(props: { ro: RosterOperative; index: number; team: AnyKill
         </div>
       )}
       status={open.length > 0 && (
-        <p className="small m-0 p-1">
+        <p className="kt-remark">
           <Icon name="info-circle" /> No {open.join(' or ')} weapon chosen: <button type="button" className="kt-plain text-decoration-underline" onClick={props.onEdit}>choose weapons</button>
         </p>
       )}

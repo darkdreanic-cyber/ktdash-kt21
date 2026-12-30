@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { STYLES } from './fixtures/styles.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const count = (text: string, part: string) => text.split(part).length - 1;
@@ -95,6 +96,6 @@ test('"Plain Text (big)": its parts may run on, a ploy or an item stays whole, n
   assert.equal(says.size, 32, 'no other rule for this print');
   for (const f of ['css/styles.css', 'css/offline.css', 'css/rules.css', 'printroster.html']) assert.ok(!/\.kt-(part|half|one|run|op|list)\b/.test(read(f)), `${f}: only the big print has these rules`);
   // The app's menus are called kt-list too: the two never meet, as this page has no sheet of the app and the app has no local-api.js
-  assert.ok(!/\.kt-(part|half|one|run|op)\b/.test(read('kt-app/src/index.css')), 'the app has none of the other names');
+  assert.ok(!/\.kt-(part|half|one|run|op)\b/.test(STYLES), 'the app has none of the other names');
   assert.ok(!page.includes('app/assets') && !read('kt-app/index.html').includes('local-api') && !read('kt-app/vite.config.ts').includes('local-api'), 'the two lists never meet');
 });

@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { START, asTextSize, textScale } from '../src/core/textSize.ts';
 import { load } from './fixtures/browser.ts';
 import { draw } from './fixtures/draw.ts';
+import { STYLES } from './fixtures/styles.ts';
 
 test('text size: the steps of an iPhone, the accessibility sizes and what is no iPhone', () => {
   // Body text of the seven ordinary steps, then the five accessibility sizes
@@ -94,7 +95,7 @@ test('text size: set before the first drawing, again on coming back, and a choic
 
 test('text size: one rule in the style sheet, on the screen only, and the app asks before it draws', () => {
   const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
-  const css = read('index.css');
+  const css = STYLES;
   const at = css.indexOf('var(--text-scale');
   assert.ok(at > 0 && at === css.lastIndexOf('var(--text-scale'), 'used once');
   const block = css.slice(css.lastIndexOf('\n@media', at), at);
