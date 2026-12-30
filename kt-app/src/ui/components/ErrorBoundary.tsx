@@ -48,7 +48,7 @@ export function PageError({ error, rosters, backup, games }: { error: Error; ros
 }
 
 /** In place of one card. Its menu holds what still works on a damaged record, such as Delete. */
-export function BrokenCard({ name, what, menu }: { name: unknown; what: 'roster' | 'operative' | 'game'; menu?: MenuItem[] }) {
+export function BrokenCard({ name, what, menu }: { name: unknown; what: 'roster' | 'operative' | 'model' | 'game'; menu?: MenuItem[] }) {
   const title = typeof name === 'string' && name ? name : `Damaged ${what}`;
   return (
     <article className="card darkcard h-100">

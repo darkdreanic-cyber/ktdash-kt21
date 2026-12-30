@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { EDITION_LABEL, type Edition } from '../../core/types.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { figureWords } from '../../rulesets/words.ts';
 import { HOSTED, KTDASH, ROOT, mapsOf } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { routeHref, type Page } from '../../store/route.ts';
@@ -47,7 +48,7 @@ function MyRosters({ edition }: { edition: Edition }) {
           <span className="small greytext">{teams.find((t) => t.packId === r.packId && t.team.id === r.teamId)?.team.name}</span>
         </div>
       ))}
-      {rosters?.length === 0 && <p className="m-0 py-1">You don't have any rosters yet.</p>}
+      {rosters?.length === 0 && <p className="m-0 py-1">You have no roster yet. {ruleset(edition).rosterIs} Build one, or start from a ready-made one.</p>}
       {rosters && rosters.length > 3 && <p className="m-0 py-1"><a href={all}>All {rosters.length} rosters</a></p>}
       <div className="d-flex flex-wrap justify-content-center gap-2 py-2">
         <Button kind="primary" disabled={!teams.length} title="Build a roster for one of the kill teams" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Roster</Button>
@@ -63,6 +64,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
   useTitle('Home');
   const to = (page: Page) => routeHref({ edition, page });
   const { short } = ruleset(edition);
+  const { ops } = figureWords(edition);
   const maps = HOSTED ? mapsOf(edition) : to('maps');
   return (
     <>
@@ -83,12 +85,12 @@ export function HomeScreen({ edition }: { edition: Edition }) {
         <Tile icon="flag-checkered" title="Your First Game" href={routeHref({ edition, page: 'rules', id: 'first-game' })} about={FIRST_GAME[edition]} />
         <div className="kt-tiles pt-1">
           <Tile icon="dice" title="Play" href={to('dashboard')} about={DASHBOARD[edition]} />
-          <Tile icon="book-dead" title="Factions" href={to('factions')} about={`Every kill team, with its operatives, weapons${edition === 'kt18' ? ' and wargear' : ', ploys and equipment'}.`} />
-          <Tile icon="book" title="Rules" href={to('rules')} about="Search the rules, or click an underlined term to see the rule it refers to." />
+          <Tile icon="book-dead" title="Factions" href={to('factions')} about={`Every kill team, with its ${ops}, weapons${edition === 'kt18' ? ' and wargear' : ', ploys and equipment'}.`} />
+          <Tile icon="book" title="Rules" href={to('rules')} about="Search the rules, or tap an underlined term to see the rule it refers to." />
           <Tile icon="palette" title="Painting" href={to('paint')} about="Colour schemes for every faction, painting guides for single models, and a paint library." />
           <Tile icon="dice-d6" title="Dice Calculator" href={to('dice')} about="Pick the attacker, the weapon and the target, and see the odds." />
-          <Tile icon="map" title="Maps" href={maps} about="Killzone maps: measure, place range rings and line up your operatives, or print terrain templates." />
-          {HOSTED && <Tile icon="signature" title="Names" href={KTDASH.names} about="Random names for your operatives." />}
+          <Tile icon="map" title="Maps" href={maps} about={`Killzone maps: measure, place range rings and line up your ${ops}, or print terrain templates.`} />
+          {HOSTED && <Tile icon="signature" title="Names" href={KTDASH.names} about={`Random names for your ${ops}.`} />}
           <Tile icon="cogs" title="Settings" href={to('settings')} about="Player name, display and game options, starting CP and VP, and backups." />
         </div>
       </div>

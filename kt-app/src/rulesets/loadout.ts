@@ -1,5 +1,6 @@
 import type { AnyKillTeam, AnyOperative, Edition, Roster, RosterOperative, Weapon } from '../core/types.ts';
 import { ruleset } from './index.ts';
+import { figureWords } from './words.ts';
 
 type Kind = 'ranged' | 'melee';
 
@@ -20,7 +21,7 @@ export function takeable(edition: Edition, team: AnyKillTeam): AnyOperative[] {
 
 /** What to sort out in a roster before playing with it, in a few words each. */
 export function notReady(roster: Roster, team: AnyKillTeam): string[] {
-  if (!roster.operatives.length) return ['It has no operatives yet.'];
+  if (!roster.operatives.length) return [`It has no ${figureWords(roster.edition).ops} yet.`];
   const unarmed = roster.operatives.flatMap((ro) => {
     const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
     return type && openWeaponKinds(roster.edition, team, type, ro).length ? [ro.name || type.name] : [];
@@ -29,4 +30,21 @@ export function notReady(roster: Roster, team: AnyKillTeam): string[] {
     ...ruleset(roster.edition).validate(roster, team).filter((i) => i.level !== 'info').map((i) => i.message),
     ...(unarmed.length ? [`Weapons still to choose: ${[...new Set(unarmed)].join(', ')}.`] : []),
   ];
+}
+
+/** The figures of a team and their weapons, in any order. */
+const asTaken = (operatives: RosterOperative[]) => operatives.map((o) => `${o.typeId}:${[...o.weaponIds].sort().join()}`).sort().join(';');
+
+/**
+ * Whether to call a roster a complete team: only the ready-made team for its settings, until a figure or a weapon is
+ * swapped, because the app cannot check every limit of a changed team (M248, point 3). A damaged roster is not one.
+ */
+export function readyToPlay(roster: Roster, team: AnyKillTeam): boolean {
+  try {
+    const ready = ruleset(roster.edition).fillTeam({ settings: roster.settings, operatives: [] }, team);
+    // No ready-made team, no line: only an empty roster matches that, and it has no figures
+    return asTaken(roster.operatives) === asTaken(ready) && !notReady(roster, team).length;
+  } catch {
+    return false; // asked outside the guard around each card: one damaged record must not take the page down
+  }
 }

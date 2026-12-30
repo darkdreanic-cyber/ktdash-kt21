@@ -183,7 +183,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
           </details>
         )}
         <p className="small greytext rules-help noprint">
-          Click an underlined term to see the rule it refers to without leaving your place.
+          Tap an underlined term to see the rule it refers to without leaving your place.
           {badged.length > 0 && (
             <> The parts marked {badged.map((a, i) => <span key={a.id}>{i > 0 && (i === badged.length - 1 ? ' or ' : ', ')}<span className="rbadge-itd">{a.badge}</span></span>)} can be switched off {boxes.length ? 'above' : 'under "Extra rules"'}.</>
           )}
@@ -214,7 +214,10 @@ export function DiceScreen({ edition }: { edition: Edition }) {
             <a href={pageHref({ edition, page: 'dashboard' })}>Play</a> and <a href={pageHref({ edition, page: 'rules' })}>Rules</a>.
           </p>
         )}
-        <div className="pt-2 mx-auto" style={{ maxWidth: 720 }}><Calculator edition={edition} /></div>
+        <div className="pt-2 mx-auto" style={{ maxWidth: 720 }}>
+          <p className="p-1 m-0">Pick who shoots and who is shot at, and see how it is likely to go.</p>
+          <Calculator edition={edition} />
+        </div>
       </div>
     </>
   );

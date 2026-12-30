@@ -40,7 +40,7 @@
   if (ticked(await until('"Fill my team"', tick))) tick().click();
   await until('"Fill my team" unticked', () => { const e = tick(); return e && !ticked(e); });
   await press('Create', /^Create$/, box);
-  await press('Add Operatives', /^Add Operatives$/);
+  await press('Add Operatives', /^Add (Operatives|Models)$/);
   await until('the rows of the box Operatives', () => box().querySelector('.kt-stepper'));
   // The message at the foot of the window lies over controls for 3.5 seconds
   await until('the message to go', () => !document.querySelector('.kt-toast'));
