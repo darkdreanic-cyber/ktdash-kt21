@@ -66,3 +66,14 @@ test('KT18 saved rosters: a specialism that is no longer allowed stays, with a y
   assert.ok(!kt18Choices(vhane).includes('Leader'));
   assert.deepEqual(open(saved(stars.id, 100, [[vhane.id, 'Leader']])).lines, ['warn: Commanders are normally used in Commanders games (200 points).', "warn: Elucia Vhane can't normally be the Leader."]);
 });
+
+// part d
+test('KT18 saved rosters: the prices of the levels put a roster over its limit, and a game still starts', () => {
+  const orks = team('orks');
+  const gitzog = orks.operatives.find((o) => o.name === 'Gitzog Wurldkilla')!;
+  const levels = [1, 2, 3].map((l) => gitzog.equipmentIds!.find((e) => orks.equipment.find((x) => x.id === e)?.name.startsWith(`Level ${l} `))!);
+  const nob = orks.operatives.find((o) => o.name === 'Boss Nob (Boyz)')!;
+  const r = open(saved('orks', 100, [[gitzog.id, undefined, levels], [nob.id, 'Leader']]));
+  assert.deepEqual([r.points, r.lines[0]], [126 + nob.cost!, `error: ${126 + nob.cost!} points is over the 100 point limit.`]);
+  assert.deepEqual(open(saved('genestealer-cults', 100, [['148a-19b7-9b3a-2b60']])).names, ['Ghyrson Starn']);
+});
