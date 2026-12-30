@@ -27,9 +27,9 @@ node stop.mjs <pid>                            also --list, and --all to clear u
 ```
 A port you name without `--next` is the one it takes: when that is taken it stops and says so, and you name another, or use `--next`. With `--next` the port is the `port` in the answer. Use the printed `127.0.0.1` address, never `localhost` with the same number: another server may answer there.
 
-`node stop.mjs --list --scratch <label>` shows the servers of a label with their addresses; `running: false` is a server that was cut off, and its port is free. The servers that `pages.mjs`, `targets.mjs`, `update.mjs` and `phone.mjs` open for a run are not on that list. A port of your own does not replace a label of your own: `stop.mjs --all` stops everything on the label's list, the browsers of your own other checks too: while another one runs, stop one server by its number, `node stop.mjs <pid>`. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
+`node stop.mjs --list --scratch <label>` shows the servers of a label with their addresses; `running: false` is a server that was cut off, and its port is free. The servers that `pages.mjs`, `changes.mjs`, `targets.mjs`, `update.mjs` and `phone.mjs` open for a run are not on that list. A port of your own does not replace a label of your own: `stop.mjs --all` stops everything on the label's list, the browsers of your own other checks too: while another one runs, stop one server by its number, `node stop.mjs <pid>`. `--all` passes over a record it cannot read, names it under `damaged` and ends with 2.
 
-`targets.mjs`, `update.mjs` and `phone.mjs` take `--port <number>`: the first folder is served on it or the next free one, and in `targets.mjs` the second on the next free one after that. Without it they begin at 5743.
+`targets.mjs`, `changes.mjs`, `update.mjs` and `phone.mjs` take `--port <number>`: the first folder is served on it or the next free one, and in `targets.mjs` and `changes.mjs` the second on the next free one after that. Without it they begin at 5743.
 
 The server is strict where the live site is: `Img/a.jpg` does not find `img/a.jpg`. It sends no header about caching.
 
@@ -61,7 +61,7 @@ try {
 
 - `page.until()` wants true or false, not an element: end the expression with `!!`.
 - `page.wholePicture()` gives a list of parts, `{ y, png }`: `for (const { y, png } of await page.wholePicture()) writeFileSync(`${out}-${y}.png`, png)`. Whole pictures reach the right edge of a window with a scroll bar when the page was opened with a size. Known, not mended: on such a window the last few lines of a page can be missing at the bottom.
-- Give the tools full paths: the shell's folder can have moved between two calls. `--out` of `pages.mjs`, `update.mjs`, `targets.mjs` and `phone.mjs` takes a name, not a path; `--out` of `store.mjs dump` is a file: give it as a full path, as you give folders and scripts.
+- Give the tools full paths: the shell's folder can have moved between two calls. `--out` of `pages.mjs`, `changes.mjs`, `update.mjs`, `targets.mjs` and `phone.mjs` takes a name, not a path; `--out` of `store.mjs dump` is a file: give it as a full path, as you give folders and scripts.
 - In a script of your own, call `page.scrollThrough()` before `page.wholePicture()`: pictures far down load only when they come near the window (`pages.mjs` does so itself).
 - The rule box on the app's Rules pages is `.kt-rpop` with `role="dialog"` and without `data-open`, which only the app's other boxes have.
 - `click` takes a selector, an expression that begins with `document`, `window` or a list, or a function (which cannot see your script's own variables). It gives back the words of what it hit; nothing given back means "not known": look at the page. A target that never stands still is refused ("it keeps moving"): name the button around it, not a turning icon in it.
@@ -154,9 +154,38 @@ Taps the plus of a row three times at one place, measured once, as a finger does
 `--script operatives-box.js` opens the box "Operatives" of a new roster, from `#kt24/rosters` (Kasrkin) or `#kt18/rosters` (Astra Militarum). Add `--size 390x664`, about the height Safari leaves with its bars (an estimate): at 390x844 a fault of WP-83 part b1 did not show for every kill team.
 
 ```text
+node changes.mjs "<scratch>/before" "<scratch>/after" --plan "<full path>/plan.json"
+```
+For pages that are **meant** to differ: a picture replaced, a word reworded. (`pages.mjs` is for pages that must not.) The plan says what changes and where; the tool says whether that, all of it and nothing else, happened. `--port` is the first port tried; the second build gets the next free one. There is no `--lanes`: it takes one look after another, both builds at once. A plan:
+
+```json
+{
+  "groups": [
+    { "sizes": ["390x844", "1366x1024"], "looks": ["killteam.html?fa=IMP&kt=GK", "app/index.html#kt18/team/unaligned", "app/index.html#kt18/faction/SPEC"] },
+    { "sizes": ["390x844"], "fill": { "at": "rosters.html", "script": "fill.js" },
+      "looks": [{ "name": "game of Grey Knights", "at": "dashboard.html", "shows": "Grey Knights 5" }] }
+  ],
+  "pictures": [{ "from": "img/portraits/IMP/GK/GK.jpg", "to": "img/portraits/MINIS/kill-teams/grey-knights.jpg", "on": ["killteam.html?fa=IMP&kt=GK"] },
+    { "from": "img/portraits/SPEC/SPEC.jpg", "to": "img/portraits/MINIS/kill-teams/unaligned.jpg", "on": ["app/index.html#kt18/team/unaligned", "app/index.html#kt18/faction/SPEC"] }],
+  "texts": [{ "from": "Click a card", "to": "Tap a card", "on": "anywhere" }],
+  "stays": [{ "what": "img/portraits/SPEC/SPEC.jpg", "on": ["app/index.html#kt18/faction/SPEC"], "times": 2 }]
+}
+```
+
+- **A look** is an address, or `{ name, at, shows, then, boxes }`. Two looks never share a name. `shows` is words that stand there only when the right page, roster or game was loaded; a look with `fill` or `then` must have it, and so must every look that no change and no `stays` names. `then` is a script run once the page is quiet; when it gives back `{ open: "<address>" }` the tool goes there (a game under a random id). `boxes: false` when new words may change the size of a picture.
+- **`on`** names the looks where the change must be, or is `"anywhere"`: allowed on every look, and seen on at least one. A look that no change names must not differ: put a few such in.
+- **`from`** must be gone from every look. Where it belongs, `stays` says how many times it is in the HTML of that page; shown more often than that, by a style file or a script, it is told too. Take the number from the data or the code, not from the tool's own answer: a number copied from the answer proves nothing. An old page's `img` holds a path twice (`ng-src` and `src`).
+- **Words** are written on one line, also when the source breaks them, and as a whole phrase: a short word is looked for inside longer ones too. The same letters in a class, an id, an address or a comment do not count as words: when those change, name them under `markup`. A picture replaced under the same file name cannot be planned: give it a new name. A file that is only renamed cannot either: the tool names old bytes under a new name. A script that fills the old pages sets fixed roster ids: only ids made by the app (a random UUID) are levelled.
+- **`markup`** is for a change of tags (a link around a word). It cannot plan a paragraph, a control or a picture that is added or taken away where a visitor sees it: the words, the pictures and the numbered ids behind it are then told as `unexpected`. Read those by eye, or give such a page no place in the plan and say so. **`known`** holds the exact words of an error the older build has too; on the newer build alone it is still told. **`before`** is a script to run before the page's own, on both sides.
+- **The answer** for each look: `changed as expected`, `nothing differs, as expected`, `wrong`, or `not looked at`. `wrong` has three kinds: `missing` (an expected change did not come), `still` (something replaced still shows; `beside` gives the words after it), `unexpected` (what, and both sides). `changes` counts every entry of the plan. `<scratch>/out/changes/answer.json` holds everything, and the HTML and pictures of each look that was not right.
+- **Exit code:** 0 every look and every change is as planned; 1 something is wrong; 2 something was not looked at, also when the rest is right. A look that is wrong is taken again; when it is right then, it counts as not looked at, never as right. An address that both builds do not know, or from which both send the visitor on, is not looked at: give the final address.
+- **Ids made by chance** (random ids of the app, React's own such as `base-ui-_r_d_`) are numbered in the order they come, so that another numbering is no difference and a label that points to another control still is one.
+- **It does not see** how a page is drawn (colour, place, letters, a changed style file), stored data, the offline copy, any page or size the plan does not name, errors while the storage is filled or on a page that a script leaves again, whether a picture is hidden by `visibility` or `opacity` only (it counts as shown), an own photo beyond its size, pictures drawn by `::before` or `::after` or inside an `svg`, or which of several like cards got which picture: where one old picture has more than one fate on a page, read `places`: exit code 0 does not say that the right card got the picture. Look at the pages too. Run `pages.mjs` for the pages that must not differ.
+
+```text
 npm run check:tools          (in kt-app) proves the tools: plants a difference of every kind and wants it named; about twenty-six minutes for the whole of it (29 December 2026: 196 checks at the limit of 120, 32 Edge processes on the PC at the start), longer when it waits for other browsers, so run it in the background
 ```
-It needs Edge, so it is not part of `npm test`. Every browser of the run starts with the usual limit of 120 Edge processes. Only when the architect has named another limit for that day, lower or higher, give it with `node selftest.mjs --max-edge <number>` (in this folder; with or without groups): it holds for every browser of the run, and the answer names it under `maxEdge`, and under `LOOSENED` when it is higher than usual. `noBrowser` names the checks that failed only because no browser could start: they were not checked, so run their groups again. A whole group can stand there (`the group pages ran to its end`): then the checks after that point did not run, and they are missing from the number of checks. Run it under a scratch label that nothing else uses at that time, or its last check finds the other run's browsers and fails. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, lanes, driver, update, targets, commands, taps).
+It needs Edge, so it is not part of `npm test`. Every browser of the run starts with the usual limit of 120 Edge processes. Only when the architect has named another limit for that day, lower or higher, give it with `node selftest.mjs --max-edge <number>` (in this folder; with or without groups): it holds for every browser of the run, and the answer names it under `maxEdge`, and under `LOOSENED` when it is higher than usual. `noBrowser` names the checks that failed only because no browser could start: they were not checked, so run their groups again. A whole group can stand there (`the group pages ran to its end`): then the checks after that point did not run, and they are missing from the number of checks. Run it under a scratch label that nothing else uses at that time, or its last check finds the other run's browsers and fails. After a change to one tool: `node selftest.mjs pages` (groups: guard, tools, pages, lanes, driver, update, targets, commands, taps, changes).
 
 ## The guard for the PC
 
@@ -174,6 +203,7 @@ Closing a browser ends the processes it started and those with exactly its profi
 - **They do not replace a look by eye.** Two builds can be equally wrong.
 - **They are not an iPhone.** They drive Edge with a phone's window and a finger. Safari's drawing, its storage limits, the Home Screen app, the notch, the on-screen keyboard and iOS 16 are not tested by anyone here. `page.before` can take a feature away, which shows how the site copes without it, not how old Safari behaves.
 - `pages.mjs` goes past the offline worker (`--worker` keeps it), does not click, and does not compare what is typed into fields, drawn only after a tap, or inside a closed menu or box, except in the HTML. Every state behind a tap needs a script of your own.
+- `changes.mjs` compares no drawing, so a changed style file is not seen by it.
 - A box that scrolls inside a page is pictured only as far as it shows, such as the list on `maps.html`: what is further down in it is compared as text and HTML only.
 - With `--lanes 2` `pages.mjs` starts every size with empty storage: what a page shows only on a later visit is then not seen. `--lanes 1` sees it at the second size.
 - What a page does more than a moment after it went quiet is not seen: wait for it with `page.until` in a script of your own. `quiet()` can be over before a game, a team or a tapped choice has gone into or come out of storage: wait for what should appear.
