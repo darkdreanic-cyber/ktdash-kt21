@@ -57,6 +57,9 @@ test('the spot of the tap that led here is shut until the page is there with its
   assert.equal(p.heard(), false, '"Loading Rosters..." is not the page');
   p.state.loading = false;
   p.pass(500);
+  assert.equal(p.frames.length, 1, 'all of it is there, but this frame is only now being drawn');
+  p.pass(600);
+  assert.equal(p.heard(), false, 'a slow phone took 0.6 s to draw it');
   assert.equal(p.frames.length, 0, 'it is drawn, and nobody looks any longer');
   p.pass(340);
   assert.equal(p.heard(), false, '0.34 s after it was drawn');
@@ -64,6 +67,21 @@ test('the spot of the tap that led here is shut until the page is there with its
   assert.equal(p.heard(), false, 'the refused one started the wait anew');
   p.pass(360);
   assert.equal(p.heard(), true, 'a meant tap');
+});
+
+test('a page that says "Loading" again before its first frame was drawn is not there yet', () => {
+  const p = start(note());
+  p.state.drawn = true;
+  p.pass(100);
+  p.state.loading = true;
+  p.pass(100);
+  p.pass(400);
+  assert.equal(p.heard(), false);
+  p.state.loading = false;
+  p.pass(100);
+  p.pass(20);
+  p.pass(360);
+  assert.equal(p.heard(), true);
 });
 
 test('a page that is never drawn opens the spot after 10 s', () => {

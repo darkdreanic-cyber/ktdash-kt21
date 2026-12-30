@@ -22,8 +22,13 @@ export function cameFromTheList(page: Pick<typeof choice, 'came' | 'drawn'> = ch
     return; // storage is blocked, or this is no note of ours
   }
   const until = performance.now() + LONGEST;
+  // A frame that finds the page there is only about to be drawn, and a slow phone takes half a second for the first one:
+  // the next frame comes when that is done
+  let there = false;
   const look = () => {
-    if (drawn() || performance.now() > until) page.drawn();
+    const before = there;
+    there = drawn();
+    if ((before && there) || performance.now() > until) page.drawn();
     else requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
