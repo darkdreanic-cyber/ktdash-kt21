@@ -970,9 +970,11 @@ async function guard(folder) {
     const seen = [];
     const scene = (...looks) => () => { seen.push(1); return looks.length > 1 ? looks.shift() : looks[0]; };
     const quick = { every: 0.05, giveUp: 0.4 };
+    // One that must be let in and is not: said in other words than those of a full PC, or this check would stand under `noBrowser`, as one that was not made
+    const letIn = (...args) => waitForRoom(...args).catch((e) => { throw new Error(`it was not let in: ${e.message}`); });
     // Lets go at once when it is let through against expectation, so that the next checks can still start
     const enter = async (limits, measure) => { await (await waitForRoom(limits, measure, gate)).release(); };
-    const room = await waitForRoom({ every: 0.05, giveUp: 5 }, scene({ browsers: 121, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 120, memory: 75 }), gate);
+    const room = await letIn({ every: 0.05, giveUp: 5 }, scene({ browsers: 121, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 120, memory: 75 }), gate);
     try {
       assert.deepEqual([room.looks, seen.length], [3, 3]);
       // Until this start says it is done, no other gets past
@@ -1011,7 +1013,7 @@ async function guard(folder) {
     const counted = 'Edge processes: 30 of this scratch folder, 100 of others.';
     assert(said.endsWith(`see what is running. ${counted}`), said);
     assert.match(lines[0], new RegExp(`^Waiting 0\\.05 seconds: 130 Edge processes are running \\(the limit is 120\\)\\. ${counted.replace('.', '\\.')}$`));
-    const room = await waitForRoom({ processes: 130, giveUp: 5 }, look, gate, folder);
+    const room = await waitForRoom({ processes: 130, giveUp: 5 }, look, gate, folder).catch((e) => { throw new Error(`it was not let in: ${e.message}`); });
     await room.release();
     assert.deepEqual([room.own, room.others], [30, 100]);
     // Left out without a folder, and with a look that holds no processes
