@@ -17,7 +17,7 @@ const SETTINGS: AnySetting[] = [
   ...DISPLAY_SETTINGS,
   {
     key: 'injuries', group: 'game', title: 'Auto-Apply Injuries', initial: false, options: yesNo('Enable', 'Disable', ['magic', 'bars']),
-    about: 'On the Dashboard, shows an injured operative with 2" less Move and its Hit 1 worse. It doesn\'t know the rules that ignore injuries.',
+    about: 'In a game, shows an injured operative with 2" less Move and its Hit 1 worse. It doesn\'t know the rules that ignore injuries.',
   },
   {
     key: 'closeQuarters', group: 'game', title: 'Close Quarters', initial: false, options: yesNo('Enable', 'Disable'),
