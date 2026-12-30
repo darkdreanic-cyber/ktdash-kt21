@@ -1,7 +1,7 @@
 import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, startingVp, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
-import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
+import { displaySettings, switchOptions, settingsFrom, upTo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { missingFrom, readStarter, withPackNames, type Starter } from '../starters.ts';
 import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
@@ -14,13 +14,13 @@ export const KT24_EQUIPMENT_LIMIT = 4;
 const PHASES = ['Strategy', 'Firefight'];
 
 const SETTINGS: AnySetting[] = [
-  ...DISPLAY_SETTINGS,
+  ...displaySettings('operative', 'Operative'),
   {
-    key: 'injuries', group: 'game', title: 'Auto-Apply Injuries', initial: false, options: yesNo('Enable', 'Disable', ['magic', 'bars']),
+    key: 'injuries', group: 'game', title: 'Auto-Apply Injuries', initial: false, options: switchOptions(['magic', 'bars']),
     about: 'In a game, shows an injured operative with 2" less Move and its Hit 1 worse. It doesn\'t know the rules that ignore injuries.',
   },
   {
-    key: 'closeQuarters', group: 'game', title: 'Close Quarters', initial: false, options: yesNo('Enable', 'Disable'),
+    key: 'closeQuarters', group: 'game', title: 'Close Quarters', initial: false, options: switchOptions(),
     about: 'Gallowdark and Tomb World: adds Lethal 5+ to weapons with Blast x, Torrent x or a Devastating with a distance.',
   },
   {
@@ -32,7 +32,7 @@ const SETTINGS: AnySetting[] = [
     about: `Command Points both players start a game with. The rules start at ${KT24_START_CP}, before the first Strategy phase adds 1.`,
   },
   {
-    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: yesNo('Yes', 'No'),
+    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: switchOptions(),
     about: 'Adds 1 CP every turning point; from the second, 2 for the player without initiative.',
   },
 ];
@@ -63,6 +63,8 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   edition: 'kt24',
   label: 'Kill Team 2024',
   short: 'KT24',
+  rosterIs: 'A roster is your saved team.',
+  figure: 'operative',
   turnLabel: 'Turning point',
   maxTurns: 4,
   phases: PHASES,
