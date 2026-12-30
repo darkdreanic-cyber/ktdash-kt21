@@ -11,6 +11,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { createServer, get } from 'node:http';
 import { connect, createServer as createPipe } from 'node:net';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
@@ -993,6 +994,29 @@ async function guard(folder) {
     return edgeItself.length ? `Edge itself reached for ${edgeItself.join(', ')}` : 'netstat saw no connection of Edge itself';
   });
 
+  await check('a second browser of the same scratch folder, started by another process, is said aloud once; two of one process are not', async () => {
+    const starts = async () => {
+      const lines = [];
+      const { error } = console;
+      console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+      try { return [await startEdge({ scratch: folder }), lines.filter((l) => l.startsWith('NOTE: another browser'))]; } finally { console.error = error; }
+    };
+    const child = spawn(process.execPath, ['--input-type=module', '-e', `import { startEdge } from ${JSON.stringify(pathToFileURL(tool('edge')).href)}; const b = await startEdge({ scratch: process.argv[1], limits: JSON.parse(process.argv[2]) }); console.log('up'); process.stdin.once('data', async () => { await b.close(); process.exit(0); });`, folder, JSON.stringify(limits)], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const over = new Promise((done) => { child.once('exit', done); });
+    try {
+      await Promise.race([new Promise((done) => { child.stdout.once('data', done); }), over.then((code) => { throw new Error(`the browser of the other process did not start (${code})`); })]);
+      const [one, said] = await starts();
+      await one.close();
+      assert.deepEqual(said, [`NOTE: another browser of ${folder} is running, started by another process. A command that passed its time limit runs on in the background: see node stop.mjs --list`]);
+    } finally { child.stdin.end('end'); await over; }
+    const [first, alone] = await starts();
+    try {
+      const [second, beside] = await starts();
+      await second.close();
+      assert.deepEqual([alone, beside], [[], []]);
+    } finally { await first.close(); }
+  });
+
   await check('a profile that is signed in, or cannot be read, stops the browser', async () => {
     const account = JSON.stringify({ account_info: [{ email: 'made-up@example.invalid' }] });
     const signed = `${folder}/profiles/selftest-signed`;
@@ -1592,8 +1616,8 @@ async function driver(folder, at) {
       const plain = await serve(one, 5790, { next: true });
       const older = await olderPipe(plain.port);
       const p = await browser.page({ context: await browser.newContext() });
-      const before = browser.servers.length;
       try {
+        const before = browser.servers.length;
         const visit = async (address) => { for (let i = 0; i < 2; i++) await p.open(`${address}two.html`); };
         const heard = () => browser.servers.slice(before).map((s) => [s.what, s.foreign]);
         const own = [`${mine.address} serves ${slashes(one)}`, undefined];

@@ -1,7 +1,7 @@
 // What the check tools share: the scratch folder, a look at the PC, the list of started processes, the command line.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer as createPipe } from 'node:net';
+import { connect, createServer as createPipe } from 'node:net';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -212,6 +212,12 @@ export function take(name) {
     server.listen(`\\\\.\\pipe\\ktdash-check-${name}`, () => { server.unref(); done(() => new Promise((freed) => { server.close(freed); })); });
   });
 }
+
+/** Whether such a name is held at this moment. It only knocks, so it keeps nobody from taking the name. */
+export const isTaken = (name) => new Promise((done) => {
+  const pipe = connect(`\\\\.\\pipe\\ktdash-check-${name}`, () => { pipe.destroy(); done(true); });
+  pipe.on('error', () => done(false));
+});
 
 /** Runs `run(arguments)` when the file is started from the command line; prints its answer as one JSON line. Exit code: 0, 1 when `run` says so (differences were found), 2 when it could not do its work. */
 export async function cli(meta, run) {

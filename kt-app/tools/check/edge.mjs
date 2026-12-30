@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { ROOT, browserProcesses, cli, end, forget, isInside, look, plain, profileOf, real, record, recorded, say, scratch, slashes, sleep, stillThere, take, withChildren } from './common.mjs';
+import { ROOT, browserProcesses, cli, end, forget, isInside, isTaken, look, plain, profileOf, real, record, recorded, say, scratch, slashes, sleep, stillThere, take, withChildren } from './common.mjs';
 import { isAbsolute } from 'node:path';
 import { whoServes } from './serve.mjs';
 
@@ -111,6 +111,8 @@ async function takeSlot(folder, giveUp) {
       const free = await take(`${name}-browser-${n}`);
       if (!free) continue;
       mine.add(name + n);
+      // A command that passed its time limit runs on where nobody looks, and no tool can know that nobody waits for it: so it is said, and nothing is stopped
+      for (let m = 1; m <= AT_ONCE; m++) if (!mine.has(name + m) && await isTaken(`${name}-browser-${m}`)) say(`NOTE: another browser of ${folder} is running, started by another process. A command that passed its time limit runs on in the background: see node stop.mjs --list`);
       return async () => { mine.delete(name + n); await free(); };
     }
     const why = `${AT_ONCE} browsers of the scratch folder ${folder} are running, and that is the most there may be. Close one first.`;
