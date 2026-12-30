@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
-import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
+import { ROOT, browserProcesses, cli, forget, look, profileOf, record, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { CASES } from './changes-cases.mjs';
 import { changesExit, compareChanges, readPlan } from './changes.mjs';
 import { prepare } from './env.mjs';
@@ -1584,6 +1584,50 @@ async function driver(folder, at) {
       await left();
       await browser.closeContext(p.context);
     });
+    await check('edge.mjs says which server answered: its own, one of another label, one that changed its folder, one of an older copy; each once', async () => {
+      const [one, two] = [build(`${at}/who/one`), build(`${at}/who/two`)];
+      const place = scratch(`${at}/who/label`);
+      const label = place.slice(ROOT.length + 1);
+      const [mine, theirs] = [await serveCommand(one, folder), await serveCommand(one, place)];
+      const plain = await serve(one, 5790, { next: true });
+      const older = await olderPipe(plain.port);
+      const p = await browser.page({ context: await browser.newContext() });
+      const before = browser.servers.length;
+      try {
+        const visit = async (address) => { for (let i = 0; i < 2; i++) await p.open(`${address}two.html`); };
+        const heard = () => browser.servers.slice(before).map((s) => [s.what, s.foreign]);
+        const own = [`${mine.address} serves ${slashes(one)}`, undefined];
+        await visit(mine.address);
+        assert.deepEqual(heard(), [own]);
+        assert.equal((await command('serve', '--swap', two, String(mine.port), '--scratch', folder)).code, 0);
+        await visit(mine.address);
+        const swapped = [`${mine.address} serves ${slashes(two)}`, undefined];
+        assert.deepEqual(heard(), [own, swapped]);
+        await visit(theirs.address);
+        const other = [`WARNING: ${theirs.address} is the server of ${label}, not yours: it serves ${slashes(one)}`, true];
+        assert.deepEqual(heard(), [own, swapped, other]);
+        // It answers with an error, as every copy of serve.mjs before this one does: a server all the same
+        await visit(plain.address);
+        const unknown = [`WARNING: ${plain.address} is a server of an older copy of these tools that is not on your list: whose it is and which folder it serves is not known`, 'unknown'];
+        assert.deepEqual(heard(), [own, swapped, other, unknown]);
+        await record(folder, process.pid, `serve ${plain.address}`);
+        try { await visit(plain.address); } finally { forget(folder, process.pid); }
+        const old = [`${plain.address} is a server of this scratch folder, started by an older copy of these tools: which folder it serves is not known`, undefined];
+        assert.deepEqual(heard(), [own, swapped, other, unknown, old]);
+        // One inside this process has nobody to ask: nothing is said
+        const inside = await serve(one, 5790, { next: true });
+        try { await visit(inside.address); } finally { await inside.close(); }
+        assert.equal(heard().length, 5);
+        const times = [];
+        for (let i = 0; i < 20; i++) { const start = performance.now(); await browser.asks(theirs.address); times.push(performance.now() - start); }
+        return `${(times.reduce((a, b) => a + b) / 20).toFixed(1)} ms for each question`;
+      } finally {
+        await browser.closeContext(p.context);
+        await older.close();
+        await plain.close();
+        for (const [s, l] of [[mine, folder], [theirs, place]]) { await stop(l, s.pid).catch(() => {}); s.child.kill(); }
+      }
+    });
     await check('edge.mjs: open asks the server again when only the part after # differs', async () => {
       const p = await browser.page({ context: await browser.newContext() });
       await p.bypassWorker();
@@ -2449,6 +2493,25 @@ async function commands(folder, at) {
     assert.deepEqual([same.code, same.answer.differences.length, same.answer.compared.visits], [0, 0, 1]);
     assert.deepEqual([other.code, other.answer.kinds], [1, ['text: 1', 'html: 1', 'picture: 1']]);
     assert.deepEqual([none.code, none.answer.complete, none.answer.compared.visits], [2, false, 0]);
+  });
+  await check('pages.mjs, changes.mjs, targets.mjs and store.mjs as commands name a server of another label where people read, and end with the same code', async () => {
+    const place = scratch(`${at}/commands/label`);
+    const { address, pid, child } = await serveCommand(a, place);
+    try {
+      const what = `WARNING: ${address} is the server of ${place.slice(ROOT.length + 1)}, not yours: it serves ${slashes(a)}`;
+      const same = await compare(address, 'index.html');
+      assert.deepEqual([same.code, same.answer.differences, same.answer.notes], [0, [], [{ kind: 'served by somebody else', what }]]);
+      assert.deepEqual(same.answer.browser.servers.map((s) => [s.what, s.foreign]), [[what, true]]);
+      writeFileSync(`${at}/commands/plan.json`, JSON.stringify({ groups: [{ sizes: ['390x844'], looks: ['index.html'] }], texts: [{ from: 'Seven', to: 'Eight', on: ['index.html'] }] }));
+      const changes = await works('changes', address, b, '--plan', `${at}/commands/plan.json`, '--port', '5860', '--out', 'selftest-commands', '--scratch', folder);
+      assert.deepEqual([changes.code, changes.answer.wrong, changes.answer.notes.filter((x) => x.kind === 'served by somebody else').map((x) => x.note), changes.answer.browser.servers.length], [0, [], [what], 1]);
+      const targets = await works('targets', address, '--at', 'index.html', '--size', '390x844', '--out', 'selftest-commands', '--scratch', folder);
+      assert.deepEqual([targets.code, targets.answer.foreign], [0, [what]]);
+      const own = await works('targets', a, '--at', 'index.html', '--size', '390x844', '--out', 'selftest-commands', '--scratch', folder);
+      assert.deepEqual([own.code, 'foreign' in own.answer], [0, false]);
+      const store = await works('store', 'dump', `${address}index.html`, '--out', `${at}/commands/who.json`, '--scratch', folder);
+      assert.deepEqual([store.code, store.answer.servers.map((s) => s.what)], [0, [what]]);
+    } finally { await stop(place, pid).catch(() => {}); child.kill(); }
   });
   await check('update.mjs as a command ends with 1 when the update does not arrive', async () => {
     const { code, answer } = await works('update', a, build(`${at}/commands/late`, { 'index.html': ['Seven', 'Eight'] }), '--at', 'index.html', '--port', '5785', '--out', 'selftest-commands', '--scratch', folder);

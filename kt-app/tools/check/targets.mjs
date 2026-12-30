@@ -587,6 +587,9 @@ export async function measureTargets({ a, b, at, sizes, before, script, out = 't
       for (const k of ['pages', 'errors']) report[k].push(...found[k]);
     }
     report.outside = [...new Map(browser.outside.map((o) => [`${o.by} ${o.url}`, o])).values()];
+    // A server of another scratch folder: the build that was measured may not be the one that was meant
+    const foreign = browser.foreign(sides.map((s) => s.base));
+    if (foreign.length) report.foreign = foreign;
   } finally {
     if (!given) report.browser = await browser?.close();
     for (const s of servers) await s.close();
@@ -617,9 +620,9 @@ export async function measureTargets({ a, b, at, sizes, before, script, out = 't
 function shorten(report) {
   const short = (list) => { const rows = list.slice(0, SHORT).map(({ kind, state, tag, low, not, covered, address, size, selector, words, ...e }) => ({ address, size, selector, words: words?.length > 60 ? `${words.slice(0, 60)}...` : words, ...(not ? { not } : {}), ...(covered ? { covered } : {}), ...e })); return list.length > SHORT ? [...rows, { more: list.length - SHORT }] : rows; };
   const each = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? short(v) : v]));
-  const { against, lists: all, errors, ...rest } = report;
+  const { against, lists: all, errors, foreign, ...rest } = report;
   // With a second side, what both have alike is only counted
-  return { errors, ...(against ? { against: each(against) } : { lists: { ...each(all), textsNotMeasured: all.textsNotMeasured.length } }), ...rest };
+  return { ...(foreign ? { foreign } : {}), errors, ...(against ? { against: each(against) } : { lists: { ...each(all), textsNotMeasured: all.textsNotMeasured.length } }), ...rest };
 }
 
 await cli(import.meta, async (args) => {

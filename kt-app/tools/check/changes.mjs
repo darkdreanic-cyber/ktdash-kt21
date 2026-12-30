@@ -412,7 +412,7 @@ export async function compareChanges({ a, b, plan, out = 'changes', port = 5743,
   checkOut(out);
   if (!plan?.planned) throw new Error('Nothing to look at: the plan has no look');
   const folder = `${scratch(label)}/out/${out}`;
-  const [servers, contexts, judged] = [[], [], []];
+  const [bases, servers, contexts, judged] = [[], [], [], []];
   const save = (name, data) => { mkdirSync(folder, { recursive: true }); writeFileSync(`${folder}/${name}`, data); };
   const hashes = new Map();
   const bytesOf = async (url) => {
@@ -422,7 +422,6 @@ export async function compareChanges({ a, b, plan, out = 'changes', port = 5743,
   let browser = given;
   let closed;
   try {
-    const bases = [];
     for (const side of [a, b]) {
       if (/^http:/.test(side)) { bases.push(side.endsWith('/') ? side : `${side}/`); continue; }
       if (!existsSync(side)) throw new Error(`There is no folder ${side}`);
@@ -491,7 +490,8 @@ export async function compareChanges({ a, b, plan, out = 'changes', port = 5743,
     for (const s of servers) await s.close();
   }
   const report = { ...sum(plan, judged), notMeasured: NOT_MEASURED, outside: browser.outside, guard: browser.guard, folder };
-  if (closed) report.browser = { processes: closed.processes, left: closed.left, account: closed.account };
+  for (const note of browser.foreign(bases)) report.notes.push({ look: 'all', kind: 'served by somebody else', note });
+  if (closed) report.browser = { processes: closed.processes, left: closed.left, account: closed.account, servers: closed.servers };
   report.complete = changesExit(report) !== 2;
   save('answer.json', JSON.stringify({ ...report, judged }, null, 1));
   return report;

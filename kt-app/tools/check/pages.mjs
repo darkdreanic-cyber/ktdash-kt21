@@ -150,7 +150,8 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     // What could not be looked at: the comparison is not complete while this holds anything
     errors: [],
     // What deserves a look though it is no difference: pictures that did not load, refused files, errors and requests to other
-    // hosts that were the same on both sides, and the names of the offline caches when they differ but their number does not
+    // hosts that were the same on both sides, the names of the offline caches when they differ but their number does not, and a server
+    // of another scratch folder: the build that was looked at may not be the one that was meant
     notes: [],
     folder: undefined,
   };
@@ -353,6 +354,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     }
     report.stored = apart ? Object.fromEntries(done.results.map((found, i) => [windows[i].name, found.stored])) : done.results[0].stored;
     report.outside = [...new Map(browser.outside.map((o) => [`${o.by} ${o.url}`, o])).values()];
+    for (const what of browser.foreign(bases)) report.notes.push({ kind: 'served by somebody else', what });
   } finally {
     if (!given) report.browser = await browser?.close();
     for (const s of servers) await s.close();
