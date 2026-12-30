@@ -17,7 +17,8 @@ const PORTION = 200;
 /**
  * How many sides and window sizes at once: at most, and when nobody says. Each side at each size has storage of its own, with one lane too.
  * Two gave the same files byte for byte in every run. With four, the ids that React numbers itself (`base-ui-_r_d_`) stood otherwise in a
- * `selector` in two of six runs, and nothing else differed; one page alone in the browser does that too (29 Dec 2026).
+ * `selector` in two of six runs, and nothing else differed; one page alone in the browser does that too (29 Dec 2026). With an open box they
+ * stood in `covered` too. `tidy` makes them all one (`_r_*_`), so boxes that differ only in this number are taken for one.
  */
 export const LANES = { most: 4, usual: 2 };
 // How many entries of a list the last line of the output holds; the files hold them all
@@ -435,7 +436,7 @@ function install() {
 
 /* ---- One page ---- */
 
-const tidy = (text) => level(text).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '*');
+const tidy = (text) => level(text).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '*').replace(/\b_r_[0-9a-v]+_/g, '_r_*_');
 
 async function portions(page, find, measure) {
   const count = await page.read(`ktTargets.${find}()`);

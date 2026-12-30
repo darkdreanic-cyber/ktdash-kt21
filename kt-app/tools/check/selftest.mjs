@@ -1908,6 +1908,16 @@ async function targets(folder, at) {
       assert.deepEqual(back.gone.map((e) => e.words), ['Added']);
       assert.deepEqual((await browser.send('Target.getBrowserContexts')).browserContextIds, [], 'a context stayed open');
     });
+    await check("targets.mjs: an open box over a button, whose id React numbered otherwise, is the same box; another class, or an id of the app's own, is not", async () => {
+      const over = (id, cls = 'box') => `<div style="position:relative;width:60px"><button>Under it</button><div id="${id}" class="${cls}" style="position:absolute;inset:0;background:#222"></div></div>`;
+      const page = (n, ...how) => build(`${at}/targets/ids-${n}`, { 'index.html': sheet('ids', '', over(...how)) });
+      const against = async (x, y) => { const r = await measure('index', { a: x, b: y }); return [targetsExit(r), r.against.new.length, r.against.gone.length, r.against.changed.map((e) => [e.words, e.was, e.is])]; };
+      const [four, d] = [page('4', 'base-ui-_r_4_'), page('d', 'base-ui-_r_d_')];
+      assert.deepEqual(await against(d, four), [0, 0, 0, []]);
+      const changed = (was, is) => [1, 0, 0, [['Under it', `covered by div#${was}`, `covered by div#${is}`]]];
+      assert.deepEqual(await against(page('class', 'base-ui-_r_d_', 'lid'), four), changed('base-ui-_r_*_.box', 'base-ui-_r_*_.lid'));
+      assert.deepEqual(await against(page('own-d', 'mirror_r_d_'), page('own-4', 'mirror_r_4_')), changed('mirror_r_4_.box', 'mirror_r_d_.box'));
+    });
     await check('targets.mjs: a page without a control or a text, or one that never stands still, is an error', async () => {
       assert.match((await measure('empty', { empty: true })).errors[0].error, /no control at all/);
       writeFileSync(`${site}/restless.html`, sheet('restless', '', '<div style="height:3000px"></div><button id="r">Restless</button><script>addEventListener("scroll", () => { const r = document.querySelector("#r"); r.style.height = (r.offsetHeight - 1) + "px"; })</script>'));
