@@ -6,14 +6,15 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { create } from 'zustand';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
-import { choice, guard, mayClose, steady, wait } from '../steady.ts';
+import { still } from '../fade.ts';
+import { choice, guard, mayClose, quickTaps, steady, wait } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -27,7 +28,7 @@ export function Icon({ name, className }: { name: string; className?: string }) 
 }
 
 export function Button(props: {
-  children: ReactNode; onClick?: () => void; kind?: 'primary' | 'secondary' | 'danger'; small?: boolean; disabled?: boolean; title?: string; className?: string;
+  children: ReactNode; onClick?: (e: MouseEvent) => void; kind?: 'primary' | 'secondary' | 'danger'; small?: boolean; disabled?: boolean; title?: string; className?: string;
 }) {
   return (
     <button
@@ -128,20 +129,39 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="p-2">{children}</div>;
 }
 
-/** − and + around a number. Our own and not Base UI's number field, which old iPhones cannot read (WP-83). */
-export function Stepper(props: { value: number; onChange: (v: number) => void; label: string; min?: number; max?: number }) {
-  const { value, min = 0, max = 99 } = props;
+/**
+ * A number of a running game that swells for a moment when it changes, on the screen it is on: 115% at once, held 0.08 s, back by 0.2 s.
+ * The element stays, so that `live` tells a screen reader the new number. Give it a `key` by player or operative: another one's number is no change.
+ */
+export function Pulse({ value, live }: { value: number; live?: boolean }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+  useLayoutEffect(() => {
+    if (shown.current === value) return;
+    shown.current = value;
+    if (!still()) el.current?.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1.15)', offset: 0.4, easing: 'ease-out' }, { transform: 'none' }], 200);
+  }, [value]);
+  return <span ref={el} className="kt-pulse" aria-live={live ? 'polite' : undefined}>{value}</span>;
+}
+
+/**
+ * − and + around a number. Our own and not Base UI's number field, which old iPhones cannot read (WP-83). `game`: in a running game a quick
+ * second tap on the same button does nothing (../steady.ts), and the number shows that it changed. Give it a `key` by player there.
+ */
+export function Stepper(props: { value: number; onChange: (v: number) => void; label: string; min?: number; max?: number; game?: boolean }) {
+  const { value, min = 0, max = 99, game } = props;
+  const [taps] = useState(quickTaps);
   const button = (by: number, icon: string, word: string) => (
     <button
       type="button" className="kt-plain small" aria-label={`${word} ${props.label}`} disabled={by < 0 ? value <= min : value >= max}
-      onClick={() => props.onChange(Math.min(max, Math.max(min, value + by)))}
+      onClick={(e) => { if (!game || taps.counts(word, e)) props.onChange(Math.min(max, Math.max(min, value + by))); }}
     >
       <Icon name={`far ${icon}`} />
     </button>
   );
   return (
     <span className="kt-count text-nowrap" style={{ touchAction: 'manipulation' }}>
-      {button(-1, 'minus-square', 'Decrease')} <span aria-live="polite">{value}</span> {button(1, 'plus-square', 'Increase')}
+      {button(-1, 'minus-square', 'Decrease')} {game ? <Pulse value={value} live /> : <span aria-live="polite">{value}</span>} {button(1, 'plus-square', 'Increase')}
     </span>
   );
 }

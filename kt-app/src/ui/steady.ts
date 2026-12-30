@@ -6,7 +6,7 @@
 export const STEADY = 350;
 
 /** How far a trembling finger strays from the entry it chose, in px. */
-const NEAR = 24;
+const NEAR = 34;
 
 type Clock = () => number;
 const page: Clock = () => performance.now();
@@ -29,6 +29,23 @@ export function wait(now: Clock = page) {
   };
 }
 export type Wait = ReturnType<typeof wait>;
+
+/**
+ * For the buttons that change a number of a running game (M264): a second tap on the same one within `STEADY` of the last that counted is a
+ * trembling hand and does nothing. Unlike `wait`, a refused tap does not start the time anew: who taps on steadily counts on. A key or a
+ * script (no `detail`) always counts. `button` names one button of one player or operative; each has a time of its own.
+ */
+export function quickTaps() {
+  const last = new Map<string, number>();
+  return {
+    counts(button: string, tap: { timeStamp: number; detail: number }): boolean {
+      if (!tap.detail) return true;
+      if (tap.timeStamp - (last.get(button) ?? -Infinity) < STEADY) return false;
+      last.set(button, tap.timeStamp);
+      return true;
+    },
+  };
+}
 
 function refuse(tap: Tap): void {
   tap.preventDefault();
