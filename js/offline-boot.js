@@ -319,8 +319,10 @@
 	// A trembling hand after a tap the list behind the three lines heard (threeLines, below). The list closes at once, or
 	// the next page comes, and a second tap would fall on what lay under it: on Maps a double tap takes a token away, on
 	// the Dashboard it moves the Turning Point on. So the page hears none on that spot for 0.35 s, each refused one starting
-	// the time anew, and no double tap for 0.6 s. A tap elsewhere and a key work at once
+	// the time anew, and no double tap for 0.6 s. A tap elsewhere and a key work at once. On the next page the time runs
+	// from when that page is drawn: until then nobody can mean what is on it
 	var gone = { at: -Infinity, x: 0, y: 0, away: false }; // the tap: when, where, and whether it led to another page
+	var drawn = function () {}; // set where a list led to this page
 	var LIST_TAP = 'ktdash.list-tap'; // sessionStorage: the same tap, for the page it led to
 
 	// When this page's clock read 0, by the clock all pages share
@@ -355,10 +357,19 @@
 		try {
 			var note = JSON.parse(sessionStorage.getItem(LIST_TAP));
 			sessionStorage.removeItem(LIST_TAP);
-			if (!note || !(note.at > 0)) return;
-			// Not later than now: a clock set back meanwhile would keep the spot shut
-			gone = { at: Math.min(note.at - began(), performance.now()), x: note.x, y: note.y, away: false };
+			// A tap of 10 s ago, or one from a clock set back, did not lead here
+			if (!note || !(Math.abs(Date.now() - note.at) < 10000)) return;
+			var mine = gone = { at: Infinity, x: note.x, y: note.y, away: false }; // Infinity: shut until the page is drawn
+			drawn = function look() {
+				var ng = window.angular;
+				var scope = ng && ng.element(document.body).scope();
+				// Some pages (the Dashboard, My Rosters) get their saved data only after boot(), and say "Loading" until then
+				if (scope && scope.loading && mine.at === Infinity) setTimeout(look, 50);
+				else mine.at = performance.now();
+			};
 			guard();
+			// Should the page never be drawn, the spot opens all the same
+			setTimeout(function () { if (mine.at === Infinity) mine.at = performance.now(); }, 10000);
 		} catch (e) { /* storage is blocked, or this is no note of ours */ }
 	}
 
@@ -421,6 +432,7 @@
 	function boot() {
 		if (booted) return;
 		booted = true;
+		setTimeout(function () { drawn(); }, 0); // once all of this is done, and also when it fails
 		KTLocal.installJQuery(window.jQuery);
 		angular.bootstrap(document.body, ['kt']);
 		// Spec Ops tools (js/specops.js) work on the page's ktCtrl scope
@@ -440,6 +452,12 @@
 	}
 
 	cameFromTheList();
+
+	// For the map list of js/maptool.js, which closes under the finger too: the click of the tap that closed it
+	KTLocal.closedByTap = function (e) {
+		gone = { at: e.timeStamp, x: e.clientX, y: e.clientY, away: false };
+		guard();
+	};
 
 	function start() {
 		threeLines();
