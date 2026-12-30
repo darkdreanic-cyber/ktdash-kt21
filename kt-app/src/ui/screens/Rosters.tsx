@@ -160,7 +160,7 @@ function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; te
           {errors > 0 && <Badge tone="bad">{errors} problem{errors > 1 ? 's' : ''}</Badge>}
         </div>
         {r.notes ? <p className="card-text p-1 m-0" style={{ whiteSpace: 'pre-wrap', maxHeight: 250, overflow: 'auto' }}>{r.notes}</p>
-          : <p className="p-1 m-0" style={{ textAlign: 'justify' }}><em>{names.join(', ')}</em></p>}
+          : <p className="p-1 m-0 kt-crew"><em>{names.join(', ')}</em></p>}
       </div>
     </div>
   );

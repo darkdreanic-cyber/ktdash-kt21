@@ -161,7 +161,7 @@ export function Hero({ portrait, description }: { portrait: string; description?
     <div className="kt-banner-beside">
       <div className="row m-0 p-0">
         <div className="col-12 col-sm-5 col-lg-4 p-0"><Banner className="noprint" src={portrait} /></div>
-        <div className="col-12 col-sm-7 col-lg-8">{description && <p className="kt-rules">{description}</p>}</div>
+        <div className="col-12 col-sm-7 col-lg-8">{description && <p className="kt-rules kt-lede">{description}</p>}</div>
       </div>
     </div>
   );
@@ -272,7 +272,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           </OpGrid>
         </>
       )}
-      {tab === 'ploys' && <PloyColumns team={team}>{(p) => <RuleEntry key={p.id} name={p.name} right={<>{p.needsReview && <Unchecked />} <span className="h5 cinzel">{p.cp} CP</span></>} text={p.text} />}</PloyColumns>}
+      {tab === 'ploys' && <PloyColumns team={team}>{(p) => <RuleEntry key={p.id} name={p.name} right={<>{p.needsReview && <Unchecked />} <span className="h5 cinzel kt-price">{p.cp} CP</span></>} text={p.text} />}</PloyColumns>}
       {tab === 'equipment' && <EquipmentTab edition={edition} team={team} items={equipment} pack={pack} />}
       {tab === 'rules' && <Columns>{team.rules.map((r) => <RuleEntry key={r.id} name={r.name} text={r.text} />)}</Columns>}
       {tab === 'tacops' && <Columns>{(team.tacOps ?? []).map((t) => <RuleEntry key={t.id} name={t.name} right={<em>{t.archetype}</em>} text={t.text} />)}</Columns>}
@@ -301,8 +301,9 @@ export function CompendiumHeading({ edition, op, onEdit }: { edition: Edition; o
   };
 }
 
-function Columns({ children }: { children: React.ReactNode[] }) {
-  return <div className="row p-0 m-0 pt-2">{children.map((c, i) => <div key={i} className="col-12 col-lg-6 col-xl-4">{c}</div>)}</div>;
+/** Entries in one box, down its columns on the screen and in rows on paper. */
+export function Columns({ children }: { children: React.ReactNode[] }) {
+  return <div className="row p-0 m-0 pt-2 kt-rulings">{children.map((c, i) => <div key={i} className="col-12 col-lg-6 col-xl-4">{c}</div>)}</div>;
 }
 
 const PLOY_TITLES: Record<Ploy['kind'], string> = {
@@ -317,7 +318,7 @@ export function PloyColumns({ team, children }: { team: AnyKillTeam; children: (
       {kinds.map((k) => (
         <div key={k} className={cx('col-12', kinds.length > 1 && 'col-md-6')}>
           <h3>{PLOY_TITLES[k]}</h3>
-          {team.ploys.filter((p) => p.kind === k).map(children)}
+          <div className="kt-rulings">{team.ploys.filter((p) => p.kind === k).map(children)}</div>
         </div>
       ))}
     </div>
@@ -337,7 +338,7 @@ export function EquipmentList({ edition, items, pack, team }: { edition: Edition
       {categories.length > 1 && c && <h3 className="px-2 pt-2 m-0">{c}</h3>}
       <Columns>
         {items.filter((e) => (e.category ?? '') === c).map((e) => (
-          <RuleEntry key={e.id} name={e.name} right={e.cost ? <span className="h5 cinzel">{e.cost} {edition === 'kt18' ? 'pts' : 'EP'}</span> : undefined} text={e.text}>
+          <RuleEntry key={e.id} name={e.name} right={e.cost ? <span className="h5 cinzel kt-price">{e.cost} {edition === 'kt18' ? 'pts' : 'EP'}</span> : undefined} text={e.text}>
             {team?.edition === 'kt18' && kt18OwnPrices(team, e).map((o) => <p key={o.name} className="small m-0">{o.name}: {o.cost} pts</p>)}
             {e.weapon && <WeaponTable edition={edition} weapons={[e.weapon as Weapon<unknown>]} pack={pack} />}
           </RuleEntry>

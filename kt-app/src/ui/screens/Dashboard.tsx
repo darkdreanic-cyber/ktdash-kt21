@@ -27,7 +27,7 @@ import {
   Badge, Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, RuleEntry, Select, Stepper, Tabs, TextInput, TitleBar, ask, cx, type MenuItem, type TabOption,
 } from '../components/ui.tsx';
 import { equipmentFor, teamHref, useKeepTeam, useTitle } from '../hooks.ts';
-import { EquipmentList, PloyColumns } from './Factions.tsx';
+import { Columns, EquipmentList, PloyColumns } from './Factions.tsx';
 
 type Side = 0 | 1;
 
@@ -303,11 +303,7 @@ function Tracker({ match }: { match: MatchState }) {
       )}
       {tab === 'ploys' && team && <Ploys match={match} side={side} team={team} />}
       {tab === 'equipment' && equipment && <EquipmentList edition={match.edition} items={equipment} pack={pack} />}
-      {tab === 'tacops' && (
-        <div className="row p-0 m-0 pt-2">
-          {team?.tacOps?.map((t) => <div key={t.id} className="col-12 col-lg-6 col-xl-4"><RuleEntry name={t.name} right={<em>{t.archetype}</em>} text={t.text} /></div>)}
-        </div>
-      )}
+      {tab === 'tacops' && <Columns>{(team?.tacOps ?? []).map((t) => <RuleEntry key={t.id} name={t.name} right={<em>{t.archetype}</em>} text={t.text} />)}</Columns>}
       {tab === 'notes' && (
         <div className="p-2">
           {roster && <DraftTextarea label="Roster notes" rows={8} value={roster.notes ?? ''} onChange={(notes) => void updateRoster(roster.id, (r) => ({ ...r, notes }))} placeholder="Roster notes" />}
