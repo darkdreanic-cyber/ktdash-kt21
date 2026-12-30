@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { connect, createServer as createPipe } from 'node:net';
 import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { cli, forget, record, scratch, slashes } from './common.mjs';
+import { cli, forget, look, plain, record, recorded, scratch, slashes, stillThere } from './common.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -68,14 +68,30 @@ export async function serve(folder, port = 5743, { next = false } = {}) {
 
 const wire = (port) => `\\\\.\\pipe\\ktdash-check-serve-${port}`;
 
-/** Tells a server started from the command line to serve another folder. */
-export function swap(folder, port) {
-  const root = realFolder(folder);
-  return new Promise((done, no) => {
-    const pipe = connect(wire(port), () => pipe.write(`${JSON.stringify({ folder: root })}\n`));
-    pipe.on('error', () => no(new Error(`No server of this toolkit is on port ${port}`)));
-    pipe.on('data', (data) => { const answer = JSON.parse(data); pipe.destroy(); answer.error ? no(new Error(answer.error)) : done(answer); });
+/** One question to the server on a port: its answer, or nothing when none hears it within two seconds. */
+function ask(port, question) {
+  return new Promise((done) => {
+    const pipe = connect(wire(port), () => pipe.write(`${JSON.stringify(question)}\n`));
+    const over = (answer) => { clearTimeout(late); pipe.destroy(); done(answer); };
+    const late = setTimeout(over, 2000);
+    pipe.on('error', () => over());
+    pipe.on('data', (data) => { try { over(JSON.parse(data)); } catch { over(); } });
   });
+}
+
+/** Which folder the server on a port serves and whose it is; only an `error` from an older copy of these tools; nothing when no serve.mjs is there. */
+export const whoServes = (port) => ask(port, { who: true });
+
+/** Tells a server started from the command line, by this scratch folder (`place`), to serve another folder. */
+export async function swap(folder, port, place = scratch()) {
+  const root = realFolder(folder);
+  // The caller's own list first: a server of an older copy of these tools would take any folder from anybody
+  const listed = recorded(place).filter((e) => e.what === `serve http://127.0.0.1:${port}/`);
+  if (!listed.length || !stillThere(listed, (await look()).processes).length) throw new Error(`Port ${port} is not served by a server of this scratch folder (${place}): it was not touched. Start your own.`);
+  const answer = await ask(port, { folder: root, scratch: place });
+  if (!answer) throw new Error(`No server of this toolkit is on port ${port}`);
+  if (answer.error) throw new Error(answer.error);
+  return answer;
 }
 
 export const readPort = (text) => {
@@ -86,12 +102,17 @@ export const readPort = (text) => {
 
 await cli(import.meta, async (args) => {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, next: { type: 'boolean' }, scratch: { type: 'string' } } });
-  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(positionals[0])) };
+  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(positionals[0]), scratch(values.scratch)) };
   const [folder, port] = positionals;
   const place = scratch(values.scratch);
   const server = await serve(folder, values.next && port === undefined ? undefined : readPort(port), { next: values.next });
   const control = createPipe((pipe) => pipe.on('error', () => {}).on('data', (data) => {
-    try { server.swap(JSON.parse(data).folder); pipe.write(JSON.stringify({ pid: process.pid, address: server.address, folder: server.folder })); } catch (e) { pipe.write(JSON.stringify({ error: e.message })); }
+    try {
+      const asked = JSON.parse(data);
+      if (asked.who) { pipe.write(JSON.stringify({ folder: server.folder, scratch: place, pid: process.pid })); return; }
+      if (!asked.scratch || plain(asked.scratch) !== plain(place)) throw new Error(`This server is of ${place}: it was not touched. Start your own.`);
+      server.swap(asked.folder);
+      pipe.write(JSON.stringify({ pid: process.pid, address: server.address, folder: server.folder })); } catch (e) { pipe.write(JSON.stringify({ error: e.message })); }
   }));
   await new Promise((done, no) => { control.once('error', no); control.listen(wire(server.port), done); });
   await record(place, process.pid, `serve ${server.address}`);

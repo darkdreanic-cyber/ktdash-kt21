@@ -3,24 +3,27 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [--max-edge <number>]     only these groups; without a name all of them
+//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [--max-edge <number>] [--only "<words>"]     only these groups; without a name all of them.
+// --only: of these groups only the checks whose name holds the words. One that lives from an earlier check of its group can then fail by itself
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, get } from 'node:http';
+import { connect, createServer as createPipe } from 'node:net';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
-import { ROOT, browserProcesses, cli, look, profileOf, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
+import { ROOT, browserProcesses, cli, forget, look, profileOf, record, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
 import { CASES } from './changes-cases.mjs';
 import { changesExit, compareChanges, readPlan } from './changes.mjs';
 import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
 import { PAGE_PROCESSES } from './lanes.mjs';
 import { mainCopy } from './main-copy.mjs';
-import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level } from './pages.mjs';
-import { checkIgnore, compare as comparePhones, phoneExit, whatIsMissing } from './phone.mjs';
+import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumber, sameBar } from './pages.mjs';
+import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
@@ -96,22 +99,48 @@ function build(folder, changes = {}) {
 
 /* ---- The frame ---- */
 
-const results = [];
+/** Whether an error says that a check got no browser: from the guard itself, or through a tool run as a command. Such a check was not made, which is no fault of what it checks. */
+const gotNoBrowser = (message) => /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(message);
+
+/**
+ * Runs the checks and the groups, and holds what came of them. With `given.only` a check whose name does not hold these words (upper and
+ * lower case are the same) is passed over, is not counted, and gives back true; one with `always` runs and counts whatever was asked for.
+ * `given` is read at each check, so the words can still be set after this was made. `tell` takes the notes.
+ */
+function frame(given = {}, tell = say) {
+  const results = [];
+  let [skipped, met] = [0, 0];
+  async function check(name, act, always = false) {
+    if (given.only !== undefined && !always) {
+      if (!name.toLowerCase().includes(given.only.toLowerCase())) { skipped++; return true; }
+      met++;
+    }
+    const start = performance.now();
+    try {
+      const more = await act();
+      results.push({ name, ok: true });
+      tell(`ok    ${name}${more ? `: ${more}` : ''} (${((performance.now() - start) / 1000).toFixed(1)} s)`);
+    } catch (e) {
+      results.push({ name, ok: false, error: e.message, noBrowser: gotNoBrowser(e.message) });
+      tell(`FAIL  ${name}\n      ${e.stack.split('\n').slice(0, 40).join('\n      ')}`);
+    }
+    return results.at(-1).ok;
+  }
+  return {
+    results, check,
+    /** A group that broke off is named whatever words were asked for: the checks after that point did not run. */
+    group: (name, act) => act().catch((e) => check(`the group ${name} ran to its end`, () => { throw e; }, true)),
+    /** 1: a check failed. 2: words were asked for and no check has them, so nothing of what was asked was looked at. */
+    code: () => (given.only !== undefined && !met ? 2 : results.some((r) => !r.ok) ? 1 : 0),
+    counts: () => (given.only === undefined ? {} : { only: given.only, skipped }),
+  };
+}
+// Holds the words of --only, set once, before the first group, as the limits are
+const asked = {};
+const { results, check, group: runGroup, code: exitOf, counts } = frame(asked);
 // What Edge itself reached for, seen by netstat. Lawrence has accepted that it calls Microsoft (decision M61), so this is told and is no fault
 let edgeItself = [];
 const sums = {};
-async function check(name, act) {
-  const start = performance.now();
-  try {
-    const more = await act();
-    results.push({ name, ok: true });
-    say(`ok    ${name}${more ? `: ${more}` : ''} (${((performance.now() - start) / 1000).toFixed(1)} s)`);
-  } catch (e) {
-    results.push({ name, ok: false, error: e.message, noBrowser: /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(e.message) });
-    say(`FAIL  ${name}\n      ${e.stack.split('\n').slice(0, 40).join('\n      ')}`);
-  }
-  return results.at(-1).ok;
-}
 const refuses = async (act, words) => {
   let error;
   try { await act(); } catch (e) { error = e; }
@@ -166,11 +195,42 @@ const serveNext = async (site, place, ...from) => {
   return { child, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
 };
 const count = (compared) => { for (const [k, v] of Object.entries(compared)) sums[k] = (sums[k] ?? 0) + v; };
+/** The name a server of serve.mjs hears questions under, and one question put to it by hand, as an older copy of the tools does. */
+const wire = (port) => `\\\\.\\pipe\\ktdash-check-serve-${port}`;
+const byHand = (port, question) => new Promise((done, no) => { const pipe = connect(wire(port), () => pipe.write(`${JSON.stringify(question)}\n`)); pipe.on('error', no).on('data', (d) => { pipe.destroy(); done(JSON.parse(d)); }); });
+/** A server of an older copy of these tools, as far as its pipe goes: it takes every folder from anybody. `heard` holds what it was asked. */
+const olderPipe = async (port) => {
+  const heard = [];
+  const server = createPipe((pipe) => pipe.on('error', () => {}).on('data', (d) => { const { folder } = JSON.parse(d); heard.push(folder); pipe.write(JSON.stringify(folder ? { pid: 1, address: `http://127.0.0.1:${port}/`, folder } : { error: `There is no folder ${folder}` })); }));
+  await new Promise((done, no) => { server.once('error', no); server.listen(wire(port), done); });
+  return { heard, close: () => new Promise((done) => { server.close(done); }) };
+};
 const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.slice(0, -1)}${path}`, (r) => { let text = ''; r.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => done({ status: r.statusCode, headers: r.headers, text })); }).on('error', no); });
 
 /* ---- The tools without a browser ---- */
 
 async function plainTools(folder, at) {
+  await check('--only runs and counts the checks with these words, a group that broke off is named all the same, and words no check has end with 2', async () => {
+    const made = async (only) => {
+      const f = frame({ only }, () => {});
+      await f.check('the flags', () => {}, true);
+      const said = [];
+      await f.group('one', async () => { said.push(await f.check('names a cover', () => {}), await f.check('another', () => { throw new Error('no'); })); });
+      await f.group('two', async () => { throw new Error('No browser was started: x'); });
+      return [f.code(), f.results.map((r) => `${r.name}: ${r.ok}`), said, f.counts()];
+    };
+    const broken = 'the group two ran to its end: false';
+    assert.deepEqual(await made('A Cover'), [1, ['the flags: true', 'names a cover: true', broken], [true, true], { only: 'A Cover', skipped: 1 }]);
+    assert.deepEqual(await made('nobody has these'), [2, ['the flags: true', broken], [true, true], { only: 'nobody has these', skipped: 2 }]);
+    assert.deepEqual(await made(), [1, ['the flags: true', 'names a cover: true', 'another: false', broken], [true, false], {}]);
+    const none = frame({ only: 'x' }, () => {});
+    await none.check('the flags', () => {}, true);
+    assert.equal(none.code(), 2);
+    const good = frame({ only: 'x' }, () => {});
+    await good.check('x', () => {});
+    assert.equal(good.code(), 0);
+  });
+
   await check('env.mjs makes the scratch folder on G and refuses drive C and every other place', async () => {
     const env = prepare(folder);
     for (const v of ['TEMP', 'TMP']) assert(env.set[v].startsWith(`${folder}/`) && existsSync(env.set[v]), v);
@@ -238,6 +298,34 @@ async function plainTools(folder, at) {
     } finally { child.kill(); }
   });
 
+  await check('serve.mjs --swap touches only a server of its own scratch folder: not that of another label, not for an older copy of the tools, not one of an older copy', async () => {
+    const [one, two] = [build(`${at}/foreign/one`, { 'extra.js': '1' }), build(`${at}/foreign/two`, { 'extra.js': '2' })];
+    const place = scratch(`${at}/foreign/label`);
+    const { child, port, address, pid } = await serveCommand(one, folder);
+    try {
+      const bytes = async () => (await fetchRaw(address, '/extra.js')).text;
+      const swapBy = (label, on) => command('serve', '--swap', two, String(on), '--scratch', label);
+      const refusal = (label, on) => [2, `Port ${on} is not served by a server of this scratch folder (${label}): it was not touched. Start your own.`, '1'];
+      const other = await swapBy(place, port);
+      assert.deepEqual([other.code, other.answer.error, await bytes()], refusal(place, port));
+      // Straight to the server: an older copy of the tools sends only the folder, another label its own
+      for (const question of [{ folder: two }, { folder: two, scratch: place }]) assert.deepEqual([(await byHand(port, question)).error, await bytes()], [`This server is of ${folder}: it was not touched. Start your own.`, '1']);
+      const own = await swapBy(folder, port);
+      assert.deepEqual([own.code, own.answer.pid, own.answer.folder, await bytes()], [0, pid, slashes(two), '2']);
+      // An older copy would take the folder, so it must not even be asked
+      const free = await serve(one, 5790, { next: true });
+      await free.close();
+      const older = await olderPipe(free.port);
+      try {
+        const r = await swapBy(folder, free.port);
+        assert.deepEqual([r.code, r.answer.error, older.heard], [...refusal(folder, free.port).slice(0, 2), []]);
+      } finally { await older.close(); }
+      // The number of a server that has ended still stands on the list, and another server may be on its port by now
+      writeFileSync(`${place}/processes/1.json`, JSON.stringify({ pid: 1, started: '1', what: `serve ${address}` }));
+      assert.deepEqual([(await swapBy(place, port)).answer.error, await bytes()], [refusal(place, port)[1], '2']);
+    } finally { await stop(folder, pid).catch(() => {}); child.kill(); }
+  });
+
   await check('stop.mjs --all stops a running server, also beside a record that is damaged, and names that record', async () => {
     // A list of its own: --all must not meet the browsers of the other checks
     const place = scratch(`${at}/stop`);
@@ -292,6 +380,16 @@ async function plainTools(folder, at) {
     try { await refuses(() => serve(site, 65535, { next: true }), /^No free port from 65535 to 65535/); } finally { await last?.close(); }
   });
 
+  await check('a command that got no browser says so in its answer (noBrowser), and the self-test knows such an error from every other', async () => {
+    // At these limits nothing may start, whatever runs on this PC
+    const { code, answer } = await command('edge', 'http://127.0.0.1:1/', '--scratch', folder, '--max-memory', '0', '--give-up', '0');
+    assert.deepEqual([code, answer.noBrowser, /^No browser was started: /.test(answer.error)], [2, true, true], JSON.stringify(answer));
+    const other = await command('edge', 'http://example.invalid/', '--scratch', folder, '--max-memory', 'many');
+    assert.deepEqual([other.code, 'noBrowser' in other.answer], [2, false], JSON.stringify(other.answer));
+    const said = 'No browser was started: 133 Edge processes are running (the limit is 120), and that did not change in 600 seconds.';
+    assert.deepEqual([said, `pages.mjs could not do its work: ${said}`, 'There is no folder x', `the tool said: ${said}`].map(gotNoBrowser), [true, true, false, false]);
+  });
+
   await check('targets.mjs and update.mjs refuse what is no port, before anything is looked at', async () => {
     const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
     for (const [name, ...args] of [['targets', one, '--at', 'index.html', '--size', '390x844'], ['update', one, two, '--at', 'index.html']]) {
@@ -340,6 +438,20 @@ async function plainTools(folder, at) {
     assert.match(wrong((r) => { r.differences = [1, 2]; }), /^2 stored values changed$/);
     assert.match(wrong((r) => { r.workerErrors = ['oh']; }), /^an error of the offline worker: oh$/);
     assert.match(wrong((r) => { r.outside = [{ url: 'http://x' }]; }), /^a request to another host: http:\/\/x$/);
+  });
+
+  await check("pages.mjs: React's own ids count by their order in the page, and the height of the top bar is passed over where one side alone has it", () => {
+    const form = (a, b, label = a) => `<label for="base-ui-${label}">Name</label><input id="base-ui-${a}"><p id="${b}">Note</p>`;
+    const read = renumber(form('_r_d_', '_r_1f_'));
+    assert.equal(read, form('_r_#1_', '_r_#2_'));
+    assert.equal(read, renumber(form('_r_4_', '_r_5_')), 'the same page numbered another way');
+    assert.notEqual(read, renumber(form('_r_4_', '_r_5_', '_r_5_')), 'a label that points to another control');
+    assert.notEqual(read, renumber(form('_r_4_', '_r_4_')), 'two things with one id');
+    assert.notEqual(renumber(form('mirror_r_d_', '_r_1_')), renumber(form('mirror_r_4_', '_r_1_')), "a name of the app's own");
+    const nav = (style) => `<nav class="top"${style}>Maps</nav><p style="--kt-gap: 3px;">x</p>`;
+    const [none, at44, at48] = [nav(''), nav(' style="--kt-bar: 44px;"'), nav(' style="--kt-bar: 48.5px;"')];
+    for (const pair of [[none, at48], [at48, none], [none, none], [at48, at48]]) { const [a, b] = sameBar(...pair); assert.equal(a, b, 'on one side only, or the same on both'); }
+    for (const pair of [[at44, at48], [none, nav(' style="--kt-bar: 48px; color: red;"')], [none, nav(' style="top: 48px;"')], [none, `${at48}!`]]) { const [a, b] = sameBar(...pair); assert.notEqual(a, b, pair.join(' against ')); }
   });
 
   await check('main-copy.mjs copies a commit byte for byte and says when it did not', async () => {
@@ -630,6 +742,23 @@ async function plainTools(folder, at) {
     for (const [key, code] of [['consoleErrors', 1], ['workerErrors', 1], ['outside', 1], ['errors', 2]]) assert.equal(phoneExit({ errors: [], differences: [], byLooking: [], bySaving: [], words: [], [key]: ['x'] }), code, key);
   });
 
+  await check('phone.mjs saves once in the game of each edition: one where nothing was seen stored, or that could not be saved, is named', async () => {
+    const EDITIONS = ['kt21', 'kt18', 'kt24'];
+    const made = { kt21: { of: 'kt21' }, kt18: { of: 'kt18' }, kt24: { of: 'kt24' } };
+    const good = async (page, at, own, edition) => { assert.deepEqual([page, at, own], ['page', 'at', { of: edition }]); return { before: 'a', tapped: 'b', back: 'a', consoleErrors: [`said in ${edition}`] }; };
+    const run2 = (acts) => saveAll('page', 'at', made, { ...Object.fromEntries(EDITIONS.map((e) => [e, good])), ...acts });
+    assert.deepEqual(await run2({}), { saved: EDITIONS, errors: [], consoleErrors: EDITIONS.map((e) => `said in ${e}`) });
+    const bad = {
+      'nothing given back': async () => {}, 'an error': async () => { throw new Error('oh dear'); }, 'nothing stored by the tap': async () => ({ before: 'a', tapped: 'a', back: 'a' }),
+      'the taking back never seen': async () => ({ before: 'a', tapped: 'b' }), 'another game after the taking back': async () => ({ before: 'a', tapped: 'b', back: 'c' }), 'nobody to do it': undefined,
+    };
+    for (const e of EDITIONS) for (const [what, act] of Object.entries(bad)) {
+      const r = await run2({ [e]: act });
+      assert.deepEqual([r.saved, r.errors.length, r.errors[0].includes({ kt21: '2021', kt18: '2018', kt24: '2024' }[e])], [EDITIONS.filter((x) => x !== e), 1, true], `${e}, ${what}: ${r.errors}`);
+      assert.equal(phoneExit({ errors: r.errors, differences: [], byLooking: [], bySaving: [], words: [] }), 2);
+    }
+  });
+
   await check('phone.mjs --ignore takes the path of one data pack: a roster, a game and an edited card are refused', async () => {
     const rows = 'indexedDB/kt-app/tables';
     for (const path of ['**', 'caches', 'localStorage/ktdash21.db', 'localStorage/ktdash21.db/rosters/0', 'indexedDB/kt-app', `${rows}/rosters/rows/r1`, `${rows}/matches/rows/m1`, `${rows}/overrides/rows/o1`, `${rows}/packs`, `${rows}/packs/rows/*`, 'indexedDB/*/tables/packs/rows/kt18-battlescribe']) assert.throws(() => checkIgnore([path]), /is refused: it takes the path of one data pack only/, path);
@@ -882,6 +1011,29 @@ async function guard(folder) {
     return edgeItself.length ? `Edge itself reached for ${edgeItself.join(', ')}` : 'netstat saw no connection of Edge itself';
   });
 
+  await check('a second browser of the same scratch folder, started by another process, is said aloud once; two of one process are not', async () => {
+    const starts = async () => {
+      const lines = [];
+      const { error } = console;
+      console.error = (...said) => { lines.push(said.join(' ')); error(...said); };
+      try { return [await startEdge({ scratch: folder }), lines.filter((l) => l.startsWith('NOTE: another browser'))]; } finally { console.error = error; }
+    };
+    const child = spawn(process.execPath, ['--input-type=module', '-e', `import { startEdge } from ${JSON.stringify(pathToFileURL(tool('edge')).href)}; const b = await startEdge({ scratch: process.argv[1], limits: JSON.parse(process.argv[2]) }); console.log('up'); process.stdin.once('data', async () => { await b.close(); process.exit(0); });`, folder, JSON.stringify(limits)], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const over = new Promise((done) => { child.once('exit', done); });
+    try {
+      await Promise.race([new Promise((done) => { child.stdout.once('data', done); }), over.then((code) => { throw new Error(`the browser of the other process did not start (${code})`); })]);
+      const [one, said] = await starts();
+      await one.close();
+      assert.deepEqual(said, [`NOTE: another browser of ${folder} is running, started by another process. A command that passed its time limit runs on in the background: see node stop.mjs --list`]);
+    } finally { child.stdin.end('end'); await over; }
+    const [first, alone] = await starts();
+    try {
+      const [second, beside] = await starts();
+      await second.close();
+      assert.deepEqual([alone, beside], [[], []]);
+    } finally { await first.close(); }
+  });
+
   await check('a profile that is signed in, or cannot be read, stops the browser', async () => {
     const account = JSON.stringify({ account_info: [{ email: 'made-up@example.invalid' }] });
     const signed = `${folder}/profiles/selftest-signed`;
@@ -1016,6 +1168,19 @@ async function pages(folder, at) {
       const r = await compare(media('ktdash-media-v2'), { a: build(`${at}/pages/a${++n}`, media('ktdash-media-v1')) });
       assert.deepEqual([kinds(r), r.notes, r.errors], [['cache name: caches/1'], [], []]);
     });
+    await check("pages.mjs: a page whose ids React numbered otherwise is the same page, one whose label points to another control is not", async () => {
+      const page = (a, b, label = a) => ({ 'two.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two</title><link rel="icon" href="low.svg"></head><body><label for="base-ui-${label}">Name</label><input id="base-ui-${a}"><input id="base-ui-${b}"></body></html>` });
+      const older = build(`${at}/pages/a${++n}`, page('_r_4_', '_r_5_'));
+      const same = await compare(page('_r_d_', '_r_1f_'), { a: older, at: ['two.html'] });
+      assert.deepEqual([kinds(same), same.errors, exitCode(same)], [[], [], 0]);
+      const wrong = await compare(page('_r_4_', '_r_5_', '_r_5_'), { a: older, at: ['two.html'] });
+      assert.deepEqual([kinds(wrong), wrong.errors, exitCode(wrong)], [['html: two.html'], [], 1]);
+    });
+    await check('pages.mjs: the height of the top bar, written by the page on one side only, is a note and no difference', async () => {
+      const page = (script) => ({ 'extra.js': script, 'two.html': '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two</title><link rel="icon" href="low.svg"></head><body><nav>Maps</nav><script src="extra.js"></script></body></html>' });
+      const r = await compare(page("document.querySelector('nav').setAttribute('style', '--kt-bar: 48px;')"), { a: build(`${at}/pages/a${++n}`, page('')), at: ['two.html'] });
+      assert.deepEqual([kinds(r), r.errors, r.notes.map((x) => [x.address, x.kind]), exitCode(r)], [[], [], [['two.html', 'the height of the top bar (--kt-bar) was written on one side only']], 0]);
+    });
     await check('pages.mjs levels the letters in the names of built files, and nothing else', async () => {
       assert.equal(level('src="/app/assets/index-DRgxyD_L.js" assets/a-12345678.css'), 'src="/app/assets/index-*.js" assets/a-*.css');
       for (const same of ['assets/index.js', 'assets/index-short.js', 'img/pic-12345678.png', 'assets/pic-12345678.png', 'index-DRgxyD_L.js']) assert.equal(level(same), same);
@@ -1096,7 +1261,7 @@ async function pages(folder, at) {
       assert.match(r.noise[0].beside, /: 21000 points differ in the box [\d,]+, by up to 12 of 255/);
       assert.match(lines.join('\n'), /faint drawing noise \(1 points by 1 of 255, still there when taken again\); beside it noise by up to 12 of 255/);
     });
-    await check('pages.mjs: noise that only a second look at the older build explains', async () => {
+    for (const [with_, wrote] of [['', ''], [', also when only that look has the height of the top bar', "document.querySelector('h1').setAttribute('style', '--kt-bar: 48px;');"]]) await check(`pages.mjs: noise that only a second look at the older build explains${with_}`, async () => {
       // The older build draws X on its first five visits (three takes and the first visit of each of the control's two pages) and
       // Y from then on; the newer one always Y. So one control round is enough only when each of its pages is visited again
       const worker = { 'sw.js': '' };
@@ -1104,7 +1269,7 @@ async function pages(folder, at) {
       let asked = 0;
       const server = createServer((q, res) => {
         const { status, file } = fileFor(site, q.url);
-        if (q.url.startsWith('/extra.js')) { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(paint(block(++asked <= 5 ? X : Y))); return; }
+        if (q.url.startsWith('/extra.js')) { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(++asked <= 3 ? paint(block(X)) : `${wrote} ${paint(block(asked <= 5 ? X : Y))}`); return; }
         if (status !== 200) { res.writeHead(status); res.end(); return; }
         res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'image/svg+xml' });
         res.end(readFileSync(file));
@@ -1291,6 +1456,8 @@ async function severalAtOnce(folder, at) {
       opened(four);
       assert.deepEqual([four.lanes, four.errors, four.pages.length], [{ asked: 4, used: 4 }, [], 8]);
       assert.deepEqual((await measureBoth({ b: undefined, at: ['plain.html'], sizes: ['390x844'] })).lanes, { asked: 4, used: 1 });
+      // Nobody says how many: two of them, the usual number
+      assert.equal((await measureBoth({ lanes: undefined, at: ['plain.html'], sizes: ['390x844'] })).lanes.asked, 2);
       assert.deepEqual(await contexts(), []);
     });
     await check('without room for a further lane the open one does its work, and the answer is the same', async () => {
@@ -1457,6 +1624,50 @@ async function driver(folder, at) {
       await comes('the other document opens', () => p.evaluate("location.pathname === '/two.html'"));
       await left();
       await browser.closeContext(p.context);
+    });
+    await check('edge.mjs says which server answered: its own, one of another label, one that changed its folder, one of an older copy; each once', async () => {
+      const [one, two] = [build(`${at}/who/one`), build(`${at}/who/two`)];
+      const place = scratch(`${at}/who/label`);
+      const label = place.slice(ROOT.length + 1);
+      const [mine, theirs] = [await serveCommand(one, folder), await serveCommand(one, place)];
+      const plain = await serve(one, 5790, { next: true });
+      const older = await olderPipe(plain.port);
+      const p = await browser.page({ context: await browser.newContext() });
+      try {
+        const before = browser.servers.length;
+        const visit = async (address) => { for (let i = 0; i < 2; i++) await p.open(`${address}two.html`); };
+        const heard = () => browser.servers.slice(before).map((s) => [s.what, s.foreign]);
+        const own = [`${mine.address} serves ${slashes(one)}`, undefined];
+        await visit(mine.address);
+        assert.deepEqual(heard(), [own]);
+        assert.equal((await command('serve', '--swap', two, String(mine.port), '--scratch', folder)).code, 0);
+        await visit(mine.address);
+        const swapped = [`${mine.address} serves ${slashes(two)}`, undefined];
+        assert.deepEqual(heard(), [own, swapped]);
+        await visit(theirs.address);
+        const other = [`WARNING: ${theirs.address} is the server of ${label}, not yours: it serves ${slashes(one)}`, true];
+        assert.deepEqual(heard(), [own, swapped, other]);
+        // It answers with an error, as every copy of serve.mjs before this one does: a server all the same
+        await visit(plain.address);
+        const unknown = [`WARNING: ${plain.address} is a server of an older copy of these tools that is not on your list: whose it is and which folder it serves is not known`, 'unknown'];
+        assert.deepEqual(heard(), [own, swapped, other, unknown]);
+        await record(folder, process.pid, `serve ${plain.address}`);
+        try { await visit(plain.address); } finally { forget(folder, process.pid); }
+        const old = [`${plain.address} is a server of this scratch folder, started by an older copy of these tools: which folder it serves is not known`, undefined];
+        assert.deepEqual(heard(), [own, swapped, other, unknown, old]);
+        // One inside this process has nobody to ask: nothing is said
+        const inside = await serve(one, 5790, { next: true });
+        try { await visit(inside.address); } finally { await inside.close(); }
+        assert.equal(heard().length, 5);
+        const times = [];
+        for (let i = 0; i < 20; i++) { const start = performance.now(); await browser.asks(theirs.address); times.push(performance.now() - start); }
+        return `${(times.reduce((a, b) => a + b) / 20).toFixed(1)} ms for each question`;
+      } finally {
+        await browser.closeContext(p.context);
+        await older.close();
+        await plain.close();
+        for (const [s, l] of [[mine, folder], [theirs, place]]) { await stop(l, s.pid).catch(() => {}); s.child.kill(); }
+      }
     });
     await check('edge.mjs: open asks the server again when only the part after # differs', async () => {
       const p = await browser.page({ context: await browser.newContext() });
@@ -1736,6 +1947,38 @@ async function targets(folder, at) {
   put('box-rolling', BOX, `${behind}<div id="x" role="dialog" data-open>${list}</div><script>setInterval(() => { const x = document.querySelector("#x"); x.scrollTop = (x.scrollTop + 7) % 3000; }, 20)</script>`);
   // One that does change when its list is scrolled: still an error
   put('box-restless', BOX, `<div id="x" role="dialog" data-open>${list}</div><script>document.querySelector("#x").addEventListener("scroll", () => { const b = document.querySelector(".r9 button"); b.style.height = (b.offsetHeight - 1) + "px"; })</script>`);
+  // The list put back as a visitor saw it. LATE_ROWS: rows the browser draws late, 40 px high until then, their real height after. The row holds one thing as wide as itself, so the name of a cover says which row it is and whether it was drawn
+  const LATE_ROWS = '#x .late { content-visibility: auto; contain-intrinsic-height: auto 40px } #x .late, #x .late b, #x .plain, #x .plain b { display: block; height: auto }';
+  const STUCK = '#x h2 { position: sticky; top: 0; z-index: 1; margin: 0; height: 50px; background: #ddd }';
+  const lateRows = (heights, kind = 'late', of = '') => heights.map((h, i) => `<div class="${kind}"><b class="i${of}${i}" style="height:${h}px"><button>In ${of}${i}</button></b></div>`).join('');
+  const heights = Array.from({ length: 50 }, (_, i) => 60 + ((i * 37) % 11) * 10);
+  const box = (inside, script = '', { first = true, css = '', title = '' } = {}) => [`${BOX} #x { z-index: 1 } ${LATE_ROWS} ${STUCK} ${css}`, `${first ? '' : behind}<div id="x" role="dialog" data-open>${title}${inside}</div>${first ? behind : ''}${script && `<script>${script}</script>`}`];
+  const LEFT = "document.querySelector('#x').scrollTop = 900";
+  const TITLE = '<h2>Add Paint</h2>';
+  put('late-top', ...box(lateRows(heights)));
+  put('late-left', ...box(lateRows(heights), LEFT));
+  put('late-title', ...box(lateRows(heights), LEFT, { title: TITLE }));
+  // Left far down a long list: the rows above have never been drawn, so once the tool has been through the list another row stands at the same place
+  const FAR = "document.querySelector('#x').scrollTop = 3000";
+  const many = Array.from({ length: 160 }, (_, i) => 60 + ((i * 37) % 11) * 10);
+  put('late-far', ...box(lateRows(many), FAR));
+  put('late-far-title', ...box(lateRows(many), FAR, { title: TITLE }));
+  put('late-top-last', ...box(lateRows(heights), '', { first: false }));
+  put('late-left-last', ...box(lateRows(heights), LEFT, { first: false }));
+  // Columns side by side in a strip, left scrolled sideways: three wide ones, and the second is in view
+  const STRIP = '#x #strip { display: flex; overflow-x: auto; height: auto } #x #strip > div { flex: none; width: 100%; height: auto }';
+  const strip = (columns) => `<div id="strip">${columns.map((c) => `<div>${c}</div>`).join('')}</div>`;
+  put('late-strip', ...box(strip(['a', 'b', 'c'].map((c) => lateRows(heights.slice(0, 12), 'late', c))), "document.querySelector('#strip').scrollLeft = 390", { css: STRIP }));
+  // The same left far down, each column with heights of its own: the row to put back is one of the column in view, not of one the tool brought there itself
+  put('late-strip-far', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.map((h, n) => (i === 1 ? h : 60 + ((n * 13) % 7) * 10)), 'late', c))), "document.querySelector('#strip').scrollLeft = 390; document.querySelector('#x').scrollTop = 3000", { css: STRIP }));
+  // Two columns half in view, their rows drawn late: near the top nothing above them is undrawn, and with more than 200 controls the tool comes back to them in a call of its own, when two frames are not enough; far down each column has drifted by its own way since, so no place of the list gives back both
+  const two = (left, top) => `document.querySelector('#strip').scrollLeft = ${left}; document.querySelector('#x').scrollTop = ${top}`;
+  put('late-two', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.slice(i * 7, i * 7 + 70), 'late', c))), two(738, 92), { css: STRIP }));
+  put('late-drifted', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.map((h, n) => (i ? h : 60 + ((n * 13) % 7) * 10)), 'late', c))), two(195, 3000), { css: STRIP }));
+  // One whose page scrolls the list 300 px on, once, each time it hears that it was scrolled
+  put('box-nudged', ...box(lateRows(heights, 'plain'), "let own = false; const x = document.querySelector('#x'); x.addEventListener('scroll', () => { own = !own; if (own) x.scrollTop += 300; })"));
+  // One left at its end, whose rows become lower for good once it is scrolled: the row that stood first cannot stand there again
+  put('box-shrinks', ...box(lateRows(many), "const x = document.querySelector('#x'); for (const ms of [0, 100, 200]) setTimeout(() => { x.scrollTop = 1e6; }, ms); setTimeout(() => { x.addEventListener('scroll', () => { for (const b of x.querySelectorAll('b')) b.style.height = '44px'; }); }, 300)"));
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
   const server = await serve(site, 5800, { next: true });
@@ -1863,6 +2106,16 @@ async function targets(folder, at) {
       assert.deepEqual(back.gone.map((e) => e.words), ['Added']);
       assert.deepEqual((await browser.send('Target.getBrowserContexts')).browserContextIds, [], 'a context stayed open');
     });
+    await check("targets.mjs: an open box over a button, whose id React numbered otherwise, is the same box; another class, or an id of the app's own, is not", async () => {
+      const over = (id, cls = 'box') => `<div style="position:relative;width:60px"><button>Under it</button><div id="${id}" class="${cls}" style="position:absolute;inset:0;background:#222"></div></div>`;
+      const page = (n, ...how) => build(`${at}/targets/ids-${n}`, { 'index.html': sheet('ids', '', over(...how)) });
+      const against = async (x, y) => { const r = await measure('index', { a: x, b: y }); return [targetsExit(r), r.against.new.length, r.against.gone.length, r.against.changed.map((e) => [e.words, e.was, e.is])]; };
+      const [four, d] = [page('4', 'base-ui-_r_4_'), page('d', 'base-ui-_r_d_')];
+      assert.deepEqual(await against(d, four), [0, 0, 0, []]);
+      const changed = (was, is) => [1, 0, 0, [['Under it', `covered by div#${was}`, `covered by div#${is}`]]];
+      assert.deepEqual(await against(page('class', 'base-ui-_r_d_', 'lid'), four), changed('base-ui-_r_*_.box', 'base-ui-_r_*_.lid'));
+      assert.deepEqual(await against(page('own-d', 'mirror_r_d_'), page('own-4', 'mirror_r_4_')), changed('mirror_r_4_.box', 'mirror_r_d_.box'));
+    });
     await check('targets.mjs: a page without a control or a text, or one that never stands still, is an error', async () => {
       assert.match((await measure('empty', { empty: true })).errors[0].error, /no control at all/);
       writeFileSync(`${site}/restless.html`, sheet('restless', '', '<div style="height:3000px"></div><button id="r">Restless</button><script>addEventListener("scroll", () => { const r = document.querySelector("#r"); r.style.height = (r.offsetHeight - 1) + "px"; })</script>'));
@@ -1875,6 +2128,42 @@ async function targets(folder, at) {
       assert.equal((await measure('box')).totals.a['390x844'].textsNotMeasured.covered, 4);
       assert.deepEqual(await covered('box-left'), ['Good: button', 'Top: div.r10', 'Middle: div.r14']);
       assert.deepEqual(await covered('box-first'), ['Good: button', 'Top: div.r0', 'Middle: div.r4']);
+    });
+    // What the browser names over the middle of a control, asked by hand: not the tool's own way, but one control on a page nobody has touched, its middle put to the middle of the window as far as the page goes
+    const byHand = async (p, page, selector) => {
+      await p.open(`${server.address}${page}.html`);
+      return p.evaluate(`(async () => { const e = document.querySelector('${selector}'); const t = e.offsetTop + 22 - innerHeight / 2; window.scrollTo(0, Math.max(0, t)); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + 30, r.top + 22); return h === e ? 'itself' : h.localName + [...h.classList].map((c) => '.' + c).join(''); })()`);
+    };
+    for (const [what, page] of [
+      ['a box that stands first, its rows drawn late, the list at its top', 'late-top'],
+      ['the same with the list left scrolled', 'late-left'],
+      ['the same with a title that stays at the top of the box', 'late-title'],
+      ['a list left far down, the rows above never drawn', 'late-far'],
+      ['the same with a title that stays at the top of the box, left far down', 'late-far-title'],
+      ['a box that stands last, its rows drawn late, the list at its top', 'late-top-last'],
+      ['the same with the list left scrolled, the box last', 'late-left-last'],
+      ['columns in a box, left scrolled sideways', 'late-strip'],
+      ['the same with the list left far down', 'late-strip-far'],
+      ['two columns half in view, the list near its top', 'late-two'],
+    ]) await check(`targets.mjs names the cover a visitor sees: ${what}`, async () => {
+      const found = (await measure(page)).lists.covered.filter((e) => /^(Top|Middle)$/.test(e.words)).map((e) => `${e.words}: ${e.covered}`);
+      const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
+      const seen = [];
+      for (const [words, top] of [['Top', '0'], ['Middle', '1500px']]) seen.push(`${words}: ${await byHand(p, page, `.b[style="top:${top}"]`)}`);
+      await browser.closeContext(p.context);
+      // The title itself lies over what stands at the top
+      assert(seen.every((s) => /: b\.i\w+$/.test(s) || (/title$/.test(page) && s === 'Top: h2')), `the page does not show a row there: ${seen.join('; ')}`);
+      assert.deepEqual(found, seen);
+      return seen.join('; ');
+    });
+    await check('targets.mjs: a list that the page scrolls on, once, each time it hears a scroll, is an error, and is not put back in silence', async () => {
+      assert.match((await measure('box-nudged', { empty: true })).errors[0].error, /the page itself scrolled div#x while it was measured/);
+    });
+    await check('targets.mjs: two columns whose rows have been drawn since, each with its own, cannot both be put back: an error, not another name', async () => {
+      assert.match((await measure('late-drifted', { empty: true })).errors[0].error, /the list in div#x could not be put back as it was before it was scrolled/);
+    });
+    await check('targets.mjs: a list that has become too short to be put back is an error, not another name', async () => {
+      assert.match((await measure('box-shrinks', { empty: true })).errors[0].error, /the list in div#x could not be put back as it was before it was scrolled/);
     });
     await check('targets.mjs: rows the browser draws late have their own words and their full height, all 300', async () => {
       const r = await measure('undrawn');
@@ -1894,27 +2183,32 @@ async function targets(folder, at) {
       let s = seed;
       const pick = (from, to) => { s = (s * 1103515245 + 12345) % 2147483648; return from + 2 * Math.floor((s / 2147483648) * ((to - from) / 2 + 1)); };
       let tried = 0;
-      for (let n = 0; n < 8; n++) {
-        const [top, bottom, rows, start] = [pick(0, 200), pick(0, 200), pick(20, 60), pick(0, 900)];
-        const inside = Array.from({ length: rows }, (_, i) => `<div class="r${i}" style="height:${pick(60, 160)}px"><button>In ${i}</button></div>`).join('');
+      const kinds = { late: 0, title: 0, columns: 0 };
+      for (let n = 0; n < 12; n++) {
+        // Late rows are many and the list is left far down, so that rows above the window have never been drawn
+        const far = n % 4 < 2 ? 3 : 1;
+        const [top, bottom, rows, start] = [pick(0, 200), pick(0, 200), pick(20 * far, 50 * far), pick(0, 900 * far)];
+        // Half of the pages draw their rows late, a third have a title that stays, a third columns scrolled sideways, in every mixture; the box stands first in the document on half of each kind
+        const [late, more] = [n % 4 < 2, n % 3];
+        const inside = (of = '') => lateRows(Array.from({ length: rows }, () => pick(60, 160)), late ? 'late' : 'plain', of);
         const back = Array.from({ length: 6 }, (_, i) => `<button class="b" id="b${i}" style="top:${i * 600 + (i ? pick(0, 400) : 0)}px">Back ${i}</button>`).join('');
+        kinds.late += late;
+        kinds.title += more === 1;
+        kinds.columns += more === 2;
         // The first control stands at the top of the page, so on most pages it is above the box: a tool that calls every control covered is caught
-        // The box stands first in the document on every other page, last on the rest
-        const [box, page] = [`<div id="x" role="dialog" data-open>${inside}</div>`, `${back}<div style="height:4200px"></div>`];
-        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 }`, `${n % 2 ? box + page : page + box}<script>document.querySelector("#x").scrollTop = ${start}</script>`);
+        const [box, page] = [`<div id="x" role="dialog" data-open>${more === 1 ? TITLE : ''}${more === 2 ? strip(['a', 'b', 'c'].map(inside)) : inside()}</div>`, `${back}<div style="height:4200px"></div>`];
+        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 } ${LATE_ROWS} ${STUCK} ${STRIP}`, `${n % 2 ? box + page : page + box}<script>${more === 2 ? `document.querySelector('#strip').scrollLeft = ${390 * (1 + (n % 2))};` : ''} document.querySelector("#x").scrollTop = ${start}</script>`);
         const found = JSON.parse(readFileSync(`${(await measure(`chance-${n}`)).folder}/a.json`, 'utf8'));
         const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
         for (let i = 0; i < 6; i++) {
-          await p.open(`${server.address}chance-${n}.html`);
-          // Not the tool's own way: one control, on a page nobody has touched, its middle put to the middle of the window as far as the page goes
-          const there = await p.evaluate(`(() => { const e = document.querySelector('#b${i}'); const t = e.offsetTop + 22 - innerHeight / 2; window.scrollTo(0, Math.max(0, t)); const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + 30, r.top + 22); return h === e ? 'itself' : h.localName + [...h.classList].map((c) => '.' + c).join(''); })()`);
+          const there = await byHand(p, `chance-${n}`, `#b${i}`);
           const mine = found.find((e) => e.kind === 'control' && e.words === `Back ${i}`);
           assert.equal(mine.state === 'covered' ? mine.covered : mine.state === 'measured' ? 'itself' : `${mine.state}: ${mine.not}`, there, `seed ${seed}, page ${n}, Back ${i}`);
           tried++;
         }
         await browser.closeContext(p.context);
       }
-      assert.equal(tried, 48);
+      assert.deepEqual([tried, kinds], [72, { late: 6, title: 4, columns: 4 }]);
       return `seed ${seed}, ${tried} controls`;
     });
     // The command starts a browser of its own, and the other row holds the second place
@@ -1987,6 +2281,9 @@ async function taps(folder, at) {
     sideways: { css: `${FOOT} #foot.up { height: 80px } #box { overflow-x: auto } #list { height: 1797px }`, top: '<div id="foot"></div>', tapped: "if (scrollY > 200) foot.className = 'up'" },
     // Three rows stand still, the rest lie in a list of their own that scrolls
     two: { css: `${FOOT} #foot.up { height: 300px } #second { height: 500px; overflow-y: auto }`, top: '<div id="foot"></div>', built: "const second = document.createElement('div'); second.id = 'second'; second.append(...[...list.children].slice(3)); list.append(second);", tapped: "if (second.scrollTop > 100) foot.className = 'up'" },
+    // Two columns side by side in a strip that scrolls sideways, the second out of view. The foot comes up over the lowest row of the first, once the page is scrolled
+    columns: { rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>', built: "const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); }", tapped: "if (scrollY > 100 && plus.closest('#one')) foot.className = 'up'" },
+    'columns-still': { rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>', built: "const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); }" },
     // A list that begins at its foot: it is scrolled upwards from 0, so its top lies below 0
     reverse: { css: `${FOOT} #foot.up { height: 80px } #box { height: 844px; overflow-y: auto; display: flex; flex-direction: column-reverse }`, top: '<div id="foot"></div>', tapped: "if (box.scrollTop < -100) foot.className = 'up'" },
     // A list that goes back to its top whenever it is scrolled
@@ -2047,6 +2344,15 @@ async function taps(folder, at) {
       const r = await run('foot');
       assert.deepEqual([tapsExit(r), r.errors, named(r)], [1, [], all(['middle', 'above', 'below'], 'lost', ['lowest'])]);
       return told;
+    });
+    await check('taps.mjs stays with the column a visitor sees, though it looks at the rows of the next one: the foot over its lowest row is named', async () => {
+      const r = await run('columns', { places: ['middle', 'end'] });
+      assert.deepEqual([tapsExit(r), r.errors, [...new Set(named(r))]], [1, [], all(['middle', 'above', 'below'], 'lost', ['lowest'])]);
+      assert(r.notGood.every((e) => /^Row 1\d /.test(e.words)), r.notGood.map((e) => e.words).join('; '));
+    });
+    await check('taps.mjs: two columns side by side, nothing in the way, are good', async () => {
+      const r = await run('columns-still', { places: ['middle', 'end'] });
+      assert.deepEqual([tapsExit(r), r.errors, named(r), r.cases.good], [0, [], [], 18]);
     });
     await check('taps.mjs says that the row is gone when a button on the foot takes the box away', async () => {
       const told = await simple('away');
@@ -2209,6 +2515,14 @@ async function changes(folder, at) {
       ['a console error', { ...good, 'same.html': teamPage(KEPT, KEPT).replace('</body>', '<script>console.error("oh")</script></body>') }, ['same.html: console error', 'same.html: html']],
     ];
     for (const [what, files, expected] of plants) await check(`changes.mjs in the browser names ${what}`, async () => assert.deepEqual(told(await run(site('planted', files))), [1, expected, 0]));
+    await check('changes.mjs in the browser: the height of the top bar, written on the second look only, does not make the older build one that moves', async () => {
+      // Counted in what the page stores. The newer build has a real fault, so the look is taken a second time
+      const late = { 'bar.js': "localStorage.b = Number(localStorage.b ?? 0) + 1; if (localStorage.b == 2) document.querySelector('h1').setAttribute('style', '--kt-bar: 48px;');" };
+      const page = (...cards) => teamPage(...cards).replace('</body>', '<script src="bar.js"></script></body>');
+      const [a, b] = [site('bar-older', { ...late, 'same.html': page(KEPT, KEPT) }), site('bar-newer', { ...good, ...late, 'same.html': page(NEW, KEPT) })];
+      const r = await compareChanges({ a, b, plan: readPlan(raw()), browser, scratch: folder, port: 5860, out: 'selftest-changes' });
+      assert.deepEqual(told(r), [1, ['same.html: html', 'same.html: pictures shown'], 0]);
+    });
     await check('changes.mjs in the browser: a new picture that is not on the server is named', async () => {
       const place = site('gone', good);
       rmSync(`${place}/img/new.svg`);
@@ -2306,6 +2620,25 @@ async function commands(folder, at) {
     assert.deepEqual([other.code, other.answer.kinds], [1, ['text: 1', 'html: 1', 'picture: 1']]);
     assert.deepEqual([none.code, none.answer.complete, none.answer.compared.visits], [2, false, 0]);
   });
+  await check('pages.mjs, changes.mjs, targets.mjs and store.mjs as commands name a server of another label where people read, and end with the same code', async () => {
+    const place = scratch(`${at}/commands/label`);
+    const { address, pid, child } = await serveCommand(a, place);
+    try {
+      const what = `WARNING: ${address} is the server of ${place.slice(ROOT.length + 1)}, not yours: it serves ${slashes(a)}`;
+      const same = await compare(address, 'index.html');
+      assert.deepEqual([same.code, same.answer.differences, same.answer.notes], [0, [], [{ kind: 'served by somebody else', what }]]);
+      assert.deepEqual(same.answer.browser.servers.map((s) => [s.what, s.foreign]), [[what, true]]);
+      writeFileSync(`${at}/commands/plan.json`, JSON.stringify({ groups: [{ sizes: ['390x844'], looks: ['index.html'] }], texts: [{ from: 'Seven', to: 'Eight', on: ['index.html'] }] }));
+      const changes = await works('changes', address, b, '--plan', `${at}/commands/plan.json`, '--port', '5860', '--out', 'selftest-commands', '--scratch', folder);
+      assert.deepEqual([changes.code, changes.answer.wrong, changes.answer.notes.filter((x) => x.kind === 'served by somebody else').map((x) => x.note), changes.answer.browser.servers.length], [0, [], [what], 1]);
+      const targets = await works('targets', address, '--at', 'index.html', '--size', '390x844', '--out', 'selftest-commands', '--scratch', folder);
+      assert.deepEqual([targets.code, targets.answer.foreign], [0, [what]]);
+      const own = await works('targets', a, '--at', 'index.html', '--size', '390x844', '--out', 'selftest-commands', '--scratch', folder);
+      assert.deepEqual([own.code, 'foreign' in own.answer], [0, false]);
+      const store = await works('store', 'dump', `${address}index.html`, '--out', `${at}/commands/who.json`, '--scratch', folder);
+      assert.deepEqual([store.code, store.answer.servers.map((s) => s.what)], [0, [what]]);
+    } finally { await stop(place, pid).catch(() => {}); child.kill(); }
+  });
   await check('update.mjs as a command ends with 1 when the update does not arrive', async () => {
     const { code, answer } = await works('update', a, build(`${at}/commands/late`, { 'index.html': ['Seven', 'Eight'] }), '--at', 'index.html', '--port', '5785', '--out', 'selftest-commands', '--scratch', folder);
     assert.deepEqual([code, answer.wrong, answer.browser.guard.limits.processes], [1, ['second load after the update: the build is first, not the second'], readLimits(limits).processes]);
@@ -2350,11 +2683,13 @@ async function commands(folder, at) {
 const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps, changes };
 
 await cli(import.meta, async (args) => {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' } } });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' }, only: { type: 'string' } } });
   const groups = positionals.length ? positionals : Object.keys(GROUPS);
   const unknown = groups.filter((g) => !Object.hasOwn(GROUPS, g));
   if (unknown.length) throw new Error(`There is no group ${unknown.join(', ')}: the groups are ${Object.keys(GROUPS).join(', ')}`);
   if (values['max-edge'] !== undefined) limits.processes = readLimits({ processes: values['max-edge'] }).processes;
+  if (values.only !== undefined && !values.only.trim()) throw new Error('Which checks? Give words of their names: --only "box over"');
+  asked.only = values.only;
   if (loose()) say(`WARNING: every browser of this run may start beside ${loose().join('; ')}.`);
   const start = performance.now();
   const folder = scratch(process.env.KTDASH_CHECK ?? 'check-tools');
@@ -2367,10 +2702,10 @@ await cli(import.meta, async (args) => {
   const held = () => ({ records: recorded(folder).map((e) => e.pid), profiles: readdirSync(`${folder}/profiles`) });
   const before = held();
   // First of all, and without it nothing else: an Edge without these flags may sign in to Lawrence's account
-  const safe = await check('every flag that keeps a browser signed out and off the network is there', () => flagsAreSafe(FLAGS));
+  const safe = await check('every flag that keeps a browser signed out and off the network is there', () => flagsAreSafe(FLAGS), true);
   if (!safe) throw new Error('A flag is missing in edge.mjs, so no browser was started and nothing else was checked');
   // Two browsers at once are the most there may be: the guard's own test needs both, so it runs first and by itself
-  const go = async (group) => { if (groups.includes(group)) await GROUPS[group](folder, at).catch((e) => check(`the group ${group} ran to its end`, () => { throw e; })); };
+  const go = async (group) => { if (groups.includes(group)) await runGroup(group, () => GROUPS[group](folder, at)); };
   await go('guard');
   // Then two rows side by side, each with one browser at a time ("tools" needs none)
   await Promise.all([['tools'], ['pages', 'lanes', 'commands', 'changes'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
@@ -2379,12 +2714,14 @@ await cli(import.meta, async (args) => {
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));
     const after = held();
     assert.deepEqual([left.map((p) => p.name), after.records.filter((p) => !before.records.includes(p)), after.profiles.filter((p) => !before.profiles.includes(p))], [[], [], []]);
-  });
+  }, true);
   const failed = results.filter((r) => !r.ok);
   const noBrowser = failed.filter((r) => r.noBrowser).map((r) => r.name);
   if (noBrowser.length) say(`${noBrowser.length} of the ${failed.length} that failed got no browser: they were not checked, which is no pass. Where a whole group is named, the checks after that point did not run and are not in the count. Run their groups again.`);
   if (!failed.length) rmSync(at, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   if (groups.length < Object.keys(GROUPS).length) say(`Only the groups ${groups.join(', ')} were run.`);
+  const { only, skipped } = counts();
+  if (only !== undefined) say(exitOf() === 2 ? `No check of the groups ${groups.join(', ')} has the words "${only}" in its name: nothing of what you asked for was looked at.` : `Only the checks with "${only}" in their name were run, ${skipped} were passed over. A check that lives from an earlier one of its group can fail by itself: then run the whole group.`);
   say(`${results.length - failed.length} of ${results.length} checks passed in ${Math.round((performance.now() - start) / 1000)} seconds. Compared: ${Object.entries(sums).map(([k, v]) => `${v} ${k}`).join(', ')}.`);
-  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), noBrowser, maxEdge: readLimits(limits).processes, LOOSENED: loose(), compared: sums, edgeItself, code: failed.length ? 1 : 0 };
+  return { tool: 'selftest', groups, ...counts(), checks: results.length, failed: failed.map((r) => r.name), noBrowser, maxEdge: readLimits(limits).processes, LOOSENED: loose(), compared: sums, edgeItself, code: exitOf() };
 });
