@@ -184,7 +184,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     const leaders = roster.operatives.filter((o) => o.specialism === 'Leader');
     if (leaders.length === 0) issues.push({ level: 'error', code: 'leader', message: 'Pick one model as the Leader.' });
     if (leaders.length > 1) issues.push({ level: 'error', code: 'leader', message: 'Only one Leader is allowed.' });
-    const specs = roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId)));
+    const specs = roster.operatives.filter((o) => o.specialism); // Commanders and retainers too: only the count of four leaves them out
     if (specs.filter((o) => !takesNoPlace(typeOf(team, o.typeId))).length > KT18_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
     const seen = new Map<string, number>();
     for (const o of specs) seen.set(o.specialism!, (seen.get(o.specialism!) ?? 0) + 1);

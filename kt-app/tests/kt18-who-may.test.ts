@@ -48,6 +48,14 @@ test('KT18: a model with Specialist Retainer takes none of the four specialist p
   assert.deepEqual(issues('astra-militarum', [...four, ['Guardsman', 'Sniper']]), ['error: At most a Leader and three other specialists.']);
 });
 
+test('KT18: a Commander counts for "each specialism once"', () => {
+  assert.ok(issues('elucidian-starstriders', [['Elucia Vhane', 'Combat'], ['Knosso Prond', 'Combat']]).includes('error: Combat is taken 2 times; each specialism once.'));
+});
+
+test('KT18: a model with Specialist Retainer counts for "each specialism once"', () => {
+  assert.ok(issues('astra-militarum', [['Rein', 'Sniper'], ['Guardsman', 'Sniper']]).includes('error: Sniper is taken 2 times; each specialism once.'));
+});
+
 test('KT18: the Specialism box also shows what a saved roster holds and the datasheet does not have, so that it can be taken away', () => {
   assert.deepEqual(kt18Offered(op('orks', 'Ammo Runt')), [{ value: '', label: 'None' }]);
   assert.deepEqual(kt18Offered(op('orks', 'Ammo Runt'), 'Medic'), [{ value: '', label: 'None' }, { value: 'Medic', label: 'Medic (not on its datasheet)' }]);
