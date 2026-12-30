@@ -12,7 +12,7 @@ import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { level } from './pages.mjs';
 import { readPort, serve } from './serve.mjs';
 
-export const NOT_MEASURED = 'how a page is drawn (colours, places, letters, a changed style file), stored data, the offline copy, anything behind a tap no script made, and which of several like places got which change (read `places`), pictures drawn by ::before and ::after and inside svg, spaces and line ends in the HTML, every page and window size the plan does not name, errors while the storage is filled or on a page that a script leaves again, whether a picture is hidden by `visibility` or `opacity` only (it counts as shown), and an own photo beyond its size';
+export const NOT_MEASURED = 'how a page is drawn (colours, places, letters, a changed style file), stored data, the offline copy, anything behind a tap no script made, and which of several like places got which change (read `places`), pictures drawn by ::before and ::after and inside svg, spaces and line ends in the HTML, every page and window size the plan does not name, errors while the storage is filled or on a page that a script leaves again, whether a picture is hidden by `visibility` or `opacity` only (it counts as shown), an own photo beyond its size, old words in a closed box that a tag or a fixed space breaks (a link or bold on one of them: name that wording under `markup` as well), and a picture that may stay, is hidden, and is shown elsewhere by a style file';
 /** What the app says for a team, a faction or data it does not have (`NotFound` and `NotLoaded` in its Factions screen). */
 const NOT_THERE = /(Kill team|Faction) not found\. Show all factions|The kill team data could not be loaded|No kill teams for this edition yet/i;
 /** An address without its server and without what stands after the #, which the app may add to by itself. */
@@ -101,12 +101,49 @@ function forms(pair, where) {
           : [(s) => inText(s), (s) => inText(s).replaceAll('"', '&quot;'), (s) => s.replaceAll('&', '&amp;').replaceAll('\u00a0', '&nbsp;').replaceAll('"', '&quot;')].map((f) => [f(from), f(to)]);
   return all.filter(([f, t], i) => f !== t && all.findIndex((o) => o[0] === f && o[1] === t) === i).map(([f, t]) => ({ pair, from: f, to: t }));
 }
-/** Attributes that hold no words a visitor reads. The same letters in a class, an address or a comment are neither a planned change nor an old word left behind. */
-const NO_WORDS = /\s(?:class|id|for|name|type|style|href|src|srcset|ng-src|ng-href|ng-class|aria-controls|aria-labelledby|aria-describedby)="[^"]*$/;
-const noWords = (html, i) => { if (html.lastIndexOf('<!--', i) > html.lastIndexOf('-->', i)) return true; const tag = html.lastIndexOf('<', i); return tag > html.lastIndexOf('>', i - 1) && NO_WORDS.test(html.slice(tag, i)); };
+/** The attributes that hold words a visitor reads or hears. Every other one is code, an address or a name: the same letters there are neither a planned change nor an old word left behind. */
+const HOLDS_WORDS = new Set(['alt', 'title', 'placeholder', 'label', 'value', 'content', 'summary', 'aria-label', 'aria-description', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext', 'data-bs-title', 'data-bs-content', 'data-bs-original-title']);
+/** Every tag and comment of a page, in order: { from, to, name, attributes: [{ name, value, from, to }], code }. Read from its start, for a value may hold a `>`. */
+function tagsOf(html) {
+  const tags = [];
+  const next = /<!--[\s\S]*?(?:-->|$)|<\/?([a-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/gi;
+  for (let m = next.exec(html); m; m = next.exec(html)) {
+    const tag = { from: m.index, to: next.lastIndex, name: (m[1] ?? '').toLowerCase(), attributes: [], code: /^<(script|style)\b/i.test(m[0]) };
+    const start = m.index + m[0].length - 1 - (m[2] ?? '').length;
+    for (const a of (m[2] ?? '').matchAll(/([^\s"'=/]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"']+)/g)) {
+      const quoted = /^["']/.test(a[2]) ? 1 : 0;
+      const to = start + a.index + a[0].length - quoted;
+      tag.attributes.push({ name: a[1].toLowerCase(), value: a[2].slice(quoted, a[2].length - quoted), from: to - a[2].length + 2 * quoted, to });
+    }
+    tags.push(tag);
+    // What stands behind the start of a script or a style sheet (`code`) has no tags
+    if (tag.code) { const end = html.toLowerCase().indexOf(`</${tag.name}`, tag.to); next.lastIndex = end < 0 ? html.length : end; }
+  }
+  return tags;
+}
+/** The tags of the pages in hand: each page is asked about many places. */
+const read = new Map();
+const tagsIn = (html) => { if (!read.has(html)) { if (read.size > 7) read.clear(); read.set(html, tagsOf(html)); } return read.get(html); };
+/** The number of tags that begin before a place. The last of them holds the place when it ends behind it. */
+const tagsBefore = (tags, i) => { let [low, high] = [0, tags.length]; while (low < high) { const mid = (low + high) >> 1; if (tags[mid].from <= i) low = mid + 1; else high = mid; } return low; };
+const tagAt = (html, i) => { const tags = tagsIn(html); const t = tags[tagsBefore(tags, i) - 1]; return t && i < t.to ? t : undefined; };
+const noWords = (html, i) => { const t = tagAt(html, i); return !!t && !t.attributes.some((a) => HOLDS_WORDS.has(a.name) && i >= a.from && i < a.to); };
+/** A tag that can draw a picture whose path it holds: an image, or a ground of its own. A link to a picture draws nothing. */
+const draws = (t, path) => t.attributes.some((a) => (a.name === 'style' || (t.name === 'img' && /^(ng-)?src(set)?$/.test(a.name))) && a.value.includes(path));
 const around = (s, i) => `${i > 60 ? '...' : ''}${s.slice(Math.max(0, i - 60), i + 110)}${s.length > i + 110 ? '...' : ''}`;
-/** The first words that stand after a place in HTML: they tell which card it was. */
-const wordsAfter = (html, i) => html.slice(i, i + 4000).replace(/^[^<>]*>/, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+/** Which card a place in the HTML is on: what its own tag says (`name`, when it says anything), the last words before it and the first words after it. */
+function whereabouts(html, i) {
+  const tags = tagsIn(html);
+  const own = tagAt(html, i);
+  const n = tagsBefore(tags, i);
+  const neat = (s) => s.replace(/\s+/g, ' ').trim();
+  let [before, beside] = ['', '']; let end = own ? own.from : i;
+  for (let k = n - (own ? 2 : 1); neat(before).length < 40 && end > 0; k--) { const from = tags[k]?.to ?? 0; if (!tags[k]?.code) before = `${html.slice(from, end)} ${before}`; end = tags[k]?.from ?? 0; }
+  let start = own ? own.to : i;
+  for (let k = n; neat(beside).length < 40 && start < html.length; k++) { if (!tags[k - 1]?.code) beside += ` ${html.slice(start, tags[k]?.from ?? html.length)}`; start = tags[k]?.to ?? html.length; }
+  const name = own?.attributes.filter((a) => /^(alt|title|aria-label)$/.test(a.name)).map((a) => neat(a.value)).find(Boolean);
+  return { ...(name ? { name } : {}), before: neat(before).slice(-40).trim(), beside: neat(beside).slice(0, 40) };
+}
 
 /**
  * Walks through both texts at once. Where the older one has a `from`, the newer one may have its `to` (a change) or the same `from`
@@ -247,12 +284,21 @@ export function judge(look, plan, older, newer) {
     for (const d of r.differences) odd(what, d.a, d.b, d.note);
     if (r.more) odd(what, '', `${r.more} more differences`);
   }
+  const had = new Set(x.drawn.map((p) => p.path));
   if (x.drawn.length === y.drawn.length) x.drawn.forEach((p, i) => {
     const q = y.drawn[i];
     if (look.boxes && p.box !== q.box) odd('box of a picture', `${p.path} ${p.box}`, `${q.path} ${q.box}`);
     if (p.path === q.path && p.bytes !== q.bytes) odd('picture with the same name and other bytes', p.path, q.path);
-    // The old photograph under the new name: the page still shows what was to be replaced
-    if (p.path !== q.path && p.bytes && p.bytes === q.bytes) odd('picture with a new name and the old bytes', p.path, q.path);
+    if (p.path !== q.path && p.bytes && p.bytes === q.bytes && had.has(q.path)) odd('picture with a new name and the old bytes', p.path, q.path);
+  });
+  // An old photograph under a new name, of this card or of another one: the page still shows what was there before
+  const fresh = new Map();
+  y.drawn.forEach((q, i) => {
+    if (!q.bytes || had.has(q.path) || fresh.has(q.path)) return;
+    const old = [x.drawn[i], ...x.drawn].find((p) => p?.bytes === q.bytes);
+    if (old) odd('picture with a new name and the old bytes', old.path, q.path);
+    else for (const [path, bytes] of fresh) if (bytes === q.bytes) { notes.push(`two new pictures hold the same photograph: ${path} and ${q.path}`); break; }
+    fresh.set(q.path, q.bytes);
   });
   if (y.wide > 0) { if (y.wide > x.wide) odd('sideways scroll', String(x.wide), String(y.wide)); else notes.push(`scrolls sideways by ${y.wide}, the older build by ${x.wide}`); }
   // What was replaced and still shows. The number that may stay is the plan's, and is counted in the HTML
@@ -265,15 +311,19 @@ export function judge(look, plan, older, newer) {
     const may = plan.stays.filter((s) => s.what === what && s.on.has(look.name)).reduce((n, s) => n + s.times, 0);
     const n = left.html.get(what) ?? 0;
     // Each kind by itself: what may stay in the HTML once can be shown once, among the words or among the pictures
-    const shown = Math.max(...['text', 'fields', 'drawn'].map((k) => left[k].get(what) ?? 0));
-    if (n !== may) wrong.push({ kind: 'still', what, times: n, mayStay: may, beside: stood.html.filter((s) => s.what === what).slice(0, 5).map((s) => wordsAfter(y.html, s.at)) });
+    const shown = Math.max(...['text', 'fields'].map((k) => left[k].get(what) ?? 0));
+    // A tag can hold a path twice (ng-src and src) and draws it once
+    const places = stood.html.filter((s) => s.what === what);
+    const [drawnNow, holders] = [left.drawn.get(what) ?? 0, new Set(places.map((s) => tagAt(y.html, s.at)).filter((t) => t && draws(t, what))).size];
+    if (n !== may) wrong.push({ kind: 'still', what, times: n, mayStay: may, ...Object.fromEntries(['before', 'beside'].map((k) => [k, places.slice(0, 5).map((s) => whereabouts(y.html, s.at)[k])])) });
+    else if (drawnNow > holders) wrong.push({ kind: 'still', what, times: drawnNow, mayStay: holders, beside: [`drawn ${drawnNow} times, and ${holders} of the tags in the HTML can draw it: a style sheet or a script shows it`] });
     else if (shown > may) wrong.push({ kind: 'still', what, times: shown, mayStay: may, beside: [`shown more often than it is in the HTML (${n}): a style sheet or a script shows it`] });
   }
   const done = plan.pairs.map((p) => ({ html: html.changed.filter((c) => c.pair === p).length, shown: [...text.changed, ...fields.changed, ...drawn.changed].filter((c) => c.pair === p).length }));
   plan.pairs.forEach((p, i) => { if (p.on !== 'anywhere' && p.on.has(look.name) && !done[i].html && !done[i].shown) wrong.push({ kind: 'missing', from: p.from, to: p.to, why: x.html.includes(p.from) || lines(x).includes(p.from) ? 'the older build has it, the newer one did not change it' : 'the older build does not have it here' }); });
   // Where one old thing has more than one fate on this look, a person must read which place got which
   const many = [...count(mine, (p) => p.from)].filter(([from, n]) => n > 1 || plan.stays.some((s) => s.what === from && s.on.has(look.name))).map(([from]) => from);
-  const places = [...html.changed.filter((c) => many.includes(c.pair.from)).map((c) => ({ became: c.pair.to, beside: wordsAfter(y.html, c.at) })), ...html.still.filter((s) => many.includes(s.what)).map((s) => ({ stayed: s.what, beside: wordsAfter(y.html, s.at) }))];
+  const places = [...html.changed.filter((c) => many.includes(c.pair.from)).map((c) => ({ became: c.pair.to, ...whereabouts(y.html, c.at) })), ...html.still.filter((s) => many.includes(s.what)).map((s) => ({ stayed: s.what, ...whereabouts(y.html, s.at) }))];
   const changes = done.reduce((n, d) => n + d.html + d.shown, 0);
   return { verdict: errors.length ? 'not looked at' : wrong.length ? 'wrong' : changes ? 'changed as expected' : 'nothing differs, as expected', done, wrong, errors, notes, places };
 }

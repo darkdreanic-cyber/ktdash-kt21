@@ -68,9 +68,26 @@ export const CASES = [
     const p = plan({ stays: [{ what: OLD, on: ['team.html'], times: 1 }] });
     const [before, good] = [page(card(OLD, 'Map'), card(OLD, 'Leader')), page(card(OLD, 'Map'), card(NEW, 'Leader'))];
     const r = look(p, before, good);
-    assert.deepEqual([r.verdict, r.places], ['changed as expected', [{ became: NEW, beside: 'Leader End of the page.' }, { stayed: OLD, beside: 'Map Leader End of the page.' }]]);
+    assert.deepEqual([r.verdict, r.places], ['changed as expected', [{ became: NEW, before: 'Team Map', beside: 'Leader End of the page.' }, { stayed: OLD, before: 'Team', beside: 'Map Leader End of the page.' }]]);
     assert.deepEqual(kinds(look(p, before, before)), ['missing', 'still']);
     assert.deepEqual(kinds(look(p, before, page(card(NEW, 'Map'), card(NEW, 'Leader')))), ['still']);
+  }],
+  ['the name of a card stands above its picture and the stats are the same (the operatives of Kill Team 2021): `places` tells the right pair from the exchanged one', () => {
+    const p = plan({ stays: [{ what: OLD, on: ['team.html'], times: 1 }] });
+    // The > in the code of the tag is no end of it, and a comment is no words
+    const above = (picture, name, label = '') => `<div><h5>${name}</h5><!-- ngIf: n > 0 --><img src="${picture}" ng-if="n > 0" alt="${label}"><p>M 6 APL 2</p></div>`;
+    const both = (gunner, trooper, ...labels) => page(above(gunner, 'Acolyte Hybrid Gunner', labels[0]), above(trooper, 'Acolyte Hybrid Trooper', labels[1]));
+    const [right, exchanged] = [[NEW, OLD], [OLD, NEW]].map((l) => look(p, both(OLD, OLD), both(...l)));
+    assert.deepEqual([right.verdict, exchanged.verdict], ['changed as expected', 'changed as expected']);
+    assert.notDeepEqual(right.places, exchanged.places);
+    assert.deepEqual(right.places, [{ became: NEW, before: 'Team Acolyte Hybrid Gunner', beside: 'M 6 APL 2 Acolyte Hybrid Trooper M 6 APL' }, { stayed: OLD, before: 'Gunner M 6 APL 2 Acolyte Hybrid Trooper', beside: 'M 6 APL 2 End of the page.' }]);
+    // A script and a style sheet between the name and the picture are no words, and what stands behind them is
+    const code = '<script>if (a <b) x("</p>")</script> Elite <style>i > b { top: 0 }</style>';
+    assert.deepEqual(look(p, page(card(OLD, 'Map'), code, card(OLD, 'Leader'), code), page(card(OLD, 'Map'), code, card(NEW, 'Leader'), code)).places, [{ became: NEW, before: 'Team Map Elite', beside: 'Leader Elite End of the page.' }, { stayed: OLD, before: 'Team', beside: 'Map Elite Leader Elite End of the page.' }]);
+    // A picture that says itself who it is
+    assert.deepEqual(look(p, both(OLD, OLD, 'Gunner', 'Trooper'), both(NEW, OLD, 'Gunner', 'Trooper')).places.map((v) => v.name), ['Gunner', 'Trooper']);
+    // What is left over is told with the words before it too
+    assert.match(look(plan(), both(OLD, OLD), both(NEW, OLD)).wrong[0].before[0], /Hybrid Trooper$/);
   }],
   ['a stand-in sign on many cards of which one gets a picture (noimg.jpg)', () => {
     const none = 'img/noimg.jpg';
@@ -99,6 +116,19 @@ export const CASES = [
     assert.equal(look(p, x, y).verdict, 'changed as expected');
     for (const v of [x, y]) v.drawn.push({ path: OLD, box: '9x9', bytes: 'o' });
     assert.deepEqual([kinds(look(p, x, y)), look(p, x, y).wrong[0].times, look(p, x, y).wrong[0].mayStay], [['still'], 2, 1]);
+  }],
+  ['an old page holds a path twice for one picture (ng-src and src): one ground of a style sheet more is left over, though `stays` says 2', () => {
+    const p = plan({ stays: [{ what: OLD, on: ['team.html'], times: 2 }] });
+    const twice = (file, name) => `<div><img ng-src="${file}" src="${file}" alt=""><h5>${name}</h5></div>`;
+    const drawn = (...l) => ({ drawn: l.map((path) => ({ path, box: '9x9', bytes: path })) });
+    const [x, y] = [page(twice(OLD, 'Map'), twice(OLD, 'Leader')), page(twice(OLD, 'Map'), twice(NEW, 'Leader'))];
+    assert.equal(look(p, side(x, drawn(OLD, OLD)), side(y, drawn(OLD, NEW))).verdict, 'changed as expected');
+    const more = look(p, side(x, drawn(OLD, OLD, OLD)), side(y, drawn(OLD, NEW, OLD)));
+    assert.deepEqual([kinds(more), more.wrong[0].times, more.wrong[0].mayStay], [['still'], 2, 1]);
+    // A link to the picture draws nothing, so it is no reason for a second one either; a tag that has it as its own ground is
+    const beside = (tag) => look(p, side(page(card(OLD, 'Map'), tag, card(OLD, 'Leader')), drawn(OLD, OLD, OLD)), side(page(card(OLD, 'Map'), tag, card(NEW, 'Leader')), drawn(OLD, OLD, NEW)));
+    assert.deepEqual(kinds(beside(`<a href="${OLD}">Large</a>`)), ['still']);
+    assert.equal(beside(`<i style="background-image: url(${OLD})"></i>`).verdict, 'changed as expected');
   }],
   ['the own photo of a visitor that is lost, or shows a site picture instead, is unexpected', () => {
     const [x, y] = [side(A), side(B)];
@@ -189,6 +219,26 @@ export const CASES = [
     assert.equal(look(p, noted('roster'), noted('team')).verdict, 'changed as expected');
     assert.deepEqual(kinds(look(p, noted('roster'), noted('roster'))), ['missing', 'still']);
   }],
+  ['words: a class or an address behind an attribute with a > in it, and the code of a control, are no words: changed they are unexpected, kept they are not left over', () => {
+    const p = readPlan({ groups: [{ sizes: ['390x844'], looks: ['team.html'] }], texts: [{ from: 'roster', to: 'team', on: ['team.html'] }] });
+    const at = (tag, words) => side(`<html><body><button ${tag}>A ${words}</button><p>End</p></body></html>`, { text: `A ${words}\nEnd` });
+    for (const before of ['', 'ng-show="n > 0" ', "ng-show='n > 0' ", 'title="a <b> c" ']) for (const name of ['class', 'href', 'id', 'ng-click', 'onclick', 'ng-if', 'ng-model', 'data-page', 'ng-bind-html']) {
+      const tag = (w) => `${before}${name}="go(${w})"`;
+      assert.deepEqual(kinds(look(p, at(tag('roster'), 'roster'), at(tag('team'), 'team'))), ['html'], `${tag('')} changed`);
+      assert.equal(look(p, at(tag('roster'), 'roster'), at(tag('roster'), 'team')).verdict, 'changed as expected', `${tag('')} kept`);
+    }
+    // The name of an attribute, and one without a value
+    assert.equal(look(p, at('roster disabled', 'roster'), at('roster disabled', 'team')).verdict, 'changed as expected');
+  }],
+  ['words: every attribute that a visitor can read counts as words, also behind a > in the same tag', () => {
+    const p = readPlan({ groups: [{ sizes: ['390x844'], looks: ['team.html'] }], texts: [{ from: 'roster', to: 'team', on: ['team.html'] }] });
+    const at = (name, label, words) => side(`<html><body><input ng-if="n > 0" ${name}="My ${label}"><p>A ${words}</p></body></html>`, { text: `A ${words}` });
+    for (const name of ['alt', 'title', 'placeholder', 'label', 'value', 'content', 'aria-label', 'aria-description', 'aria-roledescription', 'aria-valuetext', 'data-bs-original-title']) {
+      const good = look(p, at(name, 'roster', 'roster'), at(name, 'team', 'team'));
+      assert.deepEqual([good.verdict, good.done[0]], ['changed as expected', { html: 2, shown: 1 }], name);
+      assert.deepEqual(kinds(look(p, at(name, 'roster', 'roster'), at(name, 'roster', 'team'))), ['still'], name);
+    }
+  }],
   ['a roster that did not load, an empty page, and an error on both builds are not looked at', () => {
     const p = readPlan({ groups: [{ sizes: ['390x844'], looks: [{ at: 'team.html', shows: 'My Grey Knights' }] }], pictures: [{ from: OLD, to: NEW, on: ['team.html'] }] });
     assert.deepEqual([look(p, A, B).verdict, look(p, A, B).errors.length], ['not looked at', 2]);
@@ -267,6 +317,29 @@ export const CASES = [
     y.drawn[0].bytes = x.drawn[0].bytes;
     assert.deepEqual(kinds(look(plan(), x, y)), ['picture with a new name and the old bytes']);
   }],
+  ['a new picture file that holds the old photograph of ANOTHER card is unexpected, and the old file is named', () => {
+    const [x, y] = [side(A), side(B)];
+    y.drawn[0].bytes = x.drawn[1].bytes;
+    const r = look(plan(), x, y);
+    assert.deepEqual([kinds(r), r.wrong[0].a, r.wrong[0].b], [['picture with a new name and the old bytes'], OTHER, NEW]);
+    // Also where the two builds do not show as many pictures
+    y.drawn.push({ path: pic('SAME/x'), box: '9x9', bytes: `bytes of ${pic('SAME/x')}` });
+    assert(kinds(look(plan(), x, y)).includes('picture with a new name and the old bytes'));
+    // A name that the older page had already is no new one
+    const twins = [side(A), side(B)];
+    for (const v of twins) v.drawn[2].bytes = v.drawn[1].bytes;
+    assert.equal(look(plan(), ...twins).verdict, 'changed as expected');
+  }],
+  ['one photograph under two new names is a note', () => {
+    const [x, y] = [side(A), side(page(card(NEW, 'Leader'), card(NEXT, 'Gunner'), card(pic('SAME/x'), 'Medic')))];
+    assert.deepEqual(look(plan(TWO), x, y).notes, []);
+    y.drawn[1].bytes = y.drawn[0].bytes;
+    const r = look(plan(TWO), x, y);
+    assert.deepEqual([r.verdict, r.notes], ['changed as expected', [`two new pictures hold the same photograph: ${NEW} and ${NEXT}`]]);
+    // Two cards that both get the same file are one new name
+    const p = plan({ pictures: [{ from: OLD, to: NEW, on: ['team.html'] }, { from: OTHER, to: NEW, on: ['team.html'] }] });
+    assert.deepEqual(look(p, A, page(card(NEW, 'Leader'), card(NEW, 'Gunner'), card(pic('SAME/x'), 'Medic'))).notes, []);
+  }],
   ['what a field holds is compared', () => {
     assert.deepEqual(kinds(look(plan(), side(A, { fields: 'My team' }), side(B, { fields: 'My teem' }))), ['what a field holds']);
     assert.equal(look(plan(), side(A, { fields: 'My team' }), side(B, { fields: 'My team' })).verdict, 'changed as expected');
@@ -276,6 +349,16 @@ export const CASES = [
     const at = (shown, closed) => side(`<html><body><p>${shown}</p><details><p>${closed}</p></details></body></html>`, { text: shown.replace(/\s+/g, ' ') });
     assert.equal(look(p, at('Click a\n\t\tcard', 'x'), at('Tap a card', 'x')).verdict, 'changed as expected');
     assert.deepEqual(kinds(look(p, at('Click a card', 'Click a\n\t\tcard'), at('Tap a card', 'Click a\n\t\tcard'))), ['still']);
+  }],
+  ['old words in a closed box that a tag or a fixed space breaks: not seen as words, and found once the plan names that wording under "markup"', () => {
+    const at = (shown, closed) => side(`<html><body><p>${shown}</p><details><p>${closed}</p></details></body></html>`, { text: shown });
+    for (const [from, to] of [['Click a <b>card</b>', 'Tap a <b>card</b>'], ['Click&nbsp;a card', 'Tap&nbsp;a card']]) {
+      const p = (more) => readPlan({ groups: [{ sizes: ['390x844'], looks: ['team.html'] }], texts: [{ from: 'Click a card', to: 'Tap a card', on: ['team.html'] }], ...more });
+      const markup = [{ from, to, on: ['team.html'] }];
+      assert.equal(look(p(), at('Click a card', from), at('Tap a card', from)).verdict, 'changed as expected', 'the limit that the README names');
+      assert.deepEqual(kinds(look(p({ markup }), at('Click a card', from), at('Tap a card', from))), ['missing', 'still']);
+      assert.equal(look(p({ markup }), at('Click a card', from), at('Tap a card', to)).verdict, 'changed as expected');
+    }
   }],
   ['a label that changed beside the planned words is unexpected', () => {
     const p = readPlan({ groups: [{ sizes: ['390x844'], looks: ['team.html'] }], texts: [{ from: 'clicks', to: 'taps', on: ['team.html'] }] });
