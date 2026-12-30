@@ -184,7 +184,9 @@ const works = async (name, ...args) => {
   return r;
 };
 /** A port that is free now. */
-const freePort = async (site) => { const free = await serve(site, 5790, { next: true }); await free.close(); return free.port; };
+const freePort = async (site, from = 5790) => { const free = await serve(site, from, { next: true }); await free.close(); return free.port; };
+/** One far from all the others: a check that gives its port back and takes it again must not find that a check beside it, or another self-test, has taken it meanwhile. */
+const portAway = (site) => freePort(site, 20_000 + Math.floor(Math.random() * 20_000));
 /** Starts serve.mjs as a command on this port, or on one that is free now. */
 const serveCommand = async (site, place, given) => {
   const port = given ?? await freePort(site);
@@ -332,7 +334,7 @@ async function plainTools(folder, at) {
     const [one, two] = [build(`${at}/port/one`, { 'extra.js': '1' }), build(`${at}/port/two`, { 'extra.js': '2' })];
     const [place, other] = [scratch(`${at}/port/label`), scratch(`${at}/port/other`)];
     const ends = (child) => new Promise((done) => { child.once('exit', (code, signal) => done(code ?? signal)); });
-    const { child, port, address, pid } = await serveCommand(one, place);
+    const { child, port, address, pid } = await serveCommand(one, place, await portAway(one));
     try {
       const refused = (label, on) => command('stop', '--port', String(on), '--scratch', label).then((r) => [r.code, r.answer.error]);
       const none = (label, on) => [2, `No server on port ${on} is on the list of ${label}: this toolkit did not start one there, so whatever is on it is left alone`];
@@ -374,7 +376,7 @@ async function plainTools(folder, at) {
       return child;
     };
     for (const [what, pipe] of [['no pipe', ''], ['no answer', ';'], ['an error', "p.write(JSON.stringify({ error: 'There is no folder undefined' }))"], ['no sense', "p.write('what?')"]]) {
-      const port = await freePort(site);
+      const port = await portAway(site);
       const child = await start(port, pipe);
       try {
         const [d] = await stopPort(place, port);
@@ -384,7 +386,7 @@ async function plainTools(folder, at) {
     }
     // The port is still taken once the process is gone: for a moment, and by somebody else for good
     for (const seconds of [1, undefined]) {
-      const taken = await serve(site, 5790, { next: true });
+      const taken = await serve(site, await portAway(site));
       const child = await start(taken.port, '', false);
       let gone = false;
       const release = async () => { if (gone) return; gone = true; await taken.close(); };
