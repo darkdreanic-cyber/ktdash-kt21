@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **30 December 2026, hundred-and-twenty-seventh release:** Kill Team 2018: the Specialisms line of a datacard names Leader where the datasheet allows it, and a roster with a damaged model opens, so that you can delete that model.
 - **30 December 2026, hundred-and-twenty-sixth release:** Nothing changes for visitors: only the tools that check a release before it goes out were improved.
 - **30 December 2026, hundred-and-twenty-fifth release:** In a Kill Team 2018 or 2024 game an operative's card is shorter and easier to tap: larger buttons for Wounds, damage and the order, with room between them, and nothing leaves the screen with large letters. The picture on the card is smaller; a tap on it still opens it large.
 - **30 December 2026, hundred-and-twenty-fourth release:** The app says in each edition's own words what a roster is, Kill Team 2018 says models outside a game, and a ready-made team says it is a complete team, ready to play. Switches read On and Off, and the Dice Calculator says in plain words what it does.
