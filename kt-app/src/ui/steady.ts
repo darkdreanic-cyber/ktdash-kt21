@@ -19,6 +19,8 @@ export function wait(now: Clock = page) {
   let from = -Infinity;
   return {
     begin(): void { from = now(); },
+    /** Refuses every tap until `begin`. */
+    hold(): void { from = Infinity; },
     refuses(at: number): boolean {
       if (at - from >= STEADY) return false;
       from = Math.max(from, at);
@@ -65,6 +67,12 @@ export function afterChoice(now: Clock = page) {
       spot = last;
       own.begin();
     },
+    /** The list of an old page led here with a tap at this place (./listTap.ts): shut until `drawn`, and then for one wait. */
+    came(x: number, y: number): void {
+      spot = { x, y };
+      own.hold();
+    },
+    drawn(): void { own.begin(); },
     /** Every tap of the page comes through here. Base UI makes a click of its own when a mouse is let go over an entry: that one has no place. */
     hear(tap: PageTap): void {
       if (!tap.detail || !tap.isTrusted) return;

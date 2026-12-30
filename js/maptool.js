@@ -1300,8 +1300,10 @@
 	// ------------------------------------------------------------------
 	// Start
 	// ------------------------------------------------------------------
+	var closing = false; // the map list was closed since the finger came down last
 	function closeSideOnSmall() {
 		if (global.innerWidth < 992) {
+			if ($('mtWrap').classList.contains('side-open')) closing = true;
 			$('mtWrap').classList.remove('side-open');
 			$('mtSideToggle').setAttribute('aria-expanded', 'false');
 		}
@@ -1379,11 +1381,18 @@
 		});
 		// On small screens a tap outside the panel only closes it (no token, ring or measure on the board)
 		document.addEventListener('pointerdown', function (e) {
+			closing = false;
 			if (global.innerWidth < 992 && $('mtWrap').classList.contains('side-open') && !e.target.closest('#mtSide, #mtSideToggle')) {
 				closeSideOnSmall();
 				if (e.target.closest('#mtStage')) e.stopPropagation();
 			}
 		}, true);
+		// A trembling second tap would fall on the board under the list, and a double tap takes a token away: the guard of
+		// js/offline-boot.js. From the click on, so that the tap that closed the list still works what it was on
+		document.addEventListener('click', function (e) {
+			if (closing && e.detail) KTLocal.closedByTap(e);
+			closing = false;
+		});
 		// Focus that leaves the open list, or its button, for anything outside the list (Tab) closes the list,
 		// so that it covers no focused button
 		document.addEventListener('focusout', function (e) {

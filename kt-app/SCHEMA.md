@@ -180,7 +180,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | localStorage | `ktdash21.myteams` | Rosters of a very early version: read once, converted and removed. Keep the converter | `importV1Teams` in `../js/app.js` |
 | IndexedDB `ktdash21` | `portraits` | Photos added to KT21 rosters and operatives | `../js/local-api.js` |
 
-Not in the table, because losing it costs nothing: the offline copy of the site (`ktdash21-…` in the browser's cache storage) and `sessiontype` in sessionStorage (`../js/utils.js`).
+Not in the table, because losing it costs nothing: the offline copy of the site (`ktdash21-…` in the browser's cache storage) and two notes in sessionStorage: `sessiontype` (`../js/utils.js`) and `ktdash.list-tap`, `{ at, x, y }`, the time and place of a tap in the list behind the three lines of Maps or About & Help. The page it leads to reads it once and removes it; one older than 10 s counts for nothing (`../js/offline-boot.js`, `src/ui/listTap.ts`).
 
 There are two backup files and neither contains the other: KT18, KT24 and painting (`exportBackup` in `src/data/packs.ts`, `kind: 'kt-app-backup'`), and KT21
 (`../js/local-api.js`, on the old Settings page).
