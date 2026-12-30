@@ -68,9 +68,14 @@ export function kt18OwnPrices(team: Kt18Team, item: Pick<EquipmentItem, 'id' | '
   return team.operatives.filter((o) => o.equipmentCosts?.[item.id] !== undefined && (!o.equipmentIds || o.equipmentIds.includes(item.id))).map((o) => ({ name: o.name, cost: kt18GearCost(o, item) }));
 }
 
+/** Whether what a model carries can be read. A damaged record can lack a list. */
+export const kt18Readable = (ro: Roster['operatives'][number]): boolean => Array.isArray(ro.weaponIds) && Array.isArray(ro.equipmentIds);
+
+/** Throws for a damaged model: its card then says so, inside the guard around each card. */
 export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]): number {
   const t = typeOf(team, ro.typeId);
   if (!t) return 0;
+  if (!kt18Readable(ro)) throw new Error('damaged model');
   let pts = t.cost ?? 0;
   for (const wid of ro.weaponIds) pts += t.weapons.find((w) => w.id === wid)?.cost ?? 0;
   for (const eid of ro.equipmentIds) {
@@ -80,8 +85,11 @@ export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]):
   return pts;
 }
 
+/** What a model adds to a roster's points. A damaged one adds nothing: this is asked outside the guard around each card, where an error takes the page down. */
+const costInRoster = (team: Kt18Team, ro: Roster['operatives'][number]): number => (kt18Readable(ro) ? kt18ModelCost(team, ro) : 0);
+
 export function kt18Points(roster: Pick<Roster, 'operatives'>, team: Kt18Team): number {
-  return roster.operatives.reduce((a, ro) => a + kt18ModelCost(team, ro), 0);
+  return roster.operatives.reduce((a, ro) => a + costInRoster(team, ro), 0);
 }
 
 const COMMANDER_SPECIALISMS = ['Ferocity', 'Fortitude', 'Leadership', 'Logistics', 'Melee', 'Psyker', 'Shooting', 'Stealth', 'Strategist', 'Strength'];
@@ -97,6 +105,9 @@ export function kt18Choices(t: Kt18Operative): string[] {
   const own = t.specialisms ?? KT18_SPECIALISMS;
   return isCommander(t) || !own.length || t.isLeader === false || own.includes('Leader') ? own : ['Leader', ...own];
 }
+
+/** The Specialisms line of a datacard: the same choices in the same order. Empty where the source gives no list. */
+export const kt18Listed = (t: Kt18Operative): string[] => (t.specialisms ? kt18Choices(t) : []);
 
 /** The Specialism box: None, what the model can be, and what a saved roster gave it before its datasheet was put right, so that it can be seen and taken away. */
 export function kt18Offered(t: Kt18Operative, stored?: string): { value: string; label: string }[] {
@@ -163,7 +174,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
   },
   fillTeam(roster, team) {
-    return kt18Fill(team, roster.operatives, roster.settings.pointsLimit ?? 100, KT18_MAX_MODELS, (ro) => kt18ModelCost(team, ro));
+    return kt18Fill(team, roster.operatives, roster.settings.pointsLimit ?? 100, KT18_MAX_MODELS, (ro) => costInRoster(team, ro));
   },
   typeLimit: (type) => type.max,
   costs(roster, team) {
@@ -203,7 +214,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     for (const o of roster.operatives) {
       const t = typeOf(team, o.typeId);
       // A named Commander pays for each level on its own, and has the abilities of all levels up to his (M139)
-      const levels = o.equipmentIds.flatMap((id) => Number(/^Level (\d)\b/.exec(team.equipment.find((e) => e.id === id)?.name ?? '')?.[1]) || []);
+      const levels = (kt18Readable(o) ? o.equipmentIds : []).flatMap((id) => Number(/^Level (\d)\b/.exec(team.equipment.find((e) => e.id === id)?.name ?? '')?.[1]) || []);
       const lacking = [1, 2, 3].filter((l) => l < Math.max(0, ...levels) && !levels.includes(l));
       if (t && lacking.length) issues.push({ level: 'warn', code: 'level', uid: o.uid, message: `${t.name}: also tick level${lacking.length > 1 ? 's' : ''} ${lacking.join(', ').replace(/, (?=\d$)/, ' and ')}. A Commander has every level up to the highest, and the points count each one.` });
       if (o.specialism === 'Leader' && t && !kt18Choices(t).includes('Leader')) issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally be the Leader.` });

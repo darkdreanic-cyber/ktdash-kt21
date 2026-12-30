@@ -24,6 +24,22 @@ test('KT18 named Commanders: each level costs in all what the card says', () => 
   }
 });
 
+test('KT18 named Commanders: each of the twelve is told of the levels below, however its card writes them', () => {
+  assert.equal(Object.keys(CARDS).length, 12);
+  const marks = new Set<string>();
+  for (const id of Object.keys(CARDS)) {
+    const { team, op } = all.find((x) => x.op.id === id)!;
+    const four = [1, 2, 3, 4].map((l) => level(team, op.equipmentIds!, l));
+    assert.equal(new Set(four).size, 4, op.name);
+    for (const e of four) marks.add(/^Level \d\s*(\S)/.exec(team.equipment.find((x) => x.id === e)!.name)![1]);
+    const says = (ls: number[]) => kt18.validate({ operatives: [{ ...kt18.newRosterOperative(op, team), equipmentIds: ls.map((l) => four[l - 1]) }], settings: { pointsLimit: 200 } } as unknown as Roster, team)
+      .filter((i) => i.code === 'level').map((i) => `${i.level}: ${i.message}`);
+    assert.deepEqual(says([4]), [`warn: ${op.name}: also tick levels 1, 2 and 3. A Commander has every level up to the highest, and the points count each one.`]);
+    assert.deepEqual(says([1, 2, 3, 4]), [], op.name);
+  }
+  assert.deepEqual([...marks].sort(), ['-', ':'], 'both ways of writing a level are among them');
+});
+
 test('KT18 named Commanders: a level without the ones below it is a warning, and the two names are the cards\' while the ids stay', () => {
   const { team, op } = all.find((x) => x.op.id === '148a-19b7-9b3a-2b60')!;
   assert.equal(op.name, 'Ghyrson Starn');

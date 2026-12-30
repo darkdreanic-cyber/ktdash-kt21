@@ -1,10 +1,11 @@
 // KTDash's operative card for every edition: portrait, stats, weapons, then rules by name that open in a popup.
 import { useState, type ReactElement, type ReactNode } from 'react';
 import type {
-  AnyKillTeam, AnyOperative, DataPack, Edition, Kt18WeaponProfile, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
+  AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, Kt18WeaponProfile, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
 } from '../../core/types.ts';
 import type { Settings } from '../../core/settings.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { kt18Listed } from '../../rulesets/kt18/index.ts';
 import { drawingUnder } from '../../rulesets/kt21/drawings.ts';
 import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
 import { printedCells } from '../../rulesets/kt21/shown.ts';
@@ -325,6 +326,7 @@ export function OpCard(props: OpCardProps) {
   const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
   const wargear = props.selectedOptions ? equipmentFor(team, pack).filter((e) => props.selectedOptions?.includes(e.id)) : [];
   const own = op.abilities.filter((a) => a.kind !== 'rule');
+  const specialisms = edition === 'kt18' ? kt18Listed(op as Kt18Operative) : op.specialisms;
   const pictured = settings.portraits && !props.collapsed;
   return (
     <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured')}>
@@ -347,7 +349,7 @@ export function OpCard(props: OpCardProps) {
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
             <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />
             <NameGrid title={edition === 'kt18' ? 'Wargear' : 'Equipment'} rules={wargear} />
-            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="line-top-light kt-names kt-plainly"><h6>Specialisms</h6> {op.specialisms.join(', ')}</div>}
+            {!props.selectedOptions && edition !== 'kt21' && !!specialisms?.length && <div className="line-top-light kt-names kt-plainly"><h6>Specialisms</h6> {specialisms.join(', ')}</div>}
             {props.children}
           </>
         )}
