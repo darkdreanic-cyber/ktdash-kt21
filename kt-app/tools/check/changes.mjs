@@ -122,7 +122,24 @@ export function walk(a, b, pairs, where, others = []) {
   const places = [...at.keys()].sort((x, y) => x - y);
   const [changed, still, differences] = [[], [], []];
   let [i, j, n, more] = [0, 0, 0, 0];
-  const leftIn = (text, offset) => { for (const f of new Set(all.map((x) => x.from))) for (let k = text.indexOf(f); k >= 0; k = text.indexOf(f, k + f.length)) { const form = all.find((x) => x.from === f); if (!skip(form, b, offset + k)) still.push({ what: form.pair.from, at: offset + k }); } };
+  const wordings = [...new Set(all.flatMap((f) => [f.from, f.to]))].sort((x, y) => y.length - x.length);
+  /** Every old and new wording that stands in a piece of a text, the longest first: a new one that holds the old one is no old one. */
+  const wordingsIn = (text, from, end) => {
+    const found = [];
+    for (let k = from; k < end; k++) {
+      const what = wordings.find((w) => k + w.length <= end && text.startsWith(w, k) && !skip(all.find((f) => f.from === w || f.to === w), text, k));
+      if (what) { found.push({ what, at: k }); k += what.length - 1; }
+    }
+    return found;
+  };
+  /** What the walk passes over after a difference. A planned change in there did come, and an old wording in there is left over. */
+  const passed = (i1, i2, j1, j2) => {
+    const [was, is] = [wordingsIn(a, i1, i2), wordingsIn(b, j1, j2)];
+    for (const v of is) { const f = all.find((x) => x.from === v.what); if (f) still.push({ what: f.pair.from, at: v.at }); }
+    // A new wording that stood there before already is no change, and each one that came counts for one old one
+    const come = is.filter((v) => { const k = was.findIndex((o) => o.what === v.what); if (k >= 0) was.splice(k, 1); return k < 0; });
+    for (const o of was) for (const f of all.filter((x) => x.from === o.what)) { const k = come.findIndex((v) => v.what === f.to); if (k >= 0) { changed.push({ pair: f.pair, at: come[k].at }); come.splice(k, 1); break; } }
+  };
   const differ = (x, y) => {
     let note;
     for (const o of others.flatMap((p) => forms(p, where))) for (let k = Math.max(0, x - o.from.length + 1); !note && k <= x; k++) if (a.startsWith(o.from, k) && b.startsWith(o.to, k + y - x)) note = `"${o.pair.from}" became "${o.pair.to}", which the plan expects on other looks only`;
@@ -138,7 +155,7 @@ export function walk(a, b, pairs, where, others = []) {
     p2.forEach((k, n) => { const m = next.get(key(a, p2, n)); if (m !== undefined && (!best || k + m < best[0] + best[1])) best = [k, m]; });
     const [p, q] = best ?? [a.length, b.length];
     // From where the walk stood, not from the letter that differs: that letter can lie inside a replaced picture's path
-    leftIn(b.slice(j, q), j);
+    passed(i, p, j, q);
     [i, j] = [p, q];
   };
   while (i < a.length || j < b.length) {

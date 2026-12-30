@@ -126,6 +126,20 @@ export const CASES = [
     const r = look(p, text('clicks', 'Two dice', 'Last'), text('taps', 'Three dice', 'Least'));
     assert.deepEqual([r.done[0].html, r.wrong.filter((w) => w.what === 'html').length], [1, 2]);
   }],
+  ['words: one more letter in the same paragraph as the planned words: the letter is told, and the change that did come is not called missing', () => {
+    const p = (from, to) => readPlan({ groups: [{ sizes: ['390x844'], looks: ['team.html'] }], texts: [{ from, to, on: ['team.html'] }] });
+    const text = (s) => `<html><body><p>${s}</p><p>End</p></body></html>`;
+    for (const [from, to] of [['clicks', 'taps'], ['Kasrkin', 'Kasrkin Trooper'], ['Kasrkin Trooper', 'Kasrkin']]) for (const [a, b] of [['Two dice', 'Tvo dice'], ['', 'More ']]) {
+      const r = look(p(from, to), text(`${a} here. The ${from} once.`), text(`${b} here. The ${to} once.`));
+      assert.deepEqual([kinds(r), r.done[0]], [['html', 'text'], { html: 1, shown: 1 }], `${from} to ${to}`);
+      const none = look(p(from, to), text(`${a} here. The ${from} once.`), text(`${b} here. The ${from} once.`));
+      assert.deepEqual([kinds(none), none.done[0]], [['html', 'missing', 'still', 'text'], { html: 0, shown: 0 }], `${from} left`);
+    }
+    // One new wording counts for one old one, and one that stood there before counts for none
+    const html = (a, b) => look(p('clicks', 'taps'), text(a), text(b)).done[0].html;
+    assert.equal(html('Two dice: clicks and clicks', 'Tvo dice: taps and clacks'), 1);
+    assert.equal(html('Two dice: taps and clicks', 'Tvo dice: taps and clacks'), 0);
+  }],
   ['words with tags: a link around a word goes under "markup"', () => {
     const p = readPlan({ groups: [{ sizes: ['390x844'], looks: ['team.html'] }], markup: [{ from: 'an Ork', to: 'an <a href="#ork">Ork</a>', on: ['team.html'] }] });
     const [x, y] = [side('<html><body><p>See an Ork now</p></body></html>', { text: 'See an Ork now' }), side('<html><body><p>See an <a href="#ork">Ork</a> now</p></body></html>', { text: 'See an Ork now' })];
