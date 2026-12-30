@@ -50,7 +50,7 @@ test('the spot of the tap that led here is shut until the page is there with its
   assert.equal(p.state.note, null, 'the note is taken, so no later page reads it');
   p.pass(400);
   assert.equal(p.heard(), false, '0.6 s after the tap, nothing drawn yet');
-  assert.equal(p.heard(300, 370), true, 'a tap elsewhere');
+  assert.equal(p.heard(300, 380), true, 'a tap elsewhere');
   assert.equal(p.heard(300, 340, 0), true, 'a key');
   Object.assign(p.state, { drawn: true, loading: true });
   p.pass(900);
