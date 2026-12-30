@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createElement } from 'react';
 import { draw, parse, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
+import { STYLES } from './fixtures/styles.ts';
 import { afterChoice, guard, mayClose, steady, wait } from '../src/ui/steady.ts';
 
 const { Halves, Loading, Menu, Select, Tabs } = await load<Record<string, unknown>>('ui/components/ui.tsx');
@@ -220,11 +221,11 @@ test('the sections stand behind the three lines at every width', () => {
   const app = read('../src/App.tsx');
   assert.match(app, /<nav className="navbar navbar-dark /);
   assert.match(app, /<MenuButton\s+label="Menu" icon="bars"/);
-  assert.doesNotMatch(app + read('../src/index.css'), /navbar-expand|navbar-collapse|navbarNav/);
+  assert.doesNotMatch(app + STYLES, /navbar-expand|navbar-collapse|navbarNav/);
 });
 
 test('a new page fades in by its strength alone, for less movement not at all', () => {
-  const css = read('../src/index.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = STYLES.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /@media screen and \(prefers-reduced-motion: no-preference\) \{\s*\.kt-fade \{\s*animation: kt-fade \.22s ease-out;\s*\}/);
   assert.match(css, /@keyframes kt-fade \{\s*from \{\s*opacity: \.4;\s*\}\s*\}/);
   assert.equal(css.split('.kt-fade').length, 2, 'no other rule: a transform or a filter would move the fixed picture of a kill team');

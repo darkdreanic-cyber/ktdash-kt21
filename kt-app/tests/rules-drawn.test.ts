@@ -2,9 +2,9 @@
 // from the drawn page (tests/fixtures/draw.ts), the wanted ones from the rules of the edition.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { all, draw, has, parse, words } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
+import { STYLES } from './fixtures/styles.ts';
 import { parseMarkup } from '../src/core/markup.ts';
 import type { Edition } from '../src/core/types.ts';
 import { ruleset } from '../src/rulesets/index.ts';
@@ -60,8 +60,7 @@ for (const edition of ['kt18', 'kt21', 'kt24'] as const) {
 }
 
 test('rules drawn: no colour for .rname as a whole, which on the orange bar of an action would be orange on orange', () => {
-  // The file is read by its name: when the style sheet is cut into several, this test has to read them all
-  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  const css = STYLES.replace(/\/\*[^]*?\*\//g, '');
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selectors: selector.split(',').map((s) => s.trim()), body }));
   assert.ok(rules.some((r) => r.selectors.includes('.rname .rterm')), 'the rules of the Rules pages were found');
   const wrong = rules.filter((r) => r.selectors.includes('.rname') && /(?:^|[;\s])color\s*:/.test(r.body));

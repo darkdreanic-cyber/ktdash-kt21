@@ -1,0 +1,146 @@
+/* Pressed at once: everything that takes a tap shows it while the finger is on it, and fades back in 0.15 s. Buttons and - 2 + have
+   theirs in index.css. This file is the last one main.tsx imports, so that it wins over the chosen chip, tab and edition */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.btn, .kt-count > button, .nav-link, .kt-chip, .kt-editions a, .navbar-toggler, .navbar-brand, button.kt-icon, button.kt-tap, .rpop-close,
+	.btn-close, .rtoc-link, .dropdown-item, .kt-entry, button.kt-plain, button.kt-paint, button.kt-step, button.kt-score-open, summary, label.pointer,
+	[role="button"], a, a > img.card-img-top, a > .kt-strip, .kt-factions .line-top-light, .card-footer.line-top-light div div,
+	.kt-home .line-top-light, .kt-carry {
+		transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out, filter .15s ease-out;
+	}
+}
+@media screen {
+	/* A word in a sentence: the team's colour at 35%, made as the flat colour with 65% of the ground laid over it */
+	a:not(.btn, .nav-link, .dropdown-item, .kt-entry, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
+	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .col-6 > button.kt-plain:active,
+	.navbar-brand:active {
+		background-color: var(--maincolor);
+		background-image: linear-gradient(rgba(22, 22, 24, .65), rgba(22, 22, 24, .65));
+		color: var(--white);
+		transition: none;
+	}
+	/* Small things */
+	.nav-tabs .nav-link:active, button.kt-chip:active:not(:disabled), .rtoc-link:active, .kt-editions a:active,
+	.navbar-dark .navbar-toggler:active, button.kt-icon:active:not(:disabled), button.kt-tap:not(.text-decoration-underline):active:not(:disabled),
+	button.rpop-close:active {
+		background: #eee;
+		color: var(--blacktext);
+		transition: none;
+	}
+	.kt-search button.kt-clear:active {
+		color: var(--blacktext) !important;
+	}
+	.kt-modal .btn-close:active {
+		background-color: #eee;
+		transition: none;
+	}
+	/* Wide dark rows, over their whole width. Orange words on this grey are 3.3: they turn white */
+	.dropdown-menu .dropdown-item:active:not(:disabled):not(.disabled), .kt-entry:active:not([data-disabled]), button.kt-score-open:active,
+	button.kt-plain.flex-grow-1:active, h1 > button.kt-plain:active, h2 > button.kt-plain:active, h6 > button.kt-plain[aria-expanded]:active,
+	summary:active, button.kt-step:active, a.kt-carry:active, button.kt-carry:active,
+	button.kt-paint:active:not(:disabled), label.pointer:active, .kt-parts a:active, .kt-factions .line-top-light:has(> a:active),
+	.card-footer.line-top-light div:has(> a:active), .kt-home .line-top-light:has(> a:active) {
+		background: #3a3a3d;
+		color: var(--white);
+		transition: none;
+	}
+	.dropdown-menu .dropdown-item:active .orangetext, button.kt-score-open:active .orangetext, button.kt-plain.flex-grow-1:active .orangetext,
+	h2 > button.kt-plain:active .orangetext, summary:active .orangetext, summary:active .fas, button.kt-step:active .orangetext,
+	button.kt-paint:active .orangetext, label.pointer:active .orangetext, .kt-carry:active .fas {
+		color: var(--white) !important;
+	}
+	/* The small grey words of a row are 4.0 on it */
+	.kt-factions .line-top-light:has(> a:active) .greytext, .kt-home .line-top-light:has(> a:active) .greytext, .kt-parts a:active .greytext {
+		color: var(--white);
+	}
+	/* The row has the ground: the link in it takes none of its own */
+	.kt-factions .line-top-light > a:active, .card-footer.line-top-light div > a:active, .kt-home .line-top-light > a:active {
+		background: none;
+	}
+	/* A bar of Home, and a link on any other orange bar: a white veil */
+	.orange a:active, .orange button.kt-plain.text-decoration-underline:active, .orange [role="button"]:active {
+		background: rgba(255, 255, 255, .35);
+		color: var(--blacktext);
+		transition: none;
+	}
+	/* A picture hides the ground behind it: it turns lighter */
+	button.kt-plain.d-block.w-100:active, .kt-preset > button.kt-plain:active, a:active > img.card-img-top, a:active > .kt-strip,
+	button.kt-plain.card:active {
+		filter: brightness(1.35);
+		transition: none;
+	}
+	/* A part's card has the ground: its strip of colours stays true */
+	.kt-parts a:active > .kt-strip {
+		filter: none;
+	}
+}
+
+/* The movement of menus, lists, tabs and the two-part switch: what travels has one curve, and nothing here holds a tap up */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-list {
+		transition: opacity .08s ease-out, transform .16s var(--kt-glide);
+	}
+	.kt-list[data-starting-style] {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+	.kt-list[data-side="top"][data-starting-style] {
+		transform: translateY(8px);
+	}
+	/* The ground is solid sooner than the words on it */
+	.kt-list > * {
+		transition: opacity .16s ease-out, background-color .15s ease-out, color .15s ease-out;
+	}
+	.kt-list[data-starting-style] > * {
+		opacity: 0;
+	}
+	.kt-list[data-ending-style] {
+		opacity: 0;
+		transition: opacity .12s ease-out;
+	}
+	.nav-tabs > .kt-line {
+		transition: transform .22s var(--kt-glide), width .22s var(--kt-glide);
+	}
+	.kt-halves::before {
+		transition: transform .22s var(--kt-glide);
+	}
+	/* The words change in one step, when the orange is under them */
+	.kt-halves.kt-glides > .btn {
+		transition: color 0s .07s, font-weight 0s .07s, background-color .15s ease-out;
+	}
+	.kt-halves.kt-glides > .btn img {
+		transition: filter 0s .07s;
+	}
+}
+
+/* A new page fades in where it stands. Opacity only, and only while it plays: anything more would take a kill team's fixed picture along */
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-fade {
+		animation: kt-fade .22s ease-out;
+	}
+	/* The picture behind a page would lie over it meanwhile */
+	.footer {
+		position: relative;
+	}
+}
+@keyframes kt-fade {
+	from {
+		opacity: .4;
+	}
+}
+
+/* Loading: the words show at once, the turning icon only after 0.3 s, so that a page that is there at once shows no spinner */
+@media screen {
+	.rotate {
+		animation: rotation 2s infinite linear, kt-late .3s;
+	}
+}
+@keyframes kt-late {
+	from, to {
+		opacity: 0;
+	}
+}
+@media screen and (prefers-reduced-motion: reduce) {
+	.rotate {
+		animation: kt-late .3s;
+	}
+}

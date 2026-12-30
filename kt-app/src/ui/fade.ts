@@ -1,7 +1,7 @@
 /** Whether the visitor asked their device for less movement. */
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** From 40% to full strength (.kt-fade in index.css); nothing of it stays behind. */
+/** From 40% to full strength (.kt-fade in last.css); nothing of it stays behind. */
 function fade(el: Element) {
   el.classList.add('kt-fade');
   const done = (e: Event) => {

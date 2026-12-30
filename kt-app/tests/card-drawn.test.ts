@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { all, draw, has, parse, words, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
+import { sheet } from './fixtures/styles.ts';
 import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt21Stats } from '../src/core/types.ts';
 
@@ -119,9 +120,7 @@ test('cards: each part of a head has a class of its own, and the card\'s block o
   assert.match(heads[7][1], /<h2 class="[^"]*\bgreytext"/);
   assert.match(heads[5][1], /<h2 class="[^"]*\borangetext"/);
 
-  const [, block] = read('../src/index.css').match(/(\/\* The operative's card \(WP-82\)[\s\S]*?)\/\* Pressed at once/) ?? [];
-  assert.ok(block, 'the card\'s block is in the style sheet');
-  assert.deepEqual([...headNames(block.replace(/\/\*[\s\S]*?\*\//g, ''))].sort(), [...drawn].sort(), 'the names of the block, and the names that are drawn');
+  assert.deepEqual([...headNames(sheet('card.css').replace(/\/\*[\s\S]*?\*\//g, ''))].sort(), [...drawn].sort(), 'the names in card.css, and the names that are drawn');
 });
 
 // ---------- All three editions: the lines of the weapons, and what opens a rule ----------

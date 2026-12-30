@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { all, draw, has, parse } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
+import { STYLES } from './fixtures/styles.ts';
 import { lab } from '../src/core/colour.ts';
 import type { Paint, PaintType } from '../src/core/paint.ts';
 import { PAINTS, paintById } from '../src/data/paints/index.ts';
@@ -174,7 +175,7 @@ test('tiles: a paint that is not on the charts gets the middle of its brand and 
 });
 
 test('tiles: the styles fit the numbers here, hold the picture of noise as its script writes it, and use nothing new', () => {
-  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+  const css = STYLES;
   const block = css.slice(css.indexOf('.kt-swatch.kt-plate {'), css.indexOf('\n.kt-strip {'));
   assert.ok(block.length > 1000);
   // The points, not the packed bytes: another version of Node may pack the same picture differently
