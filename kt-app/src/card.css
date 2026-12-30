@@ -193,10 +193,6 @@
 	.opcard .kt-below:not(:has(span:not(:empty))) {
 		display: none;
 	}
-	/* The damage and the states of an operative in a game */
-	.opcard .kt-status {
-		padding: 8px 12px !important; /* over .pt-1, which a card without a type needs */
-	}
 
 	/* The stats. Every word has a row and every figure the row under it; what has no column of its own fills that row in the order of the markup */
 	.kt-band {
@@ -285,10 +281,6 @@
 	}
 	.opcard .kt-tally-most {
 		font-size: 1.25rem; /* 20px */
-	}
-	.kt-band .kt-wounds button {
-		font-size: min(calc(1.3rem + .6vw), 1.75rem); /* As large as before the band; WP-84 makes them 44px */
-		line-height: 1.2;
 	}
 
 	/* The one sign for "this opens a rule", on a card and in a weapon table anywhere: a line in the accent under the word, whatever the word's colour */
@@ -554,6 +546,170 @@
 		margin-right: calc(var(--tick) - 1.25rem - .25em);
 	}
 }
+
+/* ---------- In a running game (WP-84 a2): a lower head, and nothing to tap under 44px or nearer to another than 8px, with a mouse too ---------- */
+@media screen {
+	/* The head. The picture is 104px high at the right. The place that folds the card never lies over it: where the longest word of the name has
+	   no room beside it, the row turns over, and the name stands under the room the picture needs (::after) */
+	.kt-playing.kt-pictured .kt-ch::before {
+		padding-top: 104px;
+	}
+	.kt-playing .kt-portrait-col {
+		width: 113px;
+	}
+	.kt-playing .kt-ch-row {
+		flex-wrap: wrap-reverse;
+		padding: 4px 12px;
+	}
+	.kt-playing.kt-pictured .kt-ch-row::after {
+		content: '';
+		width: 101px;
+		height: 96px;
+	}
+	/* The heart and the skull at the left edge of the picture: at the right one they would lie on the face */
+	.kt-playing.kt-pictured .kt-ch-mark {
+		top: 0;
+		right: auto;
+		left: calc(100% - 113px);
+	}
+	.kt-playing .kt-ch-name {
+		width: min-content;
+		padding-top: 4px; /* 8px to a picture above it */
+	}
+	.kt-playing .kt-ch .kt-ch-fold {
+		max-width: 100%;
+		margin: 0;
+		padding: .5625rem 0;
+	}
+	.kt-playing .kt-name {
+		font-size: var(--type-head);
+	}
+	.kt-playing .kt-name-24 {
+		font-size: min(var(--type-section), 9.4vw); /* "Technoarcheologist" on the narrowest phone with the largest text */
+	}
+
+	/* The tick and the order. Where the two do not fit on one line each has its own, over the whole card; on one line the switch takes what is free */
+	.kt-playing .kt-ch-orders {
+		flex-wrap: wrap;
+	}
+	.kt-playing .kt-ch-orders > label {
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-playing .kt-ch-orders > label:not(:only-child) {
+		flex: 1 1 auto;
+	}
+	.kt-playing .kt-ch-orders > .kt-halves {
+		flex: 999 1 auto;
+	}
+	.kt-playing .kt-halves > .btn {
+		padding-right: 8px;
+		padding-left: 8px;
+		overflow-wrap: normal;
+	}
+
+	.kt-playing .kt-ch-with-orders ~ .kt-below {
+		padding-top: 0;
+	}
+
+	/* The wounds between their minus and plus */
+	.kt-playing .kt-band td {
+		padding-bottom: 0;
+	}
+	.kt-playing .kt-band-kt21 {
+		grid-template-columns: minmax(max-content, 1.5fr) repeat(4, minmax(max-content, 1fr)) repeat(2, minmax(max-content, 1fr));
+	}
+	/* The narrowest phone with larger text: 24 of 24 Wounds beside a Move of 12" still end inside the band */
+	.kt-playing .kt-band-kt24.kt-counts td {
+		font-size: min(var(--type-stat), 12vw);
+	}
+	.kt-playing .kt-band-kt18.kt-counts td {
+		font-size: min(2.125rem, 11vw);
+	}
+	.kt-playing .kt-tally-most {
+		font-size: min(1.25rem, 6.4vw);
+	}
+	.kt-playing .kt-band .kt-wounds button {
+		flex: none;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--blacktext);
+		border-radius: 4px;
+		font-size: var(--type-entry);
+		text-align: center;
+	}
+	.kt-playing .kt-wounds .kt-tap::after {
+		content: none;
+	}
+
+	/* What was done to it: damage, the states, the badges, one line each */
+	.kt-playing .kt-status {
+		display: grid;
+		gap: 8px;
+		padding: 8px 12px;
+	}
+	.kt-playing .kt-status:empty {
+		display: none;
+	}
+	.kt-playing .kt-deal > .h6 {
+		color: var(--maincolor);
+		font-size: var(--type-label);
+	}
+	.kt-playing .kt-status .btn {
+		min-width: max(44px, 2.75rem);
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-playing .kt-deal .btn {
+		min-width: 3.625rem;
+		padding: 0 4px;
+		font-family: Anton, sans-serif;
+		font-size: 1.25rem; /* 20px */
+	}
+	.kt-playing .kt-even > .btn {
+		flex: 1 1 0;
+	}
+
+	/* "Show all" */
+	.kt-playing .kt-weapons thead:has(button) th {
+		padding-top: 11px;
+		padding-bottom: 17px;
+	}
+	.kt-playing .kt-weapons .kt-tap::after {
+		inset: -11px -4px;
+	}
+
+	/* The rules: each kind begins a line, its heading before the names */
+	.kt-playing .kt-names {
+		border-top: 0;
+	}
+	.kt-playing .kt-arms + .kt-names {
+		border-top: 1px solid var(--line);
+	}
+	.kt-playing .kt-names-list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 16px;
+		padding: 4px 12px;
+	}
+	.kt-playing .kt-names .kt-names-list > h6 {
+		position: static;
+		padding: 0;
+	}
+	.kt-playing .kt-names .kt-names-one {
+		margin: 0;
+	}
+	.kt-playing .kt-names:last-child > .kt-names-list {
+		padding-bottom: 0; /* The place of a name is higher than its letters */
+	}
+	.kt-playing > .card-footer {
+		padding-top: 4px;
+		font-size: var(--type-note);
+	}
+	.kt-playing .kt-names-one > button {
+		min-width: max(44px, 2.75rem);
+		min-height: max(44px, 2.75rem);
+	}
+}
 /* On paper: as KTDash's old card, whose parts had Bootstrap's classes for it. Sizes as numbers: the names --type-... are there on the screen only, and a rule
    that uses one falls back here without an error. No icon is printed, so the mark of the head needs nothing */
 @media print {
@@ -571,7 +727,7 @@
 	.kt-ch-note, .opcard > .card-footer > em {
 		font-size: .875em;
 	}
-	.kt-ch-orders {
+	.kt-ch-orders, .kt-status {
 		padding-top: .25rem;
 	}
 

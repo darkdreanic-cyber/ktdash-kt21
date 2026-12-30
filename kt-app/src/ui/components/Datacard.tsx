@@ -311,6 +311,8 @@ export interface OpCardProps {
   framed?: boolean;
   /** Only the head shows. */
   collapsed?: boolean;
+  /** In a running game: a lower head, larger places to tap. */
+  game?: boolean;
   /** Extra rows after the portrait and stats. */
   status?: ReactNode;
   /** Extra rows at the end. */
@@ -327,7 +329,7 @@ export function OpCard(props: OpCardProps) {
   const own = op.abilities.filter((a) => a.kind !== 'rule');
   const pictured = settings.portraits && !props.collapsed;
   return (
-    <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured')}>
+    <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured', props.game && 'kt-playing')}>
       <div className="card-body">
         {props.head === 'none'
           ? <div className="card-title m-0 kt-ch kt-ch-none"><span className="kt-ch-row" /></div> // Beside a picture it keeps the picture's room
