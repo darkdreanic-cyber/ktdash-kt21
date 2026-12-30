@@ -1,4 +1,4 @@
-// For `--script` of kt-app/tools/check/taps.mjs: from the empty list of rosters to the open box "Operatives" of a new, empty roster.
+// For `--script` of kt-app/tools/check/taps.mjs: from the empty list of rosters to the open box "Operatives" ("Models" in Kill Team 2018) of a new, empty roster.
 // Works from two addresses only, with a context of its own: app/index.html#kt24/rosters (Kasrkin) and app/index.html#kt18/rosters
 // (Astra Militarum; not Orks: at 375 px the line under the title of their box has two lines from the start, so a list that moves
 // when that line wraps does not show). "Fill my team" is unticked. Everything stays in the throwaway browser.
