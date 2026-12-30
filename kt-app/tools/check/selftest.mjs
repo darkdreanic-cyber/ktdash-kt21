@@ -1969,6 +1969,8 @@ async function targets(folder, at) {
   const STRIP = '#x #strip { display: flex; overflow-x: auto; height: auto } #x #strip > div { flex: none; width: 100%; height: auto }';
   const strip = (columns) => `<div id="strip">${columns.map((c) => `<div>${c}</div>`).join('')}</div>`;
   put('late-strip', ...box(strip(['a', 'b', 'c'].map((c) => lateRows(heights.slice(0, 12), 'late', c))), "document.querySelector('#strip').scrollLeft = 390", { css: STRIP }));
+  // The same left far down, each column with heights of its own: the row to put back is one of the column in view, not of one the tool brought there itself
+  put('late-strip-far', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.map((h, n) => (i === 1 ? h : 60 + ((n * 13) % 7) * 10)), 'late', c))), "document.querySelector('#strip').scrollLeft = 390; document.querySelector('#x').scrollTop = 3000", { css: STRIP }));
   // Two columns half in view, their rows drawn late: near the top nothing above them is undrawn, and with more than 200 controls the tool comes back to them in a call of its own, when two frames are not enough; far down each column has drifted by its own way since, so no place of the list gives back both
   const two = (left, top) => `document.querySelector('#strip').scrollLeft = ${left}; document.querySelector('#x').scrollTop = ${top}`;
   put('late-two', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.slice(i * 7, i * 7 + 70), 'late', c))), two(738, 92), { css: STRIP }));
@@ -2141,6 +2143,7 @@ async function targets(folder, at) {
       ['a box that stands last, its rows drawn late, the list at its top', 'late-top-last'],
       ['the same with the list left scrolled, the box last', 'late-left-last'],
       ['columns in a box, left scrolled sideways', 'late-strip'],
+      ['the same with the list left far down', 'late-strip-far'],
       ['two columns half in view, the list near its top', 'late-two'],
     ]) await check(`targets.mjs names the cover a visitor sees: ${what}`, async () => {
       const found = (await measure(page)).lists.covered.filter((e) => /^(Top|Middle)$/.test(e.words)).map((e) => `${e.words}: ${e.covered}`);
