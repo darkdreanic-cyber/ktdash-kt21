@@ -16,6 +16,19 @@ import { cacheNames, diff, dump } from './store.mjs';
  */
 export const level = (html) => html.replace(/(\bassets\/[\w.]+)-[\w-]{8}\.(js|css)\b/g, '$1-*.$2');
 
+/** React numbers its own ids (`_r_d_`), now one way, now another: each gets the number of its first appearance in the page. The \b keeps a name of our own such as `mirror_r_d_` as it is. */
+export function renumber(html) {
+  const seen = new Map();
+  return html.replace(/\b_r_[0-9a-v]+_/g, (id) => { if (!seen.has(id)) seen.set(id, `_r_#${seen.size + 1}_`); return seen.get(id); });
+}
+
+/**
+ * The old pages write the height of their top bar into it when the window changes its size, and that comes by chance while a page is
+ * looked at. On one side alone it is taken out; on both it stays, so another height is still a difference.
+ */
+const BAR = / style="--kt-bar: [\d.]+px;"/;
+export const sameBar = (a, b) => (BAR.test(a) === BAR.test(b) ? [a, b] : [a, b].map((t) => t.replace(BAR, '')));
+
 /**
  * The most points of a whole page that may differ on every take, by no more than 1 of 255, and still be called noise of the
  * drawing (`faint`). The real site differs from itself by faint points: in the comparisons of older packages at most 321 a
@@ -88,7 +101,7 @@ async function visit(page, base, at, quiet) {
   if (!text.trim()) throw new Error('the page shows no text at all');
   // Errors and requests in the order of their names: which comes first is chance
   return {
-    where: own(page.at), text, html: level(own(html)), fields, pictures: await page.wholePicture(), unseen: [...new Set(unseen.map(own))].sort(),
+    where: own(page.at), text, html: renumber(level(own(html))), fields, pictures: await page.wholePicture(), unseen: [...new Set(unseen.map(own))].sort(),
     errors: page.errors.map((e) => level(own(e))).sort(), outside: [...page.outside].sort(),
     refused: [...new Set([...page.requests.values()].filter((r) => r.status >= 400 || (r.failed && r.failed !== 'net::ERR_ABORTED')).map((r) => `${own(r.url)} ${r.status ?? r.failed}`))].sort(),
   };
@@ -137,7 +150,8 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     // What could not be looked at: the comparison is not complete while this holds anything
     errors: [],
     // What deserves a look though it is no difference: pictures that did not load, refused files, errors and requests to other
-    // hosts that were the same on both sides, and the names of the offline caches when they differ but their number does not
+    // hosts that were the same on both sides, the names of the offline caches when they differ but their number does not, and a server
+    // of another scratch folder: the build that was looked at may not be the one that was meant
     notes: [],
     folder: undefined,
   };
@@ -174,6 +188,9 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
           found.errors.push({ ...label, error });
           told.push(`ERROR ${error}`);
         }
+        const [p, q] = sameBar(x.html, y.html);
+        if (p !== x.html || q !== y.html) found.notes.push({ ...label, kind: 'the height of the top bar (--kt-bar) was written on one side only' });
+        [x.html, y.html] = [p, q];
         const file = `${String(number).padStart(3, '0')}-${address.replace(/\W+/g, '-').slice(0, 60)}-${w.width}x${w.height}`;
         const differ = (kind, sides) => { told.push(kind); found.differences.push({ ...label, kind, ...sides }); };
         if (x.where !== y.where) differ('address', { a: x.where, b: y.where });
@@ -236,7 +253,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
                 return looks;
               }))) {
                 if (g.status === 'rejected') { if (/^Edge|closed or crashed/.test(g.reason.message)) throw g.reason; say(`${address} at ${w.name}: a control could not be taken: ${g.reason.message}`); }
-                else for (const look of g.value) if (['where', 'text', 'html', 'fields'].every((k) => look[k] === x[k])) control.push(look.pictures);
+                else for (const look of g.value) if (['where', 'text', 'fields'].every((k) => look[k] === x[k]) && new Set(sameBar(look.html, x.html)).size === 1) control.push(look.pictures);
               }
             } finally { for (const c of opened) await browser.closeContext(c).catch((e) => say(`A context of the control was not closed: ${e.message}`)); }
           }
@@ -337,6 +354,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     }
     report.stored = apart ? Object.fromEntries(done.results.map((found, i) => [windows[i].name, found.stored])) : done.results[0].stored;
     report.outside = [...new Map(browser.outside.map((o) => [`${o.by} ${o.url}`, o])).values()];
+    for (const what of browser.foreign(bases)) report.notes.push({ kind: 'served by somebody else', what });
   } finally {
     if (!given) report.browser = await browser?.close();
     for (const s of servers) await s.close();

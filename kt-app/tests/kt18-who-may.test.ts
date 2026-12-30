@@ -73,3 +73,7 @@ test('KT18: "Fill my team" gives the three retainers of the Starstriders their s
     assert.deepEqual(kt18.validate(roster, team).filter((i) => i.level === 'error'), []);
   }
 });
+
+test('KT18: two Commanders count for "each specialism once" too', () => {
+  assert.ok(issues('drukhari', [['Archon', 'Ferocity'], ['Succubus', 'Ferocity']]).includes('error: Ferocity is taken 2 times; each specialism once.'));
+});
