@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt18Stats, Kt18WeaponProfile, Kt21WeaponProfile, Kt24Stats, Kt24WeaponProfile, Weapon } from '../../core/types.ts';
 import { uniqueIds } from '../../core/ids.ts';
 import type { TeamRef } from '../../data/packs.ts';
+import { figureWords } from '../../rulesets/words.ts';
 import { equipmentFor } from '../hooks.ts';
 import { Select, portraitUrl } from './ui.tsx';
 
@@ -85,7 +86,7 @@ export function UnitPicker(props: { teams: Teams; unit: Unit; who: string; choic
     value: teamKey(packId, team.id), label: team.name,
     group: teams.packs.find((p) => p.id === packId)?.factions.find((f) => f.id === team.factionId)?.name ?? 'Other',
   }));
-  const none = teams.loading ? 'Loading…' : options.length ? '(set by hand)' : 'No kill teams loaded';
+  const none = teams.loading ? 'Loading…' : options.length ? 'Type the numbers myself' : 'No kill teams loaded';
   return (
     <div className="d-flex gap-2 mb-2">
       {unit.team && (
@@ -99,7 +100,7 @@ export function UnitPicker(props: { teams: Teams; unit: Unit; who: string; choic
         <Select
           label={who} value={unit.op?.id ?? ''} onChange={(id) => props.onPick(unit.key, id || undefined)}
           options={[
-            { value: '', label: unit.team ? '(choose an operative)' : '(choose a kill team first)' },
+            { value: '', label: unit.team ? `(choose ${figureWords(unit.team.edition).anOp})` : '(choose a kill team first)' },
             ...((unit.team?.operatives ?? []) as AnyOperative[]).filter(props.choices ?? (() => true)).map((o) => ({ value: o.id, label: o.name })),
           ]}
         />

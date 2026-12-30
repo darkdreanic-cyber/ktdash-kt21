@@ -1,7 +1,7 @@
 import type { Issue, Kt21Operative, Kt21Team, Roster } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
-import { DISPLAY_SETTINGS } from '../../core/settings.ts';
+import { displaySettings } from '../../core/settings.ts';
 import type { CostLine, RulesetAdapter } from '../types.ts';
 import { kt21Counts, kt21Fill, kt21Starter, kt21Weighted, usualWeaponIds } from './fill.ts';
 import { formatMove } from './gauges.ts';
@@ -70,6 +70,8 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   edition: 'kt21',
   label: 'Kill Team 2021',
   short: 'KT21',
+  rosterIs: 'A roster is your saved list of operatives. For each battle you pick your kill team from it.',
+  figure: 'operative',
   turnLabel: 'Turning point',
   maxTurns: 4,
   phases: PHASES,
@@ -86,7 +88,7 @@ export const kt21: RulesetAdapter<Kt21Team> = {
     if (key === 'SV') return `${s.SV}+`;
     return String((s as unknown as Record<string, number>)[key] ?? '-');
   },
-  settings: DISPLAY_SETTINGS, // KTDash's own pages have all of this edition's (../settings.html)
+  settings: displaySettings('operative', 'Operative'), // KTDash's own pages have all of this edition's (../settings.html)
   defaultRosterSettings: () => ({}),
   newRosterOperative(type) {
     return { uid: uid('op'), typeId: type.id, weaponIds: usualWeaponIds(type), equipmentIds: [] };

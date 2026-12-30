@@ -125,6 +125,10 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   edition: Edition;
   label: string;
   short: string;
+  /** What a roster is in this edition, in whole sentences: shown where there is none yet. */
+  rosterIs: string;
+  /** The book's word for one figure of a team; its forms are in words.ts. */
+  figure: 'operative' | 'model';
   turnLabel: string;
   maxTurns: number;
   phases: string[];
