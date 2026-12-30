@@ -566,6 +566,9 @@
 		width: 101px;
 		height: 96px;
 	}
+	.kt-playing .kt-ch-mark {
+		align-self: center; /* A folded card: level with the name */
+	}
 	/* The heart and the skull at the left edge of the picture: at the right one they would lie on the face */
 	.kt-playing.kt-pictured .kt-ch-mark {
 		top: 0;
