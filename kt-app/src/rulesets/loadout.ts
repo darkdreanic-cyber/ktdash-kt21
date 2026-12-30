@@ -32,11 +32,19 @@ export function notReady(roster: Roster, team: AnyKillTeam): string[] {
   ];
 }
 
-/** Whether to call a roster a complete team. notReady alone is not enough: it finds nothing to say about a single Kill Team 2018 Leader. */
+/** The figures of a team and their weapons, in any order. */
+const asTaken = (operatives: RosterOperative[]) => operatives.map((o) => `${o.typeId}:${[...o.weaponIds].sort().join()}`).sort().join(';');
+
+/**
+ * Whether to call a roster a complete team: only the ready-made team for its settings, until a figure or a weapon is
+ * swapped, because the app cannot check every limit of a changed team (M248, point 3). A damaged roster is not one.
+ */
 export function readyToPlay(roster: Roster, team: AnyKillTeam): boolean {
-  const rs = ruleset(roster.edition);
-  return !notReady(roster, team).length
-    && rs.fillTeam({ settings: roster.settings, operatives: [] }, team).length > 0 // a ready-made team to hold it against
-    && !rs.fillTeam(roster, team).length
-    && !rs.validate(roster, team).some((i) => i.code === 'size'); // also the ones that are only a remark
+  try {
+    const ready = ruleset(roster.edition).fillTeam({ settings: roster.settings, operatives: [] }, team);
+    // No ready-made team, no line: only an empty roster matches that, and it has no figures
+    return asTaken(roster.operatives) === asTaken(ready) && !notReady(roster, team).length;
+  } catch {
+    return false; // asked outside the guard around each card: one damaged record must not take the page down
+  }
 }

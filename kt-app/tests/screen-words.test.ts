@@ -7,9 +7,11 @@ import { registerHooks } from 'node:module';
 import ts from 'typescript';
 import { all, draw, has, parse, words, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
-import type { AnyKillTeam, DataPack, Edition, Roster } from '../src/core/types.ts';
+import type { AnyKillTeam, DataPack, Edition, Roster, RosterOperative } from '../src/core/types.ts';
+import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
 import { ruleset } from '../src/rulesets/index.ts';
 import { notReady, readyToPlay } from '../src/rulesets/loadout.ts';
+import { figureWords } from '../src/rulesets/words.ts';
 
 /** What the pages find when they ask the database, told apart by the words of the question. */
 let answers: [RegExp, unknown][] = [];
@@ -26,6 +28,7 @@ const { HomeScreen } = await load<Record<string, unknown>>('ui/screens/Home.tsx'
 const { FactionScreen, TeamScreen } = await load<Record<string, unknown>>('ui/screens/Factions.tsx');
 const { DashboardScreen } = await load<Record<string, unknown>>('ui/screens/Dashboard.tsx');
 const { DiceScreen, RulesScreen } = await load<Record<string, unknown>>('ui/screens/Rules.tsx');
+const { BrokenCard } = await load<Record<string, unknown>>('ui/components/ErrorBoundary.tsx');
 
 const packs = Object.fromEntries((['kt18-battlescribe', 'kt24-ktdash'] as const).map((f) => {
   const pack = JSON.parse(readFileSync(new URL(`../../data/${f}.json`, import.meta.url), 'utf8')) as DataPack;
@@ -106,6 +109,52 @@ test('screen words: a complete team is called ready to play, and nothing else is
   }
 });
 
+test('screen words: only the ready-made team is called complete, in any order, until something is swapped', () => {
+  const kasrkin = teamOf('kt24'), full = made('kt24', kasrkin);
+  assert.ok(readyToPlay(full, kasrkin));
+  const turned = [...full.operatives].reverse().map((o) => ({ ...o, uid: `${o.uid}x`, name: 'Vask', weaponIds: [...o.weaponIds].reverse() }));
+  assert.ok(readyToPlay({ ...full, operatives: turned }, kasrkin), 'the order and the names do not matter');
+  // Breaks a rule the app cannot check: without its Meltagun Gunner, "Fill the Rest" brings a second Plasma Gun Gunner
+  const short = { ...full, operatives: full.operatives.filter((o) => !o.weaponIds.includes('IMP-KAS-GNR-MG')) };
+  assert.equal(short.operatives.length, full.operatives.length - 1);
+  const refilled = { ...short, operatives: [...short.operatives, ...ruleset('kt24').fillTeam(short, kasrkin)] };
+  assert.equal(refilled.operatives.filter((o) => o.weaponIds.includes('IMP-KAS-GNR-PG')).length, 2);
+  assert.deepEqual(notReady(refilled, kasrkin), []);
+  assert.ok(!readyToPlay(refilled, kasrkin), 'a weapon option taken twice');
+  // A swapped weapon option, a Leader left out and a team over its limit, each with the rest as it was
+  const gunner = full.operatives.find((o) => o.typeId === 'IMP-KAS-GNR')!, trooper = full.operatives.find((o) => o.typeId === 'IMP-KAS-TRP')!;
+  const swapped = full.operatives.map((o) => (o === gunner ? { ...o, weaponIds: ['IMP-KAS-GNR-PG', 'IMP-KAS-GNR-GB'] } : o));
+  assert.notDeepEqual(gunner.weaponIds, ['IMP-KAS-GNR-PG', 'IMP-KAS-GNR-GB']);
+  assert.ok(!readyToPlay({ ...full, operatives: swapped }, kasrkin), 'a swapped weapon');
+  const leaderless = full.operatives.map((o) => (o.typeId === 'IMP-KAS-SGT' ? { ...trooper, uid: o.uid } : o));
+  assert.equal(leaderless.length, full.operatives.length);
+  assert.ok(!readyToPlay({ ...full, operatives: leaderless }, kasrkin), 'no Leader');
+  assert.ok(!readyToPlay({ ...full, operatives: [...full.operatives, { ...trooper, uid: 'more' }] }, kasrkin), 'over its limit');
+  // The ready-made team itself is not complete while a weapon is still to choose
+  for (const name of ['Deathwatch', 'Grey Knights', 'Orks']) {
+    const t = teamOf('kt18', name), r = made('kt18', t);
+    assert.ok(r.operatives.length && notReady(r, t).length, name);
+    assert.ok(!readyToPlay(r, t), name);
+  }
+  // Kill Team 2021 too, from the old pages' own data
+  const teams21 = convertKtdash21(parseKt21Data(readFileSync(new URL('../../data/kt21.js', import.meta.url), 'utf8'))).teams as AnyKillTeam[];
+  const taken = teams21.map((t) => [made('kt21', t), t] as const).filter(([r]) => r.operatives.length);
+  const ready21 = taken.filter(([r, t]) => readyToPlay(r, t));
+  assert.ok(ready21.length > taken.length / 2, `kt21: ${ready21.length} of ${taken.length}`);
+  for (const [r, t] of ready21) assert.ok(!readyToPlay({ ...r, operatives: r.operatives.slice(1) }, t), `kt21 ${t.name}: one short`);
+});
+
+test('screen words: a damaged roster is not complete, and asking never throws', () => {
+  for (const e of EDITIONS) {
+    const team = teamOf(e), full = made(e, team);
+    for (const weaponIds of [undefined, null, 7]) {
+      const operatives = full.operatives.map((o, i) => (i ? o : { ...o, weaponIds } as unknown as RosterOperative));
+      assert.equal(readyToPlay({ ...full, operatives }, team), false, `${e}: weaponIds ${String(weaponIds)}`);
+    }
+    assert.equal(readyToPlay({ ...full, operatives: [null as unknown as RosterOperative, ...full.operatives.slice(1)] }, team), false, `${e}: no record`);
+  }
+});
+
 test('screen words: the line on a roster keeps its place when the team is not complete', () => {
   for (const e of EDITIONS) {
     const full = made(e, teamOf(e));
@@ -133,8 +182,10 @@ test('screen words: Play without a game, the box New Roster, and "tap"', () => {
     assert.match(read(page(DashboardScreen, e, [made(e, teamOf(e))])), /Opponent's Roster\W*not on this phone/, e);
   }
   const rosters = text('ui/screens/Rosters.tsx');
-  assert.ok(rosters.indexOf('>Pick the kill team whose models you have. It comes filled in.</p>') < rosters.indexOf('label="Kill Team" value={key}'));
-  assert.ok(rosters.includes('>Pick the kill team whose models you have. It comes filled in.</p>'));
+  // The second sentence goes, its room stays, while the tick is off and for a team with nothing to fill in (M248, point 4)
+  const sentence = ">Pick the kill team whose models you have. <span className={fill && (!t || ready.length > 0) ? undefined : 'invisible'}>It comes filled in.</span></p>";
+  assert.ok(rosters.includes(sentence));
+  assert.ok(rosters.indexOf(sentence) < rosters.indexOf('label="Kill Team" value={key}'));
 });
 
 test('screen words: the Dice Calculator opens with a sentence and explains its red bars', () => {
@@ -147,6 +198,17 @@ test('screen words: the Dice Calculator opens with a sentence and explains its r
     if (e !== 'kt21') assert.ok(said.includes('Type the numbers myself'), e); // 2021 reads its teams elsewhere, and is still loading here
   }
   assert.ok(!text('ui/components/Calculator.tsx').includes('see how it is likely to go'), 'not in the box of a game');
+});
+
+test('screen words: every form of "model" and "operative", the card of a damaged one, and the keys the switches store under', () => {
+  assert.deepEqual(figureWords('kt18'), { op: 'model', ops: 'models', anOp: 'a model', Op: 'Model', Ops: 'Models' });
+  for (const e of ['kt21', 'kt24'] as const) assert.deepEqual(figureWords(e), { op: 'operative', ops: 'operatives', anOp: 'an operative', Op: 'Operative', Ops: 'Operatives' });
+  const card = words(parse(draw(BrokenCard, { what: 'model' })));
+  assert.ok(card.includes('Damaged model') && card.includes("This model can't be shown: its saved data is damaged."), card);
+  assert.ok(text('ui/screens/Rosters.tsx').includes('<BrokenCard name={ro.name} what={w.op} '), 'the word of the edition');
+  // What a visitor chose is saved under these keys: a renamed one would be forgotten
+  const keys = (e: Edition) => ruleset(e).settings.filter((s) => s.group === 'display').map((s) => s.key);
+  for (const e of ['kt18', 'kt21', 'kt24'] as const) assert.deepEqual(keys(e), ['portraits', 'typeFirst', 'randomNames', 'numbers'], e);
 });
 
 test('screen words: Kill Team 2018 says models and 2024 operatives', () => {

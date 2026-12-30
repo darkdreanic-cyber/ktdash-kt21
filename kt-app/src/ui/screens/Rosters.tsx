@@ -204,7 +204,7 @@ export function NewRoster({ edition, teams, onClose }: { edition: Edition; teams
       title="New Roster" icon="far plus-square" onClose={onClose} changed={!!name || !!key || !fill || settings !== first}
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={create} disabled={!key}>Create</Button></>}
     >
-      <p className="p-1 m-0">Pick the kill team whose models you have. It comes filled in.</p>
+      <p className="p-1 m-0">Pick the kill team whose models you have. <span className={fill && (!t || ready.length > 0) ? undefined : 'invisible'}>It comes filled in.</span></p>
       <Select className="p-1" label="Kill Team" value={key} onChange={setKey} options={[{ value: '', label: 'Choose a kill team' }, ...options]} />
       <TextInput className="p-1" label="Roster Name" value={name} onChange={setName} placeholder={options.find((o) => o.value === key)?.label ?? 'Same as the kill team'} />
       {edition === 'kt18' && (
