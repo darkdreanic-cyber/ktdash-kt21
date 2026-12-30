@@ -638,3 +638,145 @@
 #navbarNav .hidden {
 	display: none;
 }
+
+/* ---------- The new look of Maps (WP-87b). All of it on the screen only: the print blocks above stay as they are ---------- */
+@media screen {
+	/* The map has an outline, drawn inside its own box: neither its size nor its place changes */
+	.mt-stage {
+		outline: 1px solid var(--white);
+		outline-offset: -1px;
+	}
+
+	/* No text on this page under 14px. Letters drawn on the map itself stay */
+	.mt-count,
+	.mt-legend,
+	.mt-credit,
+	.mt-gen label,
+	.mt-panel small,
+	.mt-panel .small,
+	.mt-readout small,
+	.mt-readout .small {
+		font-size: 0.875rem;
+	}
+}
+
+/* On touch: 44px, more with larger letters, for every tool, list and tab, and for what a tap opens */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.mt-btn,
+	.mt-toolbar .form-select,
+	.mt-panel .form-select,
+	.mt-panel .form-control,
+	.mt-panel .btn,
+	.mt-readout .form-control,
+	.mt-readout .btn,
+	#mtRosterModal .form-select,
+	#mtRosterModal .btn,
+	#mtRosterModal .btn-close {
+		min-height: max(44px, 2.75rem);
+		min-width: max(44px, 2.75rem);
+	}
+
+	/* The tools keep their rows. What the larger ones cost the map, the padding gives back as far as it can */
+	.mt-toolbar {
+		padding: 2px 8px; /* 8px from the side panel beside it, where that stands open */
+	}
+
+	.mt-title {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	.mt-help {
+		padding-top: 2px;
+		padding-bottom: 2px;
+	}
+
+	/* A tab is as wide as its word at least (more than 44px), and the tabs that do not fit go to a second row */
+	.mt-tabs {
+		flex-wrap: wrap;
+	}
+
+	.mt-tab {
+		min-height: max(44px, 2.75rem);
+		white-space: nowrap;
+	}
+
+	/* 8px between two fields or buttons under each other or side by side, the tabs above them included */
+	.mt-panel {
+		padding-top: 8px;
+	}
+
+	.mt-filters {
+		gap: 8px;
+	}
+
+	.mt-gen {
+		gap: 8px;
+		margin-bottom: 4px; /* and the 4px above the buttons under it */
+	}
+
+	.mt-tpl {
+		padding: 4px 0;
+	}
+
+	#mtGenerateSeed {
+		margin-left: 6px;
+	}
+
+	/* The box over the map: also where its buttons wrap */
+	.mt-readout .form-control,
+	.mt-readout .btn {
+		margin: 4px 6px 4px 0;
+		vertical-align: middle;
+	}
+
+	/* Add Operatives: the X, the two lists and the tick with its words */
+	#mtRosterModal .btn-close {
+		box-sizing: border-box;
+	}
+
+	#mtRosterModal label + label {
+		margin-top: 8px;
+	}
+
+	#mtRosterModal label:has(#mtRosterDeployed) {
+		padding-top: 0.625rem;
+		padding-bottom: 0.625rem;
+	}
+}
+
+/* A small or enlarged window: the tools fill each row, the map keeps a smallest height and the area under the top bar scrolls */
+@media screen and (max-width: 991.98px) {
+	.mt-toolbar {
+		gap: 3px;
+	}
+
+	.mt-group {
+		display: contents;
+	}
+
+	.mt-main {
+		overflow-y: auto;
+	}
+
+	.mt-title {
+		flex-shrink: 0;
+	}
+
+	.mt-stage {
+		flex-shrink: 0;
+		min-height: max(min(77vw, 300px), min(97vw, 44vh)); /* the second figure is for maps drawn taller than wide */
+	}
+}
+
+/* A large touch screen: less room between the tools and inside them, so that they keep to one row */
+@media screen and (min-width: 992px) and (pointer: coarse) {
+	.mt-toolbar {
+		column-gap: 4px;
+	}
+
+	.mt-btn {
+		padding-left: 4px;
+		padding-right: 4px;
+	}
+}
