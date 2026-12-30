@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, hundred-and-tenth release:** Painting says what its buttons do: Save, Save and change, and Read, with a line that tells scheme, guide and recipe apart. The paint lists now have one button for each maker, and a maker with several ranges opens them in a second row. A box of the scheme editor is called a part.
 - **29 December 2026, hundred-and-ninth release:** Printed Kill Team 2018 and 2024 rosters no longer show their buttons, and the links in Settings print as dark as the text around them. A printed painting guide now shows the colours of its stand-in paints and keeps each paint on one sheet with them; a few guides are one sheet longer for it.
 - **29 December 2026, hundred-and-eighth release:** On phones and tablets the Maps and Names pages have larger buttons and lists that are easier to tap, and small text on Maps is larger. A generated name stands on a bigger plate. Maps drawn taller than wide are a little smaller on some phones, because the larger tools take some height.
 - **29 December 2026, hundred-and-seventh release:** On a very wide screen (from 2400 pixels) the cards of operatives and of a faction's kill teams now stand five in a row instead of four, in Kill Team 2018 and 2024.
