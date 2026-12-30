@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, hundred-and-eighth release:** On phones and tablets the Maps and Names pages have larger buttons and lists that are easier to tap, and small text on Maps is larger. A generated name stands on a bigger plate. Maps drawn taller than wide are a little smaller on some phones, because the larger tools take some height.
 - **29 December 2026, hundred-and-seventh release:** On a very wide screen (from 2400 pixels) the cards of operatives and of a faction's kill teams now stand five in a row instead of four, in Kill Team 2018 and 2024.
 - **29 December 2026, hundred-and-sixth release:** Nothing changes for visitors: six small tidyings in the code behind the Rules pages, Table Size and the Kill Team 2018 saves.
 - **29 December 2026, hundred-and-fifth release:** Nothing to see: the top of every operative's card was tidied inside, so that later changes to the game screen are safer. Cards look, tap and print as before.
