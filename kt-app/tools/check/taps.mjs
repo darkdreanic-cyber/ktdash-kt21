@@ -53,12 +53,17 @@ function findRows(o, getBox) {
  * the body included, and the page too. Around means out through a slot and out of a shadow tree, as far as a fixed box that nothing
  * carries along (one with no offsetParent). The way runs from where a box itself stops at one end to where it stops at the other (a
  * list that begins at its foot counts upwards from 0). Answers how far the furthest of them stood from that share before (`off`),
- * and whether rows lie out of view that nothing found scrolls (`away`, not looked at for share 0).
+ * and whether rows lie out of view that nothing found scrolls (`away`, not looked at for share 0). Nothing is left scrolled sideways
+ * by that look: the taps are for the columns a visitor sees.
  */
 function scrollRows(o, getBox, share, find) {
   const found = find(o, getBox);
   if (found.no) return found;
   const scrollers = new Set();
+  // Every box around a row, and the page: where each stands sideways, before anything is moved
+  const around = new Set([document.scrollingElement, document.documentElement, document.body]);
+  for (const row of found.rows) for (let p = row; p && !around.has(p); p = p.assignedSlot ?? p.parentElement ?? p.getRootNode().host) around.add(p);
+  const lefts = [...around].filter((s) => s).map((s) => [s, s.scrollLeft]);
   for (const row of found.rows) {
     let p = row;
     for (; p && p !== document.documentElement; p = p.assignedSlot ?? p.parentElement ?? p.getRootNode().host) {
@@ -95,9 +100,9 @@ function scrollRows(o, getBox, share, find) {
     if (!out(row)) return false;
     if (!moving) return true;
     const before = row.getBoundingClientRect().top;
-    const xs = left.map(({ s }) => s.scrollLeft);
     row.querySelector(o.plus).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    left.forEach(({ s, top }, i) => s.scrollTo({ top, left: xs[i], behavior: 'instant' }));
+    for (const { s, top } of left) s.scrollTo({ top, behavior: 'instant' });
+    for (const [s, x] of lefts) s.scrollTo({ left: x, behavior: 'instant' });
     return Math.abs(row.getBoundingClientRect().top - before) > 2;
   });
   return { off, away };

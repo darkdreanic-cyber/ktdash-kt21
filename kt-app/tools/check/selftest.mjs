@@ -23,7 +23,7 @@ import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, re
 import { PAGE_PROCESSES } from './lanes.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumber, sameBar } from './pages.mjs';
-import { checkIgnore, compare as comparePhones, phoneExit, whatIsMissing } from './phone.mjs';
+import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, sweep } from './stop.mjs';
@@ -740,6 +740,23 @@ async function plainTools(folder, at) {
     assert.deepEqual(told((p) => { table(p, 'packs')['kt18-battlescribe'].teams = [2]; }, undefined, [pack]), { ...same, ignored: [`${pack}/teams/0`] });
     assert.deepEqual(told(undefined, undefined, [pack]), { ...same, unused: [pack] });
     for (const [key, code] of [['consoleErrors', 1], ['workerErrors', 1], ['outside', 1], ['errors', 2]]) assert.equal(phoneExit({ errors: [], differences: [], byLooking: [], bySaving: [], words: [], [key]: ['x'] }), code, key);
+  });
+
+  await check('phone.mjs saves once in the game of each edition: one where nothing was seen stored, or that could not be saved, is named', async () => {
+    const EDITIONS = ['kt21', 'kt18', 'kt24'];
+    const made = { kt21: { of: 'kt21' }, kt18: { of: 'kt18' }, kt24: { of: 'kt24' } };
+    const good = async (page, at, own, edition) => { assert.deepEqual([page, at, own], ['page', 'at', { of: edition }]); return { before: 'a', tapped: 'b', back: 'a', consoleErrors: [`said in ${edition}`] }; };
+    const run2 = (acts) => saveAll('page', 'at', made, { ...Object.fromEntries(EDITIONS.map((e) => [e, good])), ...acts });
+    assert.deepEqual(await run2({}), { saved: EDITIONS, errors: [], consoleErrors: EDITIONS.map((e) => `said in ${e}`) });
+    const bad = {
+      'nothing given back': async () => {}, 'an error': async () => { throw new Error('oh dear'); }, 'nothing stored by the tap': async () => ({ before: 'a', tapped: 'a', back: 'a' }),
+      'the taking back never seen': async () => ({ before: 'a', tapped: 'b' }), 'another game after the taking back': async () => ({ before: 'a', tapped: 'b', back: 'c' }), 'nobody to do it': undefined,
+    };
+    for (const e of EDITIONS) for (const [what, act] of Object.entries(bad)) {
+      const r = await run2({ [e]: act });
+      assert.deepEqual([r.saved, r.errors.length, r.errors[0].includes({ kt21: '2021', kt18: '2018', kt24: '2024' }[e])], [EDITIONS.filter((x) => x !== e), 1, true], `${e}, ${what}: ${r.errors}`);
+      assert.equal(phoneExit({ errors: r.errors, differences: [], byLooking: [], bySaving: [], words: [] }), 2);
+    }
   });
 
   await check('phone.mjs --ignore takes the path of one data pack: a roster, a game and an edited card are refused', async () => {
@@ -2191,6 +2208,9 @@ async function taps(folder, at) {
     sideways: { css: `${FOOT} #foot.up { height: 80px } #box { overflow-x: auto } #list { height: 1797px }`, top: '<div id="foot"></div>', tapped: "if (scrollY > 200) foot.className = 'up'" },
     // Three rows stand still, the rest lie in a list of their own that scrolls
     two: { css: `${FOOT} #foot.up { height: 300px } #second { height: 500px; overflow-y: auto }`, top: '<div id="foot"></div>', built: "const second = document.createElement('div'); second.id = 'second'; second.append(...[...list.children].slice(3)); list.append(second);", tapped: "if (second.scrollTop > 100) foot.className = 'up'" },
+    // Two columns side by side in a strip that scrolls sideways, the second out of view. The foot comes up over the lowest row of the first, once the page is scrolled
+    columns: { rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>', built: "const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); }", tapped: "if (scrollY > 100 && plus.closest('#one')) foot.className = 'up'" },
+    'columns-still': { rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>', built: "const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); }" },
     // A list that begins at its foot: it is scrolled upwards from 0, so its top lies below 0
     reverse: { css: `${FOOT} #foot.up { height: 80px } #box { height: 844px; overflow-y: auto; display: flex; flex-direction: column-reverse }`, top: '<div id="foot"></div>', tapped: "if (box.scrollTop < -100) foot.className = 'up'" },
     // A list that goes back to its top whenever it is scrolled
@@ -2251,6 +2271,15 @@ async function taps(folder, at) {
       const r = await run('foot');
       assert.deepEqual([tapsExit(r), r.errors, named(r)], [1, [], all(['middle', 'above', 'below'], 'lost', ['lowest'])]);
       return told;
+    });
+    await check('taps.mjs stays with the column a visitor sees, though it looks at the rows of the next one: the foot over its lowest row is named', async () => {
+      const r = await run('columns', { places: ['middle', 'end'] });
+      assert.deepEqual([tapsExit(r), r.errors, [...new Set(named(r))]], [1, [], all(['middle', 'above', 'below'], 'lost', ['lowest'])]);
+      assert(r.notGood.every((e) => /^Row 1\d /.test(e.words)), r.notGood.map((e) => e.words).join('; '));
+    });
+    await check('taps.mjs: two columns side by side, nothing in the way, are good', async () => {
+      const r = await run('columns-still', { places: ['middle', 'end'] });
+      assert.deepEqual([tapsExit(r), r.errors, named(r), r.cases.good], [0, [], [], 18]);
     });
     await check('taps.mjs says that the row is gone when a button on the foot takes the box away', async () => {
       const told = await simple('away');
