@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **29 December 2026, hundred-and-thirteenth release:** Text is easier to read: shorter lines on Settings and in the notes of the Rules pages, more room between the lines of a painting guide, and fuller letters on About & Help.
 - **29 December 2026, hundred-and-twelfth release:** Nothing changes for visitors: the tools that check the site before a release work faster.
 - **29 December 2026, hundred-and-eleventh release:** Ploys, equipment, rules and Tac Ops of a kill team are easier to read: each entry on its own black or grey ground, larger names, the cost on an orange tag, texts flush left. On the Rules pages long headings stay in their box on small phones with large text, and an accidental second tap no longer opens another rule.
 - **29 December 2026, hundred-and-tenth release:** Painting says what its buttons do: Save, Save and change, and Read, with a line that tells scheme, guide and recipe apart. The paint lists now have one button for each maker, and a maker with several ranges opens them in a second row. A box of the scheme editor is called a part.
