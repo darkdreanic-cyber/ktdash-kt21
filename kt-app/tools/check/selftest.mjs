@@ -3,7 +3,8 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [--max-edge <number>]     only these groups; without a name all of them
+//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [--max-edge <number>] [--only "<words>"]     only these groups; without a name all of them.
+// --only: of these groups only the checks whose name holds the words. One that lives from an earlier check of its group can then fail by itself
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -96,22 +97,45 @@ function build(folder, changes = {}) {
 
 /* ---- The frame ---- */
 
-const results = [];
+/**
+ * Runs the checks and the groups, and holds what came of them. With `given.only` a check whose name does not hold these words (upper and
+ * lower case are the same) is passed over, is not counted, and gives back true; one with `always` runs and counts whatever was asked for.
+ * `given` is read at each check, so the words can still be set after this was made. `tell` takes the notes.
+ */
+function frame(given = {}, tell = say) {
+  const results = [];
+  let [skipped, met] = [0, 0];
+  async function check(name, act, always = false) {
+    if (given.only !== undefined && !always) {
+      if (!name.toLowerCase().includes(given.only.toLowerCase())) { skipped++; return true; }
+      met++;
+    }
+    const start = performance.now();
+    try {
+      const more = await act();
+      results.push({ name, ok: true });
+      tell(`ok    ${name}${more ? `: ${more}` : ''} (${((performance.now() - start) / 1000).toFixed(1)} s)`);
+    } catch (e) {
+      results.push({ name, ok: false, error: e.message, noBrowser: /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(e.message) });
+      tell(`FAIL  ${name}\n      ${e.stack.split('\n').slice(0, 40).join('\n      ')}`);
+    }
+    return results.at(-1).ok;
+  }
+  return {
+    results, check,
+    /** A group that broke off is named whatever words were asked for: the checks after that point did not run. */
+    group: (name, act) => act().catch((e) => check(`the group ${name} ran to its end`, () => { throw e; }, true)),
+    /** 1: a check failed. 2: words were asked for and no check has them, so nothing of what was asked was looked at. */
+    code: () => (given.only !== undefined && !met ? 2 : results.some((r) => !r.ok) ? 1 : 0),
+    counts: () => (given.only === undefined ? {} : { only: given.only, skipped }),
+  };
+}
+// Holds the words of --only, set once, before the first group, as the limits are
+const asked = {};
+const { results, check, group: runGroup, code: exitOf, counts } = frame(asked);
 // What Edge itself reached for, seen by netstat. Lawrence has accepted that it calls Microsoft (decision M61), so this is told and is no fault
 let edgeItself = [];
 const sums = {};
-async function check(name, act) {
-  const start = performance.now();
-  try {
-    const more = await act();
-    results.push({ name, ok: true });
-    say(`ok    ${name}${more ? `: ${more}` : ''} (${((performance.now() - start) / 1000).toFixed(1)} s)`);
-  } catch (e) {
-    results.push({ name, ok: false, error: e.message, noBrowser: /^([\w-]+\.mjs could not do its work: )?No browser was started: /.test(e.message) });
-    say(`FAIL  ${name}\n      ${e.stack.split('\n').slice(0, 40).join('\n      ')}`);
-  }
-  return results.at(-1).ok;
-}
 const refuses = async (act, words) => {
   let error;
   try { await act(); } catch (e) { error = e; }
@@ -171,6 +195,27 @@ const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.s
 /* ---- The tools without a browser ---- */
 
 async function plainTools(folder, at) {
+  await check('--only runs and counts the checks with these words, a group that broke off is named all the same, and words no check has end with 2', async () => {
+    const made = async (only) => {
+      const f = frame({ only }, () => {});
+      await f.check('the flags', () => {}, true);
+      const said = [];
+      await f.group('one', async () => { said.push(await f.check('names a cover', () => {}), await f.check('another', () => { throw new Error('no'); })); });
+      await f.group('two', async () => { throw new Error('No browser was started: x'); });
+      return [f.code(), f.results.map((r) => `${r.name}: ${r.ok}`), said, f.counts()];
+    };
+    const broken = 'the group two ran to its end: false';
+    assert.deepEqual(await made('A Cover'), [1, ['the flags: true', 'names a cover: true', broken], [true, true], { only: 'A Cover', skipped: 1 }]);
+    assert.deepEqual(await made('nobody has these'), [2, ['the flags: true', broken], [true, true], { only: 'nobody has these', skipped: 2 }]);
+    assert.deepEqual(await made(), [1, ['the flags: true', 'names a cover: true', 'another: false', broken], [true, false], {}]);
+    const none = frame({ only: 'x' }, () => {});
+    await none.check('the flags', () => {}, true);
+    assert.equal(none.code(), 2);
+    const good = frame({ only: 'x' }, () => {});
+    await good.check('x', () => {});
+    assert.equal(good.code(), 0);
+  });
+
   await check('env.mjs makes the scratch folder on G and refuses drive C and every other place', async () => {
     const env = prepare(folder);
     for (const v of ['TEMP', 'TMP']) assert(env.set[v].startsWith(`${folder}/`) && existsSync(env.set[v]), v);
@@ -2350,11 +2395,13 @@ async function commands(folder, at) {
 const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps, changes };
 
 await cli(import.meta, async (args) => {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' } } });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' }, only: { type: 'string' } } });
   const groups = positionals.length ? positionals : Object.keys(GROUPS);
   const unknown = groups.filter((g) => !Object.hasOwn(GROUPS, g));
   if (unknown.length) throw new Error(`There is no group ${unknown.join(', ')}: the groups are ${Object.keys(GROUPS).join(', ')}`);
   if (values['max-edge'] !== undefined) limits.processes = readLimits({ processes: values['max-edge'] }).processes;
+  if (values.only !== undefined && !values.only.trim()) throw new Error('Which checks? Give words of their names: --only "box over"');
+  asked.only = values.only;
   if (loose()) say(`WARNING: every browser of this run may start beside ${loose().join('; ')}.`);
   const start = performance.now();
   const folder = scratch(process.env.KTDASH_CHECK ?? 'check-tools');
@@ -2367,10 +2414,10 @@ await cli(import.meta, async (args) => {
   const held = () => ({ records: recorded(folder).map((e) => e.pid), profiles: readdirSync(`${folder}/profiles`) });
   const before = held();
   // First of all, and without it nothing else: an Edge without these flags may sign in to Lawrence's account
-  const safe = await check('every flag that keeps a browser signed out and off the network is there', () => flagsAreSafe(FLAGS));
+  const safe = await check('every flag that keeps a browser signed out and off the network is there', () => flagsAreSafe(FLAGS), true);
   if (!safe) throw new Error('A flag is missing in edge.mjs, so no browser was started and nothing else was checked');
   // Two browsers at once are the most there may be: the guard's own test needs both, so it runs first and by itself
-  const go = async (group) => { if (groups.includes(group)) await GROUPS[group](folder, at).catch((e) => check(`the group ${group} ran to its end`, () => { throw e; })); };
+  const go = async (group) => { if (groups.includes(group)) await runGroup(group, () => GROUPS[group](folder, at)); };
   await go('guard');
   // Then two rows side by side, each with one browser at a time ("tools" needs none)
   await Promise.all([['tools'], ['pages', 'lanes', 'commands', 'changes'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
@@ -2379,12 +2426,14 @@ await cli(import.meta, async (args) => {
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));
     const after = held();
     assert.deepEqual([left.map((p) => p.name), after.records.filter((p) => !before.records.includes(p)), after.profiles.filter((p) => !before.profiles.includes(p))], [[], [], []]);
-  });
+  }, true);
   const failed = results.filter((r) => !r.ok);
   const noBrowser = failed.filter((r) => r.noBrowser).map((r) => r.name);
   if (noBrowser.length) say(`${noBrowser.length} of the ${failed.length} that failed got no browser: they were not checked, which is no pass. Where a whole group is named, the checks after that point did not run and are not in the count. Run their groups again.`);
   if (!failed.length) rmSync(at, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   if (groups.length < Object.keys(GROUPS).length) say(`Only the groups ${groups.join(', ')} were run.`);
+  const { only, skipped } = counts();
+  if (only !== undefined) say(exitOf() === 2 ? `No check of the groups ${groups.join(', ')} has the words "${only}" in its name: nothing of what you asked for was looked at.` : `Only the checks with "${only}" in their name were run, ${skipped} were passed over. A check that lives from an earlier one of its group can fail by itself: then run the whole group.`);
   say(`${results.length - failed.length} of ${results.length} checks passed in ${Math.round((performance.now() - start) / 1000)} seconds. Compared: ${Object.entries(sums).map(([k, v]) => `${v} ${k}`).join(', ')}.`);
-  return { tool: 'selftest', groups, checks: results.length, failed: failed.map((r) => r.name), noBrowser, maxEdge: readLimits(limits).processes, LOOSENED: loose(), compared: sums, edgeItself, code: failed.length ? 1 : 0 };
+  return { tool: 'selftest', groups, ...counts(), checks: results.length, failed: failed.map((r) => r.name), noBrowser, maxEdge: readLimits(limits).processes, LOOSENED: loose(), compared: sums, edgeItself, code: exitOf() };
 });
