@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkOut, cli, say, scratch } from './common.mjs';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
-import { level } from './pages.mjs';
+import { level, sameBar } from './pages.mjs';
 import { readPort, serve } from './serve.mjs';
 
 export const NOT_MEASURED = 'how a page is drawn (colours, places, letters, a changed style file), stored data, the offline copy, anything behind a tap no script made, and which of several like places got which change (read `places`), pictures drawn by ::before and ::after and inside svg, spaces and line ends in the HTML, every page and window size the plan does not name, errors while the storage is filled or on a page that a script leaves again, whether a picture is hidden by `visibility` or `opacity` only (it counts as shown), an own photo beyond its size, old words in a closed box that a tag or a fixed space breaks (a link or bold on one of them: name that wording under `markup` as well), and a picture that may stay, is hidden, and is shown elsewhere by a style file';
@@ -257,9 +257,11 @@ const count = (items, key) => { const m = new Map(); for (const v of items) m.se
  */
 export function judge(look, plan, older, newer) {
   // A sentence may run over a line end in the source: the browser shows a space there, and the plan is written with one
-  const [x, y] = [older, newer].map((v) => ({ ...v, html: flat(v.html), fields: v.fields ?? '' }));
+  const bars = sameBar(older.html, newer.html);
+  const [x, y] = [older, newer].map((v, i) => ({ ...v, html: flat(bars[i]), fields: v.fields ?? '' }));
   const [mine, others] = [plan.pairs.filter((p) => here(p, look.name)), plan.pairs.filter((p) => !here(p, look.name))];
   const [wrong, errors, notes] = [[], [], []];
+  if (bars[0] !== older.html || bars[1] !== newer.html) notes.push('the height of the top bar (--kt-bar) was written on one side only');
   const odd = (what, a, b, note) => wrong.push({ kind: 'unexpected', what, a, b, ...(note ? { note } : {}) });
   for (const [side, v] of [['older', x], ['newer', y]]) {
     if (!v.text.trim()) errors.push(`the ${side} build shows no text at all`);
@@ -468,7 +470,7 @@ export async function compareChanges({ a, b, plan, out = 'changes', port = 5743,
         if (r.verdict === 'wrong') {
           const again = await once();
           // The older build that differs from itself is no change of the newer one
-          const moves = again.x && ['html', 'text', 'fields'].filter((k) => r.x[k] !== again.x[k]);
+          const moves = again.x && ['html', 'text', 'fields'].filter((k) => (k === 'html' ? new Set(sameBar(r.x.html, again.x.html)).size > 1 : r.x[k] !== again.x[k]));
           if (moves?.length) r = { ...again, verdict: 'not looked at', errors: [...again.errors, `the older build does not stand still itself (${moves.join(', ')} differ between two looks at it): what is told as wrong here may be chance`] };
           else r = again.verdict === 'wrong' || again.verdict === 'not looked at' ? again : { ...none(`it does not stand still: wrong on the first look (${r.wrong.map((w) => w.kind).join(', ')}), right on the second. Run it again; if that goes on, look at the page`), x: r.x, y: r.y };
         }

@@ -20,7 +20,7 @@ import { prepare } from './env.mjs';
 import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, readLimits, readSize, startEdge as startEdgeWith, waitForRoom } from './edge.mjs';
 import { PAGE_PROCESSES } from './lanes.mjs';
 import { mainCopy } from './main-copy.mjs';
-import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level } from './pages.mjs';
+import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumber, sameBar } from './pages.mjs';
 import { checkIgnore, compare as comparePhones, phoneExit, whatIsMissing } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
@@ -385,6 +385,20 @@ async function plainTools(folder, at) {
     assert.match(wrong((r) => { r.differences = [1, 2]; }), /^2 stored values changed$/);
     assert.match(wrong((r) => { r.workerErrors = ['oh']; }), /^an error of the offline worker: oh$/);
     assert.match(wrong((r) => { r.outside = [{ url: 'http://x' }]; }), /^a request to another host: http:\/\/x$/);
+  });
+
+  await check("pages.mjs: React's own ids count by their order in the page, and the height of the top bar is passed over where one side alone has it", () => {
+    const form = (a, b, label = a) => `<label for="base-ui-${label}">Name</label><input id="base-ui-${a}"><p id="${b}">Note</p>`;
+    const read = renumber(form('_r_d_', '_r_1f_'));
+    assert.equal(read, form('_r_#1_', '_r_#2_'));
+    assert.equal(read, renumber(form('_r_4_', '_r_5_')), 'the same page numbered another way');
+    assert.notEqual(read, renumber(form('_r_4_', '_r_5_', '_r_5_')), 'a label that points to another control');
+    assert.notEqual(read, renumber(form('_r_4_', '_r_4_')), 'two things with one id');
+    assert.notEqual(renumber(form('mirror_r_d_', '_r_1_')), renumber(form('mirror_r_4_', '_r_1_')), "a name of the app's own");
+    const nav = (style) => `<nav class="top"${style}>Maps</nav><p style="--kt-gap: 3px;">x</p>`;
+    const [none, at44, at48] = [nav(''), nav(' style="--kt-bar: 44px;"'), nav(' style="--kt-bar: 48.5px;"')];
+    for (const pair of [[none, at48], [at48, none], [none, none], [at48, at48]]) { const [a, b] = sameBar(...pair); assert.equal(a, b, 'on one side only, or the same on both'); }
+    for (const pair of [[at44, at48], [none, nav(' style="--kt-bar: 48px; color: red;"')], [none, nav(' style="top: 48px;"')], [none, `${at48}!`]]) { const [a, b] = sameBar(...pair); assert.notEqual(a, b, pair.join(' against ')); }
   });
 
   await check('main-copy.mjs copies a commit byte for byte and says when it did not', async () => {
@@ -1061,6 +1075,19 @@ async function pages(folder, at) {
       const r = await compare(media('ktdash-media-v2'), { a: build(`${at}/pages/a${++n}`, media('ktdash-media-v1')) });
       assert.deepEqual([kinds(r), r.notes, r.errors], [['cache name: caches/1'], [], []]);
     });
+    await check("pages.mjs: a page whose ids React numbered otherwise is the same page, one whose label points to another control is not", async () => {
+      const page = (a, b, label = a) => ({ 'two.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two</title><link rel="icon" href="low.svg"></head><body><label for="base-ui-${label}">Name</label><input id="base-ui-${a}"><input id="base-ui-${b}"></body></html>` });
+      const older = build(`${at}/pages/a${++n}`, page('_r_4_', '_r_5_'));
+      const same = await compare(page('_r_d_', '_r_1f_'), { a: older, at: ['two.html'] });
+      assert.deepEqual([kinds(same), same.errors, exitCode(same)], [[], [], 0]);
+      const wrong = await compare(page('_r_4_', '_r_5_', '_r_5_'), { a: older, at: ['two.html'] });
+      assert.deepEqual([kinds(wrong), wrong.errors, exitCode(wrong)], [['html: two.html'], [], 1]);
+    });
+    await check('pages.mjs: the height of the top bar, written by the page on one side only, is a note and no difference', async () => {
+      const page = (script) => ({ 'extra.js': script, 'two.html': '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two</title><link rel="icon" href="low.svg"></head><body><nav>Maps</nav><script src="extra.js"></script></body></html>' });
+      const r = await compare(page("document.querySelector('nav').setAttribute('style', '--kt-bar: 48px;')"), { a: build(`${at}/pages/a${++n}`, page('')), at: ['two.html'] });
+      assert.deepEqual([kinds(r), r.errors, r.notes.map((x) => [x.address, x.kind]), exitCode(r)], [[], [], [['two.html', 'the height of the top bar (--kt-bar) was written on one side only']], 0]);
+    });
     await check('pages.mjs levels the letters in the names of built files, and nothing else', async () => {
       assert.equal(level('src="/app/assets/index-DRgxyD_L.js" assets/a-12345678.css'), 'src="/app/assets/index-*.js" assets/a-*.css');
       for (const same of ['assets/index.js', 'assets/index-short.js', 'img/pic-12345678.png', 'assets/pic-12345678.png', 'index-DRgxyD_L.js']) assert.equal(level(same), same);
@@ -1141,7 +1168,7 @@ async function pages(folder, at) {
       assert.match(r.noise[0].beside, /: 21000 points differ in the box [\d,]+, by up to 12 of 255/);
       assert.match(lines.join('\n'), /faint drawing noise \(1 points by 1 of 255, still there when taken again\); beside it noise by up to 12 of 255/);
     });
-    await check('pages.mjs: noise that only a second look at the older build explains', async () => {
+    for (const [with_, wrote] of [['', ''], [', also when only that look has the height of the top bar', "document.querySelector('h1').setAttribute('style', '--kt-bar: 48px;');"]]) await check(`pages.mjs: noise that only a second look at the older build explains${with_}`, async () => {
       // The older build draws X on its first five visits (three takes and the first visit of each of the control's two pages) and
       // Y from then on; the newer one always Y. So one control round is enough only when each of its pages is visited again
       const worker = { 'sw.js': '' };
@@ -1149,7 +1176,7 @@ async function pages(folder, at) {
       let asked = 0;
       const server = createServer((q, res) => {
         const { status, file } = fileFor(site, q.url);
-        if (q.url.startsWith('/extra.js')) { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(paint(block(++asked <= 5 ? X : Y))); return; }
+        if (q.url.startsWith('/extra.js')) { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(++asked <= 3 ? paint(block(X)) : `${wrote} ${paint(block(asked <= 5 ? X : Y))}`); return; }
         if (status !== 200) { res.writeHead(status); res.end(); return; }
         res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'image/svg+xml' });
         res.end(readFileSync(file));
@@ -2264,6 +2291,14 @@ async function changes(folder, at) {
       ['a console error', { ...good, 'same.html': teamPage(KEPT, KEPT).replace('</body>', '<script>console.error("oh")</script></body>') }, ['same.html: console error', 'same.html: html']],
     ];
     for (const [what, files, expected] of plants) await check(`changes.mjs in the browser names ${what}`, async () => assert.deepEqual(told(await run(site('planted', files))), [1, expected, 0]));
+    await check('changes.mjs in the browser: the height of the top bar, written on the second look only, does not make the older build one that moves', async () => {
+      // Counted in what the page stores. The newer build has a real fault, so the look is taken a second time
+      const late = { 'bar.js': "localStorage.b = Number(localStorage.b ?? 0) + 1; if (localStorage.b == 2) document.querySelector('h1').setAttribute('style', '--kt-bar: 48px;');" };
+      const page = (...cards) => teamPage(...cards).replace('</body>', '<script src="bar.js"></script></body>');
+      const [a, b] = [site('bar-older', { ...late, 'same.html': page(KEPT, KEPT) }), site('bar-newer', { ...good, ...late, 'same.html': page(NEW, KEPT) })];
+      const r = await compareChanges({ a, b, plan: readPlan(raw()), browser, scratch: folder, port: 5860, out: 'selftest-changes' });
+      assert.deepEqual(told(r), [1, ['same.html: html', 'same.html: pictures shown'], 0]);
+    });
     await check('changes.mjs in the browser: a new picture that is not on the server is named', async () => {
       const place = site('gone', good);
       rmSync(`${place}/img/new.svg`);
