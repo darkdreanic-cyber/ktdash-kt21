@@ -146,7 +146,7 @@ function PictureRow({ id, title, urls, bytesEach }: { id: string; title: string;
   return (
     <div className="pb-3">
       <h5>{title}: {urls.length} pictures, about {aboutMB(urls.length, bytesEach)} MB</h5>
-      <div aria-live={row?.phase === 'saving' ? 'off' : 'polite'}>{!able ? 'Getting ready...' : row ? pictureStatus(row, online) : '…'}</div>
+      <div aria-live={row?.phase === 'saving' ? 'off' : 'polite'}>{!able ? 'Getting ready…' : row ? pictureStatus(row, online) : '…'}</div>
       <Button
         className="btn-wide" onClick={() => saveRow(id)}
         disabled={!able || removing || !online || !row || row.kept === null || row.kept >= row.total || row.phase === 'saving'}
@@ -179,7 +179,7 @@ function PicturesForOffline({ edition, packs }: { edition: Edition; packs: DataP
     <>
       <h2 className="line-top-light pt-2" id="pictures">Pictures for Offline</h2>
       <div className="m-2 kt-pictures">
-        <p>
+        <p className="kt-prose">
           The Factions pictures and those of your own teams are saved by themselves. Here you save the rest, for when there is no connection.
         </p>
         {able === false ? <p>Pictures can't be saved in this browser.</p> : (
@@ -239,7 +239,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
         <EditionSettings edition={edition} />
         <h2 className="line-top-light pt-2" id="backup">Backup &amp; Restore</h2>
         <div className="m-2">
-          <p>
+          <p className="kt-prose">
             Your rosters, games, datacard edits, colour schemes and settings are saved in this browser only. Clearing the browser's site data removes them, so keep a
             backup file somewhere safe. A backup file also moves them to another device or browser.
             {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>. On an iPhone or iPad, <a href={`${ROOT}about.html#home-screen`}>add KTDash to your Home Screen</a>, or Safari can delete them.</>}
@@ -285,7 +285,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
           <Button className="btn-wide" onClick={reload}><Icon name="sync-alt" /> {HOSTED ? 'Reload Data' : 'Reload Bundled Data'}</Button>{' '}
           {!HOSTED && <Button className="btn-wide" onClick={importFiles}><Icon name="file-import" /> Import Data Packs</Button>}
           {HOSTED ? (
-            <p className="pt-3">
+            <p className="pt-3 kt-credits">
               The KT24 data is the work of vjosset, who makes <a href="https://ktdash.app">KTDash</a>. The KT18 data comes from the BattleScribe
               catalogues of BSData. The photos of painted miniatures come from Games Workshop's free Kill Team downloads, its books and its magazines, the other portraits from
               KTDash. The pictures of Imperium, Orks and Necrons are photos from Games Workshop's Novitiates and Wrecka Krew team rules and its

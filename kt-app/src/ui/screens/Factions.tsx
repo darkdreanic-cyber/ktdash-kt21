@@ -123,7 +123,7 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
     <>
       <TitleBar icon="book-dead">Factions</TitleBar>
       <OldPageLink />
-      {loading ? <Loading>Loading Factions...</Loading> : (
+      {loading ? <Loading>Loading Factions…</Loading> : (
         <>
           {onlySamples && <Empty>Only an invented sample team is here. <a href={settings}>Load your {EDITION_LABEL[edition]} data file</a> to see every kill team.</Empty>}
           {groups.length > 0 && <TextInput className="p-1" type="search" label="Search kill teams" hideLabel placeholder="Search kill teams" value={q} onChange={setQ} />}
@@ -171,7 +171,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
   const { groups, packs, loading } = useFactions(edition);
   const group = groups.find((g) => g.faction.id === id);
   useTitle(group?.faction.name);
-  if (loading) return <Loading>Loading Faction...</Loading>;
+  if (loading) return <Loading>Loading Faction…</Loading>;
   if (!group) return <NotFound edition={edition} what="Faction" unread={isBorrowed(edition) && !packs.length} />;
   const { faction, teams } = group;
   const portrait = portraitUrl(faction.portrait, teams[0].team.portrait);
@@ -233,7 +233,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const [editing, setEditing] = useState<AnyOperative | null>(null);
   const edits = !isBorrowed(edition);
   useTitle(team?.name);
-  if (loading || (!team && syncing && edits)) return <Loading>Loading Kill Team...</Loading>;
+  if (loading || (!team && syncing && edits)) return <Loading>Loading Kill Team…</Loading>;
   if (!team || !pack) return <NotFound edition={edition} what="Kill team" unread={isBorrowed(edition) && !pack} />;
   const equipment = equipmentFor(team, pack);
   const rs = ruleset(edition);

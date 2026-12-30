@@ -44,7 +44,7 @@ export function DashboardScreen({ edition, id }: { edition: Edition; id?: string
     if (!wanted || useMatch.getState().match?.id === wanted) return;
     void load(wanted);
   }, [wanted, load]);
-  if (wanted && missing !== wanted) return match?.id === wanted ? <Tracker match={match} /> : <Loading>Loading Dashboard...</Loading>;
+  if (wanted && missing !== wanted) return match?.id === wanted ? <Tracker match={match} /> : <Loading>Loading Dashboard…</Loading>;
   return <GameSetup edition={edition} rosterId={id} />;
 }
 
@@ -59,7 +59,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
   const me = usePlayerName();
   const [names, setNames] = useState<[string, string]>([me || 'Player 1', 'Player 2']);
   const rs = ruleset(edition);
-  if (!rosters) return <Loading>Loading Dashboard...</Loading>;
+  if (!rosters) return <Loading>Loading Dashboard…</Loading>;
   // Until you choose: the roster to deploy, else the last one changed. "None" stays a real choice.
   const a = pickedA ?? (rosters.find((r) => r.id === rosterId) ?? rosters[0])?.id ?? '';
   const begin = async () => {

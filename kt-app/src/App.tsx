@@ -195,10 +195,10 @@ export function App() {
           the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a>, and the <a href={routeHref({ edition: route.edition, page: 'paint' })}>painting guides and paints</a> work without.
         </p>
       )}
-      {away ? <Loading>Loading...</Loading> : (!blocked || !needsSaved(route)) && (
+      {away ? <Loading>Loading…</Loading> : (!blocked || !needsSaved(route)) && (
         // Any other address clears an error, also one that keeps the same screen
         <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} />}>
-          <Suspense fallback={<Loading>Loading...</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
+          <Suspense fallback={<Loading>Loading…</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
         </ErrorBoundary>
       )}
       <div className="footer noprint">
