@@ -200,6 +200,10 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (commanders.length > 0 && limit < 200) issues.push({ level: 'warn', code: 'commander', message: 'Commanders are normally used in Commanders games (200 points).' });
     for (const o of roster.operatives) {
       const t = typeOf(team, o.typeId);
+      // A named Commander pays for each level on its own, and has the abilities of all levels up to his (M139)
+      const levels = o.equipmentIds.flatMap((id) => Number(/^Level (\d)\b/.exec(team.equipment.find((e) => e.id === id)?.name ?? '')?.[1]) || []);
+      const lacking = [1, 2, 3].filter((l) => l < Math.max(0, ...levels) && !levels.includes(l));
+      if (t && lacking.length) issues.push({ level: 'warn', code: 'level', uid: o.uid, message: `${t.name}: also tick level${lacking.length > 1 ? 's' : ''} ${lacking.join(', ').replace(/, (?=\d$)/, ' and ')}. A Commander has every level up to the highest, and the points count each one.` });
       if (o.specialism === 'Leader' && t && !kt18Choices(t).includes('Leader')) issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally be the Leader.` });
       if (o.specialism && o.specialism !== 'Leader' && t?.specialisms && !t.specialisms.includes(o.specialism))
         issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally take ${o.specialism}.` });
