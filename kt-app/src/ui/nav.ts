@@ -21,7 +21,7 @@ export interface NavEntry {
 }
 
 const FACTIONS: NavEntry = { page: 'factions', also: ['faction', 'team'], label: 'Factions', icon: 'book-dead' };
-const DASHBOARD: NavEntry = { page: 'dashboard', label: 'Dashboard', icon: 'dice' };
+const DASHBOARD: NavEntry = { page: 'dashboard', label: 'Play', icon: 'dice' };
 const ROSTERS: NavEntry = { page: 'rosters', also: ['roster'], label: 'My Rosters', icon: 'users' };
 const PAINTING: NavEntry = { page: 'paint', also: ['scheme'], label: 'Painting', icon: 'palette' };
 const MAPS: NavEntry = { page: 'maps', label: 'Maps', icon: 'map' };

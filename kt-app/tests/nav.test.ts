@@ -59,7 +59,7 @@ test('old pages: thirteen carry the menu, and it is the same list in every one',
   ]);
   assert.deepEqual(HTML.filter((f) => !MENUS.has(f)), ['printcards.html', 'printroster.html']);
   const model = MENUS.get('index.html')!;
-  assert.deepEqual(model.map((e) => e.label), ['Factions', 'Dashboard', 'My Rosters', 'Maps', 'Rules', 'Names', 'Painting', 'Dice', 'Settings']);
+  assert.deepEqual(model.map((e) => e.label), ['Factions', 'Play', 'My Rosters', 'Maps', 'Rules', 'Names', 'Painting', 'Dice', 'Settings']);
   for (const [file, menu] of MENUS) {
     sameMenu(words(menu), words(model), `${file} (+) and index.html (-)`);
     // The Maps page names its own edition; without one the map tool shows Kill Team 2021 (fromHash in js/maptool.js)
@@ -71,7 +71,7 @@ test('old pages: thirteen carry the menu, and it is the same list in every one',
 const MARKED: Record<string, string | undefined> = {
   'index.html': undefined, 'about.html': undefined,
   'compendium.html': 'Factions', 'faction.html': 'Factions', 'killteam.html': 'Factions',
-  'dashboard.html': 'Dashboard',
+  'dashboard.html': 'Play',
   'rosters.html': 'My Rosters', 'roster.html': 'My Rosters', 'gallery.html': 'My Rosters',
   'maps.html': 'Maps', 'rules.html': 'Rules', 'name.html': 'Names', 'settings.html': 'Settings',
 };
@@ -192,7 +192,7 @@ test('kt18 and kt24: the menu is as it was before Kill Team 2021 got its own lis
   // Written down by hand from NAV in App.tsx as it was (main at 8e978d5): change a line only on purpose
   const was: [page: Page, label: string, icon: string, also: Page[]][] = [
     ['factions', 'Factions', 'book-dead', ['faction', 'team']],
-    ['dashboard', 'Dashboard', 'dice', []],
+    ['dashboard', 'Play', 'dice', []],
     ['rosters', 'My Rosters', 'users', ['roster']],
     ['paint', 'Painting', 'palette', ['scheme']],
     ['maps', 'Maps', 'map', []],

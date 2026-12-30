@@ -71,7 +71,7 @@
 				<div class="dropdown-menu" id="navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" data-page="factions" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader" data-page="dashboard" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" data-page="dashboard" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader" data-page="rosters" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link active" aria-current="page" data-page="maps" href="maps.html#kt21"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" data-page="rules" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -196,8 +196,8 @@
 					<span class="mt-group">
 						<button type="button" class="mt-btn mt-tool active" data-tool="select" title="Move tokens and the view"><i class="fas fa-hand-paper fa-fw"></i><span> Move</span></button>
 						<button type="button" class="mt-btn mt-tool" data-tool="measure" title="Measure: drag between two points or two bases"><i class="fas fa-ruler fa-fw"></i><span> Measure</span></button>
-						<button type="button" class="mt-btn mt-tool" data-tool="ring" title="Range ring: click to place"><i class="far fa-circle fa-fw"></i><span> Ring</span></button>
-						<button type="button" class="mt-btn mt-tool" data-tool="token" title="Token: click to place"><i class="fas fa-circle fa-fw"></i><span> Token</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="ring" title="Range ring: tap to place"><i class="far fa-circle fa-fw"></i><span> Ring</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="token" title="Token: tap to place"><i class="fas fa-circle fa-fw"></i><span> Token</span></button>
 					</span>
 					<span class="mt-group">
 						<select id="mtRingSize" class="form-select form-select-sm mt-inline" title="Ring radius">
@@ -241,7 +241,7 @@
 				</div>
 				<div class="mt-sheets" id="mtSheets" aria-label="Template sheets"></div>
 				<div class="mt-help small">
-					Drag the map to move it, scroll or pinch to zoom. Double-click a token or ring to remove it.
+					Drag the map to move it, scroll or pinch to zoom. Double-tap a token or ring to remove it.
 					Measurements use the size of the map's killzone; use <i class="fas fa-crop-alt fa-fw"></i> Edges if a map's edges look off.
 				</div>
 			</main>
@@ -261,7 +261,7 @@
 							<option value="friendly">Friendly (blue)</option>
 							<option value="enemy">Enemy (red)</option>
 						</select></label>
-						<label class="d-block"><input type="checkbox" id="mtRosterDeployed" checked> Only operatives selected on the Dashboard</label>
+						<label class="d-block"><input type="checkbox" id="mtRosterDeployed" checked> Only operatives selected on the Play page</label>
 						<div class="small greytext mt-1">Tokens use each operative's base size and are lined up along the bottom edge (top edge for enemies).</div>
 					</div>
 					<div class="modal-footer dark p-1">

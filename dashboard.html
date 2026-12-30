@@ -145,7 +145,7 @@
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
 
-		<title>Dashboard | KTDash KT21</title>
+		<title>Play | KTDash KT21</title>
 	</head>
 	<body ng-controller="ktCtrl" ng-init="initDashboard()">
 		<script>KTLocal.preload.user();</script>
@@ -170,7 +170,7 @@
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader active" aria-current="page" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader active" aria-current="page" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -1248,10 +1248,10 @@
 		</div>
 
 
-		<h1 class="orange cinzel ng-cloak" ng-if="!loading && currentuser.rosters && currentuser.rosters.length == 0"><span class="fas fa-dice fa-fw"></span> Dashboard</h1>
+		<h1 class="orange cinzel ng-cloak" ng-if="!loading && currentuser.rosters && currentuser.rosters.length == 0"><span class="fas fa-dice fa-fw"></span> Play</h1>
 		<div class="m-0 px-2 pb-2 ng-cloak" ng-if="!loading && currentuser.rosters && currentuser.rosters.length == 0">
-			You don't have any rosters yet. The Dashboard plays a game with one of your rosters:
-			<a class="navloader" href="rosters.html">build a roster</a> first, then use <em>Deploy</em> on it.
+			You have no roster yet. A roster is your saved list of operatives. For each battle you pick your kill team from it.
+			<a class="navloader" href="rosters.html">Build a roster</a> first, then tap <em>Play with this roster</em> on it.
 		</div>
 
 		<div ng-if="currentuser.rosters.length != 0">

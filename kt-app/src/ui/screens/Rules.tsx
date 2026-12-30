@@ -211,7 +211,7 @@ export function DiceScreen({ edition }: { edition: Edition }) {
           <p className="pt-2 m-0 mx-auto" style={{ maxWidth: 720 }}>
             Shooting and fighting odds with the KT21 weapon rules. Everything else for Kill Team 2021:{' '}
             <a href={pageHref({ edition, page: 'factions' })}>Factions</a>, <a href={pageHref({ edition, page: 'rosters' })}>My Rosters</a>,{' '}
-            <a href={pageHref({ edition, page: 'dashboard' })}>Dashboard</a> and <a href={pageHref({ edition, page: 'rules' })}>Rules</a>.
+            <a href={pageHref({ edition, page: 'dashboard' })}>Play</a> and <a href={pageHref({ edition, page: 'rules' })}>Rules</a>.
           </p>
         )}
         <div className="pt-2 mx-auto" style={{ maxWidth: 720 }}><Calculator edition={edition} /></div>

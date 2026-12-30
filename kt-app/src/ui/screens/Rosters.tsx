@@ -138,7 +138,7 @@ function RosterCard({ roster: r, team, loading, onRename }: { roster: Roster; te
   const menu: MenuItem[] = [
     { icon: 'users', label: 'View Roster', href },
     { icon: 'edit', label: 'Edit Name', onClick: onRename },
-    { icon: 'dice', label: 'Deploy', href: routeHref({ edition: r.edition, page: 'dashboard', id: r.id }) },
+    { icon: 'dice', label: 'Play with this roster', href: routeHref({ edition: r.edition, page: 'dashboard', id: r.id }) },
     { icon: 'share-square', label: 'Save Roster File', onClick: () => saveFile(r) },
     { icon: 'far copy', label: 'Clone Roster', onClick: () => void cloneRoster(r) },
     { icon: 'trash-alt', label: 'Delete Roster', onClick: () => void deleteRoster(r) },
@@ -289,7 +289,7 @@ function RosterView({ roster }: { roster: Roster }) {
         menu={[
           { icon: 'far plus-square', label: 'Operatives', onClick: add },
           { icon: 'edit', label: 'Edit Name', onClick: () => setRenaming(true) },
-          { icon: 'dice', label: 'Deploy', href: deploy },
+          { icon: 'dice', label: 'Play with this roster', href: deploy },
           { icon: 'share-square', label: 'Save Roster File', onClick: () => saveFile(roster) },
           { icon: 'far copy', label: 'Clone Roster', onClick: async () => openRoster(await cloneRoster(roster)) },
           { icon: 'trash-alt', label: 'Delete Roster', onClick: async () => { if (await deleteRoster(roster)) go({ edition, page: 'rosters' }, true); } },
@@ -310,7 +310,7 @@ function RosterView({ roster }: { roster: Roster }) {
       <div className="p-1 d-flex flex-wrap gap-1 align-items-center justify-content-center">
         <Button className="noprint" kind={roster.operatives.length ? 'secondary' : 'primary'} onClick={add}><Icon name="users" /> {roster.operatives.length ? 'Change Operatives' : 'Add Operatives'}</Button>
         {rest.length > 0 && <Button className="noprint" onClick={fill}><Icon name="magic" /> {roster.operatives.length ? `Fill the Rest (${rest.length})` : 'Fill My Team'}</Button>}
-        <a className={cx('btn noprint', roster.operatives.length ? 'btn-primary' : 'btn-secondary')} href={deploy}><Icon name="dice" /> Deploy</a>
+        <a className={cx('btn noprint', roster.operatives.length ? 'btn-primary' : 'btn-secondary')} href={deploy}><Icon name="dice" /> Play with this roster</a>
         {edition === 'kt18' && (
           <Select
             label="Points limit" hideLabel value={roster.settings.pointsLimit ?? 100} options={KT18_POINTS_PRESETS}

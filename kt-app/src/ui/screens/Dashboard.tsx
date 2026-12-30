@@ -39,12 +39,12 @@ export function DashboardScreen({ edition, id }: { edition: Edition; id?: string
   const missing = useMatch((s) => s.missing);
   const load = useMatch((s) => s.load);
   const wanted = isGame(id) ? id : undefined;
-  useTitle('Dashboard');
+  useTitle('Play');
   useEffect(() => {
     if (!wanted || useMatch.getState().match?.id === wanted) return;
     void load(wanted);
   }, [wanted, load]);
-  if (wanted && missing !== wanted) return match?.id === wanted ? <Tracker match={match} /> : <Loading>Loading Dashboard…</Loading>;
+  if (wanted && missing !== wanted) return match?.id === wanted ? <Tracker match={match} /> : <Loading>Loading…</Loading>;
   return <GameSetup edition={edition} rosterId={id} />;
 }
 
@@ -59,7 +59,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
   const me = usePlayerName();
   const [names, setNames] = useState<[string, string]>([me || 'Player 1', 'Player 2']);
   const rs = ruleset(edition);
-  if (!rosters) return <Loading>Loading Dashboard…</Loading>;
+  if (!rosters) return <Loading>Loading…</Loading>;
   // Until you choose: the roster to deploy, else the last one changed. "None" stays a real choice.
   const a = pickedA ?? (rosters.find((r) => r.id === rosterId) ?? rosters[0])?.id ?? '';
   const begin = async () => {
@@ -82,7 +82,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
   };
   return (
     <>
-      <TitleBar icon="dice">Dashboard</TitleBar>
+      <TitleBar icon="dice">Play</TitleBar>
       <div className="container">
         <h2 className="pt-2">New Game</h2>
         {!rosters.length && <p><a href={routeHref({ edition, page: 'rosters' })}>Build a roster</a> first to see its operatives here. You can also keep score without one.</p>}
