@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, get } from 'node:http';
+import { connect, createServer as createPipe } from 'node:net';
 import { join } from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
@@ -193,6 +194,16 @@ const serveNext = async (site, place, ...from) => {
   return { child, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
 };
 const count = (compared) => { for (const [k, v] of Object.entries(compared)) sums[k] = (sums[k] ?? 0) + v; };
+/** The name a server of serve.mjs hears questions under, and one question put to it by hand, as an older copy of the tools does. */
+const wire = (port) => `\\\\.\\pipe\\ktdash-check-serve-${port}`;
+const byHand = (port, question) => new Promise((done, no) => { const pipe = connect(wire(port), () => pipe.write(`${JSON.stringify(question)}\n`)); pipe.on('error', no).on('data', (d) => { pipe.destroy(); done(JSON.parse(d)); }); });
+/** A server of an older copy of these tools, as far as its pipe goes: it takes every folder from anybody. `heard` holds what it was asked. */
+const olderPipe = async (port) => {
+  const heard = [];
+  const server = createPipe((pipe) => pipe.on('error', () => {}).on('data', (d) => { const { folder } = JSON.parse(d); heard.push(folder); pipe.write(JSON.stringify(folder ? { pid: 1, address: `http://127.0.0.1:${port}/`, folder } : { error: `There is no folder ${folder}` })); }));
+  await new Promise((done, no) => { server.once('error', no); server.listen(wire(port), done); });
+  return { heard, close: () => new Promise((done) => { server.close(done); }) };
+};
 const fetchRaw = (address, path) => new Promise((done, no) => { get(`${address.slice(0, -1)}${path}`, (r) => { let text = ''; r.setEncoding('utf8').on('data', (d) => { text += d; }).on('end', () => done({ status: r.statusCode, headers: r.headers, text })); }).on('error', no); });
 
 /* ---- The tools without a browser ---- */
@@ -284,6 +295,34 @@ async function plainTools(folder, at) {
       await refuses(() => fetchRaw(address, '/'), /ECONNREFUSED/);
       assert(!recorded(folder).some((e) => e.pid === pid));
     } finally { child.kill(); }
+  });
+
+  await check('serve.mjs --swap touches only a server of its own scratch folder: not that of another label, not for an older copy of the tools, not one of an older copy', async () => {
+    const [one, two] = [build(`${at}/foreign/one`, { 'extra.js': '1' }), build(`${at}/foreign/two`, { 'extra.js': '2' })];
+    const place = scratch(`${at}/foreign/label`);
+    const { child, port, address, pid } = await serveCommand(one, folder);
+    try {
+      const bytes = async () => (await fetchRaw(address, '/extra.js')).text;
+      const swapBy = (label, on) => command('serve', '--swap', two, String(on), '--scratch', label);
+      const refusal = (label, on) => [2, `Port ${on} is not served by a server of this scratch folder (${label}): it was not touched. Start your own.`, '1'];
+      const other = await swapBy(place, port);
+      assert.deepEqual([other.code, other.answer.error, await bytes()], refusal(place, port));
+      // Straight to the server: an older copy of the tools sends only the folder, another label its own
+      for (const question of [{ folder: two }, { folder: two, scratch: place }]) assert.deepEqual([(await byHand(port, question)).error, await bytes()], [`This server is of ${folder}: it was not touched. Start your own.`, '1']);
+      const own = await swapBy(folder, port);
+      assert.deepEqual([own.code, own.answer.pid, own.answer.folder, await bytes()], [0, pid, slashes(two), '2']);
+      // An older copy would take the folder, so it must not even be asked
+      const free = await serve(one, 5790, { next: true });
+      await free.close();
+      const older = await olderPipe(free.port);
+      try {
+        const r = await swapBy(folder, free.port);
+        assert.deepEqual([r.code, r.answer.error, older.heard], [...refusal(folder, free.port).slice(0, 2), []]);
+      } finally { await older.close(); }
+      // The number of a server that has ended still stands on the list, and another server may be on its port by now
+      writeFileSync(`${place}/processes/1.json`, JSON.stringify({ pid: 1, started: '1', what: `serve ${address}` }));
+      assert.deepEqual([(await swapBy(place, port)).answer.error, await bytes()], [refusal(place, port)[1], '2']);
+    } finally { await stop(folder, pid).catch(() => {}); child.kill(); }
   });
 
   await check('stop.mjs --all stops a running server, also beside a record that is damaged, and names that record', async () => {
