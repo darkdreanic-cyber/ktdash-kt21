@@ -44,7 +44,8 @@ const ready = (page) => { if (!page.touch) throw new Error('This window takes no
 /**
  * Taps at a point of the window: one at each time of `at` (ms after the first), so many px to the right of it (`aside`), sent without waiting for what the page does.
  * `sent`: when they were sent, and where. `heard`: every press the window heard: `time` in ms after the first, by the page's own clock, `x`, `y`, `words` of what lay
- * there, `page`; `refused: true` when the page kept it from the document, `noClick: true` when no click came of it. `gaps`: the ms between them, by that same clock:
+ * there, `page`; `refused: true` when the page kept it from the document, `noClick: true` when no click came of it. A button that passes over a second tap by itself, as
+ * in a running game, has heard it: look at what changed. `gaps`: the ms between them, by that same clock:
  * what a script sends 280 ms apart can be 419 ms apart in the page. `measured` is false when a press was not heard, or a gap is not below `under` or not above `over`:
  * such a run says nothing, so do it again.
  */

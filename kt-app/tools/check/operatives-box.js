@@ -2,8 +2,8 @@
 // Works from two addresses only, with a context of its own: app/index.html#kt24/rosters (Kasrkin) and app/index.html#kt18/rosters
 // (Astra Militarum; not Orks: at 375 px the line under the title of their box has two lines from the start, so a list that moves
 // when that line wraps does not show). "Fill my team" is unticked. Everything stays in the throwaway browser.
-// The list of kill teams is a <select>; after WP-83 part b3 it is to be a [role=combobox] whose name begins with "Kill Team". Both
-// are written here, only the first could be tried (27 December 2026).
+// The list of kill teams is a [role=combobox] whose name begins with "Kill Team" (seen on both addresses on 30 December 2026). The <select> it was
+// until WP-83 part b3 is written here too, for a build from before that.
 (async () => {
   const until = async (what, find) => {
     for (const start = performance.now(); performance.now() - start < 20000;) {
