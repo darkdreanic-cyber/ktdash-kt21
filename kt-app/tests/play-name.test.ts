@@ -43,8 +43,20 @@ test('play: the tile on Home, the button on a roster and the hint under the map 
   assert.equal(home.split('Play a game: the app keeps the score and tracks each operative\'s wounds and turns.').length, 3, 'Kill Team 2021 and 2024');
   assert.equal(home.split('Play a game: the app keeps the score and tracks each model\'s wounds and turns.').length, 2, 'Kill Team 2018');
   assert.ok(read('index.html').includes('Play a game: the app keeps the score and tracks each operative\'s wounds and turns.'));
-  assert.equal(read('roster.html').split('</i> Play with this roster</').length, 3);
-  assert.equal(read('kt-app/src/ui/screens/Rosters.tsx').split('Play with this roster').length, 4);
   assert.ok(read('maps.html').includes('Double-tap a token or ring to remove it.'));
   assert.ok(/If you don't open the site for a week,\s+Safari may delete what it has saved\./.test(read('about.html')));
+});
+
+// M302: the button says "Play" and is named in full; the menus keep the full words
+test('play: the button on a roster says Play, the menus and the name of the button keep the full words', () => {
+  const old = read('roster.html');
+  assert.equal(old.split('</i> Play with this roster</a>').length, 2, 'the menu of a roster');
+  assert.match(old, /<button type="button" [^>]*title="Play with this roster" aria-label="Play with this roster" ng-click="deploy\(myRoster\);"><i class="fas fa-dice fa-fw"><\/i> Play<\/button>/);
+  const app = read('kt-app/src/ui/screens/Rosters.tsx');
+  assert.equal(app.split("label: 'Play with this roster'").length, 3, 'the menu of a roster and of the list');
+  assert.ok(app.includes('href={deploy} aria-label="Play with this roster"><Icon name="dice" /> Play</a>'));
+  // What tells a visitor what to tap follows the button
+  assert.ok(read('dashboard.html').includes('<a class="navloader" href="rosters.html">Build a roster</a> first, then tap <em>Play</em> on it.'));
+  assert.ok(read('about.html').includes('<li>Tap <em>Play</em> to start a game: the page says what is still missing,'));
+  assert.ok(read('about.html').includes('<li>On a roster, tap <em>Play</em>. The page <a href="dashboard.html">Play</a> opens:'));
 });

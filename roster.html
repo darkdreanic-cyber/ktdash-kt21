@@ -1239,7 +1239,7 @@
 				<p class="m-1 noprint" ng-if="myRoster.operatives.length" ng-class="{invisible: !fill.complete(myRoster)}">This is a complete team, ready to play.</p>
 				<button type="button" class="btn btn-primary m-1 noprint" ng-click="fill.open();"><i class="fas fa-users fa-fw"></i> {{ myRoster.operatives.length ? 'Change Operatives' : 'Choose Operatives' }}</button>
 				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="fill.rest(myRoster).length" ng-click="fill.run(myRoster);"><i class="fas fa-magic fa-fw"></i> {{ myRoster.operatives.length ? 'Fill the Rest (' + fill.rest(myRoster).length + ')' : 'Fill My Team' }}</button>
-				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="myRoster.operatives.length" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Play with this roster</button>
+				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="myRoster.operatives.length" title="Play with this roster" aria-label="Play with this roster" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Play</button>
 			</div>
 
 			<!-- Show this roster's operatives -->
