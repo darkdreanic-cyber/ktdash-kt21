@@ -26,7 +26,7 @@ import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumb
 import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
-import { stop, sweep } from './stop.mjs';
+import { stop, stopPort, sweep } from './stop.mjs';
 import { cacheNames, diff, dump } from './store.mjs';
 import { checkTaps as checkTapsWith, tapsExit } from './taps.mjs';
 import { measureTargets as measureTargetsWith, targetsExit } from './targets.mjs';
@@ -182,12 +182,13 @@ const works = async (name, ...args) => {
   assert.equal(r.answer.error, undefined, `${name}.mjs could not do its work: ${r.answer.error}`);
   return r;
 };
-/** Starts serve.mjs as a command on a port that is free now. */
-const serveCommand = async (site, place) => {
-  const free = await serve(site, 5790, { next: true });
-  await free.close();
-  const child = spawn(process.execPath, [tool('serve'), site, String(free.port), '--scratch', place], { stdio: ['ignore', 'pipe', 'inherit'] });
-  return { child, port: free.port, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
+/** A port that is free now. */
+const freePort = async (site) => { const free = await serve(site, 5790, { next: true }); await free.close(); return free.port; };
+/** Starts serve.mjs as a command on this port, or on one that is free now. */
+const serveCommand = async (site, place, given) => {
+  const port = given ?? await freePort(site);
+  const child = spawn(process.execPath, [tool('serve'), site, String(port), '--scratch', place], { stdio: ['ignore', 'pipe', 'inherit'] });
+  return { child, port, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
 };
 /** Starts serve.mjs --next as a command: the line it prints says which port it took. */
 const serveNext = async (site, place, ...from) => {
@@ -324,6 +325,78 @@ async function plainTools(folder, at) {
       writeFileSync(`${place}/processes/1.json`, JSON.stringify({ pid: 1, started: '1', what: `serve ${address}` }));
       assert.deepEqual([(await swapBy(place, port)).answer.error, await bytes()], [refusal(place, port)[1], '2']);
     } finally { await stop(folder, pid).catch(() => {}); child.kill(); }
+  });
+
+  await check('stop.mjs --port stops the own server on that port: it ends with 0, the port is free at once, a process number stays a process number, another label is refused', async () => {
+    const [one, two] = [build(`${at}/port/one`, { 'extra.js': '1' }), build(`${at}/port/two`, { 'extra.js': '2' })];
+    const [place, other] = [scratch(`${at}/port/label`), scratch(`${at}/port/other`)];
+    const ends = (child) => new Promise((done) => { child.once('exit', (code, signal) => done(code ?? signal)); });
+    const { child, port, address, pid } = await serveCommand(one, place);
+    try {
+      const refused = (label, on) => command('stop', '--port', String(on), '--scratch', label).then((r) => [r.code, r.answer.error]);
+      const none = (label, on) => [2, `No server on port ${on} is on the list of ${label}: this toolkit did not start one there, so whatever is on it is left alone`];
+      assert.deepEqual(await refused(other, port), none(other, port));
+      // Straight to the server: another label, another process number, and never taken for a swap
+      for (const [question, said] of [[{ end: true, scratch: other, pid }, `This server is of ${place}: it was not touched. Start your own.`], [{ end: true, scratch: place, pid: pid + 1, folder: two }, `This server is process ${pid}, not ${pid + 1}: it was not touched.`]]) assert.deepEqual([(await byHand(port, question)).error, (await fetchRaw(address, '/extra.js')).text], [said, '1']);
+      // A number alone is a process number: the refusal says how a port is given
+      const bare = await command('stop', String(port), '--scratch', place);
+      assert.deepEqual([bare.code, bare.answer.error], [2, `Process ${port} is not on the list of ${place}: this toolkit did not start it, so it is left alone. To stop your server on port ${port}: node stop.mjs --port ${port}`]);
+      assert.deepEqual([(await command('stop', '--port', String(port), '--all', '--scratch', place)).code, (await fetchRaw(address, '/extra.js')).text], [2, '1']);
+      const ended = ends(child);
+      const r = await command('stop', '--port', String(port), '--scratch', place);
+      assert.deepEqual([r.code, r.answer.done.map((d) => [d.pid, d.stopped.includes(pid), d.note]), await ended, recorded(place)], [0, [[pid, true, undefined]], 0, []]);
+      assert.deepEqual(await refused(place, port), none(place, port));
+    } finally { child.kill(); }
+    for (let i = 0; i < 10; i++) {
+      const next = await serveCommand(i % 2 ? one : two, place, port);
+      try {
+        assert.equal((await fetchRaw(next.address, '/extra.js')).text, i % 2 ? '1' : '2');
+        const ended = ends(next.child);
+        assert.deepEqual([(await stopPort(place, port)).map((d) => [d.pid, d.note]), await ended], [[[next.pid, undefined]], 0], `round ${i}`);
+      } finally { next.child.kill(); }
+    }
+    const last = await serveCommand(one, place, port);
+    try {
+      const ended = ends(last.child);
+      assert.deepEqual([(await command('stop', '--all', '--scratch', place)).answer.done.map((d) => d.pid), await ended], [[last.pid], 0]);
+    } finally { last.child.kill(); }
+  });
+
+  await check('stop.mjs also stops a server that hears no question, gives no answer or answers with an error, and waits for its port', async () => {
+    const place = scratch(`${at}/deaf`);
+    const site = build(`${at}/deaf-site`);
+    // What stands on the list as a server, with what its pipe does; it takes the port itself only where `own` says so
+    const start = async (port, pipe, own = true) => {
+      const child = spawn(process.execPath, ['-e', `const up = () => console.log('up'); ${pipe ? `require('net').createServer((p) => p.on('error', () => {}).on('data', () => { ${pipe} })).listen(${JSON.stringify(wire(port))}, go);` : 'go();'} function go() { ${own ? `require('http').createServer((q, r) => r.end('here')).listen(${port}, '127.0.0.1', up)` : 'up(); setInterval(() => {}, 1000)'} }`], { stdio: ['ignore', 'pipe', 'inherit'] });
+      await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('it ended'))); });
+      await record(place, child.pid, `serve http://127.0.0.1:${port}/`);
+      return child;
+    };
+    for (const [what, pipe] of [['no pipe', ''], ['no answer', ';'], ['an error', "p.write(JSON.stringify({ error: 'There is no folder undefined' }))"], ['no sense', "p.write('what?')"]]) {
+      const port = await freePort(site);
+      const child = await start(port, pipe);
+      try {
+        const [d] = await stopPort(place, port);
+        assert.deepEqual([d.pid, d.stopped.includes(child.pid), d.note, recorded(place)], [child.pid, true, undefined, []], what);
+        await (await serve(site, port)).close();
+      } finally { child.kill(); }
+    }
+    // The port is still taken once the process is gone: for a moment, and by somebody else for good
+    for (const seconds of [1, undefined]) {
+      const taken = await serve(site, 5790, { next: true });
+      const child = await start(taken.port, '', false);
+      let gone = false;
+      const release = async () => { if (gone) return; gone = true; await taken.close(); };
+      try {
+        const stopped = stopPort(place, taken.port);
+        if (seconds) comes('the process to be gone', () => child.exitCode !== null || child.signalCode !== null).then(() => sleep(seconds * 1000)).then(release);
+        const [d] = await stopped;
+        assert.deepEqual([d.note, gone], seconds ? [undefined, true] : [`port ${taken.port} is taken by another process by now`, false]);
+      } finally { child.kill(); await release(); }
+    }
+    // Ended long ago: said as before, and nobody waits for its port
+    writeFileSync(`${place}/processes/1.json`, JSON.stringify({ pid: 1, started: '1', what: 'serve http://127.0.0.1:5790/' }));
+    assert.deepEqual([await stopPort(place, 5790), recorded(place)], [[{ pid: 1, what: 'serve http://127.0.0.1:5790/', stopped: [], note: 'it had ended already' }], []]);
   });
 
   await check('stop.mjs --all stops a running server, also beside a record that is damaged, and names that record', async () => {

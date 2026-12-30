@@ -66,6 +66,9 @@ export async function serve(folder, port = 5743, { next = false } = {}) {
   };
 }
 
+/** The port of a server of this file, by its entry on the list of started processes; nothing for another entry. */
+export const portOf = ({ what }) => { const [, port] = /^serve http:\/\/127\.0\.0\.1:(\d+)\/$/.exec(what) ?? []; return port && Number(port); };
+
 const wire = (port) => `\\\\.\\pipe\\ktdash-check-serve-${port}`;
 
 /** One question to the server on a port: its answer, or nothing when none hears it within two seconds. */
@@ -82,11 +85,14 @@ function ask(port, question) {
 /** Which folder the server on a port serves and whose it is; only an `error` from an older copy of these tools; nothing when no serve.mjs is there. */
 export const whoServes = (port) => ask(port, { who: true });
 
+/** Asks the server on a port to end by itself, which it does with exit code 0, when it is the process `pid` of the scratch folder `place`. Whether it said yes: an older copy of these tools answers with an error, and changes nothing. */
+export const askToEnd = async (port, place, pid) => (await ask(port, { end: true, scratch: place, pid }))?.ending === true;
+
 /** Tells a server started from the command line, by this scratch folder (`place`), to serve another folder. */
 export async function swap(folder, port, place = scratch()) {
   const root = realFolder(folder);
   // The caller's own list first: a server of an older copy of these tools would take any folder from anybody
-  const listed = recorded(place).filter((e) => e.what === `serve http://127.0.0.1:${port}/`);
+  const listed = recorded(place).filter((e) => portOf(e) === port);
   if (!listed.length || !stillThere(listed, (await look()).processes).length) throw new Error(`Port ${port} is not served by a server of this scratch folder (${place}): it was not touched. Start your own.`);
   const answer = await ask(port, { folder: root, scratch: place });
   if (!answer) throw new Error(`No server of this toolkit is on port ${port}`);
@@ -111,6 +117,11 @@ await cli(import.meta, async (args) => {
       const asked = JSON.parse(data);
       if (asked.who) { pipe.write(JSON.stringify({ folder: server.folder, scratch: place, pid: process.pid })); return; }
       if (!asked.scratch || plain(asked.scratch) !== plain(place)) throw new Error(`This server is of ${place}: it was not touched. Start your own.`);
+      if (asked.end) {
+        if (asked.pid !== process.pid) throw new Error(`This server is process ${process.pid}, not ${asked.pid}: it was not touched.`);
+        pipe.end(JSON.stringify({ ending: true }), () => process.exit(0));
+        return;
+      }
       server.swap(asked.folder);
       pipe.write(JSON.stringify({ pid: process.pid, address: server.address, folder: server.folder })); } catch (e) { pipe.write(JSON.stringify({ error: e.message })); }
   }));
