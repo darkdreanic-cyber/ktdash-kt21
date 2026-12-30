@@ -370,6 +370,17 @@ export const CASES = [
     const r = sum(p, [{ look: 'team.html', size: '390x844', ...look(p, side(A, bad), side(A, bad)) }]);
     assert.deepEqual([changesExit(r), r.wrong.map((w) => w.kind).sort()], [2, ['missing', 'still']]);
   }],
+  ['the height of the top bar on one side only is a note and no change; another height is one', () => {
+    const p = readPlan({ groups: [{ sizes: ['390x844'], looks: [{ at: 'team.html', shows: 'Team' }, { at: 'other.html', shows: 'Team' }] }], pictures: [{ from: OLD, to: NEW, on: ['other.html'] }] });
+    const at = (style) => `<html><body><nav class="top"${style}>Team</nav></body></html>`;
+    for (const pair of [['', ' style="--kt-bar: 48px;"'], [' style="--kt-bar: 48px;"', '']]) {
+      const r = look(p, ...pair.map(at));
+      assert.deepEqual([r.verdict, r.wrong, r.notes.length], ['nothing differs, as expected', [], 1]);
+      assert.match(r.notes[0], /--kt-bar/);
+    }
+    const other = look(p, at(' style="--kt-bar: 44px;"'), at(' style="--kt-bar: 48px;"'));
+    assert.deepEqual([other.verdict, kinds(other), other.notes], ['wrong', ['html'], []]);
+  }],
   ['pages made by chance, each with its answer written down as it was made', () => {
     // A fixed row of numbers, so that a failure comes again
     let seed = Number(process.env.CHANGES_SEED ?? 20261227);

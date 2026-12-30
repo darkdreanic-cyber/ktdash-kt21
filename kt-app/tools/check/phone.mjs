@@ -1,6 +1,6 @@
 // A phone full of saved things, while the site is updated: rosters, running games and edited cards of all three editions are made on the
 // first folder, the site is updated to the second, and every stored value and the words of every thing's own page are compared. Then
-// something is saved on the second, and nothing else may have changed by it.
+// something is saved on the second in the game of each edition, and nothing else may have changed by it.
 //   node phone.mjs <before> <after> [--ignore <path of one pack>]... [--out <name>] [--port <port>] [--patience <seconds>]
 // It does not judge: a package that changes a name shows that name, and you read whether that is all. Not in it: README.md, "Not in it"
 // and "Only at its start". Of a page only what shows at 390x844 when it opens (and the Ploys and Notes tabs of the old Dashboard).
@@ -472,15 +472,54 @@ async function readAll(page, at, pages, folder) {
  * One tap on the old Dashboard and one back. The old pages keep every roster in one text and write the whole of it at each tap, so what
  * a build no longer reads is gone from then on, though until now it still stood there.
  */
-async function saveOnce(page, at, rosterid) {
+async function saveOnce(page, at, { battle: { rosterid } }) {
   const cp = (data) => oldRosters(data).rosters.find((r) => r.rosterid === rosterid)?.CP;
   await page.open(at('dashboard.html'));
-  const was = cp((await dump(page)).data);
+  const before = cp((await dump(page)).data);
   await tap(page, 'a Command Point', labelled('CP plus'));
-  await stored(page, 'The Command Point', (data) => cp(data) === was + 1);
+  const tapped = await stored(page, 'The Command Point', (data) => cp(data) === before + 1 && cp(data));
   await tap(page, 'the Command Point back', labelled('CP minus'));
-  await stored(page, 'The Command Point taken back', (data) => cp(data) === was);
-  return page.errors.map((error) => ({ page: `${PAGE.dashboard}, saved`, error }));
+  await stored(page, 'The Command Point taken back', (data) => cp(data) === before);
+  return { before, tapped, back: cp((await dump(page)).data), consoleErrors: page.errors.map((error) => ({ page: `${PAGE.dashboard}, saved`, error })) };
+}
+
+/**
+ * One tap in a running game of the app and its Undo. A tap stores the whole game as this build read it, and Undo the game as it was read,
+ * its old date included: so the stored game is as before, unless the build does not read all of it.
+ */
+async function saveApp(page, at, { game }, edition) {
+  const read = async () => row((await dump(page)).data, 'matches', game);
+  await page.open(at(`app/index.html#${edition}/dashboard/${encodeURIComponent(game)}`));
+  await page.until(`!!document.querySelector('button[aria-label$=": 1 damage"]')`);
+  await calm(page);
+  const was = await read();
+  // One that keeps a wound, so that its card stays as it is; else the first that can be pressed
+  const mine = list(was?.operatives).filter((o) => o.side === 0);
+  const o = mine.find((x) => x.wounds > 1);
+  await tap(page, 'one wound less', o ? labelled(`${o.name}: 1 damage`, mine.filter((x) => x.name === o.name).indexOf(o)) : `[...document.querySelectorAll('button[aria-label$=": 1 damage"]')].find((e) => !e.disabled && e.checkVisibility())`);
+  const date = (data) => row(data, 'matches', game)?.updatedAt;
+  const tapped = await stored(page, 'The tap', (data) => date(data) !== was?.updatedAt && date(data));
+  await tap(page, 'Undo', "document.querySelector('button[title=\"Undo\"]')");
+  await stored(page, 'The game as Undo gives it back', (data) => date(data) === was?.updatedAt);
+  return { before: was?.updatedAt, tapped, back: (await read())?.updatedAt, consoleErrors: page.errors.map((error) => ({ page: `${PAGE.game(edition)}, saved`, error })) };
+}
+
+/**
+ * Saves once in the running game of each edition. One counts as saved only when it was seen stored three times: before the tap, after it
+ * and after the taking back, the last as the first. Every other one is an error, with its reason.
+ */
+export async function saveAll(page, at, made, acts = { kt21: saveOnce, kt18: saveApp, kt24: saveApp }) {
+  const [saved, errors, consoleErrors] = [[], [], []];
+  for (const edition of ['kt21', 'kt18', 'kt24']) {
+    try {
+      const seen = await acts[edition](page, at, made[edition], edition);
+      consoleErrors.push(...seen?.consoleErrors ?? []);
+      if (seen?.before === undefined || seen.tapped === undefined || seen.tapped === seen.before || seen.back !== seen.before) throw new Error(`what was stored before the tap, after it and after it was taken back: ${text([seen?.before, seen?.tapped, seen?.back])}`);
+      saved.push(edition);
+    } catch (e) { errors.push(`Nothing could be saved in the ${NAMES[edition]} game on the newer build: ${e.message}`); }
+  }
+  for (const edition of ['kt21', 'kt18', 'kt24']) if (!saved.includes(edition) && !errors.some((e) => e.includes(` ${NAMES[edition]} game`))) errors.push(`Nothing was saved in the ${NAMES[edition]} game on the newer build`);
+  return { saved, errors, consoleErrors };
 }
 
 const cacheOf = (folder) => /CACHE = '([^']+)'/.exec(readFileSync(join(folder, 'sw.js'), 'utf8'))?.[1];
@@ -549,13 +588,15 @@ export async function checkPhone({ before, after, ignore = [], size = '390x844',
     keep('stored-after-looking', looked.data);
     keep('words-after', second.words);
     // Last of all: it changes what is stored, if only for a moment
-    second.consoleErrors.push(...await saveOnce(page, at, made.kt21.battle.rosterid).catch((e) => { errors.push(`Nothing could be saved on the newer build: ${e.message}`); return []; }));
+    const { saved: games, ...said } = await saveAll(page, at, made);
+    errors.push(...said.errors);
+    second.consoleErrors.push(...said.consoleErrors);
     const saved = await dump(page);
     keep('stored-after-saving', saved.data);
     const known = first.consoleErrors.map(text);
     const found = compare({ before: full.data, after: updated.data, looked: looked.data, saved: saved.data, words: { before: first.words, after: second.words }, ignore });
     answer = {
-      pages: pages.length, ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
+      pages: pages.length, saved: games, ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
       errors, consoleErrors: second.consoleErrors.filter((e) => !known.includes(text(e))), workerErrors: page.workerErrors, outside: browser.outside, folder,
     };
     if (first.consoleErrors.length) answer.notes.push({ kind: 'errors in the console of the older build', list: first.consoleErrors });
