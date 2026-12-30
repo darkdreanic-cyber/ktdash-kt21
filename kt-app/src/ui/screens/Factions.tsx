@@ -6,6 +6,7 @@ import {
 } from '../../core/types.ts';
 import { isBorrowed, isSamplePack, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { figureWords } from '../../rulesets/words.ts';
 import { kt18OwnPrices } from '../../rulesets/kt18/index.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
@@ -190,7 +191,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
               <CardImage src={portraitUrl(team.portrait, faction.portrait)} />
               <h2 className="card-title orange text-center"><a href={teamHref(team, packId)}>{team.name}</a>{team.needsReview && <> <Unchecked /></>}</h2>
               {team.description && <p className="card-text p-2 m-0 kt-rules">{team.description}</p>}
-              <div className="p-2 mt-auto small">{team.operatives.length} kinds of operative{team.archetypes?.length ? ` · ${team.archetypes.join(', ')}` : ''}</div>
+              <div className="p-2 mt-auto small">{team.operatives.length} kinds of {figureWords(edition).op}{team.archetypes?.length ? ` · ${team.archetypes.join(', ')}` : ''}</div>
             </div>
           </div>
         ))}
@@ -239,7 +240,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const rs = ruleset(edition);
   const size = rs.costs({ operatives: [], equipmentIds: [], settings: rs.defaultRosterSettings() }, team).find((c) => c.key === 'ops');
   const faction = pack.factions.find((f) => f.id === team.factionId);
-  const tabs: TabOption<TeamTab>[] = [{ value: 'operatives', label: 'Operatives' }];
+  const tabs: TabOption<TeamTab>[] = [{ value: 'operatives', label: figureWords(edition).Ops }];
   if (team.ploys.length) tabs.push({ value: 'ploys', label: 'Ploys' });
   if (equipment.length) tabs.push({ value: 'equipment', label: edition === 'kt18' ? 'Wargear' : 'Equipment' });
   if (team.rules.length) tabs.push({ value: 'rules', label: 'Rules' });

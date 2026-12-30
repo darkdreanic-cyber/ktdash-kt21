@@ -1,5 +1,6 @@
 import type { AnyKillTeam, AnyOperative, Edition, Roster, RosterOperative, Weapon } from '../core/types.ts';
 import { ruleset } from './index.ts';
+import { figureWords } from './words.ts';
 
 type Kind = 'ranged' | 'melee';
 
@@ -20,7 +21,7 @@ export function takeable(edition: Edition, team: AnyKillTeam): AnyOperative[] {
 
 /** What to sort out in a roster before playing with it, in a few words each. */
 export function notReady(roster: Roster, team: AnyKillTeam): string[] {
-  if (!roster.operatives.length) return ['It has no operatives yet.'];
+  if (!roster.operatives.length) return [`It has no ${figureWords(roster.edition).ops} yet.`];
   const unarmed = roster.operatives.flatMap((ro) => {
     const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
     return type && openWeaponKinds(roster.edition, team, type, ro).length ? [ro.name || type.name] : [];
@@ -29,4 +30,13 @@ export function notReady(roster: Roster, team: AnyKillTeam): string[] {
     ...ruleset(roster.edition).validate(roster, team).filter((i) => i.level !== 'info').map((i) => i.message),
     ...(unarmed.length ? [`Weapons still to choose: ${[...new Set(unarmed)].join(', ')}.`] : []),
   ];
+}
+
+/** Whether to call a roster a complete team. notReady alone is not enough: it finds nothing to say about a single Kill Team 2018 Leader. */
+export function readyToPlay(roster: Roster, team: AnyKillTeam): boolean {
+  const rs = ruleset(roster.edition);
+  return !notReady(roster, team).length
+    && rs.fillTeam({ settings: roster.settings, operatives: [] }, team).length > 0 // a ready-made team to hold it against
+    && !rs.fillTeam(roster, team).length
+    && !rs.validate(roster, team).some((i) => i.code === 'size'); // also the ones that are only a remark
 }

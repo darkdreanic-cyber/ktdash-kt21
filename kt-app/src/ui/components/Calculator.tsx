@@ -222,7 +222,7 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
             ]}
           />
           <Bars dist={res.dist} wounds={wounds} />
-          <p className="small greytext mt-1">Exact odds; the defender allocates saves to minimise damage. Red bars incapacitate the target.</p>
+          <p className="small greytext mt-1">These odds are exact. They assume the defender uses the saves in the best way. A red bar means the target is incapacitated.</p>
         </>
       )}
       {melee && !unarmed && fight && (

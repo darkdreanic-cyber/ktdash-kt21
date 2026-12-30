@@ -9,6 +9,7 @@ import {
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, MatchOperative, MatchState, RosterOperative, Roster } from '../../core/types.ts';
 import { loadTeam, updateRoster } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { figureWords } from '../../rulesets/words.ts';
 import { notReady } from '../../rulesets/loadout.ts';
 import { newGame, type Pair } from '../../rulesets/start.ts';
 import { kt18BrokenCheck, kt18PlayOn, kt18ResolveInjury, kt18Rounds } from '../../rulesets/kt18/index.ts';
@@ -85,7 +86,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
       <TitleBar icon="dice">Play</TitleBar>
       <div className="container">
         <h2 className="pt-2">New Game</h2>
-        {!rosters.length && <p><a href={routeHref({ edition, page: 'rosters' })}>Build a roster</a> first to see its operatives here. You can also keep score without one.</p>}
+        {!rosters.length && <p><a href={routeHref({ edition, page: 'rosters' })}>Build a roster</a> first to see its {figureWords(edition).ops} here. You can also keep score without one.</p>}
         <div className="row">
           <div className="col-12 col-md-6">
             <TextInput className="pb-2" label="Your Name" value={names[0]} onChange={(v) => setNames([v, names[1]])} />
@@ -93,7 +94,7 @@ function GameSetup({ edition, rosterId }: { edition: Edition; rosterId?: string 
           </div>
           <div className="col-12 col-md-6">
             <TextInput className="pb-2" label="Opponent's Name" value={names[1]} onChange={(v) => setNames([names[0], v])} />
-            <Select className="pb-2" label="Opponent's Roster" value={b} onChange={setB} options={[{ value: '', label: '(not tracked)' }, ...list]} />
+            <Select className="pb-2" label="Opponent's Roster" value={b} onChange={setB} options={[{ value: '', label: 'not on this phone' }, ...list]} />
           </div>
         </div>
         {chosen.map((r) => (

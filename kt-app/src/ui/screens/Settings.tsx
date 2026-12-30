@@ -8,6 +8,7 @@ import { TEXT_SIZES } from '../../core/textSize.ts';
 import { EDITION_LABEL, type DataPack, type Edition } from '../../core/types.ts';
 import { importPackFile, restoreBackup, syncBundledPacks } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
+import { figureWords } from '../../rulesets/words.ts';
 import { HOSTED, ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { pageHref } from '../../store/links.ts';
@@ -180,7 +181,7 @@ function PicturesForOffline({ edition, packs }: { edition: Edition; packs: DataP
       <h2 className="line-top-light pt-2" id="pictures">Pictures for Offline</h2>
       <div className="m-2 kt-pictures">
         <p className="kt-prose">
-          The Factions pictures and those of your own teams are saved by themselves. Here you save the rest, for when there is no connection.
+          The Factions pictures and those of your own teams are saved automatically. Here you save the rest, for when there is no connection.
         </p>
         {able === false ? <p>Pictures can't be saved in this browser.</p> : (
           <>
@@ -263,7 +264,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
             return (
               <p key={p.id}>
                 <span className="h5 cinzel">{EDITION_LABEL[p.edition]}</span><br />
-                {p.teams.length} kill team{p.teams.length === 1 ? '' : 's'} and {ops} operatives. {review > 0 && <Badge tone="warn">{review} to check vs cards</Badge>}<br />
+                {p.teams.length} kill team{p.teams.length === 1 ? '' : 's'} and {ops} {figureWords(p.edition).ops}. {review > 0 && <Badge tone="warn">{review} to check vs cards</Badge>}<br />
                 <span className="small greytext">{p.title} · <SourceLink source={p.source} /> · {p.source.importedAt.slice(0, 10)}</span>
                 {!HOSTED && p.source.kind !== 'sample' && (
                   <>

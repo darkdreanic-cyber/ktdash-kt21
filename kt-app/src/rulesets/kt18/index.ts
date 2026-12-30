@@ -1,7 +1,7 @@
 import type { EquipmentItem, Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster } from '../../core/types.ts';
 import { advancePhase, log, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
-import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
+import { displaySettings, switchOptions, settingsFrom, upTo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { startingWeaponIds } from '../../core/roster.ts';
 import { KT18_SPECIALISTS, kt18Fill } from './fill.ts';
@@ -21,7 +21,7 @@ const PHASES = ['Initiative', 'Movement', 'Psychic', 'Shooting', 'Fight', 'Moral
 const VP_KEYS = ['mission', 'bonus'];
 
 const SETTINGS: AnySetting[] = [
-  ...DISPLAY_SETTINGS,
+  ...displaySettings('model', 'Model'),
   {
     key: 'pointsLimit', group: 'game', title: 'Points Limit', initial: 100, options: KT18_POINTS_PRESETS,
     about: 'What a new roster starts with. Each roster can still have its own.',
@@ -40,7 +40,7 @@ const SETTINGS: AnySetting[] = [
     about: 'Command Points both players start a game with. The rules start at 0, before the first battle round adds some.',
   },
   {
-    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: yesNo('Yes', 'No'),
+    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: switchOptions(),
     about: 'Adds 1 CP every battle round, and 1 more while your Leader is in action and not shaken.',
   },
 ];
@@ -128,6 +128,8 @@ export const kt18: RulesetAdapter<Kt18Team> = {
   edition: 'kt18',
   label: 'Kill Team 2018',
   short: 'KT18',
+  rosterIs: 'A roster here is your saved kill team. (In the book, a command roster is the larger pool you pick a kill team from.)',
+  figure: 'model',
   turnLabel: 'Battle round',
   maxTurns: KT18_VARIABLE,
   phases: PHASES,

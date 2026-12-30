@@ -317,7 +317,7 @@ async function fillApp(page, at, edition) {
   const now = (data) => row(data, 'rosters', rosterId);
   let gear;
   if (edition === 'kt18') {
-    await tap(page, 'Change Operatives', button('/^Change Operatives$/'));
+    await tap(page, 'Change Models', button('/^Change (Operatives|Models)$/'));
     await tap(page, `Add ${CARRIER}`, button(`/^Add ${CARRIER}$/`, BOX));
     await tap(page, 'Done', button('/^Done$/', BOX));
     await tap(page, `Edit ${CARRIER}`, labelled(`Edit ${CARRIER}`));

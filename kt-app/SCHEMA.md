@@ -111,7 +111,7 @@ The texts of tags that were renamed or split are still read, in schemes of any v
 
 ## Rules engines (`src/rulesets/<edition>/`)
 
-`RulesetAdapter` (see `src/rulesets/types.ts`): stat columns, roster `costs`/`validate`, match
+`RulesetAdapter` (see `src/rulesets/types.ts`): `rosterIs` (what a roster is) and `figure` (its word for one: operative or model; the forms are in `src/rulesets/words.ts`), stat columns, roster `costs`/`validate`, match
 `startMatch`/`nextPhase`/`applyDamage`/`statusBadges`/`totalVp`, and `rules` (the Rules page, see below).
 All functions are pure; `src/store/matchStore.ts` wraps them with undo/redo and persistence.
 
