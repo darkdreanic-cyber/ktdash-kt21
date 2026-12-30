@@ -2683,6 +2683,7 @@ button.kt-score-open {
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		min-height: min(calc(2.6875rem + 2.25vw), max(72px, 4.5rem)); /* As high as the bar at the top (css/offline.css has the sum), or a strip of it shows under the band */
 	}
 	.kt-game-top {
 		display: contents !important; /* .d-flex stays for paper */
