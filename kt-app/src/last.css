@@ -21,7 +21,7 @@
 	/* Small things */
 	.nav-tabs .nav-link:active, button.kt-chip:active:not(:disabled), .rtoc-link:active, .kt-editions a:active,
 	.navbar-dark .navbar-toggler:active, button.kt-icon:active:not(:disabled), button.kt-tap:not(.text-decoration-underline):active:not(:disabled),
-	button.rpop-close:active {
+	button.rpop-close:active, .orange button.kt-undo:active:not(:disabled) {
 		background: #eee;
 		color: var(--blacktext);
 		transition: none;
@@ -106,6 +106,13 @@
 	/* The words change in one step, when the orange is under them */
 	.kt-halves.kt-glides > .btn {
 		transition: color 0s .07s, font-weight 0s .07s, background-color .15s ease-out;
+	}
+	/* The arrow of the Score turns while it slides (Score in ui/screens/Dashboard.tsx has the times) */
+	button.kt-score-open .fas {
+		transition: transform .16s var(--kt-glide);
+	}
+	button.kt-score-open[aria-expanded="true"] .fas {
+		transition-duration: .24s;
 	}
 	.kt-halves.kt-glides > .btn img {
 		transition: filter 0s .07s;
