@@ -163,12 +163,11 @@ function rulesOf(name: string): { selectors: string[]; body: string }[] {
   });
 }
 
-test('cards: card.css forces nothing but three things, and no other style sheet reaches into a card but by the rules named here', () => {
+test('cards: card.css forces nothing but two things, and no other style sheet reaches into a card but by the rules named here', () => {
   // A part that has one name needs no !important. Before one joins this list: is there an old class on the part that can go?
   const forced = [
     '.opcard: border-color', // over .card in css/styles.css, which is !important itself
     '.opcard: border-top', // the same
-    '.opcard .kt-status: padding', // over .pt-1, which stays for the card of an operative whose type is not in the data
   ];
   const found = rulesOf('card.css').flatMap(({ selectors, body }) => [...body.matchAll(/([\w-]+)\s*:[^;]*!important/g)].map((m) => `${selectors.join(', ')}: ${m[1]}`));
   assert.deepEqual(found, forced);
@@ -200,9 +199,32 @@ test('a game hands the head of a card its colour, its mark, its tick and its ord
     assert.deepEqual(marks.map((e) => e.attrs.title), mark ? [mark] : [], `${what}: the mark`);
     assert.equal(marks.some((e) => has(e, 'greytext')), tone === 'greytext', `${what}: the colour of the mark`);
     assert.equal(all(root, (e) => e.attrs.type === 'checkbox').length, orders ? 1 : 0, `${what}: the tick`);
-    assert.deepEqual(all(root, (e) => e.tag === 'button' && /^(Engage|Conceal)$/.test(words(e).trim())).map((e) => `${words(e).trim()} ${e.attrs['aria-pressed']}`), orders ? ['Engage true', 'Conceal false'] : [], `${what}: the orders`);
+    // A half of the switch holds its word twice (`Chosen` in ui.tsx): the last one is read out
+    const word = (e: El) => words(all(e, (x) => x.tag === 'span' && !x.kids.some((k) => typeof k !== 'string')).at(-1) ?? '');
+    assert.deepEqual(all(root, (e) => e.tag === 'button' && /^(Engage|Conceal)$/.test(word(e))).map((e) => `${word(e)} ${e.attrs['aria-pressed']}`), orders ? ['Engage true', 'Conceal false'] : [], `${what}: the orders`);
     assert.equal(all(root, (e) => has(e, 'kt-ch')).length, known ? 1 : 0, `${what}: the head`);
   }
+});
+
+test('a Kill Team 2018 game: the card has the look of a game, its own states, and at 0 Wounds the two results of the injury roll', () => {
+  const kt18 = JSON.parse(read('../../data/kt18-battlescribe.json')) as DataPack;
+  const team = kt18.teams.find((t) => t.operatives.some((o) => Number((o as AnyOperative & { stats: { W: number } }).stats.W) > 1))!;
+  const type = team.operatives.find((o) => Number((o as AnyOperative & { stats: { W: number } }).stats.W) > 1) as AnyOperative;
+  const drawn = (changed: Partial<MatchOperative>) => {
+    const op: MatchOperative = { uid: 'a', side: 0, typeId: type.id, name: type.name, maxWounds: 3, wounds: 3, incapacitated: false, activated: false, ...changed };
+    return parse(draw(TrackedOp, { index: 0, match: { ...newMatch('kt18', 't', ['Movement']), operatives: [op] }, op, taken: { weaponIds: [], equipmentIds: [] }, team, pack: kt18, folded: false, onFold: () => {} }));
+  };
+  const buttons = (root: El) => all(all(root, (e) => has(e, 'kt-status'))[0], isTag('button')).map(words);
+  const whole = drawn({});
+  assert.equal(all(whole, (e) => e.tag === 'article' && has(e, 'kt-playing')).length, 1);
+  assert.deepEqual(buttons(whole), ['−2', '−3', '−4', 'Shaken', 'Readied']);
+  assert.deepEqual(all(whole, isTag('label')).map(words), ['Acted']);
+  assert.equal(all(whole, (e) => e.attrs.role === 'group').length, 0, 'no orders in Kill Team 2018');
+  assert.equal(all(whole, (e) => has(e, 'kt-tally-most')).length, 0, 'the Wounds stand alone');
+  assert.deepEqual(buttons(drawn({ wounds: 0 })), ['−2', '−3', '−4', 'Shaken', 'Readied', 'Flesh Wound', 'Out of Action']);
+  assert.deepEqual(buttons(drawn({ wounds: 0, incapacitated: true })), []);
+  // Outside a game the card does not know this look
+  assert.ok(!draw(OpCard, { edition: 'kt18', op: type, team, pack: kt18, selectedWeapons: [], selectedOptions: [] }).includes('kt-playing'));
 });
 
 // ---------- All three editions: the lines of the weapons, and what opens a rule ----------

@@ -218,7 +218,7 @@ function useBand(title: string) {
 
 type TrackerTab = 'ops' | 'ploys' | 'equipment' | 'tacops' | 'notes';
 
-function Tracker({ match }: { match: MatchState }) {
+export function Tracker({ match }: { match: MatchState }) {
   const { apply, undo, redo, past, future, close, unsaved, retry } = useMatch();
   const sides = useSides(match);
   const rs = ruleset(match.edition);
@@ -461,7 +461,7 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
   );
 }
 
-function Ploys({ match, side, team }: { match: MatchState; side: Side; team: AnyKillTeam }) {
+export function Ploys({ match, side, team }: { match: MatchState; side: Side; team: AnyKillTeam }) {
   const apply = useMatch((x) => x.apply);
   const s = match.sides[side];
   const [taps] = useState(quickTaps);
@@ -473,12 +473,18 @@ function Ploys({ match, side, team }: { match: MatchState; side: Side; team: Any
         return (
           <RuleEntry
             key={p.id} name={p.name} text={p.text}
-            right={<Button small className="my-1 text-nowrap" disabled={used || !!barred || s.cp < p.cp} onClick={(e) => { if (taps.counts(`${side} ${p.id}`, e)) apply((m) => spendPloy(m, side, p)); }}>{used ? 'Used' : barred ?? `Use (${p.cp} CP)`}</Button>}
+            right={<Button small className="my-1 text-nowrap kt-use" disabled={used || !!barred || s.cp < p.cp} onClick={(e) => { if (taps.counts(`${side} ${p.id}`, e)) apply((m) => spendPloy(m, side, p)); }}>{used ? 'Used' : barred ?? `Use (${p.cp} CP)`}</Button>}
           />
         );
       }}
     </PloyColumns>
   );
+}
+
+/** The order of an operative in Kill Team 2024, and its change. */
+function OrderSwitch({ op, onOrder }: { op: MatchOperative; onOrder: (order: 'engage' | 'conceal') => void }) {
+  const half = (value: 'engage' | 'conceal', label: string) => ({ value, label, picture: <img style={{ height: '1.375rem' }} alt="" src={`${ROOT}img/icons/${label}White.png`} /> });
+  return <Halves label={`${op.name}: order`} value={op.order} onChange={onOrder} options={[half('engage', 'Engage'), half('conceal', 'Conceal')]} />;
 }
 
 export function TrackedOp(props: { index: number; match: MatchState; op: MatchOperative; taken: Pick<MatchOperative, 'weaponIds' | 'equipmentIds'> & Pick<RosterOperative, 'specialism'>; team?: AnyKillTeam; pack?: DataPack; folded: boolean; onFold: () => void }) {
@@ -504,69 +510,56 @@ export function TrackedOp(props: { index: number; match: MatchState; op: MatchOp
         />
         {edition === 'kt18' ? 'Acted' : 'Activated'}
       </label>
-      {op.order && (
-        <div className="btn-group" role="group" aria-label={`${op.name}: order`}>
-          {(['engage', 'conceal'] as const).map((x) => (
-            <button key={x} type="button" aria-pressed={op.order === x} className={cx('btn btn-sm', op.order === x ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => setOrder(m, op.uid, x))}>
-              <img style={{ height: '1.1em' }} alt="" src={`${ROOT}img/icons/${x === 'engage' ? 'Engage' : 'Conceal'}White.png`} /> {x === 'engage' ? 'Engage' : 'Conceal'}
-            </button>
-          ))}
-        </div>
-      )}
+      {op.order && <OrderSwitch op={op} onOrder={(x) => apply((m) => setOrder(m, op.uid, x))} />}
     </>
   );
   const wounds = (
     <span className="d-flex justify-content-between align-items-center kt-tally" style={{ touchAction: 'manipulation' }}>
-      <button type="button" className="kt-plain kt-tap small" aria-label={`${op.name}: 1 damage`} disabled={op.wounds <= 0} onClick={(e) => damage(1, e)}><Icon name="far minus-square" /></button>
-      <span>{op.wounds}{edition !== 'kt18' && <span className="h6 kt-tally-most">/{op.maxWounds}</span>}</span>
-      <button type="button" className="kt-plain kt-tap small" aria-label={`${op.name}: heal 1`} disabled={op.wounds >= op.maxWounds} onClick={(e) => damage(-1, e)}><Icon name="far plus-square" /></button>
+      <button type="button" className="kt-plain kt-tap" aria-label={`${op.name}: 1 damage`} disabled={op.wounds <= 0} onClick={(e) => damage(1, e)}><Icon name="minus" /></button>
+      <span><Pulse value={op.wounds} />{edition !== 'kt18' && <span className="h6 kt-tally-most">/{op.maxWounds}</span>}</span>
+      <button type="button" className="kt-plain kt-tap" aria-label={`${op.name}: heal 1`} disabled={op.wounds >= op.maxWounds} onClick={(e) => damage(-1, e)}><Icon name="plus" /></button>
     </span>
   );
   const toggle = (flag: OperativeFlag, label: string) => (
-    <button type="button" aria-pressed={!!op[flag]} className={cx('btn btn-sm', op[flag] ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => toggleFlag(m, op.uid, flag))}>{label}</button>
+    <button type="button" aria-pressed={!!op[flag]} className={cx('btn', op[flag] ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => toggleFlag(m, op.uid, flag))}>{label}</button>
   );
   const status = (
-    <div className="d-flex flex-wrap align-items-center gap-1 pt-1 kt-status">
+    <div className="kt-status">
       {op.maxWounds > 1 && !down && (
-        <>
+        <div className="d-flex flex-wrap align-items-center gap-2 kt-deal" style={{ touchAction: 'manipulation' }}>
           <span className="h6 cinzel m-0">{edition === 'kt18' && `Wounds ${op.wounds}/${op.maxWounds} · `}Damage</span>
-          {[2, 3, 4].map((d) => <button key={d} type="button" className="btn btn-sm btn-secondary" aria-label={`${op.name}: ${d} damage`} onClick={(e) => damage(d, e)}>-{d}</button>)}
-        </>
+          <div className="d-flex gap-2 ms-auto">{[2, 3, 4].map((d) => <button key={d} type="button" className="btn btn-secondary" aria-label={`${op.name}: ${d} damage`} onClick={(e) => damage(d, e)}>−{d}</button>)}</div>
+        </div>
       )}
-      {edition === 'kt24' && op.activated && !down && toggle('counteracted', op.counteracted ? 'Counteracted' : 'Counteract')}
-      {edition === 'kt18' && !down && (
-        <>
-          {toggle('shaken', 'Shaken')}
-          {toggle('readied', 'Readied')}
-          {op.wounds === 0 && (
-            <>
-              <Button small onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'flesh'))}>Flesh Wound</Button>
-              <Button small kind="danger" onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'ooa'))}>Out of Action</Button>
-            </>
-          )}
-        </>
+      {edition === 'kt24' && op.activated && !down && <div className="d-flex kt-even">{toggle('counteracted', op.counteracted ? 'Counteracted' : 'Counteract')}</div>}
+      {edition === 'kt18' && !down && <div className="d-flex gap-2 kt-even">{toggle('shaken', 'Shaken')}{toggle('readied', 'Readied')}</div>}
+      {!!badges.length && <div>{badges.map((b) => <Badge key={b} tone={/Injur|Out|Incap|Shaken/.test(b) ? 'bad' : 'warn'}>{b}</Badge>)}</div>}
+      {edition === 'kt18' && !down && op.wounds === 0 && (
+        <div className="d-flex gap-2 kt-even">
+          <Button onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'flesh'))}>Flesh Wound</Button>
+          <Button kind="danger" onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'ooa'))}>Out of Action</Button>
+        </div>
       )}
-      {badges.map((b) => <Badge key={b} tone={/Injur|Out|Incap|Shaken/.test(b) ? 'bad' : 'warn'}>{b}</Badge>)}
     </div>
   );
   if (!type) {
     return (
       // Its type is not in the data: a plain card, without the look and the head of the others
-      <article className="card darkcard h-100 p-1">
+      <article className="card darkcard h-100 p-1 kt-untyped">
         <div className="d-flex align-items-start gap-2">
           <h2 className={cx('m-0 flex-grow-1 text-break', down ? 'greytext' : !op.activated && 'orangetext')}>
             <button type="button" className="kt-plain" aria-expanded={!folded} onClick={props.onFold}><span className="h6"><Icon name={folded ? 'chevron-right' : 'chevron-down'} /></span> <OpName name={title} /></button>
           </h2>
           {mark && <span className={cx('h2 m-0', down && 'greytext')} title={mark.title}><Icon name={mark.icon} /></span>}
         </div>
-        {orders && <div className="d-flex justify-content-between align-items-center gap-2 pt-1 kt-orders">{orders}</div>}
-        {!folded && <><div className="h3 cinzel m-0" style={{ maxWidth: 160 }}>{wounds}</div>{status}</>}
+        {orders && <div className="d-flex justify-content-between align-items-center gap-2 kt-orders">{orders}</div>}
+        {!folded && <><div className="h3 cinzel m-0 kt-hits" style={{ maxWidth: '12rem' }}>{wounds}</div>{status}</>}
       </article>
     );
   }
   return (
     <OpCard
-      edition={edition} op={type} team={team!} pack={pack} framed collapsed={folded} wounds={wounds} status={status}
+      edition={edition} op={type} team={team!} pack={pack} game framed collapsed={folded} wounds={wounds} status={status}
       head={{ name: title, tone: down ? 'down' : op.activated ? undefined : 'ready', fold: { folded, onFold: props.onFold }, mark, orders }}
       injured={belowHalfWounds(op.wounds, op.maxWounds)}
       selectedWeapons={props.taken.weaponIds} selectedOptions={props.taken.equipmentIds}

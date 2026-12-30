@@ -2521,6 +2521,10 @@ button.kt-score-open {
 		font-size: var(--type-figure);
 		text-align: center;
 	}
+	/* Two quick taps are two taps, and never make an iPhone zoom. Plus, minus and the damage have it in their markup */
+	.kt-game .kt-undo, .btn.kt-use {
+		touch-action: manipulation;
+	}
 	.kt-game .kt-icon {
 		width: 44px;
 		height: 44px;
@@ -2601,6 +2605,10 @@ button.kt-score-open {
 	.kt-phase > .h5 {
 		font-size: var(--type-section);
 	}
+	.kt-phase > .btn {
+		min-width: 44px;
+		min-height: max(44px, 2.75rem);
+	}
 	.kt-phase > .kt-words, .kt-initiative > .kt-words {
 		margin-left: 4px !important; /* Of its ground, which reaches 4px past the words (.m-0) */
 	}
@@ -2667,6 +2675,65 @@ button.kt-score-open {
 	}
 	.kt-archetype {
 		padding: 8px 12px !important; /* .p-1 stays for paper */
+	}
+
+	/* An operative whose type is not in the data has a plain card, with the places to tap of the others (.kt-playing in card.css) */
+	.kt-untyped .kt-orders, .kt-untyped .kt-hits ~ div {
+		padding: 8px 4px;
+	}
+	.kt-untyped .kt-orders {
+		flex-wrap: wrap;
+	}
+	.kt-untyped .kt-orders > label {
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-untyped .kt-orders > label:not(:only-child) {
+		flex: 1 1 auto;
+	}
+	.kt-untyped .kt-orders > .kt-halves {
+		flex: 999 1 auto;
+	}
+	.kt-untyped .kt-halves > .btn {
+		padding-right: 8px;
+		padding-left: 8px;
+		overflow-wrap: normal;
+	}
+	.kt-untyped > :first-child + .kt-hits { /* Out of action: no row of orders between */
+		padding-top: 8px;
+	}
+	.kt-untyped h2 > button {
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-untyped .kt-hits button {
+		width: 44px;
+		height: 44px;
+		border: 1px solid #8a8a8c;
+		border-radius: 4px;
+		font-size: var(--type-entry);
+		text-align: center;
+	}
+	.kt-untyped .kt-tap::after {
+		content: none;
+	}
+	.kt-untyped .kt-hits ~ div {
+		display: grid;
+		gap: 8px;
+	}
+	.kt-untyped .kt-hits ~ div:empty {
+		display: none;
+	}
+	.kt-untyped .kt-hits ~ div .btn {
+		min-width: max(44px, 2.75rem);
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-untyped .kt-hits ~ div .kt-deal .btn {
+		min-width: 3.625rem;
+		padding: 0 4px;
+		font-family: Anton, sans-serif;
+		font-size: 1.25rem;
+	}
+	.kt-untyped .kt-even > .btn {
+		flex: 1 1 0;
 	}
 }
 @media screen and (max-width: 767.98px) {
