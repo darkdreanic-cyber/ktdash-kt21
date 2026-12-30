@@ -29,7 +29,7 @@ const SETTINGS: AnySetting[] = [
   {
     key: 'rounds', group: 'game', title: 'Battle Length', initial: KT18_VARIABLE,
     options: [{ value: 4, label: '4 battle rounds' }, { value: 5, label: '5 battle rounds' }, { value: KT18_VARIABLE, label: 'Variable, 4 to 6' }],
-    about: 'As your mission says. With a variable length, the Dashboard reminds you to roll after rounds 4 and 5.',
+    about: 'As your mission says. With a variable length, the game screen reminds you to roll after rounds 4 and 5.',
   },
   {
     key: 'startVp', group: 'dashboard', title: 'Starting VP', initial: 0, options: upTo(6),

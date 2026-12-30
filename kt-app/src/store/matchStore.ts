@@ -62,7 +62,7 @@ const GAME_FIELDS = ['schemaVersion', 'title', 'createdAt', 'updatedAt', 'turn',
 /**
  * In place of a stored game that the check refuses: damaged, or saved by a newer version of the app. It has the id of the game and
  * nothing to show: whatever else is read from it throws the reason. So the tracker cannot draw it, and the page shows "This Page
- * Can't Be Shown" with its ways out (ErrorBoundary.tsx), not "Loading Dashboard..." for ever. The stored record is not touched.
+ * Can't Be Shown" with its ways out (ErrorBoundary.tsx), not "Loading…" for ever. The stored record is not touched.
  * `edition` is not among the fields that throw: the menu (Nav in App.tsx) reads it on every other page, outside the page's error
  * boundary, and an error there would blank the whole app. It reads as undefined, so the menu does not link to this game.
  * A makeshift until the Dashboard asks for the reason itself (F2 of the Kill Team 2021 move).

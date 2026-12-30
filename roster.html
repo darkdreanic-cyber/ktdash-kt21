@@ -69,7 +69,7 @@
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader active" aria-current="true" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -1144,7 +1144,7 @@
 							<li><a class="pointer dropdown-item p-1" ng-click="initEditRoster(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Name and Notes"></i> Edit Name and Notes</a></li>
 							<li ng-if="myRoster.edition == 'kt21' && settings['shownarrative'] == 'y'"><a class="pointer dropdown-item p-1" ng-click="initEditRosterNarr(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Narrative Info"></i> Narrative Info</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="specops.toggleNarrative();"><i class="fas fa-medal fa-fw"></i> {{ settings['shownarrative'] == 'y' ? 'Hide' : 'Show' }} Spec Ops</a></li>
-							<li><a class="pointer dropdown-item p-1" ng-click="deploy(myRoster);"><i class="fas fa-exclamation fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Deploy"></i> Deploy</a></li>
+							<li><a class="pointer dropdown-item p-1" ng-click="deploy(myRoster);"><i class="fas fa-exclamation fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Play with this roster"></i> Play with this roster</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="initUploadRosterPortrait(myRoster)" data-bs-toggle="tooltip" data-bs-placement="top" title="Change Portrait"><i class="fas fa-camera fa-fw"></i> Edit Roster Portrait</a></li>
 							<li><a class="pointer dropdown-item p-1 navloader" href="gallery.html?rid={{ myRoster.rosterid }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Photo Gallery"><i class="fas fa-images fa-fw"></i> Photo Gallery</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="showpopup(myRoster.rostername, getRosterTextDescription(myRoster));"><i class="fas fa-file-alt fa-fw"></i> Get Text Description</a></li>
@@ -1239,7 +1239,7 @@
 				<p class="m-1 noprint" ng-if="myRoster.operatives.length" ng-class="{invisible: !fill.complete(myRoster)}">This is a complete team, ready to play.</p>
 				<button type="button" class="btn btn-primary m-1 noprint" ng-click="fill.open();"><i class="fas fa-users fa-fw"></i> {{ myRoster.operatives.length ? 'Change Operatives' : 'Choose Operatives' }}</button>
 				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="fill.rest(myRoster).length" ng-click="fill.run(myRoster);"><i class="fas fa-magic fa-fw"></i> {{ myRoster.operatives.length ? 'Fill the Rest (' + fill.rest(myRoster).length + ')' : 'Fill My Team' }}</button>
-				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="myRoster.operatives.length" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Deploy</button>
+				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="myRoster.operatives.length" title="Play with this roster" aria-label="Play with this roster" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Play</button>
 			</div>
 
 			<!-- Show this roster's operatives -->

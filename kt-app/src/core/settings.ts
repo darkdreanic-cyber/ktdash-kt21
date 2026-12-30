@@ -73,6 +73,6 @@ export const DISPLAY_SETTINGS: AnySetting[] = [
   },
   {
     key: 'numbers', group: 'display', title: 'Operative Numbers', initial: false,
-    about: 'Numbers the operatives in the roster and on the Dashboard, to tell the same ones apart.', options: yesNo('Show', 'Hide', ['list-ol', 'bars']),
+    about: 'Numbers the operatives in the roster and in a game, to tell the same ones apart.', options: yesNo('Show', 'Hide', ['list-ol', 'bars']),
   },
 ];
