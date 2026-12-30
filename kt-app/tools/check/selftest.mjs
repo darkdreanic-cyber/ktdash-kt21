@@ -23,7 +23,7 @@ import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, re
 import { PAGE_PROCESSES } from './lanes.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumber, sameBar } from './pages.mjs';
-import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing } from './phone.mjs';
+import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing, withSaved } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, stopPort, sweep } from './stop.mjs';
@@ -819,6 +819,7 @@ async function plainTools(folder, at) {
     const EDITIONS = ['kt21', 'kt18', 'kt24'];
     const made = { kt21: { of: 'kt21' }, kt18: { of: 'kt18' }, kt24: { of: 'kt24' } };
     const good = async (page, at, own, edition) => { assert.deepEqual([page, at, own], ['page', 'at', { of: edition }]); return { before: 'a', tapped: 'b', back: 'a', consoleErrors: [`said in ${edition}`] }; };
+    const clean = () => ({ errors: [], differences: [], byLooking: [], bySaving: [], words: [], consoleErrors: [], workerErrors: [], outside: [], saved: [] });
     const run2 = (acts) => saveAll('page', 'at', made, { ...Object.fromEntries(EDITIONS.map((e) => [e, good])), ...acts });
     assert.deepEqual(await run2({}), { saved: EDITIONS, errors: [], consoleErrors: EDITIONS.map((e) => `said in ${e}`) });
     const bad = {
@@ -828,8 +829,13 @@ async function plainTools(folder, at) {
     for (const e of EDITIONS) for (const [what, act] of Object.entries(bad)) {
       const r = await run2({ [e]: act });
       assert.deepEqual([r.saved, r.errors.length, r.errors[0].includes({ kt21: '2021', kt18: '2018', kt24: '2024' }[e])], [EDITIONS.filter((x) => x !== e), 1, true], `${e}, ${what}: ${r.errors}`);
-      assert.equal(phoneExit({ errors: r.errors, differences: [], byLooking: [], bySaving: [], words: [] }), 2);
+      // From the answer of saving to the exit code, through the function the whole run uses
+      const whole = withSaved(clean(), r);
+      assert.deepEqual([phoneExit(whole), whole.saved, whole.errors], [2, r.saved, r.errors], `${e}, ${what}`);
     }
+    const [fine, before] = [withSaved({ ...clean(), consoleErrors: [] }, { ...await run2({}), consoleErrors: [] }), withSaved({ ...clean(), errors: ['found before'] }, await run2({}))];
+    assert.deepEqual([phoneExit(fine), fine.saved, phoneExit(before), before.errors, before.consoleErrors], [0, EDITIONS, 2, ['found before'], EDITIONS.map((e) => `said in ${e}`)]);
+    assert.equal(phoneExit(withSaved(clean(), await run2({}))), 1, 'an error in the console while saving');
   });
 
   await check('phone.mjs --ignore takes the path of one data pack: a roster, a game and an edited card are refused', async () => {
@@ -965,7 +971,7 @@ async function guard(folder) {
     const quick = { every: 0.05, giveUp: 0.4 };
     // Lets go at once when it is let through against expectation, so that the next checks can still start
     const enter = async (limits, measure) => { await (await waitForRoom(limits, measure, gate)).release(); };
-    const room = await waitForRoom({ every: 0.05 }, scene({ browsers: 121, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 120, memory: 75 }), gate);
+    const room = await waitForRoom({ every: 0.05, giveUp: 5 }, scene({ browsers: 121, memory: 10 }, { browsers: 2, memory: 75.1 }, { browsers: 120, memory: 75 }), gate);
     try {
       assert.deepEqual([room.looks, seen.length], [3, 3]);
       // Until this start says it is done, no other gets past
@@ -1004,7 +1010,7 @@ async function guard(folder) {
     const counted = 'Edge processes: 30 of this scratch folder, 100 of others.';
     assert(said.endsWith(`see what is running. ${counted}`), said);
     assert.match(lines[0], new RegExp(`^Waiting 0\\.05 seconds: 130 Edge processes are running \\(the limit is 120\\)\\. ${counted.replace('.', '\\.')}$`));
-    const room = await waitForRoom({ processes: 130 }, look, gate, folder);
+    const room = await waitForRoom({ processes: 130, giveUp: 5 }, look, gate, folder);
     await room.release();
     assert.deepEqual([room.own, room.others], [30, 100]);
     // Left out without a folder, and with a look that holds no processes
@@ -1654,6 +1660,30 @@ async function driver(folder, at) {
       assert.equal(await page.until("window.sure === undefined ? '' : String(sure)"), 'true');
       assert.deepEqual(page.dialogs, ['Sure?']);
     });
+    await check('edge.mjs: to wait for an element that React drew is an error at once, which says what to write', async () => {
+      const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
+      await p.open(`${server.address}index.html`);
+      // React hangs a thing of its own on every element, which leads back to the element: the browser cannot hand that over. One without it comes true, as ever
+      assert.deepEqual(await p.until("document.querySelector('#go')"), {});
+      await p.evaluate("(() => { const e = document.querySelector('#words'); e.__reactFiber = { stateNode: e }; })()");
+      const start = performance.now();
+      await refuses(() => p.until("document.querySelector('#words')"), /^Cannot wait for document\.querySelector\('#words'\): it gives an element, not true or false: put !! before it/);
+      assert(performance.now() - start < 2000, `it took ${performance.now() - start} ms`);
+      assert.equal(await p.until("!!document.querySelector('#words')"), true);
+      // One that is not there yet is waited for all the same
+      await refuses(() => p.until("document.querySelector('#never')", { timeout: 300 }), /^Never came true: /);
+      await browser.closeContext(p.context);
+    });
+    await check('no-worker.js: a page that asks whether there is an offline worker is told no, before its own first script, and does not break', async () => {
+      // As the site asks in js/offline-boot.js and in the app
+      writeFileSync(`${site}/asks.html`, `${PLAIN}<p id="said"></p><script>said.textContent = 'serviceWorker' in navigator ? (navigator.serviceWorker.addEventListener('message', () => {}), 'there') : 'gone'</script>`);
+      const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
+      const asks = async () => { await p.open(`${server.address}asks.html`); return [await p.evaluate('said.textContent'), p.errors]; };
+      assert.deepEqual(await asks(), ['there', []]);
+      await p.before(readFileSync(`${HERE}/no-worker.js`, 'utf8'));
+      assert.deepEqual(await asks(), ['gone', []]);
+      await browser.closeContext(p.context);
+    });
     await check('edge.mjs: a click hits the row asked for and gives its words back, refuses what keeps moving, names a wrong hit, says when no click was seen, and leaves nothing behind', async () => {
       for (const [name, text] of [['late', LATE], ['moving', MOVING], ['swap', SWAP], ['off', DEAD]]) writeFileSync(`${site}/${name}.html`, text);
       const p = await browser.page({ context: await browser.newContext() });
@@ -2050,6 +2080,10 @@ async function targets(folder, at) {
   put('late-drifted', ...box(strip(['a', 'b', 'c'].map((c, i) => lateRows(many.map((h, n) => (i ? h : 60 + ((n * 13) % 7) * 10)), 'late', c))), two(195, 3000), { css: STRIP }));
   // One whose page scrolls the list 300 px on, once, each time it hears that it was scrolled
   put('box-nudged', ...box(lateRows(heights, 'plain'), "let own = false; const x = document.querySelector('#x'); x.addEventListener('scroll', () => { own = !own; if (own) x.scrollTop += 300; })"));
+  // The same, but it pushes the list sideways: the rows keep their height above the window, so only the place aside tells
+  put('box-aside', ...box(lateRows(heights, 'plain'), "let own = false; const x = document.querySelector('#x'); x.addEventListener('scroll', () => { own = !own; if (own) x.scrollLeft += x.scrollLeft < 200 ? 60 : -60; })", { css: '#x .plain { width: 800px }' }));
+  // One that scrolls its list on and puts a new row in the place of the first one: of a row that is gone nothing can be said, and where the list stood at its top it would seem to stand there still
+  put('box-renewed', ...box(`<div class="plain"><b style="height:60px">First</b></div>${lateRows(heights, 'plain')}`, "let own = false; const x = document.querySelector('#x'); x.addEventListener('scroll', () => { own = !own; if (!own) return; const first = x.querySelector('.plain'); first.replaceWith(first.cloneNode(true)); x.scrollTop += 300; })"));
   // One left at its end, whose rows become lower for good once it is scrolled: the row that stood first cannot stand there again
   put('box-shrinks', ...box(lateRows(many), "const x = document.querySelector('#x'); for (const ms of [0, 100, 200]) setTimeout(() => { x.scrollTop = 1e6; }, ms); setTimeout(() => { x.addEventListener('scroll', () => { for (const b of x.querySelectorAll('b')) b.style.height = '44px'; }); }, 300)"));
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
@@ -2157,6 +2191,12 @@ async function targets(folder, at) {
       assert(!readFileSync(`${r.folder}/a.json`, 'utf8').includes('For readers only'));
       assert.equal(r.totals.a['390x844'].textsNotVisible, 1);
     });
+    await check('targets.mjs counts how many controls and texts it measured, beside those it could not', async () => {
+      const t = (await measure('box')).totals.a['390x844'];
+      const sum = (o) => Object.values(o).reduce((n, v) => n + v, 0);
+      assert.deepEqual([t.controls, t.controlsMeasured, t.covered, sum(t.controlsNotMeasured)], [43, 40, 3, 0]);
+      assert.deepEqual([t.texts, t.textsMeasured, sum(t.textsNotMeasured)], [44, 40, 4]);
+    });
     await check('targets.mjs waits until a ground has faded to its last colour', async () => {
       const r = await measure('fade');
       const fade = JSON.parse(readFileSync(`${r.folder}/a.json`, 'utf8')).find((e) => e.words === 'Fades');
@@ -2231,6 +2271,9 @@ async function targets(folder, at) {
     });
     await check('targets.mjs: a list that the page scrolls on, once, each time it hears a scroll, is an error, and is not put back in silence', async () => {
       assert.match((await measure('box-nudged', { empty: true })).errors[0].error, /the page itself scrolled div#x while it was measured/);
+    });
+    for (const [what, page] of [['pushes sideways, the rows as high as before', 'box-aside'], ['scrolls on while it puts another row in the place of the first', 'box-renewed']]) await check(`targets.mjs: a list that the page ${what}, is an error too`, async () => {
+      assert.match((await measure(page, { empty: true })).errors[0].error, /the page itself scrolled div#x while it was measured/);
     });
     await check('targets.mjs: two columns whose rows have been drawn since, each with its own, cannot both be put back: an error, not another name', async () => {
       assert.match((await measure('late-drifted', { empty: true })).errors[0].error, /the list in div#x could not be put back as it was before it was scrolled/);
@@ -2327,6 +2370,11 @@ async function taps(folder, at) {
   const site = `${at}/taps`;
   mkdirSync(site, { recursive: true });
   const FOOT = '#foot { position: fixed; left: 0; right: 0; bottom: 0; height: 0; background: #444 } #foot.up { height: 60px }';
+  // Two columns side by side in a strip that scrolls sideways; `left` is how far it is left scrolled, so which of them is in view
+  const twoColumns = (left = 0) => ({
+    rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>',
+    built: `const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); } strip.scrollLeft = ${left};`,
+  });
   const PAGES = {
     still: { first: '0 of 1' },
     line: { tapped: "if (taps === 1) box.insertAdjacentHTML('afterbegin', '<div style=\"height:60px\">A line</div>')" },
@@ -2354,9 +2402,10 @@ async function taps(folder, at) {
     sideways: { css: `${FOOT} #foot.up { height: 80px } #box { overflow-x: auto } #list { height: 1797px }`, top: '<div id="foot"></div>', tapped: "if (scrollY > 200) foot.className = 'up'" },
     // Three rows stand still, the rest lie in a list of their own that scrolls
     two: { css: `${FOOT} #foot.up { height: 300px } #second { height: 500px; overflow-y: auto }`, top: '<div id="foot"></div>', built: "const second = document.createElement('div'); second.id = 'second'; second.append(...[...list.children].slice(3)); list.append(second);", tapped: "if (second.scrollTop > 100) foot.className = 'up'" },
-    // Two columns side by side in a strip that scrolls sideways, the second out of view. The foot comes up over the lowest row of the first, once the page is scrolled
-    columns: { rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>', built: "const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); }", tapped: "if (scrollY > 100 && plus.closest('#one')) foot.className = 'up'" },
-    'columns-still': { rows: 40, css: `${FOOT} #foot.up { height: 80px } #strip { display: flex; overflow-x: auto } #strip > div { flex: none; width: 100% }`, top: '<div id="foot"></div>', built: "const strip = document.createElement('div'); strip.id = 'strip'; list.append(strip); for (const [name, from] of [['one', 0], ['two', 20]]) { const column = document.createElement('div'); column.id = name; column.append(...[...list.querySelectorAll('.row')].filter((r, i) => (from ? r.parentElement === list : i < 20))); strip.append(column); }" },
+    // Two columns, the second out of view. The foot comes up over the lowest row of the first, once the page is scrolled. Then the other way round: the strip is left scrolled, and the foot belongs to the second
+    columns: { ...twoColumns(), tapped: "if (scrollY > 100 && plus.closest('#one')) foot.className = 'up'" },
+    'columns-second': { ...twoColumns(390), tapped: "if (scrollY > 100 && plus.closest('#two')) foot.className = 'up'" },
+    'columns-still': twoColumns(),
     // A list that begins at its foot: it is scrolled upwards from 0, so its top lies below 0
     reverse: { css: `${FOOT} #foot.up { height: 80px } #box { height: 844px; overflow-y: auto; display: flex; flex-direction: column-reverse }`, top: '<div id="foot"></div>', tapped: "if (box.scrollTop < -100) foot.className = 'up'" },
     // A list that goes back to its top whenever it is scrolled
@@ -2418,10 +2467,10 @@ async function taps(folder, at) {
       assert.deepEqual([tapsExit(r), r.errors, named(r)], [1, [], all(['middle', 'above', 'below'], 'lost', ['lowest'])]);
       return told;
     });
-    await check('taps.mjs stays with the column a visitor sees, though it looks at the rows of the next one: the foot over its lowest row is named', async () => {
-      const r = await run('columns', { places: ['middle', 'end'] });
+    for (const [what, page, words] of [['the next one', 'columns', /^Row 1\d /], ['the one before it, which stands where the strip begins', 'columns-second', /^Row 3\d /]]) await check(`taps.mjs stays with the column a visitor sees, though it looks at the rows of ${what}: the foot over its lowest row is named`, async () => {
+      const r = await run(page, { places: ['middle', 'end'] });
       assert.deepEqual([tapsExit(r), r.errors, [...new Set(named(r))]], [1, [], all(['middle', 'above', 'below'], 'lost', ['lowest'])]);
-      assert(r.notGood.every((e) => /^Row 1\d /.test(e.words)), r.notGood.map((e) => e.words).join('; '));
+      assert(r.notGood.every((e) => words.test(e.words)), r.notGood.map((e) => e.words).join('; '));
     });
     await check('taps.mjs: two columns side by side, nothing in the way, are good', async () => {
       const r = await run('columns-still', { places: ['middle', 'end'] });

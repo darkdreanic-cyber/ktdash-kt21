@@ -614,7 +614,7 @@ export class Page {
     return this.until('(async () => !(await navigator.serviceWorker?.getRegistrations() ?? []).some((r) => r.installing))()', { world: true, timeout: 60_000 });
   }
 
-  /** Waits until an expression is true in the page; an error when it does not become true. */
+  /** Waits until an expression is true in the page; an error when it does not become true, and at once when it gives an element that the browser cannot hand over, as none that React drew. */
   async until(expression, { timeout = 15_000, world = false } = {}) {
     const start = performance.now();
     for (let error; ;) {
@@ -623,6 +623,7 @@ export class Page {
         if (value) return value;
         error = undefined;
       } catch (e) { error = e; if (/closed or crashed|^Edge/.test(e.message)) throw e; }
+      if (/Object reference chain is too long/.test(error?.message)) throw new Error(`Cannot wait for ${expression}: it gives an element, not true or false: put !! before it, as in !!document.querySelector('p')`);
       if (performance.now() - start > timeout) throw new Error(`Never came true: ${expression}${error ? ` (${error.message})` : ''}`);
       await sleep(50);
     }

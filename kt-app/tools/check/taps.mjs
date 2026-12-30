@@ -17,12 +17,12 @@ import { parseArgs } from 'node:util';
 import { cli, say, sleep } from './common.mjs';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 
-export const SIZES = ['375x812', '390x844'];
+const SIZES = ['375x812', '390x844'];
 /** How far down the box is scrolled: a share of what can be scrolled. */
-export const PLACES = { top: 0, middle: 0.5, end: 1 };
+const PLACES = { top: 0, middle: 0.5, end: 1 };
 /** Where the finger comes down, in px from the middle of the plus. */
-export const HEIGHTS = { middle: 0, above: -15, below: 15 };
-export const ROWS = ['first', 'middle', 'lowest'];
+const HEIGHTS = { middle: 0, above: -15, below: 15 };
+const ROWS = ['first', 'middle', 'lowest'];
 const TAPS = 3;
 // How long after a tap a count may take to change, when the page was quiet at once: a slow store on a busy PC
 const PATIENCE = 1000;
@@ -163,7 +163,7 @@ function readRows(o) {
 /* ---- What the reads say ---- */
 
 /** The kinds of a case from the reads before the first tap and after each: empty when the case is good. */
-export function judge(reads) {
+function judge(reads) {
   const [first] = reads;
   const kinds = [];
   const why = [];
@@ -296,7 +296,6 @@ export async function checkTaps({ address, rows, plus, count, box, script, befor
       const where = { size: w.name, place };
       if (middles.get(`${w.name} ${place}`) !== ROWS.length && !report.errors.some((e) => e.size === w.name && e.place === place)) problem(where, 'the cases at the middle of the plus were not all tried here');
     }
-    if (!report.cases.tried) report.errors.push({ error: 'no case was tried' });
     for (const kind of ['lost', 'neighbour', 'moved', 'uneven', 'not measured']) report.cases[kind] = report.notGood.filter((e) => e.kinds.includes(kind)).length;
     report.consoleErrors = [...consoleErrors];
     report.outside = browser.outside.slice(mark);
