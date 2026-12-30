@@ -12,7 +12,7 @@
 	/* A word in a sentence: the team's colour at 35%, made as the flat colour with 65% of the ground laid over it */
 	a:not(.btn, .nav-link, .dropdown-item, .kt-entry, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
 	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .col-6 > button.kt-plain:active,
-	.navbar-brand:active {
+	.kt-names-one > button.kt-plain:active, .navbar-brand:active {
 		background-color: var(--maincolor);
 		background-image: linear-gradient(rgba(22, 22, 24, .65), rgba(22, 22, 24, .65));
 		color: var(--white);

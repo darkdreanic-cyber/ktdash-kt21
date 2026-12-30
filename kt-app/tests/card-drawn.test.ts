@@ -8,16 +8,18 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { all, draw, has, parse, words, type El } from './fixtures/draw.ts';
+import { all, draw, element, has, parse, words, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import { sheet } from './fixtures/styles.ts';
+import { newMatch } from '../src/core/match.ts';
 import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
-import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt21Stats } from '../src/core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Kt21Stats, MatchOperative } from '../src/core/types.ts';
 
 type Raw = Record<string, any>;
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-const { OpCard, CardHead } = await load<{ OpCard: unknown; CardHead: unknown }>('ui/components/Datacard.tsx');
+const { OpCard, CardHead, CardNotes, OpGrid, WeaponTable } = await load<Record<'OpCard' | 'CardHead' | 'CardNotes' | 'OpGrid' | 'WeaponTable', unknown>>('ui/components/Datacard.tsx');
+const { TrackedOp } = await load<{ TrackedOp: unknown }>('ui/screens/Dashboard.tsx');
 const { CompendiumHeading, EquipmentList, Composition } = await load<{ CompendiumHeading(p: { edition: Edition; op: AnyOperative; onEdit?: () => void }): object; EquipmentList: unknown; Composition: unknown }>('ui/screens/Factions.tsx');
 const { RulesText } = await load<{ RulesText: unknown }>('ui/components/ui.tsx');
 const { equipmentFor } = await load<{ equipmentFor(team: AnyKillTeam, pack?: DataPack): EquipmentItem[] }>('ui/hooks.ts');
@@ -78,6 +80,7 @@ test('cards drawn: no KT18 or KT24 card draws a range shape, a weapon of Kill Te
 // ---------- The head: its parts, and the style sheet that goes by their names ----------
 
 /** The names of the head in a text: kt-ch and kt-ch-..., not kt-chip, kt-choices or kt-chosen. */
+const bare = (name: string) => sheet(name).replace(/\/\*[\s\S]*?\*\//g, '');
 const headNames = (text: string) => new Set(text.match(/(?<![\w-])kt-ch(?:-[a-z]+)*(?![\w-])/g));
 
 test('cards: each part of a head has a class of its own, and the card\'s block of the style sheet names those and no others', () => {
@@ -120,7 +123,86 @@ test('cards: each part of a head has a class of its own, and the card\'s block o
   assert.match(heads[7][1], /<h2 class="[^"]*\bgreytext"/);
   assert.match(heads[5][1], /<h2 class="[^"]*\borangetext"/);
 
-  assert.deepEqual([...headNames(sheet('card.css').replace(/\/\*[\s\S]*?\*\//g, ''))].sort(), [...drawn].sort(), 'the names in card.css, and the names that are drawn');
+  assert.deepEqual([...headNames(bare('card.css'))].sort(), [...drawn].sort(), 'the names in card.css, and the names that are drawn');
+});
+
+// ---------- The rest of the card: its parts, and what the style sheets may do to them ----------
+
+const kasrkin = (JSON.parse(read('../../data/kt24-ktdash.json')) as DataPack).teams.find((t) => t.id === 'IMP-KAS')!;
+
+/** One operative of Kasrkin in a game. */
+const tracked = (changed: Partial<MatchOperative>) => {
+  const type = kasrkin.operatives[0] as AnyOperative;
+  const op: MatchOperative = { uid: 'a', side: 0, typeId: type.id, name: type.name, maxWounds: 8, wounds: 8, incapacitated: false, activated: false, order: 'engage', ...changed };
+  return draw(TrackedOp, { index: 0, match: { ...newMatch('kt24', 't', ['Firefight']), operatives: [op] }, op, taken: { weaponIds: type.weapons.map((w) => w.id), equipmentIds: [] }, team: kasrkin, folded: false, onFold: () => {} });
+};
+
+/** The names of the parts under the head, one each. A new part joins the list. */
+const PARTS = ['kt-look', 'kt-look-stats', 'kt-remark', 'kt-status', 'kt-tally', 'kt-tally-most', 'kt-arms', 'kt-arm-name', 'kt-arm-figure', 'kt-arm-tick', 'kt-ticked', 'kt-names-list', 'kt-names-one'];
+const partNames = (text: string) => [...new Set(text.match(/(?<![\w-])kt-(?:look|remark|status|tally|arms?|ticked|names-)[\w-]*/g))].sort();
+
+test('cards: each part under the head has a class of its own, drawn on a card and named in card.css', () => {
+  const op = { ...(kasrkin.operatives[0] as AnyOperative), notes: 'A note.' } as AnyOperative;
+  const roster = element(OpCard, { edition: 'kt24', op, team: kasrkin, selectedWeapons: [], selectedOptions: [], children: element(CardNotes, { filled: false }) });
+  const drawn = draw(OpGrid, { children: [roster] }) + tracked({ wounds: 1 }) + draw(WeaponTable, { edition: 'kt24', weapons: op.weapons, op, selected: [], onToggle: () => {} });
+  assert.deepEqual(partNames(drawn), [...PARTS].sort(), 'drawn');
+  assert.deepEqual(partNames(bare('card.css')), [...PARTS].sort(), 'named in card.css');
+});
+
+/** The rules of a style sheet: each selector by itself, and what it sets. */
+function rulesOf(name: string): { selectors: string[]; body: string }[] {
+  return [...bare(name).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, head, body]) => {
+    const selectors = [''];
+    let deep = 0;
+    for (const c of head) {
+      deep += c === '(' ? 1 : c === ')' ? -1 : 0;
+      if (c === ',' && !deep) selectors.push('');
+      else selectors[selectors.length - 1] += c;
+    }
+    return { selectors: selectors.map((x) => x.trim().replace(/\s+/g, ' ')), body };
+  });
+}
+
+test('cards: card.css forces nothing but three things, and no other style sheet reaches into a card but by the rules named here', () => {
+  // A part that has one name needs no !important. Before one joins this list: is there an old class on the part that can go?
+  const forced = [
+    '.opcard: border-color', // over .card in css/styles.css, which is !important itself
+    '.opcard: border-top', // the same
+    '.opcard .kt-status: padding', // over .pt-1, which stays for the card of an operative whose type is not in the data
+  ];
+  const found = rulesOf('card.css').flatMap(({ selectors, body }) => [...body.matchAll(/([\w-]+)\s*:[^;]*!important/g)].map((m) => `${selectors.join(', ')}: ${m[1]}`));
+  assert.deepEqual(found, forced);
+
+  const outside = [
+    'index.css: .opcard .dropdown-menu', // the menu over the card below
+    'index.css: .opcard thead button', // no "Show all" on paper
+    'last.css: .kt-names-one > button.kt-plain:active', // the pressed look, which has to come last
+  ];
+  const card = new RegExp(`(?<![\\w-])(?:kt-ch(?:-[a-z-]+)?|opcard|kt-band(?:-kt\\d\\d)?|kt-weapons|kt-names|${PARTS.join('|')})(?![\\w-])`);
+  assert.deepEqual(['index.css', 'last.css'].flatMap((f) => rulesOf(f).flatMap((r) => r.selectors.filter((x) => card.test(x)).map((x) => `${f}: ${x}`))), outside);
+});
+
+test('a game hands the head of a card its colour, its mark, its tick and its orders', () => {
+  const cases: [string, Partial<MatchOperative>, tone: string, mark: string | undefined, orders: boolean][] = [
+    ['ready', {}, 'orangetext', undefined, true],
+    ['activated', { activated: true }, '', undefined, true],
+    ['one wound left, ready', { wounds: 1 }, 'orangetext', 'Injured', true],
+    ['out of action', { wounds: 0, incapacitated: true }, 'greytext', 'Incapacitated', false],
+    ['type not in the data, ready', { typeId: 'not-in-the-data' }, 'orangetext', undefined, true],
+  ];
+  for (const [what, changed, tone, mark, orders] of cases) {
+    const root = parse(tracked(changed));
+    const known = !changed.typeId;
+    const [name, ...others] = all(root, isTag('h2'));
+    assert.deepEqual(others, [], what);
+    assert.deepEqual(['orangetext', 'greytext'].filter((c) => has(name, c)).join(), tone, `${what}: the colour of the name`);
+    const marks = all(root, (e) => e.tag === 'span' && !!e.attrs.title);
+    assert.deepEqual(marks.map((e) => e.attrs.title), mark ? [mark] : [], `${what}: the mark`);
+    assert.equal(marks.some((e) => has(e, 'greytext')), tone === 'greytext', `${what}: the colour of the mark`);
+    assert.equal(all(root, (e) => e.attrs.type === 'checkbox').length, orders ? 1 : 0, `${what}: the tick`);
+    assert.deepEqual(all(root, (e) => e.tag === 'button' && /^(Engage|Conceal)$/.test(words(e).trim())).map((e) => `${words(e).trim()} ${e.attrs['aria-pressed']}`), orders ? ['Engage true', 'Conceal false'] : [], `${what}: the orders`);
+    assert.equal(all(root, (e) => has(e, 'kt-ch')).length, known ? 1 : 0, `${what}: the head`);
+  }
 });
 
 // ---------- All three editions: the lines of the weapons, and what opens a rule ----------

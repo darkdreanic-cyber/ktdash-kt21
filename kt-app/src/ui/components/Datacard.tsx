@@ -115,10 +115,10 @@ function StatTable({ edition, op, wounds }: { edition: Edition; op: AnyOperative
     <table role="table" className={cx('text-center w-100 h3 cinzel mb-0 kt-band', `kt-band-${edition}`, !!wounds && 'kt-counts', edition === 'kt18' && 'kt-stats9')} style={{ tableLayout: 'fixed' }}>
       {rows.map((cols) => (
         <tbody key={cols[0].key} role="rowgroup">
-          <tr role="row" className="orange">{cols.map((c) => <th key={c.key} role="columnheader" scope="col" className={cx('fw-normal p-0 text-center', place(c.key))}>{SHORT[c.key] ?? c.label}</th>)}</tr>
+          <tr role="row" className="orange">{cols.map((c) => <th key={c.key} role="columnheader" scope="col" className={cx('text-center', place(c.key))}>{SHORT[c.key] ?? c.label}</th>)}</tr>
           <tr role="row">
             {cols.map((c) => (
-              <td key={c.key} role="cell" className={cx('p-0', place(c.key))}>{wounds && isWounds(c.key) ? wounds : stat(c.key)}</td>
+              <td key={c.key} role="cell" className={place(c.key) || undefined}>{wounds && isWounds(c.key) ? wounds : stat(c.key)}</td>
             ))}
           </tr>
         </tbody>
@@ -157,7 +157,7 @@ export function WeaponRules({ edition, title, rules, op, pack }: { edition: Edit
     <em>
       {' ('}
       <PopupButton
-        title={title} inline className="dottedline fst-italic kt-opens"
+        title={title} inline className="kt-opens"
         body={body.map(({ rule, text, key }) => (
           <div key={rule} className="p-1">
             <h6 className="m-0">{drawn(rule)}</h6>
@@ -188,7 +188,7 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
     return {
       cells: [p.range === null ? '-' : `${p.range}"`, p.S, String(p.AP), p.D],
       extra: <em> ({p.type})</em>,
-      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline small fst-italic dottedline kt-opens">{p.abilities}</PopupButton>,
+      below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline kt-opens">{p.abilities}</PopupButton>,
     };
   }
   if (edition === 'kt21') {
@@ -232,16 +232,17 @@ export function WeaponTable(props: {
   const first = (w: Weapon<unknown>) => (choose ? (
     <label className="pointer"><input type="checkbox" checked={props.selected?.includes(w.id)} onChange={() => choose(w.id)} /> {label(w)}</label>
   ) : label(w));
-  const cells = (l: Omit<Line, 'name'>) => l.cells.map((c, i) => <td key={i} className="text-center h5 text-nowrap">{c}</td>);
+  const named = cx('kt-arm-name', choose && 'kt-arm-tick');
+  const cells = (l: Omit<Line, 'name'>) => l.cells.map((c, i) => <td key={i} className="text-center text-nowrap kt-arm-figure">{c}</td>);
   return (
-    <table className="line-top-light w-100 kt-weapons">
+    <table className={cx('line-top-light w-100 kt-weapons', choose && 'kt-ticked')}>
       <thead>
         <tr>
-          <th scope="col">
+          <th scope="col" className="kt-arm-name">
             <h6>
               Weapons
               {(folds || all) && (
-                <button type="button" className="kt-plain kt-tap ms-2 small text-decoration-underline" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show chosen' : 'Show all'}</button>
+                <button type="button" className="kt-plain kt-tap ms-2 text-decoration-underline" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show chosen' : 'Show all'}</button>
               )}
             </h6>
           </th>
@@ -252,14 +253,14 @@ export function WeaponTable(props: {
         <tbody key={w.id} className={open && props.folds && !taken(w) ? 'kt-nottaken' : undefined}>
           {w.profiles.length === 1 ? (() => {
             const l = line(edition, w.profiles[0], w.name, op, pack);
-            return <tr className={shade()}><td style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
+            return <tr className={shade()}><td className={named} style={{ maxWidth: 0 }}>{first(w)}{l.extra}{l.below}</td>{cells(l)}</tr>;
           })() : (
             <>
-              <tr className={shade()}><td colSpan={heads.length + 1}>{first(w)}</td></tr>
+              <tr className={shade()}><td className={named} colSpan={heads.length + 1}>{first(w)}</td></tr>
               {w.profiles.map((profile, i) => {
                 const name = (profile as { name?: string }).name ?? w.name;
                 const l = line(edition, profile, `${w.name}: ${name}`, op, pack);
-                return <tr key={i} className={shade()}><td className="ps-3 kt-setting-of" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
+                return <tr key={i} className={shade()}><td className="kt-arm-name kt-setting-of" style={{ maxWidth: 0 }}>- {name}{l.extra}{l.below}</td>{cells(l)}</tr>;
               })}
             </>
           )}
@@ -277,12 +278,12 @@ export function ruleBody(text: string, drawing?: string): ReactNode {
 function NameGrid({ title, rules, drawing }: { title: string; rules: RuleText[]; drawing?: (id: string) => string | undefined }) {
   if (!rules.length) return null;
   return (
-    <div className="p-1 line-top-light kt-names">
-      <div className="row m-0 p-0">
-        <h6 className="col-6 ps-0">{title}</h6>
+    <div className="line-top-light kt-names">
+      <div className="row m-0 kt-names-list">
+        <h6>{title}</h6>
         {rules.map((r) => {
           const name = `${r.name || 'Rule'}${r.kind === 'action' ? ` (${r.ap ?? 1} AP)` : ''}`;
-          return <div key={r.id} className="col-6 ps-0"><PopupButton title={name} className="kt-opens" body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
+          return <div key={r.id} className="kt-names-one"><PopupButton title={name} className="kt-opens" body={ruleBody(r.text, drawing?.(r.id))}>{name}</PopupButton></div>;
         })}
       </div>
     </div>
@@ -327,31 +328,31 @@ export function OpCard(props: OpCardProps) {
   const pictured = settings.portraits && !props.collapsed;
   return (
     <article className={cx('card darkcard m-0 opcard h-100', pictured && 'kt-pictured')}>
-      <div className="card-body m-0 p-1">
+      <div className="card-body">
         {props.head === 'none'
           ? <div className="card-title m-0 kt-ch kt-ch-none"><span className="kt-ch-row" /></div> // Beside a picture it keeps the picture's room
           : <CardHead {...(props.head ?? { name: op.name })} />}
         {!props.collapsed && (
           <>
-            {props.sub && <div className="p-1 kt-below">{props.sub}</div>}
-            {op.notes && <p className="small m-0 p-1"><Icon name="exclamation-triangle" /> {op.notes}</p>}
-            <div className="row m-0 p-0">
-              {settings.portraits && <div className="kt-portrait-col m-0 p-0"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>}
-              <div className="col p-0"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
+            {props.sub && <div className="kt-below">{props.sub}</div>}
+            {op.notes && <p className="kt-remark"><Icon name="exclamation-triangle" /> {op.notes}</p>}
+            <div className="kt-look">
+              {settings.portraits && <div className="kt-portrait-col"><OpPortrait src={portraitUrl(op.portrait, team.portrait)} name={op.name} framed={props.framed} /></div>}
+              <div className="kt-look-stats"><StatTable edition={edition} op={op} wounds={props.wounds} /></div>
             </div>
             {props.status}
-            <div className="pt-1"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} folds={!!props.selectedWeapons} onToggle={props.onWeapon} /></div>
+            <div className="kt-arms"><WeaponTable edition={edition} weapons={op.weapons as Weapon<unknown>[]} selected={props.selectedWeapons} op={op} pack={pack} folds={!!props.selectedWeapons} onToggle={props.onWeapon} /></div>
             <NameGrid title="Abilities" rules={own.filter((a) => a.kind !== 'action')} drawing={edition === 'kt21' ? (id) => drawingUnder(team.id, id) : undefined} />
             <NameGrid title="Unique Actions" rules={own.filter((a) => a.kind === 'action')} />
             <NameGrid title="Faction Rules" rules={op.abilities.filter((a) => a.kind === 'rule')} />
             <NameGrid title={props.selectedOptions ? 'Chosen Options' : 'Options'} rules={props.selectedOptions ? chosen : op.options ?? []} />
             <NameGrid title={edition === 'kt18' ? 'Wargear' : 'Equipment'} rules={wargear} />
-            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="p-1 line-top-light kt-names kt-plainly"><h6 className="d-inline">Specialisms</h6> {op.specialisms.join(', ')}</div>}
+            {!props.selectedOptions && edition !== 'kt21' && !!op.specialisms?.length && <div className="line-top-light kt-names kt-plainly"><h6>Specialisms</h6> {op.specialisms.join(', ')}</div>}
             {props.children}
           </>
         )}
       </div>
-      {!props.collapsed && <div className="card-footer m-0 p-1"><em className="small text-uppercase">{op.keywords.join(', ')}</em></div>}
+      {!props.collapsed && <div className="card-footer"><em className="text-uppercase">{op.keywords.join(', ')}</em></div>}
     </article>
   );
 }
@@ -365,8 +366,8 @@ export function cardNames(settings: Settings, index: number, type: string, name?
 /** The grid KTDash lays its operative cards out in. */
 export function OpGrid({ children }: { children: ReactElement[] }) {
   return (
-    <div className="row p-0 m-0 kt-ops">
-      {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 kt-five p-0">{c}</div>)}
+    <div className="row m-0 kt-ops">
+      {children.map((c) => <div key={c.key} className="col-12 col-md-6 col-xl-4 col-xxl-3 kt-five">{c}</div>)}
     </div>
   );
 }
@@ -375,7 +376,7 @@ export function OpGrid({ children }: { children: ReactElement[] }) {
 export function CardNotes({ children, filled }: { children: ReactNode; filled: boolean }) {
   const [open, setOpen] = useState(filled);
   return (
-    <div className="p-1 line-top-light kt-cardnotes">
+    <div className="line-top-light kt-cardnotes">
       <h6 className="m-0"><button type="button" className="kt-plain" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'chevron-down' : 'chevron-right'} /> Notes</button></h6>
       {open && children}
     </div>
