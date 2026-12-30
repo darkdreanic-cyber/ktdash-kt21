@@ -569,8 +569,8 @@ function totals(entries, counted) {
   const state = (list, s) => list.filter((e) => e.state === s);
   const sum = (key) => counted.reduce((n, c) => n + c[key], 0);
   return {
-    controls: controls.length, under44: controls.filter(isSmall).length, covered: state(controls, 'covered').length, controlsNotMeasured: by(state(controls, 'not measured')), controlsDisabled: sum('controlsDisabled'), controlsNotVisible: sum('controlsNotVisible'),
-    texts: texts.length, underLimit: texts.filter((e) => e.low).length, textsNotMeasured: by(state(texts, 'not measured')), textsDisabled: sum('textsDisabled'), textsNotVisible: sum('textsNotVisible'),
+    controls: controls.length, controlsMeasured: state(controls, 'measured').length, under44: controls.filter(isSmall).length, covered: state(controls, 'covered').length, controlsNotMeasured: by(state(controls, 'not measured')), controlsDisabled: sum('controlsDisabled'), controlsNotVisible: sum('controlsNotVisible'),
+    texts: texts.length, textsMeasured: state(texts, 'measured').length, underLimit: texts.filter((e) => e.low).length, textsNotMeasured: by(state(texts, 'not measured')), textsDisabled: sum('textsDisabled'), textsNotVisible: sum('textsNotVisible'),
   };
 }
 

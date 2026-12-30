@@ -522,6 +522,9 @@ export async function saveAll(page, at, made, acts = { kt21: saveOnce, kt18: sav
   return { saved, errors, consoleErrors };
 }
 
+/** The answer with what saving gave (`said`, of `saveAll`) put into it: a game that could not be saved is an error of the whole run, so that it ends with 2. */
+export const withSaved = (answer, said) => ({ ...answer, saved: said.saved, errors: [...answer.errors, ...said.errors], consoleErrors: [...answer.consoleErrors, ...said.consoleErrors] });
+
 const cacheOf = (folder) => /CACHE = '([^']+)'/.exec(readFileSync(join(folder, 'sw.js'), 'utf8'))?.[1];
 
 /** Options: `before`, `after` (folders), `ignore` (paths of data packs), `size`, `port`, `out`, `patience` (seconds to wait for an offline worker). */
@@ -588,17 +591,16 @@ export async function checkPhone({ before, after, ignore = [], size = '390x844',
     keep('stored-after-looking', looked.data);
     keep('words-after', second.words);
     // Last of all: it changes what is stored, if only for a moment
-    const { saved: games, ...said } = await saveAll(page, at, made);
-    errors.push(...said.errors);
-    second.consoleErrors.push(...said.consoleErrors);
+    const said = await saveAll(page, at, made);
     const saved = await dump(page);
     keep('stored-after-saving', saved.data);
     const known = first.consoleErrors.map(text);
     const found = compare({ before: full.data, after: updated.data, looked: looked.data, saved: saved.data, words: { before: first.words, after: second.words }, ignore });
-    answer = {
-      pages: pages.length, saved: games, ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
-      errors, consoleErrors: second.consoleErrors.filter((e) => !known.includes(text(e))), workerErrors: page.workerErrors, outside: browser.outside, folder,
-    };
+    answer = withSaved({
+      pages: pages.length, saved: [], ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
+      errors, consoleErrors: second.consoleErrors, workerErrors: page.workerErrors, outside: browser.outside, folder,
+    }, said);
+    answer.consoleErrors = answer.consoleErrors.filter((e) => !known.includes(text(e)));
     if (first.consoleErrors.length) answer.notes.push({ kind: 'errors in the console of the older build', list: first.consoleErrors });
   } finally {
     const closed = await browser?.close();

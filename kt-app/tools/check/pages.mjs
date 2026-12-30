@@ -199,7 +199,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
           found.compared.letters += x[kind].length;
           if (x[kind] === y[kind]) continue;
           differ(kind, part(x[kind], y[kind]));
-          for (const [side, v] of [['a', x], ['b', y]]) save(`${file}-${side}.${kind === 'text' ? 'txt' : 'html'}`, v[kind]);
+          for (const [side, v] of [['a', x], ['b', y]]) save(`${file}-${side}.${kind === 'text' ? 'txt' : 'html'}`, kind === 'html' ? v.html.replaceAll('><', '>\n<') : v.text); // In lines, for whoever lays the two side by side: what is compared stays as it was read
         }
         for (const [kind, name] of [['errors', 'console error'], ['outside', 'request to another host'], ['refused', 'file that did not load'], ['unseen', 'picture that did not load']]) {
           if (x[kind].join('\n') !== y[kind].join('\n')) differ(name, listDiff(x[kind], y[kind]));
