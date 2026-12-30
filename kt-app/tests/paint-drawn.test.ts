@@ -106,7 +106,7 @@ test('painting drawn: the card, the guide and the paints of every recipe, and th
 test('painting drawn: the drawings hold what they are there to guard', () => {
   const all = pages();
   assert.match(all['#kt24/paint/saved'], /Loading Schemes/);
-  assert.ok(all['#kt24/paint/orks.goffs'].includes('Load Scheme') && all['#kt24/paint/orks.goffs'].includes('img/painting/goffs-white-dwarf-454-may-2020-pp-30-31.webp'));
+  assert.ok(all['#kt24/paint/orks.goffs'].includes('>Save and change</button>') && all['#kt24/paint/orks.goffs'].includes('img/painting/goffs-white-dwarf-454-may-2020-pp-30-31.webp'));
   assert.ok(all['scheme recipe-loaded, guide'].includes('img/painting/goffs-white-dwarf-454-may-2020-pp-30-31.webp') && !all['scheme recipe-loaded, editor'].includes('img/painting/'));
   assert.ok(all['scheme paint-that-is-gone, guide'].includes('Unknown paint') && all['My Schemes card recipe-loaded'].includes('Orks: Goffs'));
   assert.ok(all['paint picker'].includes('Added: ') && all['paint picker'].includes('Abaddon Black') && all['paint picker'].includes('Done'));
