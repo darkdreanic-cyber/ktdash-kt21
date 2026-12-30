@@ -1844,6 +1844,18 @@ button.kt-paint.kt-picked {
 	.kt-hex, .kt-strip {
 		print-color-adjust: exact;
 	}
+	/* The colours of the stand-ins: an empty box reads as one to tick */
+	.kt-stands .kt-swatch {
+		print-color-adjust: exact;
+	}
+	/* A paint and its stand-ins stay on one sheet */
+	.kt-palette > div {
+		break-inside: avoid;
+	}
+	/* "Show all" on a card */
+	.opcard thead button {
+		display: none;
+	}
 	/* A guide prints the flat boxes */
 	.kt-guide .kt-swatch.kt-plate {
 		width: 1.8rem;
