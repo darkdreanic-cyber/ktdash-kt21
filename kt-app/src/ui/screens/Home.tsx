@@ -12,9 +12,9 @@ import { NewRoster, importRoster, useRosters } from './Rosters.tsx';
 
 /** What each edition's dashboard keeps track of. */
 const DASHBOARD: Record<Edition, string> = {
-  kt18: 'Play a game: track wounds, injury rolls, flesh wounds, shaken models, CP, VP and the battle round.',
-  kt21: 'Play a game: track wounds, orders, activations, ploys, CP, VP and the Turning Point.',
-  kt24: 'Play a game: track wounds, orders, counteracting, ploys, CP, the kill grade, VP and the turning point.',
+  kt18: "Play a game: the app keeps the score and tracks each model's wounds and turns.",
+  kt21: "Play a game: the app keeps the score and tracks each operative's wounds and turns.",
+  kt24: "Play a game: the app keeps the score and tracks each operative's wounds and turns.",
 };
 
 /** Under "Your First Game", made from the hint beside that chapter on the Rules page. */
@@ -82,14 +82,14 @@ export function HomeScreen({ edition }: { edition: Edition }) {
         {/* Outside the grid: in it, it would stand alone in the last row */}
         <Tile icon="flag-checkered" title="Your First Game" href={routeHref({ edition, page: 'rules', id: 'first-game' })} about={FIRST_GAME[edition]} />
         <div className="kt-tiles pt-1">
-          <Tile icon="dice" title="Dashboard" href={to('dashboard')} about={DASHBOARD[edition]} />
+          <Tile icon="dice" title="Play" href={to('dashboard')} about={DASHBOARD[edition]} />
           <Tile icon="book-dead" title="Factions" href={to('factions')} about={`Every kill team, with its operatives, weapons${edition === 'kt18' ? ' and wargear' : ', ploys and equipment'}.`} />
           <Tile icon="book" title="Rules" href={to('rules')} about="Search the rules, or click an underlined term to see the rule it refers to." />
           <Tile icon="palette" title="Painting" href={to('paint')} about="Colour schemes for every faction, painting guides for single models, and a paint library." />
           <Tile icon="dice-d6" title="Dice Calculator" href={to('dice')} about="Pick the attacker, the weapon and the target, and see the odds." />
           <Tile icon="map" title="Maps" href={maps} about="Killzone maps: measure, place range rings and line up your operatives, or print terrain templates." />
           {HOSTED && <Tile icon="signature" title="Names" href={KTDASH.names} about="Random names for your operatives." />}
-          <Tile icon="cogs" title="Settings" href={to('settings')} about="Player name, display and game options, dashboard defaults and backups." />
+          <Tile icon="cogs" title="Settings" href={to('settings')} about="Player name, display and game options, starting CP and VP, and backups." />
         </div>
       </div>
     </>

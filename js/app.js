@@ -3595,11 +3595,11 @@ var app = angular.module("kt", ['ngSanitize'])
 						$scope.applyEqMods($scope.dashboardroster);
 						$scope.$apply();
 						
-						toast('Dashboard Reset');
+						toast('New game started');
 					},
 					error: function(data, status, error)  {
 						// Failed
-						toast("Error resetting dashboard:\r\n" + error);
+						toast("Could not start a new game:\r\n" + error);
 					}
 				});
 

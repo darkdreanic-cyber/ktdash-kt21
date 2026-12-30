@@ -36,7 +36,7 @@
   }
   await until('"Fill my team", ticked', () => [...box().querySelectorAll('label')].find((l) => /Fill my team/.test(l.textContent) && (l.control ?? l.querySelector('input'))?.checked));
   await press('Create', /^Create$/, box);
-  await press('Deploy', /^Deploy$/);
+  await press('Play with this roster', /^(Deploy|Play with this roster|Play)$/);
   await press('Start Game', /^Start Game$/);
   await press('Begin Battle', /^Begin Battle$/);
   (await until('the initiative buttons', () => document.querySelector('[role="group"][aria-label="Initiative"] button'))).click();

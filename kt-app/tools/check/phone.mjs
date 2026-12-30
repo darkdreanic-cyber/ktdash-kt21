@@ -237,7 +237,7 @@ async function fillOld(page, at) {
   for (const team of [PLAYED, ...READ]) if (!ids[team]) throw new Error(`There is no kill team ${team} any more: name another one`);
   const rosterid = ids[PLAYED];
   await page.open(at(`roster.html?rid=${rosterid}`));
-  await tap(page, 'Deploy', button('/^Deploy$/'));
+  await tap(page, 'Play with this roster', button('/^(Deploy|Play with this roster|Play)$/'));
   await page.until(`location.pathname.endsWith('/dashboard.html') && !!document.querySelector('button[aria-label^="Wounds minus"]')`);
   await page.quiet();
   const now = (data) => { const db = oldRosters(data); return { roster: db.rosters.find((r) => r.rosterid === rosterid), ops: db.operatives.filter((o) => o.rosterid === rosterid).sort((a, b) => a.seq - b.seq) }; };
@@ -335,7 +335,7 @@ async function fillApp(page, at, edition) {
   await note(page, "document.querySelector('.kt-cardnotes textarea')");
   await stored(page, `The note on an operative of ${NAMES[edition]}`, (data) => now(data).operatives[0].notes === NOTE);
 
-  await tap(page, 'Deploy', button('/^Deploy$/'));
+  await tap(page, 'Play with this roster', button('/^(Deploy|Play with this roster|Play)$/'));
   await tap(page, 'Start Game', button('/^Start Game$/'));
   await page.until(`!!(${button('/^Begin Battle$/')})`);
   await calm(page);

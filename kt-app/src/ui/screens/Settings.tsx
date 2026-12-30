@@ -22,7 +22,7 @@ import { SourceLink } from './Factions.tsx';
 const GROUPS: { id: SettingGroup; title: string; spot: string; note?: string }[] = [
   { id: 'display', title: 'Display', spot: 'display' },
   { id: 'game', title: 'Game Options', spot: 'game-options' },
-  { id: 'dashboard', title: 'Dashboard Defaults', spot: 'dashboard-defaults', note: 'For the games you start from now on.' },
+  { id: 'dashboard', title: 'Play Defaults', spot: 'dashboard-defaults', note: 'For the games you start from now on.' },
 ];
 
 function Player() {

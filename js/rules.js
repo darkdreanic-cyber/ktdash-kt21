@@ -325,7 +325,7 @@
 		},
 		{
 			id: 'spec-ops', title: 'Spec Ops Campaign', icon: 'fa-medal', kind: 'steps',
-			intro: 'A checklist for players who have these rules. XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Dashboard|dashboard.html].',
+			intro: 'A checklist for players who have these rules. XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Play|dashboard.html] page.',
 			items: [
 				{ key: 'so-before', name: 'Before a match', text: ['May remove an operative or strategic asset; buy pre-game requisitions; start a new Spec Op if needed.'] },
 				{ key: 'so-play', name: 'Play the match', text: ['As matched play, but: equipment only from your stash, Tac Ops from any one archetype (up to three faction ones), and your team can be smaller than its list says. Play your Spec Op\'s next operation.', 'Each player adds up the Battle Honours of the operatives they are using and their strategic assets. For every 2 your total is lower than your opponent\'s, choose one: 1 more CP, or 2 more equipment points for this battle.', 'After the battle, each operative gains 1 XP if it incapacitated any enemies (1 in all, not 1 for each), and 1 XP if it performed any mission action other than Operate Hatch or scored VP by controlling an objective marker (1 in all). Each time you met a Tac Op condition, one operative that scored it gains 1 XP.'] },

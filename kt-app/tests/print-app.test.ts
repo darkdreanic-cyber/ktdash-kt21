@@ -18,7 +18,7 @@ test('the printed painting guide keeps its colours and its paints whole, and a p
 
 test('the buttons of a roster stay off paper', () => {
   const lineOf = (file: string, part: string) => { const found = read(file).split('\n').filter((l) => l.includes(part)); assert.equal(found.length, 1, part); return found[0]; };
-  for (const part of ["'Change Operatives' : 'Add Operatives'", '`Fill the Rest (${rest.length})`', '<Icon name="dice" /> Deploy</a>']) assert.match(lineOf('ui/screens/Rosters.tsx', part), /\bnoprint\b/, part);
+  for (const part of ["'Change Operatives' : 'Add Operatives'", '`Fill the Rest (${rest.length})`', '<Icon name="dice" /> Play</a>']) assert.match(lineOf('ui/screens/Rosters.tsx', part), /\bnoprint\b/, part);
   const table = read('ui/components/Datacard.tsx').split('<thead>')[1].split('</thead>')[0];
   assert.equal(table.split('<button').length, 2, 'the one button in the head of a weapon table is "Show all"');
 });

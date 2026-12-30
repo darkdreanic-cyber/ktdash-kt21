@@ -15,7 +15,7 @@ for (const edition of ['kt18', 'kt24'] as const) {
     const bars = (el: typeof page) => all(el, (e) => e.tag === 'h3' && has(e, 'orange'));
     const names = bars(page).map(words);
     assert.equal(names.length, 10);
-    assert.deepEqual(names.slice(0, 3), ['My Rosters', 'Your First Game', 'Dashboard']);
+    assert.deepEqual(names.slice(0, 3), ['My Rosters', 'Your First Game', 'Play']);
     const [link] = all(bars(page)[1], (e) => e.tag === 'a');
     assert.equal(link.attrs.href, `#${edition}/rules/first-game`);
     const [grid, ...more] = all(page, (e) => has(e, 'kt-tiles'));

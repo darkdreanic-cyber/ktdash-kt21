@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **30 December 2026, hundred-and-nineteenth release:** The page called Dashboard is now called Play in all three editions, and the button on a roster says "Play" instead of "Deploy" (the menus say "Play with this roster"). The older Kill Team 2021 pages and Maps now say tap, not click.
 - **30 December 2026, hundred-and-eighteenth release:** Nothing changes for visitors. A new check for our own use says whether a planned change of pictures or words came everywhere it should, and nowhere else.
 - **30 December 2026, hundred-and-seventeenth release:** On Maps, when you open another map on a phone or a tablet held sideways, the tools are back in view at the top. Before, they could stay hidden if you had swiped down to read the help text.
 - **30 December 2026, hundred-and-sixteenth release:** Nothing to see: the operative's card was tidied behind the scenes, on the screen and on paper it looks and works as before.
