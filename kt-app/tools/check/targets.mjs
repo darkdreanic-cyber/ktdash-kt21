@@ -44,14 +44,83 @@ function install() {
   const name = (e) => `${e.localName}${e.id ? `#${e.id}` : ''}${[...e.classList].map((c) => `.${c}`).join('')}`;
   const inWindow = (r) => ({ left: Math.max(r.left, 0), top: Math.max(r.top, 0), right: Math.min(r.right, innerWidth), bottom: Math.min(r.bottom, innerHeight) });
 
-  // Where each box stood before this tool scrolled it for the first time. back() puts them there again: before each measure of the page,
-  // and before anything outside the box is measured. Else the tool names what its own scrolling has put over the page behind the box
+  // Where each box stood before this tool scrolled it for the first time, and which row was seen first in it. back() puts them there again:
+  // before each measure of the page, and before anything outside the box is measured. Else the tool names what its own scrolling has put over
+  // the page behind the box. The place alone does not do: rows drawn late take their real height only once they came near the window, so
+  // after the tool has been through a list another row stands at the same place
   const stood = new Map();
-  /** A box that back() has put back and that stands elsewhere at the next look was scrolled by the page itself: to put it back in silence would hide that. */
-  const rests = (p, at) => { if (at.put && (Math.abs(p.scrollLeft - at.put.left) > 1 || Math.abs(p.scrollTop - at.put.top) > 1)) throw new Error(`the page itself scrolled ${name(p)} while it was measured`); };
-  const move = (p, by) => { const at = stood.get(p) ?? { left: p.scrollLeft, top: p.scrollTop }; stood.set(p, at); rests(p, at); at.put = undefined; p.scrollBy({ ...by, behavior: 'instant' }); };
-  /** All of them, or all but those that hold the element about to be measured. */
-  const back = (e = null) => { for (const [p, at] of stood) if (p.isConnected && !p.contains(e)) { rests(p, at); p.scrollTo({ left: at.left, top: at.top, behavior: 'instant' }); at.put = { left: p.scrollLeft, top: p.scrollTop }; } };
+  /** How far below the upper edge of a box something in it begins. */
+  const below = (p, e) => e.getBoundingClientRect().top - p.getBoundingClientRect().top;
+  /**
+   * The first row a visitor sees in a box, looked for down its middle from its upper edge: the largest thing there that is not higher than
+   * the box's own window and that no title or other thing that stays in its place holds. Nothing when the box is out of the window.
+   */
+  const firstRow = (p) => {
+    const b = p.getBoundingClientRect();
+    const [x, edge] = [b.left + p.clientLeft + p.clientWidth / 2, b.top + p.clientTop];
+    const stays = (e) => /^(sticky|fixed)$/.test(getComputedStyle(e).position);
+    const fits = (e) => e.getBoundingClientRect().height <= p.clientHeight;
+    for (let y = edge + 1; y < edge + p.clientHeight && y < innerHeight; y += 4) {
+      if (y < 0 || x < 0 || x >= innerWidth) continue;
+      for (const hit of document.elementsFromPoint(x, y)) {
+        if (hit === p || !p.contains(hit) || !fits(hit)) continue;
+        const up = [];
+        for (let e = hit; e !== p; e = e.parentElement) up.push(e);
+        if (up.some(stays)) continue;
+        let row = hit;
+        for (const e of up) { if (!fits(e)) break; row = e; }
+        return { e: row, far: below(p, row) };
+      }
+    }
+    return undefined;
+  };
+  const standing = (p) => ({ left: p.scrollLeft, top: p.scrollTop, row: firstRow(p) });
+  /**
+   * An error when a box stands elsewhere than it did and the page itself scrolled it: to put it back in silence would hide that. While
+   * rows above the window grow, the browser scrolls a box too, but holds the first row where it was: that is allowed. When the row moved
+   * along, when the box moved sideways, or when nothing is known of a row, it was the page.
+   */
+  const rests = (p, was) => {
+    const aside = Math.abs(p.scrollLeft - was.left) > 1;
+    if (!aside && Math.abs(p.scrollTop - was.top) <= 1) return;
+    if (aside || !was.row?.e.isConnected || Math.abs(below(p, was.row.e) - was.row.far) > 1) throw new Error(`the page itself scrolled ${name(p)} while it was measured`);
+  };
+  const scrolls = { y: (p, s) => /auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight, x: (p, s) => /auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth };
+  /** Notes where a box stands, once. `put` is where back() has put it since, and nobody has touched it then. */
+  const note = (p) => { if (!stood.has(p)) stood.set(p, { at: standing(p), put: undefined }); return stood.get(p); };
+  const move = (p, by) => { const s = note(p); if (s.put) rests(p, s.put); s.put = undefined; p.scrollBy({ ...by, behavior: 'instant' }); };
+  /** Waits until what came near the window is drawn. */
+  async function settle(all) {
+    const was = all.map((p) => [p, standing(p)]);
+    await frames();
+    for (const [p, w] of was) rests(p, w);
+  }
+  /** Puts back all boxes, or all but those that hold the element about to be measured. */
+  async function back(e = null) {
+    const free = [...stood].filter(([p]) => p.isConnected && !p.contains(e));
+    for (const [p, s] of free) if (s.put) rests(p, s.put);
+    const off = free.filter(([, s]) => !s.put);
+    if (!off.length) return;
+    for (const [p, { at }] of off) p.scrollTo({ left: at.left, top: at.top, behavior: 'instant' });
+    // How far the row that was seen first is from its place
+    const short = (p, { row }) => (row?.e.isConnected ? below(p, row.e) - row.far : 0);
+    // Rows that come into view now may still grow, so the row is put to its place until it stays there
+    for (let i = 0; ; i++) {
+      await settle(off.map(([p]) => p));
+      let moved = false;
+      if (i < 5) for (const [p, { at }] of off) if (Math.abs(short(p, at)) >= 1) {
+        const top = p.scrollTop;
+        p.scrollBy({ top: short(p, at), behavior: 'instant' });
+        moved ||= p.scrollTop !== top;
+      }
+      if (!moved) break;
+    }
+    for (const [p, s] of off) {
+      // A list that has become too short for it: whatever is named over the page behind the box now, no visitor saw it there
+      if (p.scrollHeight > p.clientHeight + 1 && Math.abs(short(p, s.at)) >= 2) throw new Error(`the list in ${name(p)} could not be put back as it was before it was scrolled`);
+      s.put = standing(p);
+    }
+  }
   /** Whether an element and its inside are drawn. The browser calls one with a content-visibility of its own visible also while its inside is left out: it then has no words and only a guessed height. */
   const laidOut = (e) => e.checkVisibility({ contentVisibilityAuto: true }) && (getComputedStyle(e).contentVisibility !== 'auto' || Boolean(e.firstElementChild?.checkVisibility({ contentVisibilityAuto: true })));
 
@@ -88,15 +157,17 @@ function install() {
    * also moves boxes that no visitor can move and so shows what nobody sees.
    */
   async function bring(e, get) {
-    back(e);
+    await back(e);
+    // All of them before the first is moved: a strip that was moved sideways shows other rows in the box around it
+    for (const [p, s] of boxes(e, false)) if (scrolls.y(p, s) || scrolls.x(p, s)) note(p);
     // Twice: rows with content-visibility change their height once they are near the window
     for (let i = 0; i < 2; i++) {
       for (const [p, s] of boxes(e, false)) {
         const r = get();
         if (!r) return;
         const b = p.getBoundingClientRect();
-        if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight) move(p, { top: (r.top + r.bottom - b.top - b.bottom) / 2 });
-        if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth) move(p, { left: (r.left + r.right - b.left - b.right) / 2 });
+        if (scrolls.y(p, s)) move(p, { top: (r.top + r.bottom - b.top - b.bottom) / 2 });
+        if (scrolls.x(p, s)) move(p, { left: (r.left + r.right - b.left - b.right) / 2 });
       }
       const r = get();
       if (!r) return;
@@ -430,7 +501,7 @@ function install() {
     },
     // Movements that are under way and will end; an endless one (a spinner) is left out
     moving: () => document.getAnimations().filter((a) => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect?.getComputedTiming().endTime)).length,
-    home: async () => { scrollTo({ top: 0, left: 0, behavior: 'instant' }); back(); await frames(); },
+    home: async () => { scrollTo({ top: 0, left: 0, behavior: 'instant' }); await back(); await frames(); },
   };
 }
 

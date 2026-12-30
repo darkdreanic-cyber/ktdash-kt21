@@ -1947,6 +1947,32 @@ async function targets(folder, at) {
   put('box-rolling', BOX, `${behind}<div id="x" role="dialog" data-open>${list}</div><script>setInterval(() => { const x = document.querySelector("#x"); x.scrollTop = (x.scrollTop + 7) % 3000; }, 20)</script>`);
   // One that does change when its list is scrolled: still an error
   put('box-restless', BOX, `<div id="x" role="dialog" data-open>${list}</div><script>document.querySelector("#x").addEventListener("scroll", () => { const b = document.querySelector(".r9 button"); b.style.height = (b.offsetHeight - 1) + "px"; })</script>`);
+  // The list put back as a visitor saw it. LATE_ROWS: rows the browser draws late, 40 px high until then, their real height after. The row holds one thing as wide as itself, so the name of a cover says which row it is and whether it was drawn
+  const LATE_ROWS = '#x .late { content-visibility: auto; contain-intrinsic-height: auto 40px } #x .late, #x .late b, #x .plain, #x .plain b { display: block; height: auto }';
+  const STUCK = '#x h2 { position: sticky; top: 0; z-index: 1; margin: 0; height: 50px; background: #ddd }';
+  const lateRows = (heights, kind = 'late', of = '') => heights.map((h, i) => `<div class="${kind}"><b class="i${of}${i}" style="height:${h}px"><button>In ${of}${i}</button></b></div>`).join('');
+  const heights = Array.from({ length: 50 }, (_, i) => 60 + ((i * 37) % 11) * 10);
+  const box = (inside, script = '', { first = true, css = '', title = '' } = {}) => [`${BOX} #x { z-index: 1 } ${LATE_ROWS} ${STUCK} ${css}`, `${first ? '' : behind}<div id="x" role="dialog" data-open>${title}${inside}</div>${first ? behind : ''}${script && `<script>${script}</script>`}`];
+  const LEFT = "document.querySelector('#x').scrollTop = 900";
+  const TITLE = '<h2>Add Paint</h2>';
+  put('late-top', ...box(lateRows(heights)));
+  put('late-left', ...box(lateRows(heights), LEFT));
+  put('late-title', ...box(lateRows(heights), LEFT, { title: TITLE }));
+  // Left far down a long list: the rows above have never been drawn, so once the tool has been through the list another row stands at the same place
+  const FAR = "document.querySelector('#x').scrollTop = 3000";
+  const many = Array.from({ length: 160 }, (_, i) => 60 + ((i * 37) % 11) * 10);
+  put('late-far', ...box(lateRows(many), FAR));
+  put('late-far-title', ...box(lateRows(many), FAR, { title: TITLE }));
+  put('late-top-last', ...box(lateRows(heights), '', { first: false }));
+  put('late-left-last', ...box(lateRows(heights), LEFT, { first: false }));
+  // Columns side by side in a strip, left scrolled sideways: three wide ones, and the second is in view
+  const STRIP = '#x #strip { display: flex; overflow-x: auto; height: auto } #x #strip > div { flex: none; width: 100%; height: auto }';
+  const strip = (columns) => `<div id="strip">${columns.map((c) => `<div>${c}</div>`).join('')}</div>`;
+  put('late-strip', ...box(strip(['a', 'b', 'c'].map((c) => lateRows(heights.slice(0, 12), 'late', c))), "document.querySelector('#strip').scrollLeft = 390", { css: STRIP }));
+  // One whose page scrolls the list 300 px on, once, each time it hears that it was scrolled
+  put('box-nudged', ...box(lateRows(heights, 'plain'), "let own = false; const x = document.querySelector('#x'); x.addEventListener('scroll', () => { own = !own; if (own) x.scrollTop += 300; })"));
+  // One left at its end, whose rows become lower for good once it is scrolled: the row that stood first cannot stand there again
+  put('box-shrinks', ...box(lateRows(many), "const x = document.querySelector('#x'); for (const ms of [0, 100, 200]) setTimeout(() => { x.scrollTop = 1e6; }, ms); setTimeout(() => { x.addEventListener('scroll', () => { for (const b of x.querySelectorAll('b')) b.style.height = '44px'; }); }, 300)"));
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
   const server = await serve(site, 5800, { next: true });
@@ -2097,6 +2123,37 @@ async function targets(folder, at) {
       assert.deepEqual(await covered('box-left'), ['Good: button', 'Top: div.r10', 'Middle: div.r14']);
       assert.deepEqual(await covered('box-first'), ['Good: button', 'Top: div.r0', 'Middle: div.r4']);
     });
+    // What the browser names over the middle of a control, asked by hand: not the tool's own way, but one control on a page nobody has touched, its middle put to the middle of the window as far as the page goes
+    const byHand = async (p, page, selector) => {
+      await p.open(`${server.address}${page}.html`);
+      return p.evaluate(`(async () => { const e = document.querySelector('${selector}'); const t = e.offsetTop + 22 - innerHeight / 2; window.scrollTo(0, Math.max(0, t)); await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + 30, r.top + 22); return h === e ? 'itself' : h.localName + [...h.classList].map((c) => '.' + c).join(''); })()`);
+    };
+    for (const [what, page] of [
+      ['a box that stands first, its rows drawn late, the list at its top', 'late-top'],
+      ['the same with the list left scrolled', 'late-left'],
+      ['the same with a title that stays at the top of the box', 'late-title'],
+      ['a list left far down, the rows above never drawn', 'late-far'],
+      ['the same with a title that stays at the top of the box, left far down', 'late-far-title'],
+      ['a box that stands last, its rows drawn late, the list at its top', 'late-top-last'],
+      ['the same with the list left scrolled, the box last', 'late-left-last'],
+      ['columns in a box, left scrolled sideways', 'late-strip'],
+    ]) await check(`targets.mjs names the cover a visitor sees: ${what}`, async () => {
+      const found = (await measure(page)).lists.covered.filter((e) => /^(Top|Middle)$/.test(e.words)).map((e) => `${e.words}: ${e.covered}`);
+      const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
+      const seen = [];
+      for (const [words, top] of [['Top', '0'], ['Middle', '1500px']]) seen.push(`${words}: ${await byHand(p, page, `.b[style="top:${top}"]`)}`);
+      await browser.closeContext(p.context);
+      // The title itself lies over what stands at the top
+      assert(seen.every((s) => /: b\.i\w+$/.test(s) || (/title$/.test(page) && s === 'Top: h2')), `the page does not show a row there: ${seen.join('; ')}`);
+      assert.deepEqual(found, seen);
+      return seen.join('; ');
+    });
+    await check('targets.mjs: a list that the page scrolls on, once, each time it hears a scroll, is an error, and is not put back in silence', async () => {
+      assert.match((await measure('box-nudged', { empty: true })).errors[0].error, /the page itself scrolled div#x while it was measured/);
+    });
+    await check('targets.mjs: a list that has become too short to be put back is an error, not another name', async () => {
+      assert.match((await measure('box-shrinks', { empty: true })).errors[0].error, /the list in div#x could not be put back as it was before it was scrolled/);
+    });
     await check('targets.mjs: rows the browser draws late have their own words and their full height, all 300', async () => {
       const r = await measure('undrawn');
       const rows = JSON.parse(readFileSync(`${r.folder}/a.json`, 'utf8')).filter((e) => e.kind === 'control' && e.selector === 'button.p');
@@ -2115,27 +2172,32 @@ async function targets(folder, at) {
       let s = seed;
       const pick = (from, to) => { s = (s * 1103515245 + 12345) % 2147483648; return from + 2 * Math.floor((s / 2147483648) * ((to - from) / 2 + 1)); };
       let tried = 0;
-      for (let n = 0; n < 8; n++) {
-        const [top, bottom, rows, start] = [pick(0, 200), pick(0, 200), pick(20, 60), pick(0, 900)];
-        const inside = Array.from({ length: rows }, (_, i) => `<div class="r${i}" style="height:${pick(60, 160)}px"><button>In ${i}</button></div>`).join('');
+      const kinds = { late: 0, title: 0, columns: 0 };
+      for (let n = 0; n < 12; n++) {
+        // Late rows are many and the list is left far down, so that rows above the window have never been drawn
+        const far = n % 4 < 2 ? 3 : 1;
+        const [top, bottom, rows, start] = [pick(0, 200), pick(0, 200), pick(20 * far, 50 * far), pick(0, 900 * far)];
+        // Half of the pages draw their rows late, a third have a title that stays, a third columns scrolled sideways, in every mixture; the box stands first in the document on half of each kind
+        const [late, more] = [n % 4 < 2, n % 3];
+        const inside = (of = '') => lateRows(Array.from({ length: rows }, () => pick(60, 160)), late ? 'late' : 'plain', of);
         const back = Array.from({ length: 6 }, (_, i) => `<button class="b" id="b${i}" style="top:${i * 600 + (i ? pick(0, 400) : 0)}px">Back ${i}</button>`).join('');
+        kinds.late += late;
+        kinds.title += more === 1;
+        kinds.columns += more === 2;
         // The first control stands at the top of the page, so on most pages it is above the box: a tool that calls every control covered is caught
-        // The box stands first in the document on every other page, last on the rest
-        const [box, page] = [`<div id="x" role="dialog" data-open>${inside}</div>`, `${back}<div style="height:4200px"></div>`];
-        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 }`, `${n % 2 ? box + page : page + box}<script>document.querySelector("#x").scrollTop = ${start}</script>`);
+        const [box, page] = [`<div id="x" role="dialog" data-open>${more === 1 ? TITLE : ''}${more === 2 ? strip(['a', 'b', 'c'].map(inside)) : inside()}</div>`, `${back}<div style="height:4200px"></div>`];
+        put(`chance-${n}`, `${BOX} #x { top: ${top}px; bottom: ${bottom}px; z-index: 1 } ${LATE_ROWS} ${STUCK} ${STRIP}`, `${n % 2 ? box + page : page + box}<script>${more === 2 ? `document.querySelector('#strip').scrollLeft = ${390 * (1 + (n % 2)) - pick(0, 100)};` : ''} document.querySelector("#x").scrollTop = ${start}</script>`);
         const found = JSON.parse(readFileSync(`${(await measure(`chance-${n}`)).folder}/a.json`, 'utf8'));
         const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
         for (let i = 0; i < 6; i++) {
-          await p.open(`${server.address}chance-${n}.html`);
-          // Not the tool's own way: one control, on a page nobody has touched, its middle put to the middle of the window as far as the page goes
-          const there = await p.evaluate(`(() => { const e = document.querySelector('#b${i}'); const t = e.offsetTop + 22 - innerHeight / 2; window.scrollTo(0, Math.max(0, t)); const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + 30, r.top + 22); return h === e ? 'itself' : h.localName + [...h.classList].map((c) => '.' + c).join(''); })()`);
+          const there = await byHand(p, `chance-${n}`, `#b${i}`);
           const mine = found.find((e) => e.kind === 'control' && e.words === `Back ${i}`);
           assert.equal(mine.state === 'covered' ? mine.covered : mine.state === 'measured' ? 'itself' : `${mine.state}: ${mine.not}`, there, `seed ${seed}, page ${n}, Back ${i}`);
           tried++;
         }
         await browser.closeContext(p.context);
       }
-      assert.equal(tried, 48);
+      assert.deepEqual([tried, kinds], [72, { late: 6, title: 4, columns: 4 }]);
       return `seed ${seed}, ${tried} controls`;
     });
     // The command starts a browser of its own, and the other row holds the second place
