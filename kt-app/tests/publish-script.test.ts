@@ -1,13 +1,14 @@
 // tools/release/publish.mjs pushes to the live site, so every way it must stop is tried here, on throwaway repositories only.
 // Each case gets a copy of a small stand-in for this repository, with folders beside it as its remotes: no network, no browser.
-// They are made in KTDASH_SCRATCH, or in the wt/_scratch folder beside the main checkout, or, on another machine, in the system's own.
+// They are made in KTDASH_SCRATCH, or in KTDASH_CHECK (the check tools' folder, set by their env.sh; a label there is passed over, or the folder would be made
+// inside kt-app), or in the wt/_scratch folder beside the main checkout, or, on another machine or in a copy without git, in the system's own.
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -19,8 +20,9 @@ const OTHER = 'wp/WP-91-somebody-else';
 
 // ---- Where, and with a git that knows nothing of this computer's settings or of the repository around it ----
 
-const wt = resolve(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim(), '../../wt');
-const scratch = process.env.KTDASH_SCRATCH ?? (existsSync(wt) ? join(wt, '_scratch/wp44') : tmpdir());
+const wt = existsSync(resolve(import.meta.dirname, '../../.git')) ? resolve(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim(), '../../wt') : undefined;
+const given = isAbsolute(process.env.KTDASH_CHECK ?? '') ? process.env.KTDASH_CHECK : undefined;
+const scratch = process.env.KTDASH_SCRATCH ?? given ?? (wt && existsSync(wt) ? join(wt, '_scratch/wp44') : tmpdir());
 mkdirSync(scratch, { recursive: true });
 const base = mkdtempSync(join(scratch, 'publish-'));
 after(() => {

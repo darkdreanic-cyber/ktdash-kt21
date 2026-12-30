@@ -3,7 +3,7 @@
 // part of `npm test`. Never more than two browsers at once.
 // The checks wait for what must happen, not for a time in which it should, and compare the scratch folder with what it held before:
 // a busy PC, another agent's browser, a taken port or a profile that was kept must not turn this red.
-//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [--max-edge <number>] [--only "<words>"]     only these groups; without a name all of them.
+//   node selftest.mjs [guard] [tools] [pages] [lanes] [driver] [update] [targets] [commands] [taps] [changes] [fingers] [--max-edge <number>] [--only "<words>"]     only these groups; without a name all of them.
 // --only: of these groups only the checks whose name holds the words. One that lives from an earlier check of its group can then fail by itself
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -25,6 +25,7 @@ import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumber, sameBar } from './pages.mjs';
 import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing, withSaved } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
+import { done, swipe, taps as tapAt, watch } from './fingers.mjs';
 import { fileFor, serve } from './serve.mjs';
 import { stop, stopPort, sweep } from './stop.mjs';
 import { cacheNames, diff, dump } from './store.mjs';
@@ -1254,6 +1255,17 @@ async function pages(folder, at) {
       assert.deepEqual([kinds(same), same.errors, exitCode(same)], [[], [], 0]);
       const wrong = await compare(page('_r_4_', '_r_5_', '_r_5_'), { a: older, at: ['two.html'] });
       assert.deepEqual([kinds(wrong), wrong.errors, exitCode(wrong)], [['html: two.html'], [], 1]);
+    });
+    await check('pages.mjs saves the HTML of a page that is one long line in lines, and compares it as it was read', async () => {
+      const page = (cls) => ({ 'two.html': `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two</title><link rel="icon" href="low.svg"></head><body><p>One</p><p class="${cls}">Two</p><p>Three</p></body></html>` });
+      const r = await compare(page('new'), { a: build(`${at}/pages/a${++n}`, page('old')), at: ['two.html'] });
+      assert.deepEqual([kinds(r), exitCode(r)], [['html: two.html'], 1]);
+      const [d] = r.differences;
+      assert(![d.a, d.b].some((s) => s.includes('\n')) && d.a.includes('<p>One</p><p class="old">Two</p>'), JSON.stringify(d));
+      const [a, b] = ['a', 'b'].map((side) => readFileSync(`${r.folder}/001-two-html-390x844-${side}.html`, 'utf8').split('\n'));
+      assert.deepEqual([a.length, a.filter((l, i) => l !== b[i]), b.filter((l, i) => l !== a[i])], [b.length, ['<p class="old">Two</p>'], ['<p class="new">Two</p>']]);
+      assert(a.length > 10, `${a.length} lines`);
+      return `${a.length} lines, one differs`;
     });
     await check('pages.mjs: the height of the top bar, written by the page on one side only, is a note and no difference', async () => {
       const page = (script) => ({ 'extra.js': script, 'two.html': '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Two</title><link rel="icon" href="low.svg"></head><body><nav>Maps</nav><script src="extra.js"></script></body></html>' });
@@ -2731,6 +2743,128 @@ async function changes(folder, at) {
   } finally { await close(); }
 }
 
+/* ---- Taps close after one another, and swipes ---- */
+
+async function fingers(folder, at) {
+  const site = `${at}/fingers`;
+  mkdirSync(site, { recursive: true });
+  // Each page writes down itself what came: the time of the press by its own clock, the place, and how many clicks its button took
+  const page = (script = '', body = '<button id="t">Turn plus</button>') => `${PLAIN}<style>body{margin:0;height:4000px} #t{display:block;width:300px;height:120px;touch-action:manipulation}</style>${body}<script>
+    const own = [], done = []; let clicks = 0;
+    ${script}
+    addEventListener('pointerdown', (e) => own.push([performance.timeOrigin + e.timeStamp, e.clientX, e.clientY]), true);
+    document.querySelector('#t').addEventListener('click', () => { clicks++; });</script>`;
+  // As the site does it: at the window, before anything else hears of it
+  const RULE = "let last = -1e9; for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => { if (type === 'pointerdown') own.push([performance.timeOrigin + e.timeStamp, e.clientX, e.clientY]); if (e.timeStamp - last < 350) { e.stopImmediatePropagation(); e.preventDefault(); } if (type === 'click') last = e.timeStamp; }, true);";
+  // Its clock puts the second press 200 ms later than it came, as a busy PC can
+  const LATER = "const { get } = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp'); Object.defineProperty(Event.prototype, 'timeStamp', { get() { return get.call(this) + (own.length ? 200 : 0); } });";
+  const PAGES = { plain: page(), rule: page(RULE).replace(/\n    addEventListener\('pointerdown'.*\n/, '\n'), away: page('', '<a id="t" href="next.html">To the next page</a>'), next: page('', '<button id="t">On the next page</button>'), late: page(LATER), prevents: page("document.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });") };
+  for (const [name, html] of Object.entries(PAGES)) writeFileSync(`${site}/${name}.html`, html);
+  const server = await serve(site, 5890, { next: true });
+  let browser;
+  const AT = { x: 100, y: 60 };
+  try {
+    browser = await startEdge({ scratch: folder });
+    const p = await browser.page({ context: await browser.newContext(), ...readSize('390x844') });
+    const open = (name) => p.open(`${server.address}${name}.html`);
+    const own = () => p.evaluate('({ own, clicks })');
+    /** Until the page heard them as far apart as asked: on a busy PC two taps can come late, and that is no fault. */
+    const inTime = async (name, options) => { for (let i = 0; ; i++) { await open(name); const r = await tapAt(p, AT, options); if (r.measured || i > 20) return r; } };
+    await check('fingers.mjs: nobody listens before watch, and a window without touch takes no finger', async () => {
+      await open('plain');
+      await refuses(() => tapAt(p, AT), /call watch\(page\) before the page is opened/);
+      const mouse = await browser.page({ context: await browser.newContext(), ...readSize('1366x1024') });
+      await watch(mouse);
+      for (const act of [() => tapAt(mouse, AT), () => swipe(mouse, 100)]) await refuses(act, /This window takes no finger/);
+      await browser.closeContext(mouse.context);
+      await refuses(() => swipe(p, 700), /no room for 700 px in a window 844 px high: at most 590/);
+      await watch(p);
+      await watch(p); // Once more changes nothing: each press is still noted once
+    });
+    await check('fingers.mjs: two taps 0.15 s apart where the page refuses the second within 0.35 s: both heard, the second refused, the gap is the one the page itself saw', async () => {
+      const r = await inTime('rule', { under: 350 });
+      const page_ = await own();
+      assert.deepEqual([r.measured, r.heard.map((h) => [h.x, h.y, h.words, h.page, h.refused, h.noClick]), page_.clicks], [true, [[100, 60, 'Turn plus', 'rule.html', undefined, undefined], [100, 60, 'Turn plus', 'rule.html', true, undefined]], 1]);
+      const seen = page_.own[1][0] - page_.own[0][0];
+      assert(Math.abs(r.gaps[0] - seen) <= 0.1 && r.heard[1].time === r.gaps[0] && r.heard[0].time === 0, `${r.gaps} against ${seen}`);
+      return `${r.gaps[0]} ms apart`;
+    });
+    await check('fingers.mjs: the same on a page without that rule: both heard, none refused', async () => {
+      const r = await inTime('plain', { under: 350 });
+      assert.deepEqual([r.measured, r.heard.map((h) => h.refused), (await own()).clicks], [true, [undefined, undefined], 2]);
+    });
+    await check("fingers.mjs: the gaps are those of the page's own clock, not those between the sendings", async () => {
+      await open('late');
+      const r = await tapAt(p, AT, { at: [0, 150] });
+      const { own: [a, b] } = await own();
+      assert(Math.abs(r.gaps[0] - (b[0] - a[0])) <= 0.1 && r.gaps[0] - (r.sent[1].time - r.sent[0].time) > 100, `${r.gaps} against ${b[0] - a[0]}, sent ${r.sent.map((s) => s.time)}`);
+      return `sent ${r.sent[1].time - r.sent[0].time} ms apart, heard ${r.gaps[0]}`;
+    });
+    await check('fingers.mjs: taps half a second apart that had to be under 0.35 s, or too close for `over`, are not measured', async () => {
+      await open('plain');
+      const far = await tapAt(p, AT, { at: [0, 500], under: 350 });
+      assert.deepEqual([far.measured, far.heard.length, far.gaps[0] > 350], [false, 2, true]);
+      await open('plain');
+      assert.equal((await tapAt(p, AT, { at: [0, 50], over: 5000 })).measured, false);
+      await open('plain');
+      assert.equal((await tapAt(p, AT, { at: [0, 500], over: 350 })).measured, true);
+    });
+    await check('fingers.mjs: the second tap 15 px aside is where the page itself saw it', async () => {
+      await open('plain');
+      const r = await tapAt(p, AT, { at: [0, 400], aside: [0, 15] });
+      assert.deepEqual([r.measured, r.heard.map((h) => [h.x, h.y]), r.sent.map((s) => [s.x, s.y])], [true, [[100, 60], [115, 60]], [[100, 60], [115, 60]]]);
+      assert.deepEqual((await own()).own.map(([, x, y]) => [x, y]), r.heard.map((h) => [h.x, h.y]));
+    });
+    await check('fingers.mjs: a first tap that opens another page: both taps, each with its page, and only those of this call', async () => {
+      await open('away');
+      const r = await tapAt(p, AT, { at: [0, 1000] });
+      assert.deepEqual([r.measured, r.heard.map((h) => [h.page, h.words, h.refused])], [true, [['away.html', 'To the next page', undefined], ['next.html', 'On the next page', undefined]]]);
+      const again = await tapAt(p, AT, { at: [0] });
+      assert.deepEqual([again.measured, again.heard.length, again.heard[0].page], [true, 1, 'next.html']);
+    });
+    await check('fingers.mjs: a press of which no click came says so', async () => {
+      await open('prevents');
+      const r = await tapAt(p, AT, { at: [0] });
+      assert.deepEqual([r.heard.map((h) => [h.noClick, h.refused]), (await own()).clicks], [[[true, undefined]], 0]);
+    });
+    await check('fingers.mjs: a swipe up and down, steady and trembling by 12 px, moves the page the right way and makes no click', async () => {
+      const told = [];
+      for (const tremble of [0, 12]) for (const by of [400, -400]) {
+        await open('plain');
+        await p.evaluate("scrollTo({ top: 1500, behavior: 'instant' })");
+        await swipe(p, by, { tremble, hold: true });
+        await sleep(300);
+        const moved = await p.evaluate('scrollY - 1500');
+        // The first few points of a drag are the browser's own, to tell it from a tap
+        assert(Math.sign(moved) === Math.sign(by) && Math.abs(moved) > 300 && Math.abs(moved) <= 400, `${by} px, trembling ${tremble}: it moved ${moved}`);
+        assert.equal((await own()).clicks, 0);
+        told.push(Math.round(moved));
+      }
+      return told.join(', ');
+    });
+    await check('fingers.mjs: done takes away what was kept, and nothing is noted after it', async () => {
+      await open('plain');
+      await tapAt(p, AT, { at: [0] });
+      const kept = () => p.evaluate('Object.keys(sessionStorage)');
+      assert.deepEqual(await kept(), ['kt-fingers']);
+      await done(p);
+      await p.clickAt(AT.x, AT.y);
+      await p.until('clicks === 2');
+      assert.deepEqual(await kept(), []);
+      await open('plain');
+      await p.clickAt(AT.x, AT.y);
+      await p.until('clicks === 1');
+      assert.deepEqual([await kept(), (await dump(p)).data.sessionStorage], [[], {}]);
+      await watch(p);
+      await open('plain');
+      assert.equal((await tapAt(p, AT, { at: [0] })).measured, true);
+    });
+  } finally {
+    await browser?.close();
+    await server.close();
+  }
+}
+
 /* ---- The exit codes, which scripts go by ---- */
 
 async function commands(folder, at) {
@@ -2802,7 +2936,7 @@ async function commands(folder, at) {
 
 /* ---- All of it ---- */
 
-const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps, changes };
+const GROUPS = { guard, tools: plainTools, pages, lanes: severalAtOnce, driver, update, targets, commands, taps, changes, fingers };
 
 await cli(import.meta, async (args) => {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { 'max-edge': { type: 'string' }, only: { type: 'string' } } });
@@ -2830,7 +2964,7 @@ await cli(import.meta, async (args) => {
   const go = async (group) => { if (groups.includes(group)) await runGroup(group, () => GROUPS[group](folder, at)); };
   await go('guard');
   // Then two rows side by side, each with one browser at a time ("tools" needs none)
-  await Promise.all([['tools'], ['pages', 'lanes', 'commands', 'changes'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
+  await Promise.all([['tools'], ['pages', 'lanes', 'commands', 'changes', 'fingers'], ['driver', 'update', 'targets', 'taps']].map(async (row) => { for (const group of row) await go(group); }));
   await check('every process of the self-test is gone, and nothing of it is left on the list', async () => {
     // Its PowerShell, which looks at the processes, is still there while it looks
     const left = (await own()).filter((p) => !/^(powershell|conhost)\.exe$/i.test(p.name));
