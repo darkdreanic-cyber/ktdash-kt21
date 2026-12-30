@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **30 December 2026, hundred-and-twenty-third release:** Kill Team 2018: the twelve named Commanders with a level card of their own now cost what the card says at levels 2 to 4, so a roster with one can cost more than before; nothing is taken out and it can still be played. A roster says so when a level is ticked without the ones below it. Seven names are spelt as printed (Ghyrson Starn, Balphamus Vaulk, the three Berzerkers, Heavy Weapon Platform, Voidmaster Nitsch).
 - **30 December 2026, hundred-and-twenty-second release:** Nothing changes for visitors: only the tools that check a release before it goes out were mended.
 - **30 December 2026, hundred-and-twenty-first release:** In a Kill Team 2018 or 2024 game the score, CP, turn, phase and Undo now stay at the top of the screen however far you scroll. A very quick second tap on the same button (Wounds, damage, CP, scores, Use) no longer counts, so a shaky finger does not change a number twice.
 - **30 December 2026, hundred-and-twentieth release:** Kill Team 2018: a roster now offers each model only the specialisms on its datasheet, so an Ork Boy can no longer be the Leader and an Ammo Runt can no longer be a Medic. A roster you saved keeps what you chose and tells you what does not fit; commanders now carry the keyword COMMANDER, and their specialism counts when one is taken twice.
