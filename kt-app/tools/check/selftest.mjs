@@ -13,6 +13,7 @@ import { connect, createServer as createPipe } from 'node:net';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
+import { runInNewContext } from 'node:vm';
 import { Worker } from 'node:worker_threads';
 import { crc32, deflateSync } from 'node:zlib';
 import { ROOT, browserProcesses, cli, forget, look, profileOf, record, recorded, say, scratch, scratchPath, slashes, sleep, stillThere, take, withChildren, words } from './common.mjs';
@@ -23,7 +24,7 @@ import { FLAGS, LIMITS, Page, accountIn, checkClean, loosened, profileFolder, re
 import { PAGE_PROCESSES } from './lanes.mjs';
 import { mainCopy } from './main-copy.mjs';
 import { LARGE, NOISE, comparePages as comparePagesWith, exitCode, level, renumber, sameBar } from './pages.mjs';
-import { checkIgnore, compare as comparePhones, phoneExit, saveAll, whatIsMissing, withSaved } from './phone.mjs';
+import { checkIgnore, compare as comparePhones, phoneExit, saveAll, savedInto, whatIsMissing, withSaved } from './phone.mjs';
 import { compareTakes, decode, pictureDiff } from './picture.mjs';
 import { done, swipe, taps as tapAt, watch } from './fingers.mjs';
 import { fileFor, serve } from './serve.mjs';
@@ -190,7 +191,8 @@ const portAway = (site) => freePort(site, 20_000 + Math.floor(Math.random() * 20
 /** Starts serve.mjs as a command on this port, or on one that is free now. */
 const serveCommand = async (site, place, given) => {
   const port = given ?? await freePort(site);
-  const child = spawn(process.execPath, [tool('serve'), site, String(port), '--scratch', place], { stdio: ['ignore', 'pipe', 'inherit'] });
+  // Both ways of naming a port: `given` with --port
+  const child = spawn(process.execPath, [tool('serve'), site, ...(given ? ['--port'] : []), String(port), '--scratch', place], { stdio: ['ignore', 'pipe', 'inherit'] });
   return { child, port, ...JSON.parse(await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('the server ended'))); })) };
 };
 /** Starts serve.mjs --next as a command: the line it prints says which port it took. */
@@ -288,6 +290,8 @@ async function plainTools(folder, at) {
       await run(process.execPath, [tool('serve'), '--swap', two, String(port), '--scratch', folder]);
       assert.equal((await fetchRaw(address, '/extra.js')).text, '2');
       await refuses(() => serve(one, port), /Port \d+ is taken/);
+      await run(process.execPath, [tool('serve'), '--swap', one, '--port', String(port), '--scratch', folder]);
+      assert.equal((await fetchRaw(address, '/extra.js')).text, '1');
       // stop.mjs: only what is on the list, and only when it is still the same process
       const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' });
       try {
@@ -345,6 +349,8 @@ async function plainTools(folder, at) {
       const bare = await command('stop', String(port), '--scratch', place);
       assert.deepEqual([bare.code, bare.answer.error], [2, `Process ${port} is not on the list of ${place}: this toolkit did not start it, so it is left alone. To stop your server on port ${port}: node stop.mjs --port ${port}`]);
       assert.deepEqual([(await command('stop', '--port', String(port), '--all', '--scratch', place)).code, (await fetchRaw(address, '/extra.js')).text], [2, '1']);
+      const both = await command('stop', String(pid), '--port', String(port), '--scratch', place);
+      assert.deepEqual([both.code, both.answer.error, (await fetchRaw(address, '/extra.js')).text], [2, '--port stands alone: a process number or --all goes in a call of its own', '1']);
       const ended = ends(child);
       const r = await command('stop', '--port', String(port), '--scratch', place);
       assert.deepEqual([r.code, r.answer.done.map((d) => [d.pid, d.stopped.includes(pid), d.note]), await ended, recorded(place)], [0, [[pid, true, undefined]], 0, []]);
@@ -397,6 +403,16 @@ async function plainTools(folder, at) {
         assert.deepEqual([d.note, gone], seconds ? [undefined, true] : [`port ${taken.port} is taken by another process by now`, false]);
       } finally { child.kill(); await release(); }
     }
+    // An ended record and a living server on one port: both go. The ended one stands first on the list, so a tool that takes only the first leaves the server running
+    const shared = await portAway(site);
+    const living = await start(shared, '');
+    try {
+      writeFileSync(`${place}/processes/1.json`, JSON.stringify({ pid: 1, started: '1', what: `serve http://127.0.0.1:${shared}/` }));
+      assert.equal(recorded(place)[0].pid, 1);
+      const gone = await stopPort(place, shared);
+      assert.deepEqual([gone.map((d) => [d.pid, d.stopped.includes(living.pid), d.note]), recorded(place)], [[[1, false, 'it had ended already'], [living.pid, true, undefined]], []]);
+      await (await serve(site, shared)).close();
+    } finally { living.kill(); }
     // Ended long ago: said as before, and nobody waits for its port
     writeFileSync(`${place}/processes/1.json`, JSON.stringify({ pid: 1, started: '1', what: 'serve http://127.0.0.1:5790/' }));
     assert.deepEqual([await stopPort(place, 5790), recorded(place)], [[{ pid: 1, what: 'serve http://127.0.0.1:5790/', stopped: [], note: 'it had ended already' }], []]);
@@ -466,11 +482,22 @@ async function plainTools(folder, at) {
     assert.deepEqual([said, `pages.mjs could not do its work: ${said}`, 'There is no folder x', `the tool said: ${said}`].map(gotNoBrowser), [true, true, false, false]);
   });
 
-  await check('targets.mjs and update.mjs refuse what is no port, before anything is looked at', async () => {
+  await check('serve.mjs, pages.mjs, targets.mjs, update.mjs and phone.mjs refuse what is no port, and serve.mjs a port given twice, before anything is looked at', async () => {
     const [one, two] = [`${at}/no-such-one`, `${at}/no-such-two`];
-    for (const [name, ...args] of [['targets', one, '--at', 'index.html', '--size', '390x844'], ['update', one, two, '--at', 'index.html']]) {
+    for (const [name, ...args] of [['targets', one, '--at', 'index.html', '--size', '390x844'], ['update', one, two, '--at', 'index.html'], ['pages', one, two, '--at', 'index.html', '--size', '390x844'], ['phone', one, two], ['serve', one]]) {
       const r = await command(name, ...args, '--port', '80', '--scratch', folder);
       assert.deepEqual([r.code, /"80" is not a port/.test(r.answer.error)], [2, true], `${name}: ${r.answer.error}`);
+    }
+    for (const args of [[one, '5743', '--port', '5743'], ['--swap', one, '5743', '--port', '5744']]) {
+      const r = await command('serve', ...args, '--scratch', folder);
+      assert.deepEqual([r.code, r.answer.error], [2, 'The port stands there twice: give it once, as a number or with --port']);
+    }
+  });
+
+  await check('kt18-game.js and kt24-game.js name their right address at once when they are started from another', async () => {
+    for (const [edition, right] of [['kt18', '#kt18/rules'], ['kt24', '#kt24/rosters']]) for (const wrong of ['#kt18/rules', '#kt18/rosters', '#kt24/rosters', '#kt24', ''].filter((h) => h !== right)) {
+      const waited = () => { throw new Error('it waited'); };
+      await refuses(() => runInNewContext(readFileSync(join(HERE, `${edition}-game.js`), 'utf8'), { location: { hash: wrong }, document: {}, performance, setTimeout: waited }), new RegExp(`^${edition}-game\\.js works from app/index\\.html${right} only, not from `));
     }
   });
 
@@ -839,6 +866,13 @@ async function plainTools(folder, at) {
     const [fine, before] = [withSaved({ ...clean(), consoleErrors: [] }, { ...await run2({}), consoleErrors: [] }), withSaved({ ...clean(), errors: ['found before'] }, await run2({}))];
     assert.deepEqual([phoneExit(fine), fine.saved, phoneExit(before), before.errors, before.consoleErrors], [0, EDITIONS, 2, ['found before'], EDITIONS.map((e) => `said in ${e}`)]);
     assert.equal(phoneExit(withSaved(clean(), await run2({}))), 1, 'an error in the console while saving');
+    // The step of the whole run that saves and gives the answer: a real failure of saving reaches the exit code, and the rest is asked for after the saving
+    for (const [e, code] of [[undefined, 1], ...EDITIONS.map((x) => [x, 2])]) {
+      const order = [];
+      const acts = Object.fromEntries(EDITIONS.map((x) => [x, async (...given) => { order.push(x); return x === e ? undefined : good(...given); }]));
+      const whole = await savedInto('page', 'at', made, async () => { order.push('rest'); return { ...clean(), errors: [] }; }, acts);
+      assert.deepEqual([phoneExit(whole), whole.saved, whole.errors.length, order], [code, EDITIONS.filter((x) => x !== e), e ? 1 : 0, [...EDITIONS, 'rest']], e ?? 'all saved');
+    }
   });
 
   await check('phone.mjs --ignore takes the path of one data pack: a roster, a game and an edited card are refused', async () => {
@@ -2104,6 +2138,7 @@ async function targets(folder, at) {
   put('box-shrinks', ...box(lateRows(many), "const x = document.querySelector('#x'); for (const ms of [0, 100, 200]) setTimeout(() => { x.scrollTop = 1e6; }, ms); setTimeout(() => { x.addEventListener('scroll', () => { for (const b of x.querySelectorAll('b')) b.style.height = '44px'; }); }, 300)"));
   put('fade', '@keyframes fade { from { background: #fff } to { background: #202020 } } #fade { color: #eee; background: #202020; animation: fade 6s linear }', '<p id="fade">Fades</p>');
   put('empty', 'button, p { display: none }', '');
+  put('silent', '', '<p><button style="pointer-events:none">Silent</button></p>');
   const server = await serve(site, 5800, { next: true });
   const browser = await startEdge({ scratch: folder });
   let open = true;
@@ -2212,6 +2247,8 @@ async function targets(folder, at) {
       const sum = (o) => Object.values(o).reduce((n, v) => n + v, 0);
       assert.deepEqual([t.controls, t.controlsMeasured, t.covered, sum(t.controlsNotMeasured)], [43, 40, 3, 0]);
       assert.deepEqual([t.texts, t.textsMeasured, sum(t.textsNotMeasured)], [44, 40, 4]);
+      const s = (await measure('silent')).totals.a['390x844'];
+      assert.deepEqual([s.controls, s.controlsMeasured, s.covered, s.controlsNotMeasured], [2, 1, 0, { 'takes no taps itself (pointer-events: none)': 1 }]);
     });
     await check('targets.mjs waits until a ground has faded to its last colour', async () => {
       const r = await measure('fade');
@@ -2762,7 +2799,11 @@ async function fingers(folder, at) {
   const RULE = "let last = -1e9; for (const type of ['pointerdown', 'click']) addEventListener(type, (e) => { if (type === 'pointerdown') own.push([performance.timeOrigin + e.timeStamp, e.clientX, e.clientY]); if (e.timeStamp - last < 350) { e.stopImmediatePropagation(); e.preventDefault(); } if (type === 'click') last = e.timeStamp; }, true);";
   // Its clock puts the second press 200 ms later than it came, as a busy PC can
   const LATER = "const { get } = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp'); Object.defineProperty(Event.prototype, 'timeStamp', { get() { return get.call(this) + (own.length ? 200 : 0); } });";
-  const PAGES = { plain: page(), rule: page(RULE).replace(/\n    addEventListener\('pointerdown'.*\n/, '\n'), away: page('', '<a id="t" href="next.html">To the next page</a>'), next: page('', '<button id="t">On the next page</button>'), late: page(LATER), prevents: page("document.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });") };
+  const PAGES = { plain: page(), rule: page(RULE).replace(/\n    addEventListener\('pointerdown'.*\n/, '\n'), away: page('', '<a id="t" href="next.html">To the next page</a>'), next: page('', '<button id="t">On the next page</button>'), late: page(LATER), prevents: page("document.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });"),
+    // The button of another page inside this one: this page hears nothing of a press there
+    frame: page('', '<iframe id="t" src="plain.html" style="border:0"></iframe>'),
+    // Nothing scrolls, so every move of the finger is told: `ys` holds where it was
+    moves: page("const ys = []; addEventListener('touchmove', (e) => { e.preventDefault(); ys.push(e.touches[0].clientY); }, { passive: false });") };
   for (const [name, html] of Object.entries(PAGES)) writeFileSync(`${site}/${name}.html`, html);
   const server = await serve(site, 5890, { next: true });
   let browser;
@@ -2826,6 +2867,32 @@ async function fingers(folder, at) {
       const again = await tapAt(p, AT, { at: [0] });
       assert.deepEqual([again.measured, again.heard.length, again.heard[0].page], [true, 1, 'next.html']);
     });
+    await check('fingers.mjs: presses that the page did not hear, on a button inside a frame: not measured, though the button took them', async () => {
+      await open('frame');
+      const r = await tapAt(p, AT, { at: [0, 400] });
+      assert.deepEqual([r.measured, r.sent.length, r.heard, r.gaps, await p.evaluate("document.querySelector('#t').contentWindow.eval('clicks')")], [false, 2, [], [], 2]);
+    });
+    await check('fingers.mjs: three taps: each gap is counted from the tap before', async () => {
+      await open('plain');
+      const r = await tapAt(p, AT, { at: [0, 400, 800] });
+      const { own: [a, b, c] } = await own();
+      assert.deepEqual([r.measured, r.heard.length, r.gaps.length], [true, 3, 2]);
+      for (const [i, seen] of [b[0] - a[0], c[0] - b[0]].entries()) assert(Math.abs(r.gaps[i] - seen) <= 0.1, `gap ${i + 1}: ${r.gaps[i]} against ${seen}`);
+    });
+    await check('fingers.mjs: a trembling swipe goes back again and again, a steady one never', async () => {
+      const told = [];
+      for (const by of [400, -400]) for (const tremble of [0, 12]) {
+        await open('moves');
+        await swipe(p, by, { tremble, hold: true });
+        await sleep(300);
+        const ys = await p.evaluate('ys');
+        const back = ys.slice(1).map((y, i) => (y - ys[i]) * Math.sign(by)).filter((d) => d > 0.5);
+        // The browser may put two moves of a busy moment together, so not all 12 need to come
+        assert(ys.length >= 8 && (tremble ? back.length >= 6 && back.every((d) => d < 12.5) : !back.length), `${by} px, trembling ${tremble}: ${ys.length} moves, back by ${back.map(Math.round)}`);
+        told.push(back.length);
+      }
+      return told.join(', ');
+    });
     await check('fingers.mjs: a press of which no click came says so', async () => {
       await open('prevents');
       const r = await tapAt(p, AT, { at: [0] });
@@ -2879,6 +2946,16 @@ async function commands(folder, at) {
     assert.deepEqual([same.code, same.answer.differences.length, same.answer.compared.visits], [0, 0, 1]);
     assert.deepEqual([other.code, other.answer.kinds], [1, ['text: 1', 'html: 1', 'picture: 1']]);
     assert.deepEqual([none.code, none.answer.complete, none.answer.compared.visits], [2, false, 0]);
+  });
+  await check('pages.mjs --port serves the first folder on that port or a later one, and the second on a later one still', async () => {
+    writeFileSync(`${a}/port.html`, '<!doctype html><title>Port</title><link rel="icon" href="low.svg"><p id="p">-</p><script>document.getElementById("p").textContent = location.port</script>');
+    const from = await freePort(a, 5870);
+    const { code, answer } = await works('pages', a, a, '--at', 'port.html', '--size', '390x844', '--port', String(from), '--out', 'selftest-commands', '--scratch', folder);
+    const text = answer.differences.find((d) => d.kind === 'text');
+    const [first, second] = [text?.a, text?.b].map(Number);
+    assert.equal(code, 1);
+    assert(first >= from && second > first, `${first} and ${second}, asked for ${from}`);
+    return `${first} and ${second}`;
   });
   await check('pages.mjs, changes.mjs, targets.mjs and store.mjs as commands name a server of another label where people read, and end with the same code', async () => {
     const place = scratch(`${at}/commands/label`);
