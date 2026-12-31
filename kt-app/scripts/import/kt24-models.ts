@@ -1,0 +1,18 @@
+// Numbers and weapon rows of Kill Team 2024 datacards that vjosset's data has wrong or lacks (WP-145): kt24-models.json, in the rows of
+// models.ts. Applied on every import and by run.ts --texts kt24, after the texts. Words of a rule or a keyword are in kt24-texts.json,
+// whole missing rules in kt24-rules.json.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { DataPack } from '../../src/core/types.ts';
+import { putRight, type ModelFix } from './models.ts';
+
+export const readKt24Models = (): ModelFix[] => JSON.parse(readFileSync(join(import.meta.dirname, 'kt24-models.json'), 'utf8')) as ModelFix[];
+
+/** `pack` with every row put right; a pack of another source is left alone. */
+export function withRightKt24Models(pack: DataPack, fixes: ModelFix[] = readKt24Models()): DataPack {
+  if (pack.id !== 'kt24-ktdash') return pack;
+  // As the file will hold it: an import leaves empty fields (a profile without a name), which would not be equal to a row's weapon
+  const next = JSON.parse(JSON.stringify(pack)) as DataPack;
+  putRight(next, fixes, 'kt24-models.json');
+  return next;
+}
