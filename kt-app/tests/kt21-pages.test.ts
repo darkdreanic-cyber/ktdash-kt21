@@ -496,7 +496,7 @@ test('kt21 pages in the app: every menu entry leads where it led before the swit
     ['Rules shipped, New chosen', hosted(RULES_ON, 'new'), '#kt21/rules'],
     ['Rules shipped, Old chosen', hosted(RULES_ON, 'old'), '../rules.html'],
     ['Rules shipped, Old chosen, storage blocked', hosted(RULES_ON, 'old', 'blocked'), '#kt21/rules'],
-    ['Rules shipped, a trial left on', hosted(RULES_ON, undefined, undefined, '1'), '#kt21/rules'],
+    ['Rules shipped, a trial left on with no other page to try', hosted(RULES_ON, undefined, undefined, '1', RULES_ON), '#kt21/rules'],
   ];
   for (const [note, app, rules] of states) {
     for (const from of ['kt18', 'kt24']) {
@@ -838,8 +838,8 @@ test('kt21 pages, controls: settings.html has the setting, hidden until the scri
   assert.ok(!block.includes('ng-'));
 });
 
-// Trying a page on one device before it is shipped: `canTry` and TRIAL_KEY in js/kt21-pages.js. Only the first test follows
-// what is committed there; the others bring their own values, so letting another page be tried changes one test.
+// Trying a page on one device before it is shipped: `canTry` and TRIAL_KEY in js/kt21-pages.js. The first test and the one on the
+// Factions pages follow the `canTry` that is committed there (never `shipped`); the others bring their own values, so letting another page be tried changes those two.
 
 const TRIED = { shipped: OFF, canTry: { rules: true, factions: false } };
 /** What a device may hold that does not mean "on". */
@@ -862,10 +862,10 @@ function tap(made: MadePage, times: number) {
   for (let i = 0; i < times; i++) made.fire('click', made.title);
 }
 
-test('kt21 pages, trial: as committed, Rules can be tried, Factions cannot, and no device tries anything unless it asked', () => {
-  assert.match(SOURCE, /canTry = \{ rules: true, factions: false \}/);
+test('kt21 pages, trial: as committed, Rules and Factions can be tried, and no device tries anything unless it asked', () => {
+  assert.match(SOURCE, /canTry = \{ rules: true, factions: true \}/);
   const { pages, kept } = open('index.html');
-  assert.deepEqual({ ...pages.canTry }, { rules: true, factions: false });
+  assert.deepEqual({ ...pages.canTry }, { rules: true, factions: true });
   assert.equal(pages.TRIAL_KEY, TRIAL_KEY);
   assert.notEqual(pages.TRIAL_KEY, pages.KEY);
   assert.equal(pages.trying(), false);
@@ -971,6 +971,43 @@ test('kt21 pages, trial: both halves agree, for every rule, on a device that tri
       assert.deepEqual(open(old, { ...TRIED, stored }).replaced, [], note);
     }
   }
+});
+
+test('kt21 pages, trial: as committed, a device that tries gets the new Factions pages and can go back, and any other device what it had', () => {
+  const old = ['compendium.html', ...factions.map((f) => `faction.html?fa=${f.factionid}`), ...teams.map((t) => `killteam.html?fa=${t.fa}&kt=${t.kt}`)];
+  assert.equal(old.length, 1 + 9 + 52);
+  // `canTry` as committed; `shipped` is this test's own, so that turning a page on or back off changes the first test alone
+  const app = (stored?: string, trial?: string) => { const { isNew } = open('app/index.html', { shipped: RULES_ON, stored, trial }).pages; return { hosted: true, root: '../', isNew }; };
+  for (const address of old) {
+    const here = open('index.html').pages.appAddress(`/${address.split('?')[0]}`, address.slice(address.split('?')[0].length), '');
+    const route = parseHash(here.slice(here.indexOf('#')))!;
+    for (const stored of CHOICES) {
+      for (const trial of [undefined, '1']) {
+        const note = `${address} ${stored} ${trial}`;
+        const moved = trial === '1' && stored !== 'old';
+        const held = [...(stored === undefined ? [] : [[KEY, stored]]), ...(trial === undefined ? [] : [[TRIAL_KEY, trial]])];
+        const direct = load(address, { shipped: RULES_ON, stored, trial });
+        assert.deepEqual([direct.replaced, direct.rewritten, [...direct.kept]], [moved ? [site(here)] : [], [], held], note);
+        assert.equal(addressOf(route, app(stored, trial)), moved ? routeHref(route) : `../${address}`, note);
+        assert.equal(isHere(route, true, app(stored, trial).isNew), moved, note);
+        // Sent to the old page by the new one: it stays there, and only a device that tries reads a line with the way back
+        const sent = load(oldPage(route, true), { shipped: RULES_ON, stored, trial });
+        assert.deepEqual([sent.replaced, [...sent.kept]], [[], held], note);
+        if (trial) assert.equal(theLine(sent.made, 'This is the old page. Try the new page (not finished)').href(), here, note);
+        else assert.deepEqual([sent.made.lines(), sent.made.listeners.size === 0 || [...sent.made.listeners.keys()].every((k) => k === 'DOMContentLoaded')], [[], true], note);
+      }
+    }
+  }
+  // The other old pages never hand over, tried or not
+  for (const page of ['index', 'rosters', 'roster', 'dashboard', 'gallery', 'name', 'about', 'maps', 'printcards', 'printroster', 'settings']) {
+    assert.deepEqual(load(`${page}.html`, { shipped: RULES_ON, trial: '1' }).replaced, [], page);
+  }
+  // Settings without the trial: as before, but for the five taps on its title, which nobody is told of
+  const { made, kept } = load('settings.html', { shipped: RULES_ON });
+  assert.deepEqual([theTrial(made), made.block.hidden, marked(made), made.lines(), kept.size, made.title.taps.length], [null, false, 'new', [], 0, 1]);
+  tap(made, 5);
+  assert.equal(theTrial(made)?.marked, 'off');
+  assert.equal(kept.size, 0);
 });
 
 test('kt21 pages, trial: its setting is on no page unless someone asked for it', () => {
@@ -1218,9 +1255,9 @@ test('kt21 pages, Rules on: both halves agree for every rule, whatever the devic
   // A damaged choice counts as none: only the exact word old keeps the old page
   for (const stored of [...CHOICES, '', 'OLD', '{']) for (const trial of [undefined, '1', '0']) for (const storage of ['works', 'blocked', 'refuses'] as const) {
     cases++;
-    const app = hosted(RULES_ON, stored, storage, trial);
+    const app = hosted(RULES_ON, stored, storage, trial, RULES_ON);
     const moved = !(storage === 'works' && stored === 'old');
-    const device = { shipped: RULES_ON, stored, trial, storage };
+    const device = { shipped: RULES_ON, canTry: RULES_ON, stored, trial, storage };
     const held = [...(stored === undefined ? [] : [[KEY, stored]]), ...(trial === undefined ? [] : [[TRIAL_KEY, trial]])];
     for (const route of [kt21('rules'), ...keys.map((key) => kt21('rules', key))]) {
       const old = oldPage(route);
@@ -1291,7 +1328,7 @@ test('kt21 pages, Rules on: the old Rules page stays published and kept for offl
 });
 
 test('kt21 pages, Rules on: nothing says "not finished" any more, and the trial has nothing left to offer', () => {
-  const tried: Shipped = { rules: true, factions: false }; // `canTry` as it is committed: it need not change when a page ships
+  const tried: Shipped = { rules: true, factions: false }; // `canTry` as it was when Rules shipped: it need not change when a page ships
   // A device that never tried: no setting of the trial, however it is asked for
   for (const address of ['settings.html', 'settings.html?try=1']) {
     const { made, kept } = load(address, { shipped: RULES_ON, canTry: tried });

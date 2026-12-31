@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import vm from 'node:vm';
+import React, { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { all, draw, type El, has, parse, words } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import type { AnyKillTeam, DataPack, Edition } from '../src/core/types.ts';
@@ -198,6 +200,70 @@ test('kt21 page words: the weapon table is headed BS/WS, and those of Kill Team 
   const heads = (edition: Edition, team: AnyKillTeam) => all(parse(draw(WeaponTable, { edition, weapons: (team.operatives as Raw[]).find((o) => o.weapons.length)!.weapons })), (e) => e.tag === 'th').map(words);
   assert.deepEqual(heads('kt21', pack.teams[0]), ['Weapons', 'A', 'BS/WS', 'D']);
   assert.deepEqual(others.map((p) => heads(p.edition, p.teams[0])), [['Weapons', 'Rng', 'S', 'AP', 'D'], ['Weapons', 'ATK', 'HIT', 'DMG']]);
+  // "BS/WS" is wider than "BS": without space at its sides it takes no room from the weapon names. Only in Kill Team 2021
+  const sides = (edition: Edition, team: AnyKillTeam) => all(parse(draw(WeaponTable, { edition, weapons: (team.operatives as Raw[]).find((o) => o.weapons.length)!.weapons })), (e) => e.tag === 'th')
+    .map((e) => e.attrs.style ?? '');
+  assert.deepEqual(sides('kt21', pack.teams[0]), ['', ...Array(3).fill('width:14%;padding-left:0;padding-right:0')]);
+  assert.deepEqual(others.map((p) => sides(p.edition, p.teams[0])), [['', ...Array(4).fill('width:11%')], ['', ...Array(3).fill('width:14%')]]);
+});
+
+test('kt21 page words: a counted size line is drawn in pieces, as before there were words for some teams', () => {
+  // One joined string draws the letters a hair differently. Only renderToString shows where one piece ends and the next begins
+  const drawn = (id: string) => { given.TAB = 'operatives'; given.LINES = LINES; return renderToString(createElement(TeamScreen as never, { edition: 'kt21', id } as never)); };
+  const line = (id: string) => [...drawn(id).matchAll(/<span class="[^"]*oswald[^"]*fs-6[^"]*">(.*?)<\/span>/g)].map((m) => m[1].split('<!-- -->'));
+  assert.deepEqual(line('IMP-KAS'), [['10', ' ', 'operatives', ' in a team']]);
+  assert.deepEqual(line('IMP-HC'), [['10 operatives in a team, or 11 with four Sicarians or fewer']]);
+});
+
+/** A component run once as React runs it, without a page: the hooks it calls, in order, and what it asks to run once it is drawn. */
+function run(component: unknown, props: object): { called: string[]; effects: (() => unknown)[] } {
+  const inside = (React as unknown as Raw).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE as Raw;
+  const called: string[] = [];
+  const effects: (() => unknown)[] = [];
+  const hook = <T,>(name: string, value: T): T => { called.push(name); return value; };
+  const was = inside.H;
+  inside.H = {
+    useState: (first: unknown) => hook('state', [typeof first === 'function' ? (first as () => unknown)() : first, () => {}]),
+    useEffect: (effect: () => unknown) => { hook('effect', effects.push(effect)); },
+    useMemo: (make: () => unknown) => hook('memo', make()),
+    useCallback: (fn: unknown) => hook('callback', fn),
+    useSyncExternalStore: (_: unknown, get: () => unknown) => hook('store', get()),
+    useDebugValue: () => {},
+  };
+  try { (component as (p: object) => unknown)(props); } finally { inside.H = was; }
+  return { called, effects };
+}
+
+test('kt21 page words: the faction screens of Kill Team 2018 and 2024 are drawn, call the same hooks before and after their data, and never ask for the file of the lines', async () => {
+  const { FactionsScreen, FactionScreen } = await load<Record<'FactionsScreen' | 'FactionScreen', unknown>>('ui/screens/Factions.tsx');
+  /** What the effects of one screen ask for. Every request is refused, so nothing is kept for a later test. */
+  const asks = async (effects: (() => unknown)[]) => {
+    const asked: string[] = [];
+    const [fetched, page] = [globalThis.fetch, given.document];
+    globalThis.fetch = (async (address: string) => { asked.push(address); return { ok: false, status: 404 }; }) as never;
+    given.document = { title: '' };
+    try {
+      for (const effect of effects) effect();
+      await new Promise((done) => setTimeout(done, 0));
+    } finally { globalThis.fetch = fetched; given.document = page; }
+    return asked.filter((a) => a.endsWith('kt21-sources.js'));
+  };
+  for (const p of others) {
+    const faction = p.factions.find((f) => p.teams.some((t) => t.factionId === f.id))!;
+    for (const [screen, props] of [[FactionsScreen, { edition: p.edition }], [FactionScreen, { edition: p.edition, id: faction.id }]] as const) {
+      given.STORED = undefined; // the database has not answered yet
+      const before = run(screen, props);
+      given.STORED = { teams: p.teams.map((team) => ({ packId: p.id, team })), packs: [p] };
+      const after = run(screen, props);
+      // React breaks a page whose screen calls another number of hooks on its second run: "This page can't be shown"
+      assert.deepEqual(after.called, before.called, p.edition);
+      assert.ok(words(parse(draw(screen, props))).includes(p.teams.find((t) => t.factionId === faction.id)!.name), p.edition);
+      assert.deepEqual(await asks([...before.effects, ...after.effects]), [], p.edition);
+    }
+  }
+  // The same run for Kill Team 2021 does ask, so an empty list above means something
+  given.STORED = undefined;
+  assert.equal((await asks(run(FactionScreen, { edition: 'kt21', id: 'IMP' }).effects)).length, 1);
 });
 
 test('kt21 page words: "Rules printed in ..." stands under the description of a kill team that has a line, in the words of the old page', () => {
