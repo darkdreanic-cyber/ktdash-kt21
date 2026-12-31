@@ -24,9 +24,15 @@
           for (var i = 0; i < lines.length; i++) lines[i].hidden = lines[i].getAttribute('data-why') !== why;
           // A Kill Team 2021 rule keeps its place on the old page; old=1 keeps an older copy of the script from sending them back
           var rule = /^#kt21\/rules(?:\/([\w-]+))?$/.exec(window.location.hash);
+          var team = /^#kt21\/(?:factions|faction\/(\w+)|team\/(\w+)-(\w+))$/.exec(window.location.hash);
           var link = box.querySelector('[data-to]');
           if (rule) {
             link.setAttribute('href', '../rules.html?old=1' + (rule[1] ? '#' + rule[1] : ''));
+            link.hidden = false;
+          } else if (team) {
+            // The same for the kill teams: the old page of the same faction or kill team, or the list
+            link.textContent = 'Kill Team 2021 Factions';
+            link.setAttribute('href', team[2] ? '../killteam.html?fa=' + team[2] + '&kt=' + team[3] + '&old=1' : team[1] ? '../faction.html?fa=' + team[1] + '&old=1' : '../compendium.html?old=1');
             link.hidden = false;
           }
           root.hidden = true;
