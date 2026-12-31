@@ -16,7 +16,7 @@ const { applyOverrides } = await load<{ applyOverrides: (team: AnyKillTeam, pack
 const DATA = join(import.meta.dirname, '../../data');
 const FILE: Record<TextEdition, string> = { kt18: 'kt18-battlescribe.json', kt21: 'kt21.js', kt24: 'kt24-ktdash.json' };
 /** Rows and places of each list. A package that adds or takes out rows changes its line here. An edition whose part is not built yet has 0. */
-const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [365, 535], kt24: [221, 456] };
+const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [381, 559], kt24: [221, 456] };
 const EDITIONS = (['kt18', 'kt21', 'kt24'] as const).filter((e) => COUNT[e][0]);
 
 const parse = (src: string): unknown => JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
