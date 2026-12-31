@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import {
-  EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type Weapon,
+  EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type TacOp, type Weapon,
 } from '../../core/types.ts';
 import { isBorrowed, isSamplePack, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
@@ -240,7 +240,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   useTitle(team?.name);
   if (loading || (!team && syncing && edits)) return <Loading>Loading Kill Team…</Loading>;
   if (!team || !pack) return <NotFound edition={edition} what="Kill team" unread={isBorrowed(edition) && !pack} />;
-  const equipment = equipmentFor(team, pack);
+  const equipment = listedEquipment(team, pack);
   const rs = ruleset(edition);
   const size = rs.costs({ operatives: [], equipmentIds: [], settings: rs.defaultRosterSettings() }, team).find((c) => c.key === 'ops');
   const faction = pack.factions.find((f) => f.id === team.factionId);
@@ -277,10 +277,10 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           />
         </>
       )}
-      {tab === 'ploys' && <PloyColumns team={team}>{(p) => <RuleEntry key={p.id} name={p.name} right={<>{p.needsReview && <Unchecked />} <span className="h5 cinzel kt-price">{p.cp} CP</span></>} text={p.text} />}</PloyColumns>}
+      {tab === 'ploys' && <PloyColumns team={team}>{(p) => <RuleEntry key={p.id} name={p.name} right={<>{p.needsReview && <Unchecked />} <span className="h5 cinzel kt-price">{p.cpText ?? p.cp} CP</span></>} text={p.text} />}</PloyColumns>}
       {tab === 'equipment' && <EquipmentTab edition={edition} team={team} items={equipment} pack={pack} />}
       {tab === 'rules' && <Columns>{team.rules.map((r) => <RuleEntry key={r.id} name={r.name} text={r.text} />)}</Columns>}
-      {tab === 'tacops' && <Columns>{(team.tacOps ?? []).map((t) => <RuleEntry key={t.id} name={t.name} right={<em>{t.archetype}</em>} text={t.text} />)}</Columns>}
+      {tab === 'tacops' && <TacOpList tacOps={team.tacOps ?? []} />}
       <p className="small greytext p-2 m-0">Source: <SourceLink source={pack.source} />{edits && <> · imported {pack.source.importedAt.slice(0, 10)}</>}</p>
       {edits && editing && <OperativeEditor edition={edition} packId={pack.id} teamId={team.id} op={editing} onClose={() => setEditing(null)} />}
     </TeamPage>
@@ -358,6 +358,25 @@ export function PloyColumns({ team, children }: { team: AnyKillTeam; children: (
   );
 }
 
+/** Tac Ops by archetype, each with its number in it, as on the old Kill Team 2021 page. The order is the data's. */
+function TacOpList({ tacOps }: { tacOps: TacOp[] }) {
+  return [...new Set(tacOps.map((t) => t.archetype))].map((a) => (
+    <section key={a}>
+      <h3 className="px-2 pt-2 m-0">{a}</h3>
+      <Columns>{tacOps.filter((t) => t.archetype === a).map((t, i) => <RuleEntry key={t.id} name={t.name} right={<em>{a} {i + 1}</em>} text={t.text} />)}</Columns>
+    </section>
+  ));
+}
+
+/**
+ * What the Equipment tab of a kill team page lists. Kill Team 2021: the items its old page lists. The choices made when a team is built
+ * (Chapter Tactics and so on) are in `equipment` too, and are not shown yet (DECISIONS M23).
+ */
+function listedEquipment(team: AnyKillTeam, pack: DataPack): EquipmentItem[] {
+  const items = equipmentFor(team, pack);
+  return team.edition === 'kt21' ? items.filter((e) => e.category === 'Equipment') : items;
+}
+
 /** The Equipment tab of a kill team page: the edition's line about marked items, if it has one, and the list. */
 export function EquipmentTab({ team, ...list }: { edition: Edition; team: AnyKillTeam; items: EquipmentItem[]; pack?: DataPack }) {
   const note = ruleset(list.edition).equipmentNote?.(team);
@@ -371,7 +390,7 @@ export function EquipmentList({ edition, items, pack, team }: { edition: Edition
       {categories.length > 1 && c && <h3 className="px-2 pt-2 m-0">{c}</h3>}
       <Columns>
         {items.filter((e) => (e.category ?? '') === c).map((e) => (
-          <RuleEntry key={e.id} name={e.name} right={e.cost ? <span className="h5 cinzel kt-price">{e.cost} {edition === 'kt18' ? 'pts' : 'EP'}</span> : undefined} text={e.text}>
+          <RuleEntry key={e.id} name={e.name} right={e.cost ? <span className="h5 cinzel kt-price">{e.costText ?? e.cost} {edition === 'kt18' ? 'pts' : 'EP'}</span> : undefined} text={e.text}>
             {team?.edition === 'kt18' && kt18OwnPrices(team, e).map((o) => <p key={o.name} className="small m-0">{o.name}: {o.cost} pts</p>)}
             {e.weapon && <WeaponTable edition={edition} weapons={[e.weapon as Weapon<unknown>]} pack={pack} />}
           </RuleEntry>

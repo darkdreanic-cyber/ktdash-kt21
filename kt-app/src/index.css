@@ -829,6 +829,14 @@ button.form-select {
 		width: 100%;
 		min-height: max(44px, 2.75rem);
 	}
+	/* "Kill Team Composition" on a team page: Kill Team 2021 and 2024. Not the icon button beside a roster's name, which has its own size */
+	h1 > button.kt-plain:not(.kt-icon) {
+		min-height: max(44px, 2.75rem);
+	}
+	/* The text of the size line under it reaches 3.5 px up over that button and took its taps; the line holds nothing to tap */
+	h1 > button.kt-plain:not(.kt-icon) ~ span {
+		pointer-events: none;
+	}
 }
 @media print {
 	.kt-fireteam {
