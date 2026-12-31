@@ -16,6 +16,7 @@ import { Moves, type Tapped } from '../components/Moves.tsx';
 import { PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch, Techniques, isExplained } from '../components/Paint.tsx';
 import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, ask, useDraft } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
+import { useUnfold } from '../slide.ts';
 import { sameThing } from '../steady.ts';
 import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
 
@@ -152,7 +153,8 @@ function ZoneCard(props: {
   onOpen: (kind: 'step' | 'change' | 'similar', stepId: string) => void; onMoveStep: (stepId: string, by: -1 | 1) => void; onRemoveStep: (stepId: string) => void;
 }) {
   const { zone: z } = props;
-  const [notesOpen, setNotesOpen] = useState(false);
+  // Side by side the browser shares the boxes out anew while one grows, and some would jump to and fro: one step there
+  const notes = useUnfold(false, () => new Set([...document.querySelectorAll('.kt-zones > *')].map((z) => Math.round(z.getBoundingClientRect().left))).size < 2);
   const list = useRef<HTMLOListElement>(null);
   const tapped = useRef<Tapped['current']>(null);
   const moveStep = (id: string, by: -1 | 1) => { tapped.current = { id, at: performance.now() }; props.onMoveStep(id, by); };
@@ -208,15 +210,15 @@ function ZoneCard(props: {
         )}
         <div className="d-flex align-items-center justify-content-between pt-1">
           <Button small onClick={props.onAdd}><Icon name="far plus-square" /> Add Paint</Button>
-          <button type="button" className="kt-plain kt-tap small" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>
+          <button type="button" className="kt-plain kt-tap small" aria-expanded={notes.open} onClick={notes.turn}>
             <Icon name={hasNotes ? 'sticky-note' : 'far sticky-note'} className={hasNotes ? 'orangetext' : undefined} /> Recipe Notes{hasNotes && <span className="visually-hidden"> (written)</span>}{' '}
-            <Icon name={notesOpen ? 'caret-up' : 'caret-down'} />
+            <Icon name="caret-down" />
           </button>
         </div>
-        {notesOpen && (
-          <div className="pt-1">
+        {notes.shown && (
+          <div ref={notes.body} className="kt-unfold" data-moves={notes.moves}><div className="pt-1">
             <DraftTextarea label={`Recipe notes for ${z.name}`} rows={4} value={z.notes} onChange={props.onNotes} placeholder="Thinning, paint mixes, brush or airbrush tips, order of work…" />
-          </div>
+          </div></div>
         )}
       </div>
     </section>

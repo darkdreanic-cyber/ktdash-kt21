@@ -9,6 +9,7 @@ import { ROOT } from '../../site.ts';
 import { pageHref } from '../../store/links.ts';
 import { routeHref, type Page } from '../../store/route.ts';
 import { still } from '../fade.ts';
+import { GLIDE, SLIDES, reachOf } from '../slide.ts';
 import { choice, guard, wait } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 import { Button, Icon, cx } from './ui.tsx';
@@ -203,10 +204,8 @@ function Check({ check }: { check: RuleCheck }) {
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
-/** How a section slides on a tap on its head: closed, and the time in ms to open and to close it. The curve is --kt-glide of index.css. */
+/** A section that is shut (Section, below). */
 const SHUT = { height: '0px', paddingTop: '0px', paddingBottom: '0px' };
-const SLIDES = { open: 240, shut: 160 };
-const GLIDE = 'cubic-bezier(.16, 1, .3, 1)';
 
 export function Section(props: {
   section: RuleSection; items: RuleItem[]; searching: boolean; open: boolean; onToggle: (open: boolean) => void;
@@ -238,9 +237,11 @@ export function Section(props: {
     if (!tapped.current || !el) return land();
     tapped.current = false;
     const now = () => { const { height, paddingTop, paddingBottom } = getComputedStyle(el); return { height, paddingTop, paddingBottom }; };
-    const from = slide.current || !props.open ? now() : SHUT; // From where it is, also when a second tap turns it round
+    const live = slide.current && now(); // From where it is, when a second tap turns it round
     slide.current?.cancel();
-    const going = el.animate([from, props.open ? now() : SHUT], { duration: SLIDES[props.open ? 'open' : 'shut'], easing: GLIDE, fill: 'forwards' });
+    const whole = now();
+    const far = { ...whole, height: `${reachOf(el, parseFloat(whole.height))}px` };
+    const going = el.animate([live || (props.open ? SHUT : far), props.open ? far : SHUT], { duration: SLIDES[props.open ? 'open' : 'shut'], easing: GLIDE, fill: 'forwards' });
     slide.current = going;
     going.onfinish = () => {
       if (slide.current !== going) return;
@@ -250,7 +251,7 @@ export function Section(props: {
     };
   }, [props.open]);
   useLayoutEffect(() => {
-    if (spot && (spot.key === s.id || s.items.some((i) => i.key === spot.key))) land();
+    if (spot) land(); // Every section: one that still slides above the rule would put it out of its place
   }, [spot, s]);
   const flash = spot?.key;
   const List = s.kind === 'steps' ? 'ol' : 'div';

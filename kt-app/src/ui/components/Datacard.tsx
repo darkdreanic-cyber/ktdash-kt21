@@ -14,6 +14,7 @@ import { useApp } from '../../store/appStore.ts';
 import { pageHref } from '../../store/links.ts';
 import { useSettings } from '../../store/settings.ts';
 import { equipmentFor } from '../hooks.ts';
+import { useUnfold } from '../slide.ts';
 import { Icon, MenuButton, OpPortrait, PopupButton, RulesText, cx, drawn, portraitUrl, richText, type MenuItem } from './ui.tsx';
 
 /** Headings as KTDash shortens them, so they fit next to the portrait. */
@@ -378,11 +379,11 @@ export function OpGrid({ children }: { children: ReactElement[] }) {
 
 /** KTDash's folding "Notes" at the bottom of a card. */
 export function CardNotes({ children, filled }: { children: ReactNode; filled: boolean }) {
-  const [open, setOpen] = useState(filled);
+  const { open, shown, moves, body, turn } = useUnfold(filled);
   return (
     <div className="line-top-light kt-cardnotes">
-      <h6 className="m-0"><button type="button" className="kt-plain" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'chevron-down' : 'chevron-right'} /> Notes</button></h6>
-      {open && children}
+      <h6 className="m-0"><button type="button" className="kt-plain" aria-expanded={open} onClick={turn}><Icon name="chevron-right" /> Notes</button></h6>
+      {shown && <div ref={body} className="kt-unfold" data-moves={moves}>{children}</div>}
     </div>
   );
 }
