@@ -1,5 +1,5 @@
 // A server for one folder on 127.0.0.1, which answers as the live site does: right content types, exact upper and lower case.
-//   node serve.mjs <folder> <port>          serves until it is stopped (run it in the background; stop it with stop.mjs)
+//   node serve.mjs <folder> <port>, or --port <port>   serves until it is stopped (run it in the background; stop it with stop.mjs)
 //   node serve.mjs <folder> --next [<port>] the same on the next free port from this one up (5743 without a number): the answer names it
 //   node serve.mjs --swap <folder> <port>   from now on the server on that port serves this folder: the site was updated
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
@@ -107,9 +107,12 @@ export const readPort = (text) => {
 };
 
 await cli(import.meta, async (args) => {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, next: { type: 'boolean' }, scratch: { type: 'string' } } });
-  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(positionals[0]), scratch(values.scratch)) };
-  const [folder, port] = positionals;
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, next: { type: 'boolean' }, port: { type: 'string' }, scratch: { type: 'string' } } });
+  const number = positionals[values.swap ? 0 : 1];
+  if (number !== undefined && values.port !== undefined) throw new Error('The port stands there twice: give it once, as a number or with --port');
+  const port = values.port ?? number;
+  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(port), scratch(values.scratch)) };
+  const [folder] = positionals;
   const place = scratch(values.scratch);
   const server = await serve(folder, values.next && port === undefined ? undefined : readPort(port), { next: values.next });
   const control = createPipe((pipe) => pipe.on('error', () => {}).on('data', (data) => {

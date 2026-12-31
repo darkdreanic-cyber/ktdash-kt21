@@ -525,6 +525,12 @@ export async function saveAll(page, at, made, acts = { kt21: saveOnce, kt18: sav
 /** The answer with what saving gave (`said`, of `saveAll`) put into it: a game that could not be saved is an error of the whole run, so that it ends with 2. */
 export const withSaved = (answer, said) => ({ ...answer, saved: said.saved, errors: [...answer.errors, ...said.errors], consoleErrors: [...answer.consoleErrors, ...said.consoleErrors] });
 
+/** Saves once in the running games, then gives the answer of the whole run: that of `rest`, made after the saving, with what the saving gave put into it. */
+export async function savedInto(page, at, made, rest, acts) {
+  const said = await saveAll(page, at, made, acts);
+  return withSaved(await rest(), said);
+}
+
 const cacheOf = (folder) => /CACHE = '([^']+)'/.exec(readFileSync(join(folder, 'sw.js'), 'utf8'))?.[1];
 
 /** Options: `before`, `after` (folders), `ignore` (paths of data packs), `size`, `port`, `out`, `patience` (seconds to wait for an offline worker). */
@@ -591,15 +597,16 @@ export async function checkPhone({ before, after, ignore = [], size = '390x844',
     keep('stored-after-looking', looked.data);
     keep('words-after', second.words);
     // Last of all: it changes what is stored, if only for a moment
-    const said = await saveAll(page, at, made);
-    const saved = await dump(page);
-    keep('stored-after-saving', saved.data);
+    answer = await savedInto(page, at, made, async () => {
+      const saved = await dump(page);
+      keep('stored-after-saving', saved.data);
+      const found = compare({ before: full.data, after: updated.data, looked: looked.data, saved: saved.data, words: { before: first.words, after: second.words }, ignore });
+      return {
+        pages: pages.length, saved: [], ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
+        errors, consoleErrors: second.consoleErrors, workerErrors: page.workerErrors, outside: browser.outside, folder,
+      };
+    });
     const known = first.consoleErrors.map(text);
-    const found = compare({ before: full.data, after: updated.data, looked: looked.data, saved: saved.data, words: { before: first.words, after: second.words }, ignore });
-    answer = withSaved({
-      pages: pages.length, saved: [], ...found, stored: { ...found.stored, ...full.counts }, storedAfter: { ...found.storedAfter, ...updated.counts },
-      errors, consoleErrors: second.consoleErrors, workerErrors: page.workerErrors, outside: browser.outside, folder,
-    }, said);
     answer.consoleErrors = answer.consoleErrors.filter((e) => !known.includes(text(e)));
     if (first.consoleErrors.length) answer.notes.push({ kind: 'errors in the console of the older build', list: first.consoleErrors });
   } finally {
