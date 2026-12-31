@@ -107,9 +107,12 @@ export const readPort = (text) => {
 };
 
 await cli(import.meta, async (args) => {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, next: { type: 'boolean' }, scratch: { type: 'string' } } });
-  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(positionals[0]), scratch(values.scratch)) };
-  const [folder, port] = positionals;
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { swap: { type: 'string' }, next: { type: 'boolean' }, port: { type: 'string' }, scratch: { type: 'string' } } });
+  const number = positionals[values.swap ? 0 : 1];
+  if (number !== undefined && values.port !== undefined) throw new Error('The port stands there twice: give it once, as a number or with --port');
+  const port = values.port ?? number;
+  if (values.swap) return { tool: 'serve', ...await swap(values.swap, readPort(port), scratch(values.scratch)) };
+  const [folder] = positionals;
   const place = scratch(values.scratch);
   const server = await serve(folder, values.next && port === undefined ? undefined : readPort(port), { next: values.next });
   const control = createPipe((pipe) => pipe.on('error', () => {}).on('data', (data) => {

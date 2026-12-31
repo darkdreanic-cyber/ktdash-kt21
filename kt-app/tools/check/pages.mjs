@@ -7,7 +7,7 @@ import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
 import { checkOut, cli, say, scratch } from './common.mjs';
 import { browserEnded, notReached, readLanes, runLanes } from './lanes.mjs';
 import { compareTakes, pictureDiff } from './picture.mjs';
-import { serve } from './serve.mjs';
+import { readPort, serve } from './serve.mjs';
 import { cacheNames, diff, dump } from './store.mjs';
 
 /**
@@ -129,7 +129,7 @@ const describe = (parts) => parts.map((p) => (p.size ? `the part from ${p.from} 
  * text, HTML or pictures; see `ONE_PACK`), `lanes` (how many window sizes at once, see `LANES`), `measure` (takes the place of the
  * look at the PC before a further lane, for the self-test).
  */
-export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given, ignore = [], lanes = LANES.usual, measure }) {
+export async function comparePages({ a, b, at, sizes, before, out = 'pages', bypass = true, quiet, scratch: label, limits, browser: given, ignore = [], port = 5743, lanes = LANES.usual, measure }) {
   if (!at?.length || !sizes?.length) throw new Error('Nothing to compare: give at least one address (--at) and one window size (--size)');
   checkOut(out);
   const asked = readLanes(lanes, LANES.most);
@@ -162,7 +162,7 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
     for (const side of [a, b]) {
       if (/^http:/.test(side)) { bases.push(side.endsWith('/') ? side : `${side}/`); continue; }
       if (!existsSync(side)) throw new Error(`There is no folder ${side}`);
-      servers.push(await serve(side, 5743, { next: true }));
+      servers.push(await serve(side, port, { next: true }));
       bases.push(servers.at(-1).address);
     }
     browser ??= await startEdge({ scratch: label, limits });
@@ -368,8 +368,9 @@ export async function comparePages({ a, b, at, sizes, before, out = 'pages', byp
 }
 
 await cli(import.meta, async (args) => {
-  const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ignore: { type: 'string', multiple: true }, lanes: { type: 'string' }, ...LIMIT_OPTIONS } });
+  const { values, positionals: [a, b] } = parseArgs({ args, allowPositionals: true, options: { at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, out: { type: 'string' }, worker: { type: 'boolean' }, ignore: { type: 'string', multiple: true }, port: { type: 'string' }, lanes: { type: 'string' }, ...LIMIT_OPTIONS } });
   if (!a || !b) throw new Error('Which two builds? node pages.mjs <folder or address> <folder or address> --at app/index.html#kt24/rules --size 390x844');
-  const report = await comparePages({ a, b, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, ignore: values.ignore, lanes: values.lanes, scratch: values.scratch, limits: limitsFrom(values) });
+  const port = values.port === undefined ? undefined : readPort(values.port);
+  const report = await comparePages({ a, b, port, at: values.at, sizes: values.size, before: values.before && readFileSync(values.before, 'utf8'), out: values.out, bypass: !values.worker, ignore: values.ignore, lanes: values.lanes, scratch: values.scratch, limits: limitsFrom(values) });
   return { tool: 'pages', a, b, ...report, code: exitCode(report) };
 });
