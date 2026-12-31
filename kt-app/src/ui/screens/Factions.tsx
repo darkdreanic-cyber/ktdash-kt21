@@ -1,5 +1,5 @@
 // KTDash's Factions, faction and kill team pages.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import {
   EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type Weapon,
@@ -8,12 +8,16 @@ import { isBorrowed, isSamplePack, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { figureWords } from '../../rulesets/words.ts';
 import { kt18OwnPrices } from '../../rulesets/kt18/index.ts';
+import { describedFireTeams, fireTeamBlocks } from '../../rulesets/kt21/fireTeams.ts';
+import { SHAPE_INCHES } from '../../rulesets/kt21/gauges.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
+import { pageHref } from '../../store/links.ts';
 import { routeHref } from '../../store/route.ts';
 import { OpCard, OpGrid, WeaponTable, type CardHeadProps } from '../components/Datacard.tsx';
 import { OldPageLink } from '../components/OldPageLink.tsx';
 import { OperativeEditor } from '../components/OperativeEditor.tsx';
+import { Shape } from '../components/Shapes.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
   Badge, Banner, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
@@ -258,6 +262,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
         <p className="p-2 m-0"><Icon name="exclamation-triangle" /> This kill team was read from card scans by OCR. Check stats and weapons against the printed cards; use Edit on a datacard to fix anything.</p>
       )}
       <Tabs<TeamTab> label="Kill team" value={tab} onChange={setTab} options={tabs} />
+      {edition === 'kt21' && <ShapeLegend />}
       {tab === 'operatives' && (
         <>
           {team.composition && (
@@ -266,11 +271,10 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
               {size?.limit && <span className="d-block small oswald fs-6">{size.limit} {size.label.toLowerCase()} in a team</span>}
             </h1>
           )}
-          <OpGrid>
-            {(team.operatives as AnyOperative[]).map((op) => (
-              <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} head={CompendiumHeading({ edition, op, onEdit: edits ? () => setEditing(op) : undefined })} />
-            ))}
-          </OpGrid>
+          <Operatives
+            team={team}
+            card={(op) => <OpCard key={op.id} edition={edition} op={op} team={team} pack={pack} head={CompendiumHeading({ edition, op, onEdit: edits ? () => setEditing(op) : undefined })} />}
+          />
         </>
       )}
       {tab === 'ploys' && <PloyColumns team={team}>{(p) => <RuleEntry key={p.id} name={p.name} right={<>{p.needsReview && <Unchecked />} <span className="h5 cinzel kt-price">{p.cp} CP</span></>} text={p.text} />}</PloyColumns>}
@@ -283,11 +287,39 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   );
 }
 
+/** The cards of a kill team page: in one grid, or where a Kill Team 2021 team has several fire teams in a grid for each, under its name. */
+export function Operatives({ team, card }: { team: AnyKillTeam; card: (op: AnyOperative) => ReactElement }) {
+  const blocks = team.edition === 'kt21' ? fireTeamBlocks(team) : [];
+  if (!blocks.length) return <OpGrid>{(team.operatives as AnyOperative[]).map((op) => card(op))}</OpGrid>;
+  return blocks.map(({ fireTeam: { id, name, composition }, operatives }) => (
+    <section key={id}>
+      <h2 className="kt-fireteam">
+        {composition ? <PopupButton title={`Fire Team: ${name}`} body={composition}>{name} <sup className="h5"><Icon name="far question-circle" /></sup></PopupButton> : name}
+      </h2>
+      <OpGrid>{operatives.map((op) => card(op))}</OpGrid>
+    </section>
+  ));
+}
+
+/** Kill Team 2021: the four range shapes with their inches, in one line that leads to the rule. */
+export function ShapeLegend() {
+  const shapes = Object.entries(SHAPE_INCHES);
+  return (
+    <p className="m-0 noprint kt-legend">
+      <a href={pageHref({ edition: 'kt21', page: 'rules', id: 'distances' })} aria-label={`Distances: ${shapes.map(([name, inches]) => `${name} ${inches}"`).join(', ')}`}>
+        Distances {shapes.map(([name, inches]) => <span key={name}><Shape name={name} text={`${inches}"`} /> {inches}"</span>)}
+      </a>
+    </p>
+  );
+}
+
 export function Composition({ team }: { team: AnyKillTeam }) {
+  const fireTeams = team.edition === 'kt21' ? describedFireTeams(team) : [];
   return (
     <>
       {team.archetypes?.length ? <p className="p-1 m-0"><span className="h6 cinzel">Archetypes</span>: {team.archetypes.join(', ')}</p> : null}
       <RulesText text={team.composition ?? ''} />
+      {fireTeams.map((f) => <div key={f.id} className="line-top-light pt-2"><h6 className="px-1 m-0">Fire Team: {f.name}</h6><RulesText text={f.composition ?? ''} /></div>)}
     </>
   );
 }
