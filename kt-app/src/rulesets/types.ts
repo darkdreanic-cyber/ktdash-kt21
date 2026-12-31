@@ -1,5 +1,5 @@
 import type {
-  AnyKillTeam, AnyOperative, Edition, Issue, MatchOperative, MatchState, Roster, RosterOperative,
+  AnyKillTeam, AnyOperative, Edition, Issue, MatchOperative, MatchState, Ploy, Roster, RosterOperative,
 } from '../core/types.ts';
 import type { AnySetting, Settings } from '../core/settings.ts';
 
@@ -117,6 +117,26 @@ export interface VpCategory {
   max?: number;
 }
 
+/** How an operative is, in a game. The screen draws the heart, the skull and the badges from this, never from a badge's words. */
+export interface OperativeState {
+  /** Out of the game: incapacitated, or out of action. */
+  out: boolean;
+  /** Worse off for its wounds: the heart. Never together with `out`. */
+  injured: boolean;
+  /** What the open card prints, worst first where the edition has an order. `bad` is red. */
+  badges: { text: string; bad: boolean }[];
+}
+
+/** What a game still waits for before Next Phase. The screen reminds; it never refuses the tap. */
+export interface Pending {
+  /** Initiative is not set: `cp` when this turn's CP waits for it too. */
+  initiative?: 'cp' | 'unset';
+  /** Operatives that could still act in the phase about to end; above 0 the screen asks first. */
+  ready: number;
+  /** The battle may end after this phase: what a D6 has to show to play on. */
+  playOn?: number;
+}
+
 /**
  * Everything edition-specific that the shared UI and stores need.
  * Implementations are pure: they never touch storage or React.
@@ -158,8 +178,18 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   nextPhase(state: MatchState): MatchState;
   /** Apply damage (negative heals) and edition consequences (flesh wounds, injured...). */
   applyDamage(state: MatchState, uid: string, amount: number): MatchState;
-  /** Badges such as "Injured" or "2 flesh wounds" for the tracker. */
-  statusBadges(op: MatchOperative, type: AnyOperative | undefined, settings?: Settings): string[];
+  /** The last turn of this game. */
+  rounds(state: MatchState): number;
+  /** Who has initiative, with everything the edition ties to it. */
+  setInitiative(state: MatchState, side: 0 | 1): MatchState;
+  /**
+   * A block: why a side may not use a ploy now, in a few words for its button. Only where the printed rule is certain and the game can see
+   * for itself that it applies; else undefined.
+   */
+  ployBarred(state: MatchState, side: 0 | 1, ploy: Pick<Ploy, 'text'>): string | undefined;
+  /** For reminders alone: see `Pending`. */
+  pending(state: MatchState): Pending;
+  operativeState(op: MatchOperative, type: AnyOperative | undefined, settings?: Settings): OperativeState;
   /** Derived VP (e.g. KT24 kill op, primary op bonus) shown read-only. */
   derivedVp?(state: MatchState, side: 0 | 1): Record<string, number>;
   totalVp(state: MatchState, side: 0 | 1): number;
