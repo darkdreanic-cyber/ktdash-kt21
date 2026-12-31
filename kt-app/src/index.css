@@ -3081,3 +3081,9 @@ button.kt-score-open {
 		font-size: var(--type-note);
 	}
 }
+/* "2 of 1" in the box "Operatives": Bootstrap's red is 4.0 on the box. !important as it has it */
+@media screen {
+	.kt-stepper .text-danger {
+		color: var(--redtext) !important;
+	}
+}
