@@ -120,6 +120,7 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
   const { groups, packs, onlySamples, loading } = useFactions(edition);
   const [q, setQ] = useState('');
   useTitle('Factions');
+  usePrinted(edition); // asked for a page early, so that a kill team page has its line when it is first drawn; nothing here waits for it
   const settings = routeHref({ edition, page: 'settings' });
   const n = q.trim().toLowerCase();
   const shown = groups
@@ -177,6 +178,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
   const { groups, packs, loading } = useFactions(edition);
   const group = groups.find((g) => g.faction.id === id);
   useTitle(group?.faction.name);
+  usePrinted(edition); // as on the list of factions
   if (loading) return <Loading>Loading Faction…</Loading>;
   if (!group) return <NotFound edition={edition} what="Faction" unread={isBorrowed(edition) && !packs.length} />;
   const { faction, teams } = group;

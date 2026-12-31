@@ -239,6 +239,9 @@ test('kt21 page words: the lines come from the file of the old page, read once; 
   // Asked for in one place, and only where the edition is borrowed: the builds without the old pages have no such file
   const hooks = read('kt-app/src/ui/hooks.ts').split('\n').filter((l) => l.includes('loadPrinted('));
   assert.deepEqual(hooks.map((l) => l.trim()), ['useEffect(() => { if (wanted) void loadPrinted().then(setLines); }, [wanted]);']);
+  // The two faction screens ask a page earlier: asked for on the kill team page alone, the line came late and pushed the tabs down
+  const screens = read('kt-app/src/ui/screens/Factions.tsx').split(/^export function /m);
+  for (const name of ['FactionsScreen', 'FactionScreen']) assert.match(screens.find((s) => s.startsWith(name + '(')) ?? '', /^  usePrinted\(edition\);/m, name);
 });
 
 test('kt21 page words: a page of Kill Team 2018 or 2024 has none of these lines', () => {
