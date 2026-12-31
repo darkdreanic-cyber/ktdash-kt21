@@ -233,7 +233,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
   return (
     <>
       <TitleBar icon="cogs">Settings</TitleBar>
-      <div className="container kt-links kt-settings">
+      <div className="container kt-links">
         <Player />
         <EditionSettings edition={edition} />
         <h2 className="line-top-light pt-2" id="backup">Backup &amp; Restore</h2>

@@ -3056,9 +3056,9 @@ button.kt-score-open {
 	}
 }
 
-/* Settings (ui/screens/Settings.tsx) */
+/* Settings (ui/screens/Settings.tsx), the only page of the app with .kt-links */
 @media screen {
-	.kt-settings h2 {
+	.kt-links h2 {
 		margin: 8px 0;
 		padding-bottom: 4px;
 		border-top: 0;
@@ -3066,11 +3066,11 @@ button.kt-score-open {
 		color: var(--white);
 		font-size: var(--type-head);
 	}
-	.kt-settings h5 {
+	.kt-links h5 {
 		color: var(--maincolor);
 		font-size: 1.125rem; /* 18px */
 	}
-	.kt-settings section > .greytext {
+	.kt-links section > .greytext {
 		color: var(--greytext);
 	}
 }
