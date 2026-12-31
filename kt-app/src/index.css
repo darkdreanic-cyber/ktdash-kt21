@@ -816,11 +816,6 @@ button.form-select {
 	z-index: 20;
 }
 
-/* A choice on the Settings page: the icon above its name */
-.kt-setting {
-	width: 8.125rem; /* 130px, and more with larger letters */
-}
-
 /* The ground of the app: nearly black with a fine grit, and on a faction's and a team's page, a roster and a game the picture behind it.
    Small orange text needs a ground no lighter than #242424: it reaches a contrast of 4.53 there, and no longer 4.5 on #252525. The grit keeps
    to that; the picture does not (--picture), so words standing straight on it are white, and all others stand on --glass */
@@ -832,6 +827,7 @@ button.form-select {
 			(Planning/handoffs/WP-81/no-grit.js measures on it): it is white under the .584 of .kt-backdrop::before, so change both or neither. No test guards them */
 		--glass: rgba(10, 10, 11, 0.74); /* Over --picture never lighter than #232324: orange 4.6, --greytext 5.6 */
 		--glass-dark: rgba(10, 10, 11, 0.86); /* Never lighter than #181818, for --grey */
+		--redtext: #ff5a5a; /* Red for letters and figures: 5.9 on --blackbg, 5.2 on --row-light. The #dc3545 of a bar is 4.0 and 3.5 there */
 		/* The one set of sizes (rule 13 of the new look), in rem so that the phone's text size can scale them. Name them, type no other size */
 		--type-note: .875rem; /* 14 px */
 		--type-label: .9375rem; /* 15 */
@@ -2813,5 +2809,279 @@ button.kt-score-open {
 @media print {
 	.kt-game.sticky-top {
 		position: static;
+	}
+}
+
+/* The Dice Calculator (ui/components/Calculator.tsx), on its page and in the box of a running game */
+@media screen {
+	.kt-calc h4 {
+		margin-bottom: 8px;
+		padding-bottom: 4px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	/* The names over the lists and fields */
+	.kt-calc .h6.cinzel {
+		color: var(--maincolor);
+		font-size: var(--type-label);
+	}
+	/* Two numbers in a row, the name at the left and - 2 + at the right. One that needs more than half has the row to itself */
+	.kt-nums {
+		gap: 0 8px !important; /* .gap-2 and .mb-2 stay for paper */
+		margin-bottom: 0 !important;
+	}
+	.kt-nums::after { /* Beside the last of an odd number, which so keeps to its half */
+		content: '';
+		flex: 1 1 calc(50% - 4px);
+	}
+	.kt-num {
+		display: flex;
+		flex: 1 1 calc(50% - 4px);
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		min-width: max-content;
+		margin: 0 0 8px !important; /* Over .m-0 and .me-3 */
+		color: var(--maincolor);
+		font-size: var(--type-label);
+	}
+	.kt-num > .kt-count {
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-calc .kt-chip {
+		font-size: var(--type-body);
+	}
+	/* A box has less room at its edge than Bootstrap's row reaches out over: it slid sideways by 3px */
+	.kt-modal .kt-calc > .row {
+		--bs-gutter-x: 1rem;
+	}
+
+	/* The results: one band that stays at the foot of the window until its own place comes into view. Nothing around it may have an overflow */
+	.kt-results {
+		position: sticky;
+		z-index: 1; /* Under the title of a box, which has 2 */
+		bottom: 0;
+		margin-top: 8px;
+		padding-bottom: env(safe-area-inset-bottom);
+		background: var(--maincolor);
+		color: var(--blacktext);
+	}
+	.kt-results > table {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin-top: 0 !important; /* .mt-2 stays for paper */
+		padding: 4px 0;
+	}
+	.kt-results > .kt-results-4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.kt-results > .kt-results-5 {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.kt-results :is(tbody, tr) {
+		display: contents;
+	}
+	.kt-results :is(th, td) {
+		padding: 0 4px !important; /* .p-1 stays for paper */
+		border-left: 1px solid rgba(32, 32, 32, .35);
+	}
+	.kt-results :is(th, td):first-child {
+		border-left: 0;
+	}
+	.kt-results th {
+		position: relative; /* As on the stat band (card.css): Windows high contrast would cover half of the word */
+		grid-row: 1;
+		font-family: Oswald, Arial Narrow, Roboto, sans-serif;
+		font-size: var(--type-note);
+		font-weight: 600 !important;
+		line-height: 1.3;
+	}
+	.kt-results td {
+		grid-row: 2;
+		font-size: min(2.125rem, 13vw); /* 34px, and on the narrowest phone with the largest letters what "12.34" has room for */
+		line-height: 1.12;
+		white-space: nowrap;
+	}
+	.kt-results-4 td {
+		font-size: min(2.125rem, 9.7vw);
+	}
+	/* What the Tab key reaches comes to stand above the band. A box keeps 4rem free by itself */
+	.kt-calc :is(button, input) {
+		scroll-margin-bottom: 7rem;
+	}
+	.kt-modal .kt-calc :is(button, input) {
+		scroll-margin-bottom: 3rem;
+	}
+
+	/* The graph. The line with the skull stands before the first bar that takes the target out */
+	.kt-line-out {
+		position: absolute;
+		top: 0;
+		left: -1px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 0;
+		color: var(--white);
+		font-size: var(--type-body);
+	}
+	.kt-line-out > .fas {
+		line-height: 1.375rem;
+	}
+	.kt-line-out::after {
+		content: '';
+		flex: 1;
+		width: 1px;
+		background: var(--white);
+	}
+	.kt-amount {
+		font-size: min(var(--type-note), 4.4vw); /* Still 14px on the narrowest phone, where sixteen larger ones would touch */
+	}
+	.kt-red {
+		color: var(--redtext);
+	}
+
+	/* The exact odds: two halves beside each other, or under each other where larger letters leave no room */
+	.kt-odds {
+		gap: 0 !important; /* .gap-4 stays for paper */
+		border: 1px solid var(--white);
+		background: var(--row-dark);
+	}
+	.kt-odds tr {
+		background: var(--row-dark);
+	}
+	.kt-odds tr:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-odds :is(th, td) {
+		padding: 4px 12px;
+		font-weight: 400;
+		vertical-align: middle;
+	}
+	.kt-odds td {
+		font-family: Anton, sans-serif;
+		font-size: 1.125rem; /* 18px */
+		white-space: nowrap;
+	}
+	.kt-odds .kt-out {
+		color: var(--redtext);
+	}
+	.kt-odds .kt-first-out > * {
+		box-shadow: inset 0 2px var(--redtext); /* A border would move this half's lines beside those of the other */
+	}
+}
+@media screen and (max-width: 575.98px) {
+	/* From edge to edge on a phone: over the room .container and .p-1 leave, in a box twice .p-1 */
+	.kt-results {
+		margin-right: -1rem;
+		margin-left: -1rem;
+	}
+	.kt-modal .kt-results {
+		margin-right: -.5rem;
+		margin-left: -.5rem;
+	}
+	/* The five results of Kill Team 2018: three, and two under them */
+	.kt-results > .kt-results-5 {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+	.kt-results-5 :is(th, td) {
+		grid-column-end: span 2;
+	}
+	.kt-results-5 :is(th, td):nth-child(n + 4) {
+		grid-column-end: span 3;
+	}
+	.kt-results-5 :is(th, td):nth-child(4) {
+		border-left: 0;
+	}
+	.kt-results-5 th:nth-child(n + 4) {
+		grid-row: 3;
+		margin-top: 4px;
+		padding-top: 4px !important;
+		border-top: 1px solid rgba(32, 32, 32, .35);
+	}
+	.kt-results-5 td:nth-child(n + 4) {
+		grid-row: 4;
+	}
+	.kt-calc-kt18 :is(button, input) {
+		scroll-margin-bottom: 10rem;
+	}
+	.kt-modal .kt-calc-kt18 :is(button, input) {
+		scroll-margin-bottom: 6rem;
+	}
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-graph .kt-bar {
+		transition: height .3s var(--kt-glide);
+	}
+}
+/* With more room a plus stands further from the name after it */
+@media screen and (min-width: 576px) {
+	.kt-nums {
+		column-gap: 24px !important;
+	}
+	.kt-num, .kt-nums::after {
+		flex-basis: calc(50% - 12px);
+	}
+	.kt-modal .kt-nums {
+		column-gap: 8px !important;
+	}
+	.kt-modal .kt-nums > .kt-num, .kt-modal .kt-nums::after {
+		flex-basis: calc(50% - 4px);
+	}
+}
+/* On paper there is no colour behind the words and no skull */
+@media print {
+	.kt-odds th {
+		font-weight: 400;
+	}
+	.kt-calc button.kt-chip[aria-pressed] {
+		border: 1px solid #000;
+		background: none;
+		color: #000;
+	}
+	.kt-calc button.kt-chip[aria-pressed="true"] {
+		border-width: 4px;
+		font-weight: 700;
+	}
+	.kt-odds .kt-out > * {
+		font-weight: 700;
+	}
+	.kt-odds .kt-first-out {
+		border-top: 2px solid #000;
+	}
+}
+
+/* Settings (ui/screens/Settings.tsx), the only page of the app with .kt-links */
+@media screen {
+	.kt-links h2 {
+		margin: 8px 0;
+		padding-bottom: 4px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-links h5 {
+		color: var(--maincolor);
+		font-size: 1.125rem; /* 18px */
+	}
+	.kt-links section > .greytext {
+		color: var(--greytext);
+	}
+}
+
+/* The badges of the Dice Calculator and of a running game: 14px like all other small words. Not .badge itself, for other pages have it too */
+@media screen {
+	.kt-calc .badge, [role="tablist"][aria-label="Side"] .badge, .kt-phase .badge, .kt-score-row .badge, .kt-status .badge {
+		font-size: var(--type-note);
+	}
+}
+/* "2 of 1" in the box "Operatives": Bootstrap's red is 4.0 on the box. !important as it has it */
+@media screen {
+	.kt-stepper .text-danger {
+		color: var(--redtext) !important;
 	}
 }
