@@ -153,7 +153,8 @@ function ZoneCard(props: {
   onOpen: (kind: 'step' | 'change' | 'similar', stepId: string) => void; onMoveStep: (stepId: string, by: -1 | 1) => void; onRemoveStep: (stepId: string) => void;
 }) {
   const { zone: z } = props;
-  const notes = useUnfold();
+  // Side by side the browser shares the boxes out anew while one grows, and some would jump to and fro: one step there
+  const notes = useUnfold(false, () => new Set([...document.querySelectorAll('.kt-zones > *')].map((z) => Math.round(z.getBoundingClientRect().left))).size < 2);
   const list = useRef<HTMLOListElement>(null);
   const tapped = useRef<Tapped['current']>(null);
   const moveStep = (id: string, by: -1 | 1) => { tapped.current = { id, at: performance.now() }; props.onMoveStep(id, by); };

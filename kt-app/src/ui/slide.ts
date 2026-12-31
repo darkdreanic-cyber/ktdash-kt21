@@ -19,14 +19,14 @@ export function reachOf(el: Element, whole = el.getBoundingClientRect().height):
   return reach(whole, el.getBoundingClientRect().top, Math.max(innerHeight, document.documentElement.clientHeight));
 }
 
-/** Something that unfolds under a button. Put `body` and `data-moves={moves}` on a plain element of class kt-unfold, drawn while `shown`. */
-export function useUnfold(first = false) {
+/** Something that unfolds under a button. Put `body` and `data-moves={moves}` on a plain element of class kt-unfold, drawn while `shown`. `may()` false: one step. */
+export function useUnfold(first = false, may: () => boolean = () => true) {
   const [open, setOpen] = useState(first);
   const [moves, setMoves] = useState<keyof typeof SLIDES>();
   const body = useRef<HTMLDivElement>(null);
   const slide = useRef<Animation | null>(null);
   const turn = () => {
-    if (!still()) setMoves(open ? 'shut' : 'open');
+    if (!still() && may()) setMoves(open ? 'shut' : 'open');
     setOpen(!open);
   };
   useLayoutEffect(() => {

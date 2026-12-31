@@ -251,7 +251,7 @@ export function Section(props: {
     };
   }, [props.open]);
   useLayoutEffect(() => {
-    if (spot && (spot.key === s.id || s.items.some((i) => i.key === spot.key))) land();
+    if (spot) land(); // Every section: one that still slides above the rule would put it out of its place
   }, [spot, s]);
   const flash = spot?.key;
   const List = s.kind === 'steps' ? 'ol' : 'div';
