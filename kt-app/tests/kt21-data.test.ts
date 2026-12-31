@@ -296,8 +296,8 @@ test('kt21: a table in a rules text reads as lines, or is left to the weapon the
     if (left && letters(text) !== pieces(html).join('')) wrong.push(`${where}: something of the table is left`);
   }
   assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
-  // 89 and 32 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
-  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 89, itemsThatDiffer: 32 });
+  // 91 and 30 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
+  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 91, itemsThatDiffer: 30 });
 });
 
 test('kt21: rules texts, letter for letter', () => {
@@ -361,8 +361,8 @@ test('kt21: the headings and bold words of the file are bold in the app, and not
     count.headings += old.filter((x) => x.heading).length;
   }
   assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
-  // In the pack, where a Tac Op is in every team that has it. The file itself has 796 bold elements and 91 headings in 460 texts
-  assert.deepEqual(count, { texts: 492, bold: 871, headings: 91 });
+  // In the pack, where a Tac Op is in every team that has it. The file itself has 798 bold elements and 91 headings in 460 texts
+  assert.deepEqual(count, { texts: 492, bold: 873, headings: 91 });
 });
 
 test('kt21: every bold mark has its partner on its line, so that no star shows', () => {
@@ -391,8 +391,7 @@ test('kt21: bold in rules texts, letter for letter', () => {
     return found[0].marked;
   };
   // The file closes these two after the line break ("...(1 AP):<br/></strong>"): the mark closes before it. 72 Tac Ops of 46 teams are so.
-  // It has no tag before the first, so a browser runs it on after the words before it, and so does the app
-  assert.ok(markedOf('Kasrkin: Plant Transponder').split('\n')[4].endsWith(': **Plant Transponder (1 AP):**'));
+  assert.equal(markedOf('Kasrkin: Plant Transponder').split('\n')[5], '**Plant Transponder (1 AP):**');
   assert.equal(markedOf('Scout Squad: Scout Hunter: Grapnel Launcher').split('\n')[2], '**Climbing Equipment:**');
   // Three stars: the mark, then the star of the rule's own name
   assert.equal(markedOf('Pathfinders: EMP Grenade*').split('\n').at(-1)!.slice(0, 22), '***EMP:** Each time a ');

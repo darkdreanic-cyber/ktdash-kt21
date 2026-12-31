@@ -905,3 +905,99 @@ test('kt21 book: six rules keep the sentence, the step and the word their page p
   assert.match(medic.uniqueactions.find((a: any) => a.uniqueactionid === 'MDK').description, /selected for this action if/);
   assert.match(team('CHAOS', 'LEG').equipments.find((e: any) => e.eqid === 'RE-GOV').eqdescription, /Attacks characteristic</);
 });
+
+// ---- WP-143: small mends by the book: brackets, line breaks, colons, two grenades, three Tac Ops, one missing rule. The pages are named in kt21-texts.json
+
+test('kt21 book: every weapon of an item has its line, and the two Scout Squad grenades are as Salvation prints them', () => {
+  // Kill Team Salvation, PDF page 48
+  const LINES: [string, string][] = [['FG', '4 3+ 2/3 Rng [PENT], Blast [CIRCLE], Indirect, Lim'], ['KG', '4 3+ 4/5 Rng [PENT], AP1, Indirect, Lim, No Overwatch']];
+  for (const [eq, line] of LINES) {
+    const o = [...whole('IMP-SCT').equipments].find((e) => e.eqid === eq)! as OldItem & { weapon: OldWep };
+    const [p] = o.weapon!.profiles;
+    assert.deepEqual([o.weapon.wepid, o.weapon.weptype, o.weapon.profiles.length, `${p.A} ${p.BS} ${p.D} ${p.SR}`], [eq, 'E', 1, line]);
+    // The table in the item's own text, cell by cell
+    const cells = [...o.eqdescription.matchAll(/<t[dh][^>]*>([^<]*)</g)].map((m) => m[1].trim());
+    assert.deepEqual([cells[2], `${cells.slice(5, 8).join(' ')} ${cells.at(-1)}`], ['BS', line]);
+    // The app: a ranged weapon, once: the text no longer repeats the numbers
+    const item = appItem('IMP-SCT', eq);
+    assert.deepEqual([item.weapon!.type, item.weapon!.kind, item.weapon!.profiles.length], ['ranged', 'equipment', 1]);
+    assert.doesNotMatch(item.text, /3\+/);
+  }
+  // On the old pages a weapon without a line is a name with empty boxes; in the app it is an empty table
+  const empty = old.flatMap((k) => [...(k as Whole).equipments].filter((e) => e.weapon && !e.weapon.profiles.length).map((e) => `${k.killteamid} ${e.eqid}`));
+  assert.deepEqual(empty, []);
+});
+
+test('kt21 book: a Scout Squad roster saved before WP-143 keeps its grenades and its Tac Op and shows their new words, and nothing is written', () => {
+  const store = frozen();
+  const r = store.rosters.find((x) => x.factionid === 'IMP' && x.killteamid === 'SCT')!;
+  // A game in progress: Plant Transponder revealed, with one VP
+  store.tacops.push({ userid: 'local', rosterid: r.rosterid, tacopid: 'ZZZ-REC-03PT', revealed: 1, VP1: 1, VP2: 0 });
+  const b = browser(store);
+  const local = visit(b).KTLocal;
+  for (const [eq, D] of [['FG', '2/3'], ['KG', '4/5']]) {
+    const record = store.operatives.find((o) => o.rosterid === r.rosterid && String(o.eqids).split(',').includes(eq))!;
+    const op = [...local.getRoster(r.rosterid)!.operatives].find((o) => o.rosteropid === record.rosteropid)! as unknown as { eqids: string; equipments: OldItem[] };
+    assert.equal(op.eqids, record.eqids);
+    assert.equal([...op.equipments].find((e) => e.eqid === eq)!.weapon!.profiles[0].D, D);
+  }
+  const op = [...local.getRoster(r.rosterid)!.tacops].find((t) => t.tacopid === 'ZZZ-REC-03PT')! as unknown as { active: number; revealed: number; VP1: number; VP2: number; description: string };
+  assert.deepEqual([op.active, op.revealed, op.VP1, op.VP2], [1, 1, 1, 0]);
+  assert.match(op.description, /<br\/>\s*<strong>Plant/);
+  assert.deepEqual(b.written, []);
+});
+
+test("kt21 book: Wyrmblade's brackets are closed, and the name of an action or ability starts its own line", () => {
+  for (const text of [oldTeam('TYR-WB').killteamcomp, oldTeam('TYR-WB').fireteams[0].fireteamcomp, team('TYR-WB').composition!]) {
+    assert.equal(text.match(/\(counts as two selections\)/g)!.length, 4);
+    assert.equal(text.split('(').length, text.split(')').length);
+  }
+  // Read as a browser reads it: a line break of the source is a space
+  const runsOn: string[] = [];
+  const walk = (x: unknown, at: string): void => {
+    if (typeof x === 'string') { if (/[a-z][.:]\s*<strong>[^<]{2,60}(?:\(\d AP\)|:)/i.test(x.replace(/\s+/g, ' '))) runsOn.push(at); return; }
+    if (x && typeof x === 'object') for (const [key, v] of Object.entries(x)) walk(v, `${at}/${key}`);
+  };
+  walk(JSON.parse(source.slice(source.indexOf('{'), source.lastIndexOf('}') + 1)), '');
+  assert.deepEqual(runsOn, []);
+});
+
+test('kt21 book: five texts have the paragraphs their page has, on the old pages and in the app', () => {
+  const file = JSON.parse(source.slice(source.indexOf('{'), source.lastIndexOf('}') + 1)) as { killteams: any[] };
+  const kt = (id: string) => file.killteams.find((k) => `${k.factionid}-${k.killteamid}` === id);
+  const own = (id: string, ability: string): string[] => kt(id).fireteams[0].operatives.flatMap((o: any) => o.abilities.filter((a: any) => a.abilityid === ability).map((a: any) => a.description));
+  const [saedath, reanimation, navy, coven] = [own('AEL-VDT', 'SAE'), own('NEC-HIER', 'RAP'), kt('IMP-INB'), kt('CHAOS-WC')];
+  assert.deepEqual([saedath.length, reanimation.length], [4, 9]);
+  for (const text of saedath) assert.match(text, /\n<br\/><br\/>\nKeep a/);
+  for (const text of reanimation) assert.match(text, /\n<br\/><br\/>\nIn the Ready/);
+  assert.match(navy.killteamcomp, /\n <br\/><br\/>\n Your kill/);
+  // The old page prints a fire team's text below the kill team's only when the two differ
+  assert.equal(navy.fireteams[0].fireteamcomp, navy.killteamcomp);
+  assert.match(coven.fireteams[0].fireteamcomp, /\n<br\/><br\/>\nIn the Select[^]*\n<br\/><br\/>\n\*This/);
+  const card = (id: string, ability: string) => team(id).operatives.map((o) => o.abilities.find((a) => a.id === ability)?.text).filter((t) => t !== undefined);
+  assert.equal(card('AEL-VDT', 'SAE').filter((t) => /\n\nKeep a/.test(t)).length, 4);
+  assert.equal(card('NEC-HIER', 'RAP').filter((t) => /\n\nIn the Ready/.test(t)).length, 9);
+  assert.match(team('IMP-INB').composition!, /\n\nYour kill team can only include a/);
+});
+
+test('kt21 book: Slave Run takes its ● off the Movement, and the sentence before a mission action stands under the two scoring points', () => {
+  const file = JSON.parse(source.slice(source.indexOf('{'), source.lastIndexOf('}') + 1)) as { tacops: Record<string, { description: string }> };
+  // Kill Team Soulshackle, PDF page 42; Shadowvaults, PDF page 54; Nachmund, PDF page 37
+  assert.match(file.tacops['AEL-HOTA-HOTA-02'].description, /Subtract \[CIRCLE\] from their Movement characteristic while they are carrying it\./);
+  assert.match(file.tacops['NEC-HIER-HIER-02'].description, /you score 1VP\.<\/li>\n<\/ul>\nFriendly operatives can perform the following mission action:<br\/>\n<strong>Unearth Artifice \(2 AP\)/);
+  assert.match(file.tacops['CHAOS-LEG-LEG-01'].description, /you score 1VP\.<\/li>\n<\/ul>\nFriendly operatives can perform the following mission action:<br\/>\n<strong>Defiled for the Dark Gods \(1 AP\)/);
+});
+
+test("kt21 book: Veteran Guardsmen say when a tactical asset is used, the Theyn's pistol has its full name, and four abilities have their colon", () => {
+  // Kill Team Octarius, PDF page 44: when, in place of what, whose turn is next, one each Turning Point, each once a battle
+  for (const text of [oldTeam('IMP-VG').killteamcomp, oldTeam('IMP-VG').fireteams[0].fireteamcomp, team('IMP-VG').composition!]) {
+    assert.match(text, /Using a tactical asset:/);
+    for (const part of ['In the Firefight phase, when you would activate a ready friendly operative, you can use one', 'instead', 'treat it as a friendly operative', 'Your opponent then activates one', 'no more than one tactical asset in each Turning Point, and each of them only once per battle.']) assert.ok(text.includes(part), part);
+  }
+  // Gallowfall, PDF page 39, and the operative's own card
+  for (const text of [oldTeam('VOT-HKS').killteamcomp, oldTeam('VOT-HKS').fireteams[0].fireteamcomp, team('VOT-HKS').composition!]) assert.match(text, /Bolt Revolver, EtaCarn Plasma Pistol, Ion Blaster/);
+  // Nachmund, PDF page 66; Ashes of Faith rulebook, PDF page 64
+  for (const [id, eq, name] of [['AEL-COR', 'RE-RWS', 'Relic Witch Staff'], ['CHAOS-CULT', 'CG', 'Covert Guise'], ['CHAOS-CULT', 'CS', 'Chaos Sigil'], ['CHAOS-CULT', 'VB', 'Vile Blessing']]) {
+    assert.ok([...whole(id).equipments].find((e) => e.eqid === eq)!.eqdescription.includes(`<strong>${name}:</strong>`), name);
+  }
+});
