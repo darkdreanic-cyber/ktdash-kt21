@@ -245,7 +245,8 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const equipment = listedEquipment(team, pack);
   const rs = ruleset(edition);
   const size = rs.costs({ operatives: [], equipmentIds: [], settings: rs.defaultRosterSettings() }, team).find((c) => c.key === 'ops');
-  const sized = rs.teamSize?.(team) ?? (size?.limit && `${size.limit} ${size.label.toLowerCase()} in a team`);
+  // The counted size stays in pieces, as it was drawn before there were words for some teams: one string draws the letters a hair differently
+  const sized = rs.teamSize?.(team) ?? (size?.limit && <>{size.limit} {size.label.toLowerCase()} in a team</>);
   const printed = printedIn(lines, team);
   const faction = pack.factions.find((f) => f.id === team.factionId);
   const tabs: TabOption<TeamTab>[] = [{ value: 'operatives', label: figureWords(edition).Ops }];
