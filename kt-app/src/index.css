@@ -816,11 +816,6 @@ button.form-select {
 	z-index: 20;
 }
 
-/* A choice on the Settings page: the icon above its name */
-.kt-setting {
-	width: 8.125rem; /* 130px, and more with larger letters */
-}
-
 /* The ground of the app: nearly black with a fine grit, and on a faction's and a team's page, a roster and a game the picture behind it.
    Small orange text needs a ground no lighter than #242424: it reaches a contrast of 4.53 there, and no longer 4.5 on #252525. The grit keeps
    to that; the picture does not (--picture), so words standing straight on it are white, and all others stand on --glass */
@@ -3058,5 +3053,24 @@ button.kt-score-open {
 	}
 	.kt-odds .kt-first-out {
 		border-top: 2px solid #000;
+	}
+}
+
+/* Settings (ui/screens/Settings.tsx) */
+@media screen {
+	.kt-settings h2 {
+		margin: 8px 0;
+		padding-bottom: 4px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-settings h5 {
+		color: var(--maincolor);
+		font-size: 1.125rem; /* 18px */
+	}
+	.kt-settings section > .greytext {
+		color: var(--greytext);
 	}
 }
