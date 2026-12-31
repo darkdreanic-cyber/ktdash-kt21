@@ -14,9 +14,9 @@
  * One device can try a page before it is shipped (the trial, kept in localStorage under TRIAL_KEY: '1' or nothing).
  * A page that `canTry` lists and `shipped` does not is then new for that device, as if it were shipped, and says
  * that it is not finished. The setting that turns the trial on is built here and is in no page. It shows on
- * settings.html in three ways: with try=1 in the address, after five taps on the title, and for as long as the
- * trial is on. To let a page be tried, set its entry in `canTry` to true, and only once the app shows something
- * for it on the published site.
+ * settings.html in three ways: with try=1 in the address and after five taps on the title, both only while a page
+ * is left to try, and for as long as the trial is on, so that it can be turned off. To let a page be tried, set
+ * its entry in `canTry` to true, and only once the app shows something for it on the published site.
  *
  * To put an old page back for everyone: set its entry in `shipped` to false, and say so in the first test of
  * kt-app/tests/kt21-pages.test.ts (its name and its first line; no other test follows this file). At the release,
@@ -32,7 +32,7 @@
 
 	var KEY = 'ktdash.kt21-pages';
 	var TRIAL_KEY = 'ktdash.kt21-trial';
-	var shipped = { rules: true, factions: false };
+	var shipped = { rules: true, factions: true };
 	// Built and showing something: such a page can be tried on one device until it is in `shipped`, where its entry here does nothing (see the header)
 	var canTry = { rules: true, factions: true };
 	// compendium, faction and killteam link to each other, so they move together
