@@ -181,7 +181,7 @@ interface Line {
   cells: string[];
 }
 
-const HEADINGS: Record<Edition, string[]> = { kt18: ['Rng', 'S', 'AP', 'D'], kt21: ['A', 'BS', 'D'], kt24: ['ATK', 'HIT', 'DMG'] };
+const HEADINGS: Record<Edition, string[]> = { kt18: ['Rng', 'S', 'AP', 'D'], kt21: ['A', 'BS/WS', 'D'], kt24: ['ATK', 'HIT', 'DMG'] };
 
 function line(edition: Edition, profile: unknown, title: string, op?: AnyOperative, pack?: DataPack): Omit<Line, 'name'> {
   if (edition === 'kt18') {

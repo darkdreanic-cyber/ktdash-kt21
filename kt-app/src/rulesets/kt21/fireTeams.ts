@@ -17,3 +17,6 @@ export function fireTeamBlocks(team: Kt21Team): FireTeamBlock[] {
 export function describedFireTeams(team: Kt21Team): FireTeam[] {
   return fireTeamBlocks(team).map((b) => b.fireTeam).filter((f) => f.composition && f.composition !== team.composition);
 }
+
+/** What a fire team's text is headed with. An Ancillary Support option is no fire team, though the data keeps it as one: its own text begins with those words. */
+export const fireTeamKind = (f: FireTeam): string => (/^ancillary support\b/i.test(f.composition ?? '') ? 'Ancillary Support' : 'Fire Team');
