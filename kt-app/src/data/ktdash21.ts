@@ -24,21 +24,49 @@ import { decodeEntities } from '../core/text.ts';
 
 type Raw = Record<string, any>;
 
+/** A break, a list or an entry of one, or another block of the file's HTML. (`</br>` is a break to a browser.) */
+const LAYOUT = /<(\/?)(br|hr|ul|ol|li|p|div|h\d)\b[^>]*>/i;
+const RAISED: Record<string, string> = { 1: '¹', 2: '²', 3: '³' };
+
+/**
+ * The file's HTML as plain lines, laid out as a browser does it: a line break of the source is a space, and only tags end a line.
+ * An entry of a list begins with "• ", and every line of a list inside a list with one tab for each list around it: richText
+ * (ui/components/ui.tsx) draws the tabs as a step to the right. No text of the other editions has a tab.
+ */
 export function htmlToText(html: string | undefined): string {
   if (!html) return '';
-  return decodeEntities(
-    html
-      .replace(/\r/g, '')
-      .replace(/<br\s*\/?\s*>/gi, '\n')
-      .replace(/<li[^>]*>/gi, '\n• ')
-      .replace(/<\/(p|div|ul|ol|h\d)>/gi, '\n')
-      .replace(/<[^>]+>/g, ''),
-  )
-    .replace(/[ \t]+/g, ' ')
-    .replace(/ *\n */g, '\n')
-    .replace(/(^|\n)•\s*\n/g, '$1')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+  const lines: string[] = [];
+  let depth = 0;
+  let words = '';
+  let dot = '';
+  const endLine = () => {
+    const line = decodeEntities(words.replace(/<[^>]+>/g, '')).replace(/[ \t]+/g, ' ').trim();
+    words = '';
+    if (!line) return false;
+    lines.push('\t'.repeat(Math.max(depth - 1, 0)) + dot + line);
+    dot = '';
+    return true;
+  };
+  const parts = html
+    .replace(/[ \t\r\n]+/g, ' ')
+    .replace(/<sup>([123])<\/sup>/gi, (_, digit: string) => RAISED[digit])
+    .split(LAYOUT);
+  // The words, then by turns: the slash of an end tag, the tag's name, the words after it
+  words = parts[0];
+  for (let i = 1; i < parts.length; i += 3) {
+    const [slash, name] = [parts[i], parts[i + 1].toLowerCase()];
+    const ended = endLine();
+    if (name === 'br' && !ended) lines.push('');
+    if (name === 'li') dot = slash ? '' : '• ';
+    if (name === 'ul' || name === 'ol') {
+      depth = Math.max(depth + (slash ? -1 : 1), 0);
+      dot = '';
+      if (!depth) lines.push(''); // the space under a list
+    }
+    words = parts[i + 2];
+  }
+  endLine();
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /** A table with the line breaks before it: to its end tag, or to the end of the text when it has none. */
@@ -116,6 +144,7 @@ function marked(html: string): string {
  */
 function rulesText(html: string | undefined, weapon?: Raw): string {
   const clean = marked((html ?? '')
+    .replace(/[ \t\r\n]+/g, ' ') // a line break of the source is a space, inside bold words too
     .replace(/&nbsp;/g, ' ')
     .replace(/<br\/(?=\s*<)/gi, '<br/>') // one lacks its end
     .replace(/<([A-Z][A-Z' -]*)>/g, '&lt;$1&gt;')); // a keyword such as <MARK OF CHAOS>: the file's HTML is all in small letters

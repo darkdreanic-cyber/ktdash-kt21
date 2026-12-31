@@ -550,10 +550,21 @@ export function drawn(text: string, glyphs = false): ReactNode {
 }
 
 /**
- * The words of a rules text: KT21's range shapes drawn, and the words between a pair of `**` in bold (boldParts in core/text.ts).
- * A text with neither comes back as the string it was, so it is drawn exactly as before.
+ * The words of a rules text: KT21's range shapes drawn, the words between a pair of `**` in bold (boldParts in core/text.ts), and a
+ * line that begins with tabs (KT21's lists inside lists, htmlToText in data/ktdash21.ts) set in, one step for each.
+ * A text with none of them comes back as the string it was, so it is drawn exactly as before.
  */
 export function richText(text: string): ReactNode {
+  if (!/^\t/m.test(text)) return boldText(text);
+  // A line set in is a block of its own, so the line breaks beside it go. Two breaks after the words before it keep an empty line
+  return text.split(/\n?^(\t+.*)$\n?/m).map((part, i) => {
+    if (i % 2 === 0) return part && <Fragment key={i}>{boldText(part)}</Fragment>;
+    const line = part.trimStart();
+    return <span key={i} className="d-block" style={{ paddingLeft: `${(part.length - line.length) * 1.25}em` }}>{boldText(line)}</span>;
+  });
+}
+
+function boldText(text: string): ReactNode {
   const parts = boldParts(text);
   if (!parts.some((p) => p.bold)) return drawn(parts[0].text);
   return parts.map((p, i) => (p.bold ? <strong key={i}>{drawn(p.text)}</strong> : <Fragment key={i}>{drawn(p.text)}</Fragment>));

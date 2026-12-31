@@ -2,6 +2,8 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **31 December 2026, hundred-and-thirty-fifth release:** Nothing changes for visitors yet. On the coming Kill Team 2021 kill team pages, choices now stand under the operative they belong to and sentences no longer break in the middle.
+- **31 December 2026, hundred-and-thirty-fourth release:** Kill Team 2024: "Kill Team Composition" on a team page is taller and takes a tap over its whole height. The new Kill Team 2021 kill team pages, still switched off, now list the same equipment, prices and Tac Ops as the old ones.
 - **31 December 2026, hundred-and-thirty-third release:** Nothing changes for visitors. The tools that check each release now test more of themselves.
 - **30 December 2026, hundred-and-thirty-second release:** Nothing changes for visitors yet. The new Kill Team 2021 kill team pages, still switched off, now show each fire team under its own name with what it may contain, and a line that explains the four distance shapes.
 - **30 December 2026, hundred-and-thirty-first release:** Nothing changes for visitors. The tool that publishes the site now also knows the smaller parts of a work package.
