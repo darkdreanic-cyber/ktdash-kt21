@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **30 December 2026, hundred-and-thirty-first release:** Nothing changes for visitors. The tool that publishes the site now also knows the smaller parts of a work package.
 - **30 December 2026, hundred-and-thirtieth release:** In a colour scheme or a roster on a phone, the part or operative you move up or down now stays under your finger while the others glide past, so a second tap moves it one more place. Near the very top and foot of a page it still shifts.
 - **30 December 2026, hundred-and-twenty-ninth release:** The Dice Calculator keeps its results in view while you set the numbers, and for shooting in Kill Team 2021 and 2024 it has a larger graph and a table with every chance in figures. Settings has wide two-part switches, and the small labels in a running game are larger.
 - **30 December 2026, hundred-and-twenty-eighth release:** Nothing changes for visitors: the game screen now asks each edition's own rules for initiative, the last turn, barred ploys and injuries. Saved games and rosters stay as they are.
