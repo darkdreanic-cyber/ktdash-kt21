@@ -796,6 +796,45 @@ button.form-select {
 [role="button"] .rsym {
 	cursor: inherit;
 }
+/* The kill team page of Kill Team 2021: the line with the four range shapes, and a fire team's name over its cards. The line has a ground of its
+   own, because the red and the blue of two shapes are too dark for the picture behind the page */
+@media screen {
+	.kt-legend {
+		padding: 8px 8px 12px; /* 12 below: with 8 the line lay 6 px from "Kill Team Composition" */
+	}
+	.kt-legend > a {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 12px;
+		min-height: max(44px, 2.75rem);
+		padding: 0 12px;
+		background-color: var(--glass);
+		font-size: var(--type-body);
+	}
+	.kt-legend span {
+		white-space: nowrap;
+	}
+	.kt-legend .rsym {
+		cursor: inherit;
+	}
+	/* As the heading over a group of ploys */
+	.kt-fireteam {
+		margin: 16px 12px 4px;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-fireteam > button {
+		width: 100%;
+		min-height: max(44px, 2.75rem);
+	}
+}
+@media print {
+	.kt-fireteam {
+		break-after: avoid;
+	}
+}
 /* No wider than on a phone, and the stats take the rest: the picture is 140px high, so a wider one would only show a strip of its top */
 .kt-portrait-col {
 	flex: none;
