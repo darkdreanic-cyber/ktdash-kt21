@@ -16,7 +16,7 @@ const { applyOverrides } = await load<{ applyOverrides: (team: AnyKillTeam, pack
 const DATA = join(import.meta.dirname, '../../data');
 const FILE: Record<TextEdition, string> = { kt18: 'kt18-battlescribe.json', kt21: 'kt21.js', kt24: 'kt24-ktdash.json' };
 /** Rows and places of each list. A package that adds or takes out rows changes its line here. An edition whose part is not built yet has 0. */
-const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [345, 498], kt24: [221, 456] };
+const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [365, 535], kt24: [221, 456] };
 const EDITIONS = (['kt18', 'kt21', 'kt24'] as const).filter((e) => COUNT[e][0]);
 
 const parse = (src: string): unknown => JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
@@ -45,7 +45,9 @@ test('texts: every row says where the right words were read, and moves no figure
     'wholly within• of', 'and within S of', 'that activation within of the', 'is within (square) of', 'results of l.', 'Markerlight (l AP)', 'operative, add l to',
     // WP-117, Kill Team 2024: an example with a die or an option too few, a reminder that does not belong there, a 2 for "to", "6+" in a reminder
     '6, 5, 5, 4, 2, 1 and your opponent rolled 6, 5, 4, 4, 3, 1, you would inflict 4D3', 'your five selections could be Reposition (2), Trip Alarm (1), Booby',
-    'from the killzone.\n\nAccurate 1: You can retain 1 Attack Die as a normal success without rolling it.', 'each operative visible 2 and within 2"', 'Inflict critical hits on _ instead of 6+.'];
+    'from the killzone.\n\nAccurate 1: You can retain 1 Attack Die as a normal success without rolling it.', 'each operative visible 2 and within 2"', 'Inflict critical hits on _ instead of 6+.',
+    // WP-143: the gauge of Slave Run was lost
+    'Subtract from their Movement'];
   for (const e of EDITIONS) {
     for (const f of readTextFixes(e)) {
       for (const from of [f.from].flat()) {
