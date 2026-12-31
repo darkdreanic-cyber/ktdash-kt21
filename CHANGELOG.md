@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **31 December 2026, hundred-and-thirty-eighth release:** Nothing changes for visitors yet. The coming Kill Team 2021 kill team pages say how many operatives a team has where the number alone misled, name the book a team comes from, and tell you where to find the choices a team makes.
 - **31 December 2026, hundred-and-thirty-seventh release:** A long section of the Rules now visibly slides open instead of seeming to jump. Notes on an operative's card in a roster slide open and shut too, and so do Recipe Notes on a phone held upright.
 - **31 December 2026, hundred-and-thirty-sixth release:** Kill Team 2021 rules put right by the books: the Hand of the Archon's Slave Run has its distance back (2"), the Veteran Guardsmen's list says when a tactical asset is used, and the Scout Squad's frag and krak grenades show their numbers. Small slips in other teams' texts are mended too.
 - **31 December 2026, hundred-and-thirty-fifth release:** Nothing changes for visitors yet. On the coming Kill Team 2021 kill team pages, choices now stand under the operative they belong to and sentences no longer break in the middle.
