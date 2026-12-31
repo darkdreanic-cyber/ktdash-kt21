@@ -2946,11 +2946,9 @@ button.kt-score-open {
 
 	/* The exact odds: two halves beside each other, or under each other where larger letters leave no room */
 	.kt-odds {
+		gap: 0 !important; /* .gap-4 stays for paper */
 		border: 1px solid var(--white);
 		background: var(--row-dark);
-	}
-	.kt-odds > div {
-		flex: 1 1 10.5rem;
 	}
 	.kt-odds tr {
 		background: var(--row-dark);
@@ -3048,7 +3046,7 @@ button.kt-score-open {
 		border-width: 4px;
 		font-weight: 700;
 	}
-	.kt-odds .kt-out {
+	.kt-odds .kt-out > * {
 		font-weight: 700;
 	}
 	.kt-odds .kt-first-out {

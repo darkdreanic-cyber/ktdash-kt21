@@ -56,10 +56,12 @@ function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting
       <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
         <h5>{def.title}</h5>
         {def.about}
-        <Halves
-          className="mt-2" fill label={def.title} value={String(value)} options={[half(options[0]), half(options[1])]}
-          onChange={(word) => setSetting(edition, def.key, options.find((o) => String(o.value) === word)!.value)}
-        />
+        <div className="pt-2">
+          <Halves
+            fill label={def.title} value={String(value)} options={[half(options[0]), half(options[1])]}
+            onChange={(word) => setSetting(edition, def.key, options.find((o) => String(o.value) === word)!.value)}
+          />
+        </div>
       </div>
     );
   }

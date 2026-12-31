@@ -80,9 +80,9 @@ export function OddsTable({ odds, left, heading, out }: { odds: Odds[]; left?: b
   return (
     <>
       <h4 className="line-top-light mt-3 pt-1">{heading}</h4>
-      <div className="kt-odds d-flex flex-wrap">
+      <div className="kt-odds d-flex flex-wrap gap-4">
         {halves.map((part, h) => (
-          <div key={h}>
+          <div key={h} style={{ flex: '1 1 10.5rem' }}>
             <table className="w-100" aria-label={halves.length > 1 ? `${heading}, ${h ? 'second' : 'first'} half` : heading}>
               <tbody>
                 {part.map((o, n) => (
