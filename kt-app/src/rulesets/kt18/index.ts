@@ -1,5 +1,5 @@
 import type { EquipmentItem, Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster } from '../../core/types.ts';
-import { advancePhase, log, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
+import { advancePhase, log, setInitiative, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
 import { displaySettings, switchOptions, settingsFrom, upTo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
@@ -266,15 +266,19 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (wounds === op.wounds) return state;
     return updateOperative(state, opUid, (o) => ({ ...o, wounds, incapacitated: amount < 0 ? false : o.incapacitated }));
   },
-  statusBadges(op, type) {
-    const b: string[] = [];
-    if (op.incapacitated) return ['Out of action'];
-    if (op.wounds === 0) b.push('Injury roll!');
-    if (op.fleshWounds) b.push(`${op.fleshWounds} flesh wound${op.fleshWounds > 1 ? 's' : ''}`);
-    if (op.shaken) b.push('Shaken');
-    if (op.readied) b.push('Readied');
-    if (type && op.fleshWounds) b.push(`-${op.fleshWounds} to hit`);
-    return b;
+  rounds: kt18Rounds,
+  setInitiative,
+  ployBarred: () => undefined, // a Tactic's own limits are not judged here
+  pending: (state) => ({ ready: 0, playOn: kt18PlayOn(state) }),
+  operativeState(op, type) {
+    if (op.incapacitated) return { out: true, injured: false, badges: [{ text: 'Out of action', bad: true }] };
+    const badges = [];
+    if (op.wounds === 0) badges.push({ text: 'Injury roll!', bad: true });
+    if (op.fleshWounds) badges.push({ text: `${op.fleshWounds} flesh wound${op.fleshWounds > 1 ? 's' : ''}`, bad: false });
+    if (op.shaken) badges.push({ text: 'Shaken', bad: true });
+    if (op.readied) badges.push({ text: 'Readied', bad: false });
+    if (type && op.fleshWounds) badges.push({ text: `-${op.fleshWounds} to hit`, bad: false });
+    return { out: false, injured: op.wounds === 0 || !!op.fleshWounds, badges };
   },
   totalVp(state, side) {
     return startingVp(state.sides[side].vp) + sumVp(state.sides[side].vp, VP_KEYS);
