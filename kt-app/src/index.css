@@ -3075,7 +3075,7 @@ button.kt-score-open {
 
 /* The badges of the Dice Calculator and of a running game: 14px like all other small words. Not .badge itself, for other pages have it too */
 @media screen {
-	.kt-calc .badge, [role="tablist"][aria-label="Side"] .badge, .kt-phase .badge, .kt-score-row .badge, .kt-status .badge {
+	.kt-calc .badge, [role="tablist"][aria-label="Side"] .badge, .kt-phase .badge, .kt-score-row .badge {
 		font-size: var(--type-note);
 	}
 }
