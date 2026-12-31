@@ -831,7 +831,6 @@ button.form-select {
 	}
 	/* "Kill Team Composition", the one heading of this level that is a button: Kill Team 2021 and 2024 */
 	h1 > button.kt-plain {
-		position: relative; /* else the text of the size line, which reaches above its own box, takes the taps of its lowest 3 px */
 		min-height: max(44px, 2.75rem);
 	}
 }
