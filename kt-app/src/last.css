@@ -151,3 +151,10 @@
 		animation: kt-late .3s;
 	}
 }
+
+@media screen {
+	/* Two quick taps on an arrow are two moves, and no zoom on an iPhone */
+	.kt-zone button.kt-icon {
+		touch-action: manipulation;
+	}
+}

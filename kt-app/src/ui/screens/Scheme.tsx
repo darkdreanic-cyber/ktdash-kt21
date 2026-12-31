@@ -1,6 +1,6 @@
 // One of your colour schemes: the picker, where each zone gets its paints and recipe notes, and the painting guide.
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { db } from '../../core/db.ts';
 import {
   TECHNIQUES, changed, moved, newStep, newZone, paintsOf, suggestTechnique, withPaint, type ColourScheme, type Paint, type PaintStep, type SchemeZone,
@@ -12,9 +12,11 @@ import { updateScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { routeHref } from '../../store/route.ts';
 import { ReadGuide } from '../components/CarryOn.tsx';
+import { Moves, type Tapped } from '../components/Moves.tsx';
 import { PaintHead, PaintPicker, PaletteBar, SimilarPaints, StepNames, StepSwatch, Techniques, isExplained } from '../components/Paint.tsx';
 import { Button, DraftTextarea, Empty, Icon, Loading, Menu, Modal, Tabs, TextInput, TitleBar, ask, useDraft } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
+import { sameThing } from '../steady.ts';
 import { Example, SchemeDetails, Source, deleteScheme, schemeMenu } from './Painting.tsx';
 
 export function SchemeScreen({ edition, id, guide }: { edition: Edition; id: string; guide: boolean }) {
@@ -41,6 +43,9 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
   const { id, zones } = scheme;
   const notify = useApp((s) => s.notify);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const tapped = useRef<Tapped['current']>(null);
+  const [counts] = useState(sameThing);
   useTitle(scheme.name);
   const close = () => setDialog(null);
   const cancel = () => setDialog(dialog && 'back' in dialog && dialog.back ? { kind: 'step', zoneId: dialog.zoneId, stepId: dialog.stepId } : null);
@@ -85,11 +90,12 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
       ) : <ReadGuide kind="scheme" id={id} zones={zones} className="p-2" /> : (
         <div className="p-1">
           <p className="px-1 pb-2 m-0 noprint">One box for each part of the model. Add the paints for that part in the order you use them.</p>
-          <div className="kt-zones">
+          <Moves order={zones.map((z) => z.id)} tapped={tapped} list={() => list.current} follow>
+          <div className="kt-zones" ref={list}>
             {zones.map((z, i) => (
               <ZoneCard
                 key={z.id} zone={z} first={i === 0} last={i === zones.length - 1}
-                onMove={(by) => setZones((all) => moved(all, z.id, by))}
+                onMove={(by, tap) => { if (!counts(z.id, tap)) return; tapped.current = { id: z.id, at: performance.now() }; setZones((all) => moved(all, z.id, by)); }}
                 onRename={() => setDialog({ kind: 'zone', zoneId: z.id })}
                 onRemove={async () => { if ((!z.steps.length && !z.notes.trim()) || await ask({ title: `Remove "${z.name}" with its paints and notes?`, yes: 'Remove', no: 'Keep It', danger: true })) setZones((all) => all.filter((x) => x.id !== z.id)); }}
                 onAdd={() => setDialog({ kind: 'add', zoneId: z.id, added: [] })}
@@ -100,6 +106,7 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
               />
             ))}
           </div>
+          </Moves>
           <Button onClick={() => setDialog({ kind: 'zone' })}><Icon name="far plus-square" /> Add a part</Button>
         </div>
       )}
@@ -141,7 +148,7 @@ export function SchemeView({ scheme, edition, guide }: { scheme: ColourScheme; e
 
 function ZoneCard(props: {
   zone: SchemeZone; first: boolean; last: boolean;
-  onMove: (by: -1 | 1) => void; onRename: () => void; onRemove: () => void; onAdd: () => void; onNotes: (notes: string) => void;
+  onMove: (by: -1 | 1, tap: { timeStamp: number; detail: number }) => void; onRename: () => void; onRemove: () => void; onAdd: () => void; onNotes: (notes: string) => void;
   onOpen: (kind: 'step' | 'change' | 'similar', stepId: string) => void; onMoveStep: (stepId: string, by: -1 | 1) => void; onRemoveStep: (stepId: string) => void;
 }) {
   const { zone: z } = props;
@@ -151,8 +158,8 @@ function ZoneCard(props: {
     <section className="card darkcard kt-zone" aria-label={z.name}>
       <div className="orange d-flex align-items-center p-1 gap-2">
         <h5 className="m-0 flex-grow-1 text-break">{z.name}</h5>
-        <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Move ${z.name} up`} title="Move up" disabled={props.first} onClick={() => props.onMove(-1)}><Icon name="arrow-up" /></button>
-        <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Move ${z.name} down`} title="Move down" disabled={props.last} onClick={() => props.onMove(1)}><Icon name="arrow-down" /></button>
+        <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Move ${z.name} up`} title="Move up" disabled={props.first} onClick={(e) => props.onMove(-1, e)}><Icon name="arrow-up" /></button>
+        <button type="button" className="kt-plain kt-tap kt-icon" aria-label={`Move ${z.name} down`} title="Move down" disabled={props.last} onClick={(e) => props.onMove(1, e)}><Icon name="arrow-down" /></button>
         <Menu
           label={`More for ${z.name}`}
           items={[
