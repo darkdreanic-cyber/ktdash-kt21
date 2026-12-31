@@ -48,6 +48,8 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
 ```
 
+`scripts/import/kt24-models.json` holds the numbers and weapon rows of Kill Team 2024 datacards that his data has wrong or lacks, with the page where the card was read. Every import puts them right, and so does `--texts kt24`; a value that is neither the old nor the right one stops it.
+
 `scripts/import/kt24-rules.json` holds whole rules of a Kill Team 2024 datacard that his data lacks, with the page where the card was read. Every import puts them in, and so does `--texts kt24`; it stops when the operative or the place is gone, or when the card has a rule of that name under another id.
 
 Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
