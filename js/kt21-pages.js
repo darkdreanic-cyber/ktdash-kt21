@@ -34,7 +34,7 @@
 	var TRIAL_KEY = 'ktdash.kt21-trial';
 	var shipped = { rules: true, factions: false };
 	// Built and showing something: such a page can be tried on one device until it is in `shipped`, where its entry here does nothing (see the header)
-	var canTry = { rules: true, factions: false };
+	var canTry = { rules: true, factions: true };
 	// compendium, faction and killteam link to each other, so they move together
 	var PAGES = { rules: 'rules', compendium: 'factions', faction: 'factions', killteam: 'factions' };
 
