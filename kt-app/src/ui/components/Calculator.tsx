@@ -1,5 +1,5 @@
 // Shooting/fight odds for each edition, using the pure dice engines.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { resolveShooting, simulateFight } from '../../core/dice.ts';
 import type { Edition, Kt18Stats, Kt18WeaponProfile, Kt21Stats, Kt21WeaponProfile, Kt24Stats, Kt24WeaponProfile } from '../../core/types.ts';
 import { invStep, invulnerableSave, kt18Attack, kt18Attacker, pOutOfActionFor, saveBonus } from '../../rulesets/kt18/combat.ts';
@@ -10,37 +10,109 @@ import { condensed } from '../../rulesets/kt24/shown.ts';
 import { useSettings } from '../../store/settings.ts';
 import { useDiceTeams } from '../hooks.ts';
 import { EQUIPMENT, UnitPicker, WeaponSelect, isTarget, useUnit, weaponLines, type Unit, type WeaponLine } from './UnitPicker.tsx';
-import { Badge, Checkbox, Halves, Icon, Stepper, TextInput } from './ui.tsx';
+import { Badge, Halves, Icon, Pulse, Stepper, TextInput, cx } from './ui.tsx';
 
 /** One number to set: KTDash's −/+ with its name in front. */
 function Num(props: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
-  return <span className="h5 cinzel m-0 me-3 text-nowrap">{props.label} <Stepper {...props} /></span>;
+  return <span className="h5 cinzel m-0 me-3 text-nowrap kt-num">{props.label} <Stepper {...props} /></span>;
 }
 
-function Bars({ dist, wounds }: { dist: Map<number, number>; wounds: number }) {
-  const entries = [...dist.entries()].sort((a, b) => a[0] - b[0]).filter(([, p]) => p > 0.001);
-  const max = Math.max(...entries.map(([, p]) => p), 0.0001);
+/** Something that is so or is not: a button that stays pressed. */
+function Chip(props: { on: boolean; onChange: (on: boolean) => void; children: ReactNode }) {
+  return <button type="button" className="kt-chip" aria-pressed={props.on} onClick={() => props.onChange(!props.on)}>{props.children}</button>;
+}
+
+/** One bar of the graph and one line of the table under it. `out`: it takes the target out. A number as its label is an amount of damage. */
+export interface Odds { label: number | string; chance: number; out: boolean }
+
+/** The one list both the graph and the table draw: every amount with a chance over 0.1%. `left`: an amount with a smaller chance was left out. */
+export function oddsOf(dist: Map<number, number>, wounds: number): { odds: Odds[]; left: boolean } {
+  const all = [...dist.entries()].sort((a, b) => a[0] - b[0]);
+  return {
+    odds: all.filter(([, p]) => p > 0.001).map(([v, p]) => ({ label: v, chance: p, out: v >= wounds })),
+    left: all.some(([, p]) => p > 0 && p <= 0.001),
+  };
+}
+
+const named = ({ label }: Odds) => (typeof label === 'number' ? `${label} damage` : label);
+const percent = (p: number) => { const shown = (p * 100).toFixed(1); return p > 0 && shown === '0.0' ? 'under 0.1%' : `${shown}%`; };
+
+/** The highest bar, and what is above it for the skull. */
+const HIGH = 150, ABOVE = 24;
+
+/**
+ * The graph, for the eye only: the table says all of it. `line` is the place in the list of the bar that a line with a skull stands before;
+ * a caller that gives none has no line.
+ */
+export function Bars({ odds, line, heading, note }: { odds: Odds[]; line?: number; heading?: string; note?: ReactNode }) {
+  const max = Math.max(...odds.map((o) => o.chance), 0.0001);
+  // Only as many amounts under the bars as have room beside each other. The one at the line is always there, and none stands too near to it
+  const step = Math.ceil(odds.length / 16);
+  const first = odds.findIndex((o) => o.out);
+  const written = (n: number) => n === first || (n % step === 0 && (first < 0 || Math.abs(n - first) >= step));
   return (
-    <div className="d-flex align-items-end mt-2" style={{ height: 100, gap: 2 }}>
-      {entries.map(([v, p]) => (
-        <div key={v} className="flex-fill text-center" style={{ minWidth: 0 }} title={`${v} damage: ${(p * 100).toFixed(1)}%`}>
-          <div className={v >= wounds ? 'kt-bar kt-kill' : 'kt-bar'} style={{ height: `${(p / max) * 80}px` }} />
-          <span className="small greytext" style={{ fontSize: '0.7em' }}>{v}</span>
-        </div>
-      ))}
-    </div>
+    <>
+      {heading && <h4 className="line-top-light mt-3 pt-1">{heading}</h4>}
+      <div className="kt-graph d-flex align-items-end mt-2" style={{ gap: 2 }} aria-hidden="true">
+        {odds.map((o, n) => (
+          <div key={o.label} style={{ flex: '1 1 0', minWidth: 0, position: 'relative' }} title={`${named(o)}: ${percent(o.chance)}`}>
+            {n === line && <span className="kt-line-out" style={{ height: HIGH + ABOVE }}><Icon name="skull" /></span>}
+            <div style={{ height: HIGH + ABOVE }} className="d-flex align-items-end">
+              <div className={cx('kt-bar w-100', o.out && 'kt-kill')} style={{ height: Math.max(3, (o.chance / max) * HIGH) }} />
+            </div>
+            <div className="kt-amount d-flex justify-content-center text-nowrap small greytext" style={{ height: '1.5em' }}>{written(n) && <span>{o.label}</span>}</div>
+          </div>
+        ))}
+      </div>
+      {note && <p className="small greytext mt-1">{note}</p>}
+    </>
   );
 }
 
-/** Results under orange headings, like a datacard's stats. */
+/**
+ * Every chance in figures, in two halves beside each other where there is room. `out` is what a screen reader hears at a line that takes the
+ * target out; `left` says that smaller chances are not in the list.
+ */
+export function OddsTable({ odds, left, heading, out }: { odds: Odds[]; left?: boolean; heading: string; out: string }) {
+  const half = Math.ceil(odds.length / 2);
+  const first = odds.findIndex((o) => o.out);
+  const halves = odds.length > 1 ? [odds.slice(0, half), odds.slice(half)] : [odds];
+  return (
+    <>
+      <h4 className="line-top-light mt-3 pt-1">{heading}</h4>
+      <div className="kt-odds d-flex flex-wrap gap-4">
+        {halves.map((part, h) => (
+          <div key={h} style={{ flex: '1 1 10.5rem' }}>
+            <table className="w-100" aria-label={halves.length > 1 ? `${heading}, ${h ? 'second' : 'first'} half` : heading}>
+              <tbody>
+                {part.map((o, n) => (
+                  <tr key={o.label} className={cx(o.out && 'kt-out', h * half + n === first && 'kt-first-out') || undefined}>
+                    <th scope="row">{o.out && <><Icon name="skull" /> </>}{named(o)}{o.out && <span className="visually-hidden">{out}</span>}</th>
+                    <td className="text-end">{percent(o.chance)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+      {left && <p className="small greytext mt-1">Chances below about 0.1% are left out.</p>}
+    </>
+  );
+}
+
+/** The results on one band like a datacard's stats. It stays at the foot of the window until its own place comes into view. */
 function Results({ rows }: { rows: [string, number][] }) {
   return (
-    <table className="text-center w-100 h3 cinzel mt-2 mb-0" style={{ tableLayout: 'fixed' }}>
-      <tbody>
-        <tr className="orange h6">{rows.map(([l]) => <th key={l} scope="col" className="fw-normal p-1 text-center">{l}</th>)}</tr>
-        <tr>{rows.map(([l, v]) => <td key={l} className="p-1">{v}</td>)}</tr>
-      </tbody>
-    </table>
+    <div className="kt-results">
+      {/* The roles by hand: drawn as a grid, a table loses its own in some browsers */}
+      <table role="table" className={cx('text-center w-100 h3 cinzel mt-2 mb-0', `kt-results-${rows.length}`)} style={{ tableLayout: 'fixed' }}>
+        <tbody role="rowgroup">
+          <tr role="row" className="orange h6">{rows.map(([l]) => <th key={l} role="columnheader" scope="col" className="fw-normal p-1 text-center">{l}</th>)}</tr>
+          <tr role="row">{rows.map(([l, v]) => <td key={l} role="cell" className="p-1"><Pulse value={v} /></td>)}</tr>
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -149,6 +221,7 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
     const { att, def } = kt24ShotSpecs({ profile: { atk, hit, dmg: nd, crit: cd, wr }, target: { save }, inCover: cover, obscured, attackerInjured: injured });
     return resolveShooting(att, def);
   }, [edition, atk, hit, nd, cd, rules, save, df, cover, obscured, injured]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { odds, left } = oddsOf(res.dist, wounds);
   const fight = useMemo(
     () => {
       if (!melee) return null;
@@ -166,7 +239,7 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
   const defence = edition === 'kt21' ? ['A', 'WS'] : ['ATK', 'HIT'];
   const rulesLabel = edition === 'kt21' ? 'Special Rules' : 'Weapon Rules';
   return (
-    <div className="p-1">
+    <div className="p-1 kt-calc">
       <Halves
         label="What to work out" value={melee ? 'fight' : 'shooting'} onChange={(v) => chooseMode(v === 'fight')}
         options={[{ value: 'shooting', label: 'Shooting' }, { value: 'fight', label: 'Fight (estimate)' }]}
@@ -174,7 +247,7 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
       <h4 className="line-top-light mt-3 pt-1">Attacker</h4>
       <UnitPicker who="Attacker" teams={teams} unit={attacker} onPick={chooseAttacker} />
       <WeaponSelect label="Weapon" lines={weapons} value={weapon} onChange={chooseWeapon} />
-      <div className="d-flex flex-wrap gap-2 mb-2">
+      <div className="d-flex flex-wrap gap-2 mb-2 kt-nums">
         <Num label={attack[0]} value={atk} min={1} max={12} onChange={setAtk} />
         <Num label={attack[1]} value={hit} min={2} max={6} onChange={setHit} />
         <Num label="Dmg" value={nd} min={0} max={12} onChange={setNd} />
@@ -191,7 +264,7 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
       <UnitPicker who="Target" choices={isTarget} teams={teams} unit={target} onPick={chooseTarget} />
       {melee && <WeaponSelect label="Target Fights Back With" lines={replies} value={reply} onChange={chooseReply} />}
       {melee && target.op && defAtk === 0 && <p className="small m-0 mb-2"><Icon name="info-circle" /> {target.op.name} has no melee weapon on its datacard, so it doesn't fight back.</p>}
-      <div className="d-flex flex-wrap gap-2 mb-2">
+      <div className="d-flex flex-wrap gap-2 mb-2 kt-nums">
         {!melee && <Num label="Save" value={save} min={2} max={6} onChange={setSave} />}
         {edition === 'kt21' && !melee && <Num label="DF" value={df} min={1} max={5} onChange={setDf} />}
         <Num label="Wounds" value={wounds} min={1} max={99} onChange={setWounds} />
@@ -205,10 +278,10 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
         )}
       </div>
       {melee && <TextInput className="mb-2" label={`Target's ${rulesLabel}`} value={defRules} onChange={setDefRules} />}
-      <div className="d-flex flex-wrap gap-3">
-        {!melee && <Checkbox checked={cover} onChange={setCover}>In cover</Checkbox>}
-        {!melee && edition === 'kt24' && <Checkbox checked={obscured} onChange={setObscured}>Obscured</Checkbox>}
-        <Checkbox checked={injured} onChange={setInjured}>Attacker injured</Checkbox>
+      <div className="kt-chips gap-2">
+        {!melee && <Chip on={cover} onChange={setCover}>In cover</Chip>}
+        {!melee && edition === 'kt24' && <Chip on={obscured} onChange={setObscured}>Obscured</Chip>}
+        <Chip on={injured} onChange={setInjured}>Attacker injured</Chip>
       </div>
       {unarmed && attacker.op && <Unarmed op={attacker.op.name} melee={weapons.length ? melee : undefined} />}
       {!unarmed && ignored.length > 0 && <p className="small m-0 mt-2"><Icon name="info-circle" /> Not included in the odds: {ignored.map(glyphify).join(', ')}.</p>}
@@ -221,8 +294,11 @@ function AttackDiceCalc({ edition, start }: CalcProps & { edition: 'kt21' | 'kt2
               ['Any Damage %', Number((res.pAtLeast(1) * 100).toFixed(1))],
             ]}
           />
-          <Bars dist={res.dist} wounds={wounds} />
-          <p className="small greytext mt-1">These odds are exact. They assume the defender uses the saves in the best way. A red bar means the target is incapacitated.</p>
+          <Bars
+            odds={odds} line={odds.findIndex((o) => o.out)}
+            note={<>These odds are exact. They assume the defender uses the saves in the best way. <span className="kt-red">A red bar</span> means the target is incapacitated.</>}
+          />
+          <OddsTable odds={odds} left={left} heading="Exact odds" out=", incapacitates the target" />
         </>
       )}
       {melee && !unarmed && fight && (
@@ -307,11 +383,11 @@ function Kt18Calc({ start }: CalcProps) {
   const r = kt18Attack({ attacks, skill, S, AP: -AP, D, T, Sv, inv: (invCounts && inv) || undefined, saveBonus: svPlus, mods: { longRange, obscured } });
   const ooa = pOutOfActionFor(D, { fleshWounds: fw, obscuredShot: obscured });
   return (
-    <div className="p-1">
+    <div className="p-1 kt-calc kt-calc-kt18">
       <h4>Attacker</h4>
       <UnitPicker who="Attacker" teams={teams} unit={attacker} onPick={chooseAttacker} />
       <WeaponSelect label="Weapon" lines={weapons} value={weapon} onChange={chooseWeapon} />
-      <div className="d-flex flex-wrap gap-2 mb-2">
+      <div className="d-flex flex-wrap gap-2 mb-2 kt-nums">
         <Num label="BS/WS" value={skill} min={2} max={6} onChange={setSkill} />
         <Num label="S" value={S} min={1} max={16} onChange={setS} />
         <Num label="AP -" value={AP} min={0} max={6} onChange={setAP} />
@@ -320,12 +396,12 @@ function Kt18Calc({ start }: CalcProps) {
         <TextInput className="col-6" label="Attacks (2, D6)" value={attacks} onChange={setAttacks} />
         <TextInput className="col-6" label="Damage (1, D3)" value={D} onChange={setD} />
       </div>
-      {roll?.rapidFire && <div className="mt-2"><Checkbox checked={halfRange} onChange={chooseHalfRange}>Within half range (Rapid Fire: twice the shots)</Checkbox></div>}
+      {roll?.rapidFire && <div className="kt-chips gap-2 mt-2"><Chip on={halfRange} onChange={chooseHalfRange}>Within half range (Rapid Fire: twice the shots)</Chip></div>}
       {line?.profile.abilities && <p className="small m-0 mt-2"><Icon name="info-circle" /> Not included in the odds: {line.profile.abilities}</p>}
       {byHand.length > 0 && <p className="small m-0 mt-2"><Icon name="exclamation-triangle" /> This weapon has a special rule for its {byHand.join(' and ')}: set that by hand.</p>}
       <h4 className="line-top-light mt-3 pt-1">Target</h4>
       <UnitPicker who="Target" choices={isTarget} teams={teams} unit={target} onPick={chooseTarget} />
-      <div className="d-flex flex-wrap gap-2 mb-2">
+      <div className="d-flex flex-wrap gap-2 mb-2 kt-nums">
         <Num label="T" value={T} min={1} max={10} onChange={setT} />
         <Num label="Sv" value={Sv} min={2} max={7} onChange={(v) => { setSv(v); setSvPlus(0); }} />
         <Num label="Inv (0: none)" value={inv} min={0} max={6} onChange={(v) => { setInv(invStep(inv, v)); setInvFightOnly(false); setInvOnce(false); }} />
@@ -335,9 +411,9 @@ function Kt18Calc({ start }: CalcProps) {
       {!invCounts && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save only counts in the Fight phase, so it is left out of the odds.</p>}
       {invOnce && <p className="small m-0 mb-2"><Icon name="info-circle" /> Its {inv}+ invulnerable save is lost for the battle the first time it is failed. The odds use it for every wound: once it is lost, set Inv to 0.</p>}
       {!line?.melee && (
-        <div className="d-flex flex-wrap gap-3">
-          <Checkbox checked={longRange} onChange={chooseLongRange}>Long range</Checkbox>
-          <Checkbox checked={obscured} onChange={setObscured}>Obscured</Checkbox>
+        <div className="kt-chips gap-2">
+          <Chip on={longRange} onChange={chooseLongRange}>Long range</Chip>
+          <Chip on={obscured} onChange={setObscured}>Obscured</Chip>
         </div>
       )}
       {unarmed && attacker.op ? <Unarmed op={attacker.op.name} /> : (

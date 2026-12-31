@@ -15,7 +15,7 @@ import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, chooseTextSize, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings, useTextSize } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
-import { Badge, Button, Checkbox, Icon, Select, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
+import { Badge, Button, Checkbox, Halves, Icon, Select, TitleBar, ask, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
 import { SourceLink } from './Factions.tsx';
@@ -49,18 +49,18 @@ function Player() {
 function Setting({ edition, def, settings }: { edition: Edition; def: AnySetting; settings: Settings }) {
   const options = def.options as { value: string | number | boolean; label: string; icon?: string }[];
   const value = settings[def.key];
-  const id = `setting-${def.key}`;
   if (options.some((o) => o.icon)) {
+    // A switch works with words. What is stored is the option's own value: the word 'false' would be thrown away as unknown when it is next read
+    const half = (o: (typeof options)[number]) => ({ value: String(o.value), label: o.label });
     return (
-      <div className="col-12 col-md-6 p-0 pe-md-3 pb-4" role="group" aria-labelledby={id}>
-        <h5 id={id}>{def.title}</h5>
+      <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
+        <h5>{def.title}</h5>
         {def.about}
-        <div className="d-flex gap-1 pt-1">
-          {options.map((o) => (
-            <button key={String(o.value)} type="button" aria-pressed={o.value === value} className={cx('btn kt-setting', o.value === value ? 'btn-primary' : 'btn-secondary')} onClick={() => setSetting(edition, def.key, o.value)}>
-              <Icon name={o.icon!} /><br />{o.label}
-            </button>
-          ))}
+        <div className="pt-2">
+          <Halves
+            fill label={def.title} value={String(value)} options={[half(options[0]), half(options[1])]}
+            onChange={(word) => setSetting(edition, def.key, options.find((o) => String(o.value) === word)!.value)}
+          />
         </div>
       </div>
     );
