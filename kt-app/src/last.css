@@ -171,3 +171,25 @@
 		touch-action: manipulation;
 	}
 }
+
+/* Notes and Recipe Notes unfold (slide.ts has the times) */
+@media screen {
+	.kt-unfold[data-moves] {
+		overflow: hidden;
+	}
+}
+/* The arrows of Notes and Recipe Notes; on paper too, where they used to be other signs */
+.kt-cardnotes [aria-expanded="true"] > .fas {
+	transform: rotate(90deg);
+}
+.kt-zone [aria-expanded="true"] > .fa-caret-down {
+	transform: rotate(180deg);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-cardnotes [aria-expanded] > .fas, .kt-zone [aria-expanded] > .fa-caret-down {
+		transition: transform .16s var(--kt-glide);
+	}
+	.kt-cardnotes [aria-expanded="true"] > .fas, .kt-zone [aria-expanded="true"] > .fa-caret-down {
+		transition-duration: .24s;
+	}
+}
