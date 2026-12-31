@@ -33,7 +33,7 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 
 | Option | Meaning |
 | :-- | :-- |
-| `--id` | The package, such as `WP-41`. Needed |
+| `--id` | The package or part, such as `WP-41`, `WP-84a` or `WP-84a1`: one letter and one digit at most. Needed |
 | `--branch` | Its branch, `wp/WP-41-...`. Needed |
 | `--merge-message` | The message of the merge commit: what changed, in the visitor's terms. Needed |
 | `--changelog` | The text of the changelog line, without date and release name. Needed |
