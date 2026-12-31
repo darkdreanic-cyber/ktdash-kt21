@@ -153,6 +153,9 @@ function ZoneCard(props: {
 }) {
   const { zone: z } = props;
   const [notesOpen, setNotesOpen] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  const tapped = useRef<Tapped['current']>(null);
+  const moveStep = (id: string, by: -1 | 1) => { tapped.current = { id, at: performance.now() }; props.onMoveStep(id, by); };
   const hasNotes = !!z.notes.trim();
   return (
     <section className="card darkcard kt-zone" aria-label={z.name}>
@@ -171,7 +174,8 @@ function ZoneCard(props: {
       </div>
       <div className="p-1">
         {z.steps.length > 0 && (
-          <ol className="kt-steps">
+          <Moves order={z.steps.map((s) => s.id)} tapped={tapped} list={() => list.current}>
+          <ol className="kt-steps" ref={list}>
             {z.steps.map((s, i) => {
               const p = paintById(s.paintId);
               return (
@@ -191,8 +195,8 @@ function ZoneCard(props: {
                       { icon: 'edit', label: 'Technique & Note', onClick: () => props.onOpen('step', s.id) },
                       { icon: 'exchange-alt', label: 'Find Similar Paint', onClick: () => props.onOpen('similar', s.id), disabled: !p },
                       { icon: 'palette', label: 'Change Paint', onClick: () => props.onOpen('change', s.id) },
-                      { icon: 'arrow-up', label: 'Move Up', onClick: () => props.onMoveStep(s.id, -1), disabled: i === 0 },
-                      { icon: 'arrow-down', label: 'Move Down', onClick: () => props.onMoveStep(s.id, 1), disabled: i === z.steps.length - 1 },
+                      { icon: 'arrow-up', label: 'Move Up', onClick: () => moveStep(s.id, -1), disabled: i === 0 },
+                      { icon: 'arrow-down', label: 'Move Down', onClick: () => moveStep(s.id, 1), disabled: i === z.steps.length - 1 },
                       { icon: 'trash-alt', label: 'Remove', onClick: () => props.onRemoveStep(s.id) },
                     ]}
                   />
@@ -200,6 +204,7 @@ function ZoneCard(props: {
               );
             })}
           </ol>
+          </Moves>
         )}
         <div className="d-flex align-items-center justify-content-between pt-1">
           <Button small onClick={props.onAdd}><Icon name="far plus-square" /> Add Paint</Button>

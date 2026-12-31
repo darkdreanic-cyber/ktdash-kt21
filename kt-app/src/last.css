@@ -152,7 +152,16 @@
 	}
 }
 
+/* Move Up and Move Down (components/Moves.tsx has the time): what was moved passes over the others, on a ground they do not show through */
 @media screen {
+	.kt-lifted {
+		position: relative;
+		z-index: 3;
+	}
+	.kt-zone.kt-lifted, .kt-steps > li.kt-lifted, .kt-lifted > .darkcard {
+		background-color: var(--blackbg);
+		box-shadow: 0 0 0 1px #8a8a8c, 0 8px 20px rgba(0, 0, 0, .7);
+	}
 	/* Two quick taps on an arrow are two moves, and no zoom on an iPhone */
 	.kt-zone button.kt-icon {
 		touch-action: manipulation;

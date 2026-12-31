@@ -61,6 +61,34 @@ function page(tall: Record<string, number>, more: { calm?: boolean; follow?: boo
 }
 const TALL = { a: 100, b: 250, c: 300 };
 
+test('moves: the window goes along with the thing moved, also over two moves and with less movement', async () => {
+  for (const calm of [false, true]) {
+    const p = page(TALL, { calm });
+    p.move('a', ['b', 'a', 'c']);
+    assert.equal(p.gone(), 250, 'by the height of what it passed');
+    assert.equal(p.zones.a.getBoundingClientRect().top, 100, 'a stands where it stood');
+    p.move('a', ['b', 'c', 'a']);
+    assert.equal(p.gone(), 550);
+    assert.equal(p.zones.a.getBoundingClientRect().top, 100);
+    assert.equal(p.zones.b.glides.length + p.head.glides.length > 0, !calm);
+    await Promise.resolve();
+    assert.deepEqual([...p.zones.a.names], calm ? [] : ['kt-lifted'], 'on top also in the second glide');
+    assert.deepEqual(p.zones.a.runs.map((g) => !!g.ended), calm ? [] : [true, false], 'a new move ends the running glide');
+    p.zones.a.runs.at(-1)?.onfinish?.();
+    assert.deepEqual([...p.zones.a.names], [], 'nothing stays behind once it has arrived');
+  }
+});
+
+test('moves: both neighbours glide from where they stood, for 0.22 s, and the rest of the page with them', () => {
+  const p = page(TALL);
+  p.move('a', ['b', 'a', 'c']);
+  assert.deepEqual([p.zones.a.glides, p.zones.b.glides, p.zones.c.glides, p.head.glides].map((g) => g.join()), ['translate(0px, 0px) 220', 'translate(0px, 350px) 220', 'translate(0px, 250px) 220', 'translate(0px, 250px) 220']);
+  const paint = page(TALL, { follow: false });
+  paint.move('b', ['b', 'a', 'c']);
+  assert.equal(paint.gone(), 0, 'a paint moves without the window');
+  assert.deepEqual([paint.zones.b.glides, paint.zones.a.glides, paint.zones.c.glides, paint.head.glides].map((g) => g.join()), ['translate(0px, 100px) 220', 'translate(0px, -250px) 220', '', '']);
+});
+
 test('moves: the window stays when it goes to another column, when nothing was tapped, and when a thing came or went', () => {
   const wide = page(TALL, { other: 'a' });
   wide.move('a', ['b', 'a', 'c']);
