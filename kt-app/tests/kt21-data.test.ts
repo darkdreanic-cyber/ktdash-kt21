@@ -220,7 +220,7 @@ const HTML_TAG = /<\/?(?:ul|ol|li|br|hr|p|div|span|strong|em|b|i|sup|h\d)\b[^<>]
 const letters = (s: string) => decodeEntities(s.replace(/&nbsp;/g, ' ')).replace(/[•\s\u00a0]/g, '');
 /** The words around the tables. What is in angle brackets and is not HTML is a word (<MARK OF CHAOS>), but for three stray tags. */
 const pieces = (html: string) => html.split(TABLE)
-  .map((x) => letters(x.replace(/<br\/(?=\s*<)/g, '').replace(HTML_TAG, '').replace(/<\/rm>|<\/list>|<\?li>/g, '')));
+  .map((x) => letters(x.replace(/<sup>([12])<\/sup>/g, (_, d: string) => (d === '1' ? '¹' : '²')).replace(/<br\/(?=\s*<)/g, '').replace(HTML_TAG, '').replace(/<\/rm>|<\/list>|<\?li>/g, '')));
 
 const cellText = (s: string) => decodeEntities(s.replace(/&nbsp;/g, ' ').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 /** Rows of cells of a table, whatever its end tags; empty rows and cells left out, but for a cell between others. */
@@ -273,7 +273,7 @@ test('kt21: a table in a rules text reads as lines, or is left to the weapon the
   const wrong: string[] = [];
   for (const x of TEXTS) {
     const { where, html, text } = x;
-    const lines = text.split('\n');
+    const lines = text.split('\n').map((l) => l.trimStart()); // the tabs of a list inside a list: kt21-text-layout.test.ts
     if (/\bName\s*A\s*(BS\/WS|BS|WS)\s*D\b/.test(text)) wrong.push(`${where}: a table's header`);
     if (lines.includes('Special Rules')) wrong.push(`${where}: a line "Special Rules"`);
     if (text.includes('&nbsp;')) wrong.push(`${where}: &nbsp;`);
@@ -309,17 +309,17 @@ test('kt21: rules texts, letter for letter', () => {
   };
   assert.equal(textOf('Kasrkin: Seize The Initiative'), 'Use this Tactical Ploy after rolling off to determine initiative. You can re-roll your die.');
   assert.equal(textOf('Hernkyn Yaegir: Yaegir Tracker: Pan Spectral Visor'),
-    "When determining Line of Sight for this operative, enemy operatives within [PENT] of it that aren't Ready:\n\n• Cannot be Obscured\n\n• Are treated as having an Engage order");
+    "When determining Line of Sight for this operative, enemy operatives within [PENT] of it that aren't Ready:\n• Cannot be Obscured\n• Are treated as having an Engage order");
   assert.equal(textOf('Ecclesiarchy: Headhunter'),
-    'Reveal this Tac Op when an enemy LEADER operative is incapacitated.\n\n• You score 1 VP\n\n• If it is the first or second Turning Point, you score 1 VP');
+    'Reveal this Tac Op when an enemy LEADER operative is incapacitated.\n• You score 1 VP\n• If it is the first or second Turning Point, you score 1 VP');
   assert.equal(textOf('Death Guard: composition'),
-    'A DEATH GUARD kill team consists of two fire teams selected from the following list:\n\n• PLAGUE MARINE\n\n• POXWALKER (max one per kill team)');
+    'A DEATH GUARD kill team consists of two fire teams selected from the following list:\n• PLAGUE MARINE\n• POXWALKER (max one per kill team)');
   assert.equal(teams.find((t) => t.name === 'Kommandoz')!.description,
     'A Kommando is an Ork Boy specialist who prefers to rely on "kunning trikz" instead of fighting his opponents head-on like most other Greenskins.\n\n'
     + "Kommandoz serve as the Orks' infiltrators and saboteurs, and are masters of the arts of stealth, ambush, unconventional tactics and striking at the opponent from a totally unexpected quarter.");
   // Faulty markup: cells without their end, a table without its end. The page draws the weapon of the last two, so their text holds no line
-  assert.equal(textOf('Thousand Sons (Outdated): Aspiring Sorcerer: Doombolt').split('\n')[3], 'Doombolt: A 4, BS 3+, D 3/3. Lethal 5+, MW2');
-  assert.equal(textOf('Hierotek Circle: Hunter Scarab*'), 'Rare Equipment\n\nThe operative is equipped with the following ranged weapon for the battle:');
+  assert.equal(textOf('Thousand Sons (Outdated): Aspiring Sorcerer: Doombolt').split('\n')[2], 'Doombolt: A 4, BS 3+, D 3/3. Lethal 5+, MW2');
+  assert.equal(textOf('Hierotek Circle: Hunter Scarab*'), 'Rare Equipment\nThe operative is equipped with the following ranged weapon for the battle:');
   assert.equal(textOf('Brood Brother: Frag Grenade*'), 'The operative is equipped with the following ranged weapon for the battle:');
 });
 
@@ -390,8 +390,9 @@ test('kt21: bold in rules texts, letter for letter', () => {
     assert.equal(found.length, 1, where);
     return found[0].marked;
   };
-  // The file closes these two after the line break ("...(1 AP):<br/></strong>"): the mark closes before it. 72 Tac Ops of 46 teams are so
-  assert.equal(markedOf('Kasrkin: Plant Transponder').split('\n')[7], '**Plant Transponder (1 AP):**');
+  // The file closes these two after the line break ("...(1 AP):<br/></strong>"): the mark closes before it. 72 Tac Ops of 46 teams are so.
+  // It has no tag before the first, so a browser runs it on after the words before it, and so does the app
+  assert.ok(markedOf('Kasrkin: Plant Transponder').split('\n')[4].endsWith(': **Plant Transponder (1 AP):**'));
   assert.equal(markedOf('Scout Squad: Scout Hunter: Grapnel Launcher').split('\n')[2], '**Climbing Equipment:**');
   // Three stars: the mark, then the star of the rule's own name
   assert.equal(markedOf('Pathfinders: EMP Grenade*').split('\n').at(-1)!.slice(0, 22), '***EMP:** Each time a ');
