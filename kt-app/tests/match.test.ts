@@ -374,19 +374,20 @@ test('match store: undo and redo return to the same game, and a change that chan
 });
 
 test('match: the Dashboard changes a game only through named functions', () => {
-  const page = src('ui/screens/Dashboard.tsx');
+  const screen = src('ui/screens/Dashboard.tsx');
+  const panels = src('ui/screens/DashboardPanels.tsx');
+  const page = screen + panels;
   assert.deepEqual(page.match(/(?<![.\w])(updateSide|updateOperative|newMatch|log)\(/g), null);
   const taps = [...page.matchAll(/(?<![.\w])apply\(([^\n]*)/g)].map(([, rest]) => {
-    const call = rest.replace(/^\(m\) => /, '').replace(/^\(m\.edition === 'kt24' \? /, '');
+    const call = rest.replace(/^\(m\) => /, '');
     return call.slice(0, call.search(/[()]/));
   });
   assert.deepEqual(taps.sort(), [
-    'endBattle', 'endBattle', 'kt18ResolveInjury', 'kt18ResolveInjury', 'kt24SetInitiative', 'kt24SetKillGrade', 'renameSide', 'rs.applyDamage', 'rs.nextPhase',
+    'endBattle', 'endBattle', 'kt18ResolveInjury', 'kt18ResolveInjury', 'kt24SetKillGrade', 'renameSide', 'rs.applyDamage', 'rs.nextPhase', 'rs.setInitiative',
     'setBroken', 'setCp', 'setOrder', 'setPrimaryOp', 'setVp', 'spendPloy', 'toggleFlag', 'toggleFlag',
   ]);
-  // KT24 hands out CP with initiative: its own function, chosen in the screen
-  const lines = page.split('\n').filter((l) => l.includes('kt24SetInitiative(') || l.includes('setInitiative('));
-  assert.deepEqual(lines.map((l) => l.trim()), ["const pickInitiative = (x: Side) => apply((m) => (m.edition === 'kt24' ? kt24SetInitiative(m, x) : setInitiative(m, x)));"]);
+  // The screen asks the ruleset; only the panels may import one edition's own functions, and no badge is read for its words
+  assert.doesNotMatch(screen, /rulesets\/kt\d\d\/|belowHalfWounds|(?<!\.)setInitiative\(/);
   // A new game is built by newGame, and "used" is asked of ployUsed
   assert.equal(page.split('newGame(').length, 2);
   assert.equal(page.split('ployUsed(').length, 2);

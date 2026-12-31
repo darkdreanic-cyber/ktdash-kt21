@@ -112,7 +112,11 @@ The texts of tags that were renamed or split are still read, in schemes of any v
 ## Rules engines (`src/rulesets/<edition>/`)
 
 `RulesetAdapter` (see `src/rulesets/types.ts`): `rosterIs` (what a roster is) and `figure` (its word for one: operative or model; the forms are in `src/rulesets/words.ts`), stat columns, roster `costs`/`validate`, match
-`startMatch`/`nextPhase`/`applyDamage`/`statusBadges`/`totalVp`, and `rules` (the Rules page, see below).
+`startMatch`/`nextPhase`/`applyDamage`/`totalVp`, and `rules` (the Rules page, see below).
+The game screen asks: `rounds` (the last turn of this game), `setInitiative` (with what the edition ties to it, such as CP),
+`ployBarred` (a block: why a ploy cannot be used now), `pending` (reminders before Next Phase: they stop nobody) and
+`operativeState` (out, injured, and the badges with which of them are red). What only one edition has is drawn by its own panel
+in `src/ui/screens/DashboardPanels.tsx`.
 All functions are pure; `src/store/matchStore.ts` wraps them with undo/redo and persistence.
 
 The dice engine (`src/core/dice.ts`) gives exact KT21/KT24 shooting distributions (re-rolls, Lethal,
