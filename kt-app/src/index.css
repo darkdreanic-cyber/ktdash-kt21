@@ -833,6 +833,10 @@ button.form-select {
 	h1 > button.kt-plain {
 		min-height: max(44px, 2.75rem);
 	}
+	/* The text of the size line under it reaches 3.5 px up over that button and took its taps; the line holds nothing to tap */
+	h1 > button.kt-plain ~ span {
+		pointer-events: none;
+	}
 }
 @media print {
 	.kt-fireteam {
