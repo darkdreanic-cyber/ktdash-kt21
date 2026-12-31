@@ -175,6 +175,7 @@ test('cards: card.css forces nothing but two things, and no other style sheet re
   const outside = [
     'index.css: .opcard .dropdown-menu', // the menu over the card below
     'index.css: .opcard thead button', // no "Show all" on paper
+    'index.css: .kt-status .badge', // 14px, like the other badges of a game (WP-87 a)
     'last.css: .kt-names-one > button.kt-plain:active', // the pressed look, which has to come last
   ];
   const card = new RegExp(`(?<![\\w-])(?:kt-ch(?:-[a-z-]+)?|opcard|kt-band(?:-kt\\d\\d)?|kt-weapons|kt-names|${PARTS.join('|')})(?![\\w-])`);
