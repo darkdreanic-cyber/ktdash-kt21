@@ -5,6 +5,7 @@ import type { AnyKillTeam, DataPack, Edition, EquipmentItem } from '../core/type
 import {
   isBorrowed, isMainPack, isSamplePack, loadKtdash21, loadTeam, loadTeams, packOfTeam, teamIn, teamsOf, type TeamRef,
 } from '../data/packs.ts';
+import { loadPrinted, type PrintedLines } from '../data/kt21Sources.ts';
 import { ruleset } from '../rulesets/index.ts';
 import { useApp, useEdition } from '../store/appStore.ts';
 import { routeHref } from '../store/route.ts';
@@ -66,6 +67,14 @@ export function useTeam(edition: Edition, packId: string | undefined, teamId: st
   const data = borrowed ? lent : stored;
   useKeepTeam(data?.team);
   return { team: data?.team, pack: data?.pack, loading: data === undefined };
+}
+
+/** Where the kill teams of a borrowed edition were printed, once that small file is read. Asked for beside the pack, so that the line is there with the page. */
+export function usePrinted(edition: Edition): PrintedLines | undefined {
+  const [lines, setLines] = useState<PrintedLines>();
+  const wanted = isBorrowed(edition);
+  useEffect(() => { if (wanted) void loadPrinted().then(setLines); }, [wanted]);
+  return wanted ? lines : undefined;
 }
 
 export function teamHref(team: AnyKillTeam, packId: string): string {

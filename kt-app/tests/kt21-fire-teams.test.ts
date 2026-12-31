@@ -86,7 +86,7 @@ test('kt21 composition: the kill team\'s text, then each fire team the old box n
     const shown = k.fireteams.length > 1 ? (k.fireteams as Raw[]).filter((f) => f.fireteamcomp !== '' && f.fireteamcomp !== k.killteamcomp) : [];
     const box = draw(Composition, { team });
     const heads = all(parse(box), isTag('h6')).map(words);
-    assert.deepEqual(heads, shown.map((f) => `Fire Team: ${one(f.fireteamname)}`), team.name);
+    assert.deepEqual(heads, shown.map((f) => `${/^ANC-/.test(f.fireteamid) ? 'Ancillary Support' : 'Fire Team'}: ${one(f.fireteamname)}`), team.name);
     named += heads.length;
     let at = 0;
     for (const text of [team.composition!, ...shown.map((f) => team.fireteams!.find((x) => x.id === f.fireteamid)!.composition!)]) {
@@ -96,7 +96,7 @@ test('kt21 composition: the kill team\'s text, then each fire team the old box n
     }
   });
   assert.ok(named > 40, `${named} fire teams named`);
-  for (const team of packs.flatMap((p) => p.teams)) assert.doesNotMatch(draw(Composition, { team }), /Fire Team:/, team.name);
+  for (const team of packs.flatMap((p) => p.teams)) assert.doesNotMatch(draw(Composition, { team }), /Fire Team:|Ancillary Support:/, team.name);
 });
 
 test('kt21 shapes: one line with the four, read out in words, which leads to the rule on the Rules page', () => {

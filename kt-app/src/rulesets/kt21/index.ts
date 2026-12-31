@@ -5,6 +5,7 @@ import { displaySettings } from '../../core/settings.ts';
 import type { CostLine, RulesetAdapter } from '../types.ts';
 import { kt21Counts, kt21Fill, kt21Starter, kt21Weighted, usualWeaponIds } from './fill.ts';
 import { formatMove } from './gauges.ts';
+import { CHOICES_NOTE, TEAM_SIZES } from './pageWords.ts';
 import { KT21_RULES } from './rules.ts';
 import { explainWeaponRule } from './weapon-rules.ts';
 
@@ -183,4 +184,6 @@ export const kt21: RulesetAdapter<Kt21Team> = {
   equipmentNote(team) {
     return team.equipment.some((e) => e.category === 'Equipment' && e.name.endsWith('*')) ? OWN_MARK[team.id] ?? MARK : undefined;
   },
+  choicesNote: (team) => CHOICES_NOTE[team.id],
+  teamSize: (team) => TEAM_SIZES[team.id],
 };

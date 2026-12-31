@@ -344,7 +344,8 @@ function oldCard(o: Raw): Reading {
   ];
   const stats = [['M', move(o.M)], ['APL', o.APL], ['GA', o.GA], ['DF', o.DF], ['SV', o.SV], ['W', o.W]];
   const said = { title: o.opname, stats, weapons, lists: lists.map((l) => l.map(one)), keywords: keywords(o.keywords) };
-  const table = weapons.length ? [['Weapons', 'A', 'BS', 'D'], ...said.weapons] : [];
+  // The old page heads this column "BS", the app "BS/WS" as the printed cards do (M350)
+  const table = weapons.length ? [['Weapons', 'A', 'BS/WS', 'D'], ...said.weapons] : [];
   // Every word of the card, in its order: the stats row by row, three to a row
   const rows = [stats.slice(0, 3), stats.slice(3)].flatMap((row) => [row.map((s) => s[0]), row.map((s) => s[1])]);
   return { ...said, all: one([said.title, ...rows.flat(), ...table.flat(), ...said.lists.flat(), said.keywords].join(' ')).replace(/ /g, '') };

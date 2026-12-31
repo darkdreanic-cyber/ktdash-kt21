@@ -198,4 +198,8 @@ export interface RulesetAdapter<T extends AnyKillTeam = AnyKillTeam> {
   explainWeaponRule?(rule: string): { text: string; key?: string } | undefined;
   /** A line at the top of a kill team's Equipment tab, when its items need one. */
   equipmentNote?(team: T): string | undefined;
+  /** A line above that one, when the team has choices its Equipment tab does not list. */
+  choicesNote?(team: T): string | undefined;
+  /** The size of a team in words, where its list says it another way than `costs` counts it. */
+  teamSize?(team: T): string | undefined;
 }

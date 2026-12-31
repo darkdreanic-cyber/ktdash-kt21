@@ -1,14 +1,15 @@
 // KTDash's Factions, faction and kill team pages.
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import {
   EDITION_LABEL, type AnyKillTeam, type AnyOperative, type DataPack, type Edition, type EquipmentItem, type Faction, type Ploy, type SourceInfo, type TacOp, type Weapon,
 } from '../../core/types.ts';
+import { printedIn } from '../../data/kt21Sources.ts';
 import { isBorrowed, isSamplePack, type TeamRef } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { figureWords } from '../../rulesets/words.ts';
 import { kt18OwnPrices } from '../../rulesets/kt18/index.ts';
-import { describedFireTeams, fireTeamBlocks } from '../../rulesets/kt21/fireTeams.ts';
+import { describedFireTeams, fireTeamBlocks, fireTeamKind } from '../../rulesets/kt21/fireTeams.ts';
 import { SHAPE_INCHES } from '../../rulesets/kt21/gauges.ts';
 import { HOSTED } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
@@ -23,7 +24,7 @@ import {
   Badge, Banner, CardImage, Empty, Icon, Loading, PopupButton, RuleEntry, RulesText, Tabs, TextInput, TitleBar, cx, portraitUrl, type TabOption,
 } from '../components/ui.tsx';
 import { still } from '../fade.ts';
-import { equipmentFor, offeredTeams, teamHref, useTeam, useTeams, useTitle } from '../hooks.ts';
+import { equipmentFor, offeredTeams, teamHref, usePrinted, useTeam, useTeams, useTitle } from '../hooks.ts';
 
 interface Group {
   faction: Faction;
@@ -119,6 +120,7 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
   const { groups, packs, onlySamples, loading } = useFactions(edition);
   const [q, setQ] = useState('');
   useTitle('Factions');
+  usePrinted(edition); // asked for a page early, so that a kill team page has its line when it is first drawn; nothing here waits for it
   const settings = routeHref({ edition, page: 'settings' });
   const n = q.trim().toLowerCase();
   const shown = groups
@@ -160,13 +162,13 @@ export function FactionsScreen({ edition }: { edition: Edition }) {
   );
 }
 
-/** Picture left, description right, as at the top of KTDash's faction and kill team pages. */
-export function Hero({ portrait, description }: { portrait: string; description?: string }) {
+/** Picture left, description right, as at the top of KTDash's faction and kill team pages. `children` stand under the description. */
+export function Hero({ portrait, description, children }: { portrait: string; description?: string; children?: ReactNode }) {
   return (
     <div className="kt-banner-beside">
       <div className="row m-0 p-0">
         <div className="col-12 col-sm-5 col-lg-4 p-0"><Banner className="noprint" src={portrait} /></div>
-        <div className="col-12 col-sm-7 col-lg-8">{description && <p className="kt-rules kt-lede">{description}</p>}</div>
+        <div className="col-12 col-sm-7 col-lg-8">{description && <p className="kt-rules kt-lede">{description}</p>}{children}</div>
       </div>
     </div>
   );
@@ -176,6 +178,7 @@ export function FactionScreen({ edition, id }: { edition: Edition; id: string })
   const { groups, packs, loading } = useFactions(edition);
   const group = groups.find((g) => g.faction.id === id);
   useTitle(group?.faction.name);
+  usePrinted(edition); // as on the list of factions
   if (loading) return <Loading>Loading Faction…</Loading>;
   if (!group) return <NotFound edition={edition} what="Faction" unread={isBorrowed(edition) && !packs.length} />;
   const { faction, teams } = group;
@@ -236,6 +239,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const syncing = useApp((s) => s.syncing);
   const [picked, setTab] = useState<TeamTab>('operatives');
   const [editing, setEditing] = useState<AnyOperative | null>(null);
+  const lines = usePrinted(edition);
   const edits = !isBorrowed(edition);
   useTitle(team?.name);
   if (loading || (!team && syncing && edits)) return <Loading>Loading Kill Team…</Loading>;
@@ -243,6 +247,9 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
   const equipment = listedEquipment(team, pack);
   const rs = ruleset(edition);
   const size = rs.costs({ operatives: [], equipmentIds: [], settings: rs.defaultRosterSettings() }, team).find((c) => c.key === 'ops');
+  // The counted size stays in pieces, as it was drawn before there were words for some teams: one string draws the letters a hair differently
+  const sized = rs.teamSize?.(team) ?? (size?.limit && <>{size.limit} {size.label.toLowerCase()} in a team</>);
+  const printed = printedIn(lines, team);
   const faction = pack.factions.find((f) => f.id === team.factionId);
   const tabs: TabOption<TeamTab>[] = [{ value: 'operatives', label: figureWords(edition).Ops }];
   if (team.ploys.length) tabs.push({ value: 'ploys', label: 'Ploys' });
@@ -256,7 +263,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
       <Backdrop portraits={[team.portrait, faction?.portrait]} />
       <TitleBar back={{ label: 'Factions', href: routeHref({ edition, page: 'factions' }) }}>{faction && faction.name !== team.name ? <><a href={routeHref({ edition, page: 'faction', id: faction.id })}>{faction.name}</a> : {team.name}</> : team.name}</TitleBar>
       <OldPageLink />
-      <div className="pt-2"><Hero portrait={portrait} description={team.description} /></div>
+      <div className="pt-2"><Hero portrait={portrait} description={team.description}>{printed && <p className="small greytext m-0"><span className="kt-words p-0">Rules printed in {printed}</span></p>}</Hero></div>
       <br />
       {team.needsReview && (
         <p className="p-2 m-0"><Icon name="exclamation-triangle" /> This kill team was read from card scans by OCR. Check stats and weapons against the printed cards; use Edit on a datacard to fix anything.</p>
@@ -268,7 +275,7 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
           {team.composition && (
             <h1 className="px-2 py-1 m-0">
               <PopupButton title="Kill Team Composition" body={<Composition team={team} />}>Kill Team Composition <sup className="h5"><Icon name="far question-circle" /></sup></PopupButton>
-              {size?.limit && <span className="d-block small oswald fs-6">{size.limit} {size.label.toLowerCase()} in a team</span>}
+              {sized && <span className="d-block small oswald fs-6">{sized}</span>}
             </h1>
           )}
           <Operatives
@@ -291,10 +298,10 @@ export function TeamScreen({ edition, id, packId }: { edition: Edition; id: stri
 export function Operatives({ team, card }: { team: AnyKillTeam; card: (op: AnyOperative) => ReactElement }) {
   const blocks = team.edition === 'kt21' ? fireTeamBlocks(team) : [];
   if (!blocks.length) return <OpGrid>{(team.operatives as AnyOperative[]).map((op) => card(op))}</OpGrid>;
-  return blocks.map(({ fireTeam: { id, name, composition }, operatives }) => (
+  return blocks.map(({ fireTeam, fireTeam: { id, name, composition }, operatives }) => (
     <section key={id}>
       <h2 className="kt-fireteam">
-        {composition ? <PopupButton title={`Fire Team: ${name}`} body={composition}>{name} <sup className="h5"><Icon name="far question-circle" /></sup></PopupButton> : name}
+        {composition ? <PopupButton title={`${fireTeamKind(fireTeam)}: ${name}`} body={composition}>{name} <sup className="h5"><Icon name="far question-circle" /></sup></PopupButton> : name}
       </h2>
       <OpGrid>{operatives.map((op) => card(op))}</OpGrid>
     </section>
@@ -319,7 +326,7 @@ export function Composition({ team }: { team: AnyKillTeam }) {
     <>
       {team.archetypes?.length ? <p className="p-1 m-0"><span className="h6 cinzel">Archetypes</span>: {team.archetypes.join(', ')}</p> : null}
       <RulesText text={team.composition ?? ''} />
-      {fireTeams.map((f) => <div key={f.id} className="line-top-light pt-2"><h6 className="px-1 m-0">Fire Team: {f.name}</h6><RulesText text={f.composition ?? ''} /></div>)}
+      {fireTeams.map((f) => <div key={f.id} className="line-top-light pt-2"><h6 className="px-1 m-0">{fireTeamKind(f)}: {f.name}</h6><RulesText text={f.composition ?? ''} /></div>)}
     </>
   );
 }
@@ -377,10 +384,11 @@ function listedEquipment(team: AnyKillTeam, pack: DataPack): EquipmentItem[] {
   return team.edition === 'kt21' ? items.filter((e) => e.category === 'Equipment') : items;
 }
 
-/** The Equipment tab of a kill team page: the edition's line about marked items, if it has one, and the list. */
+/** The Equipment tab of a kill team page: the edition's lines about choices that are not listed and about marked items, if it has them, and the list. */
 export function EquipmentTab({ team, ...list }: { edition: Edition; team: AnyKillTeam; items: EquipmentItem[]; pack?: DataPack }) {
-  const note = ruleset(list.edition).equipmentNote?.(team);
-  return <>{note && <p className="p-2 m-0">{note}</p>}<EquipmentList {...list} team={team} /></>;
+  const rs = ruleset(list.edition);
+  const [choices, marks] = [rs.choicesNote?.(team), rs.equipmentNote?.(team)];
+  return <>{choices && <p className="p-2 m-0">{choices}</p>}{marks && <p className="p-2 m-0">{marks}</p>}<EquipmentList {...list} team={team} /></>;
 }
 
 export function EquipmentList({ edition, items, pack, team }: { edition: Edition; items: EquipmentItem[]; pack?: DataPack; team?: AnyKillTeam }) {
