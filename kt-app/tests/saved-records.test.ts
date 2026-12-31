@@ -365,7 +365,7 @@ test('saved records: no mended record makes a rule throw or count with something
         sound(rs.totalVp(m, s), where);
         sound(rs.derivedVp?.(m, s), where);
         assert.equal(typeof m.sides[s].cp, 'number', where);
-        for (const o of m.operatives) assert.ok(Array.isArray(rs.statusBadges(o, undefined)), where);
+        for (const o of m.operatives) assert.ok(Array.isArray(rs.operativeState(o, undefined).badges), where);
       }
       checked++;
     }

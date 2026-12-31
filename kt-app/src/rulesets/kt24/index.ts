@@ -6,7 +6,7 @@ import type { RulesetAdapter } from '../types.ts';
 import { missingFrom, readStarter, withPackNames, type Starter } from '../starters.ts';
 import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
 import { KT24_STARTERS } from './starters.ts';
-import { KT24_START_CP, killOpVp, kt24CpWaiting, kt24KillGrades, primaryBonus } from './game.ts';
+import { KT24_START_CP, killOpVp, kt24CpWaiting, kt24KillGrades, kt24LeftReady, kt24PloyBarred, kt24SetInitiative, primaryBonus } from './game.ts';
 import { KT24_RULES } from './rules.ts';
 import { kt24Shown } from './shown.ts';
 
@@ -187,12 +187,20 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     });
   },
   applyDamage: applyWounds,
-  statusBadges(op, _type, settings) {
-    if (op.incapacitated) return ['Incapacitated'];
-    const b: string[] = [];
-    if (belowHalfWounds(op.wounds, op.maxWounds)) b.push(settings?.injuries ? 'Injured: Move and Hit changed' : 'Injured: -2" Move, HIT +1');
-    if (op.counteracted) b.push('Counteracted');
-    return b;
+  rounds: () => kt24.maxTurns,
+  setInitiative: kt24SetInitiative,
+  ployBarred: kt24PloyBarred,
+  pending(state) {
+    const unset = state.turn >= 2 && !state.finished && state.initiative === null;
+    return { ready: kt24LeftReady(state), initiative: kt24CpWaiting(state) ? 'cp' : unset ? 'unset' : undefined };
+  },
+  operativeState(op, _type, settings) {
+    if (op.incapacitated) return { out: true, injured: false, badges: [{ text: 'Incapacitated', bad: true }] };
+    const injured = belowHalfWounds(op.wounds, op.maxWounds);
+    const badges = [];
+    if (injured) badges.push({ text: settings?.injuries ? 'Injured: Move and Hit changed' : 'Injured: -2" Move, HIT +1', bad: true });
+    if (op.counteracted) badges.push({ text: 'Counteracted', bad: false });
+    return { out: false, injured, badges };
   },
   derivedVp: derived,
   totalVp(state, side) {
