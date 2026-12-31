@@ -800,7 +800,7 @@ button.form-select {
    own, because the red and the blue of two shapes are too dark for the picture behind the page */
 @media screen {
 	.kt-legend {
-		padding: 8px;
+		padding: 8px 8px 12px; /* 12 below: with 8 the line lay 6 px from "Kill Team Composition" */
 	}
 	.kt-legend > a {
 		display: inline-flex;
