@@ -1,5 +1,5 @@
 import type { Issue, Kt21Operative, Kt21Team, Roster } from '../../core/types.ts';
-import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, updateSide } from '../../core/match.ts';
+import { advancePhase, applyWounds, belowHalfWounds, log, setInitiative, sideOperatives, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
 import { displaySettings } from '../../core/settings.ts';
 import type { CostLine, RulesetAdapter } from '../types.ts';
@@ -165,11 +165,14 @@ export const kt21: RulesetAdapter<Kt21Team> = {
     });
   },
   applyDamage: applyWounds,
-  statusBadges(op) {
-    if (op.incapacitated) return ['Incapacitated'];
-    const b: string[] = [];
-    if (belowHalfWounds(op.wounds, op.maxWounds)) b.push('Injured: -● M, BS/WS +1');
-    return b;
+  rounds: () => kt21.maxTurns,
+  setInitiative,
+  ployBarred: () => undefined, // not judged yet: the Kill Team 2021 move brings it (game-5)
+  pending: () => ({ ready: 0 }),
+  operativeState(op) {
+    if (op.incapacitated) return { out: true, injured: false, badges: [{ text: 'Incapacitated', bad: true }] };
+    const injured = belowHalfWounds(op.wounds, op.maxWounds);
+    return { out: false, injured, badges: injured ? [{ text: 'Injured: -● M, BS/WS +1', bad: true }] : [] };
   },
   totalVp(state, side) {
     const vp = state.sides[side].vp;
