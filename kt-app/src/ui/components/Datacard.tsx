@@ -248,7 +248,8 @@ export function WeaponTable(props: {
               )}
             </h6>
           </th>
-          {heads.map((h) => <th key={h} scope="col" className="text-center" style={{ width: edition === 'kt18' ? '11%' : '14%' }}><h6>{h}</h6></th>)}
+          {/* Kill Team 2021: "BS/WS" is wide, so no space at the sides of its headings, or the weapon names would lose it */}
+          {heads.map((h) => <th key={h} scope="col" className="text-center" style={{ width: edition === 'kt18' ? '11%' : '14%', ...(edition === 'kt21' && { paddingLeft: 0, paddingRight: 0 }) }}><h6>{h}</h6></th>)}
         </tr>
       </thead>
       {shown.map((w) => (
