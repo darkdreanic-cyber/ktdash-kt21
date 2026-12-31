@@ -1,6 +1,6 @@
 // KTDash's My Rosters and roster pages.
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
@@ -19,6 +19,7 @@ import { routeHref } from '../../store/route.ts';
 import { useSettings } from '../../store/settings.ts';
 import { BrokenCard, ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { BackupReminder, HomeScreenHint } from '../components/Keep.tsx';
+import { Moves, type Tapped } from '../components/Moves.tsx';
 import { CardNotes, OpCard, OpGrid, WeaponTable, cardNames } from '../components/Datacard.tsx';
 import { Backdrop, TeamPage } from '../components/TeamPage.tsx';
 import {
@@ -255,6 +256,7 @@ function RosterView({ roster }: { roster: Roster }) {
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const tapped = useRef<Tapped['current']>(null);
   const settings = useSettings(edition);
   useTitle(roster.name);
   if (loading || (!team && syncing)) return <Loading>Loading Roster…</Loading>;
@@ -271,11 +273,14 @@ function RosterView({ roster }: { roster: Roster }) {
   const update = (fn: (r: Roster) => Partial<Roster>) => updateRoster(id, (r) => ({ ...r, ...fn(r) }));
   const updateOps = (fn: (ops: RosterOperative[]) => RosterOperative[]) => update((r) => ({ operatives: fn(r.operatives) }));
   const edited = roster.operatives.find((o) => o.uid === editing);
-  const move = (from: number, by: number) => updateOps((ops) => {
-    const next = [...ops];
-    next.splice(from + by, 0, ...next.splice(from, 1));
-    return next;
-  });
+  const move = (from: number, by: number) => {
+    tapped.current = { id: roster.operatives[from].uid, at: performance.now() };
+    return updateOps((ops) => {
+      const next = [...ops];
+      next.splice(from + by, 0, ...next.splice(from, 1));
+      return next;
+    });
+  };
   const add = () => setAdding(true);
   const rest = rs.fillTeam(roster, team);
   const join = async (added: (ops: RosterOperative[]) => RosterOperative[]) => {
@@ -331,6 +336,7 @@ function RosterView({ roster }: { roster: Roster }) {
           <button type="button" className="kt-plain text-decoration-underline" onClick={add}>choose your own</button>.
         </Empty>
       )}
+      <Moves order={roster.operatives.map((o) => o.uid)} tapped={tapped} list={() => document.querySelector('.kt-ops')} follow>
       <OpGrid>
         {roster.operatives.map((ro, n) => {
           const name = ro.name || (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId)?.name || `this ${w.op}`;
@@ -357,6 +363,7 @@ function RosterView({ roster }: { roster: Roster }) {
           );
         })}
       </OpGrid>
+      </Moves>
       {edition === 'kt24' && (
         <TeamEquipment ids={roster.equipmentIds} items={equipmentFor(team, pack)} onChange={(fn) => update((r) => ({ equipmentIds: fn(r.equipmentIds) }))} />
       )}

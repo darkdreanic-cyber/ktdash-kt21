@@ -120,3 +120,16 @@ export function steady(now: Clock = page, onChoice: () => void = choice.chosen) 
     },
   };
 }
+
+/**
+ * For the arrows that move a thing in a list (M309). Where the window could not go along, the arrow of another thing lies under the finger:
+ * a second tap within `STEADY` of the last one that counted does nothing there. On the thing just moved every tap counts, and so does every key.
+ */
+export function sameThing() {
+  let last = { id: '', at: -Infinity };
+  return (id: string, tap: { timeStamp: number; detail: number }): boolean => {
+    if (tap.detail && id !== last.id && tap.timeStamp - last.at < STEADY) return false;
+    last = { id, at: tap.timeStamp };
+    return true;
+  };
+}
