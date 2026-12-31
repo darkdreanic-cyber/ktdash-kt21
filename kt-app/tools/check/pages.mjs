@@ -1,5 +1,5 @@
 // Compares the same addresses on two builds: visible text, HTML, pictures of the whole page, requests, errors, stored data.
-//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>] [--ignore <path of one pack>]... [--lanes 1 or 2]
+//   node pages.mjs <a> <b> --at <address>... --size 390x844 --size 1366x1024 [--before <file.js>] [--out <name>] [--ignore <path of one pack>]... [--port <port>] [--lanes 1 or 2]
 // <a> and <b> are folders (served for the time of the run) or addresses such as http://127.0.0.1:5743/
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';

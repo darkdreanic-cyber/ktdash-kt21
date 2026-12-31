@@ -1,5 +1,5 @@
 // A server for one folder on 127.0.0.1, which answers as the live site does: right content types, exact upper and lower case.
-//   node serve.mjs <folder> <port>          serves until it is stopped (run it in the background; stop it with stop.mjs)
+//   node serve.mjs <folder> <port>, or --port <port>   serves until it is stopped (run it in the background; stop it with stop.mjs)
 //   node serve.mjs <folder> --next [<port>] the same on the next free port from this one up (5743 without a number): the answer names it
 //   node serve.mjs --swap <folder> <port>   from now on the server on that port serves this folder: the site was updated
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
