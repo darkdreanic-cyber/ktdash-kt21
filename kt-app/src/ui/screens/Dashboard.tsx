@@ -4,17 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'r
 import { flushSync } from 'react-dom';
 import { db } from '../../core/db.ts';
 import {
-  belowHalfWounds, endBattle, ployUsed, renameSide, setBroken, setCp, setInitiative, setOrder, setPrimaryOp, setVp, spendPloy, startingVp, toggleFlag,
-  type OperativeFlag,
+  endBattle, ployUsed, renameSide, setCp, setOrder, setVp, spendPloy, startingVp, toggleFlag,
 } from '../../core/match.ts';
-import type { AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, MatchOperative, MatchState, RosterOperative, Roster } from '../../core/types.ts';
+import type { AnyKillTeam, AnyOperative, DataPack, Edition, MatchOperative, MatchState, RosterOperative, Roster } from '../../core/types.ts';
 import { loadTeam, updateRoster } from '../../data/packs.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { figureWords } from '../../rulesets/words.ts';
 import { notReady } from '../../rulesets/loadout.ts';
 import { newGame, type Pair } from '../../rulesets/start.ts';
-import { kt18BrokenCheck, kt18PlayOn, kt18ResolveInjury, kt18Rounds } from '../../rulesets/kt18/index.ts';
-import { kt24CountedGrade, kt24CpWaiting, kt24LeftReady, kt24PloyBarred, kt24SetInitiative, kt24SetKillGrade } from '../../rulesets/kt24/game.ts';
 import { ROOT } from '../../site.ts';
 import { go, useApp } from '../../store/appStore.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
@@ -31,6 +28,7 @@ import {
 import { still } from '../fade.ts';
 import { equipmentFor, teamHref, useKeepTeam, useTitle } from '../hooks.ts';
 import { quickTaps } from '../steady.ts';
+import { Kt18Broken, Kt18Flags, Kt18Injury, Kt24Counteract, Kt24KillOp } from './DashboardPanels.tsx';
 import { Columns, EquipmentList, PloyColumns } from './Factions.tsx';
 
 type Side = 0 | 1;
@@ -234,14 +232,15 @@ export function Tracker({ match }: { match: MatchState }) {
   const live = match.finished ? undefined : roster;
   const equipmentIds = live?.equipmentIds ?? s.equipmentIds;
   const equipment = team && equipmentFor(team, pack).filter((e) => equipmentIds?.includes(e.id));
-  const pickInitiative = (x: Side) => apply((m) => (m.edition === 'kt24' ? kt24SetInitiative(m, x) : setInitiative(m, x)));
+  const pending = rs.pending(match);
+  const pickInitiative = (x: Side) => apply((m) => rs.setInitiative(m, x));
   const keyOf = (x: Side) => {
     const { team: t, pack: p } = sides[x];
     return t && p && teamKey(p.id, t.id);
   };
   const nextPhase = async () => {
-    const left = match.edition === 'kt24' ? kt24LeftReady(match) : 0;
-    const ends = match.turn >= rs.maxTurns ? 'the battle' : `turning point ${match.turn}`;
+    const left = pending.ready;
+    const ends = match.turn >= rs.rounds(match) ? 'the battle' : `${rs.turnLabel.toLowerCase()} ${match.turn}`;
     if (left > 0 && !await ask({ title: `${left} ${left === 1 ? 'operative has' : 'operatives have'} not been activated.`, body: `End ${ends}?`, yes: 'End It', no: 'Go Back' })) return;
     const now = useMatch.getState().match; // another tab may have played on while the question stood here
     if (now?.id !== match.id || now.turn !== match.turn || now.phase !== match.phase) return;
@@ -256,11 +255,10 @@ export function Tracker({ match }: { match: MatchState }) {
   if (equipment?.length) tabs.push({ value: 'equipment', label: 'Equip' });
   if (team?.tacOps?.length) tabs.push({ value: 'tacops', label: 'Tac Ops' });
   tabs.push({ value: 'notes', label: roster ? 'Notes & Log' : 'Log' });
-  const playOn = match.edition === 'kt18' ? kt18PlayOn(match) : undefined;
   const tab = tabs.some((t) => t.value === picked) ? picked : 'ops';
   const column = 'col-4 center';
   const phase = match.turn === 0 ? 'Setup' : match.phase;
-  const cpWaiting = match.edition === 'kt24' && kt24CpWaiting(match);
+  const cpWaiting = pending.initiative === 'cp';
   const settings = useSettings(match.edition);
   const title = roster?.name ?? s.teamName ?? s.name;
   const { band, name, cut } = useBand(title);
@@ -298,7 +296,7 @@ export function Tracker({ match }: { match: MatchState }) {
           <div className={column}><div>CP</div><div><Stepper key={side} game label="CP" value={s.cp} onChange={(cp) => apply((m) => setCp(m, side, cp))} /></div></div>
           <div className={column}>
             {/* The turn is one line of text by itself, as tools/check/phone.mjs and kt18-game.js look for it */}
-            <div>Turn</div><div>{match.finished ? 'Over' : match.turn === 0 ? '-' : `${match.turn}/${match.edition === 'kt18' ? kt18Rounds(match) : rs.maxTurns}`}</div>
+            <div>Turn</div><div>{match.finished ? 'Over' : match.turn === 0 ? '-' : `${match.turn}/${rs.rounds(match)}`}</div>
             {!match.finished && <div>{phase}</div>}
           </div>
           <div className={column}><div>VP</div><div><Pulse key={side} value={rs.totalVp(match, side)} /></div></div>
@@ -320,8 +318,8 @@ export function Tracker({ match }: { match: MatchState }) {
             onChange={(v) => pickInitiative(Number(v) as Side)} options={[{ value: '0', label: match.sides[0].name }, { value: '1', label: match.sides[1].name }]}
           />
         </div>
-        {match.edition === 'kt24' && match.turn >= 2 && !match.finished && match.initiative === null && !cpWaiting && <Badge tone="warn">Set initiative</Badge>}
-        {playOn && <span className="small kt-words"><Icon name="dice-d6" /> Variable length? Roll a D6 after this phase: play on with {playOn}+, else <button type="button" className="kt-plain text-decoration-underline" onClick={() => apply(endBattle)}>end the battle</button>.</span>}
+        {pending.initiative === 'unset' && <Badge tone="warn">Set initiative</Badge>}
+        {pending.playOn && <span className="small kt-words"><Icon name="dice-d6" /> Variable length? Roll a D6 after this phase: play on with {pending.playOn}+, else <button type="button" className="kt-plain text-decoration-underline" onClick={() => apply(endBattle)}>end the battle</button>.</span>}
       </div>
       <Score match={match} side={side} team={team} />
       <Tabs<TrackerTab> label="Kill team" value={tab} onChange={setTab} options={tabs} />
@@ -389,9 +387,6 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
   const rs = ruleset(match.edition);
   const s = match.sides[side];
   const derived = rs.derivedVp?.(match, side);
-  const ldOf = (o: MatchOperative) => ((team?.operatives as AnyOperative[] | undefined)?.find((t) => t.id === o.typeId) as Kt18Operative | undefined)?.stats.Ld ?? 0;
-  const broken = match.edition === 'kt18' ? kt18BrokenCheck(match, side, ldOf) : undefined;
-  const counted = match.edition === 'kt24' ? kt24CountedGrade(match, side) : 0;
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const slide = useRef<Animation | null>(null);
@@ -429,34 +424,10 @@ function Score({ match, side, team }: { match: MatchState; side: Side; team?: An
           {rs.vpCategories.map((c) => (
             <span key={c.key} className="h5 cinzel m-0 text-nowrap kt-words">{c.label} <Stepper key={side} game label={c.label} value={s.vp[c.key] ?? 0} max={c.max ?? 99} onChange={(v) => apply((m) => setVp(m, side, c.key, v))} /></span>
           ))}
-          {match.edition === 'kt24' && derived && (
-            <>
-              <span className="h5 cinzel m-0 text-nowrap kt-words">Kill Op <Pulse key={side} value={derived.kill} /></span>
-              <span className="h5 cinzel m-0 kt-words">
-                Kill Grade <Stepper key={side} game label="Kill grade" value={derived.killGrade} max={5} onChange={(v) => apply((m) => kt24SetKillGrade(m, side, v))} />
-                {derived.killGrade !== counted && <small style={{ textTransform: 'none' }}> (counted {counted})</small>}
-              </span>
-              <Select
-                label="Primary op" hideLabel value={s.primaryOp ?? ''}
-                onChange={(v) => apply((m) => setPrimaryOp(m, side, (v || undefined) as typeof s.primaryOp))}
-                options={[{ value: '', label: 'Primary op: secret' }, { value: 'crit', label: 'Primary: Crit Op' }, { value: 'tac', label: 'Primary: Tac Op' }, { value: 'kill', label: 'Primary: Kill Op' }]}
-              />
-              {s.primaryOp && <Badge>{match.finished ? `+${derived.primary} VP` : `+${derived.primary} VP at the end`}</Badge>}
-            </>
-          )}
+          {match.edition === 'kt24' && <Kt24KillOp match={match} side={side} />}
         </div>
       </div>
-      {broken && (broken.kind !== 'none' || s.broken) && (
-        <div className="p-1">
-          <Icon name="exclamation-triangle" className={broken.kind === 'auto' || s.broken ? 'text-danger' : 'text-warning'} />{' '}
-          {s.broken
-            ? 'This kill team is broken.'
-            : broken.kind === 'auto'
-            ? 'Every model is flesh-wounded, shaken or out of action: the kill team is broken.'
-            : `Broken test: ${broken.affected}/${broken.total} models affected. Roll 2D6; above ${broken.target} means broken.`}{' '}
-          <label className="pointer"><input type="checkbox" checked={!!s.broken} onChange={(e) => { const v = e.target.checked; apply((m) => setBroken(m, side, v)); }} /> Broken</label>
-        </div>
-      )}
+      {match.edition === 'kt18' && <Kt18Broken match={match} side={side} team={team} />}
     </>
   );
 }
@@ -469,7 +440,7 @@ export function Ploys({ match, side, team }: { match: MatchState; side: Side; te
     <PloyColumns team={team}>
       {(p) => {
         const used = ployUsed(match, side, p.id);
-        const barred = !used && match.edition === 'kt24' ? kt24PloyBarred(match, side, p) : undefined;
+        const barred = used ? undefined : ruleset(match.edition).ployBarred(match, side, p);
         return (
           <RuleEntry
             key={p.id} name={p.name} text={p.text}
@@ -496,11 +467,9 @@ export function TrackedOp(props: { index: number; match: MatchState; op: MatchOp
   const [taps] = useState(quickTaps);
   const damage = (by: number, e: MouseEvent) => { if (taps.counts(String(by), e)) apply((m) => rs.applyDamage(m, op.uid, by)); };
   const settings = useSettings(edition);
-  const badges = rs.statusBadges(op, type, settings);
+  const { out: down, injured, badges } = rs.operativeState(op, type, settings);
   const { title, below } = cardNames(settings, props.index, type?.name ?? op.name, op.name);
-  const down = op.incapacitated;
-  const hurt = badges.some((b) => /Injur|flesh/i.test(b));
-  const mark = down ? { icon: 'skull', title: badges[0] } : hurt ? { icon: 'heartbeat', title: 'Injured' } : undefined;
+  const mark = down ? { icon: 'skull', title: badges[0].text } : injured ? { icon: 'heartbeat', title: 'Injured' } : undefined;
   const orders = !down && (
     <>
       <label className="pointer d-flex align-items-center gap-2 py-1">
@@ -520,9 +489,6 @@ export function TrackedOp(props: { index: number; match: MatchState; op: MatchOp
       <button type="button" className="kt-plain kt-tap" aria-label={`${op.name}: heal 1`} disabled={op.wounds >= op.maxWounds} onClick={(e) => damage(-1, e)}><Icon name="plus" /></button>
     </span>
   );
-  const toggle = (flag: OperativeFlag, label: string) => (
-    <button type="button" aria-pressed={!!op[flag]} className={cx('btn', op[flag] ? 'btn-primary' : 'btn-secondary')} onClick={() => apply((m) => toggleFlag(m, op.uid, flag))}>{label}</button>
-  );
   const status = (
     <div className="kt-status">
       {op.maxWounds > 1 && !down && (
@@ -531,15 +497,10 @@ export function TrackedOp(props: { index: number; match: MatchState; op: MatchOp
           <div className="d-flex gap-2 ms-auto">{[2, 3, 4].map((d) => <button key={d} type="button" className="btn btn-secondary" aria-label={`${op.name}: ${d} damage`} onClick={(e) => damage(d, e)}>−{d}</button>)}</div>
         </div>
       )}
-      {edition === 'kt24' && op.activated && !down && <div className="d-flex kt-even">{toggle('counteracted', op.counteracted ? 'Counteracted' : 'Counteract')}</div>}
-      {edition === 'kt18' && !down && <div className="d-flex gap-2 kt-even">{toggle('shaken', 'Shaken')}{toggle('readied', 'Readied')}</div>}
-      {!!badges.length && <div>{badges.map((b) => <Badge key={b} tone={/Injur|Out|Incap|Shaken/.test(b) ? 'bad' : 'warn'}>{b}</Badge>)}</div>}
-      {edition === 'kt18' && !down && op.wounds === 0 && (
-        <div className="d-flex gap-2 kt-even">
-          <Button onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'flesh'))}>Flesh Wound</Button>
-          <Button kind="danger" onClick={() => apply((m) => kt18ResolveInjury(m, op.uid, 'ooa'))}>Out of Action</Button>
-        </div>
-      )}
+      {edition === 'kt24' && !down && <Kt24Counteract op={op} />}
+      {edition === 'kt18' && !down && <Kt18Flags op={op} />}
+      {!!badges.length && <div>{badges.map((b) => <Badge key={b.text} tone={b.bad ? 'bad' : 'warn'}>{b.text}</Badge>)}</div>}
+      {edition === 'kt18' && !down && <Kt18Injury op={op} />}
     </div>
   );
   if (!type) {
@@ -561,9 +522,9 @@ export function TrackedOp(props: { index: number; match: MatchState; op: MatchOp
     <OpCard
       edition={edition} op={type} team={team!} pack={pack} game framed collapsed={folded} wounds={wounds} status={status}
       head={{ name: title, tone: down ? 'down' : op.activated ? undefined : 'ready', fold: { folded, onFold: props.onFold }, mark, orders }}
-      injured={belowHalfWounds(op.wounds, op.maxWounds)}
+      injured={injured}
       selectedWeapons={props.taken.weaponIds} selectedOptions={props.taken.equipmentIds}
-      sub={<div className="d-flex justify-content-between small"><span>{[below, props.taken.specialism].filter(Boolean).join(' · ')}</span>{down && <span>{badges[0]}</span>}</div>}
+      sub={<div className="d-flex justify-content-between small"><span>{[below, props.taken.specialism].filter(Boolean).join(' · ')}</span>{down && <span>{badges[0].text}</span>}</div>}
     />
   );
 }
