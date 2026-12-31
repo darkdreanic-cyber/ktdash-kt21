@@ -80,6 +80,8 @@ function general(key: string, x: string | undefined): string | undefined {
  * "Seen": compared with the printed page as a picture on 24 December 2026, and the rule is the same (PDF pages).
  */
 export const ONE_TEAM: Record<string, string> = {
+  // Seen, on 31 December 2026: Octarius, 66, as changed by the Q2 Balance Dataslate, 2 (Engagement Range in place of the circle)
+  'Bomb Squig': 'This operative can perform a Shoot action with this weapon if it is within Engagement Range of an enemy operative. When this operative performs a Shoot action and selects this ranged weapon, make a shooting attack against each other operative within its Engagement Range. Each of them is a valid target and cannot be in Cover. After all of those shooting attacks have been made, this operative is incapacitated and do not roll for its BOOM! ability. This operative cannot make a shooting attack with this weapon by performing an Overwatch action.',
   // Seen: Expansion Nachmund, 46
   'Daemonic Energies': 'Each time this operative fights in combat, in the Roll Attack Dice step of that combat, each time you retain a critical hit, the target suffers 2 Mortal Wounds.',
   // Seen: Expansion Chalnath, 49
