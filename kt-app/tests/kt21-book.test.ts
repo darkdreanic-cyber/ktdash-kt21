@@ -1001,3 +1001,75 @@ test("kt21 book: Veteran Guardsmen say when a tactical asset is used, the Theyn'
     assert.ok([...whole(id).equipments].find((e) => e.eqid === eq)!.eqdescription.includes(`<strong>${name}:</strong>`), name);
   }
 });
+
+// ---- WP-144: a krak grenade cannot be used for Overwatch. Every page says so in a sentence above the weapon's table; the site says it with the two words "No Overwatch"
+
+test('kt21 book: every krak grenade says No Overwatch, on its line and in the table of its text', () => {
+  // The equipment pages, and the five cards with a krak grenade of their own, whose printed text leads to the same pages
+  const ITEMS = ['CHAOS-BLD', 'CHAOS-CSM', 'CHAOS-CULT', 'CHAOS-DG', 'CHAOS-FELL', 'CHAOS-LEG', 'CHAOS-NC', 'IMP-AES', 'IMP-ECC', 'IMP-ESS', 'IMP-IG', 'IMP-INB', 'IMP-INQ', 'IMP-INTS',
+    'IMP-KAS', 'IMP-NOV', 'IMP-PHO', 'IMP-SCT', 'IMP-SM', 'IMP-VG', 'TYR-BBRO'];
+  const CARDS = ['CHAOS-BLD BRG', 'IMP-INB GRN', 'IMP-INQ GRN', 'IMP-INTS AIGRN', 'TYR-BBRO SAP'];
+  type Line = OldWep & { profiles: { A: string; BS: string; D: string; SR: string }[] };
+  const [items, own]: [string[], string[]] = [[], []];
+  const says = (w: Line, where: string) => {
+    assert.deepEqual([w.weptype, w.profiles.length], ['E', 1], where);
+    const { A, BS, D, SR } = w.profiles[0];
+    const rules = SR.split(',').map((r) => r.trim().replace(/^Limited$/, 'Lim').replace(/^Ind$/, 'Indirect'));
+    assert.equal(`${A} ${BS} ${D}`, '4 3+ 4/5', where);
+    assert.deepEqual([rules.at(-1), ...rules.slice(0, -1).sort()], ['No Overwatch', 'AP1', 'Indirect', 'Lim', 'Rng [PENT]'], where);
+  };
+  for (const k of old) {
+    const id = `${k.factionid}-${k.killteamid}`;
+    for (const e of (k as Whole).equipments.filter((x) => /^Krak Grenade\*?$/.test(x.eqname ?? ''))) {
+      items.push(id);
+      says(e.weapon as unknown as Line, `${id} item`);
+      assert.match([...e.eqdescription.matchAll(/<td[^>]*>([^<]*)</g)].at(-1)![1].trim(), /^Rng \[PENT\], .*, No Overwatch$/, `${id} text`);
+      // The app draws the weapon once: its text and its line say the same
+      assert.doesNotMatch(appItem(id, e.eqid).text, /3\+/, `${id} app`);
+      assert.equal(appItem(id, e.eqid).weapon!.profiles[0].SR.at(-1), 'No Overwatch');
+    }
+    for (const o of opsOf(k)) for (const w of [...o.weapons].filter((x) => x.wepname === 'Krak Grenade')) { own.push(`${id} ${o.opid}`); says(w as Line, `${id} ${o.opid}`); }
+  }
+  assert.deepEqual([items.sort(), own.sort()], [ITEMS, CARDS]);
+  // The krak shot of a Grenade Launcher may be used: no such sentence on its card (Compendium, PDF page 39; Shadowvaults, PDF page 43). The Intercessor Gunner's
+  // Auxiliary Grenade Launcher may not: his card says so (Intercession Squad Rules, PDF page 4)
+  const shots = (name: string) => old.flatMap((k) => opsOf(k).flatMap((o) => [...o.weapons].filter((w) => w.wepname === name).flatMap((w) => [...(w as unknown as { profiles: { name: string; SR: string }[] }).profiles].filter((p) => p.name === 'Krak').map((p) => p.SR))));
+  assert.deepEqual(shots('Grenade Launcher'), Array(11).fill('AP1'));
+  assert.deepEqual(shots('Auxiliary Grenade Launcher'), ['AP1, No Overwatch']);
+});
+
+test('kt21 book: a roster saved before WP-144 keeps its krak grenades, on the card and as an item, and nothing is written', () => {
+  const store = frozen();
+  const record = store.operatives.find((o) => o.rosterid === '9Vowds69' && o.opid === 'SAP')!;
+  assert.deepEqual([record.eqids, record.wepids], ['KG', 'DC,B,FG,KG']);
+  const b = browser(store);
+  const op = [...visit(b).KTLocal.getRoster('9Vowds69')!.operatives].find((o) => o.rosteropid === record.rosteropid)! as unknown as { eqids: string; wepids: string; weapons: OldItem['weapon'][]; equipments: OldItem[] };
+  assert.deepEqual([op.eqids, op.wepids], ['KG', 'DC,B,FG,KG']);
+  const card = [...op.weapons].find((w) => (w as unknown as OldWep).wepid === 'KG')!;
+  for (const w of [card, op.equipments[0].weapon!]) assert.equal(w!.profiles[0].SR, 'Rng [PENT], AP1, Indirect, Lim, No Overwatch');
+  assert.deepEqual(b.written, []);
+});
+
+test('kt21 book: all nine cards of the Hierotek Circle let a reanimated operative stand within the square or as close as possible', () => {
+  // The Q2 Balance Dataslate (PDF page 8) adds the square as a choice beside the book's rule (Shadowvaults, PDF page 55): never a "must"
+  const cards = opsOf(old.find((k) => k.killteamid === 'HIER')!).flatMap((o) => [...(o as unknown as { abilities: { abilityid: string; description: string }[] }).abilities].filter((a) => a.abilityid === 'RAP').map((a) => ({ id: o.opid, text: a.description })));
+  assert.deepEqual(cards.map((c) => c.id).sort(), ['APP', 'CHRON', 'DM', 'ID', 'IG', 'PA', 'PR', 'PSYCH', 'TECH']);
+  for (const { id, text } of cards) {
+    assert.ok(text.includes('It can be placed within [SQUARE] of that Reanimation token, or as close as possible to it, but not within Engagement Range of enemy operatives.'), id);
+    assert.doesNotMatch(text, /must be placed/, id);
+  }
+});
+
+test('kt21 book: the Haywire Mine has its Stun back and the Fusion Grenade says No Overwatch, on the line and in the text', () => {
+  // Compendium, PDF page 30, under the sign for critical hit rules; its ban on Overwatch is part of Detonate, in the same text. Chalnath, PDF page 68
+  for (const [id, eqid, line, cell] of [['IMP-SM', 'HM', '*Detonate, Silent, Stun', 'Detonate*, Silent, Stun'],
+    ['TAU-PF', 'FG', 'Rng [PENT], Indirect, AP2, Lim, MW3, No Overwatch', 'Rng [PENT], Indirect, AP2, Lim, MW3, No Overwatch']] as const) {
+    const team = old.find((k) => `${k.factionid}-${k.killteamid}` === id) as Whole;
+    const e = team.equipments.find((x) => x.eqid === eqid)!;
+    const profiles = [...(e.weapon as unknown as { profiles: { SR: string }[] }).profiles];
+    assert.deepEqual(profiles.map((p) => p.SR.trim()), [line], id);
+    assert.equal([...e.eqdescription.matchAll(/<td[^>]*>([^<]*)</g)].at(-1)![1].trim(), cell, id);
+    assert.match(e.eqdescription, /performing an Overwatch action/, id);
+    assert.equal(appItem(id, eqid).weapon!.profiles[0].SR.at(-1), line.split(', ').at(-1), id);
+  }
+});

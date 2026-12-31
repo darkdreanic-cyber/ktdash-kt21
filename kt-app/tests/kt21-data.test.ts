@@ -296,8 +296,8 @@ test('kt21: a table in a rules text reads as lines, or is left to the weapon the
     if (left && letters(text) !== pieces(html).join('')) wrong.push(`${where}: something of the table is left`);
   }
   assert.equal(wrong.length, 0, `${wrong.length} wrong, for example\n${wrong.slice(0, 8).join('\n')}`);
-  // 91 and 30 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
-  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 91, itemsThatDiffer: 30 });
+  // 93 and 28 (and the two unlisted items, which keep theirs) change when a weapon or a table is corrected in data/kt21.js
+  assert.deepEqual(count, { texts: 152, tables: 168, weaponTables: 142, leftToWeapon: 93, itemsThatDiffer: 28 });
 });
 
 test('kt21: rules texts, letter for letter', () => {
