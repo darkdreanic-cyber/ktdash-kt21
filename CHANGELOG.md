@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **31 December 2026, hundred-and-thirty-third release:** Nothing changes for visitors. The tools that check each release now test more of themselves.
 - **30 December 2026, hundred-and-thirty-second release:** Nothing changes for visitors yet. The new Kill Team 2021 kill team pages, still switched off, now show each fire team under its own name with what it may contain, and a line that explains the four distance shapes.
 - **30 December 2026, hundred-and-thirty-first release:** Nothing changes for visitors. The tool that publishes the site now also knows the smaller parts of a work package.
 - **30 December 2026, hundred-and-thirtieth release:** In a colour scheme or a roster on a phone, the part or operative you move up or down now stays under your finger while the others glide past, so a second tap moves it one more place. Near the very top and foot of a page it still shifts.
