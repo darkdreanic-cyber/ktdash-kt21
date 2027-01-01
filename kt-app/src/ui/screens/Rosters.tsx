@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { db } from '../../core/db.ts';
 import { nowIso, uid } from '../../core/ids.ts';
 import { migrateRoster } from '../../core/migrations.ts';
+import { optionTaken, toggleOption } from '../../core/options.ts';
 import type { AnyKillTeam, AnyOperative, DataPack, Edition, EquipmentItem, Issue, Kt18Operative, Kt18Team, Kt24Operative, Roster, RosterOperative, RuleText, Weapon } from '../../core/types.ts';
 import { EDITION_LABEL, ROSTER_SCHEMA_VERSION } from '../../core/types.ts';
 import { saved, updateRoster, type TeamRef } from '../../data/packs.ts';
@@ -460,7 +461,7 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
   const { randomNames } = useSettings(edition);
   const type = (team.operatives as AnyOperative[]).find((o) => o.id === ro.typeId);
   if (!type) return null;
-  const options: EquipmentItem[] = edition === 'kt18'
+  const options: (EquipmentItem & { was?: string[] })[] = edition === 'kt18'
     ? (team.equipment as EquipmentItem[]).filter((e) => !type.equipmentIds || type.equipmentIds.includes(e.id)).map((e) => ({ ...e, cost: kt18GearCost(type as Kt18Operative, e) }))
     : edition === 'kt21' ? equipmentFor(team, pack) : type.options ?? [];
   const unit = edition === 'kt18' ? 'pts' : 'EP';
@@ -492,7 +493,8 @@ function EditOperative(props: { ro: RosterOperative; edition: Edition; team: Any
           <h6>{edition === 'kt18' ? 'Wargear' : edition === 'kt21' ? 'Equipment' : 'Options'}</h6>
           <CheckList
             items={options.map((e) => ({ ...e, name: e.cost !== undefined ? `${e.name} (${e.cost} ${unit})` : e.name }))}
-            selected={ro.equipmentIds} onToggle={(id) => setRo({ ...ro, equipmentIds: toggled(ro.equipmentIds, id) })}
+            selected={options.filter((e) => optionTaken(e, ro.equipmentIds)).map((e) => e.id)}
+            onToggle={(id) => setRo({ ...ro, equipmentIds: toggleOption(options.find((e) => e.id === id)!, ro.equipmentIds) })}
           />
         </div>
       )}

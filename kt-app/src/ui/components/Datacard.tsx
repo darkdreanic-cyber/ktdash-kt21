@@ -3,6 +3,7 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import type {
   AnyKillTeam, AnyOperative, DataPack, Edition, Kt18Operative, Kt18WeaponProfile, Kt21WeaponProfile, Kt24WeaponProfile, RuleText, Weapon,
 } from '../../core/types.ts';
+import { optionTaken } from '../../core/options.ts';
 import type { Settings } from '../../core/settings.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { kt18Listed } from '../../rulesets/kt18/index.ts';
@@ -328,7 +329,7 @@ export function OpCard(props: OpCardProps) {
   const settings = useSettings(edition);
   // Only for operatives in play: the faction pages show the datacards as they are
   const op = props.selectedWeapons ? (ruleset(edition).shownAs?.(props.op as never, settings, !!props.injured) as AnyOperative | undefined) ?? props.op : props.op;
-  const chosen = op.options?.filter((o) => props.selectedOptions?.includes(o.id)) ?? [];
+  const chosen = op.options?.filter((o) => optionTaken(o, props.selectedOptions ?? [])) ?? [];
   const wargear = props.selectedOptions ? equipmentFor(team, pack).filter((e) => props.selectedOptions?.includes(e.id)) : [];
   const own = op.abilities.filter((a) => a.kind !== 'rule');
   const specialisms = edition === 'kt18' ? kt18Listed(op as Kt18Operative) : op.specialisms;

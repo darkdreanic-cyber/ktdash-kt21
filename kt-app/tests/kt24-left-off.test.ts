@@ -15,7 +15,7 @@ const rule = (p: DataPack, id: string, end: string) => op(p, id).abilities.find(
 const imported = (change: (p: DataPack) => void) => { const p = structuredClone(pack); change(p); return withRightKt24Models(withRightTexts(p)); };
 
 test('kt24 left off: Relay Orders and Veteran Guardsman go, as the source writes them and as we published them; a changed rule stops the import', () => {
-  const rows = readKt24Models().filter((f) => f.to === null);
+  const rows = readKt24Models().filter((f) => f.to === null && f.at.includes('/abilities/'));
   assert.deepEqual(rows.map((f) => (f.from as RuleText).name), ['Relay Orders', 'Veteran Guardsman']);
   assert.match((rows[0].from as RuleText).text, /friendly DEATH KORPS/);
   assert.match((rows[0].or as RuleText).text, /friendly INQUISITORIAL AGENT/);
