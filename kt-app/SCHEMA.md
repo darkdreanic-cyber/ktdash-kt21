@@ -11,7 +11,7 @@ DataPack { id; edition: 'kt18'|'kt21'|'kt24'; schemaVersion; title; source: Sour
 KillTeam  { id; edition; factionId; name; keyword?; archetypes?; composition?; fireteams?;
            operatives: OperativeType[]; ploys: Ploy[]; equipment: EquipmentItem[]; rules: RuleText[];
            tacOps?; campaign? (KT21, see below); description?; portrait?; needsReview? }
-OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilities: RuleText[];
+OperativeType<S, P> { id; name; stats: S; statText? (KT18: stats as printed when they are not a number, by the stat's key: { A: "D3" }); keywords; weapons: Weapon<P>[]; abilities: RuleText[];
            cost? (KT18 pts); max? (0, only in KT18: no roster can take it, it comes into play by another model's rule); isLeader? (KT18: false = cannot be the Leader); fireteamId?; specialisms? (KT18: [] = none at all, no list = the source does not say); baseSize?; portrait?; needsReview?; notes?;
            equipmentIds? (the team's items it may take: KT18 wargear, KT21 equipment and campaign; undefined = any);
            equipmentCosts? (KT18: what an item costs this model, by the item's id, only where that is not the item's own cost);
@@ -20,7 +20,7 @@ OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilit
 
 | Edition | Stats `S` | Weapon profile `P` |
 | :-- | :-- | :-- |
-| KT18 | `M WS BS S T W A Ld Sv inv?` | `range (null=melee) type S AP D abilities?` |
+| KT18 | `M WS BS S T W A Ld Sv inv?` | `range (null=melee) type S AP APText? D abilities?` (`APText`: the AP as printed when it is not a number: "-D3", "*" or "-"; `AP` above 0 is rolled for) |
 | KT21 | `M mShape mCount APL GA DF SV W blank[]?` | `A hit D DC SR[] crit[]? blank[]? hitText?` |
 | KT24 | `APL move save wounds` | `atk hit dmg crit wr[] dmgText? (the damage as printed when it is not two numbers: "*" or "-")` |
 

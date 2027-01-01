@@ -120,7 +120,10 @@ export interface Kt18WeaponProfile {
   /** e.g. "Rapid Fire 1", "Assault 2", "Melee", "Grenade D6". */
   type: string;
   S: string;
+  /** 0, -1, -2...; above 0 it is rolled for: 3 is a D3 (rulesets/kt18/combat.ts). */
   AP: number;
+  /** AP as printed, when it is not a number: "-D3", "*" or "-". The program counts with `AP`. */
+  APText?: string;
   D: string;
   abilities?: string;
 }
@@ -170,6 +173,11 @@ export interface OperativeType<S, P> {
   id: string;
   name: string;
   stats: S;
+  /**
+   * KT18: stats as printed, when they are not a number: "D3", or "*", explained by a rule on the card. By the stat's key; the number stays in
+   * `stats`. Not in there: an older app would take a saved edit without it for a damaged one (`drawable` in data/packs.ts).
+   */
+  statText?: Record<string, string>;
   keywords: string[];
   weapons: Weapon<P>[];
   /** Kind 'rule' marks a rule shared by the whole kill team. */

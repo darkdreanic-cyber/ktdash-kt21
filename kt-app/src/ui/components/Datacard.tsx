@@ -7,6 +7,7 @@ import { optionTaken } from '../../core/options.ts';
 import type { Settings } from '../../core/settings.ts';
 import { ruleset } from '../../rulesets/index.ts';
 import { kt18Listed } from '../../rulesets/kt18/index.ts';
+import { asPrinted } from '../../rulesets/kt18/shown.ts';
 import { drawingUnder } from '../../rulesets/kt21/drawings.ts';
 import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
 import { printedCells } from '../../rulesets/kt21/shown.ts';
@@ -190,7 +191,7 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
   if (edition === 'kt18') {
     const p = profile as Kt18WeaponProfile;
     return {
-      cells: [p.range === null ? '-' : `${p.range}"`, p.S, String(p.AP), p.D],
+      cells: [p.range === null ? '-' : `${p.range}"`, p.S, asPrinted(p.AP, p.APText), p.D],
       extra: <em> ({p.type})</em>,
       below: p.abilities && <PopupButton title={title} body={p.abilities} className="kt-oneline kt-opens">{p.abilities}</PopupButton>,
     };
