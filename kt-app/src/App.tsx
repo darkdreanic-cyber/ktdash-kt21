@@ -11,6 +11,7 @@ import { isHere, pageHref } from './store/links.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
+import { ScreenOnButton } from './ui/components/ScreenOn.tsx';
 import { Empty, Icon, Loading, MenuButton, PopupHost, QuestionHost, accentProps, cx } from './ui/components/ui.tsx';
 import { fadeIn } from './ui/fade.ts';
 import { navLinks } from './ui/nav.ts';
@@ -39,7 +40,7 @@ function Nav({ route }: { route: Route }) {
   return (
     <nav className="navbar navbar-dark sticky-top dark noprint py-0 px-2 m-0">
       <a className="navbar-brand" href={HOSTED && edition === 'kt21' ? KTDASH.home : routeHref({ edition, page: 'home' })}>
-        <h1 className="d-inline"><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
+        <h1><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
       </a>
       <span className="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
         {EDITIONS.map((e) => (
@@ -48,6 +49,7 @@ function Nav({ route }: { route: Route }) {
           </a>
         ))}
       </span>
+      <ScreenOnButton />
       <MenuButton
         label="Menu" icon="bars" className="navbar-toggler p-1 m-0 shadow-none"
         items={links.map((n) => ({ icon: n.icon, label: n.label, href: n.href, title: n.title, here: n.active }))}

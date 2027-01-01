@@ -637,10 +637,46 @@ button.form-select {
 		color: var(--white);
 	}
 }
+/* One line at every width and size of letters: where the name does not fit beside the buttons, its word falls out of sight and the picture stands for it */
+@media screen {
+	#root > .navbar {
+		flex-wrap: nowrap;
+	}
+	#root > .navbar > .navbar-brand {
+		display: flex;
+		flex: 0 1 auto;
+		align-items: center;
+		min-width: 0;
+		min-height: 2.05em; /* as high as the line of larger letters was */
+		white-space: normal;
+	}
+	#root > .navbar > .navbar-brand > h1 {
+		display: block !important;
+		width: auto;
+		height: 1.5em;
+		margin: 0;
+		overflow: hidden;
+		line-height: 1.2; /* With more, the foot of the picture is cut off */
+	}
+	#root > .navbar > :not(.navbar-brand) {
+		flex-shrink: 0;
+	}
+	#root > .navbar > .kt-screen {
+		margin-left: 4px; /* Where the word is dropped nothing else keeps the button off KT24 */
+	}
+}
+@media screen and (min-width: 340.02px) and (max-width: 400px) {
+	#root > .navbar > .navbar-brand {
+		margin-right: 4px; /* or the word is dropped at 375 */
+	}
+}
 /* The smallest phones: they stay beside the editions */
 @media screen and (max-width: 340px) {
 	.navbar > .navbar-brand {
 		margin-right: 0;
+	}
+	#root > .navbar {
+		padding-inline: 8px !important; /* With the largest letters the picture is cut off without it */
 	}
 }
 

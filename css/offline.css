@@ -685,7 +685,7 @@ span[ng-click^="updateOpW"] {
 	}
 	/* The app's fuller letters (kt-app/src/index.css, "Letters") for About & Help, from the same five files. vendor/fonts/fonts.css offers
 	   Oswald at 300 and 700, so what asks for 400 was drawn thin. Up to 700, or the bold words would become thinner. Under a name of their
-	   own: the bar at the top and the old pages keep theirs */
+	   own: the bar at the top and the old pages keep theirs, but for the sentence of .kt-screen-told */
 	/* cyrillic-ext */
 	@font-face {
 		font-family: 'Oswald Read';
@@ -791,4 +791,95 @@ span[ng-click^="updateOpW"] {
 	body[ng-init^="generatename"] select[ng-model="generatenametype"] {
 		min-height: max(44px, 2.75rem);
 	}
+}
+
+/* The button that keeps the screen on (js/screen-on.js), in the bar of every page, beside the menu. Off: an outline. On: orange and
+   filled. Waiting for a tap: filled, in an orange frame */
+.kt-screen {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	margin: 0 4px 0 0;
+	padding: 0;
+	border: 1px solid #8a8a8c;
+	border-radius: 4px;
+	background: none;
+	color: var(--white);
+	font-size: 20px;
+	line-height: 1;
+	touch-action: manipulation;
+}
+.kt-screen.kt-screen-on {
+	border-color: var(--maincolor);
+	background: var(--maincolor);
+	color: var(--blacktext);
+}
+.kt-screen.kt-screen-waiting {
+	border: 3px solid var(--maincolor);
+}
+.kt-screen.kt-screen-cannot {
+	color: var(--greytext);
+}
+.kt-screen:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: 0; /* further out its top is cut off by the edge of a phone */
+}
+@media (forced-colors: active) {
+	.kt-screen.kt-screen-on {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
+/* The three lines are drawn 35px wide, but take a tap 4.5px past each side (.navbar-toggler::after). On Maps and About & Help they are 44px */
+@media (max-width: 991.98px) {
+	.navbar-expand-lg > .kt-screen {
+		margin-right: 12px;
+	}
+}
+/* Maps and About & Help: the free room stays left of both buttons */
+.kt-three-lines > .kt-screen + .navbar-toggler {
+	margin-left: 0 !important;
+}
+/* Where the menu is a row: at its right end. The narrow row gives up half the gap behind the name for it */
+@media (min-width: 992px) {
+	.navbar-expand-lg > .kt-screen {
+		order: 1;
+		margin: 0 0 0 4px;
+	}
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+	.navbar-expand-lg > .navbar-brand {
+		margin-right: 0.5rem;
+	}
+}
+/* The smallest phones: the picture stands for the name, or the bar takes two lines */
+@media (max-width: 374.98px) {
+	.navbar-brand > h1 {
+		display: inline-block !important;
+		width: 1.5em;
+		height: 1.5em;
+		margin: 0; /* or the bar is 8px higher */
+		overflow: hidden;
+		white-space: normal;
+		vertical-align: middle;
+	}
+}
+.kt-screen-told {
+	pointer-events: none;
+	position: fixed;
+	right: 0.5rem;
+	bottom: 30px;
+	left: 0.5rem;
+	z-index: 10000;
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 12px 6px;
+	border: 1px solid #8a8a8c;
+	border-left: 5px solid var(--maincolor);
+	background: #202022;
+	color: var(--white);
+	font-family: 'Oswald Read', Oswald, Arial Narrow, Roboto, sans-serif; /* as thick as in the app: Oswald itself has no 400 here */
+	font-size: 1.05em; /* with the thicker letters no sentence takes a line more than with the thin ones, and covers no more of the page */
+	font-weight: 400;
 }

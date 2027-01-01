@@ -267,11 +267,11 @@ test('cannot start: one list. The page asks js/kt21-pages.js and names no featur
   assert.match(ownScript(), /app\.addEventListener\('load', function \(\) \{ if \(window\.KTAppStarted !== true\) show\('failed'\); \}\);/);
 });
 
-test('cannot start: the two scripts that must run in an old browser are written in old syntax', () => {
+test('cannot start: the three scripts that must run in an old browser are written in old syntax', () => {
   // Without comments and quoted texts: no arrow, let, const, class, template, spread, ?. or ??
   const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
   const newer = /=>|\b(?:let|const|class|async|await|of)\b|`|\.\.\.|\?\.|\?\?|\*\*/;
-  for (const [name, code] of [['js/kt21-pages.js', SCRIPT], ['cannot-start.html', ownScript()]]) {
+  for (const [name, code] of [['js/kt21-pages.js', SCRIPT], ['js/screen-on.js', read('js/screen-on.js')], ['cannot-start.html', ownScript()]]) {
     const found = newer.exec(bare(code));
     assert.equal(found, null, `${name}: ${found?.[0]}`);
   }
@@ -300,6 +300,7 @@ const WATCHED: [name: string, safari: string, find: RegExp][] = [
   ['Array.fromAsync', '16.4', /\bArray\.fromAsync\b/],
   ['OffscreenCanvas', '16.4', /\bOffscreenCanvas\b/],
   ['CompressionStream', '16.4', /\b(?:De)?[cC]ompressionStream\b/],
+  ['navigator.wakeLock', '16.4', /\bwakeLock\b/], // js/screen-on.js asks for it behind a check; the app asks that script
   ['navigator.storage.estimate', '17', /\.estimate\(/],
   ['URL.canParse', '17', /\bURL\.canParse\b/],
   ['Set methods', '17', /\.(?:isSubsetOf|isSupersetOf|isDisjointFrom|symmetricDifference)\(/],
