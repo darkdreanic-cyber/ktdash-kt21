@@ -17,12 +17,12 @@
 	var WORDS = {
 		button: 'Keep the screen on',
 		tapOnce: 'Keep the screen on: tap once',
-		on: 'The screen stays on. If the bulb only has an orange frame, tap the page once. Uses more battery.',
+		on: 'The screen stays on. After opening a page or unlocking, tap the page once. Uses more battery.',
 		off: 'The screen goes dark by itself again.',
-		waiting: 'Tap the page once, and the screen stays on.',
-		refused: 'Your device did not allow it just now, so it is off. You can try again.',
-		home: "The Home Screen app needs iOS or iPadOS 18.4 for this. Until then, open your device's own Settings, then Display & Brightness, then Auto-Lock, and choose a longer time.",
-		none: "This browser can't keep the screen on. On an iPhone or iPad newer software may help. Until then, open the device's own Settings, then Display & Brightness, then Auto-Lock, and choose a longer time."
+		waiting: 'Tap the page once to keep the screen on.',
+		refused: 'Your device did not allow this just now, so the screen can go dark. Tap the bulb to try again.',
+		home: "In the Home Screen app this needs iOS or iPadOS 18.4 or newer. Until then, choose a longer time in your device's own Settings: Display & Brightness, then Auto-Lock.",
+		none: "This browser can't keep the screen on. Newer software may help. On an iPhone or iPad you can choose a longer time in the device's own Settings: Display & Brightness, then Auto-Lock."
 	};
 
 	var lock = null;

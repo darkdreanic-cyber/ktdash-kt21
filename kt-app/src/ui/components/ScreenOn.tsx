@@ -41,7 +41,7 @@ export function ScreenOnSetting() {
   return (
     <div className="col-12 col-md-6 p-0 pe-md-3 pb-4">
       <h5>Keep the Screen On</h5>
-      For passing this device around the table. It counts for every page until you turn it off, and uses more battery. When you open a page or unlock the device, the screen can go dark until you tap once.
+      For passing this device around the table. It applies to every page until you turn it off.
       {now !== 'cannot' && (
         <div className="pt-2">
           <Halves
