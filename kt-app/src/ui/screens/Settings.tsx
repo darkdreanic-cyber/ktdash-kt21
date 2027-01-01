@@ -245,7 +245,7 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
           <p className="kt-prose">
             Your rosters, games, datacard edits, colour schemes and settings are saved in this browser only. Clearing the browser's site data removes them, so keep a
             backup file somewhere safe. A backup file also moves them to another device or browser.
-            {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>. On an iPhone or iPad, <a href={`${ROOT}about.html#home-screen`}>add KTDash to your Home Screen</a>, or Safari can delete them.</>}
+            {HOSTED && <> KT21 rosters are not in it: they have <a href={`${ROOT}settings.html#backup`}>their own backup</a>. On an iPhone or iPad, <a href={`${ROOT}about.html#home-screen`}>add KT Primer to your Home Screen</a>, or Safari can delete them.</>}
           </p>
           <div className="offline-box">
             <span className="offline-stat"><strong>{counts?.rosters ?? '…'}</strong> rosters</span>

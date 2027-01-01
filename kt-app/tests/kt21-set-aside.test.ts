@@ -121,8 +121,8 @@ test('set aside: the list says which roster was sent back and why, in the words 
   for (const rid of [others[0].rosterid, 'nothere1', '', '<b>']) assert.equal(note(rid), null, rid);
   const html = read('rosters.html').replace(/\s+/g, ' ');
   assert.ok(html.includes('<div ng-if="kept"><p class="offline-box m-2" ng-repeat="r in myRosters | filter: { rosterid: kept.rosterid }: true"> <strong ng-bind="r.rostername"></strong> is kept, but it cannot be opened: '
-    + '<span ng-if="kept.killteamname">its home-made kill team, <span ng-bind="kept.killteamname"></span>, has been taken off KTDash for now.</span> '
-    + '<span ng-if="!kept.killteamname">its kill team is not on KTDash.</span> It stays in this list and in every backup file, and you can still delete it. </p></div>'));
+    + '<span ng-if="kept.killteamname">its home-made kill team, <span ng-bind="kept.killteamname"></span>, has been taken off KT Primer for now.</span> '
+    + '<span ng-if="!kept.killteamname">its kill team is not on KT Primer.</span> It stays in this list and in every backup file, and you can still delete it. </p></div>'));
   assert.deepEqual(b.written, []);
 });
 

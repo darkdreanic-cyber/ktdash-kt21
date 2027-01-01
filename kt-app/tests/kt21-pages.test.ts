@@ -294,7 +294,7 @@ test('kt21 pages: the four tiny pages are the same but for title and link, load 
     const [title, link] = named[page];
     assert.equal(level(page), level('rules.html'), page);
     assert.ok(html.length < 2000, `${page} is small`);
-    assert.ok(html.includes(`<title>${title} | KTDash KT21</title>`) && html.includes(`<p>This page has moved. <a style="color: #fff;" href="app/index.html#kt21/${link}">Open ${title}</a></p>`), page);
+    assert.ok(html.includes(`<title>${title} | KT Primer &middot; Kill Team 2021</title>`) && html.includes(`<p>This page has moved. <a style="color: #fff;" href="app/index.html#kt21/${link}">Open ${title}</a></p>`), page);
     assert.deepEqual([...html.matchAll(/<script[^>]*>/g)].map((m) => m[0]), ['<script src="js/kt21-pages.js">', '<script>'], page);
     assert.ok(html.indexOf('<script>') < html.indexOf('</head>'), 'before anything is drawn');
     assert.doesNotMatch(ownScript(page), /=>|\b(?:let|const)\b|`|\?\./, 'old syntax');

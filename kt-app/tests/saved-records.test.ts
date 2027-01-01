@@ -858,7 +858,7 @@ test('restore: a good backup is stored whole, record for record, with the messag
   // The published site still says that it does not show Kill Team 2021 rosters
   assert.equal(
     await restore(backup({ rosters: [made(SAMPLE_KT21, 1)] })),
-    `${NOTHING.replace('0 rosters', '1 rosters')}. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash`,
+    `${NOTHING.replace('0 rosters', '1 rosters')}. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own`,
   );
 });
 
@@ -954,7 +954,7 @@ test('saved records: a game whose operatives have wounds below 0, typed into the
       // Its own backup, over nothing and then over itself: stored as the same text both times, and nothing is named as left out
       const text = JSON.stringify(fromFile(moment));
       // The published site adds a sentence when a game of Kill Team 2021 was stored
-      const kt21 = edition === 'kt21' ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
+      const kt21 = edition === 'kt21' ? '. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own' : '';
       device.matches.clear();
       for (const over of ['nothing', 'itself']) {
         assert.equal(await restore(backup({ matches: [moment] })), `${NOTHING.replace('0 games', '1 games')}${kt21}`, `${where}, over ${over}`);
@@ -985,7 +985,7 @@ async function survives(table: 'rosters' | 'matches' | 'overrides', what: string
   const list: string = table;
   const many = what === 'roster' ? 'rosters' : what === 'game' ? 'games' : 'datacard edits';
   // The published site adds a sentence when a roster or a game of Kill Team 2021 was stored
-  const kt21 = whole.edition === 'kt21' ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
+  const kt21 = whole.edition === 'kt21' ? '. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own' : '';
   const one = `${NOTHING.replace(`0 ${many}`, `1 ${many}`)}${kt21}`;
   device[table].clear();
   assert.equal(await restore(backup({ [list]: [whole] })), one);
@@ -1140,7 +1140,7 @@ test('restore: a record of a newer version, a cut-off file and a file of another
   await refused(null, cutOff, '');
   const old = { app: 'ktdash-offline-kt21', version: 1, rosters: [], operatives: [], tacops: [] }; // what the old Settings page saves
   await refused(old, 'This is a Kill Team 2021 backup. Restore it on the Kill Team 2021 Settings page.');
-  for (const other of [good, [], null, 5, 'text', { kind: 'kt-app-roster' }]) await refused(other, 'This is not a KTDash backup file.');
+  for (const other of [good, [], null, 5, 'text', { kind: 'kt-app-roster' }]) await refused(other, 'This is not a KT Primer backup file.');
 });
 
 test('restore: everything goes in one transaction, and the settings only after it worked', async () => {

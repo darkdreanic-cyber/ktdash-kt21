@@ -44,7 +44,7 @@
 		<script src="js/offline-boot.js"></script>
 		<script src="js/screen-on.js"></script>
 
-		<title>Names | KTDash KT21</title>
+		<title>Names | KT Primer &middot; Kill Team 2021</title>
 	</head>
 	<body ng-controller="ktCtrl" ng-init="generatename();">
 		<script>KTLocal.preload.user();</script>
@@ -52,8 +52,8 @@
 			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
-						KTDash
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KT Primer" alt="" src="img/icons/icon-96x96.png" />
+						<span class="kt-brand">KT&nbsp;Primer</span>
 					</h1>
 				</a>
 				<span class="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
@@ -238,7 +238,7 @@
 				<p class="oswald">Rosters are saved in this browser, so they are shared as files or as text instead of links.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 				<div class="small greytext mb-2">
-					Another KTDash KT21 user can add it from My Rosters &rarr; Import Roster File.
+					Another KT Primer user can add it under Kill Team 2021: My Rosters &rarr; Import Roster File.
 					Photos you added to the roster are included.
 				</div>
 				<a class="pointer" ng-if="canshare && shareroster.operatives" ng-click="shareRosterDescription(shareroster);"><i class="fas fa-list fa-fw"></i> Share Roster Description</a>
@@ -860,12 +860,12 @@
 	<div class="modal-dialog" role="document">
 		<div class="modal-content dark">
 			<div class="modal-header orange">
-				<h5 class="modal-title" id="installmodallabel">Install KTDash</h5>
+				<h5 class="modal-title" id="installmodallabel">Install KT Primer</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
 				<p class="oswald" style="text-align:justify;">
-					Would you like to install KTDash as an app?
+					Would you like to install KT Primer as an app?
 				</p>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -937,7 +937,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KT Primer &middot; Kill Team 2021 &middot; Unofficial fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

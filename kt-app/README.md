@@ -1,8 +1,8 @@
 # kt-app
 
-The source of the app part of [KTDash](../README.md): datacards, rosters, a game tracker (CP, VP, wounds, orders,
+The source of the app part of [KT Primer](../README.md): datacards, rosters, a game tracker (CP, VP, wounds, orders,
 injuries) and rules for **Kill Team 2018 and 2024**, exact dice odds for all three editions, and Painting.
-**Kill Team 2021** moves in from KTDash's own pages one page at a time.
+**Kill Team 2021** moves in from the old pages at the root one page at a time.
 Each edition has its own rules engine, so mechanics never mix.
 
 Stack: Vite · React 19 · TypeScript · Dexie (IndexedDB) · Zustand.
@@ -12,9 +12,9 @@ Stack: Vite · React 19 · TypeScript · Dexie (IndexedDB) · Zustand.
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run check        # type check, and tests of rules engines, dice maths, importers and KTDash's scripts (node:test, no extra deps)
+npm run check        # type check, and tests of rules engines, dice maths, importers and the old pages' scripts (node:test, no extra deps)
 npm run build        # static build in dist/ (works offline, any browser)
-npm run build:site   # the KT18 & KT24 section of the KTDash site, in ../app (see below)
+npm run build:site   # the KT18 & KT24 section of the site, in ../app (see below)
 ```
 
 Needs Node 22.18 or newer (the importer and tests run TypeScript directly).
@@ -24,15 +24,15 @@ restart the dev server or rebuild, and choose **Settings → Reload Bundled Data
 
 ## The published site
 
-`npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to KTDash's offline
+`npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to the site's offline
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
-- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `OWN` in `src/rulesets/kt21/oldPages.ts` says which have moved;
+- **Maps, and the Kill Team 2021 pages that have not moved yet, are old pages at the root.** `OWN` in `src/rulesets/kt21/oldPages.ts` says which have moved;
   `src/store/links.ts` sends every link to the right one. The KT21 dice calculator is the app's and reads the kill teams from
   the site's own `data/kt21.js`.
-- **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
+- **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to `kt21.js`.
   `public/` is not copied.
-- Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css`, `src/card.css` (the operative's card) and `src/last.css` (what has to win: the pressed look, movement) hold only what they lack.
+- Styles, fonts, icons, install manifest and service worker are the old pages' (`../css/`). `src/index.css`, `src/card.css` (the operative's card) and `src/last.css` (what has to win: the pressed look, movement) hold only what they lack.
 
 To update the published KT24 data, import it there. The offline list follows when the site is published (see [../CLAUDE.md](../CLAUDE.md)):
 
@@ -52,7 +52,7 @@ npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
 
 `scripts/import/kt24-rules.json` holds whole rules of a Kill Team 2024 datacard that his data lacks, with the page where the card was read. Every import puts them in, and so does `--texts kt24`; it stops when the operative or the place is gone, or when the card has a rule of that name under another id.
 
-Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
+Don't use `--ktdash` with that folder: KT21 and the maps are the site's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
 
@@ -98,7 +98,7 @@ in the repository's root, then run the import with the old lines in `portraits.j
 
 ### Maps and terrain
 
-The Maps page is KTDash's (`../maps.html`, `../js/maptool.js`): 631 maps in 63 packs and 21 terrain sets, listed in `../data/maps.js`, with
+The Maps page is an old page (`../maps.html`, `../js/maptool.js`): 631 maps in 63 packs and 21 terrain sets, listed in `../data/maps.js`, with
 their pictures in `../maps/`. The tools in `scripts/import/maps/` add to it (Python, `pdftoppm` and ImageMagick's `magick`):
 
 ```bash
@@ -152,7 +152,7 @@ You can also load a pack file directly in the app: **Settings → Import Data Pa
 
 ## Android (Capacitor, parked)
 
-Phones use the published site, added to the Home Screen; this wraps the standalone build instead, without KTDash's own pages. It is
+Phones use the published site, added to the Home Screen; this wraps the standalone build instead, without the old pages. It is
 parked until October 2027.
 
 ```bash
@@ -169,7 +169,7 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | :-- | :-- |
 | `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
 | `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring), its Rules page (`rules.ts`, `rules/`) + `CLAUDE.md` |
-| `src/ui/` | React screens, laid out like KTDash's pages: Home, Factions and kill teams, Rosters, Dashboard, Painting, Rules, Dice, Maps, Settings |
+| `src/ui/` | React screens, laid out like the old pages: Home, Factions and kill teams, Rosters, Dashboard, Painting, Rules, Dice, Maps, Settings |
 | `src/data/` | Data packs and samples; paints, factions and preset colour schemes of the painting pages |
 | `src/store/` | Zustand stores: page addresses and links, the game in play with undo, settings, colour schemes |
 | `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts; `kt21-rules.ts` copies the KT21 rules from `../js/rules.js` |
@@ -192,6 +192,6 @@ The Rules pages (`src/rulesets/<edition>/rules/`, format in `SCHEMA.md`) are sea
 have checks (can this target be shot?), token legends and draws for the missions. `npm test` checks their links, tables and
 pictures (`../img/tokens/kt18/`, `kt24/`). The home page lists their sections by itself.
 
-Rule summaries in the app are short and written for this project; those of KT21 are the ones of KTDash's Rules page, word for word. Your rulebooks, FAQs and the latest
+Rule summaries in the app are short and written for this project; those of KT21 are the ones of the old Rules page, word for word. Your rulebooks, FAQs and the latest
 balance dataslate always take precedence; some numbers (e.g. KT18 starting CP) vary by mission pack and
 can be adjusted with the steppers during a game.
