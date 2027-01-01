@@ -96,7 +96,7 @@ test('name: the sentences that Lawrence and the editor settled stand word for wo
     "KT Primer began as a copy of KTDash. It still uses vjosset's interface and code, his operative portraits and his Kill Team 2024 data. ",
   ]) assert.ok(about.includes(s), s);
   const phone = /id="home-screen">On an iPhone or iPad<\/h2>(.*?)<h2/.exec(about)?.[1] ?? '';
-  assert.ok(phone.includes('<p> If the icon on your Home Screen still says KTDash, keep it: it opens KT Primer. Deleting the icon can delete the rosters and games saved in it. Save your backup files first. </p>'), 'the paragraph about the icon, under "On an iPhone or iPad"');
+  assert.ok(phone.includes('<p> If the icon on your Home Screen still says KTDash, keep it: it opens KT Primer. Deleting the icon can delete the rosters and games saved in it. Before you delete it, open it and save your backup files there, not in Safari. </p>'), 'the paragraph about the icon, under "On an iPhone or iPad"');
   for (const p of WITH_BAR) assert.ok(read(p).includes('<span class="greytext">KT Primer &middot; Kill Team 2021 &middot; Unofficial fan tool &middot; Your rosters stay in this browser</span>'), p);
   assert.ok(read('kt-app/src/data/packs.ts').includes("'. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own'"));
 });
