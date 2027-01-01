@@ -8,10 +8,11 @@
 //                     --no-images   (map data without copying the map pictures)
 //                     --prices <BattleScribe KT2018 folder>   (only the points of the KT18 pack in the output folder, without a fresh import)
 //                     --cards   (puts the cards of kt18-cards.json into the KT18 pack of the output folder, without a fresh import)
+//                     --models   (puts the models of kt18-models.json right in the KT18 pack of the output folder, without a fresh import)
 //                     --names   (puts the names of kt24-names.json right in the KT24 pack of the output folder, without a fresh import)
 //                     --texts <kt18, kt21 or kt24>   (puts the texts of kt18-texts.json, kt21-texts.json or kt24-texts.json right in the output folder, without a fresh import;
-//                                                   kt24 also puts in the rules of kt24-rules.json)
-//                     --no-texts   (an import without those corrections, the cards of kt18-cards.json and the rules of kt24-rules.json, for a source that is only a part: the tests)
+//                                                   kt24 also puts in the numbers and weapons of kt24-models.json and the rules of kt24-rules.json)
+//                     --no-texts   (an import without those corrections, the cards of kt18-cards.json, the models of kt18-models.json and kt24-models.json and the rules of kt24-rules.json, for a source that is only a part: the tests)
 //
 // Any subset of flags works. Output: public/data/<pack>.json plus public/data/index.json.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,7 +25,9 @@ import { importKtdash21 } from './ktdash21.ts';
 import { importKt24Ocr } from './kt24ocr.ts';
 import { importKtdashMaps } from './maps.ts';
 import { withOwnCards } from './kt18-cards.ts';
+import { withRightModels } from './kt18-models.ts';
 import { withPricesOf, withRightPrices } from './kt18-prices.ts';
+import { withRightKt24Models } from './kt24-models.ts';
 import { withRightNames } from './kt24-names.ts';
 import { withOwnRules } from './kt24-rules.ts';
 import { copyPictures, withPictures } from './portraits.ts';
@@ -62,7 +65,7 @@ function dataEntry(p: DataPack): PackIndexEntry {
 
 const saved = new Set<string>();
 /** What every pack gets before it is written: our own corrections of the texts, our own cards and rules, the pictures. */
-const finished = (p: DataPack): DataPack => withPictures(process.argv.includes('--no-texts') ? p : withOwnRules(withOwnCards(withRightTexts(p))));
+const finished = (p: DataPack): DataPack => withPictures(process.argv.includes('--no-texts') ? p : withOwnRules(withRightKt24Models(withOwnCards(withRightModels(withRightTexts(p))))));
 function savePack(p: DataPack) {
   const pack = finished(p);
   saved.add(pack.id);
@@ -78,15 +81,16 @@ if (kt18) {
 const prices = arg('prices');
 if (prices) {
   const pack = JSON.parse(readFileSync(join(out, 'kt18-battlescribe.json'), 'utf8')) as DataPack;
-  const next = withPricesOf(pack, withOwnCards(withRightPrices(importKt18Catalogs(prices))));
+  const next = withPricesOf(pack, withOwnCards(withRightModels(withRightTexts(withRightPrices(importKt18Catalogs(prices))))));
   if (isDeepStrictEqual(next, pack)) console.log('✔ prices: nothing to put right');
   else savePack({ ...next, source: { ...next.source, importedAt: new Date().toISOString() } });
 }
 
-const cards = process.argv.includes('--cards');
-if (cards) {
+// Two names for one thing: finished() puts in all our own corrections, whichever is asked for
+const own18 = ['--cards', '--models'].some((flag) => process.argv.includes(flag));
+if (own18) {
   const pack = JSON.parse(readFileSync(join(out, 'kt18-battlescribe.json'), 'utf8')) as DataPack;
-  if (JSON.stringify(finished(pack)) === JSON.stringify(pack)) console.log('✔ cards: nothing to put right');
+  if (JSON.stringify(finished(pack)) === JSON.stringify(pack)) console.log('✔ models and cards: nothing to put right');
   else savePack({ ...pack, source: { ...pack.source, importedAt: new Date().toISOString() } });
 }
 
@@ -141,7 +145,7 @@ if (portraits) {
 }
 
 writeFileSync(indexPath, JSON.stringify(index, null, 2));
-if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !cards && !names && !texts && !prices) {
-  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder>, --prices <BattleScribe KT2018 folder>, --cards, --names and/or --texts <edition>.');
+if (!kt18 && !ktdash && !ktdash24 && !kt24 && !portraits && !own18 && !names && !texts && !prices) {
+  console.log('Nothing to import. Pass --kt18 <BattleScribe KT2018 folder>, --ktdash <ktdash-offline folder>, --ktdash24 <folder>, --kt24-ocr <folder>, --portraits <folder>, --prices <BattleScribe KT2018 folder>, --cards, --models, --names and/or --texts <edition>.');
   process.exitCode = 1;
 }

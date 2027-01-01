@@ -9,13 +9,17 @@ import { EVERYDAY, type GlossaryWord } from '../../core/glossary.ts';
 import type { Edition } from '../../core/types.ts';
 import { GLOSSARY } from '../../data/glossary.ts';
 import { RANGES, paintById, rangeOf } from '../../data/paints/index.ts';
+import { PRESETS } from '../../data/presets/index.ts';
 import { ARMY_SCHEMES, GUIDES, TOPICS, zonesOn, type Topic } from '../../data/presets/models.ts';
 import { photoOf } from '../../data/presets/photos.ts';
+import { sourceTitle } from '../../data/presets/source-title.ts';
 import { FACTIONS, factionOf, isUnder, partsByName, placeFor, placeName, presetGroups, rangesIn, subfactionOf } from '../../data/schemes.ts';
 import { copyScheme, importScheme } from '../../store/schemes.ts';
 import { go, useApp } from '../../store/appStore.ts';
+import { lastRead, type Reading } from '../../store/reading.ts';
 import { routeHref } from '../../store/route.ts';
-import { ExamplePhoto, Guide, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
+import { CarryOnRow, ReadGuide, partReached } from '../components/CarryOn.tsx';
+import { ExamplePhoto, Meanings, PaintBrowser, PaintHead, PaintSwatch, PaletteBar, PaletteStrip, SearchSelect, SimilarPaints, drawnZones, finds, plain, wordsFound, wordsHref, type Choice } from '../components/Paint.tsx';
 import { Badge, Button, Empty, Icon, Loading, Menu, Modal, Select, Tabs, TextInput, TitleBar, ask, cx, pickFiles } from '../components/ui.tsx';
 import { download } from '../files.ts';
 import { useTitle } from '../hooks.ts';
@@ -45,7 +49,10 @@ export function PaintingScreen({ edition, id }: { edition: Edition; id?: string 
   useTitle(tab === 'words' ? 'Painting Words' : 'Painting');
   return (
     <>
-      <TitleBar icon="palette">Painting</TitleBar>
+      <>{/* One place for the two: another place in this list would give every field below a new id */}
+        <TitleBar icon="palette">Painting</TitleBar>
+        {tab !== 'words' && <CarryOn edition={edition} at={id} />}
+      </>
       <Tabs
         label="Painting" value={tab} onChange={(t) => go({ edition, page: 'paint', id: t === 'factions' ? undefined : t })}
         options={[{ value: 'factions', label: 'Factions' }, { value: 'guides', label: 'Painting Guides' }, { value: 'saved', label: 'My Schemes' }, { value: 'paints', label: 'Paint Library' }]}
@@ -70,7 +77,7 @@ function Words() {
     <div className="kt-wordspage">
       <h4 className="m-0">Painting Words</h4>
       <p className="m-0 pb-1">What the words of a painting recipe mean. Tap an underlined word, here or in a recipe, to read its meaning.</p>
-      <TextInput type="search" label="Search painting words" hideLabel placeholder="Search: wash, primer, flock..." value={query} onChange={setQuery} />
+      <TextInput type="search" label="Search painting words" hideLabel placeholder="Search: wash, primer, flock…" value={query} onChange={setQuery} />
       {query.trim() ? <Meanings rows={found} /> : (
         <>
           <Meanings rows={GLOSSARY.filter(isEveryday)} />
@@ -152,8 +159,8 @@ function useOpen(edition: Edition) {
 function LoadButtons({ name, load }: { name: string; load: (guide: boolean) => void }) {
   return (
     <>
-      <Button small kind="primary" title={`Save ${name} to My Schemes and open its painting guide`} onClick={() => load(true)}>Load Scheme</Button>{' '}
-      <Button small title={`Save ${name} to My Schemes and change it`} onClick={() => load(false)}>Customize</Button>
+      <Button small kind="primary" title={`Save ${name} to My Schemes and open its painting guide`} onClick={() => load(true)}>Save</Button>{' '}
+      <Button small title={`Save ${name} to My Schemes and change it`} onClick={() => load(false)}>Save and change</Button>
     </>
   );
 }
@@ -163,8 +170,40 @@ function Preview({ preset: p, topic, actions, onClose }: { preset: Preset; topic
   return (
     <Modal title={p.name} icon="palette" wide sub={<Source source={p.source} />} onClose={onClose} footer={actions}>
       <Example presetId={p.id} name={p.name}><PaletteBar zones={p.zones} others /></Example>
-      <div className="p-1 pt-2"><Guide zones={[...first, ...p.zones.filter((z) => !first.includes(z))]} /></div>
+      <ReadGuide kind="recipe" id={p.id} zones={[...first, ...p.zones.filter((z) => !first.includes(z))]} own={p.zones} className="p-1 pt-2" />
     </Modal>
+  );
+}
+
+/** The row at the top of Painting: back to the guide read last. It is looked up when an address of Painting opens, not under an open box: the page would move. */
+function CarryOn({ edition, at }: { edition: Edition; at?: string }) {
+  const [closed, setClosed] = useState(0);
+  const last = useMemo(lastRead, [at, closed]);
+  if (!last) return null;
+  // The key closes the box of the row when the address changes under it, as with the browser's Back button
+  return last.kind === 'scheme'
+    ? <CarryOnScheme key={last.id} edition={edition} last={last} />
+    : <CarryOnRecipe key={at ?? ''} edition={edition} last={last} onClosed={() => setClosed((n) => n + 1)} />;
+}
+
+function CarryOnScheme({ edition, last }: { edition: Edition; last: Reading }) {
+  // Where the browser refuses to store schemes there is no row, and Painting works without
+  const s = useLiveQuery(() => db.schemes.get(last.id).then((x) => x ?? null, () => null), [last.id]);
+  if (s === null || (s && !drawnZones(s.zones).length)) return null;
+  return <CarryOnRow last={last} title={s?.name} part={s ? partReached(last, s.zones)?.name : last.part > 0 ? last.name : undefined} href={schemeHref(edition, last.id, true)} />;
+}
+
+function CarryOnRecipe({ edition, last, onClosed }: { edition: Edition; last: Reading; onClosed: () => void }) {
+  const [shown, setShown] = useState(false);
+  const open = useOpen(edition);
+  const p = PRESETS.find((x) => x.id === last.id);
+  if (!p) return null;
+  const load = (guide: boolean) => void open(newScheme(placeFor(p, parseSelector(p.for[0]).factionId), p.name, p), guide);
+  return (
+    <>
+      <CarryOnRow last={last} title={p.name} part={partReached(last, p.zones)?.name} onOpen={() => setShown(true)} />
+      {shown && <Preview preset={p} actions={<LoadButtons name={p.name} load={load} />} onClose={() => { setShown(false); onClosed(); }} />}
+    </>
   );
 }
 
@@ -242,7 +281,12 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
       >
         {(exact || overview) && <Button onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>}
       </PlacePicker>
-      {!faction ? <FactionList edition={edition} /> : (
+      {!faction ? (
+        <>
+          <p className="px-2 pt-1 pb-3 m-0 noprint">A colour scheme is the paints for a whole force. A painting guide is how one model was painted, step by step. A recipe is the steps for one part of a model.</p>
+          <FactionList edition={edition} />
+        </>
+      ) : (
         <>
           {!exact && !overview && (
             <div className="px-2 pb-1">
@@ -250,7 +294,7 @@ function Factions({ edition, selected }: { edition: Edition; selected?: string }
                 <Icon name="paint-brush" className="orangetext" /> There is no ready-made scheme for {here}{subfactionId === CUSTOM ? '' : ' yet'}. Build one from
                 scratch{groups.length ? ', or start from one below' : ''}.
               </p>
-              <Button kind="primary" onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>
+              <Button kind={groups.length ? 'secondary' : 'primary'} onClick={scratch}><Icon name="far plus-square" /> Build From Scratch</Button>
             </div>
           )}
           {all.length > 8 && (
@@ -384,7 +428,7 @@ export function Source({ source }: { source: SchemeSource }) {
   return (
     <span>
       <Icon name={SOURCE_ICON[source.kind]} />{' '}
-      {url ? <>Painting guide by <a href={url} target="_blank" rel="noreferrer">{source.title}</a></> : source.kind === 'standard' ? 'Usual colours of this force, not a recipe from a book' : source.title}
+      {url ? <>Painting guide by <a href={url} target="_blank" rel="noreferrer">{source.title}</a></> : source.kind === 'standard' ? 'Usual colours of this force, not a recipe from a book' : sourceTitle(source.title)}
     </span>
   );
 }
@@ -418,7 +462,7 @@ export function PresetCard({ preset: p, suits, topic, actions, onPreview }: { pr
       <div className="p-1 flex-grow-1"><ZoneList zones={zones} /></div>
       {suits && <div className="px-1 small greytext"><Icon name="users" /> {suits}</div>}
       <div className="p-1 small greytext"><Source source={p.source} /></div>
-      <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>View</Button></div>
+      <div className="p-1">{actions}{' '}<Button small title={`Read the painting guide of ${p.name}`} onClick={onPreview}>Read</Button></div>
     </div>
   );
 }
@@ -446,7 +490,7 @@ function MySchemes({ edition }: { edition: Edition }) {
       notify(`Couldn't import: ${(e as Error).message}`, true);
     }
   };
-  if (!schemes) return <Loading>Loading Schemes...</Loading>;
+  if (!schemes) return <Loading>Loading Schemes…</Loading>;
   // Each box offers what the ones before it leave, so no choice leads to an empty list
   const factions = [...new Map(schemes.filter((s) => s.factionId).map((s) => [s.factionId!, factionOf(s.factionId)?.name ?? s.factionId!]))].sort((a, b) => a[1].localeCompare(b[1]));
   const factionId = factions.some(([id]) => id === faction) ? faction : '';
@@ -463,7 +507,7 @@ function MySchemes({ edition }: { edition: Edition }) {
   return (
     <>
       <div className="p-2">
-        {!schemes.length && <p className="mb-2">You don't have any colour schemes yet. Load one from <a href={routeHref({ edition, page: 'paint' })}>your faction</a>, build a new scheme or import a scheme file.</p>}
+        {!schemes.length && <p className="mb-2">You don't have any colour schemes yet. Save one from <a href={routeHref({ edition, page: 'paint' })}>your faction</a>, build a new scheme or import a scheme file.</p>}
         <Button kind="primary" onClick={() => setCreating(true)}><Icon name="far plus-square" /> New Scheme</Button>{' '}
         <Button onClick={() => void importFile()}><Icon name="file-import" /> Import Scheme File</Button>
       </div>
@@ -536,6 +580,7 @@ export function SchemeDetails({ edition, scheme, onClose }: { edition: Edition; 
       footer={<><Button onClick={onClose}>Cancel</Button><Button kind="primary" onClick={() => void save()}>{scheme ? 'Save' : 'Create'}</Button></>}
     >
       <TextInput className="p-2 pb-0" label="Scheme Name" value={name} onChange={setName} placeholder={scheme?.name ?? fallback} />
+      <p className="px-2 pt-2 m-0">Pick the faction from the list, or it won't be saved.</p>
       <PlacePicker stacked {...place} customName={customName} onCustomName={setCustomName} onChange={(factionId, subfactionId) => setPlace({ factionId, subfactionId })} />
     </Modal>
   );

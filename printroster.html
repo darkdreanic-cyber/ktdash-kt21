@@ -44,7 +44,7 @@
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
 
-		<title>Print Roster | KTDash KT21</title>
+		<title>Print Roster | KT Primer &middot; Kill Team 2021</title>
 	</head>
 	<body ng-controller="ktCtrl" class="printplain">
 		<script>KTLocal.preload.printPage('plain');</script>
@@ -64,7 +64,7 @@
 			<br/>
 
 			<div class="row m-0" style="page-break-after: always;">
-				<div class="col-12">
+				<div class="col-12 kt-list">
 					<!-- Roster Summary -->
 					<div class="px-1" ng-repeat="op in myRoster.operatives | orderBy: 'seq' track by $index">
 						<h6 class="d-inline">{{ op.opname }}</h6> {{ op.optype }}
@@ -81,7 +81,7 @@
 
 			<div class="p-0 m-1" ng-class="{'twocols': printcols == 2}">
 				<!-- Show this roster and its operatives -->
-				<div class="mx-1 p-0" style="page-break-inside: avoid; page-break-before: auto; border: 1px solid #000;" ng-repeat="op in myRoster.operatives | orderBy: 'seq' track by $index">
+				<div class="mx-1 p-0 kt-op" style="page-break-inside: avoid; page-break-before: auto; border: 1px solid #000;" ng-repeat="op in myRoster.operatives | orderBy: 'seq' track by $index">
 					<div class="m-0 p-0">
 						<div class="row p-0 m-0">
 							<div class="col-7 p-0 m-0">
@@ -216,7 +216,7 @@
 			</div>
 
 			<!-- Common Abilities -->
-			<div class="p-0 m-0" style="page-break-inside: avoid; page-break-before:auto;" ng-if="myRoster.longabilities.length > 0">
+			<div class="p-0 m-0 kt-part" style="page-break-inside: avoid; page-break-before:auto;" ng-if="myRoster.longabilities.length > 0">
 				<br/><br/>
 				<h2>Abilities</h2>
 				<div class="p-1 twocols">
@@ -230,11 +230,11 @@
 			</div>
 
 			<!-- Common Unique Actions -->
-			<div class="p-0 m-0" style="page-break-inside: avoid; page-break-before:auto;" ng-if="myRoster.longuniqueactions.length > 0">
+			<div class="p-0 m-0 kt-part" style="page-break-inside: avoid; page-break-before:auto;" ng-if="myRoster.longuniqueactions.length > 0">
 				<br/><br/>
 				<h2>Unique Actions</h2>
 				<div class="p-1 twocols">
-					<div style="page-break-inside: avoid; page-break-before:auto;" ng-repeat="ua in myRoster.longuniqueactions track by $index">
+					<div class="kt-run" style="page-break-inside: avoid; page-break-before:auto;" ng-repeat="ua in myRoster.longuniqueactions track by $index">
 						<h4>{{ ua.title }} ({{ ua.AP }} AP): </h4>
 						<div ng-bind-html="ua.description"></div>
 						<hr/>
@@ -243,22 +243,22 @@
 			</div>
 
 			<!-- Ploys -->
-			<div ng-if="printploys">
+			<div class="kt-part" ng-if="printploys">
 				<br/><br/>
 				<div class="twocols" style="page-break-inside: avoid; page-break-before:auto;">
 					<!-- Strategic Ploys -->
-					<div class="p-0 m-0" style="page-break-inside: avoid;">
+					<div class="p-0 m-0 kt-half" style="page-break-inside: avoid;">
 						<h2>Strategic Ploys</h2>
-						<div ng-repeat="ploy in myRoster.killteam.ploys.strat track by $index">
+						<div class="kt-one" ng-repeat="ploy in myRoster.killteam.ploys.strat track by $index">
 							<h4>{{ ploy.ployname }} ({{ ploy.CP }} CP): </h4>
 							<div ng-bind-html="ploy.description"></div>
 							<hr/>
 						</div>
 					</div>
 					<!-- Tactical Ploys -->
-					<div class="p-0 m-0" style="page-break-inside: avoid;">
+					<div class="p-0 m-0 kt-half" style="page-break-inside: avoid;">
 						<h2>Tactical Ploys</h2>
-						<div ng-repeat="ploy in myRoster.killteam.ploys.tac track by $index">
+						<div class="kt-one" ng-repeat="ploy in myRoster.killteam.ploys.tac track by $index">
 							<h4>{{ ploy.ployname }} ({{ ploy.CP }} CP): </h4>
 							<div ng-bind-html="ploy.description"></div>
 							<hr/>
@@ -268,11 +268,11 @@
 			</div>
 
 			<!-- Equipments -->
-			<div ng-if="printeqs">
+			<div class="kt-part" ng-if="printeqs">
 				<br/><br/>
 				<div class="twocols" style="page-break-inside: avoid; page-break-before:auto;">
 					<h2>Equipment</h2>
-					<div ng-repeat="eq in myRoster.killteam.equipments track by $index" ng-if="eq.eqcategory == 'Equipment' || eq.eqcategory == 'Universal Equipment'">
+					<div class="kt-one" ng-repeat="eq in myRoster.killteam.equipments track by $index" ng-if="eq.eqcategory == 'Equipment' || eq.eqcategory == 'Universal Equipment'">
 						<h5 class="line-top-light pt-1">{{ eq.eqname }}</h5>
 						<div ng-bind-html="eq.eqdescription"></div>
 						<br/>

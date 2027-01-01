@@ -1,4341 +1,4341 @@
 {
  "recipes": {
   "ultramarines-battle-ready-codex-space-marines-10th-edition-pp-97-98": [
-   "8f1dcc640469",
+   "1bd8ea9c9aa6",
    "cce7bd6fb8d1",
    "84fa5cdd04a8"
   ],
   "ultramarines-display-eavy-metal-recipe-sheet-ultramarines": [
-   "9cfce41661ae",
+   "12dac7f0b39e",
    "975fd262b35d",
    "0c1f5b2a5817"
   ],
   "ultramarines-quick-army-white-dwarf-491-august-2023-pp-34-35": [
-   "8b61e104d129",
+   "d418985d248a",
    "963092b48510",
    "1df99e574f18"
   ],
   "imperial-fists-display-eavy-metal-recipe-sheet-imperial-fists": [
-   "2d4960ed34f0",
+   "0e2cfd70af1a",
    "a16e60e825a6",
    "ebd5b276feaa"
   ],
   "imperial-fists-white-dwarf-503-august-2024-p-36": [
-   "f5a2ccea4a44",
+   "48dd8c4be9f4",
    "0716d142b3b5",
    "8b121b7fa2a0"
   ],
   "imperial-fists-contrast-white-dwarf-491-august-2023-p-36": [
-   "7ed5bae6fc04",
+   "ce109f0b27b9",
    "80d7d03ca92a",
    "7477d1ee437c"
   ],
   "crimson-fists-white-dwarf-438-january-2019-pp-118-119": [
-   "12ada118463b",
+   "2a80f2c4fcba",
    "0f27f64bfd68",
    "a9d4474c6acb"
   ],
   "crimson-fists-display-eavy-metal-recipe-sheets-crimson-fists-and-ultramarines": [
-   "5b8b957a4be7",
+   "6915d5518ede",
    "c58e21ed7a51",
    "abde59f700bd"
   ],
   "invaders-how-to-paint-citadel-miniatures-space-marines-p-566": [
-   "527f67ce857c",
+   "1c798bf1e77c",
    "43cf0a9074fa",
    "1d3919d6eb01"
   ],
   "excoriators": [
-   "3d2aca434929",
+   "19778031cc0c",
    "a9ac8b76c827",
    "962b91630fc0"
   ],
   "white-scars-display-eavy-metal-recipe-sheet-white-scars": [
-   "6735eda23533",
+   "983471503f92",
    "47e437f0ad58",
    "81bd91561dbf"
   ],
   "white-scars-how-to-paint-citadel-miniatures-space-marines-pp-337-376-and-401-426": [
-   "921ca9d7f2ca",
+   "ecd0d94e80fd",
    "733bd15737a0",
    "65b1cac231c7"
   ],
   "white-scars-horus-heresy-white-dwarf-501-june-2024-p-128": [
-   "b61050c7643c",
+   "f5e076ffdf93",
    "983d60fdca2d",
    "d180d117f30f"
   ],
   "storm-lords-how-to-paint-citadel-miniatures-space-marines-p-387": [
-   "39a6369128d0",
+   "71b53e248bf7",
    "960a0d23d317",
    "6043c6c2103d"
   ],
   "marauders-how-to-paint-citadel-miniatures-space-marines-p-388": [
-   "78dd0696eb77",
+   "f4ba467cc76c",
    "1bd624a01fb8",
    "ac144f8d97c7"
   ],
   "mantis-warriors": [
-   "807bf27be3a2",
+   "e8c736f30217",
    "a33cfcfd9be8",
    "92c0241e4dcc"
   ],
   "storm-reapers": [
-   "8ec53a5bf12f",
+   "8367b4f6192a",
    "1a120fc297e7",
    "fa05c49609dd"
   ],
   "raven-guard-how-to-paint-citadel-miniatures-space-marines-pp-568-581": [
-   "1205129d20ee",
+   "e57f3e031cbc",
    "ae278a25d072",
    "852cef31fea2"
   ],
   "raven-guard-contrast-white-dwarf-483-december-2022-p-56": [
-   "bf0a5ac7fdb3",
+   "d2101b5e2312",
    "027e5f139194",
    "6617aa68355b"
   ],
   "raven-guard-horus-heresy-white-dwarf-478-july-2022-p-114": [
-   "978377e19c11",
+   "ccbc1833dfeb",
    "810c17585238",
    "d0ce2217464a"
   ],
   "revilers-how-to-paint-citadel-miniatures-space-marines-p-583": [
-   "ab4f77beda3a",
+   "c2a2764f0a4a",
    "087fdc243c2b",
    "f50525601fc1"
   ],
   "raptors": [
-   "f02b7c67a5e3",
+   "c19057dd383c",
    "11a2a62db309",
    "6293c7ddd30f"
   ],
   "rift-stalkers": [
-   "442fb7da8dd8",
+   "5619c0223bab",
    "d010245fcfa5",
    "d00930031787"
   ],
   "salamanders-display-eavy-metal-recipe-sheets-salamanders-and-ultramarines": [
-   "6e3e040e15db",
+   "faef85060670",
    "e17226f907f8",
    "ce330baea4ba"
   ],
   "salamanders-how-to-paint-citadel-miniatures-space-marines-pp-585-608": [
-   "f55a85ce1da3",
+   "7667348d6283",
    "e93942d1e1f7",
    "c078a7f063a4"
   ],
   "salamanders-horus-heresy-white-dwarf-501-june-2024-p-128": [
-   "2f380ec74383",
+   "0c9b176d38a3",
    "3d2f9e5c39a7",
    "3a998388e269"
   ],
   "dark-krakens": [
-   "f5a561f15c14",
+   "c009476e2b9e",
    "ac5f643f1658",
    "ac82f929ffd5"
   ],
   "iron-hands-how-to-paint-citadel-miniatures-space-marines-pp-489-533": [
-   "e8f1145b47cf",
+   "88ae088757cb",
    "4d6b6a8cfa08",
    "756c6fbef75e"
   ],
   "iron-hands-horus-heresy-metallic-black-white-dwarf-516-september-2025-p-107": [
-   "d3e3f9509d0b",
+   "ae4102b817d3",
    "bd798169a265",
    "12739e96eaca"
   ],
   "iron-hands-horus-heresy-weathered-white-dwarf-501-june-2024-p-127": [
-   "662724b7daf8",
+   "d95b21e2d5de",
    "7d076429022c",
    "aecd68ca7603"
   ],
   "brazen-claws-how-to-paint-citadel-miniatures-space-marines-p-515": [
-   "43137a3bcc38",
+   "37c3ea4b36b3",
    "a599e322726b",
    "6df8811700e4"
   ],
   "iron-lords-how-to-paint-citadel-miniatures-space-marines-p-516": [
-   "3158c8cf5a4b",
+   "1c712cbd4391",
    "c5ef361bd503",
    "0535a9113d28"
   ],
   "sons-of-medusa-white-dwarf-462-march-2021-p-21": [
-   "84bfe221698f",
+   "4945393f0355",
    "3712bfd29c38",
    "587f3169be46"
   ],
   "red-talons": [
-   "b585262ae128",
+   "557c0c9ad000",
    "a312ae3a29e4",
    "6531a38dd114"
   ],
   "deathwatch-how-to-paint-citadel-miniatures-deathwatch-pp-6-14": [
-   "d667cc4be6d8",
+   "6c6b0f01789e",
    "9e688c8d2e7b",
    "8d49ec181938"
   ],
   "deathwatch-neutral-black-white-dwarf-499-april-2024-p-130": [
-   "5c3445fbd97c",
+   "2676b56ee2ff",
    "a2867aa8669a",
    "45418da9472d"
   ],
   "deathwatch-worn-black-white-dwarf-480-september-2022-pp-63-64": [
-   "079cd4c01444",
+   "91b850449904",
    "95949c4b5ca7",
    "0d9ba2f2d4c2"
   ],
   "aurora-chapter-how-to-paint-citadel-miniatures-space-marines-p-70": [
-   "657ebc2ddb63",
+   "838973924442",
    "192d491e20d7",
    "b2313229244c"
   ],
   "doom-eagles-how-to-paint-citadel-miniatures-space-marines-p-613": [
-   "f137d602c419",
+   "f48e09489902",
    "5dd4f96268c9",
    "893bb3dc133f"
   ],
   "genesis-chapter-how-to-paint-citadel-miniatures-space-marines-p-69": [
-   "192aa8bfce6b",
+   "ef24e4e20ffd",
    "ad2625c97cc8",
    "e6552b5b909f"
   ],
   "howling-griffons-white-dwarf-472-january-2022-p-9": [
-   "d23872746521",
+   "f671575a4b60",
    "cb4636272a8d",
    "b430e4d070cf"
   ],
   "howling-griffons-contrast-white-dwarf-491-august-2023-p-36": [
-   "4948e7964638",
+   "7b65c5ec4a64",
    "04b43c954a7a",
    "cea96946d83e"
   ],
   "howling-griffons-apothecary-how-to-paint-citadel-miniatures-space-marines-p-610": [
-   "bd0b8584949e",
+   "e00b6609dcf2",
    "c47e5d10fc45",
    "ed2e6a8be673"
   ],
   "iron-snakes": [
-   "5ee81a96ff6e",
+   "a9e14284e06c",
    "ce4b7cd77b19",
    "1cb57abd63c0"
   ],
   "libators-how-to-paint-citadel-miniatures-space-marines-p-53": [
-   "3335258dbfe2",
+   "990982afff13",
    "98ec126a389b",
    "88a0477b35c4"
   ],
   "mortifactors": [
-   "8a7c85443743",
+   "e0589bde07b2",
    "662e027b713b",
    "e4e6b011a29b"
   ],
   "novamarines-how-to-paint-citadel-miniatures-space-marines-pp-56-and-615": [
-   "360ea741053d",
+   "bb12a0affd8b",
    "5ff505eafe7b",
    "384e65be9252"
   ],
   "novamarines-weathered-white-dwarf-131-30-july-2016-pp-19-21": [
-   "2398be00ced4",
+   "78cc53a59256",
    "28aed48c0b8e",
    "4011817ee37e"
   ],
   "praetors-of-orpheus": [
-   "983676f990d7",
+   "7f4290a8a0bf",
    "dffa11db83a3",
    "a43d924700ae"
   ],
   "scythes-of-the-emperor": [
-   "919d99e0c09b",
+   "235d63528b5c",
    "3bca0cb6e43e",
    "7b3303ed042b"
   ],
   "silver-skulls-white-dwarf-520-january-2026-p-37": [
-   "f84a7a710cd7",
+   "23ab0683cf17",
    "1c47868bdd12",
    "594cd8f32f4a"
   ],
   "silver-skulls-how-to-paint-citadel-miniatures-space-marines-pp-177-and-612": [
-   "494008985576",
+   "83bfccac1b1d",
    "f6dce226402e",
    "d9aa7e28a225"
   ],
   "silver-templars-white-dwarf-456-september-2020-pp-84-85": [
-   "6621e9b1bcbe",
+   "5b2fc3b95c7a",
    "19b7a713b7bc",
    "6e0a5d44e6e1"
   ],
   "white-consuls-how-to-paint-citadel-miniatures-space-marines-p-51": [
-   "89e7079971ad",
+   "1c8f0d5ac2bc",
    "e675e7e5364e",
    "efa04d4f1cfa"
   ],
   "soul-drinkers": [
-   "b510e47a5f7b",
+   "0e4822751954",
    "e9dd1be3d85f",
    "718a0ad8bb5c"
   ],
   "astral-claws": [
-   "16636abbf519",
+   "b2550c3173c8",
    "34fce3b65be9",
    "25cfb19e75b7"
   ],
   "black-dragons": [
-   "35e488e59659",
+   "c52ce60869fc",
    "7a2aaa775491",
    "b73af8ec2572"
   ],
   "blood-ravens-white-dwarf-444-july-2019-pp-40-41": [
-   "2664da8600d3",
+   "63291ba5f3f9",
    "3a7dc3fdcbf0",
    "ac2c40396c18"
   ],
   "blood-ravens-how-to-paint-citadel-miniatures-space-marines-p-618": [
-   "8f2b85c1c560",
+   "f0f8c872b376",
    "46d8a7f6571e",
    "0a6ff1c2c23c"
   ],
   "executioners": [
-   "6ba9c2bf0dcf",
+   "cdbe9d6ee193",
    "29a3397219cf",
    "b84f87580925"
   ],
   "fire-hawks": [
-   "3a4ce646c070",
+   "e4c246cd1f0e",
    "4fc1625b0347",
    "fd1c5dff8282"
   ],
   "marines-errant": [
-   "6832aa9773f8",
+   "21f66fd92636",
    "ae1d7eae1916",
    "5443aa77fb18"
   ],
   "mentor-legion-how-to-paint-citadel-miniatures-space-marines-p-622": [
-   "fd1329876a1d",
+   "642899da5493",
    "ba4182c679e2",
    "dee75d749e15"
   ],
   "minotaurs": [
-   "5beaea85d006",
+   "eaae8ea33cda",
    "01f1e4b55f75",
    "69687f83fe9f"
   ],
   "rainbow-warriors": [
-   "9a9dbd69d305",
+   "9e2d266473ab",
    "c9b9b8a15971",
    "60b4f9f810b1"
   ],
   "red-hunters": [
-   "5510cabbc0ca",
+   "dfa85e01d69e",
    "aea96307943b",
    "aba1005271fb"
   ],
   "red-scorpions-white-dwarf-450-january-2020-p-130": [
-   "c7b7a893502a",
+   "96ee155cb386",
    "8ac8f055cb03",
    "fc69c010cd45"
   ],
   "sons-of-orar": [
-   "7d7f46614426",
+   "6518ced6de42",
    "e96b0786bc4d",
    "fbf2e0d37370"
   ],
   "star-phantoms": [
-   "a11545a8cd09",
+   "484bfab65123",
    "623f28b78e29",
    "fa94c877430d"
   ],
   "storm-giants": [
-   "1e9f3d4dd5a1",
+   "eb173fc3efcc",
    "2c1ac364ea1d",
    "dba107ccbc74"
   ],
   "white-templars": [
-   "24c66dc8d51e",
+   "366f666e5370",
    "07363abf6e61",
    "78a2b79a2c8b"
   ],
   "captain-white-dwarf-419-june-2017-pp-142-143": [
-   "bd6eac55a715",
+   "285038f1bf4d",
    "1414c7c1670e",
    "76dd0f2d6531"
   ],
   "librarian-white-dwarf-420-july-2017-pp-120-123": [
-   "6f59568a4a81",
+   "045b9f53ef82",
    "3912bf425003",
    "b0499e2e3785"
   ],
   "librarian-display-eavy-metal-recipe-sheet-librarian": [
-   "bedd6600ffe3",
+   "23e6fbd635c1",
    "1802aa97ebef",
    "f3475bd209ab"
   ],
   "chaplain-sons-of-ultramar-painting-guide-pp-77-79": [
-   "0fa4916669ab",
+   "a8da0f3b3951",
    "36380ad46629",
    "7aa5bae1bfa8"
   ],
   "chaplain-on-bike-display-eavy-metal-recipe-sheet-primaris-chaplain-on-bike": [
-   "968ce37a15f3",
+   "ead79fb0e11c",
    "7ecefa4cfe24",
    "d0593245ce69"
   ],
   "apothecary-sons-of-ultramar-painting-guide-pp-72-73": [
-   "324f5babf17d",
+   "cb4edb7bcb00",
    "0c52e7fcfa5b",
    "00a0f0017d17"
   ],
   "techmarine-sons-of-ultramar-painting-guide-pp-91-93": [
-   "585a39e32457",
+   "4aa66d8f1fa7",
    "3107dbf93147",
    "a3a82a7b36d4"
   ],
   "scouts-how-to-paint-citadel-miniatures-space-marines-pp-13-68": [
-   "9e44dd00fbb0",
+   "c2bcb55b7cee",
    "06a07fda0356",
    "872b71d945c3"
   ],
   "phobos-armour-forest-camouflage-white-dwarf-444-july-2019-p-51": [
-   "899dd7439cbc",
+   "c253eb9d2add",
    "48fae758db42",
    "94f891848f76"
   ],
   "phobos-armour-desert-camouflage-white-dwarf-464-may-2021-p-21": [
-   "939ae9ea7b89",
+   "f47f229acc30",
    "b5b68ea235d1",
    "37aa0ddea759"
   ],
   "eagle-warriors-how-to-paint-citadel-miniatures-space-marines-p-50": [
-   "560feea6b463",
+   "bfc296ec359b",
    "4bc189eaecad",
    "67b0b77b0ef9"
   ],
   "patriarchs-of-ulixis-how-to-paint-citadel-miniatures-space-marines-p-52": [
-   "ee67a964a5e9",
+   "892605935dd0",
    "5e1e4010717a",
    "51e196a834bb"
   ],
   "doom-legion-how-to-paint-citadel-miniatures-space-marines-p-54": [
-   "909c5d989649",
+   "81c3741bba05",
    "d1d131b73d66",
    "5cb5e4e451de"
   ],
   "hawk-lords-how-to-paint-citadel-miniatures-space-marines-pp-55-and-614": [
-   "13495128b3a5",
+   "da4bd1b82327",
    "998192cd3d0d",
    "7da1446ab23d"
   ],
   "red-templars-how-to-paint-citadel-miniatures-space-marines-p-564": [
-   "72ebfeb726ae",
+   "024bb85bf9ec",
    "111017598fa9",
    "a4a2e28bf74c"
   ],
   "iron-knights-how-to-paint-citadel-miniatures-space-marines-p-565": [
-   "750139323e34",
+   "e764827a675f",
    "84b1552f2b9d",
    "d65b5ffae8e1"
   ],
   "black-guard-how-to-paint-citadel-miniatures-space-marines-p-584": [
-   "7baa967e6fe7",
+   "eb724934cd1e",
    "0bb5bfa8a54d",
    "b03535b6252b"
   ],
   "rampagers-how-to-paint-citadel-miniatures-space-marines-p-616": [
-   "4be15f71ebe0",
+   "820ce968d1e3",
    "de09eb004f4d",
    "c38acb7b7382"
   ],
   "death-spectres-how-to-paint-citadel-miniatures-space-marines-p-619": [
-   "1577fb3908b8",
+   "4e75cf0f6fa9",
    "c7b9b433b0fa",
    "6a60d012450c"
   ],
   "white-minotaurs-how-to-paint-citadel-miniatures-space-marines-p-621": [
-   "5e2c69723693",
+   "0dfb1db78c06",
    "b0fbb82566b9",
    "450c33425200"
   ],
   "iron-ravens-display-eavy-metal-recipe-sheet-iron-ravens": [
-   "e46bd08c0bda",
+   "414d812b10d8",
    "ef05690c4fda",
    "8db3746ebf12"
   ],
   "blood-angels-battle-ready-codex-supplement-blood-angels-10th-edition-pp-64-65": [
-   "88283205d1e4",
+   "9d86177d257b",
    "31403205297b",
    "f8c10131c0e7"
   ],
   "blood-angels-display-eavy-metal-recipe-sheet-blood-angels": [
-   "ef45c86e76b8",
+   "709fa9d44d28",
    "14fa0dfaa2a3",
    "725226814e24"
   ],
   "death-company-sons-of-sanguinius-blood-angels-painting-guide-pp-143-146": [
-   "6648ecd5e1d7",
+   "d9d271718b12",
    "0449191fed42",
    "d20db61846c9"
   ],
   "flesh-tearers-white-dwarf-449-december-2019-pp-84-85-and-87": [
-   "60a0726236ed",
+   "22c46f63d8a1",
    "d89f8a28ee27",
    "bf8f2ce9943a"
   ],
   "flesh-tearers-contrast-white-dwarf-449-december-2019-pp-86-87": [
-   "426384e1d571",
+   "f389d491f373",
    "368c129d0a2e",
    "15618ab152d9"
   ],
   "flesh-tearers-sons-of-sanguinius-blood-angels-painting-guide-pp-155-160": [
-   "5f162d228d06",
+   "4e7576ea5522",
    "0db548bde445",
    "279feecbea1b"
   ],
   "lamenters-white-dwarf-495-december-2023-p-121": [
-   "05f8f188edee",
+   "c59c76b6780c",
    "749d034b9224",
    "d3ea7775904e"
   ],
   "angels-vermillion-white-dwarf-488-may-2023-p-80": [
-   "4d45f115996c",
+   "8f7679ea8301",
    "152adefe047c",
    "ab1caafb3f55"
   ],
   "angels-encarmine": [
-   "325cf6af5226",
+   "f7ba0186a0a2",
    "962c52507b24",
    "a2991459ce72"
   ],
   "angels-sanguine": [
-   "ca91a016ae9d",
+   "605b5f82e5d9",
    "ad12841062c5",
    "c9dfb1b2fa3a"
   ],
   "blood-drinkers": [
-   "834ec302a59b",
+   "8c7795648a04",
    "da450ef2a007",
    "a78cfdbdbce9"
   ],
   "angels-penitent": [
-   "2da754027ece",
+   "100b6033ac56",
    "e0c2c15c55d7",
    "d63a18c896c9"
   ],
   "dark-angels-battle-ready-codex-supplement-dark-angels-10th-edition-pp-54-55": [
-   "8c5b06b5aa0c",
+   "9652c947d026",
    "176251699ea9",
    "815d11766e7f"
   ],
   "dark-angels-display-eavy-metal-recipe-sheet-dark-angels": [
-   "c7ef8e930d33",
+   "b92a773bf76f",
    "a8ca9d3b54dc",
    "25706f5999da"
   ],
   "dark-angels-white-dwarf-425-december-2017-pp-154-155": [
-   "d551ba8f769a",
+   "1972e57b018b",
    "92561379c91d",
    "0a2900caa29d"
   ],
   "deathwing-white-dwarf-446-september-2019-pp-40-41": [
-   "85cda2356154",
+   "21fbb89ac863",
    "1af2d46a1698",
    "a3c21bb58788"
   ],
   "ravenwing-white-dwarf-464-may-2021-pp-60-61": [
-   "14d1d9e74413",
+   "b000215895be",
    "bc946b141117",
    "2b20f93da6a3"
   ],
   "angels-of-absolution": [
-   "882b40e25648",
+   "7b1f253b3b36",
    "7edbdb841e5e",
    "f78a0dc9ed9e"
   ],
   "angels-of-redemption": [
-   "e02cb650323b",
+   "dbc653d3a582",
    "44eb2b4bff48",
    "ae41dad46d39"
   ],
   "angels-of-vengeance": [
-   "ff4f2ff1674e",
+   "52a76812a35a",
    "4b27d94b3a02",
    "0b29c9fa0b41"
   ],
   "consecrators": [
-   "87a005fcc379",
+   "6ed89f4acf3a",
    "53729db80890",
    "0e8d79b43b22"
   ],
   "disciples-of-caliban": [
-   "03ad1a76e713",
+   "e3c2bef64e22",
    "a0bf6843101b",
    "8a8aa01cd6cf"
   ],
   "guardians-of-the-covenant": [
-   "0ab149888970",
+   "cbfae1421f06",
    "23b88c2fc937",
    "f6db607644fc"
   ],
   "space-wolves-battle-ready-codex-supplement-space-wolves-10th-edition-pp-61-62": [
-   "8e4bb74ca016",
+   "7895ef8885a0",
    "fefe8aceb199",
    "d43b89e912f0"
   ],
   "space-wolves-display-eavy-metal-recipe-sheet-space-wolves": [
-   "195f6e005748",
+   "ff1629a033c4",
    "919aba9055ba",
    "23403b40c134"
   ],
   "space-wolves-white-dwarf-452-march-2020-pp-32-33": [
-   "77389b5f87be",
+   "d661420f2bd5",
    "a5191fd90e83",
    "bb25a2a3a84c"
   ],
   "wolfspear-white-dwarf-468-september-2021-pp-32-33": [
-   "2c930b4e96f5",
+   "4f2f4e22d173",
    "e77266059f20",
    "d658315dd049"
   ],
   "wolfspear-contrast-white-dwarf-468-september-2021-pp-34-35": [
-   "1f4fcfbdaece",
+   "d6672ac2ecea",
    "ead0323458c8",
    "a1faa6b83538"
   ],
   "wolfspear-display-eavy-metal-recipe-sheet-wolfspear": [
-   "77a895726459",
+   "33f00c11e781",
    "da6ccb3464f3",
    "3fc1d03f7eee"
   ],
   "black-templars-battle-ready-codex-supplement-black-templars-10th-edition-pp-45-46": [
-   "2638443e8c90",
+   "58a4e4738410",
    "d9eca1fe564b",
    "174f4b19c9b3"
   ],
   "black-templars-display-eavy-metal-recipe-sheet-black-templars": [
-   "c4fe234e4167",
+   "ead51d836ca2",
    "ebd7e06fb746",
    "ae5b8cab5fa6"
   ],
   "black-templars-white-dwarf-419-june-2017-p-99": [
-   "e922676a018d",
+   "a962a66ad10f",
    "719bc4e35ee4",
    "dbfabd636ad2"
   ],
   "exorcists-white-dwarf-462-march-2021-pp-58-59": [
-   "33a7e21d5e71",
+   "7a2918a77636",
    "39b15750ee79",
    "e25f5fc2c493"
   ],
   "exorcists-contrast-white-dwarf-462-march-2021-pp-60-61": [
-   "230ff8fb583d",
+   "a05cb997a965",
    "1bb6bef88c58",
    "a9a1c8f48d5d"
   ],
   "emperors-spears-white-dwarf-460-january-2021-pp-50-51": [
-   "ffef6d5b889e",
+   "d41ff0c18dfc",
    "4ea129576127",
    "4ea8a4ba7424"
   ],
   "emperors-spears-contrast-white-dwarf-460-january-2021-pp-52-53": [
-   "6fa4bb1f9694",
+   "3b4ba7e0b821",
    "a40a4bf0270e",
    "d337eaa6c980"
   ],
   "emperors-spears-weathered-white-dwarf-460-january-2021-p-57": [
-   "18c5fb5ffb58",
+   "242f8b5cc294",
    "892a3caad739",
    "fe093aa79d4e"
   ],
   "tome-keepers-white-dwarf-458-november-2020-pp-62-63": [
-   "5bb8cf1fc4b5",
+   "68a4245bb42d",
    "e83718b22e9e",
    "ae3493a65345"
   ],
   "tome-keepers-contrast-white-dwarf-458-november-2020-pp-64-65": [
-   "62402a625953",
+   "cf27a3686134",
    "3afb277d4a1c",
    "e4afd60742cd"
   ],
   "keepers-of-the-chalice-display-white-dwarf-515-august-2025-p-41": [
-   "f3873336032a",
+   "9c32b255fb70",
    "f82252ade2a3",
    "aff8fa564df2"
   ],
   "penumbral-talons-display-white-dwarf-515-august-2025-p-39": [
-   "d4548e5b1a86",
+   "dc01085ad517",
    "a6d31381d9e1",
    "316da74b76bc"
   ],
   "carcharodons-white-dwarf-506-november-2024-p-14": [
-   "7ad29659cd52",
+   "549c058b59e6",
    "4c58a3253047",
    "549a25243b6b"
   ],
   "legion-of-the-damned": [
-   "385f21f80a4b",
+   "fb7a57bfd6b0",
    "0e08c6d19451",
    "49bac34ac2fb"
   ],
   "grey-knights-battle-ready-codex-grey-knights-10th-edition-pp-47-48": [
-   "f2f3b618b7f6",
+   "f4b9e1ad5508",
    "2e7caca8ce0d",
    "a800019297cf"
   ],
   "grey-knights-white-dwarf-421-august-2017-pp-138-139": [
-   "bae1d61bb72f",
+   "18bb1d9e9f0e",
    "970e60b4ceca",
    "47abe1f91097"
   ],
   "grey-knights-dark-grey-white-dwarf-477-june-2022-p-146": [
-   "af4c60d00750",
+   "0c70d5802fdc",
    "cc08b37c19d8",
    "9a4a14a75ea5"
   ],
   "adeptus-custodes-battle-ready-codex-adeptus-custodes-10th-edition-pp-63-64": [
-   "509df98edc8a",
+   "8ed4e94b88eb",
    "18b5ed2becfe",
    "7662f21a340c"
   ],
   "adeptus-custodes-display-eavy-metal-recipe-sheet-adeptus-custodes": [
-   "09427b4bd584",
+   "14a541e355d7",
    "bd692a1d7220",
    "fea452eb8df2"
   ],
   "adeptus-custodes-airbrushed-white-dwarf-466-july-2021-pp-10-11": [
-   "fc4b85d47345",
+   "6e85a9b393a3",
    "300fd8049c57",
    "49744afa71fa"
   ],
   "emissaries-imperatus-white-dwarf-466-july-2021-pp-68-69": [
-   "1f4711e1d2a8",
+   "073a34481a6d",
    "310d2143a7df",
    "4a611fb4aa5e"
   ],
   "shadowkeepers": [
-   "ce4cf565f313",
+   "e1928e63d930",
    "366075873381",
    "2f87959401cc"
   ],
   "aquilan-shield": [
-   "ed815cba5c25",
+   "7089b92141a6",
    "50258fc73abe",
    "5a313d53d5cb"
   ],
   "dread-host": [
-   "2ab02e1f831f",
+   "0422f41c1637",
    "634ab4aa0cae",
    "f04fcbb3a995"
   ],
   "solar-watch": [
-   "4239f8a24125",
+   "476f13db2daf",
    "25f35bd980e8",
    "11977ff98c0d"
   ],
   "sisters-of-silence-snow-lynx-cadre-white-dwarf-447-october-2019-pp-64-65": [
-   "2082d3c3f20a",
+   "d18f98e06c87",
    "43f4d71856f3",
    "1e72fced3ec6"
   ],
   "sisters-of-silence-auric-eagle-cadre-white-dwarf-447-october-2019-pp-64-66": [
-   "053830b5d829",
+   "d33e8622d5e2",
    "9d839b27b8b3",
    "45d12be9031b"
   ],
   "sisters-of-silence-ebon-talon-cadre-white-dwarf-447-october-2019-pp-64-67": [
-   "5b97519096a5",
+   "cdc69e1dd2d4",
    "76cc26bef127",
    "f94075c9583b"
   ],
   "order-of-our-martyred-lady-display-eavy-metal-recipe-sheet-order-of-our-martyred-lady": [
-   "47fd138356c7",
+   "7f914d825527",
    "fe2e659a99d5",
    "e0399efc2091"
   ],
   "order-of-our-martyred-lady-battle-ready-codex-adepta-sororitas-10th-edition-pp-63-64": [
-   "2fe0054859ee",
+   "424b566a0cc2",
    "74f9f63c9eed",
    "aacb964ec82d"
   ],
   "order-of-our-martyred-lady-white-dwarf-456-september-2020-p-10": [
-   "1d9c278db53b",
+   "abaec048324d",
    "f660fff0c802",
    "cb509b8e5f1a"
   ],
   "order-of-the-argent-shroud-white-dwarf-462-march-2021-p-25": [
-   "62a520021207",
+   "c5655b9c27fe",
    "933349cb2ce9",
    "2bca77a7c077"
   ],
   "order-of-the-bloody-rose-white-dwarf-522-march-2026-p-126": [
-   "ced627aa88ce",
+   "6ad631f48e63",
    "111cbfc9a9f8",
    "b82431f78249"
   ],
   "order-of-the-ashen-shrine-white-dwarf-455-august-2020-p-6": [
-   "a59c671d2200",
+   "9219066859c9",
    "2f8661d7f1c1",
    "9948b465d080"
   ],
   "order-of-the-final-word-white-dwarf-476-may-2022-p-35": [
-   "560d4eacb35f",
+   "b3e3a138ff2d",
    "51b41a781a45",
    "631ab318dd15"
   ],
   "saint-celestine-white-dwarf-414-january-2017-pp-146-149": [
-   "75d48131323b",
+   "d9ff53cb1704",
    "19214a153518",
    "3373f5567fa6"
   ],
   "order-of-the-sacred-rose": [
-   "d78e0cbd62f7",
+   "141bfc0ec5c2",
    "ac33467f64c9",
    "3512c7bce062"
   ],
   "order-of-the-valorous-heart": [
-   "f02ffa0a8671",
+   "7d5c0b477f1e",
    "a5731a498173",
    "aa5d46c107a1"
   ],
   "order-of-the-ebon-chalice": [
-   "7199153e2aef",
+   "d7a6fce15428",
    "20a9c5cd3b99",
    "906bb8593ab9"
   ],
   "forge-world-mars-battle-ready-codex-adeptus-mechanicus-10th-edition-pp-59-60": [
-   "0a9c720e19f2",
+   "74d6eedfe64d",
    "c1e4befc127c",
    "77ee39978ce3"
   ],
   "forge-world-mars-skitarii-legions-of-the-omnissiah-skitarii-painting-guide-pp-39-43-and-92-93": [
-   "72393e6faa72",
+   "466e3d9e716a",
    "24434ea73b98",
    "9516980bc4ec"
   ],
   "forge-world-metalica-skitarii-legions-of-the-omnissiah-skitarii-painting-guide-pp-94-98": [
-   "322ba01e8147",
+   "5b02158c2050",
    "5fe78e3993d9",
    "63d84a2903b7"
   ],
   "forge-world-metalica-kataphron-breachers-white-dwarf-463-april-2021-pp-20-21": [
-   "b0681646450d",
+   "3728e8c954a6",
    "124f76967a5b",
    "b79aca560ee6"
   ],
   "forge-world-stygies-viii-white-dwarf-438-january-2019-p-8": [
-   "406ef4a2b6ab",
+   "c6ef0c42668e",
    "0a61d461ecf7",
    "39463b77c67c"
   ],
   "forge-world-stygies-viii-white-dwarf-503-august-2024-p-35": [
-   "c9508e08ba9f",
+   "e591f51fc9a0",
    "1e43dc35b37c",
    "7d841c34c6a0"
   ],
   "forge-world-ryza-crusaders-of-the-machine-god-cult-mechanicus-painting-guide-pp-83-85": [
-   "392d6926d0f7",
+   "93ebe6920f5c",
    "1dc17604ff9e",
    "28ddd74cf99f"
   ],
   "forge-world-ryza-fulgurite-electro-priests-crusaders-of-the-machine-god-cult-mechanicus-painting-guide-pp-91-93": [
-   "7af111c87a6b",
+   "f25eedebab72",
    "094bc32611f6",
    "a3ea4c1e7cfb"
   ],
   "forge-world-ryza-white-and-orange-white-dwarf-430-may-2018-p-48": [
-   "0bbf3d1da9a2",
+   "0755e0fc4cea",
    "7a0d80b94bdd",
    "8a091ada1014"
   ],
   "forge-world-lucius": [
-   "bb702de9e17d",
+   "b2a732462b4f",
    "10fb0bc1c200",
    "cda881a62f26"
   ],
   "forge-world-agripinaa": [
-   "92763b5395e3",
+   "45cb0838cd53",
    "a605a62c89cf",
    "173f12b43fba"
   ],
   "forge-world-graia": [
-   "e9c79c973f66",
+   "f4e2ee14c219",
    "9481e937d7ca",
    "720d2e769ae0"
   ],
   "cadian-shock-troops-display-eavy-metal-recipe-sheet-cadian-shock-troops": [
-   "4ea5ae6cf49a",
+   "c7c54ac83891",
    "40611167946a",
    "311691d14512"
   ],
   "cadian-shock-troops-how-to-paint-citadel-miniatures-astra-militarum-pp-11-58": [
-   "39dd9a1fc347",
+   "95bc1f588909",
    "cfc0b377e96f",
    "d55e16915c59"
   ],
   "cadian-shock-troops-snow-camouflage-white-dwarf-423-october-2017-pp-126-130": [
-   "b9bb9fe2f82b",
+   "41b8e7b5afda",
    "bb151fb20a92",
    "cab0acb307e8"
   ],
   "kasrkin-battle-ready-codex-astra-militarum-10th-edition-pp-69-70": [
-   "204e99819c66",
+   "758dae6a71de",
    "0ccd08ecc39e",
    "902feca2778e"
   ],
   "kasrkin-tattershields-white-dwarf-510-march-2025-p-107": [
-   "c771b645c93c",
+   "76abc78af469",
    "3b24a4e37371",
    "554dcb54209d"
   ],
   "catachan-jungle-fighters-white-dwarf-474-march-2022-p-24": [
-   "273d9084e2cf",
+   "d7b5873da7ff",
    "c387e7d136cb",
    "a9a34af0554c"
   ],
   "catachan-44s-white-dwarf-480-september-2022-p-69": [
-   "1350af52229d",
+   "94a0d69f4788",
    "7a35520250d7",
    "595191c56e69"
   ],
   "death-korps-of-krieg-143rd-regiment-display-white-dwarf-509-february-2025-pp-70-72-and-white-dwarf-474-march-2022-p-24": [
-   "0d0582e8d643",
+   "4aec6b97bc88",
    "9438e1fe2941",
    "38d549d028fb"
   ],
   "death-korps-of-krieg-179th-infantry-white-dwarf-509-february-2025-p-75": [
-   "2bf9d5e1a145",
+   "431754715b1a",
    "5abc89eb723b",
    "7d0ac445e7b3"
   ],
   "death-korps-of-krieg-261st-infantry-white-dwarf-509-february-2025-p-75": [
-   "930c9414c726",
+   "e0edaacbe315",
    "53ce37e66210",
    "b8fafbc6fe73"
   ],
   "armageddon-steel-legion-white-dwarf-519-december-2025-p-107": [
-   "3eadacb7fefd",
+   "1f493119e003",
    "17ff78b8a072",
    "3ade9a9b9b3d"
   ],
   "armageddon-steel-legion-tanks-white-dwarf-519-december-2025-p-102": [
-   "36162aab87ca",
+   "cc1d69df1d45",
    "50ea83957b8e",
    "6b8bba5dd486"
   ],
   "attilan-rough-riders-battle-ready-codex-astra-militarum-10th-edition-pp-69-70": [
-   "b9a746ec4549",
+   "5563a7e7970f",
    "a65d105b2214",
    "cf0ece8f6b8c"
   ],
   "tallarn-desert-raiders-white-dwarf-474-march-2022-pp-26-27": [
-   "92214fb6492d",
+   "7c1e02de0623",
    "d21f069eca5f",
    "d386a72f5c23"
   ],
   "tanith-first-and-only-white-dwarf-519-december-2025-p-105": [
-   "773bbebf0903",
+   "e9793b0b1cbf",
    "b1e653c47964",
    "a3f714398e51"
   ],
   "militarum-tempestus-55th-kappic-eagles-how-to-paint-citadel-miniatures-astra-militarum-pp-402-637": [
-   "46b3d0f8b4db",
+   "cfc84026bcec",
    "0ade03101c12",
    "661593c6be8e"
   ],
   "militarum-tempestus-99th-deltic-gorgonnes-white-dwarf-507-december-2024-p-35": [
-   "c10011c549cc",
+   "cdde53092133",
    "2ab76f81fc6f",
    "8417f1310d17"
   ],
   "militarum-tempestus-133rd-lambdan-lions-white-dwarf-519-december-2025-p-100": [
-   "b6566d920888",
+   "e36f952600b9",
    "0ed47c328435",
    "02de1d2097ae"
   ],
   "bullgryns-how-to-paint-citadel-miniatures-astra-militarum-pp-644-785": [
-   "4099d7ecbfcf",
+   "cea9056aaffd",
    "b562aa0fe45f",
    "ea25e5d17031"
   ],
   "ogryns-how-to-paint-citadel-miniatures-astra-militarum-pp-790-847": [
-   "c02b7e95487b",
+   "ac2f9da8b008",
    "e550c65a1eb7",
    "0b8a06b1176b"
   ],
   "commissar-how-to-paint-citadel-miniatures-astra-militarum-pp-173-247": [
-   "57c9f0c12988",
+   "5f1e686015e8",
    "b5df98e881b0",
    "b654bb77f709"
   ],
   "astra-militarum-tanks-jungle-camouflage-how-to-paint-citadel-miniatures-astra-militarum-pp-1088-1182": [
-   "e0cdcf4a2979",
+   "1c3a1213185f",
    "8fcae7840036",
    "b4c949d2fcdf"
   ],
   "praetorian-guard-white-dwarf-519-december-2025-pp-98-99-and-105": [
-   "3fed3a8a2fcc",
+   "ca50ca7dc3ac",
    "044756530733",
    "220460247e64"
   ],
   "temarian-7th-purple-armour-white-dwarf-519-december-2025-pp-96-97": [
-   "78b46197ddef",
+   "ecaab4ac1202",
    "137d81ab84a5",
    "8b5e5c7b0021"
   ],
   "43rd-iotan-dragoons-white-dwarf-474-march-2022-p-30": [
-   "c951ae909941",
+   "a29a648e2139",
    "35030dcdcb5d",
    "e8f95b1b0caf"
   ],
   "savlar-chem-dogs-white-dwarf-423-october-2017-pp-128-130": [
-   "1fe00cbbb95b",
+   "cde90e529463",
    "3d007c5cfa83",
    "a206e1110cc7"
   ],
   "ventrillian-nobles-white-dwarf-423-october-2017-pp-130-131": [
-   "7f3faecb4e12",
+   "7e67da2278c2",
    "a62598930d66",
    "af664d01c884"
   ],
   "hutanian-bullsharks-green-and-grey-white-dwarf-479-august-2022-p-68": [
-   "57e4ed8a4a84",
+   "18a097b36af7",
    "eea777fc4f08",
    "ad12f148938d"
   ],
   "mordian-iron-guard": [
-   "547d3c0a6251",
+   "1b4cab9ef308",
    "8c3895c8b794",
    "3e362ea3bbd6"
   ],
   "valhallan-ice-warriors": [
-   "bf3dfb12fdac",
+   "9048f7751744",
    "793abfdf95c3",
    "7f622bce0e6f"
   ],
   "vostroyan-firstborn": [
-   "46216ba29801",
+   "5a48f20877d3",
    "0c28257f0316",
    "55c39e184ae9"
   ],
   "elysian-drop-troops": [
-   "e0d554a8a1b1",
+   "c8ee7eeec6e7",
    "75e9f959f423",
    "7e33c5b0db7e"
   ],
   "house-terryn-battle-ready-codex-imperial-knights-10th-edition-pp-67-69": [
-   "6c8b63e79c86",
+   "7a03e17e2403",
    "3175bf9d4c2d",
    "b6e09ed0d2e8"
   ],
   "house-raven-white-dwarf-424-november-2017-p-108": [
-   "9d45f34a95bd",
+   "b4a675ee58d5",
    "59280efcd9fd",
    "f59f2a9d7f76"
   ],
   "house-hawkshroud-white-dwarf-524-may-2026-p-50": [
-   "ab796f00743c",
+   "7fa491956152",
    "1cd0c4276209",
    "a20257ebaedc"
   ],
   "house-hawkshroud-airbrush-white-dwarf-523-april-2026-p-30": [
-   "d5db4e387990",
+   "e921df8390a8",
    "6951180d7ae4",
    "90bcf7a467a3"
   ],
   "house-hawkshroud-contrast-white-dwarf-523-april-2026-p-19": [
-   "9600f353cba2",
+   "593a2652e1fb",
    "44cc91bc6d72",
    "cc419e93f88a"
   ],
   "house-cadmus-white-dwarf-414-january-2017-pp-132-133": [
-   "b83e125fab8e",
+   "6f1b2b1679b4",
    "f93510294bac",
    "0c1befce49ed"
   ],
   "house-vulker-white-dwarf-445-august-2019-p-145": [
-   "48c86d602095",
+   "779b98b4cabc",
    "72a33b1bd1e1",
    "a61e9a029bdd"
   ],
   "freeblade-amaranthine-crimson-white-dwarf-504-september-2024-p-34": [
-   "76c5b7bb8cab",
+   "bb663c726093",
    "438a552464e2",
    "e4d18fd388b8"
   ],
   "freeblade-pavise-maxima-bone-and-green-white-dwarf-523-april-2026-p-18": [
-   "faca1382b0a8",
+   "9f7ac79887b0",
    "4f5f0de2c22c",
    "1e7b4a08dfcc"
   ],
   "freeblade-incus-infernus-green-with-flames-white-dwarf-523-april-2026-p-20": [
-   "aede18346b58",
+   "7fd8967957d8",
    "bcbe32b589ec",
    "19142c9b56b6"
   ],
   "house-zavora-white-dwarf-523-april-2026-p-22": [
-   "54d3220e1f6a",
+   "318ea1f1eb80",
    "b07b0cfb62e8",
    "98141af58e72"
   ],
   "house-altum-tenebris-white-dwarf-524-may-2026-p-40": [
-   "9972d91196d7",
+   "52002a1771e5",
    "81af84903ecc",
    "37c0aecee0df"
   ],
   "knights-of-ryza-white-dwarf-524-may-2026-p-44": [
-   "fc713c4d3030",
+   "885d9044d88c",
    "aa2e16970ae9",
    "9f2518d65032"
   ],
   "knights-of-the-legio-invigilata-white-dwarf-440-march-2019-p-116": [
-   "6d3f832c39ec",
+   "e4fd27430254",
    "5acf5f7458d7",
    "0d66b2088821"
   ],
   "house-vornherr-white-dwarf-463-april-2021-p-117": [
-   "1323dd2f4259",
+   "fad0b1365215",
    "8522492a3b91",
    "56b67f312f1e"
   ],
   "house-griffith": [
-   "20b25037b99d",
+   "847ba64de8ca",
    "bb9cd2afe607",
    "a8fd70b2eed0"
   ],
   "house-mortan": [
-   "89328259e0b1",
+   "0eb82a7b1763",
    "83544e5907b8",
    "e041112db299"
   ],
   "house-taranis": [
-   "7ab86147b311",
+   "05422689a484",
    "37f8a36eca43",
    "ad5f20ebb46e"
   ],
   "house-krast": [
-   "cae7563daa00",
+   "57d0d62f450e",
    "05fc90b25c24",
    "b0ccd6a09785"
   ],
   "inquisitorial-agents-battle-ready-codex-imperial-agents-10th-edition-pp-69-70": [
-   "eeb97115af52",
+   "313acbe41373",
    "ff9a871af013",
    "5b3166f317f8"
   ],
   "adeptus-arbites-battle-ready-codex-imperial-agents-10th-edition-pp-69-70": [
-   "af155238bb57",
+   "f14f5fe476fc",
    "be2bcb147bb0",
    "60d7136e0613"
   ],
   "eversor-assassin-battle-ready-codex-imperial-agents-10th-edition-pp-69-70": [
-   "8ff79c1d6790",
+   "360383c478be",
    "b7ee6140ea02",
    "6b5f8727d9d9"
   ],
   "vindicare-assassin-white-dwarf-440-march-2019-pp-102-103": [
-   "ab478c20a517",
+   "c63abe4f14bc",
    "853759905560",
    "289e70bc83ce"
   ],
   "assassin-execution-force-white-dwarf-weekly-issue-124-11-june-2016-p-34": [
-   "96f1cd7ec25b",
+   "269cc16947db",
    "9fcf45a24b2f",
    "82a453abad2c"
   ],
   "witch-hunter-warband-white-dwarf-472-january-2022-p-8": [
-   "3ab142953a52",
+   "52c001e1e3e9",
    "355275ccbc52",
    "911756734d9f"
   ],
   "inquisitor-red-armour-white-dwarf-483-december-2022-p-60": [
-   "4e5f6de9de98",
+   "c4f6ad9e31ff",
    "42206f24decb",
    "e32f58198572"
   ],
   "ordo-malleus-inquisitor": [
-   "a3049312cc00",
+   "3c80f62d07e3",
    "437f7514177a",
    "1c906935950e"
   ],
   "ordo-xenos-inquisitor": [
-   "c7c574b2b44a",
+   "3bbe46e5fee9",
    "5183e4d571aa",
    "02ba28ee7880"
   ],
   "black-legion-battle-ready-codex-chaos-space-marines-10th-edition-pp-79-80": [
-   "a10f11ed002b",
+   "0b8f3db7d74f",
    "b7c0b7359bdb",
    "2285991cce8d"
   ],
   "black-legion-display-eavy-metal-recipe-sheet-black-legion": [
-   "6bca9b31aa8a",
+   "9f1cf99f9cee",
    "54a2c1d933be",
    "2e7649a62b5b"
   ],
   "black-legion-white-dwarf-456-september-2020-p-7": [
-   "29116224aac6",
+   "015a263c6f29",
    "08cf1d546daa",
    "ed2b96850e55"
   ],
   "word-bearers-display-eavy-metal-recipe-sheet-word-bearers": [
-   "acd2cafd74a3",
+   "9ae7924c1a87",
    "513538f9bf3a",
    "0482a4f6b578"
   ],
   "word-bearers-white-dwarf-514-july-2025-p-8": [
-   "7b617e644fc4",
+   "c7f6c0a648ba",
    "68c08f219f7c",
    "d95e79157ce0"
   ],
   "word-bearers-white-dwarf-523-april-2026-p-55": [
-   "fe0cb3b084f5",
+   "3743b593e5d0",
    "e9fd8615eea5",
    "8d69fe24a213"
   ],
   "iron-warriors-white-dwarf-516-september-2025-pp-102-103": [
-   "5d3d126d8975",
+   "63b1138bd8d4",
    "ff0667f4ce2e",
    "6ea9664e122b"
   ],
   "iron-warriors-5th-grand-company-white-dwarf-523-april-2026-p-62": [
-   "b744495b4d3a",
+   "a75b8cbec9a4",
    "9ab4e607373f",
    "64564c541249"
   ],
   "iron-warriors-sons-of-medrengard-white-dwarf-439-february-2019-p-42": [
-   "dbec477136c6",
+   "e6a1c88644b7",
    "32b338cd3534",
    "9120cd71c475"
   ],
   "alpha-legion-display-eavy-metal-recipe-sheet-alpha-legion": [
-   "ef406df0adb6",
+   "352225bbf3cc",
    "4eceea8821f7",
    "b28e14fe0f70"
   ],
   "alpha-legion-metallic-armour-white-dwarf-516-september-2025-p-109": [
-   "21127fd52525",
+   "4f885c18bf76",
    "4724a009cf85",
    "7efdce8cbd6c"
   ],
   "alpha-legion-teal-armour-quick-white-dwarf-481-october-2022-p-147": [
-   "dc176a6d1a72",
+   "a418139446ba",
    "e2e63946f34b",
    "45260d5dc997"
   ],
   "night-lords-white-dwarf-523-april-2026-p-54": [
-   "edb0dc6b56a2",
+   "ab31b1209cb2",
    "ebe23b3db33c",
    "c0da87f78846"
   ],
   "red-corsairs-white-dwarf-408-december-2013-p-121": [
-   "fff57514ecc3",
+   "e60c80327d47",
    "a736a48801da",
    "24c33613ff85"
   ],
   "red-corsairs-knight-white-dwarf-524-may-2026-p-43": [
-   "9024a3ffc70d",
+   "08f42504f1b7",
    "d8399dd3b3d4",
    "cab18d59a0e0"
   ],
   "crimson-slaughter-white-dwarf-485-february-2023-p-8": [
-   "e09dbfa4ebd2",
+   "6712f72b1045",
    "3a89208be8f2",
    "fc7f8e78ddaa"
   ],
   "the-flawless-host-white-dwarf-480-september-2022-p-8": [
-   "a45b0b917d7b",
+   "5f6301ccf601",
    "3a3bbc19b428",
    "94af7af4e6ed"
   ],
   "brazen-beasts-white-dwarf-477-june-2022-pp-108-109": [
-   "37bd00817c3e",
+   "42425d7895d1",
    "6c48254a91a7",
    "4f49367066f4"
   ],
   "sons-of-horus-display-eavy-metal-recipe-sheet-sons-of-horus": [
-   "631070d8e08e",
+   "9958d564f442",
    "b4bb5c67c51a",
    "17359f8d009f"
   ],
   "sons-of-horus-white-dwarf-478-july-2022-p-117": [
-   "92cb80c33696",
+   "beaa55297d1f",
    "a7cea3827fa6",
    "f7fa9c891881"
   ],
   "the-fallen-codex-supplement-the-fallen-9th-edition-pp-17-18": [
-   "433e8fb21f60",
+   "ddb64051c125",
    "2824369895dd",
    "889fe2979c32"
   ],
   "the-fallen-contrast-codex-supplement-the-fallen-9th-edition-pp-19-20": [
-   "9015bdf6c633",
+   "6117efc025be",
    "89bfd8385fbe",
    "926afac22851"
   ],
   "traitor-guard-display-eavy-metal-recipe-sheet-renegade-guard": [
-   "2fd912f35dca",
+   "b2bbcf9059db",
    "f4129dac10eb",
    "51ff1add405e"
   ],
   "the-purge": [
-   "88e69a9c73c2",
+   "0a6959243853",
    "6e1342eae37f",
    "3f7e19eee94f"
   ],
   "the-scourged": [
-   "4873ce9e4a50",
+   "f461aba9cb5e",
    "8707b764f84c",
    "58716fce53ce"
   ],
   "world-eaters-battle-ready-codex-world-eaters-10th-edition-pp-57-58": [
-   "41996927ff74",
+   "8f010a2a6cac",
    "27a37bdc2b39",
    "625efd5514b6"
   ],
   "world-eaters-white-dwarf-477-june-2022-pp-106-107": [
-   "b4bbcb0b5a09",
+   "c5bff9bf6edb",
    "272d6fba16b3",
    "056b79ff506c"
   ],
   "world-eaters-airbrush-white-dwarf-513-june-2025-p-92": [
-   "e727e22b1740",
+   "aab7e1229508",
    "aa60d48fe6a4",
    "573a6975366b"
   ],
   "world-eaters-the-wrath-white-dwarf-477-june-2022-pp-108-109": [
-   "d22fd855fc83",
+   "5172c8441c66",
    "c47a0d1426c9",
    "382369f285e4"
   ],
   "world-eaters-great-crusade-white-dwarf-516-september-2025-p-108": [
-   "1117ca72bb9d",
+   "e00287995c1d",
    "e887e90fa368",
    "45812b744a5f"
   ],
   "jakhals-escaped-workers-white-dwarf-508-january-2025-p-124": [
-   "906062417060",
+   "304562206549",
    "5aaa66179b59",
    "794bc6318908"
   ],
   "death-guard-battle-ready-codex-death-guard-10th-edition-pp-63-64": [
-   "76ebd437d4f2",
+   "553648fbf609",
    "45485b1f0f4e",
    "8d0dbbeda576"
   ],
   "death-guard-display-eavy-metal-recipe-sheet-death-guard": [
-   "71afddf77b9f",
+   "aa14bfb2ad03",
    "59e3af6f2409",
    "8e9e33b7bf44"
   ],
   "death-guard-white-dwarf-419-june-2017-pp-144-146": [
-   "07a62600b379",
+   "c585f63b2efb",
    "1d2b97e73f03",
    "f659a47e1fb2"
   ],
   "the-harbingers-typhus-white-dwarf-423-october-2017-pp-122-123": [
-   "dc1b5ed898df",
+   "d9bf4ebb78d3",
    "a6eeb94bb77a",
    "320b93750ad2"
   ],
   "the-inexorable-pallid-hand-white-dwarf-465-june-2021-pp-24-25-and-27": [
-   "c52db102c33c",
+   "6405fba0e184",
    "82c7a39ecf2b",
    "da25666e9c68"
   ],
   "mortarions-chosen-sons-fecund-ones-white-dwarf-465-june-2021-pp-26-27": [
-   "d12e249afa69",
+   "69de56d64b3f",
    "0b73d977d429",
    "84751baef5f1"
   ],
   "the-poxmongers-weeping-legion-white-dwarf-512-may-2025-p-38": [
-   "463ea60cd1e1",
+   "7e48a2aee078",
    "f07c7753cd86",
    "35d1012b3cbf"
   ],
   "the-inexorable-pallid-hand-champion-white-dwarf-423-october-2017-pp-124-125": [
-   "083b11abd064",
+   "77571e8d41b1",
    "2fff9b164696",
    "dde0758fb6d4"
   ],
   "mortarions-anvil-putrid-choir": [
-   "eab56e57dfb8",
+   "250b1b91606a",
    "e317c58c851a",
    "ae96f12e9a96"
   ],
   "the-wretched-apostles-of-contagion": [
-   "d26b9217d2d6",
+   "098e05c01485",
    "6bd0cbd92ddf",
    "44733b08a14b"
   ],
   "poxwalkers-white-dwarf-419-june-2017-p-147": [
-   "9c4924c36f02",
+   "318f1d273b87",
    "6436f4a8d9a3",
    "b9cd143f8e3b"
   ],
   "poxwalkers-quick-white-dwarf-420-july-2017-p-119": [
-   "5ba0ee12a5f6",
+   "907ba7b996eb",
    "04f568f8cf5d",
    "33feca08081f"
   ],
   "thousand-sons-battle-ready-codex-thousand-sons-10th-edition-pp-59-60": [
-   "8f1f06e81ec6",
+   "c8de96fc3df4",
    "1650b9b9dad1",
    "933e3fb4d3f5"
   ],
   "thousand-sons-display-eavy-metal-recipe-sheet-thousand-sons": [
-   "0b6e6a57863e",
+   "d6ebac36faf6",
    "20afe9ea575b",
    "4ac67d46b4f9"
   ],
   "rubric-marines-white-dwarf-413-december-2016-pp-132-133": [
-   "08658c9e9f0a",
+   "15df25733931",
    "1790d4a1f3a5",
    "32b0c853c4ac"
   ],
   "prodigal-sons-white-dwarf-514-july-2025-p-62": [
-   "9b57d9111f08",
+   "8f5d23a93199",
    "c6031df1f950",
    "9d0bf910f3d7"
   ],
   "tzaangors-white-dwarf-weekly-120-14-may-2016-pp-20-21": [
-   "6887071ebd0a",
+   "bbd34b5baffb",
    "e52a6db261e8",
    "2217376d86a9"
   ],
   "cult-of-magic-tizcan-host": [
-   "d39706dc0906",
+   "a06263a34c52",
    "da9db68f1d97",
    "f7c8747a1494"
   ],
   "cult-of-time-sect-of-the-red-echo": [
-   "5ba8f39b7519",
+   "f269c7f6c34f",
    "c7272f6b3ffa",
    "54bf85e83b7f"
   ],
   "cult-of-mutation-hermetic-blades": [
-   "6a421186a9dd",
+   "93657457b6b9",
    "edfdf046efba",
    "ec8d91814ac8"
   ],
   "cult-of-change-prism-of-fate": [
-   "eeeb8d1fb5f1",
+   "de42b50b8658",
    "d8fb1c9a99d6",
    "3781cdace01b"
   ],
   "cult-of-manipulation-blades-of-magnus": [
-   "e3156a582a8c",
+   "9e22b14bcbc1",
    "137f12437fcb",
    "b789a7b7e955"
   ],
   "cult-of-duplicity-crimson-sons": [
-   "27a09a1b1a7d",
+   "67646f81959e",
    "c996982ba63b",
    "b75e504448fc"
   ],
   "cult-of-scheming-thralls-of-magnus": [
-   "b953c534c55a",
+   "bcb9666ed3b5",
    "ca1f2b847400",
    "4cb61aeb5866"
   ],
   "emperors-children-battle-ready-codex-emperors-children-10th-edition-pp-61-62": [
-   "ca0d351983cc",
+   "3b66943c53bd",
    "60b9a7a581cd",
    "c19360507540"
   ],
   "noise-marines-white-dwarf-511-april-2025-pp-40-41": [
-   "1239e194edac",
+   "de1a38071158",
    "070a4392afdb",
    "580564cabaee"
   ],
   "emperors-children-fulgrim-white-dwarf-511-april-2025-pp-38-39": [
-   "fc7619ae8332",
+   "92ada1da3c70",
    "147ca609ef82",
    "e3949c146651"
   ],
   "emperors-children-purple-white-dwarf-523-april-2026-p-56": [
-   "9d89b9867a49",
+   "362ef302c70a",
    "dea658816515",
    "11dc35a8e5d8"
   ],
   "khorne-skarbrand-and-bloodthirsters-white-dwarf-weekly-87-26-september-2015-pp-16-17": [
-   "572688056a73",
+   "9e70a773727e",
    "755111429784",
    "a5a72a3d16df"
   ],
   "khorne-flesh-hounds-white-dwarf-449-december-2019-p-67": [
-   "2f028a57b0a6",
+   "9cc445a8b556",
    "fee29e075b1b",
    "dd03414bcb02"
   ],
   "tzeentch-horrors-white-dwarf-weekly-121-21-may-2016-p-15": [
-   "9d0b4503136d",
+   "54c808205b8a",
    "fa1654488a25",
    "f16bcdf59240"
   ],
   "tzeentch-lord-of-change-white-dwarf-415-february-2017-pp-101-103": [
-   "5dbacd955d47",
+   "31efc1bca591",
    "890746550ad0",
    "be3d27973ca8"
   ],
   "tzeentch-horrors-display-eavy-metal-recipe-sheet-the-silver-tower": [
-   "e724845b798b",
+   "45bd18363948",
    "b22192e08f69",
    "9651b16ba81e"
   ],
   "nurgle-plaguebearers-white-dwarf-426-january-2018-pp-136-137": [
-   "a9447812b47a",
+   "490668c63fb3",
    "5affc018cbb7",
    "4fa29c4cf2fe"
   ],
   "nurgle-beast-of-nurgle-white-dwarf-426-january-2018-pp-138-140": [
-   "29086c9b849e",
+   "6e8f0969a164",
    "23d0d823cc45",
    "eee25d4b8764"
   ],
   "nurgle-great-unclean-one-display-eavy-metal-recipe-sheet-great-unclean-one": [
-   "28a8725e252a",
+   "0925f0911702",
    "08f0fed925bf",
    "4877d1c60f48"
   ],
   "slaanesh-daemonettes-dark-skin-white-dwarf-476-may-2022-p-112": [
-   "d316120a0187",
+   "3575c1d05769",
    "bf93d3e4fd68",
    "f3617a65b79e"
   ],
   "shadow-legion-belakor-white-dwarf-483-december-2022-p-58": [
-   "331a6861be62",
+   "bfa0922813ee",
    "9865d71cd665",
    "b235b150f1e8"
   ],
   "house-lucaris-battle-ready-codex-chaos-knights-10th-edition-pp-57-59": [
-   "ee6756254a62",
+   "f57c35e5173d",
    "9466d505b26c",
    "247c0033e666"
   ],
   "house-lucaris-display-eavy-metal-recipe-sheet-chaos-knight-house-lucaris": [
-   "19f8221e9faa",
+   "e41bbcec1ba5",
    "d47ca51a6071",
    "dcc5f1220915"
   ],
   "dreadblades-codex-chaos-knights-10th-edition-p-60": [
-   "fe73398676a5",
+   "b14bdf5b7b50",
    "782728fb8ccd",
    "b7ce2fef6c4b"
   ],
   "dreadblades-blue-and-bone-white-dwarf-523-april-2026-p-21": [
-   "d74193a8339b",
+   "b82ae3e35049",
    "b0b113dd286c",
    "093a198b0ad0"
   ],
   "house-malinax-cadet-branch-white-dwarf-512-may-2025-p-32": [
-   "965faff81168",
+   "0fd53984f0df",
    "5a695ceff02b",
    "773c951292c8"
   ],
   "house-khomentis": [
-   "9917a5ff0d2d",
+   "7f2fc9b7512f",
    "d779edbc521d",
    "4d78df820b69"
   ],
   "house-herpetrax": [
-   "087d90ca3243",
+   "568b9e8fa53f",
    "ac07965889be",
    "0eebf64f0b0a"
   ],
   "house-khymere": [
-   "55e4caf3cbbe",
+   "b77f4c825a44",
    "3ec7c631c7d6",
    "a414f420ab2f"
   ],
   "house-korvax": [
-   "6efcf352a653",
+   "3e59fe5237e9",
    "021631357d1f",
    "6581cb5eff29"
   ],
   "house-vextrix": [
-   "7ee3c7f49d49",
+   "520297394d21",
    "4ebd331529b7",
    "76b6dc3f3efc"
   ],
   "house-makabius-white-dwarf-weekly-114-2-april-2016-p-19": [
-   "d0538f1385a6",
+   "736c990ca049",
    "52b89945c020",
    "dceea3a44261"
   ],
   "house-makabius-white-dwarf-429-april-2018-pp-85-87": [
-   "a4b42fd92eff",
+   "bca1e2e6d8b0",
    "ec02f095fe7e",
    "0708e6e92bb6"
   ],
   "ulthwe-display-eavy-metal-recipe-sheet-ulthwe-darren-latham": [
-   "6d3c4047b391",
+   "c9263d15e88a",
    "b46f744887be",
    "b1c0831b2d65"
   ],
   "ulthwe-black-guardians-white-dwarf-424-november-2017-p-124": [
-   "d1ff71c18f46",
+   "895ef34652a5",
    "3ef2310681dd",
    "d3a997aa81af"
   ],
   "ulthwe-wraithknight-white-dwarf-402-june-2013-p-120": [
-   "d6c9d912be0e",
+   "0da6ba5c136a",
    "7bbf1d14319a",
    "50a871c1202b"
   ],
   "biel-tan-guardians-white-dwarf-462-march-2021-p-68": [
-   "5ee587689f89",
+   "009b7f9d7c0c",
    "b6d86fc19cfb",
    "60b4f2333eb7"
   ],
   "biel-tan-wraithguard-how-to-paint-citadel-miniatures-eldar-p-31": [
-   "8c9ae2643165",
+   "43e509e8ae5c",
    "f5791595239a",
    "a4e8918cfff9"
   ],
   "iyanden-storm-guardians-how-to-paint-citadel-miniatures-eldar-pp-34-60": [
-   "2bbdf93afbe0",
+   "e083cf7635ad",
    "d27b424ac2e0",
    "4e0a0bd83364"
   ],
   "iyanden-wraithblades-how-to-paint-citadel-miniatures-eldar-pp-3-28": [
-   "babf9444920d",
+   "bb4875bb19d6",
    "19cf46d2c036",
    "fe2ee4397dbf"
   ],
   "iyanden-farseer-white-dwarf-488-may-2023-p-7": [
-   "f32f14adca9b",
+   "c8f4fe20b1e3",
    "86f4f0fb2ac1",
    "0f00ef1b90a0"
   ],
   "saim-hann-battle-ready-codex-aeldari-10th-edition-pp-96-97": [
-   "48f79d4e8b30",
+   "615cb4f2de84",
    "b8fdf6d9eb47",
    "3e7487c7e0dd"
   ],
   "saim-hann-windriders-white-dwarf-424-november-2017-pp-125-127": [
-   "dbad5cbedbf6",
+   "bfee636697dc",
    "05fcb2584d71",
    "241f59bca959"
   ],
   "saim-hann-display-eavy-metal-recipe-sheet-saim-hann-spirit-seer": [
-   "e15ef6177b3b",
+   "3569e5e36a32",
    "0d0dc3d7465b",
    "618cc37136e1"
   ],
   "alaitoc-guardians-how-to-paint-citadel-miniatures-eldar-p-63": [
-   "5d58b77a4c22",
+   "db17720001e6",
    "8aea07977a35",
    "f08d3bad1f2a"
   ],
   "alaitoc-hemlock-wraithfighter-how-to-paint-citadel-miniatures-eldar-p-151": [
-   "117913a1b7e3",
+   "32b7aea7a17e",
    "92e31b373ebc",
    "164db78b1449"
   ],
   "altansar-white-dwarf-473-february-2022-pp-110-113": [
-   "560442ef68eb",
+   "c4b423a039a5",
    "c97d3ad991d6",
    "3e7758ab9d85"
   ],
   "altansar-guardians-how-to-paint-citadel-miniatures-eldar-p-64": [
-   "0d450f0aa459",
+   "bd53d9ea9e24",
    "384fe130717b",
    "0f80fd9b08a7"
   ],
   "il-kaithe-guardians-how-to-paint-citadel-miniatures-eldar-p-66": [
-   "c078b5c82ba8",
+   "d113a4fd5a5a",
    "a7ab802c2adb",
    "4901f97066f9"
   ],
   "lugganath-white-dwarf-522-march-2026-p-55": [
-   "de93caecb4fe",
+   "86ec419c3b20",
    "7aa88a2ad6fe",
    "2147f9d2c471"
   ],
   "lugganath-guardians-how-to-paint-citadel-miniatures-eldar-p-68": [
-   "f01bccdd6576",
+   "d3368406737c",
    "ed85afc36589",
    "82d15cddfac4"
   ],
   "mymeara-white-dwarf-408-december-2013-p-123": [
-   "445be789238f",
+   "fd4e30ca0742",
    "986d8f7b330e",
    "f06b94fddc0e"
   ],
   "yme-loc-guardians-how-to-paint-citadel-miniatures-eldar-p-69": [
-   "e28ee26f749d",
+   "69729c06c2eb",
    "44de8ffc75b3",
    "e8ed52cd9d72"
   ],
   "yme-loc-hemlock-wraithfighter-how-to-paint-citadel-miniatures-eldar-p-152": [
-   "0ad2cd5b71eb",
+   "ef8d1ece2095",
    "8dcdebe0108e",
    "88c68b980ebd"
   ],
   "iybraesil-windriders-white-dwarf-420-july-2017-p-43": [
-   "539d7334b06b",
+   "0c41702bc1d7",
    "611c4e3157f5",
    "0fa925085cd8"
   ],
   "iybraesil-guardians-how-to-paint-citadel-miniatures-eldar-p-67": [
-   "a0a58c117553",
+   "85bfc8624d44",
    "e9d5f02cbab8",
    "c8bfaa05e088"
   ],
   "craftworld-telennar-orange-and-black-white-dwarf-498-march-2024-p-16": [
-   "0a22550fe408",
+   "cf336e3cba9d",
    "f508e4092930",
    "2a75b6251d15"
   ],
   "ynnari-white-dwarf-442-may-2019-pp-56-57": [
-   "54fe34bf4a63",
+   "d56b57843708",
    "152d276f75d4",
    "f42525ef9c8a"
   ],
   "the-yncarne-white-dwarf-442-may-2019-pp-58-59": [
-   "8ee1b9385e70",
+   "0e7c45e4bf71",
    "cb40933dd064",
    "de1d123c39fe"
   ],
   "corsairs-eldritch-raiders-white-dwarf-522-march-2026-pp-26-27": [
-   "0f79b89fb736",
+   "5ff90c3f1e3a",
    "b21f826000fb",
    "0ae6d7cbb9c3"
   ],
   "corsairs-void-dragons-white-dwarf-522-march-2026-pp-28-29": [
-   "e1b25efc82be",
+   "33bc193eb76c",
    "f0900a5b0b28",
    "58a5a450afbf"
   ],
   "corsairs-sunblitz-brotherhood-white-dwarf-522-march-2026-p-55": [
-   "d0b9363c5730",
+   "ec664fb0d4ef",
    "864a3595da29",
    "9f759a2cafeb"
   ],
   "avatar-of-khaine-flames-and-lava-eavy-metal-recipe-sheet-avatar-flames-lava": [
-   "3ecd6a23e8be",
+   "fbcb31e38850",
    "221cee22e084",
    "6210e7a180a8"
   ],
   "dark-reapers-white-dwarf-483-december-2022-pp-88-89": [
-   "4bd39a4aeee0",
+   "2938032c1602",
    "ac11997f73cb",
    "fe943aa4dbcf"
   ],
   "maugan-ra-white-dwarf-483-december-2022-pp-88-89": [
-   "b0cb4184a49c",
+   "140860ad9b3a",
    "3e81bf181537",
    "79f14afd807c"
   ],
   "dire-avengers-of-the-sun-blade-white-dwarf-424-november-2017-pp-128-129": [
-   "d2017f309af7",
+   "6cafac9fcbfa",
    "02efd6e85076",
    "98725e4fb142"
   ],
   "dire-avengers-battle-ready-codex-aeldari-10th-edition-pp-96-97": [
-   "4f2b28c11c4f",
+   "a4ccf4d589c2",
    "80792b048f53",
    "e8b8a99aff69"
   ],
   "dire-avengers-black-helmets-how-to-paint-citadel-miniatures-eldar-pp-87-94": [
-   "1fe320d0b9ff",
+   "a2f24a08b4eb",
    "5e12a52454b0",
    "43ef7b04b98e"
   ],
   "fire-dragons-how-to-paint-citadel-miniatures-eldar-pp-96-106": [
-   "ee6b066653a3",
+   "dd956cc41237",
    "986b5177c86d",
    "ec751e81e969"
   ],
   "fire-dragons-yellow-helmets-how-to-paint-citadel-miniatures-eldar-pp-105-106": [
-   "47870c00c271",
+   "13da5b1841e6",
    "bb86f5ae1d5e",
    "79fbedf376dd"
   ],
   "howling-banshees-display-eavy-metal-recipe-sheets-howling-banshees-two-sheets": [
-   "52ed40e3c5c0",
+   "18ce6786f77d",
    "60c66479abc3",
    "56238302eba8"
   ],
   "warp-spiders-battle-ready-codex-aeldari-10th-edition-pp-96-97": [
-   "b54a507c4cd6",
+   "0cbad56a6e9f",
    "86b0eaaa39bc",
    "907515ec01a7"
   ],
   "rangers-and-shroud-runners-display-eavy-metal-recipe-sheets-camo-cloaks-and-eldar-ranger": [
-   "c56c27134510",
+   "3887b9215777",
    "e1038a92a529",
    "1527ef0c5c24"
   ],
   "shining-spears": [
-   "6c1862d9b329",
+   "dc1ef6dd503b",
    "0107d2ffd3b1",
    "9ce330385ffd"
   ],
   "striking-scorpions": [
-   "c8d224da9273",
+   "d889eb0362e2",
    "ef8fde6d58c8",
    "e94b1315eab3"
   ],
   "swooping-hawks": [
-   "d43d88cb7ccb",
+   "abf48fb55ee8",
    "82505168e188",
    "a57e1626c477"
   ],
   "harlequins-display-eavy-metal-recipe-sheet-harlequins": [
-   "3cafc4b65fd0",
+   "a62527fce483",
    "13e585a4c47c",
    "f3e2c51e3740"
   ],
   "harlequins-in-purple-and-blue-display-eavy-metal-recipe-sheet-harlequins": [
-   "3f6785db9d5e",
+   "229960c3effc",
    "a2a00b3a1e68",
    "119ca5d61847"
   ],
   "the-midnight-sorrow-warriors-of-the-laughing-god-harlequins-painting-guide-pp-87-89": [
-   "d1992cc5b443",
+   "928682ab3ebf",
    "0a1c4e8f775b",
    "e142eff65790"
   ],
   "midnight-sorrow-starweaver-warriors-of-the-laughing-god-harlequins-painting-guide-pp-84-85": [
-   "9c3cda7747ec",
+   "0b2eb174a209",
    "cb2e2466ca47",
    "d95d03503744"
   ],
   "midnight-sorrow-death-jester-white-dwarf-weekly-56-21-february-2015-pp-59-64": [
-   "10bdcedad90a",
+   "26b15fefac0f",
    "14fef0d115f7",
    "4240f5e65cdd"
   ],
   "the-veiled-path-warriors-of-the-laughing-god-harlequins-painting-guide-pp-157-164": [
-   "8ec9b2f4e779",
+   "7147ade32bf5",
    "a89d8ee5bd2c",
    "71621a4d1301"
   ],
   "veiled-path-starweaver-warhammer-visions-14-pp-198-199": [
-   "219c4da3f9de",
+   "5f8fbc2f37e7",
    "a76dffb25042",
    "de87537cf25a"
   ],
   "the-frozen-stars-warriors-of-the-laughing-god-harlequins-painting-guide-pp-109-112": [
-   "3dee54cd2cc8",
+   "fa492117e0c5",
    "a5179da04865",
    "3383a870c8c7"
   ],
   "frozen-stars-starweaver-warriors-of-the-laughing-god-harlequins-painting-guide-pp-126-127": [
-   "278894f06f0f",
+   "760d7099139e",
    "f107422c9ddb",
    "a6b54a4938c7"
   ],
   "the-soaring-spite-white-dwarf-421-august-2017-p-124": [
-   "fb0d37518e7e",
+   "80c36ea17abc",
    "91ed46e3eb74",
    "353a49faacf3"
   ],
   "the-dreaming-shadow-warriors-of-the-laughing-god-harlequins-painting-guide-pp-95-97": [
-   "69e6868ef6c4",
+   "c8464a16462b",
    "0f2895b17c39",
    "03d7a95ef6b2"
   ],
   "dreaming-shadow-starweaver-warhammer-visions-14-pp-202-203": [
-   "6602c28408e5",
+   "930a8433d0be",
    "5f9b601eb4a8",
    "87e1ba8b903a"
   ],
   "the-silent-shroud-white-dwarf-474-march-2022-pp-58-60": [
-   "d73d0f98e99b",
+   "9a38e243b3a5",
    "3ff6f8190f21",
    "8b3f83511e30"
   ],
   "haemonculus-warhammer-visions-9-pp-212-213": [
-   "5b8718a1ab79",
+   "28413baa9e78",
    "5eca32bdfd24",
    "0c861ac2c816"
   ],
   "succubus-warhammer-visions-9-pp-214-215": [
-   "4b3ec9e683c2",
+   "318e6b1bb336",
    "1c196e88df1a",
    "b5402e030eed"
   ],
   "kabal-of-the-lords-of-iron-thorn-raiders-of-commorragh-dark-eldar-painting-guide-pp-113-115": [
-   "c299f0befda1",
+   "c57361943064",
    "3571b9d7d58c",
    "40e89dcc2afb"
   ],
   "kabal-of-the-black-heart": [
-   "aa17e3526404",
+   "461657bbfbc2",
    "6f5ba512988f",
    "dca5bd57c35b"
   ],
   "kabal-of-the-poisoned-tongue-warhammer-visions-9-pp-220-221": [
-   "fe8adcb93ae4",
+   "ede0144623d4",
    "f9620b449a2c",
    "b17eacf010d2"
   ],
   "archon-of-the-poisoned-tongue-white-dwarf-weekly-36-4-october-2014-pp-53-58": [
-   "08734653fa20",
+   "9a13d9bafaa1",
    "8f5b20537ab9",
    "fda0e0a6da26"
   ],
   "kabal-of-the-flayed-skull-raiders-of-commorragh-dark-eldar-painting-guide-pp-75-77": [
-   "deca7d32d862",
+   "963c91235038",
    "418840680f78",
    "0c63e783bdf0"
   ],
   "flayed-skull-raider-raiders-of-commorragh-dark-eldar-painting-guide-p-83": [
-   "80e544171a74",
+   "36e8a6a6489c",
    "01c6e6472ed7",
    "e701dbfbdfde"
   ],
   "kabal-of-the-obsidian-rose": [
-   "2a5a6fdf971d",
+   "b53f6ab46d12",
    "2ac91ca1d399",
    "7623091ab9aa"
   ],
   "kabal-of-the-dying-sun": [
-   "2a14be0518a5",
+   "542cefff7357",
    "15783655e994",
    "fa6e3b457352"
   ],
   "kabal-of-the-last-hatred": [
-   "dac0dd7b4c2e",
+   "6a11d9b86888",
    "4c73d8119bb5",
    "20054f9593ce"
   ],
   "cult-of-strife-raiders-of-commorragh-dark-eldar-painting-guide-pp-85-89": [
-   "ce5a1fa8ba9b",
+   "ec552ffa99cb",
    "3a02f671f0cd",
    "ec30f2200356"
   ],
   "cult-of-the-cursed-blade": [
-   "57f4057032d1",
+   "79b1ae6060b5",
    "e47560288ab7",
    "d392401a7abf"
   ],
   "cult-of-the-red-grief": [
-   "eb3da2e4fad1",
+   "5196d9abfac9",
    "52a0edf5effc",
    "b5431d2e52b8"
   ],
   "the-prophets-of-flesh-battle-ready-codex-drukhari-10th-edition-pp-79-80": [
-   "8ac491be1286",
+   "96dc0a6f31b9",
    "1d8a5bbc66ba",
    "174ad56ba8ee"
   ],
   "prophets-of-flesh-wracks-raiders-of-commorragh-dark-eldar-painting-guide-pp-95-97": [
-   "cd4c6a03db00",
+   "b66fb5bdd6ba",
    "f15d37f3f42e",
    "c00c86a59a66"
   ],
   "prophets-of-flesh-raider-raiders-of-commorragh-dark-eldar-painting-guide-pp-103-106": [
-   "f9d18469e537",
+   "0032cf511473",
    "82f9af9390aa",
    "e7b000d2e9c4"
   ],
   "the-dark-creed": [
-   "f8698d6807e0",
+   "b4c244705f66",
    "a5528467f4e8",
    "c8c30a025ada"
   ],
   "the-coven-of-twelve": [
-   "b0c1f0ccccd3",
+   "6bddfe3c7d72",
    "baee1c60d1ad",
    "1600f1a0473e"
   ],
   "mandrakes-raiders-of-commorragh-dark-eldar-painting-guide-pp-81-82": [
-   "468a97f80122",
+   "0adba2db1fde",
    "5d8c98d64516",
    "fc7a76829e2e"
   ],
   "goffs-white-dwarf-454-may-2020-pp-30-31": [
-   "f2386afa8ea9",
+   "3fe12febffc8",
    "c3956f7152a3",
    "78bb1164d0aa"
   ],
   "goffs-contrast-white-dwarf-454-may-2020-pp-32-33": [
-   "556fa1f36f37",
+   "5e3406dcb38f",
    "8c77a50d1323",
    "57fb5ca0c705"
   ],
   "goffs-rusty-desert-bases-white-dwarf-505-october-2024-p-73": [
-   "eb75bd0c3a73",
+   "f280facc19c1",
    "7b0bba49a4a5",
    "c2c768350034"
   ],
   "bad-moons-boyz-how-to-paint-citadel-miniatures-orks-2014-pp-8-41": [
-   "746dd665af79",
+   "8ad718bb1bf4",
    "15ec740703a4",
    "f4dad3d9a17c"
   ],
   "bad-moons-nobz-how-to-paint-citadel-miniatures-orks-2014-pp-46-88": [
-   "4aae2254c4b8",
+   "b381a9abca62",
    "d66bf38d3a94",
    "4636d937195f"
   ],
   "bad-moons-white-dwarf-436-november-2018-pp-128-129": [
-   "4f14ae5753d7",
+   "e16d59958bdf",
    "e6b36810a152",
    "60f241433073"
   ],
   "freebooterz-kaptin-badrukk-how-to-paint-citadel-miniatures-orks-2014-pp-379-445": [
-   "c8b001472f03",
+   "02d78ff99b4d",
    "4e3fb62d49cc",
    "93ad0fc6754c"
   ],
   "flash-gitz-how-to-paint-citadel-miniatures-orks-2014-pp-451-518": [
-   "7abce09b7f26",
+   "718bc00ffeb8",
    "b497c38166d2",
    "70167ffcf471"
   ],
   "gretchin-how-to-paint-citadel-miniatures-orks-2014-pp-690-717": [
-   "bf9f38dcef44",
+   "94976b4d5e04",
    "970e50ede0c9",
    "b7b2890ee9ec"
   ],
   "goff-gretchin-white-dwarf-462-march-2021-p-27": [
-   "44235241545e",
+   "f6dc801feaaf",
    "ca78109ce140",
    "4e63ae2b4416"
   ],
   "evil-sunz-how-to-paint-citadel-miniatures-evil-sunz-orks-2012-pp-7-36": [
-   "ce97516359a0",
+   "3019dfb557a5",
    "87b6965751e1",
    "674385a5a603"
   ],
   "evil-sunz-wazdakka-gutsmek-white-dwarf-524-may-2026-pp-94-95": [
-   "a448fa2bf0a4",
+   "b97d4436581c",
    "31e4e38fc073",
    "2dc70656ea6e"
   ],
   "evil-sunz-boomdakka-snazzwagon-white-dwarf-524-may-2026-pp-96-99": [
-   "aefcf2453999",
+   "07e1e2b94156",
    "10e089ecf327",
    "8414067202e5"
   ],
   "deathskulls-white-dwarf-436-november-2018-pp-129-131": [
-   "006ed15f27f7",
+   "6bf9df4cbabf",
    "d4f94a38e66b",
    "0fdfe49ff4ab"
   ],
   "deathskulls-big-mek-white-dwarf-483-december-2022-p-65": [
-   "3f02807c96f4",
+   "1479fbe023a6",
    "9c86eb30f536",
    "77dc363e2cde"
   ],
   "snakebites-battle-ready-codex-orks-10th-edition-pp-71-72": [
-   "fa7c087bb167",
+   "ce99e6baf558",
    "9909ad75fcb7",
    "4b71eb89f4b3"
   ],
   "snakebites-white-dwarf-436-november-2018-pp-129-130": [
-   "98b2f5922229",
+   "26cdc7bd714b",
    "fe8769f840f6",
    "f08b4828f555"
   ],
   "blood-axes-white-dwarf-436-november-2018-pp-129-130": [
-   "ef7cc5eba5f6",
+   "ad0764d70ec6",
    "d92bfbcc34af",
    "cc5de9c49edc"
   ],
   "red-skull-kommandos-white-dwarf-480-september-2022-p-66": [
-   "0f4ba9d56164",
+   "eb82c3fa793e",
    "82d0f3eec4ed",
    "a473b0660713"
   ],
   "kommandos-da-sneaky-ladz-white-dwarf-479-august-2022-p-62": [
-   "65a3fe02994d",
+   "bb49edf56562",
    "8fff9c8de909",
    "1285352145e9"
   ],
   "beast-snaggas-display-eavy-metal-recipe-sheet-orks-beast-snagga": [
-   "8176f057756f",
+   "ec7a9e14fbe8",
    "1cd5aa3859b1",
    "bf7449957170"
   ],
   "beast-snaggas-rukkskars-huntas-white-dwarf-506-november-2024-p-14": [
-   "8bee1c92f415",
+   "383f18522284",
    "fb6d28036446",
    "21080b8b695d"
   ],
   "squighogs-display-white-dwarf-478-july-2022-p-8": [
-   "a800c325373e",
+   "54a2ca15f602",
    "cdfd0c063b91",
    "cbaef9afaf0a"
   ],
   "orks-any-clan-codex-orks-11th-edition-pp-116-117": [
-   "1ee0feb40673",
+   "036a97f7d367",
    "2c0f8f02345f",
    "bea69eabb880"
   ],
   "tau-sept-display-eavy-metal-recipe-sheet-tau": [
-   "4c26c7ed449f",
+   "c90cc97cff41",
    "ed4a63422d09",
    "0325ddbaf31e"
   ],
   "tau-sept-how-to-paint-citadel-miniatures-tau-empire-2015-pp-44-52": [
-   "eecf155ba84b",
+   "e0b360be8e04",
    "6e185001c990",
    "d5e79dc45e92"
   ],
   "tau-sept-battlesuits-white-dwarf-weekly-92-31-october-2015-pp-22-23": [
-   "b0538360ed92",
+   "861135b66c97",
    "836cd310d4cc",
    "491b4a133509"
   ],
   "viorla-sept-battle-ready-codex-tau-empire-10th-edition-pp-67-68": [
-   "aa550d10ee27",
+   "60668e84acb3",
    "7628e50c012c",
    "806f9df7dd2b"
   ],
   "viorla-sept-display-eavy-metal-recipe-sheet-viorla-sept": [
-   "60efd43f7134",
+   "9e52d4b16256",
    "d39325d7cb64",
    "b62c22bdf85b"
   ],
   "viorla-sept-how-to-paint-citadel-miniatures-tau-empire-2015-pp-68-79": [
-   "90722a702225",
+   "20121593805e",
    "600cd3240341",
    "d5755c7355f8"
   ],
   "sacea-sept-white-dwarf-491-august-2023-p-107": [
-   "ced19ad6db31",
+   "7df82bbb2e48",
    "9a0cabc2a885",
    "9204748a6ac4"
   ],
   "sacea-sept-fire-warriors-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-54": [
-   "309e620d4b4e",
+   "1ecddacf6e62",
    "f126dd42ba77",
    "e01391a085e8"
   ],
   "sacea-sept-pathfinders-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-109": [
-   "66df66e1a92a",
+   "8623389d4702",
    "3b1475647dd1",
    "c527680039cd"
   ],
   "farsight-enclaves-battlesuits-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-pp-82-96": [
-   "86e1d696be8b",
+   "c8f18412843e",
    "7c65730614ad",
    "fc10e45fbfef"
   ],
   "farsight-enclaves-commander-farsight-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-pp-59-74": [
-   "e838a783c93c",
+   "4e57264bbe61",
    "5bf140727129",
    "4807f4e7d91d"
   ],
   "farsight-enclaves-pathfinders-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-pp-99-107": [
-   "4620a18bd92c",
+   "7526be811603",
    "5404859e48f6",
    "f54e5d9563f5"
   ],
   "borkan-sept-urban-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-55": [
-   "06c60b758ec6",
+   "aca2231fa4f6",
    "72f6778e4436",
    "615f89ad4fd1"
   ],
   "borkan-sept-snow-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-56": [
-   "951785dc5f3e",
+   "c5ec05bb6090",
    "c5f929419a48",
    "f010c3818f15"
   ],
   "borkan-sept-pathfinders-jungle-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-110": [
-   "19094ee24470",
+   "8ba3e9917ade",
    "205e5e6e74cd",
    "be92a0db06d1"
   ],
   "dyanoi-sept-fire-warriors-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-51": [
-   "b01c2713e8f5",
+   "d5c5a29e7170",
    "9aa69df425c8",
    "2051b537f2fe"
   ],
   "dyanoi-sept-pathfinders-purple-white-dwarf-479-august-2022-p-70": [
-   "2d8657fef196",
+   "1cf2e0170fa6",
    "9ca2c801b032",
    "d5072b241410"
   ],
   "falshia-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-50": [
-   "b943e65e1e22",
+   "4b660a56a9c5",
    "14cb56478b5f",
    "a451b547f074"
   ],
   "kelshan-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-53": [
-   "6193ba5ade00",
+   "d411f1143da9",
    "a65c4a65aa23",
    "b4b5748881b2"
   ],
   "vashya-sept-pathfinders-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-112": [
-   "af7ecb9e0da7",
+   "874cc4acc62c",
    "fbba812c29f8",
    "ed1209a33299"
   ],
   "autaal-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-52": [
-   "42841bf03f7c",
+   "01cf17486c83",
    "704a0ec21a8c",
    "3b31f2cad94d"
   ],
   "ndras-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-57": [
-   "477fc05388da",
+   "ed8bea3041dd",
    "8e0059017cab",
    "1da4e626d5f4"
   ],
   "tolku-sept-pathfinders-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-111": [
-   "8b9c2d8d94aa",
+   "065a24f86309",
    "40757e737ea0",
    "a129669cc2fb"
   ],
   "ndras-sept-stealth-battlesuits-white-dwarf-400-april-2013-p-133": [
-   "f04ea459ea20",
+   "efb0b660993c",
    "57d46230698b",
    "1efefff09027"
   ],
   "sacea-sept-stealth-battlesuits-white-dwarf-400-april-2013-p-133": [
-   "6ae8d789413f",
+   "7686a3f1ff01",
    "7e85d4d3d12c",
    "31b37ba67323"
   ],
   "taun-sept": [
-   "3313c21fc992",
+   "32dcb88e3da4",
    "2e9d55a06bf3",
    "a1c52db5e338"
   ],
   "tashvar-sept": [
-   "1d2507acf18f",
+   "f80597198d23",
    "41d37c5fcc11",
    "285cb1347940"
   ],
   "dyanoi-sept": [
-   "7e25bb0cca3e",
+   "96a21b453ca9",
    "15ee481a6d28",
    "1edd9c52b65a"
   ],
   "vashya-sept": [
-   "36d98e06c69e",
+   "e9416db1bbe3",
    "b9f47b0a9ed9",
    "f6253ba438ec"
   ],
   "kroot-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-pp-124-145": [
-   "512e824b630f",
+   "9b6acce9194a",
    "571ee585df91",
    "2867d1ca89e7"
   ],
   "kroot-farstalker-kinband-display-eavy-metal-recipe-sheet-kroot": [
-   "1e9c423519ff",
+   "05108fad52ca",
    "ec9cb9082e05",
    "b15517727aac"
   ],
   "kroot-viorla-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-147": [
-   "9d55c48f9ce9",
+   "5eb912943fa2",
    "ade7e33b6d05",
    "d14fed30028e"
   ],
   "kroot-tolku-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-148": [
-   "2843f5aef67c",
+   "0a21269e0771",
    "a8a5dd7f350e",
    "5f2e3a4bf1b1"
   ],
   "kroot-elsyeir-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-149": [
-   "d3af243b7f8e",
+   "564e9b28066d",
    "57562011f880",
    "2d9e6ed5a2f3"
   ],
   "vespid-firewing-strain-white-dwarf-507-december-2024-pp-90-91": [
-   "b08b60c143d6",
+   "c4cfaf180d36",
    "958f0c1af34e",
    "247f16dd6ff0"
   ],
   "vespid-ndras-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-157": [
-   "d99e1ff570a0",
+   "51278decda7d",
    "9e641ee32509",
    "98285f22fab6"
   ],
   "vespid-viorla-sept-how-to-paint-citadel-miniatures-tau-empire-ipad-edition-p-158": [
-   "2ef49b9eda89",
+   "f6ba87944d9d",
    "c15712dac40b",
    "c5521ed23c83"
   ],
   "greater-thurian-league-battle-ready-codex-leagues-of-votann-10th-edition-pp-91-92": [
-   "a6315b132dc8",
+   "8b725078b0dc",
    "86355ac4272c",
    "fc5e55ec02b4"
   ],
   "greater-thurian-league-display-eavy-metal-recipe-sheet-greater-thurian-league": [
-   "b3454d614288",
+   "f138d20728b3",
    "381a3fabde28",
    "17e4b980a2a8"
   ],
   "greater-thurian-league-white-dwarf-482-november-2022-pp-65-67": [
-   "87451d5b4b4f",
+   "c8936bc71913",
    "afb994195ef4",
    "0dddd68e8e37"
   ],
   "trans-hyperian-alliance-white-dwarf-503-august-2024-p-101": [
-   "e00bcfe2fbed",
+   "86af2f736bd4",
    "c0f413b797c0",
    "5567d54e5e6b"
   ],
   "ymyr-conglomerate-white-dwarf-500-may-2024-p-9": [
-   "f1a24825a110",
+   "012c1af20cd1",
    "24e2ec2f40ad",
    "6da173486dea"
   ],
   "kronus-hegemony": [
-   "0ee55be00cef",
+   "189f1706b6f7",
    "250414118a65",
    "04a8667e3f28"
   ],
   "urani-surtr-regulates": [
-   "f79990362382",
+   "967cfb445782",
    "580487ff8de5",
    "3cd5724b8cca"
   ],
   "szarekhan-dynasty-display-eavy-metal-recipe-sheet-szarekhan-dynasty": [
-   "238493c8833c",
+   "2ebf7942cdcc",
    "2c04218111c1",
    "6f691936147b"
   ],
   "szarekhan-dynasty-battle-ready-codex-necrons-10th-edition-pp-65-66": [
-   "d848aa55187b",
+   "b0789e97ab69",
    "808768ad30b0",
    "9ffae15a0143"
   ],
   "sautekh-dynasty-white-dwarf-weekly-52-january-2015-pp-48-52": [
-   "8fb4db4153ad",
+   "eff50d25033c",
    "f695eae1ad13",
    "eef863259ab3"
   ],
   "mephrit-dynasty-white-dwarf-weekly-46-december-2014-pp-40-43": [
-   "73bf89572e1c",
+   "e69848946623",
    "7286fe470bcd",
    "4568afc59bfe"
   ],
   "novokh-dynasty-white-dwarf-weekly-52-january-2015-pp-48-54": [
-   "9dec4be1d956",
+   "79d00e01158e",
    "b3847ab8be41",
    "0d707fdb2039"
   ],
   "novokh-dynasty-white-dwarf-471-december-2021-p-9": [
-   "e1bfa932c080",
+   "c1ce9fca94e8",
    "15e695e2453a",
    "6cfa34442c11"
   ],
   "nihilakh-dynasty-how-to-paint-citadel-miniatures-necrons-pp-7-27": [
-   "41f699ddfe68",
+   "b1cb2ca32e26",
    "6fc239fbd8ba",
    "608fbe68e742"
   ],
   "nihilakh-dynasty-copper-white-dwarf-499-april-2024-p-114": [
-   "dbbe67ba6ac5",
+   "c8acae47743d",
    "f146724c20b9",
    "dc5098f18786"
   ],
   "thokt-dynasty-white-dwarf-460-january-2021-p-63-462-march-2021-p-23-and-464-may-2021-p-22": [
-   "e5f56ee0d362",
+   "f4523213aa23",
    "314f84fb36fd",
    "18d3ec69b2d5"
   ],
   "nephrekh-dynasty": [
-   "8d066ee45918",
+   "37ce942e28f5",
    "2a684f97eed0",
    "74c63d2b76bb"
   ],
   "nekthyst-dynasty": [
-   "aad18ebcbcce",
+   "9d276382ae02",
    "503ddaa7b686",
    "e423dbca8600"
   ],
   "ogdobekh-dynasty": [
-   "d4983ab7470b",
+   "72924432563b",
    "c7e0fe824fb8",
    "a9a25b89d453"
   ],
   "charnovokh-dynasty": [
-   "6cf329b914f1",
+   "5ce44c0f360d",
    "1665758c57e2",
    "9eb42e694e34"
   ],
   "necron-vehicles-and-ctan-white-dwarf-403-july-2013-pp-126-127": [
-   "fee48893d938",
+   "8f98c76ad843",
    "3e0f3c38f987",
    "21a2524c36f4"
   ],
   "hive-fleet-behemoth-display-eavy-metal-recipe-sheet-hive-fleet-behemoth": [
-   "3ffd1b4cf5cc",
+   "8f3bb8ebbc45",
    "252e5fde79c7",
    "46c13e24489f"
   ],
   "hive-fleet-behemoth-white-dwarf-409-january-2014-pp-118-119": [
-   "51d1c34f1ee4",
+   "72b7de157d7b",
    "8882334c95f1",
    "25382f77c686"
   ],
   "court-of-the-nephilim-king-behemoth-splinter-how-to-paint-citadel-miniatures-tyranids-invasion-swarms-pp-78-91": [
-   "21f8a004e1af",
+   "d64e4169402e",
    "15ae154c953b",
    "8a715a5d46e3"
   ],
   "hive-fleet-kraken-display-eavy-metal-recipe-sheet-hive-fleet-kraken": [
-   "7f127250c9ae",
+   "c24a10758017",
    "62f35995d98e",
    "7078c4dad4c6"
   ],
   "hive-fleet-kraken-white-dwarf-409-january-2014-pp-119-121": [
-   "1acb244cf014",
+   "30b70c320f50",
    "17483b189d56",
    "413abe0506a2"
   ],
   "hive-fleet-magalodon-kraken-splinter-how-to-paint-citadel-miniatures-tyranids-invasion-swarms-pp-98-107": [
-   "599942aab1b3",
+   "0b398437b9d9",
    "bc5bf0e14a66",
    "36700f04956f"
   ],
   "hive-fleet-leviathan-battle-ready-codex-tyranids-10th-edition-pp-52-53": [
-   "dbf484458ab1",
+   "9e5c396df416",
    "eb2f938c549d",
    "b58fb183c7ba"
   ],
   "the-skarok-swarm-leviathan-splinter-how-to-paint-citadel-miniatures-tyranids-invasion-swarms-pp-64-72": [
-   "ca088d9051c2",
+   "904cff2b288d",
    "01f6cffc421e",
    "7ddb295d9e30"
   ],
   "hive-fleet-ouroboris-white-dwarf-432-july-2018-p-24": [
-   "7a117bcd8e77",
+   "5f8c8f89a396",
    "936ed0835bfa",
    "19147a4b1332"
   ],
   "hive-fleet-gorgon": [
-   "29045bbaff0f",
+   "3b00a230127f",
    "997a320c1a5f",
    "94ea662191b3"
   ],
   "hive-fleet-jormungandr": [
-   "228477d040db",
+   "95ef487b9317",
    "493ca07e5fef",
    "77f603096391"
   ],
   "hive-fleet-hydra": [
-   "7771dc7ff332",
+   "54db7a15529e",
    "0e429592b1b9",
    "84aa4e0d4bde"
   ],
   "hive-fleet-kronos": [
-   "c9827ef4a744",
+   "1513c1b8deda",
    "7d8ddcb3c067",
    "d9f6ac032fa3"
   ],
   "hive-fleet-tiamet": [
-   "f8a88583db1c",
+   "5cde92168eb5",
    "d9d91aab867d",
    "befe6863f4b3"
   ],
   "hive-fleet-agadza-white-dwarf-499-april-2024-pp-34-36": [
-   "22d97f316453",
+   "7014f7ac342e",
    "d4e12936113f",
    "7ddc9927fbaa"
   ],
   "tyranids-third-edition-cover-white-dwarf-440-march-2019-p-8": [
-   "314be1ea2003",
+   "5e113922dc11",
    "65febe337abb",
    "669382e4d365"
   ],
   "cult-of-the-four-armed-emperor-display-eavy-metal-recipe-sheet-genestealer-cults": [
-   "ddb41e1714b2",
+   "04023810565b",
    "c09400f8f022",
    "a06a6a96884b"
   ],
   "cult-of-the-four-armed-emperor-battle-ready-codex-genestealer-cults-10th-edition-pp-63-64": [
-   "b6fcf58166f9",
+   "4d6f833966c8",
    "8ea25796d494",
    "6875f7cd0e01"
   ],
   "cult-of-the-four-armed-emperor-how-to-paint-citadel-miniatures-genestealer-cults-pp-28-29": [
-   "994113113f45",
+   "cfae6b1960eb",
    "4ba985f0f765",
    "ca16129d0e6f"
   ],
   "the-rusted-claw-how-to-paint-citadel-miniatures-genestealer-cults-pp-5-12": [
-   "e07c0046c5b9",
+   "039c071fbf98",
    "310c8e3df897",
    "e4b956e95cd2"
   ],
   "the-rusted-claw-contrast-white-dwarf-457-october-2020-p-79": [
-   "26c475ed8535",
+   "a3c5027e28a4",
    "9f29caa43999",
    "af36451f95eb"
   ],
   "the-pauper-princes-how-to-paint-citadel-miniatures-genestealer-cults-pp-20-21": [
-   "d8663eabed14",
+   "026d2d1e493d",
    "ad2ad21d0453",
    "7a5c1be6b050"
   ],
   "the-hivecult-how-to-paint-citadel-miniatures-genestealer-cults-pp-30-31": [
-   "9ac5dadecff1",
+   "3791854b5c86",
    "c8b08c94e69b",
    "5cfb302ac2c7"
   ],
   "the-bladed-cog-how-to-paint-citadel-miniatures-genestealer-cults-pp-22-23": [
-   "c03c4a4b0cb3",
+   "1c6f4539d999",
    "f428b005ca4e",
    "b974c8ecd64c"
   ],
   "the-twisted-helix": [
-   "ed678b0f150a",
+   "3f532a20c94c",
    "d739ddb4276e",
    "29568f883933"
   ],
   "the-blessed-wormlings-how-to-paint-citadel-miniatures-genestealer-cults-pp-24-25": [
-   "e5420f1e09e3",
+   "46de6eb83758",
    "2b95632a6869",
    "cf6cce1df626"
   ],
   "sons-of-jormungandr-how-to-paint-citadel-miniatures-genestealer-cults-pp-26-27": [
-   "fad643b15d11",
+   "f96cd9c07dcc",
    "cce2d0093b87",
    "d660c0766797"
   ],
   "the-cult-hydraic-how-to-paint-citadel-miniatures-genestealer-cults-pp-32-33": [
-   "904ecfe5f544",
+   "951df4a47b14",
    "c933b6878ed6",
    "aba94370a098"
   ],
   "purestrain-genestealers-how-to-paint-citadel-miniatures-genestealer-cults-p-13": [
-   "c3b3e33dc255",
+   "1ff3b9f4aa19",
    "e99b5a1efda7",
    "b73d4989ba46"
   ],
   "patriarch-how-to-paint-citadel-miniatures-genestealer-cults-pp-18-19": [
-   "8e54372d6f0a",
+   "be694343e144",
    "067fba17e7ac",
    "03e31e62bea8"
   ],
   "raven-guard-reivers-white-dwarf-440-march-2019-p-113": [
-   "4086f741b2aa",
+   "9b30ecb4756b",
    "67fd9cc56df4",
    "ac9dc8472d6d"
   ],
   "raven-guard-scouts": [
-   "aa6abc4ba451",
+   "37e534b5c704",
    "c1da9325a0b7",
    "fdb5438c75a3"
   ],
   "novitiates-box-colours": [
-   "dcb0757beab3",
+   "a104d4057ef0",
    "7466db0224f9",
    "fa1c96bb4508"
   ],
   "sanctifiers-box-colours": [
-   "e83a4be480c2",
+   "1c573b338a7c",
    "a0027f304bda",
    "e1ff61f52582"
   ],
   "battleclade-box-colours": [
-   "e9b61606c528",
+   "8545e15cd87d",
    "e95c935851b1",
    "e7ea213a3865"
   ],
   "veteran-guardsmen-box-colours": [
-   "11204eca9e09",
+   "402963fc0b8d",
    "336ab0c34067",
    "1c13e8af5aea"
   ],
   "death-korps-of-krieg-48th-siege-regiment-white-dwarf-480-september-2022-p-65": [
-   "399eab447ad8",
+   "c8491bde9a44",
    "c693d1992244",
    "6eadbda976de"
   ],
   "kasrkin-box-colours": [
-   "395f5bbadd9f",
+   "2360129d7016",
    "4c9870e69d15",
    "863190853b25"
   ],
   "tempestus-aquilons-box-colours": [
-   "69caa39abb5a",
+   "8c72b049e78a",
    "6169ecae6134",
    "b8573ec0a6b3"
   ],
   "tempestus-aquilons-night-fighters-white-dwarf-513-june-2025-p-114": [
-   "1be3b0563e95",
+   "e1819cd47639",
    "46726bfa0778",
    "0af90191396a"
   ],
   "cadian-shock-troops-red-and-grey-white-dwarf-417-april-2017-p-114": [
-   "06ced06b3ea3",
+   "b059188dd41a",
    "5ef5f6bab9bb",
    "cab5b5310b27"
   ],
   "ratlings-box-colours": [
-   "fc8be22e2fc2",
+   "622e0542ba21",
    "c26212353551",
    "de223297ac2e"
   ],
   "spectre-squad-box-colours": [
-   "7ea5fbe3c4e9",
+   "8b947d72d470",
    "739bcc162562",
    "90aa75418d19"
   ],
   "inquisitorial-agents-darktide-warband-white-dwarf-482-november-2022-pp-20-23": [
-   "f040a321390e",
+   "b734958267e1",
    "03b662d72e8e",
    "b96dcea5eb3e"
   ],
   "exaction-squad-box-colours": [
-   "061c554f0ead",
+   "ad62b72f1c46",
    "24a534b392c6",
    "7ced0b61bf7f"
   ],
   "imperial-navy-breachers-box-colours": [
-   "690df71548f1",
+   "8e0bc83c46db",
    "d3f249a832c3",
    "1c737df2788f"
   ],
   "elucidian-starstriders-box-colours": [
-   "708345a72b5b",
+   "492a51563cb7",
    "0b75c2f21b19",
    "44d8a6c022cf"
   ],
   "night-lords-painted-lightning-white-dwarf-521-february-2026-pp-10-11": [
-   "31e62ca057c8",
+   "22756af32a36",
    "b330b3d63832",
    "e72ff858de21"
   ],
   "alpha-legion-covenant-of-sylux-white-dwarf-480-september-2022-p-69": [
-   "c35a7f5a753f",
+   "9a03ef38e989",
    "bae01aafc18c",
    "2345c21663c0"
   ],
   "prodigal-sons-white-dwarf-479-august-2022-p-66": [
-   "d77a4900bfa9",
+   "c40dde287d83",
    "f0d31cd8d777",
    "00916812b8a1"
   ],
   "blood-pact-white-dwarf-475-april-2022-p-93": [
-   "edff45b78a17",
+   "86a991c3e14b",
    "f9fcfd247a4b",
    "f5280876b255"
   ],
   "fellgor-ravagers-white-dwarf-512-may-2025-p-118": [
-   "cf54d7e9ebf8",
+   "f67c3dbb7503",
    "e23cdf860438",
    "b1cc1edeb919"
   ],
   "traitor-guard-contrast-white-dwarf-443-june-2019-p-144": [
-   "806fa6b01538",
+   "ae45d0a56df7",
    "1faca09bdef0",
    "6bc923cab0da"
   ],
   "slaanesh-daemonettes-blue-skin-white-dwarf-463-april-2021-p-89": [
-   "f413a314aa85",
+   "3c59fa6512f9",
    "9aa8be7b2a68",
    "cc7af7d46208"
   ],
   "tzeentch-blue-and-brimstone-horrors-white-dwarf-415-february-2017-p-105": [
-   "2c191c8e425d",
+   "0ba1bf22ca1b",
    "174cb8f2327a",
    "5f733e6caf8a"
   ],
   "nurgle-mutants-display-eavy-metal-recipe-sheet-various-nurgle-recipes": [
-   "df2c7d065811",
+   "5cf1209f8e89",
    "9751aadc44e3",
    "ea71efa44c2e"
   ],
   "the-midnight-sorrow-white-dwarf-474-march-2022-p-61": [
-   "66421166a8fa",
+   "fe18562b8d62",
    "65fb39a7ba85",
    "a85f85babd8a"
   ],
   "kabal-of-the-black-myriad-white-dwarf-weekly-126-25-june-2016-p-22": [
-   "102528dc32c2",
+   "344ec9d8dde7",
    "59c12a7bb5b3",
    "04d8cb16fc00"
   ],
   "goffs-chipped-armour-white-dwarf-436-november-2018-pp-129-130": [
-   "4845bb9bcca8",
+   "6c5410e3991f",
    "70b97ae3ac5d",
    "e7738f23599a"
   ],
   "viorla-sept-battlesuits-white-dwarf-428-march-2018-pp-124-125": [
-   "20b2f0e9708f",
+   "1a7fdefb0e5f",
    "1fae8e745f39",
    "1ad5a86cc410"
   ],
   "kroot-pale-skin-blue-quills-white-dwarf-449-december-2019-p-9": [
-   "615b8b9a5c41",
+   "ec74fe3e2171",
    "4e6bffef7c10",
    "8031ed7eec7d"
   ],
   "szarekhan-dynasty-white-dwarf-456-september-2020-pp-26-27": [
-   "56739eed47a5",
+   "51101fdefa99",
    "0e76f2726f63",
    "22c2284efbae"
   ],
   "hive-fleet-leviathan-white-dwarf-468-september-2021-p-97": [
-   "4c8d46078c5d",
+   "2e9af63f3c1c",
    "657027420e06",
    "d21e53bd7521"
   ],
   "hive-fleet-vega-white-dwarf-504-september-2024-p-36": [
-   "a9eb0033601f",
+   "665ad5087676",
    "e15131a1f1d9",
    "d8d3f9c5bb9f"
   ],
   "wyrmblade-drab-work-clothes-white-dwarf-472-january-2022-pp-88-89": [
-   "388589038485",
+   "1a8f21d42a51",
    "ba1c236cb0b9",
    "4cdf804ff4ed"
   ],
   "wyrmblade-contrast-white-dwarf-472-january-2022-pp-90-91": [
-   "cfaae127d3e8",
+   "63db8fd9f3e2",
    "f6099ea0a730",
    "a77bc1465b88"
   ],
   "cult-of-the-writhing-shadow-white-dwarf-476-may-2022-p-11": [
-   "464bfef4af0f",
+   "9cee18a6c60b",
    "cd6a669a56d4",
    "e8bdcb446f43"
   ],
   "progeny-of-the-star-mind-brood-brothers-white-dwarf-504-september-2024-p-36": [
-   "b0642e940447",
+   "84a4afd1ca54",
    "d5c73423ac71",
    "2c22612294c9"
   ],
   "hernkyn-yaegirs": [
-   "c96035d44116",
+   "ba5c6d88d11c",
    "15fc292e6aca",
    "161736b13f89"
   ],
   "blood-ravens-dawn-of-war-white-dwarf-526-july-2026-pp-14-15": [
-   "88ab57e4a22a",
+   "b0e2afd0e909",
    "0042455ef7d1",
    "2f7ea3fdc4de"
   ],
   "blood-angels-armageddon-white-dwarf-527-august-2026-pp-26-27": [
-   "c117698cca64",
+   "ecb9e9a90924",
    "ae39ca94bdb3",
    "76d8bc24a7aa"
   ],
   "imperial-fists-box-art-yellow-display-white-dwarf-526-july-2026-p-96": [
-   "fc51cb8edba0",
+   "762c024f557b",
    "b14a6ae90c9e",
    "67056a57e595"
   ],
   "order-of-the-argent-shroud-novitiates-white-dwarf-526-july-2026-p-116": [
-   "61808d037594",
+   "48720d483b65",
    "7602bdf916f4",
    "f029644b2c4c"
   ],
   "alpha-legion-blue-green-armour-display-white-dwarf-526-july-2026-p-96": [
-   "835390e4a6aa",
+   "0c6925d4545b",
    "3af494a72272",
    "44d439618e81"
   ],
   "night-lords-midnight-armour-display-white-dwarf-526-july-2026-p-97": [
-   "0c65698a9ce4",
+   "17e660260744",
    "6ef102fd5861",
    "e1f1ce050f8b"
   ],
   "goffs-armageddon-white-dwarf-527-august-2026-pp-28-29": [
-   "24ec83f0b657",
+   "3b396ea4d96c",
    "4265f9d86e37",
    "d9ccc3e7c88e"
   ],
   "hive-fleet-leviathan-white-exoskeleton-display-white-dwarf-526-july-2026-p-95": [
-   "1c200af382d8",
+   "020e1034ec95",
    "9bf17a1fca3f",
    "be10391cc00a"
   ],
   "sanguinary-guard-lightning-blade-white-dwarf-526-july-2026-p-94": [
-   "1c2776d7da56",
+   "aabe4218ae33",
    "415f7dd36943",
    "555229363ce8"
   ],
   "imperial-fists-apothecary-biologis-white-dwarf-526-july-2026-p-124": [
-   "5f65a7bdb893",
+   "19b6a00628df",
    "89f8ee7b84f4",
    "0a0aa747e9af"
   ],
   "knight-defender-deep-red-armour-white-dwarf-526-july-2026-p-97": [
-   "ad9b643ee57e",
+   "aef2afaaab69",
    "cdf4357e149d",
    "5ea0f95408cb"
   ],
   "legio-honorum-warlord-titan-white-dwarf-525-june-2026-pp-118-119": [
-   "5081c6cda4a5",
+   "db5d4820fcf1",
    "a654a9594067",
    "b7e005930a6e"
   ],
   "warsmith-kravek-morne-white-dwarf-526-july-2026-p-124": [
-   "3e18098e8f75",
+   "a8b64c5fa621",
    "c5d21b07aa58",
    "c237eedb6510"
   ],
   "evil-sunz-warboss-white-dwarf-527-august-2026-p-126": [
-   "eb59185cb23e",
+   "d5442b6e0d63",
    "0da49752a14c",
    "fe0bfbdc67a3"
   ],
   "ork-mega-mekaknight-white-dwarf-525-june-2026-pp-120-121": [
-   "9e3d6e407326",
+   "e5fe42eb9d32",
    "8f4f3d24ed4e",
    "496e97ad9831"
   ],
   "genestealer-cults-mining-vehicle-white-dwarf-526-july-2026-p-35": [
-   "1927bfedf953",
+   "6d836aaa6861",
    "6b1e7f856184",
    "5bb2b741add7"
   ],
   "chaplain-in-terminator-armour-with-red-glow-elminiaturista": [
-   "280faa1be47e",
+   "1d9426cb11d5",
    "5eeca0fcf975",
    "96dc12219d6c"
   ],
   "golden-inceptor-with-plasma-exterminators-elminiaturista": [
-   "550009e1c3d2",
+   "9ec5d40637a6",
    "f0c297e0502a",
    "dec56acd977f"
   ],
   "golden-terminator-with-heavy-flamer-elminiaturista": [
-   "8b13be72e004",
+   "993072919b89",
    "acf3832c8397",
    "00602c4949e4"
   ],
   "librarian-in-terminator-armour-smiting-a-termagant-elminiaturista": [
-   "e0506012257a",
+   "1b4a7f8375e9",
    "5ce02ea84f66",
    "8614baea3b44"
   ],
   "space-marine-eliminator-with-active-camo-cloak-elminiaturista": [
-   "c6251ea4847a",
+   "31654d42a54a",
    "04c49ec5d916",
    "1103ddd62507"
   ],
   "space-marine-in-black-armour-airbrushed-elminiaturista": [
-   "eec3d1cd95c5",
+   "b8994213c376",
    "a49b0cdd251f",
    "92d2a9c81ecc"
   ],
   "space-marine-in-black-armour-by-brush-elminiaturista": [
-   "4df742c99192",
+   "97089652bb45",
    "1a9b9ea85607",
    "95fc50f4a65f"
   ],
   "space-marine-terminator-in-steel-armour-elminiaturista": [
-   "5e7a8ec66280",
+   "cb92c01d9abe",
    "ea237ac1f8c4",
    "9834f7954ef1"
   ],
   "lieutenant-with-green-plasma-pistol-nrm-paint": [
-   "b6a880a07df7",
+   "a2acc43a930a",
    "29f1768ab584",
    "5bf42e67d0b9"
   ],
   "space-marine-in-white-armour-nrm-paint": [
-   "9423ffdcfe9e",
+   "b8842619cb93",
    "12cf2472647c",
    "0eabed326d58"
   ],
   "bayard-of-the-black-templars-elminiaturista": [
-   "3d9cd6194b88",
+   "ec91e6fb5333",
    "4698c53815fd",
    "2515242fd73a"
   ],
   "black-templars-chaplain-in-terminator-armour-elminiaturista": [
-   "c6c0fdb4e98f",
+   "4236313a7f78",
    "5646489ff4f9",
    "788bfdea87f1"
   ],
   "black-templars-crusader-blue-power-sword-elminiaturista": [
-   "d0fbf5a93173",
+   "c18bbaca3c6f",
    "99c3eb13c468",
    "199b3cad9bdf"
   ],
   "black-templars-crusader-torchlight-elminiaturista": [
-   "8bc5020de920",
+   "a3b48a099f18",
    "b632630f28c9",
    "782d805c0b3b"
   ],
   "black-templars-execrator-elminiaturista": [
-   "ed3e3fb5ca2e",
+   "f4bbb33a3d9c",
    "8e0e1b3dc835",
    "cb1a42ad6e3b"
   ],
   "black-templars-infernus-marine-elminiaturista": [
-   "2cc6987d60b8",
+   "a72049d522b0",
    "59777e6ac091",
    "2c5de5b28120"
   ],
   "black-templars-jump-pack-marine-elminiaturista": [
-   "5f943b1aa331",
+   "9cbe81b791e5",
    "23786bd11cf7",
    "077d98e5981e"
   ],
   "black-templars-neophyte-elminiaturista": [
-   "ecdf8152d57f",
+   "6070e925f480",
    "f8e81424af77",
    "06345a91b514"
   ],
   "chaplain-grimaldus-elminiaturista": [
-   "f27ad6a1b909",
+   "c1e3bfe9997e",
    "b687615d0e70",
    "b41c9c88bc6e"
   ],
   "high-marshal-helbrecht-elminiaturista": [
-   "9b68abe3b3af",
+   "4542ad4a3a89",
    "8ef195d204f3",
    "0c31c20b2521"
   ],
   "sigismunds-heir-elminiaturista": [
-   "6fcdf1906f30",
+   "715ed83ee918",
    "727fdee5ca0e",
    "4f8ced2279fe"
   ],
   "black-templars-castellan-nrm-paint": [
-   "59dc3881bf0f",
+   "6ec3bd5e1be6",
    "f9474cefc377",
    "ca15990581e7"
   ],
   "black-templars-crusader-squad-nrm-paint": [
-   "f5413eae0f99",
+   "5abfcce4f11e",
    "ddedda464ffa",
    "d1c2a282f9eb"
   ],
   "black-templars-terminator-nrm-paint": [
-   "4a5195db8389",
+   "78aa79e0408c",
    "88b999f05d89",
    "75582f677b8f"
   ],
   "judiciar-nrm-paint": [
-   "9befb25bf92e",
+   "8a7c0db44051",
    "f0b92e3c0794",
    "8538cb6d2f0f"
   ],
   "the-emperors-champion-nrm-paint": [
-   "a245fbf24cf0",
+   "061407619279",
    "9cc81248fad4",
    "ccdc55faacb3"
   ],
   "astorath-the-grim-elminiaturista": [
-   "383e2a6ea790",
+   "db58780d254d",
    "6ff4ed885258",
    "52a1be192dd9"
   ],
   "blood-angels-bladeguard-veteran-elminiaturista": [
-   "6278c8edb61b",
+   "84c96506dc47",
    "b6ed17bc5acd",
    "238fe893d261"
   ],
   "blood-angels-hellblaster-with-plasma-pistol-elminiaturista": [
-   "0d6d9c32e66f",
+   "2b5a45862a15",
    "b4da8eecb5dd",
    "82ec2e593e16"
   ],
   "blood-angels-marine-in-mark-vi-armour-elminiaturista": [
-   "f8a4c25f0e3b",
+   "9a17deeab4f7",
    "ec368bbe4111",
    "7efa16f0d6c0"
   ],
   "blood-angels-sanguinary-priest-elminiaturista": [
-   "46ca79643de0",
+   "9a327adf65a2",
    "8b62ae1af598",
    "e0f2c21b3041"
   ],
   "blood-angels-terminator-with-blue-glow-elminiaturista": [
-   "97e3f97cc100",
+   "1eadadb16888",
    "e97394388f99",
    "7b08b54ff88c"
   ],
   "brother-raphael-blood-angels-terminator-elminiaturista": [
-   "8fa522ebcbcb",
+   "dc7ff56e8c9b",
    "8d75c00ef018",
    "d33a5d63b844"
   ],
   "brother-raphal-blood-angels-vampire-face-elminiaturista": [
-   "a11d2a3b7e86",
+   "5881d61d2b52",
    "6451c6aac9d8",
    "6d095be99b19"
   ],
   "captain-romulo-elminiaturista": [
-   "1c932c726904",
+   "f1ff8c108420",
    "99e6ce24cf6e",
    "37bddc9e3b9c"
   ],
   "captain-tycho-elminiaturista": [
-   "e6530d8c2843",
+   "2c5108e449c3",
    "946392a999f4",
    "64fdedb11efd"
   ],
   "commander-dante-elminiaturista": [
-   "8f1951f6fe5a",
+   "24cd4f50c2f9",
    "12a1bf4a7e3f",
    "2beec4091af2"
   ],
   "death-company-intercessor-with-chainsword-elminiaturista": [
-   "9580106baabb",
+   "ad7688286a28",
    "7dd861e21454",
    "aa0d2e38f9eb"
   ],
   "lemartes-guardian-of-the-lost-elminiaturista": [
-   "a1800b8cd766",
+   "5ca3973ffcbf",
    "4743598aab7c",
    "3c77aad6ea34"
   ],
   "mephiston-elminiaturista": [
-   "9713182647e1",
+   "c76d750f6303",
    "232e76be8339",
    "c056b6534007"
   ],
   "sanguinary-guard-golden-armour-elminiaturista": [
-   "e4a1a8fa7d22",
+   "258f254ce6b1",
    "c8178060e30b",
    "6bafc2ce0067"
   ],
   "the-sanguinor-elminiaturista": [
-   "897c928be128",
+   "660943f4df8d",
    "d98edd9302ad",
    "f9b85d8dc181"
   ],
   "unleashed-blood-angel-death-company-shoulder-pad-elminiaturista": [
-   "8293a2d3a0d8",
+   "8b7e00ded061",
    "66aaa13f3a69",
    "862c59777ebb"
   ],
   "mephiston-lord-of-death-nrm-paint": [
-   "0061f233b170",
+   "bfb5a47e8609",
    "f11f5723eb64",
    "e120c36e541e"
   ],
   "lieutenant-amulius-nrm-paint": [
-   "5553339cc734",
+   "51a2b3c670cd",
    "c99c56de70b6",
    "1571a4b5c06e"
   ],
   "centos-crimson-fists-marine-scarred-face-elminiaturista": [
-   "ec69273e1b5e",
+   "17567780b8bf",
    "fd958bb28895",
    "d69ca4f8329d"
   ],
   "crimson-fists-captain-with-power-fist-elminiaturista": [
-   "02961f61327f",
+   "046b93cbaa26",
    "4450117e0e49",
    "9dd1e11b604a"
   ],
   "asmodai-elminiaturista": [
-   "24b61fe99bc2",
+   "5eef7efb390c",
    "5adc5d1db485",
    "a5d5ca9ca2cb"
   ],
   "belial-elminiaturista": [
-   "04c4ef1879e1",
+   "65147f7d0280",
    "d4a3d4ebbbe4",
    "bac66e138188"
   ],
   "dark-angels-intercessor-red-power-sword-elminiaturista": [
-   "78f9fc764c0f",
+   "d5ea337f62c8",
    "ef4d5a3a802a",
    "964e03dea447"
   ],
   "deathwing-knight-with-mace-and-shield-elminiaturista": [
-   "46dc45f2299d",
+   "c5c6eb6cd147",
    "a78d9372678b",
    "622a353819ce"
   ],
   "deathwing-marine-in-bone-armour-elminiaturista": [
-   "83cd0305ccef",
+   "fc66201213ae",
    "e7c1f104c561",
    "b44a6fd6d5f4"
   ],
   "inner-circle-companion-elminiaturista": [
-   "d179ac5efde0",
+   "d44cc0e081bb",
    "638953210920",
    "0646784b944a"
   ],
   "lion-eljonson-aged-face-and-grey-beard-elminiaturista": [
-   "3f96b89925ce",
+   "ccd86fa3ad16",
    "91bc7cd42bdc",
    "3b69ce0c3f08"
   ],
   "master-lazarus-elminiaturista": [
-   "4fd5fbb2536d",
+   "36df718c25c9",
    "f9bfbc8c72fd",
    "eedeb7c77505"
   ],
   "master-lazarus-lightning-and-base-elminiaturista": [
-   "e89e25ff704d",
+   "b70b6d2f294b",
    "1e6d775c96a3",
    "d15b9a04e8d3"
   ],
   "risen-terminator-in-black-armour-elminiaturista": [
-   "2e0aa63c34e4",
+   "ba959f2cc39c",
    "623f710d8785",
    "7808b4a56b70"
   ],
   "dark-angels-bladeguard-veteran-nrm-paint": [
-   "dd7c2a2e941a",
+   "4a0eca08b1f3",
    "03d0e69b3770",
    "bdede55ad5aa"
   ],
   "deathwing-terminator-captain-nrm-paint": [
-   "aef790319660",
+   "0afe00fa08c8",
    "d6ed930011db",
    "e4ced2fc073f"
   ],
   "lion-eljonson-nrm-paint": [
-   "9366094e066d",
+   "ad13a2e0bcd6",
    "137b7db77e54",
    "f2834aa65f1f"
   ],
   "master-lazarus-nrm-paint": [
-   "c2fb1ce359eb",
+   "d9da86fe38bb",
    "7dfdab218e36",
    "84f7f80264b2"
   ],
   "watchers-in-the-dark-nrm-paint": [
-   "e72a09f0015d",
+   "c295d60bf51c",
    "352ec6b8692a",
    "ba0a340755f4"
   ],
   "deathwatch-salamander-with-heavy-bolter-elminiaturista": [
-   "b181dad6a802",
+   "74486d55f9a1",
    "177cd4dce911",
    "58e8429c7be6"
   ],
   "deathwatch-veteran-with-firing-heavy-bolter-elminiaturista": [
-   "8348e5b5cd78",
+   "9fdf4fb23ae3",
    "af91221a1a42",
    "11d2d6d118e0"
   ],
   "brother-cassian-flesh-tearers-terminator-face-elminiaturista": [
-   "ec594ff1ec0c",
+   "dbbf293ad22b",
    "d8efd1e7c86c",
    "ca21541f19a8"
   ],
   "flesh-tearers-terminator-with-plasma-cannon-elminiaturista": [
-   "4acb24a6db50",
+   "7f626c9b3469",
    "c4970168d675",
    "00189e01ea98"
   ],
   "flesh-tearers-captain-nrm-paint": [
-   "2ea3cadbc89f",
+   "25e4333b930e",
    "94b075ae8626",
    "7d95b169f46b"
   ],
   "flesh-tearers-lieutenant-and-bladeguard-nrm-paint": [
-   "8860f442a971",
+   "5871e4f7180a",
    "b65fd18c6409",
    "238c11f96db4"
   ],
   "captain-lysander-elminiaturista": [
-   "cc262cd0eaa5",
+   "65b1f7217c21",
    "e27a25702a44",
    "0f9ad842ca5d"
   ],
   "imperial-fists-infernus-marine-elminiaturista": [
-   "efb7c93a78e3",
+   "4498c21c79c8",
    "151e56409216",
    "29c84fb30012"
   ],
   "imperial-fists-marine-in-heresy-armour-elminiaturista": [
-   "fd6241e92d35",
+   "35a470a84fa7",
    "787971107bb9",
    "f3cfc2f2a43c"
   ],
   "imperial-fists-marine-in-weathered-yellow-elminiaturista": [
-   "5b83683ff722",
+   "17731fc4ca5f",
    "4c72fcac2836",
    "fcfdd295d151"
   ],
   "tor-garadon-elminiaturista": [
-   "97d232ce40f7",
+   "f0d17675d842",
    "e87aa4032edc",
    "7e6dd667cc57"
   ],
   "imperial-fists-praetor-nrm-paint": [
-   "18503991b3c3",
+   "7b933e0ef5e5",
    "09a5ca24a673",
    "e3b8254a179f"
   ],
   "caanok-var-elminiaturista": [
-   "72e1144df8b6",
+   "cd2464155317",
    "25160d5b116a",
    "f053c33033e7"
   ],
   "legion-of-the-damned-marine-with-flaming-skull-elminiaturista": [
-   "126c0b0c1a08",
+   "43274a7edbd2",
    "cb77fef6833f",
    "4ed7d25c7b14"
   ],
   "legion-of-the-damned-marine-with-spectral-fire-elminiaturista": [
-   "1e1433966e6e",
+   "3404f87d0252",
    "7b5730451b33",
    "884bfe8d701a"
   ],
   "aethon-shaan-elminiaturista": [
-   "21e0c783988d",
+   "d9aa2201e02b",
    "ecd373abd4c1",
    "e3a19136844c"
   ],
   "kayvaan-shrike-elminiaturista": [
-   "1e0472d0e753",
+   "2831042f6fef",
    "d96c970e6f72",
    "72f967455a82"
   ],
   "raven-guard-intercessor-elminiaturista": [
-   "e4bf90788232",
+   "2c4d112937f5",
    "bf107a6fe051",
    "049834326c4e"
   ],
   "raven-guard-reiver-nrm-paint": [
-   "91dcfd01296e",
+   "821f549a4e74",
    "b8d905b89491",
    "d4ad12eafef1"
   ],
   "adrax-agatone-elminiaturista": [
-   "b8f458105ce2",
+   "399ef3719928",
    "9247d1462714",
    "233e4f48500a"
   ],
   "salamanders-bladeguard-veteran-elminiaturista": [
-   "23fce33418f2",
+   "ed9429f55181",
    "ef02ce135e69",
    "514c30efc543"
   ],
   "salamanders-hellblaster-elminiaturista": [
-   "404b0f1ded21",
+   "6078c4cd9eee",
    "5a2fc321be6b",
    "8311ff895321"
   ],
   "salamanders-infernus-marine-elminiaturista": [
-   "5d7a1c2d0b99",
+   "cbcd42d78016",
    "bc0ca2a72c6e",
    "6429111dca75"
   ],
   "salamanders-intercessor-elminiaturista": [
-   "f06338fb07a0",
+   "83e5c093f287",
    "36d02ecae1e9",
    "7a295919e9bb"
   ],
   "salamanders-space-marine-nocturne-skin-elminiaturista": [
-   "061d0c05a4bd",
+   "512677a482e7",
    "9b08012d51a9",
    "44ad5ecf7276"
   ],
   "salamanders-terminator-elminiaturista": [
-   "6e0a84d73e58",
+   "342edb305ebe",
    "f28dc8bc07cd",
    "8264a62348db"
   ],
   "vulkan-hestan-elminiaturista": [
-   "55d0ade493a3",
+   "9d4d90b9eed7",
    "85527055ccac",
    "504f9612c830"
   ],
   "salamanders-gravis-captain-and-marine-with-hammer-nrm-paint": [
-   "1d142de8a34c",
+   "59c5b0933842",
    "4b9766f79530",
    "624b3da412ba"
   ],
   "scythes-of-the-emperor-marine-with-cloak-elminiaturista": [
-   "5963214b972d",
+   "f49836d8068d",
    "3162f49a5c1b",
    "9deaa822cdd7"
   ],
   "silver-templars-lieutenant-nrm-paint": [
-   "b83c6c7a7631",
+   "f3a4bec7434b",
    "f93ec96ce556",
    "e77b19d0c539"
   ],
   "arjac-rockfist-elminiaturista": [
-   "bc44773769c6",
+   "86c3e4de7a9a",
    "3ce84ea4f0ce",
    "dcf4f4945f50"
   ],
   "arjac-rockfist-blue-painted-with-inks-elminiaturista": [
-   "94ee692cd62e",
+   "7accb5f0b434",
    "fdf35be39bcf",
    "46635aa236c1"
   ],
   "arjac-rockfist-dark-grey-and-copper-elminiaturista": [
-   "714b34cd275a",
+   "0cdf5da70ab4",
    "f6eef32c05e9",
    "ee45da7ebc4f"
   ],
   "brother-klauss-space-wolves-terminator-elminiaturista": [
-   "ce8bbeb59d68",
+   "98782bdf30e9",
    "ed1a35744dc8",
    "ebae402da812"
   ],
   "grey-hunter-elminiaturista": [
-   "c62253f06c6f",
+   "167ca63f0dad",
    "d408384d966e",
    "9fd9653dc08a"
   ],
   "harald-and-skol-two-space-wolves-heads-elminiaturista": [
-   "37650bf97de3",
+   "550a7cbf41f5",
    "cb3aef13200f",
    "8515f65ac3e9"
   ],
   "logan-grimnar-with-his-wolves-elminiaturista": [
-   "f00a2ff5b1f4",
+   "cbbc98ebd49e",
    "fc89650cb615",
    "4f2c136a2fd7"
   ],
   "ragnar-blackmane-space-wolves-elminiaturista": [
-   "ef6afb2c452f",
+   "640917ac8b75",
    "32213d68e9bd",
    "5a860636ed51"
   ],
   "rune-priest-elminiaturista": [
-   "c6661b736a69",
+   "2bb63ccce676",
    "594495423b7f",
    "f6d048a5e633"
   ],
   "space-wolves-faces-blond-and-red-haired-elminiaturista": [
-   "97feea57ced9",
+   "5e38457a3032",
    "5caf9822934f",
    "6bf87288ac14"
   ],
   "wolf-guard-terminator-with-storm-bolter-elminiaturista": [
-   "077f9bce06e2",
+   "a20317983c21",
    "524102048d4f",
    "88aae47b2262"
   ],
   "ragnar-blackmane-nrm-paint": [
-   "5c3f3fce4543",
+   "8cb08888a712",
    "175166be1093",
    "61853a671844"
   ],
   "space-wolves-intercessor-in-non-metallic-blue-nrm-paint": [
-   "8e50816e0031",
+   "e36760518eab",
    "10d0046b0bab",
    "143c5202244f"
   ],
   "lieutenant-calsius-elminiaturista": [
-   "0e49a038e986",
+   "d27b9ff9773e",
    "d3469e28e5ca",
    "55f288e7a607"
   ],
   "marneus-calgar-elminiaturista": [
-   "6eaf0cbe5fa5",
+   "947bb3e51fe0",
    "bf0422ea435e",
    "649bf314dac0"
   ],
   "marneus-calgar-in-the-armour-of-antilochus-elminiaturista": [
-   "14bb9b6ab519",
+   "69d5c861ffb3",
    "4c3937ebecdf",
    "010c2bff653d"
   ],
   "roboute-guilliman-face-elminiaturista": [
-   "c1ff725daf33",
+   "bc9956919bc5",
    "de1f5c742ed6",
    "3b1c3021ab79"
   ],
   "ultramarines-hellblaster-elminiaturista": [
-   "e515a5e7896a",
+   "77929f52d63c",
    "69f1a62fbaa0",
    "0af758dcfe3f"
   ],
   "ultramarines-infernus-sergeant-elminiaturista": [
-   "f7d79b8a016b",
+   "ba29291904e1",
    "41681ff9e540",
    "639483ca9e96"
   ],
   "ultramarines-intercessor-with-banner-elminiaturista": [
-   "74681c3f52bc",
+   "9216978092cc",
    "1275c1df896e",
    "a574e87e3e5d"
   ],
   "ultramarines-lieutenant-with-combi-weapon-elminiaturista": [
-   "063090c7f8c9",
+   "dd018a01cab2",
    "2f703c1158fa",
    "b91f2e5f4bc7"
   ],
   "ultramarines-terminator-elminiaturista": [
-   "a99baea39d93",
+   "de1de9786cd8",
    "3bd02b622362",
    "c94a95635555"
   ],
   "ultramarines-hellblaster-nrm-paint": [
-   "6d28c0b49208",
+   "502a3b2d5c33",
    "f0dbcabaa6f3",
    "02b648c77672"
   ],
   "ultramarines-librarian-in-terminator-armour-nrm-paint": [
-   "0ce2fbc052f0",
+   "6bd46e02a172",
    "7a95ee607c7e",
    "e5e51f239f82"
   ],
   "ultramarines-terminator-nrm-paint": [
-   "e7658d6d39ed",
+   "931254244496",
    "5fc716c65e71",
    "67ecf5d73aaf"
   ],
   "tubarro-khan-white-scars-outrider-elminiaturista": [
-   "2136ad403bf3",
+   "e2a177c9a794",
    "8ce551b11a9e",
    "8188e0339cf9"
   ],
   "white-scars-intercessor-elminiaturista": [
-   "f500ab251318",
+   "75aabdbfdb2c",
    "3225355bd319",
    "377ed285cf0d"
   ],
   "castellan-crowe-elminiaturista": [
-   "010059201482",
+   "1f13b63422eb",
    "962c5992f1e4",
    "11821ecfc75a"
   ],
   "trajann-valoris-nrm-paint": [
-   "e3f9a3b2e26a",
+   "2c2ce69996f5",
    "4c5a0aee41ba",
    "fb1e1cac3278"
   ],
   "morvenn-vahl-elminiaturista": [
-   "4881a0086d58",
+   "50799c149279",
    "7001958d69d5",
    "65f5fa78ab27"
   ],
   "sanctifier-with-torch-and-plasma-gun-elminiaturista": [
-   "3b6fa039d67d",
+   "01cd1d7f067c",
    "2c845cd3d301",
    "a8db85a859df"
   ],
   "battle-sister-order-of-the-sacred-flame-nrm-paint": [
-   "43911dd9df15",
+   "f91e86b0e590",
    "b269d18e039e",
    "e679bbaa4f7f"
   ],
   "saint-celestine-nrm-paint": [
-   "d95ffa7be5bc",
+   "ca572f989dbe",
    "507dd945d854",
    "4d5eaddde3e8"
   ],
   "tariana-palos-nrm-paint": [
-   "1add5c919ef5",
+   "19c8f25f2173",
    "175418da5a4c",
    "00914059add2"
   ],
   "battle-sister-black-armour-red-robe-nrm-paint": [
-   "5f9a91f2b70f",
+   "5342e3cfec3a",
    "cf2efd7e4cae",
    "830f82342723"
   ],
   "battle-sister-order-of-the-bloody-rose-nrm-paint": [
-   "80818c9c278f",
+   "14ade46c50ef",
    "f894f6c7a9c9",
    "fc9d00d88cd3"
   ],
   "battle-sister-order-of-the-sacred-rose-nrm-paint": [
-   "404598a3de7e",
+   "c6906c90a40e",
    "8d1c56153dd1",
    "6e1ca5603b9f"
   ],
   "kastelan-robot-chrome-effect-elminiaturista": [
-   "c532cc38f2ec",
+   "063ac736a190",
    "ddbc2d602a22",
    "b9202ec8e81d"
   ],
   "kastelan-robot-glowing-eyes-and-impacts-elminiaturista": [
-   "c94ecd9dcff3",
+   "3133640092de",
    "8fe080adfbd2",
    "4f616591cb44"
   ],
   "scientist-servitor-with-scanner-elminiaturista": [
-   "debd0d93a0b1",
+   "20b5642c7919",
    "c45a666450cc",
    "9c38ab8faac3"
   ],
   "servitor-with-yellow-servo-arm-elminiaturista": [
-   "1948c4916335",
+   "023d4b161ac5",
    "4353f2ca44e1",
    "fe0db16575c1"
   ],
   "kastelan-robot-red-nrm-paint": [
-   "aae322b14359",
+   "b5bafa97af42",
    "4310c41f7d9f",
    "7af25f5809da"
   ],
   "astra-militarum-commander-in-a-green-greatcoat-elminiaturista": [
-   "e7af6329e239",
+   "31bada0091b4",
    "a38ddca90649",
    "21b74e867149"
   ],
   "commissar-with-power-sword-elminiaturista": [
-   "5bf64647aa44",
+   "24213dcbc176",
    "de56e9ba1187",
    "aa8c24f79bc1"
   ],
   "imperial-guardsman-with-plasma-gun-elminiaturista": [
-   "aa26739a4edc",
+   "88faedd2c61f",
    "14580dfa9398",
    "d4327de11bf0"
   ],
   "primaris-psyker-elminiaturista": [
-   "df98e89fd1c8",
+   "bda478704b89",
    "7206da3a6d52",
    "a86927f62dac"
   ],
   "cadian-city-dogs-billy-and-jimmy-elminiaturista": [
-   "1876d0a9367d",
+   "c746276a0ac3",
    "1e591c68b666",
    "071d174c9fda"
   ],
   "cadian-gatekeeper-elminiaturista": [
-   "1a4c3fa33d41",
+   "7357f73ebe05",
    "7a5e6adb2052",
    "f96df69eea9e"
   ],
   "cadian-nightcats-trooper-elminiaturista": [
-   "4864b3cee055",
+   "1f2c122aaba0",
    "4b39ee567729",
    "db19ad5dfa81"
   ],
   "cadian-officer-with-power-fist-elminiaturista": [
-   "24ecec856643",
+   "10a719edf96e",
    "6509b22b2ebe",
    "8c4af3965e8d"
   ],
   "cadian-trooper-in-beige-and-green-elminiaturista": [
-   "16d227eab476",
+   "ddbea15bb4f8",
    "0e7271f19baa",
    "189d6b9f7dd8"
   ],
   "cadian-warpdiver-elminiaturista": [
-   "41d08b6b0f65",
+   "63cd8bffc522",
    "403b5ff29dca",
    "4c18c4a30c8c"
   ],
   "cadian-with-flamer-in-the-catachan-jungle-elminiaturista": [
-   "63c15a6d0835",
+   "44668ff60cef",
    "ec997028f41d",
    "0143c5db3aa5"
   ],
   "minka-lesk-face-and-hair-elminiaturista": [
-   "ce8f87e6f049",
+   "f6a26094a87d",
    "6182154dd1fc",
    "ca9ad00c0497"
   ],
   "rogal-dorn-tank-crew-faces-elminiaturista": [
-   "f439cb2712a0",
+   "d16d38f047fb",
    "b0ddbfd7740e",
    "bc51e2fd3b21"
   ],
   "cadian-shock-trooper-nrm-paint": [
-   "d8828d21a18d",
+   "aa02263dc0d9",
    "4c9da36a5dde",
    "fbbc7b975f03"
   ],
   "ursula-creed-nrm-paint": [
-   "bfc3c6b1d4b3",
+   "b58136717e3f",
    "f5b8908a9fc7",
    "5f5924a9bba3"
   ],
   "death-korps-of-krieg-elminiaturista": [
-   "719d817de066",
+   "1c89ea383127",
    "707cc5d19189",
    "15d5586c1a1d"
   ],
   "death-korps-trooper-on-a-mud-base-elminiaturista": [
-   "186857cd4a6f",
+   "b0001de7f656",
    "58ead7b927b7",
    "e08988922d2b"
   ],
   "death-rider-of-krieg-on-a-bay-horse-elminiaturista": [
-   "3e396b0744b9",
+   "fea6421fedee",
    "8a4a083a4b51",
    "4caaad764a0b"
   ],
   "krieg-lascannon-crew-winter-scheme-elminiaturista": [
-   "f434eadfee5a",
+   "45d3eac29145",
    "4d0ccd5a6b56",
    "8bbdb93aa471"
   ],
   "lord-commissar-of-krieg-elminiaturista": [
-   "76f51c5b2553",
+   "c9ed06f9d21c",
    "7bccba1fcdb1",
    "6f2065880b15"
   ],
   "tempestus-aquilon-tanned-face-elminiaturista": [
-   "d8cd61b90fc8",
+   "1beacd696d74",
    "79d252662150",
    "ce62a3c07d69"
   ],
   "ratling-in-hobbit-style-elminiaturista": [
-   "247379d23303",
+   "1d72be44267a",
    "b2a184f00b35",
    "56d4b1dcfd1b"
   ],
   "ibram-gaunt-nrm-paint": [
-   "6eba0e428a01",
+   "9cd8ecbfdb5c",
    "55838aa97521",
    "f43e7a508124"
   ],
   "inquisitor-erasmus-nrm-paint": [
-   "2a4839b98b7f",
+   "86550fcb84da",
    "fc3c55195be8",
    "98b53c2f95ff"
   ],
   "palanite-enforcer-with-police-lights-elminiaturista": [
-   "49d71ad25243",
+   "06ca75754095",
    "bff27de226fc",
    "e8d8f67cbe06"
   ],
   "navy-breacher-with-power-sword-elminiaturista": [
-   "ed2f8bae936c",
+   "e9552475745b",
    "ceb1d47082c5",
    "e28e9c6d69d5"
   ],
   "navy-breacher-with-shield-green-glow-elminiaturista": [
-   "12f2eb50b701",
+   "ffa4f8e65fa4",
    "4ceec34f0349",
    "b8e2a1212607"
   ],
   "possessed-in-crimson-armour-elminiaturista": [
-   "c255bfc4fa51",
+   "00280953a8e5",
    "1d570ee9a6f0",
    "736bf98ad9f3"
   ],
   "red-chaos-space-marine-with-rusted-bronze-elminiaturista": [
-   "3434663d72ae",
+   "51d44a23b38d",
    "381f053e1958",
    "8532d467f4eb"
   ],
   "renegade-with-molten-arms-elminiaturista": [
-   "2fe96f582f52",
+   "057093cc5b14",
    "891664b643c8",
    "6ebf2e2e5e79"
   ],
   "vashtorr-the-arkifane-elminiaturista": [
-   "33decfe8e2a3",
+   "2c763044e9bf",
    "65e3b93079d4",
    "7dece9c4d2f1"
   ],
   "chaos-sorcerer-nrm-paint": [
-   "8eda5c85e0c7",
+   "3fd9bc0076b9",
    "42f889d27c3f",
    "35aefc13bb3d"
   ],
   "master-of-possession-nrm-paint": [
-   "15b2c8587689",
+   "8ec73bb0996b",
    "599613c821f8",
    "9f94b41da838"
   ],
   "alpha-legion-terminator-with-shifting-armour-elminiaturista": [
-   "c4f506376198",
+   "36e9346e6457",
    "d502b53ea1e3",
    "33fb9969e5ed"
   ],
   "alpha-legion-terminator-nrm-paint": [
-   "e6cc8394188b",
+   "ba70e6c516cc",
    "5f798a2442d3",
    "e542ffcaa109"
   ],
   "abaddons-sword-drachnyen-elminiaturista": [
-   "e8b4355bfd41",
+   "222f2f6dda61",
    "e21f25325bec",
    "4ab3b5aad52b"
   ],
   "black-legion-possessed-elminiaturista": [
-   "d342ba727c92",
+   "4f19d8c0acef",
    "0d3b2de3fba0",
    "b60f2aeee24f"
   ],
   "chaos-cultist-with-flamer-elminiaturista": [
-   "5edb92458659",
+   "a3d39b050b8f",
    "45b968089971",
    "7374d600d940"
   ],
   "masked-brute-with-pumpkin-flail-sickly-skin-elminiaturista": [
-   "2a4d35c7ffb2",
+   "4858391dafaa",
    "b026a1af294e",
    "efd87e0281ed"
   ],
   "slaanesh-cultist-elminiaturista": [
-   "6847cbeb47c3",
+   "9c49014bc7f5",
    "c9ab040a6d5b",
    "16f2fd353938"
   ],
   "iron-warriors-legionary-in-mark-ii-armour-elminiaturista": [
-   "421e25192a96",
+   "258b89dbbbe6",
    "6b412713f59c",
    "ef8d03897025"
   ],
   "iron-warriors-legionary-with-flamer-elminiaturista": [
-   "6a43a8b4de64",
+   "5dbcae97e2cb",
    "7ce76466c951",
    "a55cc41d73e7"
   ],
   "iron-warriors-marine-with-flamer-elminiaturista": [
-   "0f6ac7a79f8c",
+   "18e51c24cef1",
    "2182d3682e18",
    "e83d982e6639"
   ],
   "iron-warriors-chaos-space-marine-nrm-paint": [
-   "59a8269a0c5b",
+   "f2a1a0362caa",
    "e5205ae8d6b1",
    "3e75f3393755"
   ],
   "night-lord-with-plasma-pistol-and-lightning-elminiaturista": [
-   "98333cb70245",
+   "c10063f7d4a1",
    "30a41bc0e9b5",
    "0c24dc1c991f"
   ],
   "night-lords-terminator-nrm-paint": [
-   "453712b91cba",
+   "94c98c0ee5b8",
    "28366c7a8a39",
    "5201a6b306c3"
   ],
   "sons-of-horus-contemptor-dreadnought-elminiaturista": [
-   "564639aaf079",
+   "346476ed7bc3",
    "36039aeb1f6e",
    "85edb224220b"
   ],
   "sons-of-horus-deimos-predator-elminiaturista": [
-   "11bb9ca101b0",
+   "a4bfc272f3fb",
    "e0e74aa39248",
    "e00b2a0130ac"
   ],
   "sons-of-horus-legionary-with-plasma-gun-elminiaturista": [
-   "8fa52664e83a",
+   "c605adf9b949",
    "ff4a0446e015",
    "5932f8bb8886"
   ],
   "sons-of-horus-praetor-nrm-paint": [
-   "131d5747367f",
+   "e1abe30d6366",
    "f59d974f018d",
    "bbf3f54f62cc"
   ],
   "dark-apostle-elminiaturista": [
-   "2e5ac3d929e3",
+   "069a0282384c",
    "e312c39dad75",
    "a8815ca02ad9"
   ],
   "word-bearers-space-marine-elminiaturista": [
-   "e7c2fca015d8",
+   "194a5d9313e3",
    "7cd05e41eb92",
    "2e043102da6a"
   ],
   "word-bearers-praetors-in-terminator-and-power-armour-nrm-paint": [
-   "8cd830a84a22",
+   "8596bd7c0ec8",
    "7d946d8239d1",
    "e1d380afdc35"
   ],
   "eightbound-elminiaturista": [
-   "f10c09dbd063",
+   "3e6e06ba5534",
    "98219f581d72",
    "6909c63a36ca"
   ],
   "khorne-daemon-in-old-bronze-armour-elminiaturista": [
-   "1e14d7c989e5",
+   "bf941b4b4929",
    "6d829324ccb8",
    "19105cd7b2e3"
   ],
   "lord-invocatus-on-khalguruth-elminiaturista": [
-   "94ac616862eb",
+   "2c87fc8b82bf",
    "2cbd381f6dbe",
    "7f3473d0ac44"
   ],
   "world-eaters-legionary-horus-heresy-colours-elminiaturista": [
-   "a391c06a39d9",
+   "2ec20173777f",
    "5349822ed6e7",
    "9ee0561a1ef6"
   ],
   "azrakh-the-annihilator-nrm-paint": [
-   "32b417843225",
+   "4a4ce7d83c73",
    "972d9bf829bd",
    "fbf337c8a081"
   ],
   "world-eaters-terminator-nrm-paint": [
-   "b2167f5f11d3",
+   "9960d97e34a3",
    "bf70dd43ebc9",
    "8159e6a72e34"
   ],
   "jakhal-elminiaturista": [
-   "d04b3afc99b5",
+   "20f65cb67407",
    "45354898fbc5",
    "e9de683d5f6c"
   ],
   "jakhal-nrm-paint": [
-   "e07772355607",
+   "b6365b510227",
    "42d8b99a3ad1",
    "0ba367b8a0f4"
   ],
   "khorne-berzerker-with-chainblade-elminiaturista": [
-   "a1e3d57b6014",
+   "bf80292aadee",
    "6e9662c51885",
    "ddb4184a7ec7"
   ],
   "khorne-berzerker-face-elminiaturista": [
-   "35c8729f1374",
+   "790e05e608ed",
    "364e0aee998d",
    "fee87ff3c341"
   ],
   "foul-blightspawn-toxin-tank-elminiaturista": [
-   "5a7b7ab64e96",
+   "22c4ef013e86",
    "9a17c898d528",
    "1519c48cf1d7"
   ],
   "malignant-plaguecaster-head-elminiaturista": [
-   "0e7c73d09cec",
+   "99d7e0268259",
    "7f92e58fe6aa",
    "6165a2ce68c3"
   ],
   "plague-marine-elminiaturista": [
-   "b3f17448c4dd",
+   "ae174aad7cce",
    "aa97c0eb1bba",
    "a57b05b71f62"
   ],
   "plague-marine-icon-bearer-elminiaturista": [
-   "f24d597ef063",
+   "ee442e60e607",
    "bc7db0435a2a",
    "260edd595606"
   ],
   "plague-marine-with-glowing-blade-elminiaturista": [
-   "3a41e57c5482",
+   "62b7c0c099a0",
    "f6ae38b8f65b",
    "5d649bd73248"
   ],
   "plague-marine-quick-armour-elminiaturista": [
-   "340ca54f3efd",
+   "002607b37914",
    "9cd55c0dbe8b",
    "f87453bb2b64"
   ],
   "death-guard-champion-nrm-paint": [
-   "c833c95bfde6",
+   "8922a01fabcd",
    "c5e026f145f4",
    "4532f97b4792"
   ],
   "death-guard-plague-marine-pale-green-nrm-paint": [
-   "88d7029414f8",
+   "6defaf0b73c3",
    "7fb7d23f2009",
    "45084e6033c6"
   ],
   "plague-marine-stippled-green-copper-trim-nrm-paint": [
-   "26e56aad0b90",
+   "09dde267e42d",
    "955d20f3b0c6",
    "4447e7546a32"
   ],
   "plague-marine-in-pale-armour-with-dark-bronze-trim-nrm-paint": [
-   "679b9c682790",
+   "682f25b2414a",
    "7700a38cac11",
    "b51b154c23ad"
   ],
   "plague-marine-with-tentacles-nrm-paint": [
-   "87a00d0e55ab",
+   "1077212e49f5",
    "df03a566dd1a",
    "64819a5c169e"
   ],
   "rusty-plague-marine-nrm-paint": [
-   "49623f747bd4",
+   "9239a701718e",
    "fd6595e2eb11",
    "ce319c723c9e"
   ],
   "deathshroud-terminator-nrm-paint": [
-   "8f6675c4ca08",
+   "6790d281f239",
    "fc36c9c7777e",
    "ba7d46280bc3"
   ],
   "poxwalker-pale-blue-skin-elminiaturista": [
-   "5780495ff52a",
+   "cd516a3d9cc7",
    "3616ca85df6a",
    "787afe3f6932"
   ],
   "poxwalkers-pink-skin-elminiaturista": [
-   "be228823fb01",
+   "5c9f873bb21b",
    "6ad5701a0e3d",
    "929156f4e264"
   ],
   "poxwalker-nrm-paint": [
-   "ebd2a6278b01",
+   "7810e74730f6",
    "ee561b772f51",
    "8aea6cadc11a"
   ],
   "glooming-lords-plague-marine-nrm-paint": [
-   "f859f79e0f75",
+   "9ed4b4967472",
    "fdc9a6d1d349",
    "1766d2acb0da"
   ],
   "typhus-nrm-paint": [
-   "06014ebd21da",
+   "1740ad5861ef",
    "95778c1d7e1f",
    "987e59945a7f"
   ],
   "rubric-marine-aspiring-sorcerer-elminiaturista": [
-   "2c67c8becb82",
+   "ad1fa6a1fe25",
    "eb4d7dcbedad",
    "0d090333c6fe"
   ],
   "sekhetar-robot-elminiaturista": [
-   "d19cf860ef9d",
+   "5a6e639a4eac",
    "d3dada808f00",
    "443621795ad3"
   ],
   "exalted-sorcerer-nrm-paint": [
-   "603c4cd91fdb",
+   "a99209c9c421",
    "a52b67201d1d",
    "a35f8e187be7"
   ],
   "tzaangor-nrm-paint": [
-   "b07be66a4dfa",
+   "c04fc4369465",
    "4a9436c1f0db",
    "be899d93001d"
   ],
   "emperors-children-intercessor-elminiaturista": [
-   "9acdf856bfea",
+   "35229ec65ce7",
    "42ac1ffaca21",
    "a9b88dae1c78"
   ],
   "emperors-children-legionary-in-pink-elminiaturista": [
-   "d7527daa1ec1",
+   "ef2257d03a03",
    "835cec5d3609",
    "4ef21de2dbfa"
   ],
   "emperors-children-legionary-with-white-silk-cloak-elminiaturista": [
-   "50873d637d0b",
+   "fe4bb57de826",
    "9769e4bfa092",
    "79c82d1bb4f6"
   ],
   "fabius-bile-elminiaturista": [
-   "1eaaf5f27ec8",
+   "cfcf80677449",
    "17860373ab98",
    "37dc948c3ca2"
   ],
   "fulgrim-face-and-hair-elminiaturista": [
-   "f90517e32710",
+   "53267052b6ba",
    "43234581d3fe",
    "5632285a3093"
   ],
   "lord-exultant-elminiaturista": [
-   "e971a021c93b",
+   "38182de933da",
    "4433a1cf00ff",
    "d297527b1461"
   ],
   "slaanesh-chaos-space-marine-with-glowing-sword-elminiaturista": [
-   "584a7451fa2c",
+   "49515acfd490",
    "2a712df7ffd0",
    "19d22a84232a"
   ],
   "emperors-children-obliterator-nrm-paint": [
-   "292b5e8447b2",
+   "db564deec0b5",
    "dba4c34049a9",
    "7cf289a4e839"
   ],
   "emperors-children-praetor-nrm-paint": [
-   "7b0e5f7fdcdb",
+   "723c05d7defb",
    "2b58f98b8e47",
    "6ed5802d52e0"
   ],
   "fabius-bile-nrm-paint": [
-   "08d0df1687b4",
+   "6dbbd795bdc5",
    "3b1627665ec7",
    "3fce6e26b98b"
   ],
   "flawless-blade-elminiaturista": [
-   "4c8ec4881f9f",
+   "81451e1c9870",
    "f2e3abcc410f",
    "dca5f6aa083d"
   ],
   "great-unclean-one-nrm-paint": [
-   "d377f30a3964",
+   "7f8bf6e107b7",
    "475960f30b54",
    "a17efffb0532"
   ],
   "nurglings-in-three-skin-colours-nrm-paint": [
-   "f662f09bcf5b",
+   "d0fa98d50d7b",
    "35284f48fbe1",
    "fd35cbe12cad"
   ],
   "belakor-the-dark-master-nrm-paint": [
-   "0888b4236534",
+   "7609a272985f",
    "cf5f90978ba4",
    "51371614ebdf"
   ],
   "daemonette-of-slaanesh-nrm-paint": [
-   "c2148d4fbdbd",
+   "abe0f135d8a6",
    "f2f1f3e4f6c2",
    "e4fa7ccf0b17"
   ],
   "blue-horror-nrm-paint": [
-   "b24ccf5cabfa",
+   "9018626201c3",
    "de12eff580bc",
    "369d619365b9"
   ],
   "gellerpox-infected-three-headed-brute-with-cleaver-elminiaturista": [
-   "2184a9eb1b67",
+   "f27d9a5b21ae",
    "3896774a2888",
    "f03824ea6d17"
   ],
   "blue-skinned-aeldari-in-golden-armour-elminiaturista": [
-   "ffb81ca38a29",
+   "20977c520f73",
    "59016e367f0d",
    "8bd67fab8061"
   ],
   "autarch-nrm-paint": [
-   "4238fa92cb11",
+   "0e5bd98f6952",
    "2f2ac67d70a2",
    "a65102e1562e"
   ],
   "phoenix-bomber-nrm-paint": [
-   "4a66c4671246",
+   "0c521172ea30",
    "512e538f6ea7",
    "bf7e0076d9d7"
   ],
   "avatar-of-khaine-elminiaturista": [
-   "806fbfd2f986",
+   "af690d3f7b3a",
    "10dc42d04f40",
    "2c5d807d1ace"
   ],
   "aeldari-corsair-with-shuriken-pistols-elminiaturista": [
-   "e2386240d519",
+   "f7bdf83112cc",
    "79b4d041a08c",
    "0aacb728bc43"
   ],
   "asurmen-elminiaturista": [
-   "06fa76dc07f6",
+   "c3a37f4a5d1e",
    "0d0ff37c1a46",
    "cd6a7336a6c9"
   ],
   "fuegan-elminiaturista": [
-   "b82860c6053d",
+   "ae6d8b01fc25",
    "174e630081da",
    "7361f0994523"
   ],
   "jain-zar-nrm-paint": [
-   "772eeb66bb93",
+   "2081fa8f50a1",
    "c7f99d110519",
    "dfa3bbc8a7c0"
   ],
   "spiritseer-of-iyanden-nrm-paint": [
-   "b9ce766801eb",
+   "6b8888d1d197",
    "35af72a4a0a7",
    "c627e368ba68"
   ],
   "death-jester-nrm-paint": [
-   "15b97b483c54",
+   "9e14dd4ee7d4",
    "e9719cb33f77",
    "64a4bc3a8365"
   ],
   "drazhar-master-of-blades-nrm-paint": [
-   "1af59161fa03",
+   "55fd2e0f3d94",
    "84864dc97f8f",
    "c917dfc112cb"
   ],
   "mandrake-elminiaturista": [
-   "67e0789cb303",
+   "9447d1e2deff",
    "002609b9d349",
    "136c3bd0ca2c"
   ],
   "ork-boss-in-trench-coat-elminiaturista": [
-   "5a4c6925ded6",
+   "1a2ae40d9206",
    "976ef464074c",
    "de4eddd9a099"
   ],
   "ork-buggy-crew-with-a-fire-bottle-elminiaturista": [
-   "d00816c22a44",
+   "e6f5814a5272",
    "30acddcecb95",
    "05fd0ac8b838"
   ],
   "ork-with-blue-violet-skin-elminiaturista": [
-   "272ce72b63ee",
+   "6c453b8a99a3",
    "8d703d52c04e",
    "ca0f40f40a13"
   ],
   "tankbusta-with-chrome-rockets-elminiaturista": [
-   "f51c30e990f4",
+   "9cff662998ab",
    "fdac77356f4b",
    "3474240d25c7"
   ],
   "tankbusta-with-red-hot-hammer-elminiaturista": [
-   "53b5ae30a6ce",
+   "90b1a416ae7e",
    "9adda0306c73",
    "cee1aa2e99c3"
   ],
   "gorzag-gitstompa-nrm-paint": [
-   "b18bd0e795d8",
+   "2ac4595ca551",
    "b3e4f2e747aa",
    "93c1c0fd97e5"
   ],
   "ork-nob-nrm-paint": [
-   "cd6cb195d9e6",
+   "128ff8a83825",
    "297948c33370",
    "8467781edb22"
   ],
   "beast-snagga-boy-elminiaturista": [
-   "4e2d56b297e2",
+   "c95fadea19be",
    "d81d62402127",
    "dc3ce730f0a7"
   ],
   "beastboss-on-squigosaur-elminiaturista": [
-   "2a14af2418e4",
+   "8baad169ed19",
    "ed276431b98b",
    "59a6042cbf47"
   ],
   "mozrog-skragbad-nrm-paint": [
-   "435f141bc4c8",
+   "e7148cc9d1ad",
    "1dae25c66720",
    "b136704c276b"
   ],
   "boss-snikrot-elminiaturista": [
-   "2334bfde5f79",
+   "22721acb76c6",
    "cffcfbd4077f",
    "42427810e696"
   ],
   "kommando-rambork-elminiaturista": [
-   "45a0ce5efeb4",
+   "e6345762f3f8",
    "419bc792bc65",
    "c5948492d33a"
   ],
   "kommandos-with-metal-masks-on-a-red-lit-base-elminiaturista": [
-   "15c385926fe5",
+   "4bd07793b2e9",
    "eb00104c69ed",
    "698b94bd255f"
   ],
   "ghazghkull-thraka-elminiaturista": [
-   "934263a49702",
+   "11d3d392327f",
    "404828dcf83e",
    "23eb07174668"
   ],
   "da-red-gobbo-and-bounca-the-squig-nrm-paint": [
-   "41264bafc2e0",
+   "2650845c2045",
    "39f1a2eb4e40",
    "24de79b5255b"
   ],
   "kroot-hunter-in-jungle-colours-elminiaturista": [
-   "69c2cae62252",
+   "5ea11063100a",
    "de54c14e5ec8",
    "c1244cfe4431"
   ],
   "kroot-tracker-elminiaturista": [
-   "8780cd86a99e",
+   "8ca66c368b35",
    "a3d5adfe0985",
    "96ad77b35157"
   ],
   "kroot-trail-shaper-elminiaturista": [
-   "f26837513b71",
+   "54d2d082df13",
    "472b9cca10af",
    "bd5b37a7b3ad"
   ],
   "kroot-with-blue-skin-and-glowing-pendant-elminiaturista": [
-   "f10920b580e6",
+   "ae836b126079",
    "ee4689f0b972",
    "139ef84ab8a8"
   ],
   "kroot-with-speckled-green-skin-elminiaturista": [
-   "6e8ff5790b23",
+   "6c1741fe215c",
    "9f051c7e4c15",
    "3b13f9f2db6b"
   ],
   "krootox-rampager-elminiaturista": [
-   "b483666273c9",
+   "25e6b74b774a",
    "3b2f15600beb",
    "a0997c60473b"
   ],
   "einhyr-champion-elminiaturista": [
-   "4f9299e4b339",
+   "322c25254091",
    "a851b1eb3c31",
    "39276fa4420f"
   ],
   "hearthkyn-warrior-bare-steel-elminiaturista": [
-   "8f0d9ec54ce4",
+   "013f2465e8b8",
    "a3080869ff98",
    "a8c5dde9ef06"
   ],
   "hearthkyn-warrior-blue-armour-elminiaturista": [
-   "cb791c9d8f83",
+   "ca4c610afff9",
    "d9e659d9193e",
    "b5d2f4937597"
   ],
   "hearthkyn-warrior-blue-light-elminiaturista": [
-   "3b7c81d9f90f",
+   "b793f8f5ea0e",
    "6f0c6c984837",
    "cad34d42acf1"
   ],
   "hearthkyn-warrior-orange-armour-elminiaturista": [
-   "d4b1753fe6af",
+   "2abe3049ba3b",
    "fc5f86d967d8",
    "160d1548c7e6"
   ],
   "hearthkyn-warrior-steel-and-yellow-elminiaturista": [
-   "1b809aedd8a9",
+   "7fc94335ff39",
    "6a741c2f5785",
    "a01e6aab786e"
   ],
   "hernkyn-yaegir-face-elminiaturista": [
-   "f259de9e75e8",
+   "4856933e5b76",
    "f9a306dbd2b5",
    "fed066aa722b"
   ],
   "memnyr-strategist-elminiaturista": [
-   "806cbacf828c",
+   "db2b665d7eaa",
    "7ab12ddab402",
    "ea5b52a4a01b"
   ],
   "hearthkyn-warrior-ymyr-conglomerate-elminiaturista": [
-   "5d7133bdc273",
+   "219260234a35",
    "43ded08c5eab",
    "515eff844909"
   ],
   "ctan-shard-of-the-void-dragon-elminiaturista": [
-   "e2ae110feb20",
+   "5b75e379f51e",
    "7f8043aef42c",
    "309733f54b9b"
   ],
   "necron-lord-with-resurrection-orb-elminiaturista": [
-   "14cff3746c63",
+   "69bcd9a6df0a",
    "c53ef1cef0cb",
    "f1e65c82ca4e"
   ],
   "necron-lord-old-metal-model-elminiaturista": [
-   "968c15989ba3",
+   "c3d78ae45b5b",
    "e0d5935b0d44",
    "f8c9ee8f10ee"
   ],
   "necron-overlord-with-translocation-shroud-elminiaturista": [
-   "b93af501de2c",
+   "504f4e9afd9c",
    "672d467a5a04",
    "f023e59f46da"
   ],
   "necron-royal-warden-non-metallic-steel-elminiaturista": [
-   "ba389cd43598",
+   "e8bc3332a67a",
    "d80c04eb2ca4",
    "3d66c8f22d1a"
   ],
   "necron-warrior-blue-energy-elminiaturista": [
-   "b96fcb6d7fe1",
+   "209e801a339d",
    "ac35ff88d4d9",
    "f629de30cfaf"
   ],
   "necron-warrior-red-energy-elminiaturista": [
-   "11660a7e2a57",
+   "8c06f4d66b63",
    "4689af93f370",
    "66bd355ea730"
   ],
   "ctan-shard-of-the-deceiver-nrm-paint": [
-   "3182952ef45a",
+   "432f2a9d0420",
    "e969bbfc2076",
    "324cbcc76b25"
   ],
   "ctan-shard-of-the-void-dragon-nrm-paint": [
-   "9f2e8cbd78c2",
+   "80b382cefb10",
    "75f44c312f6e",
    "001029a544bd"
   ],
   "necron-overlord-in-blue-grey-and-gold-nrm-paint": [
-   "eb79377f5f72",
+   "7b99b1ae9794",
    "e9fba685d4ed",
    "1b5d31ef98a8"
   ],
   "necron-overlord-in-bronze-nrm-paint": [
-   "622522f52a9c",
+   "cdcc65a846a4",
    "f54a9f72c6bc",
    "24e5b3f47016"
   ],
   "necron-overlord-in-steel-and-gold-nrm-paint": [
-   "1e2c04b8cdca",
+   "55af543adddc",
    "71897be27dfb",
    "abf4cf9fc2c2"
   ],
   "skorpekh-destroyer-nrm-paint": [
-   "636784f38419",
+   "4994bbf29fd6",
    "722e124c01f8",
    "48234bdf9af1"
   ],
   "skorpekh-lord-nrm-paint": [
-   "1780309292e2",
+   "88447d39aea6",
    "53ddb96a2cda",
    "8ef15f357d32"
   ],
   "barbgaunt-elminiaturista": [
-   "e602bb9f04c8",
+   "160ff9b69b1b",
    "c10a77e83789",
    "220798812a85"
   ],
   "neuroloid-elminiaturista": [
-   "1d5685c69331",
+   "d11f25e1843a",
    "330ad1c04bec",
    "16bb43a33a4f"
   ],
   "psychophage-elminiaturista": [
-   "b6d7a0c0049c",
+   "7576f2963e62",
    "41273c8de831",
    "f0675d24e044"
   ],
   "termagant-elminiaturista": [
-   "844a3e849501",
+   "91c43fc105b1",
    "7914d352158b",
    "9e5022cb55ba"
   ],
   "winged-tyranid-prime-fleet-nosferatu-elminiaturista": [
-   "b958778910b9",
+   "4e409bbb3089",
    "965aeabac189",
    "807313945524"
   ],
   "broodlord-nrm-paint": [
-   "be5105bfb6e0",
+   "d4429df11d8f",
    "31ddb50ca01a",
    "96d8a77bed1a"
   ],
   "hormagaunt-nrm-paint": [
-   "5b77762b96f1",
+   "e1de3a475a0f",
    "9bfe2ffde3d3",
    "429339f0d53b"
   ],
   "lictor-nrm-paint": [
-   "08c5f06522a7",
+   "56c0c74f63eb",
    "c057425521e3",
    "324a966e196a"
   ],
   "neuroloid-nrm-paint": [
-   "fc88c61e693c",
+   "f5c2aff6af96",
    "68606e7ad104",
    "27270b0cfa98"
   ],
   "ripper-swarm-nrm-paint": [
-   "5667561ca208",
+   "efb6db624efa",
    "57f31c2dc411",
    "c8c9c974e44f"
   ],
   "termagant-nrm-paint": [
-   "1c617244ad0e",
+   "ead450c9b72c",
    "a34ea65158bd",
    "4c87e9943789"
   ],
   "atalan-jackal-elminiaturista": [
-   "677bb13e8cab",
+   "67d5fca59067",
    "37d58eb4796b",
    "fa03c25da1be"
   ],
   "reductus-saboteur-elminiaturista": [
-   "209dfc278544",
+   "9ccb11889abd",
    "42d0308ce3b9",
    "6fa646d07f03"
   ],
   "genestealer-cults-magus-nrm-paint": [
-   "5e44a4a6525c",
+   "49b21aae1a0c",
    "f582e7f3d50c",
    "362310fe6d59"
   ]
  },
  "pages": {
-  "#kt18/paint": "9c878bd46af7",
-  "#kt21/paint": "ca21f7531123",
-  "#kt24/paint": "e12e62a376f2",
-  "#kt24/paint/orks": "d77281d4de03",
-  "#kt24/paint/orks.goffs": "9f898e18b0ad",
-  "#kt24/paint/orks.custom": "206a89fbfcaa",
-  "#kt24/paint/orks.kommandos": "a70ba113af2c",
-  "#kt24/paint/guides": "3cad55758b60",
-  "#kt24/paint/guides.orks": "b45e910cd4e3",
-  "#kt24/paint/guides.orks.goffs": "df2dc16fb12c",
-  "#kt24/paint/saved": "5d87f2fc4b4b",
-  "#kt24/paint/paints": "0f91c5a5d4a5",
-  "paint picker": "5d6e4aae4911",
-  "scheme recipe-loaded, editor": "5d19f449d7b5",
-  "scheme recipe-loaded, guide": "c8d399459ceb",
+  "#kt18/paint": "5943d4bf070e",
+  "#kt21/paint": "a01b2795f923",
+  "#kt24/paint": "fc888964bed8",
+  "#kt24/paint/orks": "30bd9fb16348",
+  "#kt24/paint/orks.goffs": "8a6d369ffb51",
+  "#kt24/paint/orks.custom": "a01602ad9caa",
+  "#kt24/paint/orks.kommandos": "d4e958d7f094",
+  "#kt24/paint/guides": "ce70050f466a",
+  "#kt24/paint/guides.orks": "9d9eac269428",
+  "#kt24/paint/guides.orks.goffs": "fcfd8f05d818",
+  "#kt24/paint/saved": "e01e8fed1d2c",
+  "#kt24/paint/paints": "7da014364831",
+  "paint picker": "8bf56bfbd330",
+  "scheme recipe-loaded, editor": "a1d1fdec11b6",
+  "scheme recipe-loaded, guide": "34c790355c92",
   "My Schemes card recipe-loaded": "e4ea44f3b00b",
-  "scheme built-in-the-editor, editor": "78cb94e69077",
-  "scheme built-in-the-editor, guide": "449ffeebf52e",
+  "scheme built-in-the-editor, editor": "db56893dcf28",
+  "scheme built-in-the-editor, guide": "fb76550d80c3",
   "My Schemes card built-in-the-editor": "0d1c6a36e26c",
-  "scheme paint-that-is-gone, editor": "2eaeb9856aab",
-  "scheme paint-that-is-gone, guide": "dc18dc0008e7",
+  "scheme paint-that-is-gone, editor": "b6aecac4f7d4",
+  "scheme paint-that-is-gone, guide": "a6d13ec0a1cb",
   "My Schemes card paint-that-is-gone": "19001d88d350",
-  "scheme empty, editor": "ccab5704a22e",
-  "scheme empty, guide": "7ae60cdea42c",
+  "scheme empty, editor": "72d3a1777bd9",
+  "scheme empty, guide": "49dfebdb797b",
   "My Schemes card empty": "ab1ac1a50e17"
  }
 }

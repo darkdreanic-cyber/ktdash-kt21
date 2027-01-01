@@ -47,6 +47,25 @@ button.kt-chip:disabled {
 	inset: -8px -4px;
 }
 
+/* The size of all letters: the browser's usual size times what src/ui/textSize.ts sets. Nothing set is the usual size. On the screen only:
+   paper keeps its size. The bar at the top grows with the letters, so a jump stops lower: 5rem is the 80px of css/offline.css */
+@media screen {
+	html { /* Not :root: the checks lay "html { font-size: 125% }" over it, and it must be able to win */
+		font-size: calc(100% * var(--text-scale, 1));
+		scroll-padding-top: 5rem;
+	}
+	nav.navbar a, nav.navbar button {
+		scroll-margin-top: -5rem;
+	}
+	/* The band of a game, while it stays in view: it lies over the bar at the top. useBand in ui/screens/Dashboard.tsx measures its height */
+	html:has(.kt-team > .sticky-top) {
+		scroll-padding-top: calc(var(--kt-held, 8rem) + 8px);
+	}
+	html:has(.kt-team > .sticky-top) :is(.kt-team > .sticky-top, nav.navbar) :is(a, button) {
+		scroll-margin-top: calc(-8px - var(--kt-held, 8rem));
+	}
+}
+
 /* Letters. vendor/fonts/fonts.css offers Oswald at 300 and 700 only, so what asks for 400 was drawn thin. The same five files hold every
    weight from 200 to 700: here they are offered for 400 to 600, on the screen only (print and the old pages stay). The build in
    vite.config.ts points these addresses at the files the site has, or the app would load each of them twice */
@@ -121,6 +140,24 @@ button.kt-chip:disabled {
 	.kt-editions a {
 		padding-left: min(0.5rem, 8px);
 		padding-right: min(0.5rem, 8px);
+	}
+}
+/* On a phone the name of the site keeps its usual size, for the same reason. At the usual size nothing changes */
+@media screen and (max-width: 400px) {
+	.navbar-brand h1 {
+		font-size: min(1.6rem, 25.6px);
+	}
+	.kt-editions {
+		font-size: min(1rem, 20px); /* or the bar takes two lines at 360px with the largest letters */
+	}
+}
+@media screen and (min-width: 400.02px) and (max-width: 450px) {
+	.navbar-brand h1 {
+		font-size: min(calc(1.375rem + 1.5vw), calc(22px + 1.5vw));
+	}
+	.kt-editions a {
+		padding-left: min(0.6rem, 9.6px);
+		padding-right: min(0.6rem, 9.6px);
 	}
 }
 
@@ -600,10 +637,46 @@ button.form-select {
 		color: var(--white);
 	}
 }
+/* One line at every width and size of letters: where the name does not fit beside the buttons, its word falls out of sight and the picture stands for it */
+@media screen {
+	#root > .navbar {
+		flex-wrap: nowrap;
+	}
+	#root > .navbar > .navbar-brand {
+		display: flex;
+		flex: 0 1 auto;
+		align-items: center;
+		min-width: 0;
+		min-height: 2.05em; /* as high as the line of larger letters was */
+		white-space: normal;
+	}
+	#root > .navbar > .navbar-brand > h1 {
+		display: block !important;
+		width: auto;
+		height: 1.5em;
+		margin: 0;
+		overflow: hidden;
+		line-height: 1.2; /* With more, the foot of the picture is cut off */
+	}
+	#root > .navbar > :not(.navbar-brand) {
+		flex-shrink: 0;
+	}
+	#root > .navbar > .kt-screen {
+		margin-left: 4px; /* Where the word is dropped nothing else keeps the button off KT24 */
+	}
+}
+@media screen and (min-width: 340.02px) and (max-width: 450px) {
+	#root > .navbar > .navbar-brand {
+		margin-right: 4px; /* or the name is dropped at 375 and at 402 */
+	}
+}
 /* The smallest phones: they stay beside the editions */
 @media screen and (max-width: 340px) {
 	.navbar > .navbar-brand {
 		margin-right: 0;
+	}
+	#root > .navbar {
+		padding-inline: 8px !important; /* With the largest letters the picture is cut off without it */
 	}
 }
 
@@ -759,6 +832,53 @@ button.form-select {
 [role="button"] .rsym {
 	cursor: inherit;
 }
+/* The kill team page of Kill Team 2021: the line with the four range shapes, and a fire team's name over its cards. The line has a ground of its
+   own, because the red and the blue of two shapes are too dark for the picture behind the page */
+@media screen {
+	.kt-legend {
+		padding: 8px 8px 12px; /* 12 below: with 8 the line lay 6 px from "Kill Team Composition" */
+	}
+	.kt-legend > a {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 12px;
+		min-height: max(44px, 2.75rem);
+		padding: 0 12px;
+		background-color: var(--glass);
+		font-size: var(--type-body);
+	}
+	.kt-legend span {
+		white-space: nowrap;
+	}
+	.kt-legend .rsym {
+		cursor: inherit;
+	}
+	/* As the heading over a group of ploys */
+	.kt-fireteam {
+		margin: 16px 12px 4px;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-fireteam > button {
+		width: 100%;
+		min-height: max(44px, 2.75rem);
+	}
+	/* "Kill Team Composition" on a team page: Kill Team 2021 and 2024. Not the icon button beside a roster's name, which has its own size */
+	h1 > button.kt-plain:not(.kt-icon) {
+		min-height: max(44px, 2.75rem);
+	}
+	/* The text of the size line under it reaches 3.5 px up over that button and took its taps; the line holds nothing to tap */
+	h1 > button.kt-plain:not(.kt-icon) ~ span {
+		pointer-events: none;
+	}
+}
+@media print {
+	.kt-fireteam {
+		break-after: avoid;
+	}
+}
 /* No wider than on a phone, and the stats take the rest: the picture is 140px high, so a wider one would only show a strip of its top */
 .kt-portrait-col {
 	flex: none;
@@ -779,11 +899,6 @@ button.form-select {
 	z-index: 20;
 }
 
-/* A choice on the Settings page: the icon above its name */
-.kt-setting {
-	width: 130px;
-}
-
 /* The ground of the app: nearly black with a fine grit, and on a faction's and a team's page, a roster and a game the picture behind it.
    Small orange text needs a ground no lighter than #242424: it reaches a contrast of 4.53 there, and no longer 4.5 on #252525. The grit keeps
    to that; the picture does not (--picture), so words standing straight on it are white, and all others stand on --glass */
@@ -791,12 +906,11 @@ button.form-select {
 	:root {
 		--kt-glide: cubic-bezier(.16, 1, .3, 1); /* The one curve for what travels (M146) */
 		--blackbg: #161618; /* The old Kill Team 2021 pages keep the #202020 of css/styles.css, print its white */
-		/* 2.9 KB, made by scripts/ground-grit.ts; its lightest speck on this ground is #222224 */
-		--kt-grit: url("data:image/png;base64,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");
 		--picture: #6a6a6a; /* The lightest a picture behind the page can be: --white reaches 4.66 on it, orange 1.6. Only a name for the tools
 			(Planning/handoffs/WP-81/no-grit.js measures on it): it is white under the .584 of .kt-backdrop::before, so change both or neither. No test guards them */
 		--glass: rgba(10, 10, 11, 0.74); /* Over --picture never lighter than #232324: orange 4.6, --greytext 5.6 */
 		--glass-dark: rgba(10, 10, 11, 0.86); /* Never lighter than #181818, for --grey */
+		--redtext: #ff5a5a; /* Red for letters and figures: 5.9 on --blackbg, 5.2 on --row-light. The #dc3545 of a bar is 4.0 and 3.5 there */
 		/* The one set of sizes (rule 13 of the new look), in rem so that the phone's text size can scale them. Name them, type no other size */
 		--type-note: .875rem; /* 14 px */
 		--type-label: .9375rem; /* 15 */
@@ -810,7 +924,7 @@ button.form-select {
 		--type-stat: 2.375rem; /* 38 */
 	}
 	body {
-		background-image: var(--kt-grit);
+		background-image: var(--kt-grit); /* In css/offline.css: About & Help has it too */
 	}
 	.kt-backdrop {
 		position: fixed;
@@ -850,7 +964,8 @@ button.form-select {
 		color: #ea868f !important;
 	}
 	/* "Set initiative to gain CP" stands in a row of buttons: a ground of its own, a little larger than the words, that moves nothing */
-	.kt-backdrop ~ div span.text-warning {
+	.kt-backdrop ~ div span.text-warning,
+	.kt-backdrop ~ * .kt-words { /* Every other row over the cards of a game: words straight on the picture, each on a ground as wide as they are */
 		background-color: var(--glass);
 		box-shadow: 0 0 0 4px var(--glass);
 	}
@@ -1084,9 +1199,6 @@ button.form-select {
 	.kt-rgrid caption {
 		color: #000;
 	}
-	.rules-page a[href] {
-		color: inherit;
-	}
 }
 /* Costs outside KTDash's orange action bars: its orange is too dark for small print */
 @media screen {
@@ -1180,6 +1292,297 @@ button.form-select {
 }
 .kt-book-kt21#rule-house-rules .rdefs {
 	columns: 1;
+}
+
+/* ---------- The Rules pages of all three editions, on the screen (WP-86a) ----------
+   A section with a black head under an orange line, small headings, shaded tables. css/rules.css draws the old Rules page too and is
+   not touched: what is here wins because it comes later */
+@media screen {
+	/* The ground is the section's own and not its body's: a section just gone to flashes on this element */
+	.rsection {
+		border: 1px solid var(--outline);
+		border-top: 4px solid var(--maincolor);
+		border-radius: 0;
+		background: var(--row-dark);
+	}
+	/* One class only, so that the pressed look (summary:active) still wins */
+	.rsection-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 3rem;
+		padding: 4px 12px;
+		border-radius: 0;
+		background: #000;
+		font-size: var(--type-section);
+		line-height: 1.25;
+	}
+	/* Where the longest word of a title, its mark and its count do not fit beside each other (a narrow phone with large letters), what comes
+	   after the title goes to a second line. The title is measured by that word and then grows as far as its words go, so that a head
+	   that fits looks as it would without this */
+	.rsection-head {
+		flex-wrap: wrap;
+	}
+	.rsection-head > h2 {
+		flex: 1 1 0;
+		max-width: max-content;
+	}
+	.rsection[open] > .rsection-head {
+		border-bottom: 0;
+		border-radius: 0;
+	}
+	.rsection-head > .fas {
+		flex: none;
+		font-size: 0.75em;
+	}
+	.rsection-head > :is(.rcount, .rbadge-itd) {
+		flex: none;
+		margin: 0;
+	}
+	.rsection-head::after {
+		flex: none;
+		margin-left: auto;
+		line-height: 1;
+		transition: none;
+	}
+	.rcount {
+		font-size: var(--type-note);
+	}
+	.rsection-body {
+		padding: 8px 12px 12px;
+	}
+
+	/* It slides on a tap on its own head (Section in ui/components/RuleBook.tsx, which has the times too), and the chevron turns with it.
+	   Until it has slid shut it is still [open] */
+	.rsection[data-moves] > .rsection-body {
+		overflow: hidden;
+	}
+	.rsection[data-moves="open"] > .rsection-head::after {
+		transition: transform .24s var(--kt-glide);
+	}
+	.rsection[data-moves="shut"] > .rsection-head::after {
+		transform: none;
+		transition: transform .16s var(--kt-glide);
+	}
+
+	/* Small headings. Never .rname as a whole: on the orange bar of an action it would be orange on orange, and in a shaded table and
+	   beside a distance it stays Oswald and white */
+	.rdef > .rname, .rstep > .rname, .rtoken .rname, .rphase-name {
+		color: var(--maintext);
+		font-family: Anton, Oswald, sans-serif;
+		font-size: 1.0625rem;
+		font-weight: 400; /* Anton has a single weight */
+		text-transform: uppercase;
+	}
+	.rname .rterm {
+		color: inherit;
+	}
+	.rname > .rap-small {
+		font-family: Oswald, sans-serif;
+		text-transform: none;
+	}
+	.rphase {
+		background: var(--row-light);
+	}
+
+	/* Shaded line by line */
+	.rrow:nth-child(odd), .kt-rgrid tbody tr:nth-child(odd) {
+		background: var(--row-dark);
+	}
+	.rrow:nth-child(even), .kt-rgrid tbody tr:nth-child(even) {
+		background: var(--row-light);
+	}
+	/* A row is a grid, whose cells are at least as wide as what is in them: then the page would slide, not the box of a wide table */
+	.rrow > .rdesc {
+		min-width: 0;
+	}
+	.rrow.rdrawn:nth-child(n) {
+		background: rgba(var(--mainrgb), 0.15);
+	}
+	.kt-rgrid th, .kt-rgrid td {
+		padding: 8px;
+		border: 0;
+	}
+	.kt-rgrid th {
+		border-bottom: 2px solid var(--maincolor);
+		background: none;
+		color: var(--maincolor);
+		font-family: Anton, Oswald, sans-serif;
+		font-size: var(--type-label);
+		font-weight: 400;
+		text-transform: uppercase;
+	}
+	/* The ground of the box at a word is too light for the orange of the site in small letters */
+	.kt-rpop .kt-rgrid th {
+		color: var(--maintext);
+	}
+
+	/* A word that opens a rule: a thin line under it, unbroken */
+	.rterm {
+		text-decoration-line: underline; /* One by one: Safari does not know them together */
+		text-decoration-style: solid;
+		text-decoration-color: var(--maincolor);
+		text-decoration-thickness: 1px;
+		text-decoration-skip-ink: none;
+		text-underline-offset: 0.25em;
+	}
+	.raction-head .rterm {
+		text-decoration-color: var(--blacktext);
+	}
+
+	/* A step has its number where the others have their dot, and its lines start under its first word. The first letter of a line is
+	   its number with the full stop. No element of its own around it: on paper that moves the letters after it */
+	.rnumbered {
+		list-style: none;
+	}
+	.rnumbered > strong:first-child, .rnumbered::first-letter {
+		color: var(--maintext);
+		font-weight: 700;
+	}
+	.rnumbered::first-letter {
+		float: left;
+		margin-left: -0.95em; /* Within the padding of .rtext */
+	}
+
+	/* The marks of the expansions, and what one changes about a rule */
+	.rbadge-itd {
+		border: 1px solid #8a8a8c;
+		background: none;
+		color: var(--white);
+	}
+	.raction-head .rbadge-itd {
+		border-color: var(--blacktext);
+		color: var(--blacktext);
+	}
+	.ritd-note {
+		color: var(--white);
+	}
+	.rbadge-itd, .rap-small, .rpop-foot, .rpop-actions {
+		font-size: var(--type-note);
+	}
+
+	/* On the fresh orange of a rule just gone to, orange words are at 2.5 */
+	.rflash .rname, .rflash .rphase-name, .rflash .rap-small, .rflash .kt-rgrid th, .rflash .rnumbered > strong:first-child,
+	.rflash .rnumbered::first-letter {
+		color: var(--white);
+	}
+	.raction-head .rname {
+		color: inherit;
+	}
+}
+@media screen and (max-width: 767.98px) {
+	.kt-rgrid table {
+		min-width: 100%;
+	}
+}
+@media screen and (prefers-reduced-motion: reduce) {
+	.rflash {
+		animation-timing-function: step-end;
+	}
+}
+
+/* ---------- The entries of a kill team: ploys, equipment, wargear, rules and Tac Ops, on its page and in a game (WP-86b) ----------
+   A group has a white heading on a line and one box; its entries are black and grey by turns. On the screen only: paper keeps the rows,
+   the cells and the grey lines. Bootstrap's spaces (.m-0, .p-1, .mb-3 ...) stay in the markup for paper and are !important, so what
+   takes their place here is too */
+.kt-crew { /* The names under a roster */
+	text-align: justify;
+}
+@media screen {
+	.kt-rules, .kt-crew {
+		text-align: left;
+	}
+	h3:has(+ .kt-rulings) {
+		margin: 12px 12px 0 !important;
+		padding: 0 0 4px !important;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	/* The entries run down its columns, and so do the grounds */
+	.kt-rulings {
+		display: block;
+		columns: 4 26rem;
+		column-gap: 1rem;
+		column-rule: 1px solid var(--line);
+		margin: 8px !important;
+		padding: 0 !important;
+		border: 1px solid var(--white);
+	}
+	.kt-rulings > * {
+		break-inside: avoid;
+	}
+	.kt-rulings > [class*="col-"] {
+		width: auto;
+		padding: 0;
+	}
+	[class*="col-"]:has(> .kt-rulings) { /* Round the two groups of ploys */
+		padding: 0;
+	}
+	/* Over --picture the grey is never lighter than #232323: orange 4.6, --greytext 5.5 */
+	.kt-ruling {
+		margin: 0 !important;
+		border-bottom: 1px solid var(--line);
+	}
+	.kt-rulings > .kt-ruling:nth-child(odd), .kt-rulings > :nth-child(odd) > .kt-ruling {
+		background-color: var(--glass-dark);
+	}
+	.kt-rulings > .kt-ruling:nth-child(even), .kt-rulings > :nth-child(even) > .kt-ruling {
+		background-color: rgba(24, 24, 24, 0.87);
+	}
+	.kt-rulings > .kt-ruling:last-child, .kt-rulings > :last-child > .kt-ruling {
+		border-bottom: 0;
+	}
+	/* Its head: the first box, for the table of a weapon has .line-top-light too */
+	.kt-ruling > div:first-child {
+		align-items: baseline;
+		padding: 8px 12px 0;
+		border-top: 0;
+	}
+	.kt-ruling > div:first-child > h5 {
+		min-width: 0;
+		color: var(--white);
+		font-size: var(--type-entry);
+		overflow-wrap: anywhere;
+	}
+	.kt-ruling > div:first-child > span {
+		flex: none;
+		padding-right: 0 !important;
+	}
+	.kt-price {
+		display: inline-block;
+		margin: 0;
+		padding: 0 8px;
+		background-color: var(--maincolor);
+		color: var(--blacktext);
+		font-size: 1.0625rem;
+		line-height: 1.3;
+		vertical-align: 2px; /* Level with the middle of the larger name */
+		white-space: nowrap;
+	}
+	/* The words: a full line holds about 85 letters */
+	.kt-ruling > .kt-rules {
+		max-width: calc(32rem + 24px);
+		padding: 4px 12px 8px !important;
+		font-size: var(--type-body);
+	}
+	.kt-ruling > p.small { /* What a kind of model pays for it, in Kill Team 2018 */
+		padding: 0 12px;
+	}
+	.kt-ruling > p.small:last-child {
+		padding-bottom: 8px;
+	}
+	.kt-lede { /* The words beside the picture of a faction or a kill team */
+		max-width: 32rem;
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-rulings > .kt-ruling:nth-child(odd), .kt-rulings > :nth-child(odd) > .kt-ruling {
+		background-color: var(--row-dark);
+	}
+	.kt-rulings > .kt-ruling:nth-child(even), .kt-rulings > :nth-child(even) > .kt-ruling {
+		background-color: var(--row-light);
+	}
 }
 
 /* Painting pages */
@@ -1577,6 +1980,12 @@ button.kt-paint.kt-picked {
 		max-width: 26rem;
 	}
 }
+/* Very wide windows: five cards in a row, an operative's and a kill team's */
+@media screen and (min-width: 2400px) {
+	.kt-five {
+		width: 20%;
+	}
+}
 /* Imperium, Chaos and Xenos side by side */
 .kt-factions {
 	columns: 260px;
@@ -1640,6 +2049,18 @@ button.kt-paint.kt-picked {
 	.kt-hex, .kt-strip {
 		print-color-adjust: exact;
 	}
+	/* The colours of the stand-ins: an empty box reads as one to tick */
+	.kt-stands .kt-swatch {
+		print-color-adjust: exact;
+	}
+	/* A paint and its stand-ins stay on one sheet */
+	.kt-palette > div {
+		break-inside: avoid;
+	}
+	/* "Show all" on a card */
+	.opcard thead button {
+		display: none;
+	}
 	/* A guide prints the flat boxes */
 	.kt-guide .kt-swatch.kt-plate {
 		width: 1.8rem;
@@ -1666,15 +2087,12 @@ button.kt-paint.kt-picked {
 	}
 }
 
-/* The score of a game folds away on phones, so the operatives are in sight */
-.kt-score {
-	display: flex;
-}
+/* The score of a game folds away on phones, also on one held sideways, so the operatives are in sight */
 button.kt-score-open {
 	display: none;
 	width: 100%;
 }
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (max-height: 499.98px) {
 	.kt-score:not(.kt-open) {
 		display: none;
 	}
@@ -1704,6 +2122,23 @@ button.kt-score-open {
 .kt-stepper output {
   min-width: 3.4rem;
   text-align: center;
+}
+/* With larger letters - and + keep their 44px, and where a long name and its count have no room side by side on a phone, the count goes
+   under the name. The mark on <html> is there only when the letters are larger (src/ui/textSize.ts): the usual size stays as it was */
+@media screen {
+  .kt-stepper .btn {
+    width: min(2.75rem, 44px);
+    height: min(2.75rem, 44px);
+  }
+  html[style*="--text-scale"] .kt-modal :has(> .kt-stepper) {
+    flex-wrap: wrap;
+  }
+  html[style*="--text-scale"] .kt-modal :has(> .kt-stepper) > .kt-plain {
+    flex-basis: 0;
+  }
+  html[style*="--text-scale"] .kt-modal .kt-stepper {
+    margin-left: auto;
+  }
 }
 
 /* The Rules page: the ticks for the extra rules, folded under the list of contents */
@@ -1770,149 +2205,966 @@ button.kt-score-open {
   }
 }
 
-/* Pressed at once: everything that takes a tap shows it while the finger is on it, and fades back in 0.15 s. Buttons and - 2 + have
-   theirs above. Last in the file, so that it wins over the chosen chip, tab and edition */
-@media screen and (prefers-reduced-motion: no-preference) {
-	.btn, .kt-count > button, .nav-link, .kt-chip, .kt-editions a, .navbar-toggler, .navbar-brand, button.kt-icon, button.kt-tap, .rpop-close,
-	.btn-close, .rtoc-link, .dropdown-item, .kt-entry, button.kt-plain, button.kt-paint, button.kt-step, button.kt-score-open, summary, label.pointer,
-	[role="button"], a, a > img.card-img-top, a > .kt-strip, .kt-factions .line-top-light, .card-footer.line-top-light div div,
+/* WP-85a: Home, Factions and the foot line. Sizes by their names (--type-...), and "screen", so that print stays as it is */
+@media screen {
+	/* The head of Home. Its picture and the veil over it stand in Home.tsx */
+	.kt-head {
+		padding-top: 12px;
+	}
+	.kt-head h4 {
+		font-size: var(--type-section);
+	}
+	.kt-head .kt-hero-text {
+		padding: 4px 1rem 12px;
+	}
+	.kt-home h3 {
+		font-size: var(--type-title);
+	}
+	.kt-home h3 > .nav-link {
+		min-height: 3.125rem;
+	}
+	.kt-home .kt-desc {
+		color: var(--white);
+		font-size: var(--type-body);
+	}
+	.kt-home .kt-tiles {
+		column-gap: 8px;
+	}
+	/* Factions: the picture, the bar with the name, three lines of text, the kill teams */
+	.kt-faction > .card-title {
+		margin: 0;
+		font-size: var(--type-title);
+	}
+	.kt-faction > .card-title > a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: max(44px, 2.75rem);
+		padding: 0 12px;
+	}
+	/* No room at its foot: the fourth line would show in it */
+	.kt-lines {
+		padding: 12px 12px 0 !important;
+		overflow: hidden;
+		text-align: left;
+	}
+	/* The text runs on over its empty line, which would take one of the three */
+	.kt-lines.kt-cut {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		white-space: normal;
+	}
+	.kt-lines + .card-footer {
+		margin-top: 12px !important;
+	}
+	button.kt-more {
+		align-self: flex-start;
+		min-height: 2.125rem;
+		padding: 0 12px;
+	}
+	.kt-more, .kt-teams a {
+		text-decoration-color: var(--maincolor) !important; /* Bootstrap's class for the line sets it too */
+		text-underline-offset: 4px;
+	}
+	.kt-faction > .card-footer {
+		padding: 0 12px 4px !important;
+	}
+	/* Two columns, read across. As rows, so that the lines of both meet where a name takes two */
+	.kt-teams {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 16px;
+	}
+	.kt-teams > div {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.kt-teams > div:nth-child(n + 3) {
+		border-top: 1px solid var(--line);
+	}
+	.kt-teams a {
+		display: flex;
+		flex: 1 0 auto;
+		align-items: center;
+		max-width: 100%;
+		min-height: 2.125rem;
+		overflow-wrap: anywhere;
+	}
+	/* The foot line of every page */
+	.kt-footline {
+		text-align: center;
+	}
+	.kt-footline > div {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 24px;
+	}
+}
+/* A finger needs 44px */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
 	.kt-home .line-top-light {
-		transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out, box-shadow .15s ease-out, filter .15s ease-out;
+		padding: 0 !important;
+	}
+	.kt-home .line-top-light:first-child {
+		margin-top: 8px; /* Between the bar My Rosters and the first roster */
+	}
+	.kt-home .line-top-light > a, .kt-home p > a, .kt-footline > div > a {
+		display: inline-flex;
+		align-items: center;
+		max-width: 100%;
+		min-height: max(44px, 2.75rem);
+		overflow-wrap: anywhere;
+	}
+	.kt-home p:has(> a) {
+		padding: 0 !important;
+	}
+	.kt-footline > div > a {
+		gap: .25em;
+		padding: 0;
+	}
+	button.kt-more, .kt-teams a {
+		min-height: max(44px, 2.75rem);
+	}
+	button.kt-more {
+		margin-bottom: 8px; /* The first kill teams stand right under the line */
 	}
 }
+@media screen and (prefers-contrast: more) {
+	.kt-head {
+		background: var(--blackbg) !important;
+	}
+}
+/* On paper the kill teams run down, in as many columns as fit */
+@media print {
+	.kt-teams {
+		column-width: 150px;
+	}
+}
+
+/* WP-85b: the line that leads back, and Painting. Sizes by their names, and "screen", so that print stays as it is */
 @media screen {
-	/* A word in a sentence: the team's colour at 35%, made as the flat colour with 65% of the ground laid over it */
-	a:not(.btn, .nav-link, .dropdown-item, .kt-entry, .rtoc-link, .kt-chip, :has(> img, > .kt-strip)):active, [role="button"]:active,
-	button.kt-plain.text-decoration-underline:active:not(:disabled), button.kt-plain.kt-oneline:active, .col-6 > button.kt-plain:active,
-	.navbar-brand:active {
-		background-color: var(--maincolor);
-		background-image: linear-gradient(rgba(22, 22, 24, .65), rgba(22, 22, 24, .65));
-		color: var(--white);
-		transition: none;
-	}
-	/* Small things */
-	.nav-tabs .nav-link:active, button.kt-chip:active:not(:disabled), .rtoc-link:active, .kt-editions a:active,
-	.navbar-dark .navbar-toggler:active, button.kt-icon:active:not(:disabled), button.kt-tap:not(.text-decoration-underline):active:not(:disabled),
-	button.rpop-close:active {
-		background: #eee;
-		color: var(--blacktext);
-		transition: none;
-	}
-	.kt-search button.kt-clear:active {
-		color: var(--blacktext) !important;
-	}
-	.kt-modal .btn-close:active {
-		background-color: #eee;
-		transition: none;
-	}
-	/* Wide dark rows, over their whole width. Orange words on this grey are 3.3: they turn white */
-	.dropdown-menu .dropdown-item:active:not(:disabled):not(.disabled), .kt-entry:active:not([data-disabled]), button.kt-score-open:active,
-	button.kt-plain.flex-grow-1:active, h1 > button.kt-plain:active, h2 > button.kt-plain:active, h6 > button.kt-plain[aria-expanded]:active,
-	summary:active, button.kt-step:active,
-	button.kt-paint:active:not(:disabled), label.pointer:active, .kt-parts a:active, .kt-factions .line-top-light:has(> a:active),
-	.card-footer.line-top-light div:has(> a:active), .kt-home .line-top-light:has(> a:active) {
-		background: #3a3a3d;
-		color: var(--white);
-		transition: none;
-	}
-	.dropdown-menu .dropdown-item:active .orangetext, button.kt-score-open:active .orangetext, button.kt-plain.flex-grow-1:active .orangetext,
-	h2 > button.kt-plain:active .orangetext, summary:active .orangetext, summary:active .fas, button.kt-step:active .orangetext,
-	button.kt-paint:active .orangetext, label.pointer:active .orangetext {
-		color: var(--white) !important;
-	}
-	/* The small grey words of a row are 4.0 on it */
-	.kt-factions .line-top-light:has(> a:active) .greytext, .kt-home .line-top-light:has(> a:active) .greytext, .kt-parts a:active .greytext {
-		color: var(--white);
-	}
-	/* The row has the ground: the link in it takes none of its own */
-	.kt-factions .line-top-light > a:active, .card-footer.line-top-light div > a:active, .kt-home .line-top-light > a:active {
-		background: none;
-	}
-	/* A bar of Home, and a link on any other orange bar: a white veil */
-	.orange a:active, .orange button.kt-plain.text-decoration-underline:active, .orange [role="button"]:active {
-		background: rgba(255, 255, 255, .35);
-		color: var(--blacktext);
-		transition: none;
-	}
-	/* A picture hides the ground behind it: it turns lighter */
-	button.kt-plain.d-block.w-100:active, .kt-preset > button.kt-plain:active, a:active > img.card-img-top, a:active > .kt-strip,
-	button.kt-plain.card:active {
-		filter: brightness(1.35);
-		transition: none;
-	}
-	/* A part's card has the ground: its strip of colours stays true */
-	.kt-parts a:active > .kt-strip {
-		filter: none;
-	}
-}
-
-/* The movement of menus, lists, tabs and the two-part switch: what travels has one curve, and nothing here holds a tap up */
-@media screen and (prefers-reduced-motion: no-preference) {
-	.kt-list {
-		transition: opacity .08s ease-out, transform .16s var(--kt-glide);
-	}
-	.kt-list[data-starting-style] {
-		opacity: 0;
-		transform: translateY(-8px);
-	}
-	.kt-list[data-side="top"][data-starting-style] {
-		transform: translateY(8px);
-	}
-	/* The ground is solid sooner than the words on it */
-	.kt-list > * {
-		transition: opacity .16s ease-out, background-color .15s ease-out, color .15s ease-out;
-	}
-	.kt-list[data-starting-style] > * {
-		opacity: 0;
-	}
-	.kt-list[data-ending-style] {
-		opacity: 0;
-		transition: opacity .12s ease-out;
-	}
-	.nav-tabs > .kt-line {
-		transition: transform .22s var(--kt-glide), width .22s var(--kt-glide);
-	}
-	.kt-halves::before {
-		transition: transform .22s var(--kt-glide);
-	}
-	/* The words change in one step, when the orange is under them */
-	.kt-halves.kt-glides > .btn {
-		transition: color 0s .07s, font-weight 0s .07s, background-color .15s ease-out;
-	}
-	.kt-halves.kt-glides > .btn img {
-		transition: filter 0s .07s;
-	}
-}
-
-/* A new page fades in where it stands. Opacity only, and only while it plays: anything more would take a kill team's fixed picture along */
-@media screen and (prefers-reduced-motion: no-preference) {
-	.kt-fade {
-		animation: kt-fade .22s ease-out;
-	}
-	/* The picture behind a page would lie over it meanwhile */
-	.footer {
+	/* The line above a title that leads to the page's section (TitleBar) */
+	.kt-back {
 		position: relative;
+		z-index: 1; /* The letters of the title reach up out of their line: a faction's name in it would take the taps at the foot of this one */
+		padding: 0 0.5rem;
+	}
+	.kt-back > a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: max(44px, 2.75rem);
+		font-size: var(--type-body);
+		font-weight: 500;
+	}
+	/* A painting guide: numbered steps, shaded by turns, under the name of their part */
+	.kt-guide > section {
+		border-top: 0;
+		margin-bottom: 12px;
+	}
+	.kt-guide h5 {
+		padding: 4px 8px;
+		border-bottom: 2px solid var(--maincolor);
+		font-size: var(--type-section);
+	}
+	.kt-guide ol {
+		counter-reset: step;
+	}
+	.kt-guide li {
+		counter-increment: step;
+		align-items: center;
+		padding: 0.5rem 8px;
+		background: var(--row-dark);
+	}
+	.kt-guide li:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-guide li::before {
+		content: counter(step);
+		flex: none;
+		min-width: 1.5rem;
+		text-align: center;
+		font: 400 var(--type-title)/1 Anton;
+	}
+	/* The places of two neighbouring steps must not meet: with it goes the room above and below a step */
+	.kt-guide li .kt-word::after {
+		inset: -10px -6px;
+	}
+	/* A card of Painting: the name on the bar, the photograph, the colours, the parts in shaded rows, the source, the buttons */
+	.kt-cards > .card > .orange, .kt-cards > .card > .p-1, .kt-cards > .card > .px-1 {
+		padding-left: 12px !important;
+		padding-right: 12px !important;
+	}
+	.kt-cards > .card > .orange.d-flex {
+		align-items: center;
+		padding-right: 4px !important;
+	}
+	.kt-cards > .card > h4.orange, .kt-cards > .card > .orange > h4 {
+		font-size: var(--type-title);
+		line-height: 2.125rem; /* Whole points, or the buttons under it start between two */
+	}
+	.kt-cards > .card > div:has(> .kt-zonelist) {
+		padding: 0 !important;
+	}
+	.kt-zonelist {
+		font-size: var(--type-body);
+	}
+	.kt-zonelist li {
+		min-height: 2.125rem;
+		padding: 0.1rem 12px;
+		border-bottom: 0;
+		background: var(--row-dark);
+	}
+	.kt-zonelist li:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-cards > .kt-preset > div:last-child {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 8px !important;
+	}
+	/* Or a black paint at the end of the strip vanishes on the dark card */
+	.kt-strip {
+		outline: 1px solid #888;
+		outline-offset: -1px;
+	}
+	/* No text under 14 px */
+	:is(.kt-paints, .kt-palette, .kt-guide, .kt-steps, .kt-cards) .badge, div:has(> .kt-swatch.kt-large) .badge, .kt-pair ~ div .badge,
+	.kt-chip .small, .kt-palette .small, .kt-hex {
+		font-size: var(--type-note);
+	}
+	.kt-hex {
+		width: 4rem;
+	}
+	/* What the browser reckons with for a card and a paint it has not drawn: the middle of the measured heights */
+	.kt-preset {
+		contain-intrinsic-height: auto 710px;
+	}
+	button.kt-paint {
+		contain-intrinsic-height: auto 57px;
 	}
 }
-@keyframes kt-fade {
-	from {
-		opacity: .4;
+/* The columns of a palette: room for the longest tag beside its box, "Fantasy & Games" */
+@media screen and (max-width: 767.98px) {
+	.kt-palette {
+		grid-auto-columns: 12.75rem;
+	}
+}
+@media screen and (min-width: 768px) {
+	.kt-palette {
+		grid-template-columns: repeat(auto-fill, minmax(12.75rem, 1fr));
+	}
+	/* Beside each other they are as high as the highest of their row */
+	.kt-preset {
+		contain-intrinsic-height: auto 820px;
+	}
+}
+/* Not 44: a button that starts between two points of the screen would be a little less */
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	.kt-cards .btn {
+		min-height: max(45px, 2.75rem);
+	}
+}
+/* Steps to read from a chair: with a finger at any width, and with a mouse in a window that is not wide */
+@media screen and (max-width: 1199.98px), screen and (pointer: coarse) {
+	.kt-guide li {
+		min-height: max(60px, 3.75rem);
+		font-size: 1.25rem;
+	}
+	.kt-guide h5 .kt-word::after {
+		inset: -15px -6px 2px;
 	}
 }
 
-/* Loading: the words show at once, the turning icon only after 0.3 s, so that a page that is there at once shows no spinner */
+/* Text to read, in lines of about 75 letters (WP-133). On the screen only: paper keeps its lines. After the blocks of the Rules pages and
+   of the painting guide, whose rules it beats by its place */
 @media screen {
-	.rotate {
-		animation: rotation 2s infinite linear, kt-late .3s;
+	.kt-prose, .kt-credits {
+		max-width: 30rem;
+	}
+	.rsection-body > :is(.rintro, .rnote) {
+		max-width: 28rem;
+	}
+	/* Oswald has no slanted letters, the browser only tilts them */
+	.rintro, .rnote, .ritd-note, .rflow-help, .kt-rgrid caption {
+		font-style: normal;
+	}
+	.kt-guide li, .kt-steps .kt-step {
+		line-height: 1.45;
+	}
+	/* Sizes given elsewhere in parts of the letters around them (css/rules.css, css/offline.css, and above), here on the named steps */
+	.rtoc-link, .rflow-help, .rflow-path, .kt-rgrid table {
+		font-size: var(--type-label);
+	}
+	.rdistances, .rflow-q {
+		font-size: var(--type-figure);
+	}
+	#rule-engagement-range {
+		font-size: var(--type-body);
 	}
 }
-@keyframes kt-late {
-	from, to {
-		opacity: 0;
+/* The long credits on Settings: at most two columns, and none in a low window, where one would read down and then up again */
+@media screen and (min-height: 600px) {
+	.kt-credits {
+		max-width: none;
+		columns: 2 19rem;
+		column-gap: 2rem;
 	}
 }
-@media screen and (prefers-reduced-motion: reduce) {
-	.rotate {
-		animation: kt-late .3s;
+
+/* The row "Carry on" at the top of Painting: name and part of the guide read last. Its pressed look is with the others, in last.css */
+@media screen {
+	.kt-carry {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		width: min(100% - 1rem, 40rem);
+		min-height: max(56px, 3.5rem);
+		margin: 0.5rem auto;
+		padding: 0.25rem 0.75rem;
+		border: 1px solid #8a8a8c;
+		border-radius: 4px;
+		background: var(--glass-dark);
+		color: var(--white);
+		text-align: left;
+		text-decoration: none;
+	}
+	.kt-carry:hover {
+		color: var(--white);
+	}
+	.kt-carry strong, .kt-carry span > span {
+		display: block;
+		overflow-wrap: anywhere;
+	}
+	.kt-carry strong {
+		font-size: 1.125rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.kt-carry span > span {
+		color: #d4d4d4;
+		font-size: var(--type-label);
+		line-height: 1.35;
+	}
+	.kt-carry > .fa, .kt-carry > .fas {
+		flex: none;
+		color: var(--maincolor);
+		font-size: 1.25rem;
+	}
+}
+
+/* ---------- A running game: the band that stays in view, and the rows under it (WP-84 a1) ----------
+   On the screen only: paper keeps Bootstrap's rows, which stay in the markup for it. Nothing here gives the band or what is around it
+   `overflow`, `transform`, `filter` or a `z-index`: it would no longer stay in view, or the menus would lie under it */
+@media screen {
+	.kt-game-top {
+		align-items: center;
+		gap: 8px;
+		padding-top: 8px;
+	}
+	/* One line at full size; a name that does not fit gets one smaller line, or two of them in the same height (useBand in ui/screens/Dashboard.tsx) */
+	.kt-game-top > h1 {
+		min-width: 0;
+		height: 2.75rem;
+		overflow: hidden;
+		font-size: var(--type-title);
+		line-height: 2.75rem;
+		white-space: nowrap;
+	}
+	.kt-game-top > h1:is([data-fit="small"], [data-fit="two"]) {
+		font-size: var(--type-entry);
+	}
+	.kt-game-top > h1[data-fit="two"] {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-height: 1;
+		white-space: normal;
+	}
+	.kt-game-ends {
+		display: flex;
+		flex: none;
+		gap: 8px;
+		font-size: var(--type-title);
+	}
+	.kt-game .kt-undo {
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--blacktext);
+		border-radius: 4px;
+		font-size: var(--type-figure);
+		text-align: center;
+	}
+	/* Two quick taps are two taps, and never make an iPhone zoom. Plus, minus and the damage have it in their markup */
+	.kt-game .kt-undo, .btn.kt-use {
+		touch-action: manipulation;
+	}
+	.kt-game .kt-icon {
+		width: 44px;
+		height: 44px;
+	}
+	.kt-game .kt-icon::after {
+		content: none;
+	}
+	/* The three figures: each cell as wide as it needs at least, or with the largest letters the plus of CP would leave the narrowest phone */
+	.kt-game-row {
+		display: grid;
+		grid-template-columns: minmax(max-content, 1.3fr) minmax(max-content, 1fr) minmax(max-content, 1fr);
+		padding-top: 2px;
+		font-size: var(--type-stat);
+		line-height: 1;
+	}
+	.kt-game-row > div {
+		position: relative;
+		width: auto;
+		padding: 0 0 4px;
+	}
+	.kt-game-row > div + div::before {
+		content: '';
+		position: absolute;
+		inset: 8px auto 8px 0;
+		width: 1px;
+		background: var(--blacktext);
+		opacity: .32;
+	}
+	.kt-game-row > div > :first-child {
+		font: 600 var(--type-note)/1.2 Oswald, sans-serif;
+		letter-spacing: .08em;
+	}
+	.kt-game-row > div > :nth-child(2) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 48px;
+	}
+	.kt-game-row > div:nth-child(2) > :nth-child(2):not(:last-child) {
+		min-height: 0;
+		font-size: 2.25rem; /* A little smaller than the others, for the phase stands under it */
+	}
+	.kt-game-row > div:nth-child(2) > :nth-child(3) {
+		padding: 0 4px;
+		font-size: var(--type-label);
+		line-height: 1rem;
+	}
+	.kt-game .kt-count > button {
+		width: 44px;
+		height: 44px;
+		font-size: var(--type-entry);
+	}
+	.kt-game-team {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 12px;
+		font-weight: 500;
+	}
+	.kt-game-team > strong {
+		font-weight: 500;
+		overflow-wrap: anywhere;
+	}
+	.kt-game-team > a {
+		display: inline-flex;
+		align-items: center;
+		min-width: 44px;
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-pulse {
+		display: inline-block;
+	}
+
+	/* The phase and what goes with it. On a phone Next Phase and Redo stand at the right, as in the drawing */
+	.kt-phase {
+		padding: 8px;
+	}
+	.kt-phase > .h5 {
+		font-size: var(--type-section);
+	}
+	.kt-phase > .btn {
+		min-width: 44px;
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-phase > .kt-words, .kt-initiative > .kt-words {
+		margin-left: 4px !important; /* Of its ground, which reaches 4px past the words (.m-0) */
+	}
+	.kt-initiative > .h6, .kt-archetype .h6 {
+		font-size: var(--type-label);
+	}
+	.kt-initiative > .kt-words {
+		margin-right: 4px !important;
+	}
+	.kt-initiative {
+		max-width: 100%;
+	}
+	/* A name on two lines when it is bold and on one when it is not */
+	.kt-initiative .kt-chosen {
+		align-items: center;
+	}
+	/* CP waits for it: yellow, neither chosen. Bootstrap's own black on it, for a team's ink can be a light one */
+	.kt-halves.kt-waits {
+		background-color: var(--bs-warning);
+		box-shadow: inset 0 0 0 1px var(--bs-dark);
+	}
+	.kt-halves.kt-waits > .btn.btn-secondary {
+		color: var(--bs-dark);
+	}
+	.kt-halves.kt-waits:not(.kt-at-1, .kt-at-2) > .btn + .btn {
+		box-shadow: inset 1px 0 var(--bs-dark);
+	}
+
+	/* The Score: a line of 44px to tap, and under it the numbers */
+	button.kt-score-open {
+		min-height: max(44px, 2.75rem);
+		margin-bottom: 8px;
+		padding: 0 12px;
+	}
+	.kt-score-open .h5 {
+		font-size: var(--type-label);
+	}
+	.kt-score-row {
+		padding: 0 12px 8px;
+	}
+	.kt-score-row > .kt-words {
+		font-size: var(--type-label);
+		line-height: 2.75rem; /* As high as a button, so that all their grounds are alike */
+	}
+	.kt-score-row > .kt-words > .kt-pulse {
+		vertical-align: middle;
+	}
+	.kt-score-row .kt-pulse {
+		font-size: var(--type-head);
+		line-height: 1;
+	}
+	.kt-score-row small {
+		font-size: var(--type-note);
+	}
+	.kt-score-row .kt-count > button {
+		width: 44px;
+		height: 44px;
+	}
+	.kt-score[data-moves] {
+		overflow: hidden;
+	}
+	.kt-score-open[aria-expanded="true"] .fas {
+		transform: rotate(90deg);
+	}
+	.kt-archetype {
+		padding: 8px 12px !important; /* .p-1 stays for paper */
+	}
+
+	/* An operative whose type is not in the data has a plain card, with the places to tap of the others (.kt-playing in card.css) */
+	.kt-untyped .kt-orders, .kt-untyped .kt-hits ~ div {
+		padding: 8px 4px;
+	}
+	.kt-untyped .kt-orders {
+		flex-wrap: wrap;
+	}
+	.kt-untyped .kt-orders > label {
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-untyped .kt-orders > label:not(:only-child) {
+		flex: 1 1 auto;
+	}
+	.kt-untyped .kt-orders > .kt-halves {
+		flex: 999 1 auto;
+	}
+	.kt-untyped .kt-halves > .btn {
+		padding-right: 8px;
+		padding-left: 8px;
+		overflow-wrap: normal;
+	}
+	.kt-untyped > :first-child + .kt-hits { /* Out of action: no row of orders between */
+		padding-top: 8px;
+	}
+	.kt-untyped h2 > button {
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-untyped .kt-hits button {
+		width: 44px;
+		height: 44px;
+		border: 1px solid #8a8a8c;
+		border-radius: 4px;
+		font-size: var(--type-entry);
+		text-align: center;
+	}
+	.kt-untyped .kt-tap::after {
+		content: none;
+	}
+	.kt-untyped .kt-hits ~ div {
+		display: grid;
+		gap: 8px;
+	}
+	.kt-untyped .kt-hits ~ div:empty {
+		display: none;
+	}
+	.kt-untyped .kt-hits ~ div .btn {
+		min-width: max(44px, 2.75rem);
+		min-height: max(44px, 2.75rem);
+	}
+	.kt-untyped .kt-hits ~ div .kt-deal .btn {
+		min-width: 3.625rem;
+		padding: 0 4px;
+		font-family: Anton, sans-serif;
+		font-size: 1.25rem;
+	}
+	.kt-untyped .kt-even > .btn {
+		flex: 1 1 0;
+	}
+}
+@media screen and (max-width: 767.98px) {
+	.kt-phase > .h5 {
+		margin-right: auto !important;
+	}
+	.kt-initiative {
+		width: 100%;
+	}
+}
+/* A phone held sideways: all of the band on one line, the words beside their figures. Not on a narrow window that is low, which has no room for one line */
+@media screen and (max-height: 499.98px) and (min-width: 480px) {
+	.kt-game {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: min(calc(2.6875rem + 2.25vw), max(72px, 4.5rem)); /* As high as the bar at the top (css/offline.css has the sum), or a strip of it shows under the band */
+	}
+	.kt-game-top {
+		display: contents !important; /* .d-flex stays for paper */
+	}
+	.kt-game-top > h1 {
+		flex: 1 1 0 !important;
+	}
+	.kt-game-ends {
+		order: 2;
+	}
+	.kt-game-row {
+		display: flex;
+		flex-wrap: nowrap;
+		flex: none;
+		order: 1;
+		gap: 12px;
+		padding: 4px 0;
+		font-size: var(--type-title);
+	}
+	.kt-game-row > div {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 0;
+	}
+	.kt-game-row > div + div::before {
+		content: none;
+	}
+	.kt-game-row > div > :nth-child(2) {
+		min-height: 44px;
+	}
+	/* The phase under its turn, and both beside the word */
+	.kt-game-row > div:nth-child(2) {
+		display: grid;
+		grid-template-columns: auto auto;
+		align-content: center;
+		row-gap: 0;
+	}
+	.kt-game-row > div:nth-child(2) > :first-child {
+		grid-row: span 2;
+	}
+	.kt-game-row > div:nth-child(2) > :nth-child(2):not(:last-child) {
+		font-size: var(--type-section);
+	}
+	.kt-game-row > div:nth-child(2) > :nth-child(3) {
+		grid-column: 2;
+		padding: 0;
+	}
+}
+/* The smallest of them: the name needs the room of the word "Turn", which is still read out */
+@media screen and (max-height: 499.98px) and (min-width: 480px) and (max-width: 639.98px) {
+	.kt-game-row > div:nth-child(2) > :first-child {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+	.kt-game-row > div:nth-child(2) > :nth-child(n) {
+		grid-column: 1;
+	}
+}
+@media print {
+	.kt-game.sticky-top {
+		position: static;
+	}
+}
+
+/* The Dice Calculator (ui/components/Calculator.tsx), on its page and in the box of a running game */
+@media screen {
+	.kt-calc h4 {
+		margin-bottom: 8px;
+		padding-bottom: 4px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	/* The names over the lists and fields */
+	.kt-calc .h6.cinzel {
+		color: var(--maincolor);
+		font-size: var(--type-label);
+	}
+	/* Two numbers in a row, the name at the left and - 2 + at the right. One that needs more than half has the row to itself */
+	.kt-nums {
+		gap: 0 8px !important; /* .gap-2 and .mb-2 stay for paper */
+		margin-bottom: 0 !important;
+	}
+	.kt-nums::after { /* Beside the last of an odd number, which so keeps to its half */
+		content: '';
+		flex: 1 1 calc(50% - 4px);
+	}
+	.kt-num {
+		display: flex;
+		flex: 1 1 calc(50% - 4px);
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		min-width: max-content;
+		margin: 0 0 8px !important; /* Over .m-0 and .me-3 */
+		color: var(--maincolor);
+		font-size: var(--type-label);
+	}
+	.kt-num > .kt-count {
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-calc .kt-chip {
+		font-size: var(--type-body);
+	}
+	/* A box has less room at its edge than Bootstrap's row reaches out over: it slid sideways by 3px */
+	.kt-modal .kt-calc > .row {
+		--bs-gutter-x: 1rem;
+	}
+
+	/* The results: one band that stays at the foot of the window until its own place comes into view. Nothing around it may have an overflow */
+	.kt-results {
+		position: sticky;
+		z-index: 1; /* Under the title of a box, which has 2 */
+		bottom: 0;
+		margin-top: 8px;
+		padding-bottom: env(safe-area-inset-bottom);
+		background: var(--maincolor);
+		color: var(--blacktext);
+	}
+	.kt-results > table {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin-top: 0 !important; /* .mt-2 stays for paper */
+		padding: 4px 0;
+	}
+	.kt-results > .kt-results-4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.kt-results > .kt-results-5 {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.kt-results :is(tbody, tr) {
+		display: contents;
+	}
+	.kt-results :is(th, td) {
+		padding: 0 4px !important; /* .p-1 stays for paper */
+		border-left: 1px solid rgba(32, 32, 32, .35);
+	}
+	.kt-results :is(th, td):first-child {
+		border-left: 0;
+	}
+	.kt-results th {
+		position: relative; /* As on the stat band (card.css): Windows high contrast would cover half of the word */
+		grid-row: 1;
+		font-family: Oswald, Arial Narrow, Roboto, sans-serif;
+		font-size: var(--type-note);
+		font-weight: 600 !important;
+		line-height: 1.3;
+	}
+	.kt-results td {
+		grid-row: 2;
+		font-size: min(2.125rem, 13vw); /* 34px, and on the narrowest phone with the largest letters what "12.34" has room for */
+		line-height: 1.12;
+		white-space: nowrap;
+	}
+	.kt-results-4 td {
+		font-size: min(2.125rem, 9.7vw);
+	}
+	/* What the Tab key reaches comes to stand above the band. A box keeps 4rem free by itself */
+	.kt-calc :is(button, input) {
+		scroll-margin-bottom: 7rem;
+	}
+	.kt-modal .kt-calc :is(button, input) {
+		scroll-margin-bottom: 3rem;
+	}
+
+	/* The graph. The line with the skull stands before the first bar that takes the target out */
+	.kt-line-out {
+		position: absolute;
+		top: 0;
+		left: -1px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 0;
+		color: var(--white);
+		font-size: var(--type-body);
+	}
+	.kt-line-out > .fas {
+		line-height: 1.375rem;
+	}
+	.kt-line-out::after {
+		content: '';
+		flex: 1;
+		width: 1px;
+		background: var(--white);
+	}
+	.kt-amount {
+		font-size: min(var(--type-note), 4.4vw); /* Still 14px on the narrowest phone, where sixteen larger ones would touch */
+	}
+	.kt-red {
+		color: var(--redtext);
+	}
+
+	/* The exact odds: two halves beside each other, or under each other where larger letters leave no room */
+	.kt-odds {
+		gap: 0 !important; /* .gap-4 stays for paper */
+		border: 1px solid var(--white);
+		background: var(--row-dark);
+	}
+	.kt-odds tr {
+		background: var(--row-dark);
+	}
+	.kt-odds tr:nth-child(even) {
+		background: var(--row-light);
+	}
+	.kt-odds :is(th, td) {
+		padding: 4px 12px;
+		font-weight: 400;
+		vertical-align: middle;
+	}
+	.kt-odds td {
+		font-family: Anton, sans-serif;
+		font-size: 1.125rem; /* 18px */
+		white-space: nowrap;
+	}
+	.kt-odds .kt-out {
+		color: var(--redtext);
+	}
+	.kt-odds .kt-first-out > * {
+		box-shadow: inset 0 2px var(--redtext); /* A border would move this half's lines beside those of the other */
+	}
+}
+@media screen and (max-width: 575.98px) {
+	/* From edge to edge on a phone: over the room .container and .p-1 leave, in a box twice .p-1 */
+	.kt-results {
+		margin-right: -1rem;
+		margin-left: -1rem;
+	}
+	.kt-modal .kt-results {
+		margin-right: -.5rem;
+		margin-left: -.5rem;
+	}
+	/* The five results of Kill Team 2018: three, and two under them */
+	.kt-results > .kt-results-5 {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+	.kt-results-5 :is(th, td) {
+		grid-column-end: span 2;
+	}
+	.kt-results-5 :is(th, td):nth-child(n + 4) {
+		grid-column-end: span 3;
+	}
+	.kt-results-5 :is(th, td):nth-child(4) {
+		border-left: 0;
+	}
+	.kt-results-5 th:nth-child(n + 4) {
+		grid-row: 3;
+		margin-top: 4px;
+		padding-top: 4px !important;
+		border-top: 1px solid rgba(32, 32, 32, .35);
+	}
+	.kt-results-5 td:nth-child(n + 4) {
+		grid-row: 4;
+	}
+	.kt-calc-kt18 :is(button, input) {
+		scroll-margin-bottom: 10rem;
+	}
+	.kt-modal .kt-calc-kt18 :is(button, input) {
+		scroll-margin-bottom: 6rem;
+	}
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+	.kt-graph .kt-bar {
+		transition: height .3s var(--kt-glide);
+	}
+}
+/* With more room a plus stands further from the name after it */
+@media screen and (min-width: 576px) {
+	.kt-nums {
+		column-gap: 24px !important;
+	}
+	.kt-num, .kt-nums::after {
+		flex-basis: calc(50% - 12px);
+	}
+	.kt-modal .kt-nums {
+		column-gap: 8px !important;
+	}
+	.kt-modal .kt-nums > .kt-num, .kt-modal .kt-nums::after {
+		flex-basis: calc(50% - 4px);
+	}
+}
+/* On paper there is no colour behind the words and no skull */
+@media print {
+	.kt-odds th {
+		font-weight: 400;
+	}
+	.kt-calc button.kt-chip[aria-pressed] {
+		border: 1px solid #000;
+		background: none;
+		color: #000;
+	}
+	.kt-calc button.kt-chip[aria-pressed="true"] {
+		border-width: 4px;
+		font-weight: 700;
+	}
+	.kt-odds .kt-out > * {
+		font-weight: 700;
+	}
+	.kt-odds .kt-first-out {
+		border-top: 2px solid #000;
+	}
+}
+
+/* Settings (ui/screens/Settings.tsx), the only page of the app with .kt-links */
+@media screen {
+	.kt-links h2 {
+		margin: 8px 0;
+		padding-bottom: 4px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		color: var(--white);
+		font-size: var(--type-head);
+	}
+	.kt-links h5 {
+		color: var(--maincolor);
+		font-size: 1.125rem; /* 18px */
+	}
+	.kt-links section > .greytext {
+		color: var(--greytext);
+	}
+}
+
+/* The badges of the Dice Calculator and of a running game: 14px like all other small words. Not .badge itself, for other pages have it too */
+@media screen {
+	.kt-calc .badge, [role="tablist"][aria-label="Side"] .badge, .kt-phase .badge, .kt-score-row .badge, .kt-status .badge {
+		font-size: var(--type-note);
+	}
+}
+/* "2 of 1" in the box "Operatives": Bootstrap's red is 4.0 on the box. !important as it has it */
+@media screen {
+	.kt-stepper .text-danger {
+		color: var(--redtext) !important;
 	}
 }

@@ -6,7 +6,7 @@
 export const STEADY = 350;
 
 /** How far a trembling finger strays from the entry it chose, in px. */
-const NEAR = 24;
+const NEAR = 34;
 
 type Clock = () => number;
 const page: Clock = () => performance.now();
@@ -19,6 +19,8 @@ export function wait(now: Clock = page) {
   let from = -Infinity;
   return {
     begin(): void { from = now(); },
+    /** Refuses every tap until `begin`. */
+    hold(): void { from = Infinity; },
     refuses(at: number): boolean {
       if (at - from >= STEADY) return false;
       from = Math.max(from, at);
@@ -27,6 +29,23 @@ export function wait(now: Clock = page) {
   };
 }
 export type Wait = ReturnType<typeof wait>;
+
+/**
+ * For the buttons that change a number of a running game (M264): a second tap on the same one within `STEADY` of the last that counted is a
+ * trembling hand and does nothing. Unlike `wait`, a refused tap does not start the time anew: who taps on steadily counts on. A key or a
+ * script (no `detail`) always counts. `button` names one button of one player or operative; each has a time of its own.
+ */
+export function quickTaps() {
+  const last = new Map<string, number>();
+  return {
+    counts(button: string, tap: { timeStamp: number; detail: number }): boolean {
+      if (!tap.detail) return true;
+      if (tap.timeStamp - (last.get(button) ?? -Infinity) < STEADY) return false;
+      last.set(button, tap.timeStamp);
+      return true;
+    },
+  };
+}
 
 function refuse(tap: Tap): void {
   tap.preventDefault();
@@ -65,6 +84,12 @@ export function afterChoice(now: Clock = page) {
       spot = last;
       own.begin();
     },
+    /** The list of an old page led here with a tap at this place (./listTap.ts): shut until `drawn`, and then for one wait. */
+    came(x: number, y: number): void {
+      spot = { x, y };
+      own.hold();
+    },
+    drawn(): void { own.begin(); },
     /** Every tap of the page comes through here. Base UI makes a click of its own when a mouse is let go over an entry: that one has no place. */
     hear(this: void, tap: PageTap): void {
       if (!tap.detail || !tap.isTrusted) return;
@@ -93,5 +118,18 @@ export function steady(now: Clock = page, onChoice: () => void = choice.chosen) 
       else if (reason === 'trigger-press' && own.refuses(event?.timeStamp ?? now())) change.cancel();
       else if ((reason === 'item-press' || reason === 'link-press') && event?.detail) onChoice();
     },
+  };
+}
+
+/**
+ * For the arrows that move a thing in a list (M309). Where the window could not go along, the arrow of another thing lies under the finger:
+ * a second tap within `STEADY` of the last one that counted does nothing there. On the thing just moved every tap counts, and so does every key.
+ */
+export function sameThing() {
+  let last = { id: '', at: -Infinity };
+  return (id: string, tap: { timeStamp: number; detail: number }): boolean => {
+    if (tap.detail && id !== last.id && tap.timeStamp - last.at < STEADY) return false;
+    last = { id, at: tap.timeStamp };
+    return true;
   };
 }

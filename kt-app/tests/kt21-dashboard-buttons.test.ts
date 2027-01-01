@@ -37,7 +37,7 @@ test('kt21 dashboard: the sizes stand in the page, for the screen only', () => {
   assert.match(step, /min-height: max\(44px, 2\.75rem\);/);
   assert.match(screen, /\.kt-dash-turn > label, \.kt-dash-turn \.btn \{ min-height: max\(44px, 2\.75rem\); \}/);
   assert.match(css, /@media print \{\s*\.kt-dash-step \{ display: none; \}\s*\}/);
-  assert.equal(css.replace(/@media [^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').trim(), '', 'a rule outside @media would reach the printed page');
+  assert.equal(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media [^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').trim(), '', 'a rule outside @media would reach the printed page');
   assert.equal(html.match(/class="kt-dash-turn /g)?.length, 2, 'Activated and the order: own side and the opponent\'s');
   assert.equal(html.match(/class="kt-dash-wounds"/g)?.length, 8);
 });

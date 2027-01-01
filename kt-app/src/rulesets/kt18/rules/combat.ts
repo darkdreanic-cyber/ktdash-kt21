@@ -172,7 +172,7 @@ export const COMBAT: RuleSection[] = [
         text: [
           'D3: half a D6. Halving rounds up and comes before modifiers.',
           '**Unmodified**: the number showing on the dice.',
-          'Random Move, Attacks...: roll each time it is used.',
+          'Random Move, Attacks…: roll each time it is used.',
         ],
       },
       {

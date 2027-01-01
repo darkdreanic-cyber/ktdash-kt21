@@ -1342,11 +1342,25 @@
 			var expr = 'printploys = ' + (qs('printploys') === '1') + '; printeqs = ' + (qs('printeqs') === '1') + '; ';
 			if (kind === 'cards') {
 				var size = CARD_SIZES[qs('cardsize')] || CARD_SIZES.PV;
-				addStyle('@media print { .opcard { width: ' + size.w + ' !important; height: ' + size.h + ' !important; } }');
+				addStyle('@media print { .opcard { width: ' + size.w + ' !important; height: ' + size.h + ' !important; } ' +
+					'.twocols.nopagebreak tr { page-break-inside: avoid; break-inside: avoid; } ' + // no row of a table is cut in the list behind the cards
+					'.twocols.nopagebreak:has(.kt-drawing) tr:has(> th) { page-break-after: avoid; break-after: avoid; } }'); // a rule with a drawing stays whole and moves what follows: there a heading stays with its row
+				setAttr('cardsize', [size.w, size.h]); // for KTBacks in js/app.js
 				expr += 'cardcols = ' + size.cols + '; ';
 			} else {
 				var cols = qs('cols') === '1' ? 1 : 2;
-				if (cols === 1) addStyle('@media print { body { zoom: 100% !important; } }');
+				if (cols === 1) {
+					// "Plain Text (big)": a part starts where the one before it ends. A ploy or an item stays whole; an ability or a unique
+					// action can be longer than a column and runs on. A name stays with its first words. No row of a table is cut, and a row
+					// of headings ("Name, A, BS, D"; "Special Rules") stays with the row under it. Empty lines at the end of the list, of an
+					// operative and before a part go: they made blank sheets
+					addStyle('@media print { body { zoom: 100% !important; } .kt-part > br, .kt-op > br, .kt-list > :last-child > br:last-child { display: none; } ' +
+						'.kt-part, .kt-part .twocols, .kt-half, .kt-run { page-break-inside: auto !important; break-inside: auto !important; } ' +
+						'.kt-one { page-break-inside: avoid; break-inside: avoid; } ' +
+						'.kt-part h2, .kt-part h3, .kt-part h4, .kt-part h5, .kt-op h6 { page-break-after: avoid; break-after: avoid; } ' +
+						'.kt-part tr, .kt-op tr { page-break-inside: avoid; break-inside: avoid; } ' +
+						'.kt-part tr:has(> th), .kt-op tr:has(> th) { page-break-after: avoid; break-after: avoid; } }');
+				}
 				expr += 'printcols = ' + cols + '; ';
 			}
 			preload.init(expr + "initRosterForPrint('" + rid + "', true);");
@@ -1403,7 +1417,7 @@
 
 	function validateBackup(data) {
 		if (!data || data.app !== 'ktdash-offline-kt21' || !Array.isArray(data.rosters)) {
-			throw new Error('This is not a KTDash KT21 roster or backup file');
+			throw new Error('This is not a KT Primer roster or backup file for Kill Team 2021');
 		}
 	}
 
@@ -1547,12 +1561,12 @@
 		downloadRoster: function (rid) {
 			var r = rosterById[rid];
 			return exportData([rid]).then(function (d) {
-				downloadJson(d, 'ktdash21-' + fileName(r ? r.rostername : rid) + '.json');
+				downloadJson(d, 'kt-primer-2021-' + fileName(r ? r.rostername : rid) + '.json');
 			});
 		},
 		downloadBackup: function () {
 			return exportData(null).then(function (d) {
-				downloadJson(d, 'ktdash21-backup-' + stamp() + '.json');
+				downloadJson(d, 'kt-primer-2021-backup-' + stamp() + '.json');
 				return d;
 			});
 		},
@@ -1602,7 +1616,7 @@
 				try {
 					resolve(JSON.parse(fr.result));
 				} catch (e) {
-					reject(new Error('This is not a KTDash KT21 roster or backup file'));
+					reject(new Error('This is not a KT Primer roster or backup file for Kill Team 2021'));
 				}
 			};
 			fr.onerror = function () { reject(fr.error || new Error('Could not read the file')); };

@@ -1,11 +1,12 @@
 import type { EquipmentItem, Issue, Kt18Operative, Kt18Team, MatchOperative, MatchState, Roster } from '../../core/types.ts';
-import { advancePhase, log, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
+import { advancePhase, log, setInitiative, sideOperatives, startingVp, sumVp, updateOperative, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
-import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
+import { displaySettings, switchOptions, settingsFrom, upTo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { startingWeaponIds } from '../../core/roster.ts';
 import { KT18_SPECIALISTS, kt18Fill } from './fill.ts';
 import { KT18_RULES, KT18_SPECIALISMS } from './rules.ts';
+import { asPrinted } from './shown.ts';
 
 export const KT18_POINTS_PRESETS = [
   { label: 'Core (100)', value: 100 },
@@ -21,7 +22,7 @@ const PHASES = ['Initiative', 'Movement', 'Psychic', 'Shooting', 'Fight', 'Moral
 const VP_KEYS = ['mission', 'bonus'];
 
 const SETTINGS: AnySetting[] = [
-  ...DISPLAY_SETTINGS,
+  ...displaySettings('model', 'Model'),
   {
     key: 'pointsLimit', group: 'game', title: 'Points Limit', initial: 100, options: KT18_POINTS_PRESETS,
     about: 'What a new roster starts with. Each roster can still have its own.',
@@ -29,7 +30,7 @@ const SETTINGS: AnySetting[] = [
   {
     key: 'rounds', group: 'game', title: 'Battle Length', initial: KT18_VARIABLE,
     options: [{ value: 4, label: '4 battle rounds' }, { value: 5, label: '5 battle rounds' }, { value: KT18_VARIABLE, label: 'Variable, 4 to 6' }],
-    about: 'As your mission says. With a variable length, the Dashboard reminds you to roll after rounds 4 and 5.',
+    about: 'As your mission says. With a variable length, the game screen reminds you to roll after rounds 4 and 5.',
   },
   {
     key: 'startVp', group: 'dashboard', title: 'Starting VP', initial: 0, options: upTo(6),
@@ -40,7 +41,7 @@ const SETTINGS: AnySetting[] = [
     about: 'Command Points both players start a game with. The rules start at 0, before the first battle round adds some.',
   },
   {
-    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: yesNo('Yes', 'No'),
+    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: switchOptions(),
     about: 'Adds 1 CP every battle round, and 1 more while your Leader is in action and not shaken.',
   },
 ];
@@ -63,14 +64,19 @@ export function kt18GearCost(type: Kt18Operative, item: Pick<EquipmentItem, 'id'
   return type.equipmentCosts?.[item.id] ?? item.cost ?? 0;
 }
 
-/** The models that pay another price for a piece of wargear than its usual one. */
+/** The models that may take a piece of wargear at another price than its usual one. One that always carries it pays for it in its own points. */
 export function kt18OwnPrices(team: Kt18Team, item: Pick<EquipmentItem, 'id' | 'cost'>): { name: string; cost: number }[] {
-  return team.operatives.filter((o) => o.equipmentCosts?.[item.id] !== undefined).map((o) => ({ name: o.name, cost: kt18GearCost(o, item) }));
+  return team.operatives.filter((o) => o.equipmentCosts?.[item.id] !== undefined && (!o.equipmentIds || o.equipmentIds.includes(item.id))).map((o) => ({ name: o.name, cost: kt18GearCost(o, item) }));
 }
 
+/** Whether what a model carries can be read. A damaged record can lack a list. */
+export const kt18Readable = (ro: Roster['operatives'][number]): boolean => Array.isArray(ro.weaponIds) && Array.isArray(ro.equipmentIds);
+
+/** Throws for a damaged model: its card then says so, inside the guard around each card. */
 export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]): number {
   const t = typeOf(team, ro.typeId);
   if (!t) return 0;
+  if (!kt18Readable(ro)) throw new Error('damaged model');
   let pts = t.cost ?? 0;
   for (const wid of ro.weaponIds) pts += t.weapons.find((w) => w.id === wid)?.cost ?? 0;
   for (const eid of ro.equipmentIds) {
@@ -80,8 +86,11 @@ export function kt18ModelCost(team: Kt18Team, ro: Roster['operatives'][number]):
   return pts;
 }
 
+/** What a model adds to a roster's points. A damaged one adds nothing: this is asked outside the guard around each card, where an error takes the page down. */
+const costInRoster = (team: Kt18Team, ro: Roster['operatives'][number]): number => (kt18Readable(ro) ? kt18ModelCost(team, ro) : 0);
+
 export function kt18Points(roster: Pick<Roster, 'operatives'>, team: Kt18Team): number {
-  return roster.operatives.reduce((a, ro) => a + kt18ModelCost(team, ro), 0);
+  return roster.operatives.reduce((a, ro) => a + costInRoster(team, ro), 0);
 }
 
 const COMMANDER_SPECIALISMS = ['Ferocity', 'Fortitude', 'Leadership', 'Logistics', 'Melee', 'Psyker', 'Shooting', 'Stealth', 'Strategist', 'Strength'];
@@ -92,10 +101,24 @@ export function isCommander(t: Kt18Operative | undefined): boolean {
   return t.keywords.some((k) => k.toUpperCase() === 'COMMANDER') || (!!t.specialisms?.length && t.specialisms.every((s) => COMMANDER_SPECIALISMS.includes(s)));
 }
 
-/** What a model can be: its specialisms, and Leader, which the catalogue leaves out. */
+/** What a model can be: its specialisms, and Leader, which the catalogue leaves out, unless its datasheet does too. */
 export function kt18Choices(t: Kt18Operative): string[] {
-  const own = t.specialisms?.length ? t.specialisms : KT18_SPECIALISMS;
-  return isCommander(t) || own.includes('Leader') ? own : ['Leader', ...own];
+  const own = t.specialisms ?? KT18_SPECIALISMS;
+  return isCommander(t) || !own.length || t.isLeader === false || own.includes('Leader') ? own : ['Leader', ...own];
+}
+
+/** The Specialisms line of a datacard: the same choices in the same order. Empty where the source gives no list. */
+export const kt18Listed = (t: Kt18Operative): string[] => (t.specialisms ? kt18Choices(t) : []);
+
+/** The Specialism box: None, what the model can be, and what a saved roster gave it before its datasheet was put right, so that it can be seen and taken away. */
+export function kt18Offered(t: Kt18Operative, stored?: string): { value: string; label: string }[] {
+  const own = kt18Choices(t);
+  return [{ value: '', label: 'None' }, ...own.map((s) => ({ value: s, label: s })), ...(stored && !own.includes(stored) ? [{ value: stored, label: `${stored} (not on its datasheet)` }] : [])];
+}
+
+/** Commanders, and models with Specialist Retainer, take none of the four specialist places. */
+function takesNoPlace(t: Kt18Operative | undefined): boolean {
+  return isCommander(t) || !!t?.abilities.some((a) => a.name === 'Specialist Retainer');
 }
 
 export type BrokenCheck = { kind: 'auto' | 'test' | 'none'; target?: number; affected: number; total: number };
@@ -128,6 +151,8 @@ export const kt18: RulesetAdapter<Kt18Team> = {
   edition: 'kt18',
   label: 'Kill Team 2018',
   short: 'KT18',
+  rosterIs: 'A roster here is your saved kill team. (In the book, a command roster is the larger pool you pick a kill team from.)',
+  figure: 'model',
   turnLabel: 'Battle round',
   maxTurns: KT18_VARIABLE,
   phases: PHASES,
@@ -142,7 +167,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (v === undefined || v === null) return '-';
     if (key === 'M') return `${v}"`;
     if (key === 'WS' || key === 'BS' || key === 'Sv') return v ? `${v}+` : '-';
-    return String(v);
+    return asPrinted(v, op.statText?.[key]);
   },
   settings: SETTINGS,
   defaultRosterSettings: () => ({ pointsLimit: 100 }),
@@ -150,7 +175,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     return { uid: uid('op'), typeId: type.id, weaponIds: startingWeaponIds(type), equipmentIds: [] };
   },
   fillTeam(roster, team) {
-    return kt18Fill(team, roster.operatives, roster.settings.pointsLimit ?? 100, KT18_MAX_MODELS, (ro) => kt18ModelCost(team, ro));
+    return kt18Fill(team, roster.operatives, roster.settings.pointsLimit ?? 100, KT18_MAX_MODELS, (ro) => costInRoster(team, ro));
   },
   typeLimit: (type) => type.max,
   costs(roster, team) {
@@ -159,7 +184,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
       { key: 'models', label: 'Models', value: roster.operatives.length, limit: KT18_MAX_MODELS },
       {
         key: 'specialists', label: 'Specialists',
-        value: roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId))).length,
+        value: roster.operatives.filter((o) => o.specialism && !takesNoPlace(typeOf(team, o.typeId))).length,
         limit: KT18_SPECIALISTS,
       },
     ];
@@ -173,8 +198,8 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     const leaders = roster.operatives.filter((o) => o.specialism === 'Leader');
     if (leaders.length === 0) issues.push({ level: 'error', code: 'leader', message: 'Pick one model as the Leader.' });
     if (leaders.length > 1) issues.push({ level: 'error', code: 'leader', message: 'Only one Leader is allowed.' });
-    const specs = roster.operatives.filter((o) => o.specialism && !isCommander(typeOf(team, o.typeId)));
-    if (specs.length > KT18_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
+    const specs = roster.operatives.filter((o) => o.specialism); // Commanders and retainers too: only the count of four leaves them out
+    if (specs.filter((o) => !takesNoPlace(typeOf(team, o.typeId))).length > KT18_SPECIALISTS) issues.push({ level: 'error', code: 'specialists', message: 'At most a Leader and three other specialists.' });
     const seen = new Map<string, number>();
     for (const o of specs) seen.set(o.specialism!, (seen.get(o.specialism!) ?? 0) + 1);
     for (const [s, n] of seen) if (n > 1) issues.push({ level: 'error', code: 'specialism-dup', message: `${s} is taken ${n} times; each specialism once.` });
@@ -189,7 +214,12 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (commanders.length > 0 && limit < 200) issues.push({ level: 'warn', code: 'commander', message: 'Commanders are normally used in Commanders games (200 points).' });
     for (const o of roster.operatives) {
       const t = typeOf(team, o.typeId);
-      if (o.specialism && o.specialism !== 'Leader' && t?.specialisms?.length && !t.specialisms.includes(o.specialism))
+      // A named Commander pays for each level on its own, and has the abilities of all levels up to his (M139)
+      const levels = (kt18Readable(o) ? o.equipmentIds : []).flatMap((id) => Number(/^Level (\d)\b/.exec(team.equipment.find((e) => e.id === id)?.name ?? '')?.[1]) || []);
+      const lacking = [1, 2, 3].filter((l) => l < Math.max(0, ...levels) && !levels.includes(l));
+      if (t && lacking.length) issues.push({ level: 'warn', code: 'level', uid: o.uid, message: `${t.name}: also tick level${lacking.length > 1 ? 's' : ''} ${lacking.join(', ').replace(/, (?=\d$)/, ' and ')}. A Commander has every level up to the highest, and the points count each one.` });
+      if (o.specialism === 'Leader' && t && !kt18Choices(t).includes('Leader')) issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally be the Leader.` });
+      if (o.specialism && o.specialism !== 'Leader' && t?.specialisms && !t.specialisms.includes(o.specialism))
         issues.push({ level: 'warn', code: 'specialism', uid: o.uid, message: `${t.name} can't normally take ${o.specialism}.` });
     }
     return issues;
@@ -237,15 +267,19 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (wounds === op.wounds) return state;
     return updateOperative(state, opUid, (o) => ({ ...o, wounds, incapacitated: amount < 0 ? false : o.incapacitated }));
   },
-  statusBadges(op, type) {
-    const b: string[] = [];
-    if (op.incapacitated) return ['Out of action'];
-    if (op.wounds === 0) b.push('Injury roll!');
-    if (op.fleshWounds) b.push(`${op.fleshWounds} flesh wound${op.fleshWounds > 1 ? 's' : ''}`);
-    if (op.shaken) b.push('Shaken');
-    if (op.readied) b.push('Readied');
-    if (type && op.fleshWounds) b.push(`-${op.fleshWounds} to hit`);
-    return b;
+  rounds: kt18Rounds,
+  setInitiative,
+  ployBarred: () => undefined, // a Tactic's own limits are not judged here
+  pending: (state) => ({ ready: 0, playOn: kt18PlayOn(state) }),
+  operativeState(op, type) {
+    if (op.incapacitated) return { out: true, injured: false, badges: [{ text: 'Out of action', bad: true }] };
+    const badges = [];
+    if (op.wounds === 0) badges.push({ text: 'Injury roll!', bad: true });
+    if (op.fleshWounds) badges.push({ text: `${op.fleshWounds} flesh wound${op.fleshWounds > 1 ? 's' : ''}`, bad: false });
+    if (op.shaken) badges.push({ text: 'Shaken', bad: true });
+    if (op.readied) badges.push({ text: 'Readied', bad: false });
+    if (type && op.fleshWounds) badges.push({ text: `-${op.fleshWounds} to hit`, bad: false });
+    return { out: false, injured: op.wounds === 0 || !!op.fleshWounds, badges };
   },
   totalVp(state, side) {
     return startingVp(state.sides[side].vp) + sumVp(state.sides[side].vp, VP_KEYS);

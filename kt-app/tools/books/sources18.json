@@ -1,0 +1,226 @@
+[
+ {
+  "file": "Kill Team - Core Manual (errata v1.0).pdf",
+  "sha256": "3ea327e2ff21e58bf74a603a66eca95da21e35879ad79021017ce67f5ee8c0be",
+  "maker": "publisher",
+  "issued": "Core Manual, 2018",
+  "how": "its imprint and \"© Games Workshop 2018\" in the text; the file is the digital edition turned into a PDF by somebody (Prince, 29 September 2018), so weaker than a print",
+  "pages": 210
+ },
+ {
+  "file": "Commanders - Rule Book (Bookmarked).pdf",
+  "sha256": "21c411c0b77248528b4cff51109abeeb28932a8c28a2964cdd8c92d4b417e1aa",
+  "maker": "publisher",
+  "issued": "Commanders, 2018",
+  "how": "imprint in the text of page 3: \"Produced by Games Workshop in Nottingham\", ISBN 978-1-78826-565-2; digital edition",
+  "pages": 122
+ },
+ {
+  "file": "Rogue Trader Rules.pdf",
+  "sha256": "9b5ddc25c3ef7e0f881768c76e76ce09dfb0ed710535ca510dac720a8e9ec142",
+  "maker": "publisher",
+  "issued": "Rogue Trader, 2018",
+  "how": "the printed book as a scan, the publisher's marks on its back cover",
+  "pages": 57
+ },
+ {
+  "file": "Rogue Trader Cards.pdf",
+  "sha256": "4b3cf5aa4846fa47add826c39c3e8235ceb24135293717a5ae20d5cfebdf7609",
+  "maker": "publisher",
+  "issued": "Rogue Trader, 2018",
+  "how": "the printed cards of the same box as a scan, by the same scanner on the same day; no imprint on them",
+  "pages": 13
+ },
+ {
+  "file": "Kill Team - BSF Adventurers & Servants of the Abyss.pdf",
+  "sha256": "bd9c7c8c0a256ca0e9494b01090a9df63e32198339cf2f2e8bf55e0307d59b29",
+  "maker": "publisher",
+  "issued": "free download, November 2018",
+  "how": "the publisher's free download \"Out in the Field\": his layout, his address for feedback in the text of page 1, InDesign file of 23 November 2018; no imprint",
+  "pages": 10
+ },
+ {
+  "file": "Kill Team - Kroot Mercenaries.pdf",
+  "sha256": "3ee8df7f370c917dcf584a8e2a66521ee7f844e399a0fc79687fc1befb0646e6",
+  "maker": "publisher",
+  "issued": "White Dwarf, January 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF JANUARY 2019\" printed at their foot, seen",
+  "pages": 4
+ },
+ {
+  "file": "Kill Team - Severina Raine.pdf",
+  "sha256": "3fbd01e966b7591472f455ecd6bb6e3c120afd333ff316bacf3a0929c3d6e9f2",
+  "maker": "publisher",
+  "issued": "White Dwarf, February 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF FEBRUARY 2019\" printed at their foot, seen",
+  "pages": 1
+ },
+ {
+  "file": "Starns Disciples.pdf",
+  "sha256": "92c568cf1d96a1c0dbe6764e32650f69e4cfa44f335adeb83109b9d52f0709e5",
+  "maker": "publisher",
+  "issued": "booklet, 2019",
+  "how": "imprint seen on the page: \"Produced by Games Workshop in Nottingham\", 2019; printed booklet as a scan",
+  "pages": 12
+ },
+ {
+  "file": "Theta-7 Acquisitus.pdf",
+  "sha256": "32e85089c2a447acd68717826a5c445be3cc8bc26181377f1d3a64b35802a4df",
+  "maker": "publisher",
+  "issued": "booklet, 2019",
+  "how": "imprint seen on the page: \"Produced by Games Workshop in Nottingham\", 2019; printed booklet as a scan",
+  "pages": 12
+ },
+ {
+  "file": "Kill Team - Daemons.pdf",
+  "sha256": "3455f5a4be088a5e097f986f537ed3407b0a170cb987b0b4a6a161c26cd3a28f",
+  "maker": "publisher",
+  "issued": "White Dwarf, July 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF JULY 2019\" printed at their foot, seen; saved from a screen, and its text was set anew by somebody (other letters, spaces lost): weak. It counts for Inquisitor Eisenhorn alone",
+  "pages": 7
+ },
+ {
+  "file": "Kill Team - Elites (Bookmarked & ToC).pdf",
+  "sha256": "925ad7e5b6fea0d33a23a5ba3383ecfa189d76506a96798f84ee153773489009",
+  "maker": "publisher",
+  "issued": "Elites, 2019",
+  "how": "imprint seen on the page: \"Produced by Games Workshop in Nottingham\", ISBN 978-1-78826-865-3; digital edition",
+  "pages": 147
+ },
+ {
+  "file": "Kill Team - BSF Escalation Adventurers & Servants of the Abyss.pdf",
+  "sha256": "28d578614539850476e2cb3cc348b04b0a1c4042ddeeb4734c57ceb0ed882903",
+  "maker": "publisher",
+  "issued": "White Dwarf, September 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF SEPTEMBER 2019\" printed at their foot, seen",
+  "pages": 5
+ },
+ {
+  "file": "Kill Team - Vanguard Reinforcements.pdf",
+  "sha256": "fd4c4f2b790bb84dfc03dc6a985f678b9d9a8fd79ae49b63163315e3bd994329",
+  "maker": "publisher",
+  "issued": "White Dwarf, October 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF OCTOBER 2019\" printed at their foot, seen",
+  "pages": 7
+ },
+ {
+  "file": "Kill Team - Dreaded Ambull Rules.pdf",
+  "sha256": "d349258a2725ac24f758d6eb12493337972279b5460fc34623232d34efe0ce03",
+  "maker": "publisher",
+  "issued": "White Dwarf, November 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF NOVEMBER 2019\" printed at their foot, seen",
+  "pages": 2
+ },
+ {
+  "file": "Kill Team - Da Red Gobbo.pdf",
+  "sha256": "4ba324e144627b10cb048d7bfb3763bea7f55f8f8baa59accec73710f74026d3",
+  "maker": "publisher",
+  "issued": "White Dwarf, December 2019",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF DECEMBER 2019\" printed at their foot, seen",
+  "pages": 4
+ },
+ {
+  "file": "Kill Team Annual 2019.pdf",
+  "sha256": "ceda7466f3a1f439469f71787a56107d979ac87bfbf4fe10ddd0b277cb6c1aaa",
+  "maker": "publisher",
+  "issued": "Annual 2019",
+  "how": "imprint seen on the last page: \"Produced by the Warhammer Studio\", ISBN 978-1-83906-015-1; digital edition",
+  "pages": 203
+ },
+ {
+  "file": "Kill Team - A Mysterious Menace (Zoat Rules).pdf",
+  "sha256": "92c89138e6a71b98a961f7fbf595bcb2806a7da224688fed2a227dc502fa0127",
+  "maker": "publisher",
+  "issued": "White Dwarf, 2020",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF\" printed at their foot, seen; no month printed, file of March 2020",
+  "pages": 4
+ },
+ {
+  "file": "Kill Team - Sisters of Silence.pdf",
+  "sha256": "da0f9f342246f5aa9693bab5904a8cf19c57274e6111844b813af9a64b94a120",
+  "maker": "publisher",
+  "issued": "White Dwarf, 2020",
+  "how": "pages of the publisher's magazine, \"WHITE DWARF\" printed at their foot, seen; no month printed, file of June 2020",
+  "pages": 6
+ },
+ {
+  "file": "Pariah Nexus.pdf",
+  "sha256": "b9901e4dd6c01514ea7d04f1d4faaabac9fb184e3d899c05d61243035e10af84",
+  "maker": "publisher",
+  "issued": "Pariah Nexus, 2020",
+  "how": "the printed book as a scan; imprint seen on page 2: \"Produced by the Warhammer Studio\"",
+  "pages": 113
+ },
+ {
+  "file": "kill_team_errata_en.pdf",
+  "sha256": "7a888a6679f02dce9ad74e42785d8cc74ce73302d1cf0da14e984c9f18f7d171",
+  "maker": "publisher",
+  "issued": "update, August 2019",
+  "how": "the publisher's own updates, \"Official Update\" or \"Official Errata, August 2019\", his InDesign files of 19 August 2019",
+  "pages": 3
+ },
+ {
+  "file": "kill_team_elites_errata_en.pdf",
+  "sha256": "9545b2ff9420ae52bb8fcf4950c5d415dd6a8dfa14ae5d6d6920af71b4d40c94",
+  "maker": "publisher",
+  "issued": "update, August 2019",
+  "how": "the publisher's own updates, \"Official Update\" or \"Official Errata, August 2019\", his InDesign files of 19 August 2019",
+  "pages": 2
+ },
+ {
+  "file": "kill_team_commanders_errata_en.pdf",
+  "sha256": "cec0069224052ab523ef09f3070581c5fa27794c880c06644b06d8acad6a4491",
+  "maker": "publisher",
+  "issued": "update, August 2019",
+  "how": "the publisher's own updates, \"Official Update\" or \"Official Errata, August 2019\", his InDesign files of 19 August 2019",
+  "pages": 1
+ },
+ {
+  "file": "kill_team_designers_commentary_en.pdf",
+  "sha256": "f4df96eaa0d96b105bcd36c1f47ade129aab7e9a5aa8d0af6075b7b98b1c67cd",
+  "maker": "publisher",
+  "issued": "update, August 2019",
+  "how": "the publisher's own updates, \"Official Update\" or \"Official Errata, August 2019\", his InDesign files of 19 August 2019",
+  "pages": 8
+ },
+ {
+  "file": "kill_team_arena_errata_en.pdf",
+  "sha256": "a14dfe0af45d12d95fbafe5aecd280b3750ba94257b978cc36def2fb1ef7644c",
+  "maker": "publisher",
+  "issued": "update, August 2019",
+  "how": "the publisher's own updates, \"Official Update\" or \"Official Errata, August 2019\", his InDesign files of 19 August 2019",
+  "pages": 1
+ },
+ {
+  "file": "Kill Team Factions 3.0.pdf",
+  "sha256": "d3eb91edb2b29b4432f919a39b6426b7c3b515b3207e0fbd41750d6581176319",
+  "maker": "fan",
+  "issued": "-",
+  "how": "page 2 says it collects the datasheets of other publications, with errata in blue, last update August 2019; made in Photoshop; no imprint",
+  "pages": 256
+ },
+ {
+  "file": "Kill Team - Age of Darkness (v0.4).pdf",
+  "sha256": "9d918c0e9e48178000edccb0e737434b96ebf2fb75b7d661f5f99d6762cd71d2",
+  "maker": "fan",
+  "issued": "-",
+  "how": "\"Final playtest version June 9th 2020\", a dedication by its maker on page 2; in the folder Homebrew",
+  "pages": 125
+ },
+ {
+  "file": "Codex Elucidian Starstriders.pdf",
+  "sha256": "57a6ef225c0d213e234e9256bfa3aa540514f711240c2d53b695a410c9a047bb",
+  "maker": "other game",
+  "issued": "-",
+  "how": "the publisher's, but a book for Warhammer 40,000, not for Kill Team",
+  "pages": 26
+ },
+ {
+  "file": "Codex Gellerpox Infected.pdf",
+  "sha256": "ea6554f6bf76fec58387f15fe9a68373117677c495a8e87af5b5b2da8663d65a",
+  "maker": "other game",
+  "issued": "-",
+  "how": "the publisher's, but a book for Warhammer 40,000, not for Kill Team",
+  "pages": 26
+ }
+]

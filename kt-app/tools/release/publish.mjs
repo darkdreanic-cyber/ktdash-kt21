@@ -554,7 +554,7 @@ function readOptions(argv) {
     if (typeof o[k] === 'string' && (/[\r\n]/.test(o[k]) || !o[k].trim())) stop(`--${k} must be one line of text.`);
   }
   const shape = (k, pattern, what) => { if (o[k] !== undefined && !pattern.test(o[k])) stop(`--${k} must be ${what}, not "${o[k]}".`); };
-  shape('id', /^WP-\d+[a-z]?$/, 'the id of one package, such as WP-44');
+  shape('id', /^WP-\d+(?:[a-z][1-9]?)?$/, 'the id of one package or part, such as WP-44, WP-84a or WP-84a1');
   shape('branch', /^wp\/[\w.-]+$/, 'the branch of a package, such as wp/WP-44-publish-script');
   if (!o.branch.startsWith(`wp/${o.id}-`)) stop(`${o.branch} is not a branch of ${o.id}.`);
   if (o.date !== undefined) {

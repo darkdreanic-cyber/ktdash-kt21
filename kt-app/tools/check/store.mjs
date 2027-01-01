@@ -159,6 +159,6 @@ await cli(import.meta, async (args) => {
     const { data, counts } = await dump(page);
     writeFileSync(values.out, JSON.stringify(data, null, 1));
     answer = { tool: 'store', address: page.at, out: values.out, counts };
-  } finally { const { account, guard, outside } = await browser.close(); answer = { ...answer, account, guard, outside }; }
+  } finally { const { account, guard, outside, servers } = await browser.close(); answer = { ...answer, account, guard, outside, servers }; }
   return answer;
 });

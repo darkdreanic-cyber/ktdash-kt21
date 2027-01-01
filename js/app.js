@@ -556,6 +556,80 @@ var KTDrawings = {
 	}
 };
 
+// KTBacks: the back of a printed card has a fixed size and hides what is too long for it. Until all of a back shows, its longest
+// rule goes to the list behind the cards, as a rule over 550 letters always has (initRosterForPrint).
+// trim() needs neither the page nor AngularJS: kt-app/tests/print-cards.test.ts runs it.
+var KTBacks = {
+	see: '<em>(See Below)</em>',
+	busy: false,
+	// The letters of a rule on paper: the story text in some rules (class "noprint") stays on the screen
+	length: function(rule) {
+		return rule.description.replace(/<(\w+) class="noprint">[\s\S]*?<\/\1>/g, '').length;
+	},
+	// Moves rules of this operative to the list until tooHigh() says no, or no rule is left to move. Gives how many went
+	trim: function(op, roster, tooHigh) {
+		var moved = 0;
+		while (tooHigh()) {
+			var longest = null, list = null;
+			[['abilities', 'longabilities'], ['uniqueactions', 'longuniqueactions']].forEach(function(kind) {
+				(op[kind[0]] || []).forEach(function(rule) {
+					if (KTBacks.length(rule) > 2 * KTBacks.see.length && (!longest || KTBacks.length(rule) > KTBacks.length(longest))) {
+						longest = rule;
+						list = roster[kind[1]];
+					}
+				});
+			});
+			if (!longest) return moved;
+			if (!list.some(function(rule) { return rule.description == longest.description; })) {
+				var copy = JSON.parse(JSON.stringify(longest));
+				delete copy.$$hashKey; // AngularJS's own mark of the rule on the card
+				list.push(copy);
+			}
+			longest.description = KTBacks.see;
+			moved++;
+		}
+		return moved;
+	},
+	// Whether a back hides something on paper: a copy of it, out of sight, in the size and the letters of the print rules (css/styles.css)
+	tooHigh: function(back, size) {
+		var box = document.createElement('div');
+		box.style.cssText = 'position: absolute; left: -9999px; top: 0; width: 15in; visibility: hidden; zoom: 50%; font-size: 24px;';
+		var card = back.cloneNode(true);
+		card.style.setProperty('width', size[0], 'important');
+		card.style.setProperty('height', size[1], 'important');
+		card.querySelectorAll('.noprint').forEach(function(e) { e.remove(); });
+		// Bootstrap's h4 grows with the window: here as wide as a printed sheet of Letter (7.5in, 720px)
+		card.querySelectorAll('h4').forEach(function(h) { h.style.fontSize = 'calc(1.275rem + 2.16px)'; });
+		box.appendChild(card);
+		document.body.appendChild(box);
+		var body = card.querySelector('.card-body');
+		// The words count, not the empty lines and the edge below them: those may run out of the card
+		var edge = body.getBoundingClientRect().bottom, words = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), range = document.createRange(), high = false;
+		while (!high && words.nextNode()) {
+			if (!words.currentNode.data.trim()) continue;
+			range.selectNodeContents(words.currentNode);
+			high = Array.prototype.some.call(range.getClientRects(), function(line) { return line.bottom > edge + 0.5; });
+		}
+		document.body.removeChild(box);
+		return high;
+	},
+	// All backs of the page, once its letters are there. js/offline-boot.js waits while busy, then prints
+	fit: function(scope) {
+		var size = window.KTLocal.preloaded.cardsize;
+		function done() { KTBacks.busy = false; }
+		function all() {
+			scope.myRoster.operatives.forEach(function(op) {
+				var back = document.querySelector('.opcard[data-back="' + op.rosteropid + '"]');
+				if (back) KTBacks.trim(op, scope.myRoster, function() { scope.$apply(); return KTBacks.tooHigh(back, size); });
+			});
+			scope.$apply();
+		}
+		KTBacks.busy = true;
+		void document.body.offsetHeight; // asks for the letters
+		(document.fonts && document.fonts.ready || Promise.resolve()).then(all).then(done, done);
+	}
+};
+
 // KTOnce: what the asterisk behind an item's name means (DECISIONS M140 and M144). killteam.html draws the line at the top of the
 // Equipment tab when that tab has a marked item; for any other kill team it is '' and nothing is drawn. In three kill teams
 // the book gives the mark another meaning, so they have a line of their own: Commorrites (Compendium, PDF page 118),
@@ -3521,11 +3595,11 @@ var app = angular.module("kt", ['ngSanitize'])
 						$scope.applyEqMods($scope.dashboardroster);
 						$scope.$apply();
 						
-						toast('Dashboard Reset');
+						toast('New game started');
 					},
 					error: function(data, status, error)  {
 						// Failed
-						toast("Error resetting dashboard:\r\n" + error);
+						toast("Could not start a new game:\r\n" + error);
 					}
 				});
 
@@ -3596,6 +3670,8 @@ var app = angular.module("kt", ['ngSanitize'])
 			
 			$scope.updateTP = function(inc, roster) {
 				//te("dashboard", "TP", "inc", roster.rosterid, inc);
+				if (inc == 1 && secondPlus(window.event)) return;
+				let back = inc == 1 ? turnBefore(roster) : null;
 				roster.TP += inc;
 				if (roster.TP < 1) {
 					roster.TP = 1;
@@ -3667,8 +3743,107 @@ var app = angular.module("kt", ['ngSanitize'])
 						text: "Turning Point " + roster.TP + ". Everyone is ready again. " + ($scope.settings["autoinccp"] == "y" ? "Your CP has been added." : "Add your CP.")
 					};
 					$scope.turnnote = note;
-					$scope.endTurnNote(note, 8000);
+					if (back) {
+						// The way back: what to put back, and all that is saved now, to see when something else changes. It stays until then
+						Object.assign(note, { back: back, left: localStorage.getItem("ktdash21.db"), since: performance.now() });
+						$scope.turnroom = true; // room at the end of the page, until it is left
+					} else {
+						$scope.endTurnNote(note, 8000);
+					}
 				}
+			}
+
+			// The second tap of a shaky hand on Turn plus does nothing at all: it would raise the Turning Point by two. 0.35 s, by the finger's time,
+			// from the last press that counted: a refused tap does not start the wait again, so steady taps all count. A key has no detail
+			let plusAt = -Infinity;
+			function secondPlus(e) {
+				if (!e) return false;
+				if (e.detail && e.timeStamp - plusAt < 350) return true;
+				plusAt = e.timeStamp;
+				return false;
+			}
+
+			// What Turn up is about to change, of both sides, as it is saved: the page's copy of the opponent can be old. Yours first;
+			// the same roster on both sides counts once. Nothing when your roster is no longer saved (deleted in another tab)
+			function turnBefore(roster) {
+				let other = $scope.dashboardopponentroster;
+				let ids = [roster.rosterid].concat(other != null && other.rosterid != roster.rosterid ? other.rosterid : []);
+				let saved = ids.map((id) => KTLocal.getRoster(id));
+				return saved[0] == null ? null : saved.filter((r) => r != null).map((r) => ({
+					rosterid: r.rosterid,
+					TP: r.TP,
+					CP: r.CP,
+					ployids: r.ployids,
+					activated: r.operatives.filter((op) => op.activated).map((op) => op.rosteropid)
+				}));
+			}
+
+			// turnNoteStands()
+			// Whether the message may stand. One with a way back goes for good at the first change of anything saved, also one taken back again
+			$scope.turnNoteStands = function(note) {
+				if (note && note.back && localStorage.getItem("ktdash21.db") !== note.left) {
+					note.back = null;
+					if ($scope.turnnote === note) $scope.turnnote = null;
+					return false;
+				}
+				return !!note;
+			}
+
+			// The second tap of a shaky hand on a message that has just come: does nothing, and the time starts anew. A key has no detail
+			function tooSoon(note, e) {
+				return !!e.detail && e.timeStamp - note.since < 350;
+			}
+
+			// tapTurnNote()
+			// A tap on the message closes it. With a way back on it a tap beside the button does nothing: a near miss must not lose the turn
+			$scope.tapTurnNote = function(note, e) {
+				if (!note || !note.back) $scope.endTurnNote(note, 400);
+				else if (tooSoon(note, e)) note.since = Math.max(note.since, e.timeStamp);
+			}
+
+			// undoTurn()
+			// Puts back what Turn up changed, on both sides, and nothing else
+			$scope.undoTurn = function(note, e) {
+				if (note && note.back && tooSoon(note, e)) return; // tapTurnNote hears the same tap, and starts the time anew
+				e.stopPropagation();
+				if (!$scope.turnNoteStands(note) || !note.back) return;
+				let mine = note.back[0];
+				// Yours last, as in updateTP
+				note.back.slice().reverse().forEach((side) => {
+					side.activated.forEach((id) => $scope.commitRosterOp({ rosteropid: id, activated: 1 }));
+					$scope.commitRoster({ rosterid: side.rosterid, TP: side.TP, CP: side.CP, ployids: side.ployids });
+					[$scope.dashboardroster, $scope.dashboardopponentroster].filter((r) => r != null && r.rosterid == side.rosterid).forEach((r) => {
+						Object.assign(r, { TP: side.TP, CP: side.CP, ployids: side.ployids });
+						r.operatives.forEach((op) => { op.activated = side.activated.includes(op.rosteropid) ? 1 : 0; });
+						KTPloys.restore(r);
+					});
+				});
+				$scope.turnnote = {
+					rosterid: mine.rosterid,
+					TP: mine.TP,
+					CP: mine.CP,
+					text: "Back in Turning Point " + mine.TP + ". Ploys and Activated ticks are as they were."
+				};
+				$scope.endTurnNote($scope.turnnote, 8000);
+				if (e.detail) hushSpot(e);
+				// The button goes: who stood on it with a key or a screen reader stays with the message
+				let box = e.target && e.target.closest(".kt-dash-note");
+				if (box && box.contains(document.activeElement)) box.focus({ preventScroll: true });
+			}
+
+			// Without its button the message is lower, and an operative may lie where the button was. That spot hears no tap for 0.35 s,
+			// each refused one starting the time anew, as after the list in js/offline-boot.js. On the window: before anything else hears it
+			let hush = null;
+			function hushSpot(e) {
+				let first = !hush;
+				hush = { at: performance.now(), x: e.clientX, y: e.clientY };
+				if (first) ["pointerdown", "click"].forEach((type) => window.addEventListener(type, (tap) => {
+					if (type == "click" && !tap.detail) return; // a key
+					if (tap.timeStamp - hush.at >= 350 || Math.abs(tap.clientX - hush.x) > 24 || Math.abs(tap.clientY - hush.y) > 24) return;
+					hush.at = Math.max(hush.at, tap.timeStamp);
+					tap.preventDefault();
+					tap.stopPropagation();
+				}, true));
 			}
 
 			// Takes the message away after a while. A tap on it waits a moment too: the second tap of a shaky hand must not reach a button under it
@@ -3963,7 +4138,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				for (let key in $scope.PlaceHolders) {
 					let keyTemp = key;
 					keyTemp = "/" + keyTemp.replace("[", "\[").replace("]", "\]") + "/g";
-					input = input.replaceAll(key, $scope.PlaceHolders[key]);
+					input = input.split(key).join($scope.PlaceHolders[key]);
 				}
 				
 				return input;

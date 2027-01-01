@@ -10,9 +10,10 @@ import { pageHref } from '../../store/links.ts';
 import { routeHref } from '../../store/route.ts';
 import { addOnShown, showAddOn } from '../../store/settings.ts';
 import { Calculator } from '../components/Calculator.tsx';
-import { OldPageLink } from '../components/OldPageLink.tsx';
 import { BookContext, Explanation, Marked, Section, newTab, spotId, type Explained } from '../components/RuleBook.tsx';
 import { Button, Checkbox, Icon, TitleBar } from '../components/ui.tsx';
+import { still } from '../fade.ts';
+import { choice } from '../steady.ts';
 import { useTitle } from '../hooks.ts';
 
 /** On a phone only the guide starts open: the closed sections are the list of contents. */
@@ -100,7 +101,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
     const show = (behavior: ScrollBehavior) => el.scrollIntoView({ behavior, block: tall ? 'start' : 'center' });
     const far = Math.abs(el.getBoundingClientRect().top) > 3 * innerHeight; // browsers give up on smooth scrolling over a long way
     const arriving = performance.now() - opened < 1000; // from another page
-    show(far || arriving ? 'instant' : 'smooth');
+    show(far || arriving || still() ? 'instant' : 'smooth');
     const focus = el.querySelector<HTMLElement>(':scope > summary') ?? el; // the Tab key goes on from here
     if (focus === el) el.tabIndex = -1;
     focus.focus({ preventScroll: true });
@@ -115,6 +116,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
     setFolded(new Set());
   };
   const goTo = (key: string) => {
+    choice.chosen(); // The page moves under the finger: a trembling second tap opens nothing there
     setExplained(null);
     if (key === id) reveal(key);
     else go({ edition, page: 'rules', id: key }, true);
@@ -126,6 +128,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
   };
   const explain = useCallback((key: string, el: HTMLElement) => {
     const { left, top, bottom } = el.getBoundingClientRect();
+    choice.chosen(); // At a word of the page and of the box alike: a trembling second tap, on the word or beside it, does nothing more
     // A term in the explanation takes its place
     setExplained((x) => (x && el.closest('.rpop') ? { ...x, key } : { key, words: el, at: { left: left + scrollX, top: top + scrollY, bottom: bottom + scrollY } }));
   }, []);
@@ -136,7 +139,6 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
   return (
     <BookContext value={{ edition, book, addOns, explain }}>
       <TitleBar icon="book">Rules</TitleBar>
-      <OldPageLink />
       <div className="container rules-page">
         <div className="rules-toolbar noprint">
           <input id="rulesSearch" className="form-control form-control-sm" type="search" placeholder="Search the rules (e.g. cover, charge)" aria-label="Search the rules" value={q} onChange={(e) => search(e.target.value)} />
@@ -179,14 +181,14 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
           </details>
         )}
         <p className="small greytext rules-help noprint">
-          Click an underlined term to see the rule it refers to without leaving your place.
+          Tap an underlined term to see the rule it refers to without leaving your place.
           {badged.length > 0 && (
             <> The parts marked {badged.map((a, i) => <span key={a.id}>{i > 0 && (i === badged.length - 1 ? ' or ' : ', ')}<span className="rbadge-itd">{a.badge}</span></span>)} can be switched off {boxes.length ? 'above' : 'under "Extra rules"'}.</>
           )}
         </p>
         {sections.map(({ section: s, items }) => (
           <Section
-            key={s.id} section={s} items={items} searching={searching} flash={spot?.key}
+            key={s.id} section={s} items={items} searching={searching} spot={spot}
             open={!shut.has(s.id)} onToggle={(open) => { if (open === shut.has(s.id)) setShut(open ? without(shut, s.id) : new Set([...shut, s.id])); }}
           />
         ))}
@@ -207,10 +209,13 @@ export function DiceScreen({ edition }: { edition: Edition }) {
           <p className="pt-2 m-0 mx-auto" style={{ maxWidth: 720 }}>
             Shooting and fighting odds with the KT21 weapon rules. Everything else for Kill Team 2021:{' '}
             <a href={pageHref({ edition, page: 'factions' })}>Factions</a>, <a href={pageHref({ edition, page: 'rosters' })}>My Rosters</a>,{' '}
-            <a href={pageHref({ edition, page: 'dashboard' })}>Dashboard</a> and <a href={pageHref({ edition, page: 'rules' })}>Rules</a>.
+            <a href={pageHref({ edition, page: 'dashboard' })}>Play</a> and <a href={pageHref({ edition, page: 'rules' })}>Rules</a>.
           </p>
         )}
-        <div className="pt-2 mx-auto" style={{ maxWidth: 720 }}><Calculator edition={edition} /></div>
+        <div className="pt-2 mx-auto" style={{ maxWidth: 720 }}>
+          <p className="p-1 m-0">Pick who shoots and who is shot at, and see how it is likely to go.</p>
+          <Calculator edition={edition} />
+        </div>
       </div>
     </>
   );

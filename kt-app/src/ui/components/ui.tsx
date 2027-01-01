@@ -6,14 +6,15 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { create } from 'zustand';
 import { boldParts } from '../../core/text.ts';
 import type { Accent } from '../../data/teamAccents.ts';
 import { shapeParts } from '../../rulesets/kt21/gauges.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
-import { choice, guard, mayClose, steady, wait } from '../steady.ts';
+import { still } from '../fade.ts';
+import { choice, guard, mayClose, quickTaps, steady, wait } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 
 export function cx(...c: (string | false | null | undefined)[]): string {
@@ -27,7 +28,7 @@ export function Icon({ name, className }: { name: string; className?: string }) 
 }
 
 export function Button(props: {
-  children: ReactNode; onClick?: () => void; kind?: 'primary' | 'secondary' | 'danger'; small?: boolean; disabled?: boolean; title?: string; className?: string;
+  children: ReactNode; onClick?: (e: MouseEvent) => void; kind?: 'primary' | 'secondary' | 'danger'; small?: boolean; disabled?: boolean; title?: string; className?: string;
 }) {
   return (
     <button
@@ -44,18 +45,25 @@ export function Badge(props: { children: ReactNode; tone?: 'warn' | 'bad' | 'acc
   return <span title={props.title} className={cx('badge fw-normal me-1', tone)}>{props.children}</span>;
 }
 
-/** KTDash's orange title bar, with an optional "..." menu and a line under the title. */
-export function TitleBar(props: { icon?: string; children: ReactNode; menu?: MenuItem[]; sub?: ReactNode }) {
+/**
+ * KTDash's orange title bar, with an optional "..." menu and a line under the title. `back`: a line above it that leads to the page's
+ * section, on every page inside one whose title is not the section's own name: the app on the Home Screen has no Back button.
+ */
+export function TitleBar(props: { icon?: string; children: ReactNode; menu?: MenuItem[]; sub?: ReactNode; back?: { label: string; href: string } }) {
   const title = <>{props.icon && <Icon name={props.icon} />} {props.children}</>;
-  if (!props.menu && !props.sub) return <h1 className="orange">{title}</h1>;
+  const back = props.back && <div className="orange noprint kt-back"><a href={props.back.href}><Icon name="arrow-left" /> {props.back.label}</a></div>;
+  if (!props.menu && !props.sub) return <>{back}<h1 className="orange">{title}</h1></>;
   return (
-    <div className="orange container-fluid">
-      <div className="d-flex">
-        <h1 className="m-0 p-0 flex-grow-1 text-break">{title}</h1>
-        {props.menu && <div className="h3 m-0 p-0"><Menu label="More" items={props.menu} /></div>}
+    <>
+      {back}
+      <div className="orange container-fluid">
+        <div className="d-flex">
+          <h1 className="m-0 p-0 flex-grow-1 text-break">{title}</h1>
+          {props.menu && <div className="h3 m-0 p-0"><Menu label="More" items={props.menu} /></div>}
+        </div>
+        {props.sub && <div>{props.sub}</div>}
       </div>
-      {props.sub && <div>{props.sub}</div>}
-    </div>
+    </>
   );
 }
 
@@ -121,20 +129,39 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="p-2">{children}</div>;
 }
 
-/** − and + around a number. Our own and not Base UI's number field, which old iPhones cannot read (WP-83). */
-export function Stepper(props: { value: number; onChange: (v: number) => void; label: string; min?: number; max?: number }) {
-  const { value, min = 0, max = 99 } = props;
+/**
+ * A number of a running game that swells for a moment when it changes, on the screen it is on: 115% at once, held 0.08 s, back by 0.2 s.
+ * The element stays, so that `live` tells a screen reader the new number. Give it a `key` by player or operative: another one's number is no change.
+ */
+export function Pulse({ value, live }: { value: number; live?: boolean }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const shown = useRef(value);
+  useLayoutEffect(() => {
+    if (shown.current === value) return;
+    shown.current = value;
+    if (!still()) el.current?.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1.15)', offset: 0.4, easing: 'ease-out' }, { transform: 'none' }], 200);
+  }, [value]);
+  return <span ref={el} className="kt-pulse" aria-live={live ? 'polite' : undefined}>{value}</span>;
+}
+
+/**
+ * − and + around a number. Our own and not Base UI's number field, which old iPhones cannot read (WP-83). `game`: in a running game a quick
+ * second tap on the same button does nothing (../steady.ts), and the number shows that it changed. Give it a `key` by player there.
+ */
+export function Stepper(props: { value: number; onChange: (v: number) => void; label: string; min?: number; max?: number; game?: boolean }) {
+  const { value, min = 0, max = 99, game } = props;
+  const [taps] = useState(quickTaps);
   const button = (by: number, icon: string, word: string) => (
     <button
       type="button" className="kt-plain small" aria-label={`${word} ${props.label}`} disabled={by < 0 ? value <= min : value >= max}
-      onClick={() => props.onChange(Math.min(max, Math.max(min, value + by)))}
+      onClick={(e) => { if (!game || taps.counts(word, e)) props.onChange(Math.min(max, Math.max(min, value + by))); }}
     >
       <Icon name={`far ${icon}`} />
     </button>
   );
   return (
     <span className="kt-count text-nowrap" style={{ touchAction: 'manipulation' }}>
-      {button(-1, 'minus-square', 'Decrease')} <span aria-live="polite">{value}</span> {button(1, 'plus-square', 'Increase')}
+      {button(-1, 'minus-square', 'Decrease')} {game ? <Pulse value={value} live /> : <span aria-live="polite">{value}</span>} {button(1, 'plus-square', 'Increase')}
     </span>
   );
 }
@@ -523,10 +550,21 @@ export function drawn(text: string, glyphs = false): ReactNode {
 }
 
 /**
- * The words of a rules text: KT21's range shapes drawn, and the words between a pair of `**` in bold (boldParts in core/text.ts).
- * A text with neither comes back as the string it was, so it is drawn exactly as before.
+ * The words of a rules text: KT21's range shapes drawn, the words between a pair of `**` in bold (boldParts in core/text.ts), and a
+ * line that begins with tabs (KT21's lists inside lists, htmlToText in data/ktdash21.ts) set in, one step for each.
+ * A text with none of them comes back as the string it was, so it is drawn exactly as before.
  */
 export function richText(text: string): ReactNode {
+  if (!/^\t/m.test(text)) return boldText(text);
+  // A line set in is a block of its own, so the line breaks beside it go. Two breaks after the words before it keep an empty line
+  return text.split(/\n?^(\t+.*)$\n?/m).map((part, i) => {
+    if (i % 2 === 0) return part && <Fragment key={i}>{boldText(part)}</Fragment>;
+    const line = part.trimStart();
+    return <span key={i} className="d-block" style={{ paddingLeft: `${(part.length - line.length) * 1.25}em` }}>{boldText(line)}</span>;
+  });
+}
+
+function boldText(text: string): ReactNode {
   const parts = boldParts(text);
   if (!parts.some((p) => p.bold)) return drawn(parts[0].text);
   return parts.map((p, i) => (p.bold ? <strong key={i}>{drawn(p.text)}</strong> : <Fragment key={i}>{drawn(p.text)}</Fragment>));
@@ -540,7 +578,7 @@ export function RulesText({ text }: { text: string }) {
 /** KTDash's ploy and equipment entries: a line above, the name left, its cost or type right, the text below. */
 export function RuleEntry(props: { name: ReactNode; right?: ReactNode; text: string; children?: ReactNode }) {
   return (
-    <div className="mb-3">
+    <div className="mb-3 kt-ruling">
       <div className="line-top-light d-flex justify-content-between">
         <h5 className="m-0">{props.name}</h5>
         {props.right && <span className="text-end ps-2 pe-2">{props.right}</span>}

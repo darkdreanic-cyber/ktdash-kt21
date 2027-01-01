@@ -28,11 +28,13 @@ export function kt18Fill(team: Kt18Team, had: RosterOperative[], limit: number, 
   const room = (ro: RosterOperative) => count(ro.typeId) < (typeMax(team, ro.typeId) ?? Infinity);
   const out = [...had];
   let left = limit - had.reduce((sum, o) => sum + costOf(o), 0);
+  // A model with Specialist Retainer takes none of the four places
+  const retainer = (id: string) => !!team.operatives.find((o) => o.id === id)?.abilities.some((a) => a.name === 'Specialist Retainer');
   const add = (make: () => RosterOperative): boolean => {
     const ro = make();
     if (costOf(ro) > left || out.length >= maxModels || !room(ro)) return false;
     const taken = out.flatMap((o) => o.specialism ?? []);
-    if (ro.specialism && (taken.includes(ro.specialism) || taken.length >= KT18_SPECIALISTS)) delete ro.specialism;
+    if (ro.specialism && (taken.includes(ro.specialism) || (!retainer(ro.typeId) && out.filter((o) => o.specialism && !retainer(o.typeId)).length >= KT18_SPECIALISTS))) delete ro.specialism;
     out.push(ro);
     left -= costOf(ro);
     return true;

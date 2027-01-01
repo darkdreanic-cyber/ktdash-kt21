@@ -11,3 +11,20 @@ public/data/*.json
 !public/data/index.example.json
 public/maps/
 data-raw/
+
+# The text of the books never goes into a commit. What the tools in tools/books read and write belongs in books-text/, books-check/ or a
+# scratch folder; if one of them, or a script of your own, drops it here all the same, git does not see it
+pages*.json
+*.jsonl
+tools/books/*.json
+!tools/books/card-pictures.json
+!tools/books/site-pictures.json
+!tools/books/sources18.json
+!tools/books/sources24.json
+tools/books/*.txt
+tools/books/*.tsv
+tools/books/*.html
+tools/books/*.png
+tools/books/*.jpg
+tools/books/*.part
+tools/books/_*/

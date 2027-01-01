@@ -45,7 +45,7 @@ export const EXTRAS: RuleSection[] = [
     icon: 'medal',
     hint: 'What to do before, during and after a campaign match',
     kind: 'steps',
-    intro: 'A checklist for players who have these rules. XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Dashboard|page:dashboard].',
+    intro: 'A checklist for players who have these rules. XP, Battle Honours and Battle Scars are on each operative card (Show Spec Ops in a roster\'s menu); the Casualty and Recovery tests are in After the Battle on the [Play|page:dashboard] page.',
     items: [
       { key: 'so-before', name: 'Before a match', text: ['May remove an operative or strategic asset; buy pre-game requisitions; start a new Spec Op if needed.'] },
       {

@@ -2,6 +2,7 @@
 // Works from one address only, app/index.html#kt24/rosters, with a context of its own (targets.mjs gives each side and window size one).
 // It makes a Kasrkin roster filled by the app, deploys it, starts a game and begins the battle. Everything stays in the throwaway browser.
 (async () => {
+  if (location.hash !== '#kt24/rosters') throw new Error(`kt24-game.js works from app/index.html#kt24/rosters only, not from ${location.hash || 'an address without #'}`);
   const until = async (what, find) => {
     for (const start = performance.now(); performance.now() - start < 20000;) {
       const found = find();
@@ -28,7 +29,7 @@
   }
   await until('"Fill my team", ticked', () => [...box().querySelectorAll('label')].find((l) => /Fill my team/.test(l.textContent) && (l.control ?? l.querySelector('input'))?.checked));
   await press('Create', /^Create$/, box);
-  await press('Deploy', /^Deploy$/);
+  await press('Play with this roster', /^(Deploy|Play with this roster|Play)$/);
   await press('Start Game', /^Start Game$/);
   await press('Begin Battle', /^Begin Battle$/);
   await until('the initiative buttons', () => document.querySelector('[role="group"][aria-label="Initiative"] button'));

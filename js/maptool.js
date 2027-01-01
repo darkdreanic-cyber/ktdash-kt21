@@ -91,7 +91,7 @@
 	// ------------------------------------------------------------------
 	// State
 	// ------------------------------------------------------------------
-	var svg, stage, readout;
+	var svg, stage, readout, main;
 	var layers = {};
 	var cur = null;          // the map on screen
 	var st = { tokens: [], rings: [] };
@@ -211,6 +211,7 @@
 		$('mtCalibrate').classList.remove('active');
 		drawAll();
 		fit();
+		main.scrollTop = 0; // on a low window this area scrolls (WP-134): the tools of a new map start in view
 		showInfo();
 	}
 
@@ -1300,8 +1301,10 @@
 	// ------------------------------------------------------------------
 	// Start
 	// ------------------------------------------------------------------
+	var closing = false; // the map list was closed since the finger came down last
 	function closeSideOnSmall() {
 		if (global.innerWidth < 992) {
+			if ($('mtWrap').classList.contains('side-open')) closing = true;
 			$('mtWrap').classList.remove('side-open');
 			$('mtSideToggle').setAttribute('aria-expanded', 'false');
 		}
@@ -1333,6 +1336,7 @@
 		svg = $('mtSvg');
 		stage = $('mtStage');
 		readout = $('mtReadout');
+		main = document.querySelector('.mt-main');
 
 		$('mtGenKillzone').addEventListener('change', legend);
 
@@ -1379,11 +1383,18 @@
 		});
 		// On small screens a tap outside the panel only closes it (no token, ring or measure on the board)
 		document.addEventListener('pointerdown', function (e) {
+			closing = false;
 			if (global.innerWidth < 992 && $('mtWrap').classList.contains('side-open') && !e.target.closest('#mtSide, #mtSideToggle')) {
 				closeSideOnSmall();
 				if (e.target.closest('#mtStage')) e.stopPropagation();
 			}
 		}, true);
+		// A trembling second tap would fall on the board under the list, and a double tap takes a token away: the guard of
+		// js/offline-boot.js. From the click on, so that the tap that closed the list still works what it was on
+		document.addEventListener('click', function (e) {
+			if (closing && e.detail) KTLocal.closedByTap(e);
+			closing = false;
+		});
 		// Focus that leaves the open list, or its button, for anything outside the list (Tab) closes the list,
 		// so that it covers no focused button
 		document.addEventListener('focusout', function (e) {
@@ -1476,7 +1487,7 @@
 			if (a.getAttribute('data-edition') === ed) a.setAttribute('aria-current', 'true');
 			else a.removeAttribute('aria-current');
 		});
-		// KTDash at the top left: the landing page of the edition on show
+		// The name at the top left: the landing page of the edition on show
 		document.querySelector('.navbar-brand').setAttribute('href', ed === 'kt18' || ed === 'kt24' ? 'app/index.html#' + ed : 'index.html');
 		// the menu's other pages, in the edition on show (KT18 and KT24 have theirs in app/)
 		Array.prototype.forEach.call(document.querySelectorAll('#navbarNav [data-page]'), function (a) {
@@ -1486,7 +1497,7 @@
 			a.setAttribute('href', !other ? a.getAttribute('data-kt21') : page === 'maps' ? 'maps.html#' + ed : 'app/index.html#' + ed + '/' + page);
 			a.parentNode.classList.toggle('hidden', other && page === 'names');
 		});
-		document.title = 'Maps | KTDash ' + (ed || 'kt21').toUpperCase();
+		document.title = 'Maps | KT Primer \u00b7 Kill Team 20' + (ed || 'kt21').slice(2);
 		$('mtCritOps').classList.toggle('hidden', ed === 'kt18' || ed === 'kt24');
 		$('mtZonesLabel').textContent = ed === 'kt18' ? 'Deployment zones' : 'Drop zones';
 		fillFilters();

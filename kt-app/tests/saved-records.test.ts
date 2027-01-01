@@ -147,6 +147,20 @@ const DAMAGED_ROSTERS: BadRoster[] = [
   { name: 'notes of an operative that are a switch', damage: (t) => roster(t, { operatives: [op(t, { notes: false })] }), damaged: 'operative 1, notes' },
   { name: 'notes that are a number', damage: (t) => roster(t, { notes: 5 }), damaged: 'notes' },
   { name: 'notes that are an object', damage: (t) => roster(t, { notes: {} }), damaged: 'notes' },
+  // The places of the Kill Team 2021 move (WP-163)
+  { name: 'XP saved as text', damage: (t) => roster(t, { operatives: [op(t, { xp: '3' })] }), damaged: 'operative 1, xp' },
+  { name: 'XP below 0', damage: (t) => roster(t, { operatives: [op(t), op(t, { xp: -1 })] }), damaged: 'operative 2, xp' },
+  { name: 'battles rested that are not a number', damage: (t) => roster(t, { operatives: [op(t, { rested: NaN })] }), damaged: 'operative 1, rested' },
+  { name: 'sitting out as the 1 of the old pages', damage: (t) => roster(t, { operatives: [op(t, { sitsOut: 1 })] }), damaged: 'operative 1, sitsOut' },
+  { name: 'a keyword that is null', damage: (t) => roster(t, { keyword: null }), damaged: 'keyword' },
+  { name: 'a campaign that is null', damage: (t) => roster(t, { campaign: null }), damaged: 'campaign' },
+  { name: 'a campaign that is a list', damage: (t) => roster(t, { campaign: [] }), damaged: 'campaign' },
+  { name: 'requisition saved as text', damage: (t) => roster(t, { campaign: { requisition: '4' } }), damaged: 'campaign, requisition' },
+  { name: 'requisition without end', damage: (t) => roster(t, { campaign: { requisition: Infinity } }), damaged: 'campaign, requisition' },
+  { name: 'Strategic Assets that are a list', damage: (t) => roster(t, { campaign: { assets: ['a'] } }), damaged: 'campaign, assets' },
+  { name: 'Equipment Notes that are a number', damage: (t) => roster(t, { campaign: { equipmentNotes: 2 } }), damaged: 'campaign, equipmentNotes' },
+  { name: 'Spec Ops Notes that are null', damage: (t) => roster(t, { campaign: { notes: null } }), damaged: 'campaign, notes' },
+  { name: 'a settled game that is a number', damage: (t) => roster(t, { campaign: { settledGames: ['match_1', 2] } }), damaged: 'campaign, settledGames' },
 ];
 const whereOf = (b: BadRoster, edition: Edition) => (typeof b.damaged === 'function' ? b.damaged(edition) : b.damaged);
 /** Whether this one is kept, with its shape mended, in this edition. */
@@ -215,13 +229,14 @@ const LOST: [where: 'game' | 'side' | 'operative', key: string, values: unknown[
   ['side', 'vp', [undefined, 'x', [], { crit: '2' }, { tac: null }, { later: {} }, { crit: -1 }, { crit: NaN }, { killAdjust: '1' }]],
   ['side', 'ployUsage', [undefined, 'x', { 'S-1': '1' }, { 'S-1': -1 }, { 'S-1': true }]], ['side', 'startingOperatives', [undefined, null, '6', -1, NaN]],
   ['side', 'equipmentIds', [null, 'x', ['a', 5], ['a', null], {}]], ['side', 'broken', [null, 1, 'yes']], ['side', 'primaryOp', [null, 'all', 5]], // may, all three
+  ['side', 'tacOps', [null, {}, ['T1'], [null], [{ id: 'T1' }], [{ revealed: true }], [{ id: 'T1', revealed: 1 }]]], ['side', 'points', [null, '3', -1, NaN]], ['side', 'ployCount', [null, [], { 'S-1': '1' }, { 'S-1': -1 }]], // may, all three
   ['operative', 'side', [undefined, 2, '1', -1, null]], ['operative', 'typeId', [undefined, null, 5]], ['operative', 'name', [undefined, null, 5, 0, {}]],
   ['operative', 'maxWounds', [undefined, null, '9', NaN, Infinity]], ['operative', 'wounds', [undefined, null, '4', NaN, Infinity]],
   ['operative', 'incapacitated', [undefined, null, 'no']], ['operative', 'activated', [undefined, 1, 'yes']],
-  // may, all ten
+  // may, all eleven
   ['operative', 'order', [null, 'run', 1]], ['operative', 'counteracted', [null, 1]], ['operative', 'killOpIgnored', ['x', null]], ['operative', 'shaken', [0, null]],
   ['operative', 'readied', ['yes', null]], ['operative', 'fleshWounds', [null, '2', -1, NaN]], ['operative', 'specialism', [null, 5]], ['operative', 'notes', [null, 5, {}]],
-  ['operative', 'weaponIds', [null, 'x', [5], ['a', null]]], ['operative', 'equipmentIds', [{}, ['a', null]]],
+  ['operative', 'weaponIds', [null, 'x', [5], ['a', null]]], ['operative', 'equipmentIds', [{}, ['a', null]]], ['operative', 'injury', [null, true, 1, 'yes']],
 ];
 /** The bookkeeping a game of each edition has had since it had any (startMatch of each ruleset): a game without it has lost it. KT18 games from before have none at all. */
 const OWN_META: Record<Edition, string[]> = { kt18: ['rounds', 'autoCp'], kt21: [], kt24: ['cpTurn'] };
@@ -245,7 +260,7 @@ function frozen<T>(x: T): T {
 }
 
 test('saved records: damaged rosters: mended only in what no player reads, or refused', () => {
-  assert.equal(DAMAGED_ROSTERS.length, 40);
+  assert.equal(DAMAGED_ROSTERS.length, 53);
   let mended = 0;
   for (const bad of DAMAGED_ROSTERS) {
     for (const edition of EDITIONS) {
@@ -365,7 +380,7 @@ test('saved records: no mended record makes a rule throw or count with something
         sound(rs.totalVp(m, s), where);
         sound(rs.derivedVp?.(m, s), where);
         assert.equal(typeof m.sides[s].cp, 'number', where);
-        for (const o of m.operatives) assert.ok(Array.isArray(rs.statusBadges(o, undefined)), where);
+        for (const o of m.operatives) assert.ok(Array.isArray(rs.operativeState(o, undefined).badges), where);
       }
       checked++;
     }
@@ -467,6 +482,11 @@ function played(edition: Edition, team: AnyKillTeam = PACKS[edition].teams[0], p
   m = { ...m, operatives: m.operatives.map((o, i) => (i === 3 ? { ...o, ...busy } : o)) };
   // An operative that the kill op ignores is not among those its side started with (KT24's startMatch)
   m = updateSide(m, m.operatives[3].side, (s) => ({ ...s, startingOperatives: s.startingOperatives - 1 }));
+  // The places of the Kill Team 2021 move (WP-163)
+  if (edition === 'kt21') {
+    m = updateSide(m, 0, (s) => ({ ...s, tacOps: [{ id: 'T1', revealed: true }, { id: 'T2', revealed: false }], points: 10, ployCount: { 'ploy-1': 2 } }));
+    m = { ...m, operatives: m.operatives.map((o, i) => (i < 2 ? { ...o, injury: i ? 'off' as const : 'on' as const } : o)) };
+  }
   seen.push(m);
   for (let i = 0; i < 40 && !m.finished; i++) {
     m = rs.nextPhase(m);
@@ -837,7 +857,7 @@ test('restore: a good backup is stored whole, record for record, with the messag
   // The published site still says that it does not show Kill Team 2021 rosters
   assert.equal(
     await restore(backup({ rosters: [made(SAMPLE_KT21, 1)] })),
-    `${NOTHING.replace('0 rosters', '1 rosters')}. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash`,
+    `${NOTHING.replace('0 rosters', '1 rosters')}. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own`,
   );
 });
 
@@ -933,7 +953,7 @@ test('saved records: a game whose operatives have wounds below 0, typed into the
       // Its own backup, over nothing and then over itself: stored as the same text both times, and nothing is named as left out
       const text = JSON.stringify(fromFile(moment));
       // The published site adds a sentence when a game of Kill Team 2021 was stored
-      const kt21 = edition === 'kt21' ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
+      const kt21 = edition === 'kt21' ? '. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own' : '';
       device.matches.clear();
       for (const over of ['nothing', 'itself']) {
         assert.equal(await restore(backup({ matches: [moment] })), `${NOTHING.replace('0 games', '1 games')}${kt21}`, `${where}, over ${over}`);
@@ -964,7 +984,7 @@ async function survives(table: 'rosters' | 'matches' | 'overrides', what: string
   const list: string = table;
   const many = what === 'roster' ? 'rosters' : what === 'game' ? 'games' : 'datacard edits';
   // The published site adds a sentence when a roster or a game of Kill Team 2021 was stored
-  const kt21 = whole.edition === 'kt21' ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
+  const kt21 = whole.edition === 'kt21' ? '. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own' : '';
   const one = `${NOTHING.replace(`0 ${many}`, `1 ${many}`)}${kt21}`;
   device[table].clear();
   assert.equal(await restore(backup({ [list]: [whole] })), one);
@@ -1119,7 +1139,7 @@ test('restore: a record of a newer version, a cut-off file and a file of another
   await refused(null, cutOff, '');
   const old = { app: 'ktdash-offline-kt21', version: 1, rosters: [], operatives: [], tacops: [] }; // what the old Settings page saves
   await refused(old, 'This is a Kill Team 2021 backup. Restore it on the Kill Team 2021 Settings page.');
-  for (const other of [good, [], null, 5, 'text', { kind: 'kt-app-roster' }]) await refused(other, 'This is not a KTDash backup file.');
+  for (const other of [good, [], null, 5, 'text', { kind: 'kt-app-roster' }]) await refused(other, 'This is not a KT Primer backup file.');
 });
 
 test('restore: everything goes in one transaction, and the settings only after it worked', async () => {
@@ -1338,15 +1358,16 @@ function mayLack(kind: Kind, edition: Edition, pattern: string): boolean {
   if (kind === 'roster') {
     if (pattern === 'equipmentIds') return edition !== 'kt24';
     if (pattern === 'settings' || pattern === 'settings.pointsLimit') return edition !== 'kt18';
-    return ['id', 'schemaVersion', 'createdAt', 'updatedAt', 'notes', 'operatives.#.uid', 'operatives.#.name', 'operatives.#.specialism', 'operatives.#.level', 'operatives.#.notes'].includes(pattern);
+    return ['id', 'schemaVersion', 'createdAt', 'updatedAt', 'notes', 'operatives.#.uid', 'operatives.#.name', 'operatives.#.specialism', 'operatives.#.level', 'operatives.#.notes',
+      'operatives.#.xp', 'operatives.#.rested', 'operatives.#.sitsOut', 'keyword', 'campaign', 'campaign.requisition', 'campaign.assets', 'campaign.equipmentNotes', 'campaign.notes', 'campaign.settledGames'].includes(pattern);
   }
   if (kind === 'game') {
     if (pattern === 'meta') return edition !== 'kt24';
     if (pattern.startsWith('meta.') && OWN_META[edition].includes(pattern.slice(5))) return false;
-    if (/^(meta|sides\.#\.vp|sides\.#\.ployUsage)\.[^.]+$/.test(pattern)) return true;
-    const state = /^operatives\.#\.(order|counteracted|killOpIgnored|shaken|readied|fleshWounds|specialism|notes|weaponIds|equipmentIds)$/.exec(pattern)?.[1];
+    if (/^(meta|sides\.#\.vp|sides\.#\.ployUsage|sides\.#\.ployCount)\.[^.]+$/.test(pattern)) return true;
+    const state = /^operatives\.#\.(order|counteracted|killOpIgnored|shaken|readied|fleshWounds|specialism|notes|weaponIds|equipmentIds|injury)$/.exec(pattern)?.[1];
     if (state) return !OWN_STATES[edition].includes(state);
-    return ['schemaVersion', 'createdAt', 'operatives.#.uid', 'sides.#.rosterId', 'sides.#.packId', 'sides.#.teamId', 'sides.#.teamName', 'sides.#.equipmentIds', 'sides.#.broken', 'sides.#.primaryOp'].includes(pattern);
+    return ['schemaVersion', 'createdAt', 'operatives.#.uid', 'sides.#.rosterId', 'sides.#.packId', 'sides.#.teamId', 'sides.#.teamName', 'sides.#.equipmentIds', 'sides.#.broken', 'sides.#.primaryOp', 'sides.#.tacOps', 'sides.#.points', 'sides.#.ployCount'].includes(pattern);
   }
   if (pattern === 'operative.cost' || pattern === 'operative.weapons.#.cost') return edition !== 'kt18';
   if (pattern === 'operative.weapons.#.profiles.#.crit') return edition === 'kt21';
@@ -1358,14 +1379,14 @@ function mayLack(kind: Kind, edition: Edition, pattern: string): boolean {
 const MENDED: Record<Kind, string[]> = { roster: ['id', 'schemaVersion', 'createdAt', 'updatedAt', 'operatives.#.uid'], game: ['schemaVersion', 'createdAt', 'operatives.#.uid'], edit: ['id', 'updatedAt'] };
 /** Places with a list of what may stand there. */
 const ONE_OF: Record<string, unknown[]> = {
-  'game initiative': [0, 1, null], 'game operatives.#.side': [0, 1], 'game operatives.#.order': ['engage', 'conceal'], 'game sides.#.primaryOp': ['crit', 'tac', 'kill'],
+  'game initiative': [0, 1, null], 'game operatives.#.side': [0, 1], 'game operatives.#.order': ['engage', 'conceal'], 'game sides.#.primaryOp': ['crit', 'tac', 'kill'], 'game operatives.#.injury': ['on', 'off'],
   'game meta.cpInit': [0, 1], 'edit operative.weapons.#.type': ['ranged', 'melee'], 'roster edition': EDITIONS as unknown[], 'game edition': EDITIONS as unknown[],
 };
 /**
  * Numbers that may be below 0: a correction to the kill grade, what the datacard editor lets be typed (the stats and the numbers of a
- * profile, also ones it does not know), and the wounds of an operative in a game, which are taken from its datacard.
+ * profile, also ones it does not know), the wounds of an operative in a game, which are taken from its datacard, and requisition points.
  */
-const mayBeBelow0 = (kind: Kind, pattern: string) => pattern === 'sides.#.vp.killAdjust' || (kind === 'game' && /^operatives\.#\.(maxWounds|wounds)$/.test(pattern))
+const mayBeBelow0 = (kind: Kind, pattern: string) => pattern === 'sides.#.vp.killAdjust' || (kind === 'roster' && pattern === 'campaign.requisition') || (kind === 'game' && /^operatives\.#\.(maxWounds|wounds)$/.test(pattern))
   || (kind === 'edit' && /^operative\.(stats\.[^.]+|weapons\.#\.profiles\.#\.[^.]+|options\.#\.wounds)$/.test(pattern));
 
 /**
@@ -1408,6 +1429,10 @@ function goodRecords(edition: Edition): [Kind, Rec][] {
     packId, notes: 'For Friday', equipmentIds: ['e1'], settings: { pointsLimit: 125 },
     operatives: [op(team, { name: 'Vael', specialism: 'Leader', level: 2, weaponIds: ['w1', 'w2'], equipmentIds: ['e2'], notes: 'Painted' }), op(team, { uid: 'u2', weaponIds: ['w1'] })],
   });
+  if (edition === 'kt21') {
+    Object.assign(worked, { keyword: 'SALVAGE', campaign: { requisition: 4, assets: 'A workshop', equipmentNotes: '2 grenades', notes: '1 of 3', settledGames: ['match_1', 'match_2'] } });
+    Object.assign((worked.operatives as Rec[])[0], { xp: 7, rested: 1, sitsOut: true });
+  }
   const cards = [FULL[edition], ...(team.operatives as AnyOperative[])];
   const edits = cards.map((o, n): [Kind, Rec] => ['edit', { id: `${packId}/${team.id}/${o.id}-${n}`, packId, teamId: team.id, operative: { ...o, id: `${o.id}-${n}` }, updatedAt: DAY2 }]);
   return [['roster', worked], ...played(edition, team, packId).map((m): [Kind, Rec] => ['game', m as unknown as Rec]), ...edits];

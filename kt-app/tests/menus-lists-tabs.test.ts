@@ -9,7 +9,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createElement } from 'react';
 import { draw, parse, type El } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
-import { afterChoice, guard, mayClose, steady, wait } from '../src/ui/steady.ts';
+import { STYLES } from './fixtures/styles.ts';
+import { afterChoice, guard, mayClose, quickTaps, steady, wait } from '../src/ui/steady.ts';
 
 const { Halves, Loading, Menu, Select, Tabs } = await load<Record<string, unknown>>('ui/components/ui.tsx');
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -96,11 +97,23 @@ test('after a choice a second tap on its spot does nothing; a tap elsewhere, a l
   clock = 1400; // a slow page: it hears the tap of 1000 only now, and the list closes
   page.chosen();
   assert.equal(hear(1120, 104, 210), true, 'made before the list closed');
-  assert.equal(hear(1500, 100, 230), false, '30 px away');
+  assert.equal(hear(1500, 100, 240), false, '40 px away');
   assert.equal(hear(1600, 100, 200, { detail: 0 }), false, 'a key');
-  assert.equal(hear(1740, 100, 224), true, '24 px away');
+  assert.equal(hear(1740, 100, 234), true, '34 px away');
   assert.equal(hear(2080, 100, 200), true, '0.34 s after the refused one');
   assert.equal(hear(2440, 100, 200), false, '0.36 s after that');
+});
+
+test('in a game a quick second tap on the same button does not count, and steady ones all do', () => {
+  const own = quickTaps();
+  const tapped = (button: string, ...times: number[]) => times.map((timeStamp) => own.counts(button, { timeStamp, detail: 1 }));
+  assert.deepEqual(tapped('0 plus', 1000, 1200, 1349, 1350), [true, false, false, true], 'a refused tap does not start the time anew');
+  assert.deepEqual(tapped('0 minus', 1360, 1370), [true, false], 'another button counts at once');
+  assert.deepEqual(tapped('1 plus', 1380), [true], 'and so does the same one of the other player');
+  assert.deepEqual(tapped('damage', 5000, 5370, 5740, 6110, 6480), [true, true, true, true, true], 'five taps 0.37 s apart');
+  assert.deepEqual([6490, 6500].map((timeStamp) => own.counts('damage', { timeStamp, detail: 0 })), [true, true], 'a key or a script always');
+  assert.deepEqual(tapped('damage', 6830), [true], 'which leaves the time of the finger as it was');
+  assert.deepEqual(quickTaps().counts('damage', { timeStamp: 0, detail: 1 }), true, 'the first tap of a page');
 });
 
 test('a choice by letting a mouse go: the click made for it has no place of its own', () => {
@@ -152,6 +165,16 @@ test('every box, menu and list has the rule on it, and the page hears each tap t
   }
   assert.match(ui, /\['mousedown', 'mouseup', 'click'\] as const\) globalThis\.addEventListener\?\.\(kind, choice\.hear, true\)/);
   assert.doesNotMatch(ui, /performance\.now/, 'no time of the page beside the rule');
+});
+
+test('the box that explains a rule has the rule on it: what lands in it, and what lands beside it once it closed, moved or changed its size', () => {
+  const box = read('../src/ui/components/RuleBook.tsx');
+  assert.match(box, /useLayoutEffect\(\(\) => \{\s*const el = box\.current;[^]*?own\.begin\(\);\s*\}, \[key, at, own\]\);/, 'its wait begins with each rule it shows');
+  assert.match(box, /<div key=\{key\} className=\{cx\('rpop kt-rpop'.* ref=\{box\} \{\.\.\.guard\(own\)\}>/, 'what lands in the box');
+  assert.match(box, /className="rpop-close" aria-label="Close" onClick=\{\(\) => \{ choice\.chosen\(\); onClose\(\);/, 'its X');
+  const page = read('../src/ui/screens/Rules.tsx');
+  assert.match(page, /const goTo = \(key: string\) => \{\s*choice\.chosen\(\);/, '"Show in the rules" and the list of sections');
+  assert.match(page, /const explain = useCallback\([^]*?\n    choice\.chosen\(\);[^]*?setExplained\(/, 'a word of the page or in the box');
 });
 
 test('a typed letter finds the entry of a menu: both kinds have their name as Base UI wants it', () => {
@@ -210,11 +233,11 @@ test('the sections stand behind the three lines at every width', () => {
   const app = read('../src/App.tsx');
   assert.match(app, /<nav className="navbar navbar-dark /);
   assert.match(app, /<MenuButton\s+label="Menu" icon="bars"/);
-  assert.doesNotMatch(app + read('../src/index.css'), /navbar-expand|navbar-collapse|navbarNav/);
+  assert.doesNotMatch(app + STYLES, /navbar-expand|navbar-collapse|navbarNav/);
 });
 
 test('a new page fades in by its strength alone, for less movement not at all', () => {
-  const css = read('../src/index.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = STYLES.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /@media screen and \(prefers-reduced-motion: no-preference\) \{\s*\.kt-fade \{\s*animation: kt-fade \.22s ease-out;\s*\}/);
   assert.match(css, /@keyframes kt-fade \{\s*from \{\s*opacity: \.4;\s*\}\s*\}/);
   assert.equal(css.split('.kt-fade').length, 2, 'no other rule: a transform or a filter would move the fixed picture of a kill team');

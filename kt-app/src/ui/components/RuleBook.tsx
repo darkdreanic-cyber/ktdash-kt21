@@ -1,6 +1,6 @@
 // Parts of the Rules page, looking and working like KTDash's (../js/rules.js, ../css/rules.css).
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import { parseMarkup, plainText } from '../../core/markup.ts';
 import type { Edition } from '../../core/types.ts';
 import { addOnOf, findRule } from '../../rulesets/book.ts';
@@ -9,6 +9,8 @@ import { ROOT } from '../../site.ts';
 import { pageHref } from '../../store/links.ts';
 import { routeHref, type Page } from '../../store/route.ts';
 import { still } from '../fade.ts';
+import { GLIDE, SLIDES, reachOf } from '../slide.ts';
+import { choice, guard, wait } from '../steady.ts';
 import { Shape } from './Shapes.tsx';
 import { Button, Icon, cx } from './ui.tsx';
 
@@ -63,9 +65,12 @@ function AddOnBadge({ id }: { id?: string }) {
   return addOn?.badge ? <span className="rbadge-itd" title={addOn.label}>{addOn.badge}</span> : null;
 }
 
+/** A step: "**1.** Roll off" or "**2. Ready:** gain CP". Not "**1**:", the result of a die. */
+const STEP = /^\*\*\d+\./;
+
 function Lines({ item }: { item: RuleItem }) {
   if (!item.text?.length) return null;
-  return <ul className="rtext">{item.text.map((t, i) => <li key={i}><Marked text={t} /></li>)}</ul>;
+  return <ul className="rtext">{item.text.map((t, i) => <li key={i} className={STEP.test(t) ? 'rnumbered' : undefined}><Marked text={t} /></li>)}</ul>;
 }
 
 /** What an expansion changes about a rule. */
@@ -199,21 +204,68 @@ function Check({ check }: { check: RuleCheck }) {
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
+/** A section that is shut (Section, below). */
+const SHUT = { height: '0px', paddingTop: '0px', paddingBottom: '0px' };
+
 export function Section(props: {
-  section: RuleSection; items: RuleItem[]; searching: boolean; open: boolean; onToggle: (open: boolean) => void; /** The rule or section just gone to. */ flash?: string;
+  section: RuleSection; items: RuleItem[]; searching: boolean; open: boolean; onToggle: (open: boolean) => void;
+  /** The rule or section just gone to, anew each time. */ spot: { key: string } | null;
 }) {
-  const { section: s, items, searching, flash } = props;
+  const { section: s, items, searching, spot } = props;
   const { edition, addOns } = useBook();
   const [drawn, setDrawn] = useState<RuleItem[]>([]);
+  const body = useRef<HTMLDivElement>(null);
+  const slide = useRef<Animation | null>(null);
+  const tapped = useRef(false);
+  const [moves, setMoves] = useState<keyof typeof SLIDES>();
+  // Only a tap or a key on its own head slides it. The search, a link, Expand All and the browser's own search open it at once, so
+  // that the page lands on its rule. It stays open in the page until it has slid shut
+  const tap = (e: MouseEvent) => {
+    if (still()) return; // The browser opens and closes it
+    e.preventDefault();
+    tapped.current = true;
+    setMoves(props.open ? 'shut' : 'open');
+    props.onToggle(!props.open);
+  };
+  const land = () => {
+    slide.current?.cancel();
+    slide.current = null;
+    setMoves(undefined);
+  };
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (!tapped.current || !el) return land();
+    tapped.current = false;
+    const now = () => { const { height, paddingTop, paddingBottom } = getComputedStyle(el); return { height, paddingTop, paddingBottom }; };
+    const live = slide.current && now(); // From where it is, when a second tap turns it round
+    slide.current?.cancel();
+    const whole = now();
+    const far = { ...whole, height: `${reachOf(el, parseFloat(whole.height))}px` };
+    const going = el.animate([live || (props.open ? SHUT : far), props.open ? far : SHUT], { duration: SLIDES[props.open ? 'open' : 'shut'], easing: GLIDE, fill: 'forwards' });
+    slide.current = going;
+    going.onfinish = () => {
+      if (slide.current !== going) return;
+      flushSync(() => setMoves(undefined)); // Out of the page first, or it would show whole for a moment
+      going.cancel();
+      slide.current = null;
+    };
+  }, [props.open]);
+  useLayoutEffect(() => {
+    if (spot) land(); // Every section: one that still slides above the rule would put it out of its place
+  }, [spot, s]);
+  const flash = spot?.key;
   const List = s.kind === 'steps' ? 'ol' : 'div';
   const Item = s.kind === 'steps' ? 'li' : 'div';
   const [list, one] = LOOKS[s.kind];
   return (
-    <details id={spotId(s.id)} hidden={!items.length} className={cx('rsection', `kt-book-${edition}`, flash === s.id && 'rflash')} open={props.open} onToggle={(e) => props.onToggle(e.currentTarget.open)}>
-      <summary className="rsection-head">
+    <details
+      id={spotId(s.id)} hidden={!items.length} className={cx('rsection', `kt-book-${edition}`, flash === s.id && 'rflash')} data-moves={moves}
+      open={props.open || moves === 'shut'} onToggle={(e) => { if (moves !== 'shut') props.onToggle(e.currentTarget.open); }}
+    >
+      <summary className="rsection-head" onClick={tap}>
         <Icon name={s.icon} /> <h2>{s.title}</h2><AddOnBadge id={s.addOn} />{searching && <span className="rcount"> ({items.length})</span>}
       </summary>
-      <div className="rsection-body">
+      <div className="rsection-body" ref={body}>
         {s.intro && <p className="rintro"><Marked text={s.intro} /></p>}
         {s.draw && <Draw what={s.draw} from={s.items.filter((i) => !i.noDraw && (!i.addOn || addOns.has(i.addOn)))} drawn={drawn} onDraw={setDrawn} />}
         <List className={list}>
@@ -249,6 +301,7 @@ const GOES = 120;
 export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; onClose: () => void; onGo: (key: string) => void }) {
   const { edition, book, addOns } = useBook();
   const box = useRef<HTMLDivElement>(null);
+  const [own] = useState(() => wait()); // A tall box can come under the finger: a trembling second tap chooses nothing in it (../steady.ts)
   const { key, at, words } = shown;
   const hit = findRule(book, key);
   // It stays drawn while it fades out. Another word tapped meanwhile opens it anew
@@ -274,7 +327,8 @@ export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; 
     el.style.top = `${below ? Math.min(at.bottom + 6, scrollY + view.clientHeight - h - 6) : at.top - h - 6}px`;
     el.dataset.side = below ? 'bottom' : 'top';
     el.querySelector<HTMLElement>('.rpop-close')?.focus({ preventScroll: true });
-  }, [key, at]);
+    own.begin();
+  }, [key, at, own]);
   useEffect(() => {
     const outside = (e: Event) => { if (!(e.target as Element).closest('.rpop, .rterm')) onClose(); };
     const escape = (e: KeyboardEvent) => {
@@ -319,8 +373,8 @@ export function Explanation({ shown, onClose: gone, onGo }: { shown: Explained; 
     );
   }
   return createPortal(
-    <div key={key} className={cx('rpop kt-rpop', last.comes && 'kt-comes')} data-ending-style={leaves ? '' : undefined} role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box}>
-      <button type="button" className="rpop-close" aria-label="Close" onClick={() => { onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
+    <div key={key} className={cx('rpop kt-rpop', last.comes && 'kt-comes')} data-ending-style={leaves ? '' : undefined} role="dialog" aria-label={item ? plainText(item.name) : section.title} ref={box} {...guard(own)}>
+      <button type="button" className="rpop-close" aria-label="Close" onClick={() => { choice.chosen(); onClose(); words.focus({ preventScroll: true }); }}>&times;</button>
       {body}
       <div className="rpop-actions">
         <a className="rpop-goto" href={routeHref({ edition, page: 'rules', id: key })} onClick={(e) => { if (newTab(e)) return; e.preventDefault(); onGo(key); }}><Icon name="arrow-right" /> Show in the rules</a>

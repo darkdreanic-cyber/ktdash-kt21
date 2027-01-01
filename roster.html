@@ -43,8 +43,9 @@
 		<script src="js/specops.js"></script>
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
+		<script src="js/screen-on.js"></script>
 
-		<title>Roster | KTDash KT21</title>
+		<title>Roster | KT Primer &middot; Kill Team 2021</title>
 	</head>
 	<body ng-controller="ktCtrl">
 		<script>KTLocal.preload.rosterPage('initRoster', GetQS('rid'));</script>
@@ -52,8 +53,8 @@
 			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
-						KTDash
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KT Primer" alt="" src="img/icons/icon-96x96.png" />
+						<span class="kt-brand">KT&nbsp;Primer</span>
 					</h1>
 				</a>
 				<span class="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
@@ -69,7 +70,7 @@
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader active" aria-current="true" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -236,7 +237,7 @@
 				<p class="oswald">Rosters are saved in this browser, so they are shared as files or as text instead of links.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 				<div class="small greytext mb-2">
-					Another KTDash KT21 user can add it from My Rosters &rarr; Import Roster File.
+					Another KT Primer user can add it under Kill Team 2021: My Rosters &rarr; Import Roster File.
 					Photos you added to the roster are included.
 				</div>
 				<a class="pointer" ng-if="canshare && shareroster.operatives" ng-click="shareRosterDescription(shareroster);"><i class="fas fa-list fa-fw"></i> Share Roster Description</a>
@@ -859,12 +860,12 @@
 	<div class="modal-dialog" role="document">
 		<div class="modal-content dark">
 			<div class="modal-header orange">
-				<h5 class="modal-title" id="installmodallabel">Install KTDash</h5>
+				<h5 class="modal-title" id="installmodallabel">Install KT Primer</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
 				<p class="oswald" style="text-align:justify;">
-					Would you like to install KTDash as an app?
+					Would you like to install KT Primer as an app?
 				</p>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -1144,7 +1145,7 @@
 							<li><a class="pointer dropdown-item p-1" ng-click="initEditRoster(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit Name and Notes"></i> Edit Name and Notes</a></li>
 							<li ng-if="myRoster.edition == 'kt21' && settings['shownarrative'] == 'y'"><a class="pointer dropdown-item p-1" ng-click="initEditRosterNarr(myRoster);"><i class="fas fa-edit fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Narrative Info"></i> Narrative Info</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="specops.toggleNarrative();"><i class="fas fa-medal fa-fw"></i> {{ settings['shownarrative'] == 'y' ? 'Hide' : 'Show' }} Spec Ops</a></li>
-							<li><a class="pointer dropdown-item p-1" ng-click="deploy(myRoster);"><i class="fas fa-exclamation fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Deploy"></i> Deploy</a></li>
+							<li><a class="pointer dropdown-item p-1" ng-click="deploy(myRoster);"><i class="fas fa-exclamation fa-fw" data-bs-toggle="tooltip" data-bs-placement="top" title="Play with this roster"></i> Play with this roster</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="initUploadRosterPortrait(myRoster)" data-bs-toggle="tooltip" data-bs-placement="top" title="Change Portrait"><i class="fas fa-camera fa-fw"></i> Edit Roster Portrait</a></li>
 							<li><a class="pointer dropdown-item p-1 navloader" href="gallery.html?rid={{ myRoster.rosterid }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Photo Gallery"><i class="fas fa-images fa-fw"></i> Photo Gallery</a></li>
 							<li><a class="pointer dropdown-item p-1" ng-click="showpopup(myRoster.rostername, getRosterTextDescription(myRoster));"><i class="fas fa-file-alt fa-fw"></i> Get Text Description</a></li>
@@ -1237,9 +1238,9 @@
 			<div class="p-1 text-center" ng-if="MODE == 'MyRoster'">
 				<p class="m-1" ng-if="!myRoster.operatives.length">This roster has no operatives yet.</p>
 				<p class="m-1 noprint" ng-if="myRoster.operatives.length" ng-class="{invisible: !fill.complete(myRoster)}">This is a complete team, ready to play.</p>
-				<button type="button" class="btn btn-primary m-1" ng-click="fill.open();"><i class="fas fa-users fa-fw"></i> {{ myRoster.operatives.length ? 'Change Operatives' : 'Choose Operatives' }}</button>
-				<button type="button" class="btn btn-secondary m-1" ng-if="fill.rest(myRoster).length" ng-click="fill.run(myRoster);"><i class="fas fa-magic fa-fw"></i> {{ myRoster.operatives.length ? 'Fill the Rest (' + fill.rest(myRoster).length + ')' : 'Fill My Team' }}</button>
-				<button type="button" class="btn btn-secondary m-1" ng-if="myRoster.operatives.length" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Deploy</button>
+				<button type="button" class="btn btn-primary m-1 noprint" ng-click="fill.open();"><i class="fas fa-users fa-fw"></i> {{ myRoster.operatives.length ? 'Change Operatives' : 'Choose Operatives' }}</button>
+				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="fill.rest(myRoster).length" ng-click="fill.run(myRoster);"><i class="fas fa-magic fa-fw"></i> {{ myRoster.operatives.length ? 'Fill the Rest (' + fill.rest(myRoster).length + ')' : 'Fill My Team' }}</button>
+				<button type="button" class="btn btn-secondary m-1 noprint" ng-if="myRoster.operatives.length" title="Play with this roster" aria-label="Play with this roster" ng-click="deploy(myRoster);"><i class="fas fa-dice fa-fw"></i> Play</button>
 			</div>
 
 			<!-- Show this roster's operatives -->
@@ -1569,7 +1570,7 @@
 							<td width="55%">
 								<h6>
 									Weapons
-									<a href="" class="small ms-2 kt-tap" ng-if="MODE != 'Print' && (operative.allweapons || fill.hides(operative))" ng-click="fill.showAll(operative);">{{ operative.allweapons ? 'Show chosen' : 'Show all' }}</a>
+									<a href="" class="small ms-2 kt-tap noprint" ng-if="MODE != 'Print' && (operative.allweapons || fill.hides(operative))" ng-click="fill.showAll(operative);">{{ operative.allweapons ? 'Show chosen' : 'Show all' }}</a>
 								</h6>
 							</td>
 							<td class="text-center" width="10%">
@@ -1802,7 +1803,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KT Primer &middot; Kill Team 2021 &middot; Unofficial fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

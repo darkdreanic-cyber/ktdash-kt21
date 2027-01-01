@@ -43,7 +43,7 @@ const PINS: [string, string, string, number][] = [
   ['Death Guard', 'Blightlord Terminator', 'Flail of corruption', 0], ['Death Guard', 'Plague Marine Fighter', 'Flail of corruption', 4], ['Death Guard', 'Tallyman', 'Plasma pistol', 0],
   // A model of the Space Marines in a Deathwatch team pays for its special issue ammunition as well; a Deathwatch Veteran does not
   ['Deathwatch', 'Intercessor', 'Bolt pistol', 2], ['Deathwatch', 'Terminator', 'Storm bolter', 6], ['Deathwatch', 'Deathwatch Veteran', 'Storm bolter', 2], ['Deathwatch', 'Deathwatch Veteran', 'Combi-melta', 3],
-  ['Drukhari', 'Archon', 'Blast pistol', 10], ['Drukhari', 'Succubus', 'Agonizer', 0], ['Drukhari', 'Vysa Kharavyxis', 'Agonizer', 0],
+  ['Drukhari', 'Archon', 'Blast pistol', 10], ['Drukhari', 'Succubus', 'Agoniser', 0], ['Drukhari', 'Vysa Kharavyxis', 'Agoniser', 0],
   ['Genestealer Cults', 'Primus', 'Bonesword', 0],
   ['Grey Knights', 'Brother-Captain', 'Psilencer', 16], ['Grey Knights', 'Terminator Gunner', 'Psilencer', 8], ['Grey Knights', 'Grey Knight Gunner', 'Psilencer', 3], ['Grey Knights', 'Librarian', 'Nemesis Daemon Hammer', 8],
   ['Harlequins', 'Troupe Master', 'Fusion pistol', 10], ['Harlequins', 'Player', 'Fusion pistol', 3],
@@ -75,13 +75,25 @@ test('KT18: only a price that differs from the usual one is kept with the model'
   let n = 0;
   for (const t of teams) for (const o of t.operatives) for (const [id, cost] of Object.entries(o.equipmentCosts ?? {})) {
     const item = t.equipment.find((e) => e.id === id);
-    assert.ok(item && o.equipmentIds?.includes(id), `${t.name}, ${o.name}: ${id} is wargear it may take`);
+    assert.ok(item && (cost === 0 || o.equipmentIds?.includes(id)), `${t.name}, ${o.name}: ${id} is wargear it may take`);
     assert.notEqual(item.cost, cost, `${t.name}, ${o.name}, ${item.name}`);
     n++;
   }
-  assert.equal(n, 11);
+  assert.equal(n, 23);
   const { team } = model("T'au Empire", 'Commander in XV85 Enforcer Battlesuit');
   assert.deepEqual(kt18OwnPrices(team, team.equipment.find((e) => e.name === 'Shield generator (battlesuits)')!), [{ name: 'Commander in XV85 Enforcer Battlesuit', cost: 20 }]);
+});
+
+test('KT18: the Wargear tab names no price of a model that always carries the thing', async () => {
+  const { draw } = await import('./fixtures/draw.ts');
+  const { EquipmentTab } = await load<{ EquipmentTab: unknown }>('ui/screens/Factions.tsx');
+  const { team } = model('Adeptus Astartes', 'Eliminator');
+  const own = (name: string) => kt18OwnPrices(team, team.equipment.find((e) => e.name.toLowerCase() === name)!).map((o) => o.name);
+  assert.deepEqual(own('camo cloak'), []);
+  assert.ok(own('storm shield').includes('Captain in Terminator Armour') && !own('storm shield').some((n) => /Bladeguard/.test(n)));
+  const drawn = draw(EquipmentTab, { edition: 'kt18', team, items: team.equipment, pack });
+  assert.match(drawn, />Captain in Terminator Armour: 15 pts</);
+  assert.doesNotMatch(drawn, /Bladeguard Veteran[^<]*: 0 pts|Eliminator[^<]*: 0 pts/);
 });
 
 test('KT18: a roster saved with the old prices opens as it was, shows the new points, and says when it is over its limit', () => {

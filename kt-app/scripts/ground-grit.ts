@@ -1,8 +1,8 @@
-// The one small picture of fine grit on the ground of the app's pages (index.css, --kt-grit): 128 by 128 points, each its own, so it
-// repeats without a seam. Most points are clear; the rest are light or dark specks. --kt-noise of the painted swatches was tried
-// first: it is dark only and coarser, and its small square shows as a pattern on a large ground.
+// The one small picture of fine grit on the ground of the app's pages and of About & Help (css/offline.css, --kt-grit): 128 by 128
+// points, each its own, so it repeats without a seam. Most points are clear; the rest are light or dark specks. --kt-noise of the
+// painted swatches was tried first: it is dark only and coarser, and its small square shows as a pattern on a large ground.
 // The light must stay weak: on the page colour (#161618) no speck may be lighter than #242424, where the orange just reaches a contrast
-// of 4.5. White at 13 of 255 gives #222224.  node scripts/ground-grit.ts  prints it as the address index.css holds.
+// of 4.5. White at 13 of 255 gives #222224.  node scripts/ground-grit.ts  prints it as the address css/offline.css holds.
 import { crc32, deflateSync } from 'node:zlib';
 
 const SIZE = 128;

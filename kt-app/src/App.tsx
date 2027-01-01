@@ -11,6 +11,7 @@ import { isHere, pageHref } from './store/links.ts';
 import { useMatch } from './store/matchStore.ts';
 import { inEdition, routeHref, type Page, type Route } from './store/route.ts';
 import { ErrorBoundary, PageError } from './ui/components/ErrorBoundary.tsx';
+import { ScreenOnButton } from './ui/components/ScreenOn.tsx';
 import { Empty, Icon, Loading, MenuButton, PopupHost, QuestionHost, accentProps, cx } from './ui/components/ui.tsx';
 import { fadeIn } from './ui/fade.ts';
 import { navLinks } from './ui/nav.ts';
@@ -39,7 +40,7 @@ function Nav({ route }: { route: Route }) {
   return (
     <nav className="navbar navbar-dark sticky-top dark noprint py-0 px-2 m-0">
       <a className="navbar-brand" href={HOSTED && edition === 'kt21' ? KTDASH.home : routeHref({ edition, page: 'home' })}>
-        <h1 className="d-inline"><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
+        <h1><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> <span className="kt-brand">KT&nbsp;Primer</span></h1>
       </a>
       <span className="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
         {EDITIONS.map((e) => (
@@ -48,6 +49,7 @@ function Nav({ route }: { route: Route }) {
           </a>
         ))}
       </span>
+      <ScreenOnButton />
       <MenuButton
         label="Menu" icon="bars" className="navbar-toggler p-1 m-0 shadow-none"
         items={links.map((n) => ({ icon: n.icon, label: n.label, href: n.href, title: n.title, here: n.active }))}
@@ -153,12 +155,12 @@ export function App() {
   const notify = useApp((s) => s.notify);
   const syncDone = useApp((s) => s.syncDone);
   const blocked = useApp((s) => s.blocked);
-  // A Kill Team 2021 page that hasn't moved into the app, or whose visitor chose the old ones: the old page takes over
+  // A Kill Team 2021 page that hasn't moved into the app: KTDash's own page takes over
   const away = HOSTED && route.edition === 'kt21' && !isHere(route);
   useEffect(() => {
-    if (away) location.replace(ROOT + oldPage(route, true)); // no step for Back, which would only lead here again
+    if (away) location.replace(ROOT + oldPage(route)); // no step for Back, which would only lead here again
   }, [away, route]);
-  const teamsWork = isBorrowed(route.edition) && isHere({ edition: route.edition, page: 'factions' });
+  const teamsWork = isBorrowed(route.edition);
   const painting = ['paint', 'scheme'].includes(route.page);
   // KTDash backs up the KT21 rosters, but the colour schemes are in this app's own backup
   const backup = HOSTED && route.edition === 'kt21'
@@ -195,19 +197,26 @@ export function App() {
           the <a href={routeHref({ edition: route.edition, page: 'dice' })}>dice calculator</a>, and the <a href={routeHref({ edition: route.edition, page: 'paint' })}>painting guides and paints</a> work without.
         </p>
       )}
-      {away ? <Loading>Loading...</Loading> : (!blocked || !needsSaved(route)) && (
+      {away ? <Loading>Loading…</Loading> : (!blocked || !needsSaved(route)) && (
         // Any other address clears an error, also one that keeps the same screen
         <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} />}>
-          <Suspense fallback={<Loading>Loading...</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
+          <Suspense fallback={<Loading>Loading…</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
         </ErrorBoundary>
       )}
       <div className="footer noprint">
         <br />
         <hr />
-        <div className="container-fluid">
-          {HOSTED && <><a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a> &nbsp;&nbsp;&nbsp;</>}
-          <a href={backup}><Icon name="save" /> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-          <span className="greytext">KTDash {ruleset(route.edition).short} &middot; Unofficial {EDITION_LABEL[route.edition]} fan tool &middot; Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
+        <div className="container-fluid kt-footline">
+          <div>
+            {HOSTED && <a href={KTDASH.about}><Icon name="far question-circle" /> About &amp; Help</a>}{' '}
+            <a href={backup}><Icon name="save" /> Backup &amp; Restore</a>
+          </div>
+          {/* Breaks only between its three parts, and on a phone no dot is left at the end of a line (but with much larger text) */}
+          <span className="greytext">
+            <span className="d-inline-block">KT Primer &middot; {EDITION_LABEL[route.edition]} &middot;</span>{' '}
+            <span className="d-inline-block">Unofficial fan tool<span className="d-none d-md-inline"> &middot;</span></span>{' '}
+            <span className="d-block d-md-inline-block">Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
+          </span>
         </div>
         <br />
       </div>

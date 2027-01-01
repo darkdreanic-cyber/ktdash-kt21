@@ -15,7 +15,7 @@
 			var waiting = Array.prototype.some.call(document.images, function (img) {
 				return img.getAttribute('src') && !img.complete;
 			});
-			if (waiting && Date.now() - started < 6000) {
+			if ((waiting || window.KTBacks && window.KTBacks.busy) && Date.now() - started < 6000) {
 				setTimeout(check, 200);
 				return;
 			}
@@ -316,10 +316,123 @@
 		}).catch(failedToCount);
 	}
 
+	// A trembling hand after a tap the list behind the three lines heard (threeLines, below). The list closes at once, or
+	// the next page comes, and a second tap would fall on what lay under it: on Maps a double tap takes a token away, on
+	// the Dashboard it moves the Turning Point on. So the page hears none on that spot for 0.35 s, each refused one starting
+	// the time anew, and no double tap for 0.6 s. A tap elsewhere and a key work at once. On the next page the time runs
+	// from when that page is drawn: until then nobody can mean what is on it
+	var gone = { at: -Infinity, x: 0, y: 0, away: false }; // the tap: when, where, and whether it led to another page
+	var drawn = function () {}; // set where a list led to this page
+	var LIST_TAP = 'ktdash.list-tap'; // sessionStorage: the same tap, for the page it led to
+
+	// When this page's clock read 0, by the clock all pages share
+	function began() { return Date.now() - performance.now(); }
+
+	function leaveNote() {
+		try {
+			sessionStorage.setItem(LIST_TAP, JSON.stringify({ at: began() + gone.at, x: gone.x, y: gone.y }));
+		} catch (e) { /* storage is blocked: the next page is not guarded */ }
+	}
+
+	function after(e) {
+		var double = e.type === 'dblclick';
+		if (e.type === 'click' && !e.detail) return; // a key
+		if (e.timeStamp - gone.at >= (double ? 600 : 350)) return;
+		if (Math.abs(e.clientX - gone.x) > 24 || Math.abs(e.clientY - gone.y) > 24) return;
+		if (!double) {
+			gone.at = Math.max(gone.at, e.timeStamp);
+			if (gone.away) leaveNote(); // the next page has not come yet: it counts from this tap
+		}
+		e.preventDefault();
+		e.stopPropagation();
+	}
+
+	// On the window and in the capture phase: before the page and Bootstrap hear the tap. Added once, however often called
+	function guard() {
+		['pointerdown', 'click', 'dblclick'].forEach(function (type) { window.addEventListener(type, after, true); });
+	}
+
+	// On the page the list led to. Run as this script is read, before anything on the page answers a tap
+	function cameFromTheList() {
+		try {
+			var note = JSON.parse(sessionStorage.getItem(LIST_TAP));
+			sessionStorage.removeItem(LIST_TAP);
+			// A tap of 10 s ago, or one from a clock set back, did not lead here
+			if (!note || !(Math.abs(Date.now() - note.at) < 10000)) return;
+			var mine = gone = { at: Infinity, x: note.x, y: note.y, away: false }; // Infinity: shut until the page is drawn
+			drawn = function look() {
+				var ng = window.angular;
+				var scope = ng && ng.element(document.body).scope();
+				// Some pages (the Dashboard, My Rosters) get their saved data only after boot(), and say "Loading" until then
+				if (scope && scope.loading && mine.at === Infinity) setTimeout(look, 50);
+				else mine.at = performance.now();
+			};
+			guard();
+			// Should the page never be drawn, the spot opens all the same
+			setTimeout(function () { if (mine.at === Infinity) mine.at = performance.now(); }, 10000);
+		} catch (e) { /* storage is blocked, or this is no note of ours */ }
+	}
+
+	// Maps and About & Help: the sections stand behind the three lines at every width (.kt-three-lines in css/offline.css).
+	// Bootstrap opens and closes the list; this adds what it leaves out
+	function threeLines() {
+		var list = document.getElementById('navbarNav');
+		if (!list || !list.classList.contains('dropdown-menu')) return; // every other page
+		var bar = list.parentNode;
+		var button = bar.querySelector('.navbar-toggler');
+		var opened = 0; // when the finger opened the list, or made the tap refused last
+		var pressed = 0; // when the finger tapped the three lines, until the list has answered
+		var inList = false;
+		// A trembling hand, as in the app (kt-app/src/ui/steady.ts): a tap within 0.35 s does nothing and starts the time
+		// anew. The finger's time counts, not the page's, which on a slow phone hears a tap late. Bootstrap's events do
+		// not carry it: it is noted before Bootstrap hears the tap. A key that sends no click leaves the event's own
+		window.addEventListener('click', function (e) { if (button.contains(e.target)) pressed = e.timeStamp; }, true);
+		function when(e) {
+			var at = pressed || e.timeStamp;
+			pressed = 0;
+			return at;
+		}
+		function tooSoon(e, at) {
+			if (at - opened >= 350) return false;
+			opened = Math.max(opened, at);
+			e.preventDefault();
+			return true;
+		}
+		guard();
+		function measure() {
+			bar.style.setProperty('--kt-bar', bar.offsetHeight + 'px');
+		}
+		window.addEventListener('resize', measure);
+		bar.addEventListener('show.bs.dropdown', measure);
+		// An iPhone shows an entry as pressed (:active) only where something listens for the finger
+		list.addEventListener('touchstart', function () {}, { passive: true });
+		bar.addEventListener('shown.bs.dropdown', function (e) { opened = when(e); });
+		// A tap on the list that soon chooses nothing, and Bootstrap does not hear it. Not a key (it has no detail), nor
+		// a tap beside the list, on what covers the page
+		list.addEventListener('click', function (e) {
+			var box = list.getBoundingClientRect();
+			var on = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
+			if (e.detail && on && tooSoon(e, e.timeStamp)) e.stopPropagation();
+			else if (e.detail) {
+				var link = e.target.closest && e.target.closest('a[href]');
+				gone = { at: e.timeStamp, x: e.clientX, y: e.clientY, away: !!link && link.pathname !== location.pathname };
+				if (gone.away) leaveNote();
+			}
+		}, true);
+		bar.addEventListener('hide.bs.dropdown', function (e) {
+			// A second tap on the button. A tap elsewhere comes with its clickEvent
+			if (!e.clickEvent && tooSoon(e, when(e))) return;
+			inList = list.contains(document.activeElement);
+		});
+		// The focus would be lost with the entry it was on
+		bar.addEventListener('hidden.bs.dropdown', function () { if (inList) button.focus(); });
+	}
+
 	var booted = false;
 	function boot() {
 		if (booted) return;
 		booted = true;
+		setTimeout(function () { drawn(); }, 0); // once all of this is done, and also when it fails
 		KTLocal.installJQuery(window.jQuery);
 		angular.bootstrap(document.body, ['kt']);
 		// Spec Ops tools (js/specops.js) work on the page's ktCtrl scope
@@ -328,6 +441,7 @@
 			window.KTSpecOps.attach(scope);
 		}
 		if (window.KTFill && scope) window.KTFill.attach(scope);
+		if (window.KTBacks && scope && scope.myRoster && window.KTLocal.preloaded.cardsize) window.KTBacks.fit(scope); // before autoPrint
 		if (document.body.getAttribute('data-autoprint') === '1') {
 			autoPrint();
 		}
@@ -337,7 +451,16 @@
 		keepPictures();
 	}
 
+	cameFromTheList();
+
+	// For the map list of js/maptool.js, which closes under the finger too: the click of the tap that closed it
+	KTLocal.closedByTap = function (e) {
+		gone = { at: e.timeStamp, x: e.clientX, y: e.clientY, away: false };
+		guard();
+	};
+
 	function start() {
+		threeLines();
 		KTLocal.ready.then(boot, boot);
 	}
 

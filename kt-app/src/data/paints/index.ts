@@ -26,6 +26,15 @@ export const RANGES: PaintRange[] = [
   GREEN_STUFF_WORLD, TWO_THIN_COATS, P3, IONIC, TTCOMBAT, INKS_OILS,
 ];
 
+/** What the row of ranges calls each: the maker first (WP-116). Not `short`: recipes name their paints by that ("AK: White", see paintNamed). */
+export const RANGE_NAMES: Record<PaintRangeId, string> = {
+  citadel: 'Games Workshop Citadel', ak: 'AK Interactive 3rd Gen', 'vallejo-model': 'Vallejo Model Color', 'vallejo-game': 'Vallejo Game Color', 'vallejo-air': 'Vallejo Air',
+  'army-painter': 'The Army Painter', 'tone-pro': 'Games Workshop Tone Pro', 'pro-acryl': 'Monument Hobbies Pro Acryl', scalecolor: 'Scale75 Scalecolor',
+  'metal-alchemy': 'Scale75 Metal & Alchemy', 'instant-colours': 'Scale75 Instant Colours', 'fantasy-games': 'Scale75 Fantasy & Games', 'green-stuff-world': 'Green Stuff World',
+  'two-thin-coats': 'Trans Atlantis Games Two Thin Coats', p3: 'Steamforged Games P3', ionic: 'AMMO by Mig and Big Child Creatives Ionic', ttcombat: 'TTCombat Washes',
+  'inks-oils': 'Several makers: Inks, Oils & Pigments',
+};
+
 export const PAINTS: Paint[] = RANGES.flatMap((r) => r.paints);
 
 const BY_ID = new Map(PAINTS.map((p) => [p.id, p]));

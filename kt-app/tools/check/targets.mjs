@@ -1,11 +1,12 @@
 // Measures what a finger can hit and how well text stands out, on one build or on two, and tells what a branch makes better or worse.
-//   node targets.mjs <side> [--against <older side>] --at <address>... --size 390x844 --size 1024x1366:touch [--before <file.js>] [--script <file.js>] [--out <name>] [--port <port>]
+//   node targets.mjs <side> [--against <older side>] --at <address>... --size 390x844 --size 1024x1366:touch [--before <file.js>] [--script <file.js>] [--out <name>] [--port <port>] [--lanes 1 to 4]
 // A side is a folder (served for the time of the run) or an address such as http://127.0.0.1:5743/
 // --port: the first folder is served on this port or the next free one, the second on the next free one after it (5743 without it)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { checkOut, cli, say, scratch } from './common.mjs';
 import { LIMIT_OPTIONS, limitsFrom, readSize, startEdge } from './edge.mjs';
+import { browserEnded, notReached, readLanes, runLanes } from './lanes.mjs';
 import { level } from './pages.mjs';
 import { readPort, serve } from './serve.mjs';
 
@@ -13,6 +14,13 @@ import { readPort, serve } from './serve.mjs';
 export const FINGER = 44;
 // How many controls or lines of text are measured in one call to the page: a call ends with an error after 60 seconds
 const PORTION = 200;
+/**
+ * How many sides and window sizes at once: at most, and when nobody says. Each side at each size has storage of its own, with one lane too.
+ * Two gave the same files byte for byte in every run. With four, the ids that React numbers itself (`base-ui-_r_d_`) stood otherwise in a
+ * `selector` in two of six runs, and nothing else differed; one page alone in the browser does that too (29 Dec 2026). With an open box they
+ * stood in `covered` too. `tidy` makes them all one (`_r_*_`), so boxes that differ only in this number are taken for one.
+ */
+export const LANES = { most: 4, usual: 2 };
 // How many entries of a list the last line of the output holds; the files hold them all
 const SHORT = 25;
 
@@ -35,6 +43,96 @@ function install() {
   const flat = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
   const name = (e) => `${e.localName}${e.id ? `#${e.id}` : ''}${[...e.classList].map((c) => `.${c}`).join('')}`;
   const inWindow = (r) => ({ left: Math.max(r.left, 0), top: Math.max(r.top, 0), right: Math.min(r.right, innerWidth), bottom: Math.min(r.bottom, innerHeight) });
+
+  // Where each box stood before this tool scrolled it for the first time, and which row was seen first in it. back() puts them there again:
+  // before each measure of the page, and before anything outside the box is measured. Else the tool names what its own scrolling has put over
+  // the page behind the box. The place alone does not do: rows drawn late take their real height only once they came near the window, so
+  // after the tool has been through a list another row stands at the same place
+  const stood = new Map();
+  /** How far below the upper edge of a box something in it begins. */
+  const below = (p, e) => e.getBoundingClientRect().top - p.getBoundingClientRect().top;
+  /**
+   * The first row a visitor sees in a box, looked for downwards from its upper edge, `across` of its width from the left: the largest thing there that is not higher than
+   * the box's own window and that no title or other thing that stays in its place holds. Nothing when the box is out of the window.
+   */
+  const firstRow = (p, across = 0.5) => {
+    const b = p.getBoundingClientRect();
+    const [x, edge] = [b.left + p.clientLeft + p.clientWidth * across, b.top + p.clientTop];
+    const stays = (e) => /^(sticky|fixed)$/.test(getComputedStyle(e).position);
+    const fits = (e) => e.getBoundingClientRect().height <= p.clientHeight;
+    for (let y = edge + 1; y < edge + p.clientHeight && y < innerHeight; y += 4) {
+      if (y < 0 || x < 0 || x >= innerWidth) continue;
+      for (const hit of document.elementsFromPoint(x, y)) {
+        if (hit === p || !p.contains(hit) || !fits(hit)) continue;
+        const up = [];
+        for (let e = hit; e !== p; e = e.parentElement) up.push(e);
+        if (up.some(stays)) continue;
+        let row = hit;
+        for (const e of up) { if (!fits(e)) break; row = e; }
+        return { e: row, far: below(p, row) };
+      }
+    }
+    return undefined;
+  };
+  const standing = (p) => ({ left: p.scrollLeft, top: p.scrollTop, row: firstRow(p) });
+  /**
+   * An error when a box stands elsewhere than it did and the page itself scrolled it: to put it back in silence would hide that. While
+   * rows above the window grow, the browser scrolls a box too, but holds the first row where it was: that is allowed. When the row moved
+   * along, when the box moved sideways, or when nothing is known of a row, it was the page.
+   */
+  const rests = (p, was) => {
+    const aside = Math.abs(p.scrollLeft - was.left) > 1;
+    if (!aside && Math.abs(p.scrollTop - was.top) <= 1) return;
+    if (aside || !was.row?.e.isConnected || Math.abs(below(p, was.row.e) - was.row.far) > 1) throw new Error(`the page itself scrolled ${name(p)} while it was measured`);
+  };
+  const scrolls = { y: (p, s) => /auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight, x: (p, s) => /auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth };
+  /** Notes where a box stands, once. `put` is where back() has put it since, and nobody has touched it then. */
+  const note = (p) => { if (!stood.has(p)) stood.set(p, { at: standing(p), beside: [0.1, 0.9].map((across) => ({ row: firstRow(p, across) })), put: undefined }); return stood.get(p); };
+  const move = (p, by) => { const s = note(p); if (s.put) rests(p, s.put); s.put = undefined; p.scrollBy({ ...by, behavior: 'instant' }); };
+  /** Whether a row in the window is not drawn yet: the browser then names the row in the place of what it holds, and its height is a guess. */
+  const undrawn = (p) => {
+    const b = p.getBoundingClientRect();
+    for (const across of [0.1, 0.5, 0.9]) for (let y = Math.max(b.top, 0) + 1; y < Math.min(b.bottom, innerHeight); y += 20) {
+      const e = document.elementFromPoint(b.left + b.width * across, y);
+      if (e && getComputedStyle(e).contentVisibility === 'auto' && e.firstElementChild && !e.firstElementChild.checkVisibility({ contentVisibilityAuto: true })) return true;
+    }
+    return false;
+  };
+  /** Waits until what came near the window is drawn: two frames are not always enough for it. */
+  async function settle(all) {
+    const was = all.map((p) => [p, standing(p)]);
+    for (let i = 0; i < 5 && (!i || all.some(undrawn)); i++) await frames();
+    for (const [p, w] of was) rests(p, w);
+  }
+  /** Puts back all boxes, or all but those that hold the element about to be measured. */
+  async function back(e = null) {
+    const free = [...stood].filter(([p]) => p.isConnected && !p.contains(e));
+    for (const [p, s] of free) if (s.put) rests(p, s.put);
+    const off = free.filter(([, s]) => !s.put);
+    if (!off.length) return;
+    for (const [p, { at }] of off) p.scrollTo({ left: at.left, top: at.top, behavior: 'instant' });
+    // How far the row that was seen first is from its place
+    const short = (p, { row }) => (row?.e.isConnected ? below(p, row.e) - row.far : 0);
+    // Rows that come into view now may still grow, so the row is put to its place until it stays there
+    for (let i = 0; ; i++) {
+      await settle(off.map(([p]) => p));
+      let moved = false;
+      if (i < 5) for (const [p, { at }] of off) if (Math.abs(short(p, at)) >= 1) {
+        const top = p.scrollTop;
+        p.scrollBy({ top: short(p, at), behavior: 'instant' });
+        moved ||= p.scrollTop !== top;
+      }
+      if (!moved) break;
+    }
+    for (const [p, s] of off) {
+      // A list that has become too short for it, or columns side by side whose rows were drawn since, each with its own: whatever is named
+      // over the page behind the box now, no visitor saw it there
+      if (p.scrollHeight > p.clientHeight + 1 && [s.at, ...s.beside].some((r) => Math.abs(short(p, r)) >= 2)) throw new Error(`the list in ${name(p)} could not be put back as it was before it was scrolled`);
+      s.put = standing(p);
+    }
+  }
+  /** Whether an element and its inside are drawn. The browser calls one with a content-visibility of its own visible also while its inside is left out: it then has no words and only a guessed height. */
+  const laidOut = (e) => e.checkVisibility({ contentVisibilityAuto: true }) && (getComputedStyle(e).contentVisibility !== 'auto' || Boolean(e.firstElementChild?.checkVisibility({ contentVisibilityAuto: true })));
 
   /** The boxes a thing lies in, from the inside out, without those it is taken out of by its position. */
   function* boxes(e, itself) {
@@ -69,19 +167,22 @@ function install() {
    * also moves boxes that no visitor can move and so shows what nobody sees.
    */
   async function bring(e, get) {
+    await back(e);
+    // All of them before the first is moved: a strip that was moved sideways shows other rows in the box around it
+    for (const [p, s] of boxes(e, false)) if (scrolls.y(p, s) || scrolls.x(p, s)) note(p);
     // Twice: rows with content-visibility change their height once they are near the window
     for (let i = 0; i < 2; i++) {
       for (const [p, s] of boxes(e, false)) {
         const r = get();
         if (!r) return;
         const b = p.getBoundingClientRect();
-        if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight) p.scrollBy({ top: (r.top + r.bottom - b.top - b.bottom) / 2, behavior: 'instant' });
-        if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth) p.scrollBy({ left: (r.left + r.right - b.left - b.right) / 2, behavior: 'instant' });
+        if (scrolls.y(p, s)) move(p, { top: (r.top + r.bottom - b.top - b.bottom) / 2 });
+        if (scrolls.x(p, s)) move(p, { left: (r.left + r.right - b.left - b.right) / 2 });
       }
       const r = get();
       if (!r) return;
       scrollBy({ top: (r.top + r.bottom - innerHeight) / 2, left: r.left < 0 || r.right > innerWidth ? (r.left + r.right - innerWidth) / 2 : 0, behavior: 'instant' });
-      if (e.checkVisibility({ contentVisibilityAuto: true })) { if (i || Math.abs((get()?.top ?? 0) + (get()?.bottom ?? 0) - innerHeight) < 2) return; } else await frames();
+      if (laidOut(e)) { if (i || Math.abs((get()?.top ?? 0) + (get()?.bottom ?? 0) - innerHeight) < 2) return; } else await frames();
     }
   }
   const here = (e) => { if (!e.isConnected) throw new Error(`the page put something else in the place of ${name(e)} while it was measured`); };
@@ -369,7 +470,7 @@ function install() {
       const middle = () => { const r = get(); return r && (r.top + r.bottom) / 2; };
       // Under a line that stands well inside the window already, nothing is moved
       const inBox = () => { const r = get() && cut(get(), e, !field); return r && seen(r) ? r : undefined; };
-      if (!inBox() || !(middle() > innerHeight / 4 && middle() < innerHeight * 3 / 4) || !e.checkVisibility({ contentVisibilityAuto: true })) await bring(e, get);
+      if (!inBox() || !(middle() > innerHeight / 4 && middle() < innerHeight * 3 / 4) || !laidOut(e)) await bring(e, get);
       here(e);
       const r = inBox();
       if (!r) continue;
@@ -410,13 +511,13 @@ function install() {
     },
     // Movements that are under way and will end; an endless one (a spinner) is left out
     moving: () => document.getAnimations().filter((a) => (a.playState === 'running' || a.pending) && Number.isFinite(a.effect?.getComputedTiming().endTime)).length,
-    home: async () => { scrollTo({ top: 0, left: 0, behavior: 'instant' }); await frames(); },
+    home: async () => { scrollTo({ top: 0, left: 0, behavior: 'instant' }); await back(); await frames(); },
   };
 }
 
 /* ---- One page ---- */
 
-const tidy = (text) => level(text).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '*');
+const tidy = (text) => level(text).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '*').replace(/\b_r_[0-9a-v]+_/g, '_r_*_');
 
 async function portions(page, find, measure) {
   const count = await page.read(`ktTargets.${find}()`);
@@ -468,8 +569,8 @@ function totals(entries, counted) {
   const state = (list, s) => list.filter((e) => e.state === s);
   const sum = (key) => counted.reduce((n, c) => n + c[key], 0);
   return {
-    controls: controls.length, under44: controls.filter(isSmall).length, covered: state(controls, 'covered').length, controlsNotMeasured: by(state(controls, 'not measured')), controlsDisabled: sum('controlsDisabled'), controlsNotVisible: sum('controlsNotVisible'),
-    texts: texts.length, underLimit: texts.filter((e) => e.low).length, textsNotMeasured: by(state(texts, 'not measured')), textsDisabled: sum('textsDisabled'), textsNotVisible: sum('textsNotVisible'),
+    controls: controls.length, controlsMeasured: state(controls, 'measured').length, under44: controls.filter(isSmall).length, covered: state(controls, 'covered').length, controlsNotMeasured: by(state(controls, 'not measured')), controlsDisabled: sum('controlsDisabled'), controlsNotVisible: sum('controlsNotVisible'),
+    texts: texts.length, textsMeasured: state(texts, 'measured').length, underLimit: texts.filter((e) => e.low).length, textsNotMeasured: by(state(texts, 'not measured')), textsDisabled: sum('textsDisabled'), textsNotVisible: sum('textsNotVisible'),
   };
 }
 
@@ -496,10 +597,12 @@ function compare(mine, older) {
  * Options: `a` (the side to measure) and `b` (an older one to compare it with, if any): folders or addresses; `at` (addresses below
  * them), `sizes`, `before` (a script to run before the pages' own), `script` (one to run at every address once the page is quiet),
  * `out` (a name in out/ of the scratch folder for the full lists), `quiet` (see `Page.quiet`), `browser` (one that is open already),
- * `port` (the first one tried for a side that is a folder).
+ * `port` (the first one tried for a side that is a folder), `lanes` (see `LANES`), `measure` (takes the place of the look at the PC
+ * before a further lane, for the self-test).
  */
-export async function measureTargets({ a, b, at, sizes, before, script, out = 'targets', quiet, port = 5743, scratch: label, limits, browser: given }) {
+export async function measureTargets({ a, b, at, sizes, before, script, out = 'targets', quiet, port = 5743, scratch: label, limits, browser: given, lanes = LANES.usual, measure }) {
   checkOut(out);
+  const asked = readLanes(lanes, LANES.most);
   if (!a || !at?.length || !sizes?.length) throw new Error('Nothing to measure: give a side, at least one address (--at) and one window size (--size)');
   const windows = sizes.map((s) => ({ name: s, ...readSize(s) }));
   const folder = `${scratch(label)}/out/${out}`;
@@ -515,36 +618,59 @@ export async function measureTargets({ a, b, at, sizes, before, script, out = 't
       s.base = servers.at(-1).address;
     }
     browser ??= await startEdge({ scratch: label, limits });
-    for (const [i, s] of sides.entries()) for (const w of windows) {
-      const which = 'ab'[i];
-      const context = await browser.newContext();
+    const group = (s, which, w) => async (opened) => {
+      const found = { entries: [], counted: [], ends: [], pages: [], errors: [] };
+      let context;
+      let begun = 0;
       try {
+        context = await browser.newContext();
         const page = await browser.page({ context });
         await page.size(w.width, w.height, w);
         if (before) await page.before(before);
         await page.bypassWorker();
+        opened();
         for (const address of at) {
+          begun++;
           const where = { address, size: w.name };
           const start = performance.now();
           try {
             const { at: end, coarse, controls, texts } = await visit(page, s.base, address, { script, quiet });
             const entries = [...controls.map((e) => ({ kind: 'control', ...e })), ...texts.map((e) => ({ kind: 'text', ...e }))].filter((e) => e.tag).map((e) => ({ ...where, ...e, selector: tidy(e.selector), words: tidy(e.words), ...(e.covered ? { covered: tidy(e.covered) } : {}) }));
             const n = (list, state) => list.filter((e) => e.state === state).length;
-            s.entries.push(...entries);
-            s.counted.push({ ...where, controlsDisabled: n(controls, 'disabled'), controlsNotVisible: n(controls, 'not visible'), textsDisabled: n(texts, 'disabled'), textsNotVisible: n(texts, 'not visible') });
-            s.ends.set(JSON.stringify(where), end);
+            found.entries.push(...entries);
+            found.counted.push({ ...where, controlsDisabled: n(controls, 'disabled'), controlsNotVisible: n(controls, 'not visible'), textsDisabled: n(texts, 'disabled'), textsNotVisible: n(texts, 'not visible') });
+            found.ends.push([JSON.stringify(where), end]);
             const t = totals(entries, []);
-            report.pages.push({ side: which, ...where, end, script: Boolean(script), coarse, controls: t.controls, texts: t.texts });
+            found.pages.push({ side: which, ...where, end, script: Boolean(script), coarse, controls: t.controls, texts: t.texts });
             say(`${which}: ${address} at ${w.name}: ${t.controls} controls, ${t.under44} under ${FINGER}, ${t.covered} covered; ${t.texts} texts, ${t.underLimit} under the limit, ${n(texts, 'not measured')} not measured (${((performance.now() - start) / 1000).toFixed(1)} s)`);
           } catch (e) {
-            report.errors.push({ side: which, ...where, error: e.message });
+            found.errors.push({ side: which, ...where, error: e.message });
             say(`${which}: ${address} at ${w.name}: ERROR ${e.message}`);
             if (/^Edge|closed or crashed/.test(e.message)) throw e;
           }
         }
-      } finally { await browser.closeContext(context).catch((e) => say(`A context was not closed: ${e.message}`)); }
+      } catch (e) {
+        // A page that broke, or an answer that did not come, ends the work of its own side and size only; without the browser none can go on
+        if (!apart || browserEnded(e.message)) throw e;
+        for (const address of at.slice(begun)) found.errors.push({ side: which, address, size: w.name, error: notReached(e.message) });
+        say(`${which}: ERROR the rest at ${w.name} was not looked at: ${e.message}`);
+      } finally { if (context) await browser.closeContext(context).catch((e) => say(`A context was not closed: ${e.message}`)); }
+      return found;
+    };
+    const groups = sides.flatMap((s, i) => windows.map((w) => ({ s, run: group(s, 'ab'[i], w) })));
+    const apart = asked > 1 && groups.length > 1;
+    const done = await runLanes(groups.map((g) => g.run), { asked, browser, pages: 1, measure });
+    report.lanes = done.lanes;
+    for (const [i, found] of done.results.entries()) {
+      const { s } = groups[i];
+      for (const k of ['entries', 'counted']) for (const e of found[k]) s[k].push(e);
+      for (const [where, end] of found.ends) s.ends.set(where, end);
+      for (const k of ['pages', 'errors']) report[k].push(...found[k]);
     }
     report.outside = [...new Map(browser.outside.map((o) => [`${o.by} ${o.url}`, o])).values()];
+    // A server of another scratch folder: the build that was measured may not be the one that was meant
+    const foreign = browser.foreign(sides.map((s) => s.base));
+    if (foreign.length) report.foreign = foreign;
   } finally {
     if (!given) report.browser = await browser?.close();
     for (const s of servers) await s.close();
@@ -575,16 +701,16 @@ export async function measureTargets({ a, b, at, sizes, before, script, out = 't
 function shorten(report) {
   const short = (list) => { const rows = list.slice(0, SHORT).map(({ kind, state, tag, low, not, covered, address, size, selector, words, ...e }) => ({ address, size, selector, words: words?.length > 60 ? `${words.slice(0, 60)}...` : words, ...(not ? { not } : {}), ...(covered ? { covered } : {}), ...e })); return list.length > SHORT ? [...rows, { more: list.length - SHORT }] : rows; };
   const each = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? short(v) : v]));
-  const { against, lists: all, errors, ...rest } = report;
+  const { against, lists: all, errors, foreign, ...rest } = report;
   // With a second side, what both have alike is only counted
-  return { errors, ...(against ? { against: each(against) } : { lists: { ...each(all), textsNotMeasured: all.textsNotMeasured.length } }), ...rest };
+  return { ...(foreign ? { foreign } : {}), errors, ...(against ? { against: each(against) } : { lists: { ...each(all), textsNotMeasured: all.textsNotMeasured.length } }), ...rest };
 }
 
 await cli(import.meta, async (args) => {
-  const { values, positionals: [side, more] } = parseArgs({ args, allowPositionals: true, options: { against: { type: 'string' }, at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, script: { type: 'string' }, out: { type: 'string' }, port: { type: 'string' }, ...LIMIT_OPTIONS } });
+  const { values, positionals: [side, more] } = parseArgs({ args, allowPositionals: true, options: { against: { type: 'string' }, at: { type: 'string', multiple: true }, size: { type: 'string', multiple: true }, before: { type: 'string' }, script: { type: 'string' }, out: { type: 'string' }, port: { type: 'string' }, lanes: { type: 'string' }, ...LIMIT_OPTIONS } });
   if (!side || more) throw new Error('Which side? node targets.mjs <folder or address> [--against <older folder or address>] --at app/index.html#kt24/rules --size 390x844');
   const port = values.port === undefined ? undefined : readPort(values.port);
   const read = (file) => file && readFileSync(file, 'utf8');
-  const report = await measureTargets({ a: side, b: values.against, at: values.at, sizes: values.size, before: read(values.before), script: read(values.script), out: values.out, port, scratch: values.scratch, limits: limitsFrom(values) });
+  const report = await measureTargets({ a: side, b: values.against, at: values.at, sizes: values.size, before: read(values.before), script: read(values.script), out: values.out, port, lanes: values.lanes, scratch: values.scratch, limits: limitsFrom(values) });
   return { tool: 'targets', a: side, b: values.against, ...shorten(report), code: targetsExit(report) };
 });

@@ -254,7 +254,7 @@ export async function restoreBackup(file: File): Promise<string> {
     throw new Error('This file cannot be read: it is cut off, or it is not a backup file.');
   }
   if (b?.app === 'ktdash-offline-kt21') throw new Error('This is a Kill Team 2021 backup. Restore it on the Kill Team 2021 Settings page.');
-  if (b?.kind !== 'kt-app-backup') throw new Error('This is not a KTDash backup file.');
+  if (b?.kind !== 'kt-app-backup') throw new Error('This is not a KT Primer backup file.');
   // Before anything else: half of a newer backup would mislead, and a newer record may not pass the checks of this version at all
   for (const [kind, list] of [['Roster', b.rosters], ['Match', b.matches], ['Colour scheme', b.schemes]] as const) {
     if (Array.isArray(list)) for (const x of list) refuseNewer(kind, x);
@@ -290,7 +290,7 @@ export async function restoreBackup(file: File): Promise<string> {
     await db.schemes.bulkPut(schemes);
   });
   restoreSettings(b.settings as Backup['settings']);
-  const kt21 = HOSTED && [...rosters, ...matches].some((r) => r.edition === 'kt21') ? '. KT21 rosters and games from it are not shown here: this site keeps KT21 in KTDash' : '';
+  const kt21 = HOSTED && [...rosters, ...matches].some((r) => r.edition === 'kt21') ? '. Kill Team 2021 rosters and games from it are not shown here: the Kill Team 2021 pages keep their own' : '';
   const more = leftOut.length > LEFT_OUT_NAMED ? ` and ${leftOut.length - LEFT_OUT_NAMED} more` : '';
   const damaged = leftOut.length ? `. Left out, because damaged: ${leftOut.slice(0, LEFT_OUT_NAMED).join(', ')}${more}` : '';
   return `Restored ${rosters.length} rosters, ${matches.length} games, ${overrides.length} datacard edits and ${schemes.length} colour schemes${kt21}${damaged}`;

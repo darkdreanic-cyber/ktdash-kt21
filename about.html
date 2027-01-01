@@ -42,17 +42,18 @@
 		<script src="js/specops.js"></script>
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
+		<script src="js/screen-on.js"></script>
 
-		<title>About &amp; Help | KTDash KT21</title>
+		<title>About &amp; Help | KT Primer &middot; Kill Team 2021</title>
 	</head>
-	<body ng-controller="ktCtrl" ng-init="dataInfo = offline.dataInfo();">
+	<body class="kt-ground" ng-controller="ktCtrl" ng-init="dataInfo = offline.dataInfo();">
 		<script>KTLocal.preload.user();</script>
 					<!-- Main Nav -->
-			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
+			<nav class="navbar kt-three-lines navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
-						KTDash
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KT Primer" alt="" src="img/icons/icon-96x96.png" />
+						<span class="kt-brand">KT&nbsp;Primer</span>
 					</h1>
 				</a>
 				<span class="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
@@ -61,14 +62,14 @@
 					<a class="navloader" href="app/index.html#kt24" title="Kill Team 2024">KT24</a>
 				</span>
 
-				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+				<button class="navbar-toggler p-1 my-0 me-0 ms-auto shadow-none" type="button" data-bs-toggle="dropdown" aria-controls="navbarNav" aria-expanded="false" aria-label="Menu">
 					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
 				</button>
 
-				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
+				<div class="dropdown-menu" id="navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -235,7 +236,7 @@
 				<p class="oswald">Rosters are saved in this browser, so they are shared as files or as text instead of links.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 				<div class="small greytext mb-2">
-					Another KTDash KT21 user can add it from My Rosters &rarr; Import Roster File.
+					Another KT Primer user can add it under Kill Team 2021: My Rosters &rarr; Import Roster File.
 					Photos you added to the roster are included.
 				</div>
 				<a class="pointer" ng-if="canshare && shareroster.operatives" ng-click="shareRosterDescription(shareroster);"><i class="fas fa-list fa-fw"></i> Share Roster Description</a>
@@ -857,12 +858,12 @@
 	<div class="modal-dialog" role="document">
 		<div class="modal-content dark">
 			<div class="modal-header orange">
-				<h5 class="modal-title" id="installmodallabel">Install KTDash</h5>
+				<h5 class="modal-title" id="installmodallabel">Install KT Primer</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
 				<p class="oswald" style="text-align:justify;">
-					Would you like to install KTDash as an app?
+					Would you like to install KT Primer as an app?
 				</p>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -878,29 +879,33 @@
 
 		<h1 class="orange cinzel"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</h1>
 
-		<div class="container oswald">
+		<div class="container oswald kt-read kt-links">
 			<h2>Kill Team 2018, 2021 and 2024</h2>
 			<p>
-				This is a copy of KTDash, the roster builder and game dashboard for Kill Team, for three editions of the game.
+				KT Primer is an unofficial Kill Team companion with rules, rosters, games and painting, for three editions of the game.
 				Choose yours at the top: <a href="app/index.html#kt18">KT18</a>, <a href="index.html">KT21</a> or <a href="app/index.html#kt24">KT24</a>.
 				Each keeps its own rosters and games. It needs no account: everything runs in your browser.
 				Once it has loaded, the rules, the datacards and your rosters work without an internet connection. Pictures are kept
-				once you have seen them, and the Factions pictures and those of your own teams are saved by themselves,
+				once you have seen them, and the Factions pictures and those of your own teams are saved automatically,
 				the rest with Save All in Settings.
 			</p>
 
 			<h2 class="line-top-light" id="home-screen">On an iPhone or iPad</h2>
 			<p>
-				Add KTDash to your Home Screen <strong>before</strong> you build rosters. Safari can delete what a website has saved
-				after a week in which you use Safari but don't visit it.
+				Add KT Primer to your Home Screen <strong>before</strong> you build rosters. If you don't open the site for a week,
+				Safari may delete what it has saved.
 			</p>
 			<ol>
 				<li>Open this site in Safari and tap <strong>Share</strong> <i class="fas fa-share-square fa-fw"></i>.</li>
 				<li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-				<li>From then on, open KTDash from its icon.</li>
+				<li>From then on, open KT Primer from its icon.</li>
 			</ol>
 			<p>
 				The Home Screen app starts empty. To bring rosters over from Safari, <a href="#saving">save a backup file</a> there and restore it in the app.
+			</p>
+			<p>
+				If the icon on your Home Screen still says KTDash, keep it: it opens KT Primer. Deleting the icon can delete the rosters and games
+				saved in it. Before you delete it, open it and save your backup files there, not in Safari.
 			</p>
 
 			<h2 class="line-top-light" id="first-game">Your First Game</h2>
@@ -912,10 +917,10 @@
 			<h2 class="line-top-light" id="getting-started-app">Getting Started: KT18 and KT24</h2>
 			<ol>
 				<li>Open My Rosters (<a href="app/index.html#kt18/rosters">KT18</a>, <a href="app/index.html#kt24/rosters">KT24</a>), choose <em>New Roster</em> and pick a kill team.</li>
-				<li><em>Fill my team</em> gives you a complete, legal team. To swap operatives, use &minus; and + under <em>Change Operatives</em>;
+				<li><em>Fill my team</em> gives you a complete, legal team. To swap operatives, use &minus; and + under <em>Change Operatives</em> (<em>Change Models</em> in Kill Team 2018);
 					<em>Who you can take</em> shows which ones the kill team allows.</li>
 				<li><em>Show all</em> beside an operative's weapons shows the others it can take, to swap them.</li>
-				<li>Use <em>Deploy</em> to play the roster on the Dashboard: it says what is still missing, then tracks wounds, orders, activations, CP and VP.
+				<li>Tap <em>Play</em> to start a game: the page says what is still missing, then tracks wounds, orders, activations, CP and VP.
 					On a phone, tap <em>Score</em> to change your points.</li>
 				<li>Look up a rule under Rules, and the odds of an attack in the Dice Calculator.</li>
 				<li>Set your player name, how operative cards look and the starting CP and VP under Settings (<a href="app/index.html#kt18/settings">KT18</a>, <a href="app/index.html#kt24/settings">KT24</a>).</li>
@@ -926,14 +931,14 @@
 				<li>Browse the kill teams under <a href="compendium.html">Factions</a>.</li>
 				<li>Open <a href="rosters.html">My Rosters</a> and add a new roster. <em>Fill my team</em> gives you a complete team; swap operatives under <em>Change Operatives</em>,
 					and weapons with <em>Show all</em> on a card.</li>
-				<li>Use <em>Deploy</em> on a roster to play it on the <a href="dashboard.html">Dashboard</a>:
+				<li>On a roster, tap <em>Play</em>. The page <a href="dashboard.html">Play</a> opens:
 					track wounds, orders, activations, Tac Ops, ploys, CP, VP and the Turning Point.</li>
 				<li>Use <em>Print Roster</em> on a roster for datacards or a plain list.</li>
 				<li>Open <a href="maps.html">Maps</a> for the killzone maps of <a href="maps.html#kt18">Kill Team 2018</a>,
 					<a href="maps.html#kt21">2021</a> and <a href="maps.html#kt24">2024</a>, from the books and from community map packs,
 					to roll a <a href="maps.html#random">random map, game or killzone layout</a>,
 					or to print <a href="maps.html#templates">terrain templates</a>.</li>
-				<li>Look up a rule under <a href="rules.html">Rules</a>: search it, or click an underlined term to see the rule it refers to.
+				<li>Look up a rule under <a href="rules.html">Rules</a>: search it, or tap an underlined term to see the rule it refers to.
 					The rules are updated with the Core Rules update 2.1 and the Q2 2024 Balance Dataslate, and the Into the Dark rules
 					can be switched on or off. The page also has a <a href="rules.html#line-of-sight">line of sight check</a>,
 					a legend of the <a href="rules.html#tokens">token sheet</a>, <a href="rules.html#critical-ops">Critical Ops</a>
@@ -944,7 +949,7 @@
 				<li>Generate random names for your operatives under <a href="name.html">Names</a>.</li>
 				<li>Plan how to paint them under <a href="app/index.html#kt21/paint">Painting</a>: load a colour scheme for your kill team or army, change it
 					or build your own, with the paints, techniques and notes for each part of the model.</li>
-				<li>Set your player name, how operative cards look and the Dashboard's starting CP and VP under <a href="settings.html">Settings</a>.</li>
+				<li>Set your player name, how operative cards look and the starting CP and VP under <a href="settings.html">Settings</a>.</li>
 			</ol>
 
 			<h2 class="line-top-light" id="spec-ops">Spec Ops (Narrative Play)</h2>
@@ -952,7 +957,7 @@
 				Choose <em>Show Spec Ops</em> in a roster's menu, or under <a href="settings.html#game-options">Settings &rarr; Game Options</a>.
 				Each operative card then shows its Battle Honours: open them to track XP and rank, pick its specialism, and roll or choose
 				Battle Honours from its specialism's table or its kill team's own table, with Battle Scars and Recovery tests.
-				After a game, use <em>After the Battle</em> in the Dashboard menu: it awards XP, takes the Casualty and Recovery tests
+				After a game, use <em>After the Battle</em> in the menu of the Play page: it awards XP, takes the Casualty and Recovery tests
 				(with Medic re-rolls), keeps the Rested counts and heals the operatives, then shows who has a Battle Honour to gain.
 				The <a href="rules.html#spec-ops">Spec Ops Campaign</a> section of the Rules lists the steps of a campaign game.
 			</p>
@@ -973,7 +978,7 @@
 			<p>
 				KT21: {{ dataInfo.factions }} factions and {{ dataInfo.killteams }} Kill Team 2021 kill teams, with their operatives,
 				weapons, abilities, unique actions, ploys, equipment and Tac Ops.
-				The data was taken from archived copies of the KTDash compendium as it stood for the 2021 edition,
+				The data was taken from archived copies of KTDash, vjosset's Kill Team site, as it stood for the 2021 edition,
 				updated with the Kill Team 2021 errata and the Q2 2024 Balance Dataslate.
 				A few teams that KTDash added late were never archived in their 2021 form and are not included
 				(for example Vespid Stingwings and Tempestus Aquilons).
@@ -985,8 +990,8 @@
 
 			<h2 class="line-top-light" id="credits">Credits</h2>
 			<p>
-				KTDash was created by vjosset (github.com/vjosset), who published this version of its code.
-				KTDash KT21 reuses its interface and code, his operative portraits and his Kill Team 2024 data.
+				KTDash was created by vjosset (github.com/vjosset), who published its code.
+				KT Primer began as a copy of KTDash. It still uses vjosset's interface and code, his operative portraits and his Kill Team 2024 data.
 				The photos of painted miniatures come from Games Workshop's free Kill Team downloads, its books and its magazines.
 				The pictures of Imperium, Orks and Necrons are photos from its Novitiates and Wrecka Krew team rules and its Joint Ops: Tomb World mission pack.
 				The pictures of Chaos and the Aeldari are photos from White Dwarf 469 and 498.
@@ -995,16 +1000,19 @@
 				Brothers, Canoptek Circle, Celestian Insidiants, Chaos Cult, Corsair Voidscarred, Death Korps, Deathwatch, Elucidian Starstriders, Exaction
 				Squad, Exodite Dragon Masters, Farstalker Kinband, Fellgor Ravagers, Gellerpox Infected, Hand of the Archon, Hearthkyn Salvagers, Hernkyn
 				Yaegirs, Hierotek Circle, Hunter Clade, Imperial Navy Breachers, Inquisitorial Agents, Kasrkin, Kommandos, Legion of the Damned,
-				Legionaries, Mandrakes, Murderwing, Nemesis Claw, Nobz Mob, Novitiates, Pathfinders, Phobos Strike Team, Ratlings, Scout Squad, Tempestus
-				Aquilon, Vespid Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, from its Terror
+				Legionaries, Mandrakes, Murderwing, Nemesis Claw, Nobz Mob, Novitiates, Pathfinders, Phobos Strike Team, Ratlings, Scout Squad, Spectre Squad,
+				Tempestus Aquilon, Vespid Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, from its Terror
 				on Devlan and Joint Ops: Tomb World mission packs, White Dwarf 409, 412, 420, 427, 447, 452, 462, 489 and 505, Warhammer Visions 18
 				and 30, Codex: Chaos Daemons (7th edition) and the Blackstone Fortress: Escalation booklet.
-				Photos of single operatives also come from White Dwarf 341, 361, 393, 410, 413, 419 and 424, Warhammer Visions 22 and 29, the weekly
-				White Dwarf 13, Codex: Orks (4th edition), Codex: Chaos Daemons (7th edition), Codex: Deathwatch (7th edition), Codex: Orks (7th edition),
-				Codex: Chaos Space Marines (8th edition), Codex: Genestealer Cults (10th edition), Codex: Necrons (10th edition), the Battlefleet Gothic
-				rulebook, the Hierotek Circle team rules and the T'au Empire Combat Patrol rules. The light cruiser was painted by its designer, Dave
-				Andrews (Battlefleet Gothic rulebook), the Acolyte Hybrid Gunner and the Hybrid Metamorph Leader by Tom Winstone (White Dwarf 424). The
-				Acolyte Hybrid Icon Bearer is completed from several photographs (Kill Team: Compendium, White Dwarf 411 and a photo already on this site).
+				Photos of single operatives also come from White Dwarf 341, 361, 393, 410, 413, 419, 424 and 456, Warhammer Visions 17, 22 and 29, the
+				weekly White Dwarf 13, Codex: Orks (4th edition), Codex: Adepta Sororitas (6th edition, digital), Codex: Astra Militarum (6th
+				edition), Codex: Chaos Daemons (7th edition), Codex: Deathwatch (7th edition), Codex: Orks (7th edition), Codex: Space Marines (7th
+				edition), Codex: Chaos Space Marines (8th edition), Codex: Necrons (9th edition), Codex: Genestealer Cults (10th edition), Codex:
+				Necrons (10th edition), the Battlefleet Gothic rulebook, the Hierotek Circle team rules and the T'au Empire Combat Patrol rules. The
+				light cruiser was painted by its designer, Dave Andrews (Battlefleet Gothic rulebook), the Acolyte Hybrid Gunner and the Hybrid
+				Metamorph Leader by Tom Winstone (White Dwarf 424), and the Battle Sister Icon Bearer by Damien Tomasina (White Dwarf 456). The
+				Acolyte Hybrid Icon Bearer is completed from several photographs (Kill Team: Compendium, White Dwarf 411 and a photo already on this
+				site).
 				Kill Team and Warhammer 40,000 are trademarks of Games Workshop; this is an unofficial fan tool,
 				and you need the official rules to play.
 			</p>
@@ -1025,7 +1033,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KT Primer &middot; Kill Team 2021 &middot; Unofficial fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

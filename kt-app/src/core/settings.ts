@@ -52,27 +52,28 @@ export function settingsFrom(defs: readonly AnySetting[], saved: Partial<Record<
 /** 0 to `max`, for a list. */
 export const upTo = (max: number) => Array.from({ length: max + 1 }, (_, value) => ({ value, label: String(value) }));
 
-export const yesNo = (yes: string, no: string, icons: [string, string] = ['check', 'times']) => [
-  { value: true, label: yes, icon: icons[0] }, { value: false, label: no, icon: icons[1] },
+/** A switch reads On and Off (Planning/STYLE.md, rule 6). */
+export const switchOptions = (icons: [string, string] = ['check', 'times']) => [
+  { value: true, label: 'On', icon: icons[0] }, { value: false, label: 'Off', icon: icons[1] },
 ];
 
-/** The same in every edition. */
-export const DISPLAY_SETTINGS: AnySetting[] = [
+/** The same in every edition, but for its word for one figure of a team. */
+export const displaySettings = (op: string, Op: string): AnySetting[] => [
   {
     key: 'portraits', group: 'display', title: 'Portraits', initial: true,
-    about: 'Shows the pictures of operatives and rosters.', options: yesNo('Show', 'Hide', ['far id-card', 'list']),
+    about: `Shows the pictures of ${op}s and rosters.`, options: switchOptions(['far id-card', 'list']),
   },
   {
-    key: 'typeFirst', group: 'display', title: 'Operative Name/Type', initial: false,
-    about: 'What comes first on the cards of operatives you gave a name.',
+    key: 'typeFirst', group: 'display', title: `${Op} Name/Type`, initial: false,
+    about: `What comes first on the cards of ${op}s you gave a name.`,
     options: [{ value: false, label: 'Show Name First', icon: 'far id-card' }, { value: true, label: 'Show Type First', icon: 'list' }],
   },
   {
-    key: 'randomNames', group: 'display', title: 'Auto-Generate Operative Names', initial: false,
-    about: 'Gives each operative you add a random name that fits its kill team.', options: yesNo('Auto-Generate', 'Use Type'),
+    key: 'randomNames', group: 'display', title: `Auto-Generate ${Op} Names`, initial: false,
+    about: `Gives each ${op} you add a random name that fits its kill team.`, options: switchOptions(),
   },
   {
-    key: 'numbers', group: 'display', title: 'Operative Numbers', initial: false,
-    about: 'Numbers the operatives in the roster and on the Dashboard, to tell the same ones apart.', options: yesNo('Show', 'Hide', ['list-ol', 'bars']),
+    key: 'numbers', group: 'display', title: `${Op} Numbers`, initial: false,
+    about: `Numbers the ${op}s in the roster and in a game, to tell the same ones apart.`, options: switchOptions(['list-ol', 'bars']),
   },
 ];

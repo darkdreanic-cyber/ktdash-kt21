@@ -33,7 +33,7 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 
 | Option | Meaning |
 | :-- | :-- |
-| `--id` | The package, such as `WP-41`. Needed |
+| `--id` | The package or part, such as `WP-41`, `WP-84a` or `WP-84a1`: one letter and one digit at most. Needed |
 | `--branch` | Its branch, `wp/WP-41-...`. Needed |
 | `--merge-message` | The message of the merge commit: what changed, in the visitor's terms. Needed |
 | `--changelog` | The text of the changelog line, without date and release name. Needed |
@@ -152,6 +152,10 @@ Switched off: `git -C "G:/Claude Code Environment/ktdash-kt21" config --unset co
 **What it does not see:** a merge without a conflict, a cherry-pick, a rebase, a commit on no branch and one with `--no-verify` pass at that moment. If a build came into a work branch that way, the next ordinary commit there is refused. (`git merge --squash main` on a work branch is refused: merge without `--squash`.) `/release-check` stays the guard for the branch as a whole.
 
 The setting points at the file in the main checkout: should the release that brought the check ever be taken back there, the check is off without a word.
+
+## The script's own test
+
+`kt-app/tests/publish-script.test.ts` starts the whole script many times. Cut into parts that ran side by side it failed in all of them, and alone it passed (WP-99, part 99b). When it is red on a busy PC, run it alone before you look for a fault: `node --test tests/publish-script.test.ts` in `kt-app`.
 
 ## A real Ctrl+C at a chosen moment
 

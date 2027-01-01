@@ -123,8 +123,17 @@ function rosterOperative(x: Rec, i: number): RosterOperative {
   exact(x, isText, ['typeId'], bad);
   exact(x, isTexts, ['weaponIds', 'equipmentIds'], bad);
   exact(x, isText, ['name', 'specialism', 'notes'], bad, true);
-  exact(x, isCount, ['level'], bad, true);
+  exact(x, isCount, ['level', 'xp', 'rested'], bad, true);
+  exact(x, isFlag, ['sitsOut'], bad, true);
   return { ...x, uid: str(x.uid) ?? '' } as unknown as RosterOperative;
+}
+
+/** A KT21 campaign. Requisition points are not isCount: the old page lets them be tapped below 0, and such a roster is whole. */
+function checkCampaign(x: Rec): void {
+  const bad = (k: string) => damaged('roster', `campaign, ${k}`);
+  exact(x, isNum, ['requisition'], bad, true);
+  exact(x, isText, ['assets', 'equipmentNotes', 'notes'], bad, true);
+  exact(x, isTexts, ['settledGames'], bad, true);
 }
 
 export function migrateRoster(r: Roster): Roster {
@@ -146,14 +155,18 @@ export function migrateRoster(r: Roster): Roster {
   };
   exact(fixed, isTexts, ['equipmentIds'], bad);
   exact(fixed, kt18 ? has({ pointsLimit: isCount }) : has({}, { pointsLimit: isCount }), ['settings'], bad);
-  exact(fixed, isText, ['notes'], bad, true);
+  exact(fixed, isText, ['notes', 'keyword'], bad, true);
+  exact(fixed, isRec, ['campaign'], bad, true);
+  if (isRec(fixed.campaign)) checkCampaign(fixed.campaign);
   return fixed as unknown as Roster;
 }
 
 /** VP by category. `killAdjust` (KT24) is a correction to the counted kill grade, and so may be below 0. */
 const isVp = has({}, { killAdjust: isNum }, isCount);
-/** The turning point each ploy was last used in. */
+/** By ploy: the turning point it was last used in (`ployUsage`), or how often it was used (`ployCount`, KT21). */
 const isPloyUsage = has({}, {}, isCount);
+/** KT21: a chosen Tac Op. One that does not say whether it is revealed would tell the opponent, or keep from him, what nobody saved. */
+const isTacOp = has({ id: isText, revealed: isFlag });
 /**
  * A game's bookkeeping. The rules count with these five (rulesets/kt18/index.ts, rulesets/kt24/game.ts and index.ts), so each is of
  * its kind when it is there: a text in place of the number of rounds would show "3/NaN". Any other key holds a number, a text or a switch.
@@ -181,6 +194,9 @@ function checkSide(x: Rec, i: number, edition: unknown): void {
   exact(x, isTexts, ['equipmentIds'], bad, true);
   exact(x, isFlag, ['broken'], bad, true);
   exact(x, isOneOf('crit', 'tac', 'kill'), ['primaryOp'], bad, true);
+  exact(x, isListOf(isTacOp), ['tacOps'], bad, true);
+  exact(x, isCount, ['points'], bad, true);
+  exact(x, isPloyUsage, ['ployCount'], bad, true);
 }
 
 /**
@@ -203,6 +219,7 @@ function matchOperative(x: Rec, i: number, edition: Edition): MatchOperative {
   state(isOneOf('engage', 'conceal'), ['order']);
   state(isFlag, ['counteracted', 'killOpIgnored', 'shaken', 'readied']);
   state(isCount, ['fleshWounds']);
+  state(isOneOf('on', 'off'), ['injury']);
   exact(x, isText, ['specialism', 'notes'], bad, true);
   exact(x, isTexts, ['weaponIds', 'equipmentIds'], bad, true);
   return { ...x, uid: str(x.uid) ?? '' } as unknown as MatchOperative;
@@ -263,9 +280,9 @@ const isStats: Record<Edition, Is> = {
 };
 /** A weapon profile of each edition, with every number and text its line on a datacard prints. KT18's range is a number, or null for melee. */
 const isProfile: Record<Edition, Is> = {
-  kt18: has({ range: (v) => v === null || isNum(v), type: isText, S: isText, AP: isNum, D: isText }, { name: isText, abilities: isText }, isProfileField),
+  kt18: has({ range: (v) => v === null || isNum(v), type: isText, S: isText, AP: isNum, D: isText }, { name: isText, abilities: isText, APText: isText }, isProfileField),
   kt21: has({ A: isNum, hit: isNum, D: isNum, DC: isNum, SR: isTexts }, { name: isText, hitText: isText, crit: isTexts, blank: isTexts }, isProfileField),
-  kt24: has({ atk: isNum, hit: isNum, dmg: isNum, crit: isNum, wr: isTexts }, { name: isText }, isProfileField),
+  kt24: has({ atk: isNum, hit: isNum, dmg: isNum, crit: isNum, wr: isTexts }, { name: isText, dmgText: isText }, isProfileField),
 };
 /**
  * A weapon has at least one profile: its line on the card is the numbers of its profiles, and no published weapon is without one.
@@ -277,7 +294,7 @@ const isWeapon = (edition: Edition): Is => {
   return edition === 'kt18' ? has({ ...weapon, cost: isCount }, { kind: isText, isDefault: isFlag }) : has(weapon, { kind: isText, cost: isCount, isDefault: isFlag });
 };
 /** An ability, a unique action, a rule of the kill team or an option. An action has its AP cost, which the card prints beside its name. */
-const isRule: Is = (x) => has({ id: isText, name: isText, text: isText }, { kind: isText, ap: isCount, wounds: isNum })(x) && ((x as Rec).kind !== 'action' || isCount((x as Rec).ap));
+const isRule: Is = (x) => has({ id: isText, name: isText, text: isText }, { kind: isText, ap: isCount, wounds: isNum, was: isTexts })(x) && ((x as Rec).kind !== 'action' || isCount((x as Rec).ap));
 
 /**
  * A datacard edit is a whole datacard, and is kept as it is or refused: which weapons, numbers and rules a card has is what a player
@@ -296,6 +313,7 @@ export function migrateOverride(o: DatacardEdit, edition?: Edition): DatacardEdi
   const of = edition ?? editionOf(packId) ?? EDITIONS.find((e) => isStats[e](card.stats));
   if (!of) return bad('stats');
   exact(card, isStats[of], ['stats'], bad);
+  exact(card, has({}, {}, isText), ['statText'], bad, true);
   exact(card, isTexts, ['keywords'], bad);
   exact(card, isListOf(isWeapon(of)), ['weapons'], bad);
   exact(card, isListOf(isRule), ['abilities'], bad);

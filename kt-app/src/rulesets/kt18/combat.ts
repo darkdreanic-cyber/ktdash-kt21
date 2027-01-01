@@ -43,9 +43,9 @@ export function hitTarget(skill: number, m: Kt18HitMods = {}): number {
   return clampRoll(skill - mod);
 }
 
-/** Save roll after AP (AP given as 0, -1, -2...), using the invulnerable save if it is better. */
-export function saveTarget(Sv: number, AP: number, inv?: number): number {
-  const armour = Sv - AP;
+/** Save roll after AP (AP given as 0, -1, -2...), using the invulnerable save if it is better. `bonus` is added to normal saves only (saveBonus). */
+export function saveTarget(Sv: number, AP: number, inv?: number, bonus = 0): number {
+  const armour = bonus ? Math.max(2, Sv - AP - bonus) : Sv - AP;
   const best = inv ? Math.min(armour, inv) : armour;
   return best;
 }
@@ -65,13 +65,32 @@ export function weaponStrength(S: string, user: number): number | undefined {
   return /^\d+$/.test(v) ? Number(v) : undefined;
 }
 
-/** The invulnerable save these ability texts give the model itself, and whether it only counts in the Fight phase. */
-export function invulnerableSave(texts: string[]): { save: number; fightOnly: boolean } | undefined {
-  for (const sentence of texts.flatMap((t) => t.split(/[.\n]/))) {
+/**
+ * The invulnerable save these ability texts give the model itself, and whether it only counts in the Fight phase.
+ * `once`: it is lost for the battle at the first failed save (Shadowfield).
+ */
+export function invulnerableSave(texts: string[]): { save: number; fightOnly: boolean; once?: true } | undefined {
+  for (const text of texts) for (const sentence of text.split(/[.\n]/)) {
     const m = sentence.match(/(\d)\+\s*invulnerable save|invulnerable save of (\d)\+/i);
-    if (m) return { save: Number(m[1] ?? m[2]), fightOnly: /\bin the fight\b/i.test(sentence) };
+    if (!m) continue;
+    const found = { save: Number(m[1] ?? m[2]), fightOnly: /\bin the fight\b/i.test(sentence) };
+    return /first time this invulnerable save is failed/i.test(text) ? { ...found, once: true } : found;
   }
   return undefined;
+}
+
+/** What a shield the model always carries adds to its normal saves. A rule that counts only against some attacks, or for a phase, is left out. */
+export function saveBonus(texts: string[]): number {
+  for (const t of texts) {
+    const m = t.match(/add (\d) to saving throws made for this model \(excluding invulnerable saves\)/i);
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
+/** An invulnerable save is 2+ to 6+, or none (0): one step up or down from `now` never stands at 1. */
+export function invStep(now: number, next: number): number {
+  return next === 1 ? (now > 1 ? 0 : 2) : next;
 }
 
 /** What to roll with for one model using one weapon profile; undefined where the card has a special rule instead of a number. */
@@ -100,6 +119,8 @@ export interface Kt18AttackInput {
   T: number;
   Sv: number;
   inv?: number;
+  /** Added to normal saves, never to invulnerable ones. */
+  saveBonus?: number;
   mods?: Kt18HitMods;
 }
 
@@ -117,7 +138,7 @@ export interface Kt18AttackSummary {
 export function kt18Attack(i: Kt18AttackInput): Kt18AttackSummary {
   const hitOn = hitTarget(i.skill, i.mods);
   const woundOn = woundTarget(i.S, i.T);
-  const saveOn = saveTarget(i.Sv, i.AP, i.inv);
+  const saveOn = saveTarget(i.Sv, i.AP, i.inv, i.saveBonus);
   const a = expected(parseDiceExpr(i.attacks));
   const hits = a * pSuccess(hitOn);
   const wounds = hits * pSuccess(woundOn);

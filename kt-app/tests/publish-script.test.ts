@@ -1,13 +1,15 @@
 // tools/release/publish.mjs pushes to the live site, so every way it must stop is tried here, on throwaway repositories only.
 // Each case gets a copy of a small stand-in for this repository, with folders beside it as its remotes: no network, no browser.
-// They are made in KTDASH_SCRATCH, or in the wt/_scratch folder beside the main checkout, or, on another machine, in the system's own.
+// They are made in KTDASH_SCRATCH, or in KTDASH_CHECK (the check tools' folder, set by their env.sh; a label there is passed over, or the folder would be made
+// inside kt-app), or in the wt/_scratch folder beside the main checkout, or, on another machine or in a copy without git, in the system's own.
+// A copy without git must hold the whole repository, .github too: some cases read files outside kt-app.
 import assert from 'node:assert/strict';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -19,8 +21,9 @@ const OTHER = 'wp/WP-91-somebody-else';
 
 // ---- Where, and with a git that knows nothing of this computer's settings or of the repository around it ----
 
-const wt = resolve(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim(), '../../wt');
-const scratch = process.env.KTDASH_SCRATCH ?? (existsSync(wt) ? join(wt, '_scratch/wp44') : tmpdir());
+const wt = existsSync(resolve(import.meta.dirname, '../../.git')) ? resolve(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim(), '../../wt') : undefined;
+const given = isAbsolute(process.env.KTDASH_CHECK ?? '') ? process.env.KTDASH_CHECK : undefined;
+const scratch = process.env.KTDASH_SCRATCH ?? given ?? (wt && existsSync(wt) ? join(wt, '_scratch/wp44') : tmpdir());
 mkdirSync(scratch, { recursive: true });
 const base = mkdtempSync(join(scratch, 'publish-'));
 after(() => {
@@ -336,6 +339,23 @@ describe('the publish script', { concurrency: 10 }, () => {
     await stops(p, /Missing: --commit, --trailer, --expect-tests, --expect-cache\./, ['--publish']);
     await stops(p, /--commit must be the reviewed commit/, ['--commit', BRANCH]);
     await stops(p, /name it with --worktree/, forReal(p));
+  });
+
+  test('an id may carry one digit after its letter, and the branch must be of exactly that id', async () => {
+    const p = await place();
+    for (const id of ['WP-90a12', 'WP-90a0', 'WP-90ab', 'WP-90A1', 'WP-90-1', 'WP-90a1-x', 'WP-a1', 'wp-90a1']) {
+      assert.deepEqual((await stops(p, /--id must be the id of one package or part, such as/, ['--id', id, '--branch', `wp/${id}-stand-in`])).ran, [], id);
+    }
+    // Both shapes are right here, but the branch is another part's
+    for (const [id, branch] of [['WP-90a', 'wp/WP-90a1-stand-in'], ['WP-90a1', 'wp/WP-90a-stand-in'], ['WP-90a1', 'wp/WP-90a2-stand-in'], ['WP-90', 'wp/WP-90a1-stand-in'], ['WP-90a1', 'wp/WP-90a1']]) {
+      assert.deepEqual((await stops(p, new RegExp(`${branch} is not a branch of ${id}\\.`), ['--id', id, '--branch', branch])).ran, [], `${id} with ${branch}`);
+    }
+    git(p.worktree, 'branch', '-m', BRANCH, 'wp/WP-90a1-stand-in');
+    const r = await publish(p, ['--id', 'WP-90a1', '--branch', 'wp/WP-90a1-stand-in']);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /Rehearsal passed\./);
+    assert.match(r.out, /this would be committed as "Rebuild the site for WP-90a1":/);
+    assert.equal(git(p.repo, 'tag'), '');
   });
 
   test('a merge conflict stops it and leaves no half merge', async () => {

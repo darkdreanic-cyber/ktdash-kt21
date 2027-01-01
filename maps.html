@@ -42,20 +42,21 @@
 		<script src="js/specops.js"></script>
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
+		<script src="js/screen-on.js"></script>
 
 		<link rel="stylesheet" href="css/maptool.css">
 		<script src="data/maps.js"></script>
 		<script src="js/templates.js"></script>
 		<script src="js/maptool.js"></script>
-		<title>Maps | KTDash KT21</title>
+		<title>Maps | KT Primer &middot; Kill Team 2021</title>
 	</head>
-	<body class="mt-body">
+	<body class="mt-body kt-ground">
 					<!-- Main Nav -->
-			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
+			<nav class="navbar kt-three-lines navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
-						KTDash
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KT Primer" alt="" src="img/icons/icon-96x96.png" />
+						<span class="kt-brand">KT&nbsp;Primer</span>
 					</h1>
 				</a>
 				<span class="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
@@ -64,14 +65,14 @@
 					<a data-edition="kt24" href="maps.html#kt24" title="Kill Team 2024">KT24</a>
 				</span>
 
-				<button class="navbar-toggler p-1 m-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+				<button class="navbar-toggler p-1 my-0 me-0 ms-auto shadow-none" type="button" data-bs-toggle="dropdown" aria-controls="navbarNav" aria-expanded="false" aria-label="Menu">
 					<i class="fas fa-bars fa-fw" aria-hidden="true"></i>
 				</button>
 
-				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
+				<div class="dropdown-menu" id="navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" data-page="factions" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader" data-page="dashboard" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" data-page="dashboard" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader" data-page="rosters" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link active" aria-current="page" data-page="maps" href="maps.html#kt21"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" data-page="rules" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -196,8 +197,8 @@
 					<span class="mt-group">
 						<button type="button" class="mt-btn mt-tool active" data-tool="select" title="Move tokens and the view"><i class="fas fa-hand-paper fa-fw"></i><span> Move</span></button>
 						<button type="button" class="mt-btn mt-tool" data-tool="measure" title="Measure: drag between two points or two bases"><i class="fas fa-ruler fa-fw"></i><span> Measure</span></button>
-						<button type="button" class="mt-btn mt-tool" data-tool="ring" title="Range ring: click to place"><i class="far fa-circle fa-fw"></i><span> Ring</span></button>
-						<button type="button" class="mt-btn mt-tool" data-tool="token" title="Token: click to place"><i class="fas fa-circle fa-fw"></i><span> Token</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="ring" title="Range ring: tap to place"><i class="far fa-circle fa-fw"></i><span> Ring</span></button>
+						<button type="button" class="mt-btn mt-tool" data-tool="token" title="Token: tap to place"><i class="fas fa-circle fa-fw"></i><span> Token</span></button>
 					</span>
 					<span class="mt-group">
 						<select id="mtRingSize" class="form-select form-select-sm mt-inline" title="Ring radius">
@@ -241,7 +242,7 @@
 				</div>
 				<div class="mt-sheets" id="mtSheets" aria-label="Template sheets"></div>
 				<div class="mt-help small">
-					Drag the map to move it, scroll or pinch to zoom. Double-click a token or ring to remove it.
+					Drag the map to move it, scroll or pinch to zoom. Double-tap a token or ring to remove it.
 					Measurements use the size of the map's killzone; use <i class="fas fa-crop-alt fa-fw"></i> Edges if a map's edges look off.
 				</div>
 			</main>
@@ -261,7 +262,7 @@
 							<option value="friendly">Friendly (blue)</option>
 							<option value="enemy">Enemy (red)</option>
 						</select></label>
-						<label class="d-block"><input type="checkbox" id="mtRosterDeployed" checked> Only operatives selected on the Dashboard</label>
+						<label class="d-block"><input type="checkbox" id="mtRosterDeployed" checked> Only operatives selected on the Play page</label>
 						<div class="small greytext mt-1">Tokens use each operative's base size and are lined up along the bottom edge (top edge for enemies).</div>
 					</div>
 					<div class="modal-footer dark p-1">
@@ -281,7 +282,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KT Primer &middot; Kill Team 2021 &middot; Unofficial fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

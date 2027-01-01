@@ -59,8 +59,9 @@ test('KT18 Horrors: no roster is offered them, and every other operative of ever
 
 test('KT18 Horrors: the kill team page says they are not bought, and no price', async () => {
   const { draw } = await import('./fixtures/draw.ts');
-  const { CompendiumHeading } = await load<{ CompendiumHeading: unknown }>('ui/screens/Factions.tsx');
-  const head = (o: AnyOperative) => draw(CompendiumHeading, { edition: 'kt18', op: o });
+  const { CardHead } = await load<{ CardHead: unknown }>('ui/components/Datacard.tsx');
+  const { CompendiumHeading } = await load<{ CompendiumHeading(p: { edition: Edition; op: AnyOperative }): object }>('ui/screens/Factions.tsx');
+  const head = (o: AnyOperative) => draw(CardHead, CompendiumHeading({ edition: 'kt18', op: o }));
   for (const id of [BLUE, PAIR]) {
     assert.match(head(card(id)), />Not bought with points /);
     assert.doesNotMatch(head(card(id)), /\d+ pts|max/);

@@ -2,6 +2,7 @@
 // makes a filled roster, starts a game with it and begins the battle. Works from one address only, app/index.html#kt18/rules.
 // Everything stays in the throwaway browser.
 (async () => {
+  if (location.hash !== '#kt18/rules') throw new Error(`kt18-game.js works from app/index.html#kt18/rules only, not from ${location.hash || 'an address without #'}`);
   const until = async (what, find) => {
     for (const start = performance.now(); performance.now() - start < 20000;) {
       const found = find();
@@ -36,7 +37,7 @@
   }
   await until('"Fill my team", ticked', () => [...box().querySelectorAll('label')].find((l) => /Fill my team/.test(l.textContent) && (l.control ?? l.querySelector('input'))?.checked));
   await press('Create', /^Create$/, box);
-  await press('Deploy', /^Deploy$/);
+  await press('Play with this roster', /^(Deploy|Play with this roster|Play)$/);
   await press('Start Game', /^Start Game$/);
   await press('Begin Battle', /^Begin Battle$/);
   (await until('the initiative buttons', () => document.querySelector('[role="group"][aria-label="Initiative"] button'))).click();

@@ -4,7 +4,8 @@ import { db } from '../core/db.ts';
 import { migrateMatch, MigrationError } from '../core/migrations.ts';
 import { nowIso } from '../core/ids.ts';
 import type { MatchState } from '../core/types.ts';
-import { notSaved } from '../data/packs.ts';
+import { notSaved, reasonOf } from '../data/packs.ts';
+import { useApp } from './appStore.ts';
 
 const MAX_HISTORY = 200;
 
@@ -60,19 +61,22 @@ const unreadable = new WeakSet<MatchState>();
 const GAME_FIELDS = ['schemaVersion', 'title', 'createdAt', 'updatedAt', 'turn', 'phase', 'initiative', 'sides', 'operatives', 'log', 'finished', 'meta'];
 
 /**
- * In place of a stored game that the check refuses: damaged, or saved by a newer version of the app. It has the id of the game and
- * nothing to show: whatever else is read from it throws the reason. So the tracker cannot draw it, and the page shows "This Page
- * Can't Be Shown" with its ways out (ErrorBoundary.tsx), not "Loading Dashboard..." for ever. The stored record is not touched.
+ * In place of a stored game that the browser does not give out, or that the check refuses: damaged, or saved by a newer version of
+ * the app. It has the id of the game and nothing to show: whatever else is read from it throws the reason. So the tracker cannot draw
+ * it, and the page shows "This Page Can't Be Shown" with its ways out (ErrorBoundary.tsx), not "Loading…" for ever. The stored record
+ * is not touched.
  * `edition` is not among the fields that throw: the menu (Nav in App.tsx) reads it on every other page, outside the page's error
  * boundary, and an error there would blank the whole app. It reads as undefined, so the menu does not link to this game.
- * A makeshift until the Dashboard asks for the reason itself (F2 of the Kill Team 2021 move).
  */
-function cannotBeShown(id: string, reason: MigrationError): MatchState {
+function cannotBeShown(id: string, reason: Error): MatchState {
   const standIn = { id } as MatchState;
   for (const key of GAME_FIELDS) Object.defineProperty(standIn, key, { get: () => { throw reason; } });
   unreadable.add(standIn);
   return standIn;
 }
+
+/** The game that was asked for last. */
+let asked = '';
 
 export const useMatch = create<MatchStore>((set, get) => ({
   match: null,
@@ -82,7 +86,16 @@ export const useMatch = create<MatchStore>((set, get) => ({
   future: [],
   async load(id) {
     const before = get().match;
-    const m = await db.matches.get(id);
+    asked = id;
+    let m: MatchState | undefined;
+    try {
+      m = await db.matches.get(id);
+    } catch (e) {
+      // As ever, with a message (main.tsx), when something else has the screen: another game since, this same game, or one that is
+      // not stored and so the only copy; or when another game was asked for since, whose page waits for its own read
+      if (get().match !== before || before?.id === id || get().unsaved || asked !== id) throw e;
+      return set({ match: cannotBeShown(id, new Error(reasonOf(e))), missing: null, past: [], future: [] });
+    }
     if (get().match !== before) return; // changed by a tap in the meantime
     lastTry();
     let match: MatchState | null;
@@ -128,6 +141,12 @@ export const useMatch = create<MatchStore>((set, get) => ({
   },
   retry: lastTry,
 }));
+
+// On to another page: a stand-in goes, so that its game is read anew when it is opened again. By then the browser may give it out
+useApp.subscribe((now, before) => {
+  const { match } = useMatch.getState();
+  if (now.route !== before.route && match && unreadable.has(match)) useMatch.setState({ match: null });
+});
 
 // Back from another app: Safari may have closed the storage in the meantime, and opens it again now
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) lastTry(); });

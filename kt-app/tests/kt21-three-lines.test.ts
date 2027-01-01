@@ -10,7 +10,7 @@ const APP = new vm.Script(read('js/app.js'), { filename: 'OLD/js/app.js' });
 const dashboard = read('dashboard.html');
 interface Note { rosterid: string; TP: number; CP: number; text: string }
 interface Roster { rosterid: string; TP: number; CP: number; ployids: string; operatives: object[]; killteam: { ploys: { strat: object[] } } }
-interface Scope { settings: Record<string, string>; turnnote?: Note | null; dashboardroster: Roster; dashboardopponentroster: Roster | null; endTurnNote(n: Note | null | undefined, ms: number): void; updateTP(inc: number, r: Roster): void; updateCP(inc: number, r: Roster): void }
+interface Scope { settings: Record<string, string>; turnnote?: Note | null; dashboardroster: Roster; dashboardopponentroster: Roster | null; endTurnNote(n: Note | null | undefined, ms: number): void; turnNoteStands(n: Note | null | undefined): boolean; updateTP(inc: number, r: Roster): void; updateCP(inc: number, r: Roster): void }
 
 /** The game screen's own controller with one roster, a clock moved by hand, and everything it sends to be saved. */
 function game(auto: string, opponent = false) {
@@ -32,12 +32,12 @@ function game(auto: string, opponent = false) {
   scope.dashboardroster = side('MINE');
   scope.dashboardopponentroster = opponent ? side('THEIRS') : null;
   clock.length = 0;
-  const when = dashboard.match(/<p ng-if="([^"]*)" ng-bind="turnnote\.text"><\/p>/)?.[1] ?? 'missing';
+  const when = dashboard.match(/<p ng-if="([^"]*)"><span ng-bind="turnnote\.text"><\/span>/)?.[1] ?? 'missing';
   /** What stands on the page: the page's own condition, read as AngularJS reads it (nothing from nothing is nothing). */
-  const holds = vm.runInThisContext(`(turnnote, dashboardroster) => !!(${when.replaceAll('turnnote.', 'turnnote?.')})`) as (n: unknown, r: unknown) => boolean;
-  const shown = () => (holds(scope.turnnote, scope.dashboardroster) ? scope.turnnote?.text ?? '' : '');
+  const holds = vm.runInThisContext(`(turnnote, dashboardroster, turnNoteStands) => !!(${when.replaceAll('turnnote.', 'turnnote?.')})`) as (n: unknown, r: unknown, s: unknown) => boolean;
+  const shown = () => (holds(scope.turnnote, scope.dashboardroster, scope.turnNoteStands) ? scope.turnnote?.text ?? '' : '');
   // No message and no roster yet (the page is loading, or there is no roster): no empty box
-  for (const none of [undefined, null]) assert.equal(holds(none, none), false, 'an empty box without a message');
+  for (const none of [undefined, null]) assert.equal(holds(none, none, scope.turnNoteStands), false, 'an empty box without a message');
   return { scope, sent, clock, shown, drawn: () => drawn };
 }
 
@@ -99,9 +99,9 @@ test('kt21 three lines: the message stands over the page, moves nothing, is read
   const z = Number(box.match(/z-index: (\d+);/)?.[1]);
   assert.ok(z > 1020 && z < 1055, 'above the bars that stay at the top, below a box that asks something');
   assert.match(words, /background: #202020; color: #fff; font: 400 1\.25rem/);
-  assert.equal(dashboard.split('turnnote').length - 1, 6, 'one place: the close, its four conditions and its text');
+  assert.equal(dashboard.split('turnnote').length - 1, 10, 'one place: the tap on it, its four conditions, its text, the button and the line under it');
   const footer = dashboard.slice(dashboard.indexOf('<div class="footer noprint">'));
-  assert.match(footer, /<div class="kt-dash-note ng-cloak" role="status" ng-click="endTurnNote\(turnnote, 400\);"><p ng-if="[^"]*" ng-bind="turnnote\.text"><\/p><\/div>/);
+  assert.match(footer, /<div class="kt-dash-note ng-cloak" role="status" tabindex="-1" ng-click="tapTurnNote\(turnnote, \$event\);"><p ng-if="[^"]*"><span ng-bind="turnnote\.text"><\/span><button type="button" class="kt-dash-undo" ng-if="turnnote\.back" ng-click="undoTurn\(turnnote, \$event\);">Undo turn<\/button><small ng-if="turnnote\.back">Back to Turning Point \{\{ turnnote\.back\[0\]\.TP \}\} as it was<\/small><\/p><\/div>/);
   assert.ok(!dashboard.slice(dashboard.indexOf('id="tracker"'), dashboard.indexOf('id="mytabs"')).includes('note'), 'nothing new beside the counters');
 });
 
@@ -112,9 +112,9 @@ test('kt21 three lines: "Start a new game?" names the numbers it sets, from the 
   assert.ok(read('settings.html').includes('2 is the bonus for a roster painted to Battle Ready standard'), 'Settings does say why (WP-114 part a)');
 });
 
-test('kt21 three lines: the New Roster box says which kill team to pick, the same in all nine pages', () => {
+test('kt21 three lines: the New Roster box says which kill team to pick, the same in all eight pages', () => {
   const pages = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html') && read(f).includes('id="newrostermodal"'));
-  assert.deepEqual(pages, ['about.html', 'dashboard.html', 'gallery.html', 'index.html', 'killteam.html', 'name.html', 'roster.html', 'rosters.html', 'settings.html']);
+  assert.deepEqual(pages, ['about.html', 'dashboard.html', 'gallery.html', 'index.html', 'name.html', 'roster.html', 'rosters.html', 'settings.html']);
   const boxes = pages.map((f) => read(f).split('id="newrostermodal"')[1].split('ng-click="createRoster();"')[0]);
   assert.equal(new Set(boxes).size, 1);
   // Without the tick the roster starts empty: the second sentence is hidden and keeps its room, so the tick does not move under the finger

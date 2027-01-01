@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'app.ktapp.companion',
-  appName: 'KT App',
+  appName: 'KT Primer',
   webDir: 'dist',
   android: { allowMixedContent: false },
 };

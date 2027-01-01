@@ -42,8 +42,9 @@
 		<script src="js/specops.js"></script>
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
+		<script src="js/screen-on.js"></script>
 
-		<title>Home | KTDash KT21</title>
+		<title>Home | KT Primer &middot; Kill Team 2021</title>
 	</head>
 	<body ng-controller="ktCtrl" ng-init="initHome(); homeRosters = offline.listRosters();" class="p-0 m-0 oswald">
 		<script>KTLocal.preload.user();</script>
@@ -51,8 +52,8 @@
 			<nav class="navbar navbar-expand-lg navbar-dark sticky-top dark noprint py-0 px-2 m-0">
 				<a class="navbar-brand navloader" href="index.html">
 					<h1 class="d-inline">
-						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KTDash" alt="" src="img/icons/icon-96x96.png" />
-						KTDash
+						<img style="height: 1.5em;" ng-class="{'rotate': loading}" title="KT Primer" alt="" src="img/icons/icon-96x96.png" />
+						<span class="kt-brand">KT&nbsp;Primer</span>
 					</h1>
 				</a>
 				<span class="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
@@ -68,7 +69,7 @@
 				<div class="navbar-collapse collapse" id="navbarNav" data-toggle="collapse" data-target="#navbarNav">
 					<ul class="navbar-nav ms-auto ng-cloak">
 						<li class="nav-item"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span>&nbsp;Factions</a></li>
-						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Dashboard</a></li>
+						<li class="nav-item"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span>&nbsp;Play</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rosters.html"><span class="fas fa-users fa-fw"></span>&nbsp;My Rosters</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="maps.html"><span class="fas fa-map fa-fw"></span>&nbsp;Maps</a></li>
 						<li class="nav-item"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span>&nbsp;Rules</a></li>
@@ -235,7 +236,7 @@
 				<p class="oswald">Rosters are saved in this browser, so they are shared as files or as text instead of links.</p>
 				<a class="pointer" ng-click="ui.downloadRoster(shareroster.rosterid);"><i class="fas fa-file-download fa-fw"></i> Download Roster File</a>
 				<div class="small greytext mb-2">
-					Another KTDash KT21 user can add it from My Rosters &rarr; Import Roster File.
+					Another KT Primer user can add it under Kill Team 2021: My Rosters &rarr; Import Roster File.
 					Photos you added to the roster are included.
 				</div>
 				<a class="pointer" ng-if="canshare && shareroster.operatives" ng-click="shareRosterDescription(shareroster);"><i class="fas fa-list fa-fw"></i> Share Roster Description</a>
@@ -857,12 +858,12 @@
 	<div class="modal-dialog" role="document">
 		<div class="modal-content dark">
 			<div class="modal-header orange">
-				<h5 class="modal-title" id="installmodallabel">Install KTDash</h5>
+				<h5 class="modal-title" id="installmodallabel">Install KT Primer</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body dark p-1">
 				<p class="oswald" style="text-align:justify;">
-					Would you like to install KTDash as an app?
+					Would you like to install KT Primer as an app?
 				</p>
 			</div>
 			<div class="modal-footer dark p-1">
@@ -888,12 +889,12 @@
 			<br/>
 
 			<h1 class="m-0 p-0 text-center" style="font-size: 64px;">
-				KTDash
+				KT Primer
 			</h1>
 			<h4 class="m-0 p-0 text-center orangetext">Kill Team 2021 &middot; Works Offline</h4>
 
 			<p class="kt-hero-text">
-				KTDash KT21 is an unofficial app for running your Kill Team 2021 games.
+				Unofficial Kill Team companion: rules, rosters, games and painting.
 				Your rosters stay in this browser, and the app keeps working without a connection.
 			</p>
 		</div>
@@ -919,8 +920,8 @@
 			</div>
 			<div class="kt-tiles pt-1">
 				<section>
-					<h3 class="orange"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span> Dashboard</a></h3>
-					<p class="kt-desc">Play a game: track wounds, orders, activations, Tac Ops, ploys, CP, VP and the Turning Point.</p>
+					<h3 class="orange"><a class="nav-link navloader" href="dashboard.html"><span class="fas fa-dice fa-fw"></span> Play</a></h3>
+					<p class="kt-desc">Play a game: the app keeps the score and tracks each operative's wounds and turns.</p>
 				</section>
 				<section>
 					<h3 class="orange"><a class="nav-link navloader" href="compendium.html"><span class="fas fa-book-dead fa-fw"></span> Factions</a></h3>
@@ -928,7 +929,7 @@
 				</section>
 				<section>
 					<h3 class="orange"><a class="nav-link navloader" href="rules.html"><span class="fas fa-book fa-fw"></span> Rules</a></h3>
-					<p class="kt-desc">Search the rules, or click an underlined term to see the rule it refers to.</p>
+					<p class="kt-desc">Search the rules, or tap an underlined term to see the rule it refers to.</p>
 				</section>
 				<section>
 					<h3 class="orange"><a class="nav-link navloader" href="app/index.html#kt21/paint"><span class="fas fa-palette fa-fw"></span> Painting</a></h3>
@@ -948,7 +949,7 @@
 				</section>
 				<section>
 					<h3 class="orange"><a class="nav-link navloader" href="settings.html"><span class="fas fa-cogs fa-fw"></span> Settings</a></h3>
-					<p class="kt-desc">Player name, display and game options, dashboard defaults and backups.</p>
+					<p class="kt-desc">Player name, display and game options, starting CP and VP, and backups.</p>
 				</section>
 			</div>
 		</div>
@@ -961,7 +962,7 @@
 			<div class="container-fluid">
 				<a href="about.html" class="navloader"><i class="far fa-question-circle fa-fw"></i> About &amp; Help</a> &nbsp;&nbsp;&nbsp;
 				<a href="settings.html#backup" class="navloader"><i class="fas fa-save fa-fw"></i> Backup &amp; Restore</a> &nbsp;&nbsp;&nbsp;
-				<span class="greytext">KTDash KT21 &middot; Unofficial Kill Team 2021 fan tool &middot; Your rosters stay in this browser</span>
+				<span class="greytext">KT Primer &middot; Kill Team 2021 &middot; Unofficial fan tool &middot; Your rosters stay in this browser</span>
 			</div>
 
 			<!-- Toast Container -->

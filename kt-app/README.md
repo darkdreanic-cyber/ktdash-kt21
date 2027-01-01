@@ -1,8 +1,8 @@
 # kt-app
 
-The source of the app part of [KTDash](../README.md): datacards, rosters, a game tracker (CP, VP, wounds, orders,
+The source of the app part of [KT Primer](../README.md): datacards, rosters, a game tracker (CP, VP, wounds, orders,
 injuries) and rules for **Kill Team 2018 and 2024**, exact dice odds for all three editions, and Painting.
-**Kill Team 2021** moves in from KTDash's own pages one page at a time.
+**Kill Team 2021** moves in from the old pages at the root one page at a time.
 Each edition has its own rules engine, so mechanics never mix.
 
 Stack: Vite · React 19 · TypeScript · Dexie (IndexedDB) · Zustand.
@@ -12,9 +12,9 @@ Stack: Vite · React 19 · TypeScript · Dexie (IndexedDB) · Zustand.
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run check        # type check, linter, and tests of rules engines, dice maths, importers and KTDash's scripts (node:test, no extra deps)
+npm run check        # type check, linter, and tests of rules engines, dice maths, importers and the old pages' scripts (node:test, no extra deps)
 npm run build        # static build in dist/ (works offline, any browser)
-npm run build:site   # the KT18 & KT24 section of the KTDash site, in ../app (see below)
+npm run build:site   # the KT18 & KT24 section of the site, in ../app (see below)
 ```
 
 Needs Node 22.18 or newer (the importer and tests run TypeScript directly).
@@ -24,15 +24,15 @@ restart the dev server or rebuild, and choose **Settings → Reload Bundled Data
 
 ## The published site
 
-`npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to KTDash's offline
+`npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to the site's offline
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
-- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `../js/kt21-pages.js` says which have moved;
+- **Maps, and the Kill Team 2021 pages that have not moved yet, are old pages at the root.** `OWN` in `src/rulesets/kt21/oldPages.ts` says which have moved;
   `src/store/links.ts` sends every link to the right one. The KT21 dice calculator is the app's and reads the kill teams from
   the site's own `data/kt21.js`.
-- **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
+- **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to `kt21.js`.
   `public/` is not copied.
-- Styles, fonts, icons, install manifest and service worker are KTDash's (`../css/`). `src/index.css` holds only what they lack.
+- Styles, fonts, icons, install manifest and service worker are the old pages' (`../css/`). `src/index.css`, `src/card.css` (the operative's card) and `src/last.css` (what has to win: the pressed look, movement) hold only what they lack.
 
 To update the published KT24 data, import it there. The offline list follows when the site is published (see [../CLAUDE.md](../CLAUDE.md)):
 
@@ -42,15 +42,17 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 
 `scripts/import/kt24-names.json` lists operative names that are misspelt in his data, with the name printed on the card, and a misspelt word of a kill team's composition; every import puts them right. After adding a line, without a fresh import: `npm run import -- --names --out ../data`.
 
-`scripts/import/kt18-texts.json`, `kt21-texts.json` and `kt24-texts.json` list the words of the kill team texts that are typed or read wrongly in the sources, with the right words and where they were read. Every import of the Kill Team 2018 and 2024 packs puts them right, and stops where a text no longer has the words the list expects. After changing a row, without a fresh import (and always for Kill Team 2021, whose `../data/kt21.js` no import of ours writes):
+`scripts/import/kt18-texts.json`, `kt21-texts.json` and `kt24-texts.json` list the words of the kill team texts that are typed or read wrongly in the sources, with the right words and where they were read. Every import of the Kill Team 2018 and 2024 packs puts them right, and stops where a text no longer has the words the list expects. `kt24-texts.json` also adds a sentence of our own at the end of a rule on eleven grenadier cards (M369). After changing a row, without a fresh import (and always for Kill Team 2021, whose `../data/kt21.js` no import of ours writes):
 
 ```bash
 npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
 ```
 
+`scripts/import/kt24-models.json` holds the numbers, weapon rows and whole keyword lines of Kill Team 2024 datacards that his data has wrong or lacks, grenade actions a card only names, and two rules left off the cards Inquisitorial Agents borrow, and the choices the Warp Coven's pages do not give, with the page where the card was read. Every import puts them right, and so does `--texts kt24`; a value that is neither the old nor the right one stops it.
+
 `scripts/import/kt24-rules.json` holds whole rules of a Kill Team 2024 datacard that his data lacks, with the page where the card was read. Every import puts them in, and so does `--texts kt24`; it stops when the operative or the place is gone, or when the card has a rule of that name under another id.
 
-Don't use `--ktdash` with that folder: KT21 and the maps are KTDash's own files.
+Don't use `--ktdash` with that folder: KT21 and the maps are the site's own files.
 
 Every page has its own address: `app/index.html#kt18` (the edition's home page), `#kt24/team/IMP-KAS`, `#kt24/rules/cover`, `#kt24/dice` (see `src/store/route.ts`).
 
@@ -72,7 +74,11 @@ The pictures are in `../img/portraits/`:
 - `MINIS/operatives/`: single operatives that had a painting, the wrong model or no picture, for all editions, from magazines, books and free downloads.
 - For these three folders `tools/books/site-pictures.json` says for each file which factions, kill teams or operatives show it, where it comes from and which
   picture each had before (`was`); `tools/books/site_picture.py` makes it.
-- `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
+- `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/`, most with the face in the middle, or cropped around the face where no clean cut-out exists. New pictures are not made this way any more: see `CARDS/`.
+- `CARDS/<team>/`: single operatives by the standard of 31 December 2026: the whole model with a little of the top of its base, in the shape of the card's window
+  (152 to 140), for all editions. `tools/books/card-pictures.json` says for each file which cards show it, its book, page and painter, how it was cut, the owner's
+  word (`seen`) and which picture each card had before (`was`); `tools/books/card_picture.py` makes and measures it. A new picture gets a new name here and never
+  takes the place of an old file: a device keeps the picture it has under a name.
 - the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
 
 KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative, a kill team (`IMP/KAS/KAS`) or a faction (`IMP/IMP`) at another picture.
@@ -90,13 +96,17 @@ KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`). Where `was` is `null` the car
 `portraits` in `../data/kt21.js`. Then take its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
 (`node tests/card-drawn.test.ts --pin`); the numbers of pictures in `tests/offline-pictures.test.ts` and `../settings.html` can change with it.
 
+A card with a picture from `CARDS/` goes back by its row in `tools/books/card-pictures.json`: put `was` back in `portraits.json` (KT18, KT24) or, without `.jpg`, in
+`portraitRenames` (KT21; taken out where `was` is the KT21 id itself). Where no card shows the file any more take out the row and the file, and the credits no other
+row needs. Then run the import, take the marks again and run the tests. The old files are all still in their folders.
+
 Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
 new pictures. After a revert, first `git checkout <the commit before the revert> -- data/kt18-battlescribe.json data/kt24-ktdash.json data/index.json`
 in the repository's root, then run the import with the old lines in `portraits.json`. Both dates in `../data/index.json` must be later than the published ones.
 
 ### Maps and terrain
 
-The Maps page is KTDash's (`../maps.html`, `../js/maptool.js`): 631 maps in 63 packs and 21 terrain sets, listed in `../data/maps.js`, with
+The Maps page is an old page (`../maps.html`, `../js/maptool.js`): 631 maps in 63 packs and 21 terrain sets, listed in `../data/maps.js`, with
 their pictures in `../maps/`. The tools in `scripts/import/maps/` add to it (Python, `pdftoppm` and ImageMagick's `magick`):
 
 ```bash
@@ -124,6 +134,8 @@ npm run import -- --kt18 "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill
 npm run import -- --prices "C:\Users\<you>\BattleScribe\data\Warhammer 40,000 Kill Team (2018)" --out ../data
 # Only the cards that the catalogues have no model for (scripts/import/kt18-cards.json); a full import makes them too
 npm run import -- --cards --out ../data
+# Only the models that the catalogues have wrong or short (scripts/import/kt18-models.json); a full import puts them right too
+npm run import -- --models --out ../data
 
 # Kill Team 2021 + killzone maps — KTDash offline build (reads data/kt21.js, data/maps.js, copies maps/)
 npm run import -- --ktdash "C:\Users\<you>\Downloads\ktdash-2\ktdash-offline"   # add --no-images to skip the pictures
@@ -148,7 +160,7 @@ You can also load a pack file directly in the app: **Settings → Import Data Pa
 
 ## Android (Capacitor, parked)
 
-Phones use the published site, added to the Home Screen; this wraps the standalone build instead, without KTDash's own pages. It is
+Phones use the published site, added to the Home Screen; this wraps the standalone build instead, without the old pages. It is
 parked until October 2027.
 
 ```bash
@@ -165,7 +177,7 @@ or Chrome and use **Install app**, or wrap `dist/` in Electron/Tauri later.
 | :-- | :-- |
 | `src/core/` | Edition-agnostic types, dice engine, match helpers, Dexie storage, migrations |
 | `src/rulesets/kt18`, `kt21`, `kt24` | Each edition's rules engine (validation, costs, match flow, scoring), its Rules page (`rules.ts`, `rules/`) + `CLAUDE.md` |
-| `src/ui/` | React screens, laid out like KTDash's pages: Home, Factions and kill teams, Rosters, Dashboard, Painting, Rules, Dice, Maps, Settings |
+| `src/ui/` | React screens, laid out like the old pages: Home, Factions and kill teams, Rosters, Dashboard, Painting, Rules, Dice, Maps, Settings |
 | `src/data/` | Data packs and samples; paints, factions and preset colour schemes of the painting pages |
 | `src/store/` | Zustand stores: page addresses and links, the game in play with undo, settings, colour schemes |
 | `scripts/import/` | Importers: BattleScribe (`.cat/.catz`), KTDash `kt21.js` + maps, KTDash v4 (KT24), KT24 OCR drafts; `kt21-rules.ts` copies the KT21 rules from `../js/rules.js` |
@@ -188,6 +200,6 @@ The Rules pages (`src/rulesets/<edition>/rules/`, format in `SCHEMA.md`) are sea
 have checks (can this target be shot?), token legends and draws for the missions. `npm test` checks their links, tables and
 pictures (`../img/tokens/kt18/`, `kt24/`). The home page lists their sections by itself.
 
-Rule summaries in the app are short and written for this project; those of KT21 are the ones of KTDash's Rules page, word for word. Your rulebooks, FAQs and the latest
+Rule summaries in the app are short and written for this project; those of KT21 are the ones of the old Rules page, word for word. Your rulebooks, FAQs and the latest
 balance dataslate always take precedence; some numbers (e.g. KT18 starting CP) vary by mission pack and
 can be adjusted with the steppers during a game.

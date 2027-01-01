@@ -1,12 +1,13 @@
 import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, startingVp, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
-import { DISPLAY_SETTINGS, settingsFrom, upTo, yesNo, type AnySetting } from '../../core/settings.ts';
+import { optionTaken } from '../../core/options.ts';
+import { displaySettings, switchOptions, settingsFrom, upTo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { missingFrom, readStarter, withPackNames, type Starter } from '../starters.ts';
 import { selections, startingLoadout, teamSize, typeLimit } from './composition.ts';
 import { KT24_STARTERS } from './starters.ts';
-import { KT24_START_CP, killOpVp, kt24CpWaiting, kt24KillGrades, primaryBonus } from './game.ts';
+import { KT24_START_CP, killOpVp, kt24CpWaiting, kt24KillGrades, kt24LeftReady, kt24PloyBarred, kt24SetInitiative, primaryBonus } from './game.ts';
 import { KT24_RULES } from './rules.ts';
 import { kt24Shown } from './shown.ts';
 
@@ -14,13 +15,13 @@ export const KT24_EQUIPMENT_LIMIT = 4;
 const PHASES = ['Strategy', 'Firefight'];
 
 const SETTINGS: AnySetting[] = [
-  ...DISPLAY_SETTINGS,
+  ...displaySettings('operative', 'Operative'),
   {
-    key: 'injuries', group: 'game', title: 'Auto-Apply Injuries', initial: false, options: yesNo('Enable', 'Disable', ['magic', 'bars']),
-    about: 'On the Dashboard, shows an injured operative with 2" less Move and its Hit 1 worse. It doesn\'t know the rules that ignore injuries.',
+    key: 'injuries', group: 'game', title: 'Auto-Apply Injuries', initial: false, options: switchOptions(['magic', 'bars']),
+    about: 'In a game, shows an injured operative with 2" less Move and its Hit 1 worse. It doesn\'t know the rules that ignore injuries.',
   },
   {
-    key: 'closeQuarters', group: 'game', title: 'Close Quarters', initial: false, options: yesNo('Enable', 'Disable'),
+    key: 'closeQuarters', group: 'game', title: 'Close Quarters', initial: false, options: switchOptions(),
     about: 'Gallowdark and Tomb World: adds Lethal 5+ to weapons with Blast x, Torrent x or a Devastating with a distance.',
   },
   {
@@ -32,7 +33,7 @@ const SETTINGS: AnySetting[] = [
     about: `Command Points both players start a game with. The rules start at ${KT24_START_CP}, before the first Strategy phase adds 1.`,
   },
   {
-    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: yesNo('Yes', 'No'),
+    key: 'autoCp', group: 'dashboard', title: 'Auto-Increment CP', initial: true, options: switchOptions(),
     about: 'Adds 1 CP every turning point; from the second, 2 for the player without initiative.',
   },
 ];
@@ -63,6 +64,8 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   edition: 'kt24',
   label: 'Kill Team 2024',
   short: 'KT24',
+  rosterIs: 'A roster is your saved team.',
+  figure: 'operative',
   turnLabel: 'Turning point',
   maxTurns: 4,
   phases: PHASES,
@@ -150,7 +153,7 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   matchOperatives(roster, team, side) {
     return roster.operatives.map((ro) => {
       const t = typeOf(team, ro.typeId);
-      const extra = t?.options?.reduce((a, o) => a + (ro.equipmentIds.includes(o.id) ? o.wounds ?? 0 : 0), 0) ?? 0;
+      const extra = t?.options?.reduce((a, o) => a + (optionTaken(o, ro.equipmentIds) ? o.wounds ?? 0 : 0), 0) ?? 0;
       const w = (t?.stats.wounds || 1) + extra;
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
@@ -185,12 +188,20 @@ export const kt24: RulesetAdapter<Kt24Team> = {
     });
   },
   applyDamage: applyWounds,
-  statusBadges(op, _type, settings) {
-    if (op.incapacitated) return ['Incapacitated'];
-    const b: string[] = [];
-    if (belowHalfWounds(op.wounds, op.maxWounds)) b.push(settings?.injuries ? 'Injured: Move and Hit changed' : 'Injured: -2" Move, HIT +1');
-    if (op.counteracted) b.push('Counteracted');
-    return b;
+  rounds: () => kt24.maxTurns,
+  setInitiative: kt24SetInitiative,
+  ployBarred: kt24PloyBarred,
+  pending(state) {
+    const unset = state.turn >= 2 && !state.finished && state.initiative === null;
+    return { ready: kt24LeftReady(state), initiative: kt24CpWaiting(state) ? 'cp' : unset ? 'unset' : undefined };
+  },
+  operativeState(op, _type, settings) {
+    if (op.incapacitated) return { out: true, injured: false, badges: [{ text: 'Incapacitated', bad: true }] };
+    const injured = belowHalfWounds(op.wounds, op.maxWounds);
+    const badges = [];
+    if (injured) badges.push({ text: settings?.injuries ? 'Injured: Move and Hit changed' : 'Injured: -2" Move, HIT +1', bad: true });
+    if (op.counteracted) badges.push({ text: 'Counteracted', bad: false });
+    return { out: false, injured, badges };
   },
   derivedVp: derived,
   totalVp(state, side) {

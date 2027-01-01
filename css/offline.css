@@ -78,7 +78,20 @@ nav.navbar a, nav.navbar button {
 	overflow: visible;
 }
 
-/* Edition switch next to the KTDash name */
+/* The name in the bar, in every page and in the app. KT Primer is longer than the name before it: at this size it is as wide as that
+   was (4.512 against 4.54 of the heading's letters, the picture included), so the bar keeps its room. kt-app/tests/name.test.ts */
+.kt-brand {
+	font-size: 0.71em;
+	vertical-align: 0.08em; /* its middle stands beside the middle of the picture */
+}
+@media (min-width: 620px) and (max-width: 991.98px), (min-width: 1100px) { /* where the bar has the room */
+	.kt-brand {
+		font-size: 1em;
+		vertical-align: baseline;
+	}
+}
+
+/* Edition switch next to the name */
 .kt-editions {
 	display: inline-flex;
 	vertical-align: middle;
@@ -129,6 +142,104 @@ nav.navbar a, nav.navbar button {
 	width: 44px;
 	margin-left: -22px;
 }
+/* Maps and About & Help: the sections stand behind the three lines at every width, in a list over the page.
+   The class stands on the bar of these two pages only; the other pages keep their row. js/offline-boot.js
+   (threeLines) gives the bar's height as --kt-bar: the list scrolls by itself only where the window is lower */
+.kt-three-lines > .dropdown-menu {
+	top: 100%;
+	right: 0.5rem;
+	left: auto;
+	min-width: min(13.75rem, calc(100% - 1rem));
+	max-width: calc(100% - 1rem);
+	max-height: calc(100vh - var(--kt-bar, 4.375rem) - 0.5rem);
+	max-height: calc(100dvh - var(--kt-bar, 4.375rem) - 0.5rem);
+	margin: 0;
+	padding: 0.25rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scroll-padding-top: 2.5rem;
+	color: var(--white);
+	color-scheme: dark; /* With a mouse a long one has a scrollbar */
+	/* The light shade at the foot says that more entries follow. The first layer goes with the entries: at their
+	   end it lies over the shade. A list that shows all its entries has it over the shade from the start */
+	background:
+		linear-gradient(to top, #202022 50%, rgba(32, 32, 34, 0)) bottom / 100% 2rem no-repeat local,
+		linear-gradient(to top, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)) bottom / 100% 1rem no-repeat scroll,
+		#202022;
+	border: 1px solid #8a8a8c;
+	border-radius: 4px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.67);
+	cursor: pointer;
+}
+/* A tap beside the list only closes it: this lies over the page and is part of the list. No transform on the
+   list, also not in its movement: this would then be no larger than the list */
+.kt-three-lines > .dropdown-menu::before {
+	content: '';
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: -1;
+}
+/* The button stays above it. White lines and a clear edge, 44px: from 992px up it is the only way to the sections */
+.kt-three-lines > .navbar-toggler {
+	z-index: 1001;
+	min-width: 44px;
+	min-height: 44px;
+	color: var(--white);
+	border-color: #8a8a8c;
+}
+/* An entry looks as one of the app's own list (.kt-entry in kt-app/src/index.css) */
+.kt-three-lines .navbar-nav .nav-link {
+	display: flex;
+	align-items: center;
+	min-height: max(44px, 2.75rem);
+	padding: 4px 12px;
+	border-radius: 3px;
+	color: var(--white);
+	font-weight: 500;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+	-webkit-tap-highlight-color: transparent;
+	scroll-margin-top: -2.5rem;
+}
+/* The word begins where it does in the app: the hard space follows */
+.kt-three-lines .navbar-nav .nav-link > .fa-fw {
+	flex: none;
+	margin-right: 0.3rem;
+}
+.kt-three-lines .navbar-nav .nav-link:hover, .kt-three-lines .navbar-nav .nav-link:focus {
+	color: var(--white);
+	background: #303032;
+}
+.kt-three-lines .navbar-nav .nav-link:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: -2px;
+}
+.kt-three-lines .navbar-nav .nav-link:active {
+	background: #3a3a3d;
+	transition: none;
+}
+.kt-three-lines .navbar-nav .nav-link.active {
+	color: var(--white);
+	box-shadow: inset 4px 0 var(--maincolor);
+}
+@media (forced-colors: active) {
+	.kt-three-lines .navbar-nav .nav-link.active {
+		border-left: 4px solid Highlight;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.kt-three-lines > .dropdown-menu.show {
+		animation: kt-three-lines 0.16s ease-out;
+	}
+}
+@keyframes kt-three-lines {
+	from { opacity: 0; margin-top: -8px; }
+	50% { opacity: 1; }
+}
+
 @media (max-width: 400px) {
 	.navbar-brand h1 { font-size: 1.6rem; }
 	.navbar-brand { margin-right: 0.5rem; }
@@ -252,13 +363,6 @@ span[ng-click^="updateOpW"] {
 		padding-top: 0.45rem !important; /* over the .p-1 on them */
 		padding-bottom: 0.45rem !important;
 	}
-}
-
-/* The line under a title that leads between the old and the new Kill Team 2021 page: its link is 44px high */
-.kt-switch-line a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 2.75rem;
 }
 
 /* Home page: your rosters, then every section on an orange bar with a line about it, centred */
@@ -515,6 +619,19 @@ span[ng-click^="updateOpW"] {
 	.kt-drawing .kt-mark {
 		stroke: #000;
 	}
+	/* It stays with the last words of its rule */
+	.kt-drawing {
+		page-break-before: avoid;
+		break-before: avoid;
+	}
+	/* The white weapon signs. The print cards load the black pictures themselves: turned over, those would be white */
+	img[src*="img/icons/weptype"]:not([src*="_Black"]) {
+		filter: invert(1);
+	}
+	/* About & Help and Settings: the site's colour for links is nearly white */
+	.kt-links a[href] {
+		color: inherit;
+	}
 	.noprint, .footer, nav.navbar {
 		display: none !important;
 	}
@@ -554,4 +671,231 @@ span[ng-click^="updateOpW"] {
 .kt-banner-beside {
 	max-width: calc(3 * var(--kt-banner));
 	margin: 0 auto;
+}
+
+/* ---------- About & Help, and the ground of a root page (WP-86a) ----------
+   Every page of the site loads this file, so all of it hangs on two classes, on the screen only. Root pages do not load
+   kt-app/src/index.css: the sizes of its --type-... are written out here in rem.
+   .kt-ground on the body: the dark ground with grit that the app has. about.html and maps.html have it, and
+   name.html waits. No other old Kill Team 2021 page gets it.
+   .kt-read on the .container of a page that is read: a column in the middle, lines of about 75 letters */
+@media screen {
+	:root {
+		/* 2.9 KB, made by kt-app/scripts/ground-grit.ts; its lightest speck on this ground is #222224. The app draws it on its own body
+		   (index.css) and takes it from here */
+		--kt-grit: url("data:image/png;base64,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");
+	}
+	.kt-ground {
+		--blackbg: #161618; /* For what is drawn on the page too: the bar at the top and its boxes */
+		background-image: var(--kt-grit);
+	}
+	/* The app's fuller letters (kt-app/src/index.css, "Letters") for About & Help, from the same five files. vendor/fonts/fonts.css offers
+	   Oswald at 300 and 700, so what asks for 400 was drawn thin. Up to 700, or the bold words would become thinner. Under a name of their
+	   own: the bar at the top and the old pages keep theirs, but for the sentence of .kt-screen-told */
+	/* cyrillic-ext */
+	@font-face {
+		font-family: 'Oswald Read';
+		font-style: normal;
+		font-weight: 400 700;
+		font-display: swap;
+		src: url(../vendor/fonts/TK3iWkUHHAIjg752FD8Ghe4.woff2) format('woff2');
+		unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+	}
+	/* cyrillic */
+	@font-face {
+		font-family: 'Oswald Read';
+		font-style: normal;
+		font-weight: 400 700;
+		font-display: swap;
+		src: url(../vendor/fonts/TK3iWkUHHAIjg752HT8Ghe4.woff2) format('woff2');
+		unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+	}
+	/* vietnamese */
+	@font-face {
+		font-family: 'Oswald Read';
+		font-style: normal;
+		font-weight: 400 700;
+		font-display: swap;
+		src: url(../vendor/fonts/TK3iWkUHHAIjg752Fj8Ghe4.woff2) format('woff2');
+		unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+	}
+	/* latin-ext */
+	@font-face {
+		font-family: 'Oswald Read';
+		font-style: normal;
+		font-weight: 400 700;
+		font-display: swap;
+		src: url(../vendor/fonts/TK3iWkUHHAIjg752Fz8Ghe4.woff2) format('woff2');
+		unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+	}
+	/* latin */
+	@font-face {
+		font-family: 'Oswald Read';
+		font-style: normal;
+		font-weight: 400 700;
+		font-display: swap;
+		src: url(../vendor/fonts/TK3iWkUHHAIjg752GT8G.woff2) format('woff2');
+		unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+	}
+	.kt-read {
+		font-family: 'Oswald Read', Oswald, Arial Narrow, Roboto, sans-serif;
+	}
+	/* Oswald has no slanted letters, the browser only tilts them: a button's name is upright and a little heavier */
+	.kt-read em {
+		font-style: normal;
+		font-weight: 500;
+	}
+	.kt-read > * {
+		max-width: 27rem;
+		margin-left: auto;
+		margin-right: auto;
+	}
+	.kt-read > h2 {
+		margin-top: 1rem;
+		padding-bottom: 2px;
+		border-top: 0;
+		border-bottom: 2px solid var(--maincolor);
+		font-size: 1.625rem;
+	}
+	.kt-read > ol {
+		padding-left: 1.5rem;
+	}
+	.kt-read li {
+		margin-bottom: 4px;
+	}
+	.kt-read li::marker {
+		color: var(--maincolor);
+		font-family: Anton, Oswald, sans-serif;
+	}
+	.kt-read a[href] {
+		text-decoration-line: underline; /* One by one: Safari does not know them together */
+		text-decoration-style: solid;
+		text-decoration-color: var(--maincolor);
+		text-decoration-thickness: 1px;
+		text-decoration-skip-ink: none;
+		text-underline-offset: 0.25em;
+	}
+}
+@media screen and (prefers-contrast: more) {
+	.kt-ground {
+		background-image: none;
+	}
+}
+
+/* ---------- Names (name.html), WP-87b ----------
+   Only this page asks for a name when its body starts: the selectors below meet nothing else */
+@media screen {
+	body[ng-init^="generatename"] .h1.orange[aria-live] {
+		padding: 1rem 0.5rem;
+		font-size: 2.5rem;
+		line-height: 1.1;
+		overflow-wrap: anywhere;
+	}
+}
+@media screen and (max-width: 991.98px), screen and (pointer: coarse) {
+	body[ng-init^="generatename"] .btn[ng-click^="generatename"],
+	body[ng-init^="generatename"] select[ng-model="generatenametype"] {
+		min-height: max(44px, 2.75rem);
+	}
+}
+
+/* The button that keeps the screen on (js/screen-on.js), in the bar of every page, beside the menu. Off: an outline. On: orange and
+   filled. Waiting for a tap: filled, in an orange frame */
+.kt-screen {
+	flex: none;
+	width: 44px;
+	height: 44px;
+	margin: 0 4px 0 0;
+	padding: 0;
+	border: 1px solid #8a8a8c;
+	border-radius: 4px;
+	background: none;
+	color: var(--white);
+	font-size: 20px;
+	line-height: 1;
+	touch-action: manipulation;
+}
+.kt-screen.kt-screen-on {
+	border-color: var(--maincolor);
+	background: var(--maincolor);
+	color: var(--blacktext);
+}
+.kt-screen.kt-screen-waiting {
+	border: 3px solid var(--maincolor);
+}
+.kt-screen.kt-screen-cannot {
+	color: var(--greytext);
+}
+.kt-screen:focus-visible {
+	outline: 2px solid var(--white);
+	outline-offset: 0; /* further out its top is cut off by the edge of a phone */
+}
+@media (forced-colors: active) {
+	.kt-screen.kt-screen-on {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
+/* The three lines are drawn 35px wide, but take a tap 4.5px past each side (.navbar-toggler::after). On Maps and About & Help they are 44px */
+@media (max-width: 991.98px) {
+	.navbar-expand-lg > .kt-screen {
+		margin-right: 12px;
+	}
+}
+/* Maps and About & Help: the free room stays left of both buttons */
+.kt-three-lines > .kt-screen + .navbar-toggler {
+	margin-left: 0 !important;
+}
+/* Where the menu is a row: at its right end. The narrow row gives up half the gap behind the name for it */
+@media (min-width: 992px) {
+	.navbar-expand-lg > .kt-screen {
+		order: 1;
+		margin: 0 0 0 4px;
+	}
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+	.navbar-expand-lg > .navbar-brand {
+		margin-right: 0.5rem;
+	}
+}
+/* The smallest phones: the picture stands for the name, or the bar takes two lines */
+@media (max-width: 23.436em) { /* 374.98px. In em: with larger letters in the browser a wider phone is too small as well */
+	.navbar-brand > h1 {
+		display: inline-block !important;
+		width: 1.5em;
+		height: 1.5em;
+		margin: 0; /* or the bar is 8px higher */
+		overflow: hidden;
+		white-space: normal;
+		vertical-align: middle;
+	}
+}
+/* Larger letters in the browser, on a screen that shows the menu as a row: the row goes into a second line together with the bulb, or
+   its end and the bulb lie beyond the side. At the usual size neither half is ever true (62em are 992px, 71em are 1136px) */
+@media (min-width: 992px) and (max-width: 61.98em), (min-width: 1200px) and (max-width: 71em) {
+	.navbar-expand-lg {
+		flex-wrap: wrap;
+	}
+	.navbar-expand-lg > .navbar-collapse {
+		flex-basis: calc(100% - 52px); /* the bulb and its gap are 48px: never the bulb alone in the second line */
+	}
+}
+.kt-screen-told {
+	pointer-events: none;
+	position: fixed;
+	right: 0.5rem;
+	bottom: 30px;
+	left: 0.5rem;
+	z-index: 10000;
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 12px 6px;
+	border: 1px solid #8a8a8c;
+	border-left: 5px solid var(--maincolor);
+	background: #202022;
+	color: var(--white);
+	font-family: 'Oswald Read', Oswald, Arial Narrow, Roboto, sans-serif; /* as thick as in the app: Oswald itself has no 400 here */
+	font-size: 1.05em; /* with the thicker letters no sentence takes a line more than with the thin ones, and covers no more of the page */
+	font-weight: 400;
 }

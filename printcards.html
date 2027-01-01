@@ -26,6 +26,13 @@
 		<!-- Styles -->
 		<link rel="stylesheet" href="css/styles.css">
 		<link rel="stylesheet" href="css/offline.css">
+		<!-- Paper narrower than US Letter (A4): a gap in place of the empty lines before each part behind the cards, which could run over onto
+			a sheet of their own. The width a browser compares is the sheet's less margins: 720px for A4 and 742px for Letter in Edge, but Letter
+			with half-inch margins is 720px too. So the shape counts as well: A4 is taller for its width. Letter stays as it is -->
+		<style media="print and (max-width: 720px) and (max-aspect-ratio: 5/7)">
+			body > div > br { display: none !important; }
+			body > div > br ~ .twocols { margin-top: 3em; }
+		</style>
 
 		<!-- AngularJS 1.8.3 -->
 		<script src="vendor/angular/angular.min.js"></script>
@@ -44,7 +51,7 @@
 		<script src="js/fill-team.js"></script>
 		<script src="js/offline-boot.js"></script>
 
-		<title>Print Roster Cards | KTDash KT21</title>
+		<title>Print Roster Cards | KT Primer &middot; Kill Team 2021</title>
 	</head>
 	<body ng-controller="ktCtrl">
 		<script>KTLocal.preload.printPage('cards');</script>
@@ -612,7 +619,7 @@
 
 					<!-- Operative Card - Back -->
 					<div class="col-{{ cardcols }} m-2 p-0">
-						<div class="m-0 p-1 ng-cloak card darkcard opcard" style="overflow: hidden;">
+						<div class="m-0 p-1 ng-cloak card darkcard opcard" data-back="{{ operative.rosteropid }}" style="overflow: hidden;">
 							<div class="m-0 p-1 card-body" style="overflow: hidden;">
 								<div class="m-0 p-0" ng-if="operative.abilities && operative.abilities.length > 0">
 									<h4 class="line-bottom-light">Abilities</h4>
@@ -645,7 +652,7 @@
 				<!-- Long Abilities -->
 				<div ng-if="myRoster.longabilities && myRoster.longabilities.length > 0">
 					<h2>Abilities</h2>
-					<div ng-repeat="ab in myRoster.longabilities" class="line-top-light pt-1">
+					<div ng-repeat="ab in myRoster.longabilities" class="line-top-light pt-1" ng-class="{nopagebreak: drawingOf(ab)}">
 						<h6 class="d-inline">{{ ab.title }}:</h6>
 						<span ng-bind-html="ab.description"></span>
 						<div class="kt-drawing" ng-if="drawingOf(ab)" ng-bind-html="drawingOf(ab)"></div>

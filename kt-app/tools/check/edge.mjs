@@ -1,13 +1,14 @@
 // Headless Microsoft Edge for checks: a throwaway profile in the scratch folder, signed in to nothing, and never too many at once.
-//   node edge.mjs <address> [--size 390x844] [--picture <file.png>] [--scratch <label>] [--max-edge 40] [--max-memory 75]
+//   node edge.mjs <address> [--size 390x844] [--picture <file.png>] [--scratch <label>] [--max-edge 120] [--max-memory 75]
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { browserProcesses, cli, end, forget, isInside, look, plain, profileOf, real, record, say, scratch, slashes, sleep, stillThere, take, withChildren } from './common.mjs';
+import { ROOT, browserProcesses, cli, end, forget, isInside, isTaken, look, plain, profileOf, real, record, recorded, say, scratch, slashes, sleep, stillThere, take, withChildren } from './common.mjs';
 import { isAbsolute } from 'node:path';
+import { whoServes } from './serve.mjs';
 
 /** When a browser may start: at most `processes` Edge processes on the PC and `memory` per cent of its memory promised. Looks again every `every` seconds, for `giveUp` seconds. */
-export const LIMITS = { processes: 40, memory: 75, every: 30, giveUp: 600 };
+export const LIMITS = { processes: 120, memory: 75, every: 30, giveUp: 600 };
 const AT_ONCE = 2;
 // The frames and workers of a page. Its offline worker is left out: the browser reports that one itself, and it belongs to no single page
 const BELOW_PAGE = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'service_worker', exclude: true }, {}] };
@@ -110,6 +111,8 @@ async function takeSlot(folder, giveUp) {
       const free = await take(`${name}-browser-${n}`);
       if (!free) continue;
       mine.add(name + n);
+      // A command that passed its time limit runs on where nobody looks, and no tool can know that nobody waits for it: so it is said, and nothing is stopped
+      for (let m = 1; m <= AT_ONCE; m++) if (!mine.has(name + m) && await isTaken(`${name}-browser-${m}`)) say(`NOTE: another browser of ${folder} is running, started by another process. A command that passed its time limit runs on in the background: see node stop.mjs --list`);
       return async () => { mine.delete(name + n); await free(); };
     }
     const why = `${AT_ONCE} browsers of the scratch folder ${folder} are running, and that is the most there may be. Close one first.`;
@@ -185,6 +188,13 @@ export async function startEdge({ scratch: label, limits = {}, profile, args = [
 class Browser {
   /** Requests to any host but 127.0.0.1, of every page and worker since the start. There must be none. */
   outside = [];
+  /**
+   * Which build answered: one entry for each answer of a server of serve.mjs whose page was opened, in the order they came, a folder that
+   * changed included. { address, folder, what (the words), foreign: true for a server of another label, 'unknown' for one of an older
+   * copy of these tools that is not on this label's list }. A server inside a tool's own process has nobody to ask, so it is not here.
+   */
+  servers = [];
+  #olderCopies = new Map();
   pages = new Set();
   #sessions = new Map();
   #targets = new Map();
@@ -293,6 +303,8 @@ class Browser {
     } else {
       const near = () => [...this.pages].filter((p) => p.context === browserContextId);
       this.#sessions.set(sessionId, (m, p) => {
+        // The browser has started this worker again, in the same session, and holds it at its start as it does a new one
+        if (m === 'Inspector.targetReloadedAfterCrash') setUp();
         if (m === 'Network.requestWillBeSent') this.leaves(p.request.url, targetInfo.url);
         if (m === 'Fetch.requestPaused') void ((near().find((q) => q.rules.some((r) => r.matches(p.request.url))) ?? near()[0])?.paused(p, send) ?? send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {}));
         if (m === 'Runtime.exceptionThrown' || (m === 'Runtime.consoleAPICalled' && p.type === 'error')) for (const q of near()) q.workerErrors.push(sentence(m, p));
@@ -301,11 +313,14 @@ class Browser {
     }
     // Sent in order but not waited for: an offline worker that is held at its start answers only once it runs
     const optional = (method, params) => { send(method, params).catch(() => { /* this kind of target has no such part */ }); };
-    optional('Runtime.enable');
-    optional('Network.enable');
-    if (owner) optional('Target.setAutoAttach', BELOW_PAGE);
-    if ((owner ? [owner] : [...this.pages].filter((p) => p.context === browserContextId)).some((p) => p.rules.length)) optional('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-    optional('Runtime.runIfWaitingForDebugger');
+    const setUp = () => {
+      optional('Runtime.enable');
+      optional('Network.enable');
+      if (owner) optional('Target.setAutoAttach', BELOW_PAGE);
+      if ((owner ? [owner] : [...this.pages].filter((p) => p.context === browserContextId)).some((p) => p.rules.length)) optional('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+      optional('Runtime.runIfWaitingForDebugger');
+    };
+    setUp();
   }
 
   workers = new Map();
@@ -315,6 +330,36 @@ class Browser {
     if (fromHere(url)) return false;
     this.outside.push({ url, by });
     return true;
+  }
+
+  /** Asks the server of an address which folder it serves and whose it is, and keeps the answer when it is a new one. */
+  async asks(url) {
+    const { port, origin } = new URL(url);
+    const answer = port && await whoServes(port);
+    if (!answer) return;
+    const address = `${origin}/`;
+    const at = { address, ...(answer.folder ? { folder: answer.folder } : {}) };
+    let entry;
+    if (answer.scratch) {
+      entry = plain(answer.scratch) === plain(this.folder) ? { ...at, what: `${address} serves ${answer.folder}` }
+        : { ...at, foreign: true, what: `WARNING: ${address} is the server of ${plain(answer.scratch).startsWith(`${plain(ROOT)}/`) ? answer.scratch.slice(ROOT.length + 1) : answer.scratch}, not yours: it serves ${answer.folder}` };
+    } else {
+      // An older copy answers with an error. It is this label's own when it runs and stands on its list; a look at the PC takes long, so once for each record
+      const listed = recorded(this.folder).filter((e) => e.what === `serve ${address}`);
+      const key = `${port} ${listed.map((e) => `${e.pid} ${e.started}`)}`;
+      if (!this.#olderCopies.has(key)) this.#olderCopies.set(key, listed.length ? look().then(({ processes }) => stillThere(listed, processes).length > 0, () => false) : false);
+      entry = await this.#olderCopies.get(key) ? { ...at, what: `${address} is a server of this scratch folder, started by an older copy of these tools: which folder it serves is not known` }
+        : { ...at, foreign: 'unknown', what: `WARNING: ${address} is a server of an older copy of these tools that is not on your list: whose it is and which folder it serves is not known` };
+    }
+    if (this.servers.some((s) => s.what === entry.what)) return;
+    this.servers.push(entry);
+    if (entry.foreign) say(entry.what);
+  }
+
+  /** The words on every foreign server among these addresses, or among all: for the answer of a tool, where people read. */
+  foreign(bases) {
+    const asked = bases?.map((b) => `${new URL(b).origin}/`);
+    return this.servers.filter((s) => s.foreign && (!asked || asked.includes(s.address))).map((s) => s.what);
   }
 
   /** A new page. Pages with the same `context` share what they store; `newContext()` gives an empty one. */
@@ -369,7 +414,7 @@ class Browser {
     if (account?.signed) throw account;
     if (problem) throw problem;
     if (account) throw account;
-    return { processes: list.map((p) => p.pid).sort((a, b) => a - b), left: 0, account: 'none', guard: this.guard, outside: this.outside };
+    return { processes: list.map((p) => p.pid).sort((a, b) => a - b), left: 0, account: 'none', guard: this.guard, outside: this.outside, servers: this.servers };
   }
 }
 
@@ -515,6 +560,7 @@ export class Page {
   /** Opens an address as a new visit (also when only the part after # differs) and waits until it is quiet. An error when it does not load. */
   async open(address, options = {}) {
     if (!URL.canParse(address) || new URL(address).protocol !== 'http:' || new URL(address).hostname !== '127.0.0.1') throw new Error(`${address} is not an address on http://127.0.0.1: a check opens nothing else`);
+    await this.browser.asks(address);
     await this.send('Page.navigate', { url: 'about:blank' });
     await this.#loaded('about:blank');
     this.errors.length = this.outside.length = 0;
@@ -547,13 +593,14 @@ export class Page {
    */
   async quiet({ ms = 400, timeout = 20_000, status = true } = {}) {
     const start = performance.now();
-    for (let why; ;) {
+    for (let why = ''; ;) {
+      const asked = performance.now();
       const now = await this.read(`({ ready: document.readyState === 'complete' && document.fonts.status === 'loaded', still: performance.now() - changed, at: location.href,
         loading: (document.body?.innerText.match(/^\\s*Loading( [\\w ]+)?(\\.\\.\\.|…)\\s*$/m) ?? [''])[0].trim() })`).catch((e) => {
         if (/closed or crashed|Edge/.test(e.message)) throw e;
         return { why: 'its document is being replaced' };
       });
-      const silent = performance.now() - (this.heard ?? 0);
+      const silent = asked - (this.heard ?? 0);
       why = now.why ?? (!now.ready ? 'its document is not complete' : now.loading ? `it says "${now.loading}"`
         : this.#busy.size ? `it waits for ${[...this.#busy].slice(0, 3).map((id) => this.requests.get(id)?.url).join(', ')}` : now.still < ms ? 'it keeps changing' : silent < ms ? 'it keeps asking for files' : '');
       if (!why) {
@@ -572,7 +619,7 @@ export class Page {
     return this.until('(async () => !(await navigator.serviceWorker?.getRegistrations() ?? []).some((r) => r.installing))()', { world: true, timeout: 60_000 });
   }
 
-  /** Waits until an expression is true in the page; an error when it does not become true. */
+  /** Waits until an expression is true in the page; an error when it does not become true, and at once when it gives an element that the browser cannot hand over, as none that React drew. */
   async until(expression, { timeout = 15_000, world = false } = {}) {
     const start = performance.now();
     for (let error; ;) {
@@ -581,6 +628,7 @@ export class Page {
         if (value) return value;
         error = undefined;
       } catch (e) { error = e; if (/closed or crashed|^Edge/.test(e.message)) throw e; }
+      if (/Object reference chain is too long/.test(error?.message)) throw new Error(`Cannot wait for ${expression}: it gives an element, not true or false: put !! before it, as in !!document.querySelector('p')`);
       if (performance.now() - start > timeout) throw new Error(`Never came true: ${expression}${error ? ` (${error.message})` : ''}`);
       await sleep(50);
     }

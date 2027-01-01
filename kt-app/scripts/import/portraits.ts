@@ -6,7 +6,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { AnyKillTeam, AnyOperative, DataPack, Portrait } from '../../src/core/types.ts';
-import { htmlToText } from '../../src/data/ktdash21.ts';
+import { decodeEntities } from '../../src/core/text.ts';
 import { readKt21Data } from './ktdash21.ts';
 
 interface TeamPictures {
@@ -33,6 +33,27 @@ export function readPictures(): Pictures {
   return JSON.parse(readFileSync(join(import.meta.dirname, 'portraits.json'), 'utf8')) as Pictures;
 }
 
+/**
+ * A description as the packs of Kill Team 2018 and 2024 have held it since the first import: every line break of the source kept.
+ * Not htmlToText of src/data/ktdash21.ts, which sets Kill Team 2021's texts anew: with it the next import would change these packs.
+ */
+function descriptionText(html: string | undefined): string {
+  if (!html) return '';
+  return decodeEntities(
+    html
+      .replace(/\r/g, '')
+      .replace(/<br\s*\/?\s*>/gi, '\n')
+      .replace(/<li[^>]*>/gi, '\n• ')
+      .replace(/<\/(p|div|ul|ol|h\d)>/gi, '\n')
+      .replace(/<[^>]+>/g, ''),
+  )
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/(^|\n)•\s*\n/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 /** Adds pictures and descriptions. Ids stay as they are, except the factions of KT18. */
 export function decorate(pack: DataPack, pictures: Pictures, kt21: Descriptions): DataPack {
   if (pack.edition === 'kt21') return pack;
@@ -44,13 +65,13 @@ export function decorate(pack: DataPack, pictures: Pictures, kt21: Descriptions)
     return {
       ...team,
       factionId: own.faction ?? team.factionId,
-      description: about ? htmlToText(about) : team.description,
+      description: about ? descriptionText(about) : team.description,
       portrait: own.portrait,
       operatives: (team.operatives as AnyOperative[]).map((o) => ({ ...o, portrait: own.operatives[o.id] })),
     } as AnyKillTeam;
   });
   const factions = pack.edition === 'kt18'
-    ? kt21.factions.map((f) => ({ id: f.factionid, name: f.factionname, description: htmlToText(f.description) || undefined }))
+    ? kt21.factions.map((f) => ({ id: f.factionid, name: f.factionname, description: descriptionText(f.description) || undefined }))
     : pack.factions;
   // Teams that have no pictures yet keep the faction they came with
   const known = [...factions, ...pack.factions.filter((f) => !factions.some((x) => x.id === f.id))];

@@ -287,7 +287,7 @@ export const TEAM: RuleSection[] = [
         key: 'elites-subfactions',
         name: 'Sub-factions',
         text: [
-          'A Chapter, craftworld, clan...: pick one per model as it joins the team or roster, as an extra keyword.',
+          'A Chapter, craftworld, clan…: pick one per model as it joins the team or roster, as an extra keyword.',
           'Battle-forged and all from **one** Sub-faction: the models have its ability, and you its Tactics.',
           'Not in the book: use the one that suits yours best.',
           'Some models, e.g. Chaos Cultists or Kroot, belong to none. They get nothing, but don\'t spoil it for the rest.',

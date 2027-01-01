@@ -44,7 +44,7 @@ test('set aside: the three kill teams are kept whole, each with its checksum, an
 });
 
 test('set aside: the published data has 9 factions and 52 kill teams, and names none of the three but in the list of their names', () => {
-  assert.deepEqual([NOW.factions.length, NOW.killteams.length, Object.keys(NOW.tacops).length, Object.keys(NOW.captures).length, NOW.portraits.length, Object.keys(NOW.portraitRenames).length], [9, 52, 120, 52, 601, 595]);
+  assert.deepEqual([NOW.factions.length, NOW.killteams.length, Object.keys(NOW.tacops).length, Object.keys(NOW.captures).length, NOW.portraits.length, Object.keys(NOW.portraitRenames).length], [9, 52, 120, 52, 601, 597]);
   assert.deepEqual(NOW.setaside, NAMES);
   const { setaside: _, ...rest } = NOW;
   const text = JSON.stringify(rest);
@@ -121,8 +121,8 @@ test('set aside: the list says which roster was sent back and why, in the words 
   for (const rid of [others[0].rosterid, 'nothere1', '', '<b>']) assert.equal(note(rid), null, rid);
   const html = read('rosters.html').replace(/\s+/g, ' ');
   assert.ok(html.includes('<div ng-if="kept"><p class="offline-box m-2" ng-repeat="r in myRosters | filter: { rosterid: kept.rosterid }: true"> <strong ng-bind="r.rostername"></strong> is kept, but it cannot be opened: '
-    + '<span ng-if="kept.killteamname">its home-made kill team, <span ng-bind="kept.killteamname"></span>, has been taken off KTDash for now.</span> '
-    + '<span ng-if="!kept.killteamname">its kill team is not on KTDash.</span> It stays in this list and in every backup file, and you can still delete it. </p></div>'));
+    + '<span ng-if="kept.killteamname">its home-made kill team, <span ng-bind="kept.killteamname"></span>, has been taken off KT Primer for now.</span> '
+    + '<span ng-if="!kept.killteamname">its kill team is not on KT Primer.</span> It stays in this list and in every backup file, and you can still delete it. </p></div>'));
   assert.deepEqual(b.written, []);
 });
 
@@ -183,7 +183,7 @@ test('set aside: with the data of before, the pages of today open the three rost
   assert.deepEqual(b.written, []);
 });
 
-test('set aside: a typed address of the faction or of one of the three finds nothing and leads to the Factions page, and New Roster refuses them', async () => {
+test('set aside: a typed address of the faction or of one of the three finds nothing (kt21-pages.test.ts says what its old page does), and New Roster refuses them', async () => {
   const b = browser(TEXT);
   const { page, local, went } = at(b, '?fa=HBR&kt=AEF');
   assert.deepEqual(plain(local.factions()).map((f: { factionid: string }) => f.factionid), ['IMP', 'ORK', 'AEL', 'TAU', 'CHAOS', 'TYR', 'NEC', 'VOT', 'SPEC']);
@@ -200,8 +200,4 @@ test('set aside: a typed address of the faction or of one of the three finds not
   }
   assert.equal(local.factionPortraitUrl('HBR'), 'img/noimg.jpg');
   assert.deepEqual([went, b.written], [[], []]);
-  // The two pages send an id they do not know to the Factions page
-  const script = (file: string) => read(file).replace(/\s+/g, ' ');
-  assert.ok(script('faction.html').includes("if (!KTLocal.factions().some(function (f) { return f.factionid === GetQS('fa'); })) { location.replace('compendium.html'); }"));
-  assert.ok(script('killteam.html').includes("if (!KTLocal.preload.killteam(GetQS('fa'), GetQS('kt'))) { location.replace('compendium.html'); }"));
 });

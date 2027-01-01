@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hitTarget, invulnerableSave, kt18Attack, kt18Attacker, pOutOfAction, pOutOfActionFor, saveTarget, weaponStrength, woundTarget } from '../src/rulesets/kt18/combat.ts';
+import { readFileSync } from 'node:fs';
+import { hitTarget, invStep, invulnerableSave, kt18Attack, kt18Attacker, pOutOfAction, pOutOfActionFor, saveBonus, saveTarget, weaponStrength, woundTarget } from '../src/rulesets/kt18/combat.ts';
 import { isCommander, kt18, kt18BrokenCheck, kt18ResolveInjury } from '../src/rulesets/kt18/index.ts';
 import { SAMPLE_KT18 } from '../src/data/samples.ts';
 import { newMatch } from '../src/core/match.ts';
@@ -27,6 +28,28 @@ test('hit modifiers and saves', () => {
   assert.equal(hitTarget(3, { overwatch: true }), 6);
   assert.equal(saveTarget(3, -1), 4);
   assert.equal(saveTarget(3, -3, 5), 5);
+});
+
+test('a shield that adds 1 to normal saves does nothing for the invulnerable save, and no roll is better than 2+', () => {
+  assert.deepEqual([saveTarget(3, 0, 4, 1), saveTarget(3, -1, 4, 1), saveTarget(3, -2, 4, 1), saveTarget(3, -4, 4, 1)], [2, 3, 4, 4]);
+  assert.deepEqual([saveTarget(2, 0, undefined, 1), saveTarget(2, -1, undefined, 1)], [2, 2]);
+  const hit = { attacks: '2', skill: 3, S: 4, AP: 0, D: '1', T: 4, Sv: 3, inv: 4 };
+  assert.deepEqual([kt18Attack(hit).saveOn, kt18Attack({ ...hit, saveBonus: 1 }).saveOn], [3, 2]);
+  assert.equal(saveBonus(['Tough.', 'Add 1 to saving throws made for this model (excluding invulnerable saves). In addition, it has a 4+ invulnerable save.']), 1);
+  // Only against some attacks, or only for a phase: not counted
+  assert.equal(saveBonus(['Add 1 to saving throws for this model if the attack has a Damage characteristic of 1.', "Add 1 to this model's saving throws for that phase."]), 0);
+});
+
+test('the Inv field of the calculator never stands at 1', () => {
+  assert.deepEqual([invStep(2, 1), invStep(0, 1), invStep(3, 2), invStep(2, 3), invStep(6, 5)], [0, 2, 2, 3, 5]);
+  // Kt18Calc keeps state, so its lines are read
+  const source = readFileSync(new URL('../src/ui/components/Calculator.tsx', import.meta.url), 'utf8');
+  assert.match(source, /setInv\(invStep\(inv, v\)\)/);
+  assert.match(source, /setSvPlus\(saveBonus\(texts\)\)/);
+  assert.match(source, /kt18Attack\(\{[^}]*saveBonus: svPlus/);
+  // Sv set by hand: the bonus of the chosen target no longer counts, and its line is gone
+  assert.match(source, /label="Sv"[^\n]+onChange=\{\(v\) => \{ setSv\(v\); setSvPlus\(0\); \}\}/);
+  assert.match(source, /\{svPlus > 0 && <p [^\n]+Its shield adds \{svPlus\} to its normal saves, not to the invulnerable save\. The odds count it\.<\/p>\}/);
 });
 
 test('what a chosen weapon rolls with', () => {
