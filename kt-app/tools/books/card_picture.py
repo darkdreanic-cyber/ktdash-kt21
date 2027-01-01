@@ -80,7 +80,10 @@ def spread(seen: np.ndarray, axis: int) -> tuple[int, int]:
 
 
 def load(r: dict) -> tuple[Image.Image, np.ndarray, int]:
-    """The cut-out with its clearness, which points are model and base, and the specks left out."""
+    """The cut-out with its clearness, which points are model and base, and the specks left out.
+
+    No measure here sees paint that was cut away with a white page: white armour, badges, scrolls and hems at the edge.
+    Lay every cut-out from a white ground beside its source at three times the size, all the way round."""
     for name in ("source", "mask") if "mask" in r else ("source",):
         path = PICTURES / r[name]
         if not path.is_file():
@@ -273,15 +276,16 @@ def letters(kind: str) -> ImageFont.FreeTypeFont:
 
 
 def pages_of(path: Path, also: Path | None, each: int = 3) -> list[list[Pair]]:
-    """`also`: cards that take a picture the site has. Rows with one number are choices for one card: `label` names each. `note` says what today's picture shows."""
+    """`also`: cards that take a picture the site has. Rows with one number are choices for one card: `label` names each. `note` says what today's picture or the choices show; `other` has both lines for the pair with another picture of today."""
     todo = []
     for r in rows(path):
         if r.get("seen"):
             continue
         for i, was in enumerate(dict.fromkeys(x["was"] for x in r["shows"])):  # cards that show another picture today stand beside the new one too
             years = sorted({"20" + x["edition"][2:] for x in r["shows"] if x["was"] == was})
-            where = f"{r['edition']}, {r['team']}" if i == 0 else f"The same operative in Kill Team {' and '.join(years)}"
-            todo.append(Pair(r["number"], f"{r['number']}{'bcdefg'[i - 1] if i else ''}   {r['operative']}", where, "" if i else r.get("note", ""), r.get("label", "New"), was, lambda r=r: make(r)[0]))
+            other = r.get("other", {})
+            where = f"{r['edition']}, {r['team']}" if i == 0 else other.get("where", f"The same operative in Kill Team {' and '.join(years)}")
+            todo.append(Pair(r["number"], f"{r['number']}{'bcdefg'[i - 1] if i else ''}   {r['operative']}", where, (other if i else r).get("note", ""), r.get("label", "New"), was, lambda r=r: make(r)[0]))
     todo += [Pair(r["number"], f"{r['number']}   {r['operative']}", f"{r['edition']}, {r['team']}", r.get("note", ""), r.get("label", "New"), r["was"], lambda r=r: Image.open(SITE / r["now"])) for r in (rows(also) if also else [])]
     pages = [[]]
     for _, group in itertools.groupby(sorted(todo, key=lambda t: t.number), key=lambda t: t.number):  # the pairs of one number stand on one image

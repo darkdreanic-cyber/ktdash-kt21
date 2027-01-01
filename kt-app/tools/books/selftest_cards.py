@@ -151,6 +151,12 @@ try:
     under = [box[1] for box, _ in places]
     check("every word stands over its picture", all(any(y + 40 <= u for u in under) for y, _ in ((at[1], w) for at, w in c.words_of(pages[1]))))
     check("no word runs out of the image", all(at[0] + c.wide_of(w) <= 1290 for at, w in c.words_of(pages[1])))
+    other = ROOT / "site" / "other.jpg"
+    Image.new("RGB", (460, 508), (40, 40, 200)).save(other)
+    two = [*shows, {"edition": "kt21", "id": "T/Y", "was": "other.jpg", "wasSha256": None}]
+    c.write(ROOT / "t.json", [{**good, "number": 8, "shows": two, "other": {"where": "Kill Team 2021, Another Team", "note": "Now: a third model"}}])
+    said_words = [w for _, w in c.words_of(c.pages_of(ROOT / "t.json", None)[0])]
+    check("a card that shows another picture today has its team and its own note", "Kill Team 2021, Another Team" in said_words and said_words.count("Now: a third model") == 1, said_words)
 except (AttributeError, KeyError) as why:
     check("the sheets with choices and notes", False, why)
 (ROOT / "none.json").write_text("[]")
