@@ -398,7 +398,7 @@ async function plainTools(folder, at) {
       const release = async () => { if (gone) return; gone = true; await taken.close(); };
       try {
         const stopped = stopPort(place, taken.port);
-        if (seconds) comes('the process to be gone', () => child.exitCode !== null || child.signalCode !== null).then(() => sleep(seconds * 1000)).then(release);
+        if (seconds) void comes('the process to be gone', () => child.exitCode !== null || child.signalCode !== null).then(() => sleep(seconds * 1000)).then(release);
         const [d] = await stopped;
         assert.deepEqual([d.note, gone], seconds ? [undefined, true] : [`port ${taken.port} is taken by another process by now`, false]);
       } finally { child.kill(); await release(); }

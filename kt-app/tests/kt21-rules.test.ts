@@ -2,7 +2,6 @@
 // page is retired. The old text is read by the import script, but taken apart here, not by the script's own mapping.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { oldRulesJs, readFlows, readSections, type OldItem, type OldSection } from '../scripts/import/kt21-rules.ts';
 import { parseMarkup, plainText } from '../src/core/markup.ts';
 import { ruleLines, sectionLines } from '../src/rulesets/book.ts';

@@ -9,7 +9,7 @@ import { readKt24Models, withRightKt24Models } from '../scripts/import/kt24-mode
 import { migrateRoster } from '../src/core/migrations.ts';
 import { kt24 } from '../src/rulesets/kt24/index.ts';
 import { kt24ShotSpecs } from '../src/rulesets/kt24/weapons.ts';
-import type { DataPack, EquipmentItem, Kt24Operative, Kt24Team, Kt24WeaponProfile, Roster, Weapon } from '../src/core/types.ts';
+import type { DataPack, EquipmentItem, Kt24Team, Kt24WeaponProfile, Roster, Weapon } from '../src/core/types.ts';
 
 const { weaponLines } = await load<{ weaponLines: (e: 'kt24', u: object) => { label: string; group: string; profile: Kt24WeaponProfile }[] }>('ui/components/UnitPicker.tsx');
 const pack = JSON.parse(readFileSync(new URL('../../data/kt24-ktdash.json', import.meta.url), 'utf8')) as DataPack;

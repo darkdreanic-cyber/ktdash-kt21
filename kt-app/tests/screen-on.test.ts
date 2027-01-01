@@ -42,7 +42,7 @@ function open({ stored = '', refuse = 0, api = true, standalone = undefined as b
   vm.createContext(page);
   vm.runInContext(SCRIPT, page);
   const screen = page.KTScreenOn as Api;
-  const settle = () => new Promise((r) => setImmediate(r));
+  const settle = () => new Promise((r) => { setImmediate(r); });
   const fire = async (type: string, e: object = {}) => { for (const f of heard[type] ?? []) f({ type, target: { closest: () => null }, ...e }); await settle(); };
   const said: string[] = [];
   const press = async (timeStamp: number, detail = 1) => { screen.press({ timeStamp, detail }, (w) => said.push(w)); await settle(); };
@@ -274,7 +274,7 @@ function oldPage({ stored = '', refuse = 0 } = {}) {
   page.window = page;
   vm.createContext(page);
   vm.runInContext(SCRIPT, page);
-  const settle = () => new Promise((r) => setImmediate(r));
+  const settle = () => new Promise((r) => { setImmediate(r); });
   let at = 0;
   const tap = async (target: object) => { at += 1000; for (const t of ['touchend', 'click']) for (const f of heard[t] ?? []) f({ type: t, target, timeStamp: at, detail: 1 }); await settle(); };
   const fire = async (type: string, e: object) => { for (const f of heard[type] ?? []) f({ type, ...e }); await settle(); };

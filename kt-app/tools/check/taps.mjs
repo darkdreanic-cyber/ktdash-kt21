@@ -63,7 +63,7 @@ function scrollRows(o, getBox, share, find) {
   // Every box around a row, and the page: where each stands sideways, before anything is moved
   const around = new Set([document.scrollingElement, document.documentElement, document.body]);
   for (const row of found.rows) for (let p = row; p && !around.has(p); p = p.assignedSlot ?? p.parentElement ?? p.getRootNode().host) around.add(p);
-  const lefts = [...around].filter((s) => s).map((s) => [s, s.scrollLeft]);
+  const lefts = [...around].filter(Boolean).map((s) => [s, s.scrollLeft]);
   for (const row of found.rows) {
     let p = row;
     for (; p && p !== document.documentElement; p = p.assignedSlot ?? p.parentElement ?? p.getRootNode().host) {

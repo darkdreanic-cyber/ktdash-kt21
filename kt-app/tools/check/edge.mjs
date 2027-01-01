@@ -593,7 +593,7 @@ export class Page {
    */
   async quiet({ ms = 400, timeout = 20_000, status = true } = {}) {
     const start = performance.now();
-    for (let why = ''; ;) {
+    for (let why; ;) {
       const asked = performance.now();
       const now = await this.read(`({ ready: document.readyState === 'complete' && document.fonts.status === 'loaded', still: performance.now() - changed, at: location.href,
         loading: (document.body?.innerText.match(/^\\s*Loading( [\\w ]+)?(\\.\\.\\.|…)\\s*$/m) ?? [''])[0].trim() })`).catch((e) => {

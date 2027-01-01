@@ -244,7 +244,7 @@ test('kt21 page words: the faction screens of Kill Team 2018 and 2024 are drawn,
     given.document = { title: '' };
     try {
       for (const effect of effects) effect();
-      await new Promise((done) => setTimeout(done, 0));
+      await new Promise((done) => { setTimeout(done, 0); });
     } finally { globalThis.fetch = fetched; given.document = page; }
     return asked.filter((a) => a.endsWith('kt21-sources.js'));
   };

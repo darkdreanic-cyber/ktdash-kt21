@@ -5,7 +5,6 @@
 // This file is the part all editions share: which fields count, the sum, what is settled, the lists. cards24.mjs and cards18.mjs read and compare.
 // Importing it starts nothing and reads only the tables of who made the files (sources24.json, sources18.json).
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';

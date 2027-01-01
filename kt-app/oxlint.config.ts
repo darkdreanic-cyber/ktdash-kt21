@@ -97,10 +97,11 @@ export default defineConfig({
       },
     },
     {
-      // Names and addresses are sorted there, and without types the rule cannot tell
+      // Names and addresses are sorted there and lists are spread, and without types the rules cannot tell
       files: ['**/*.mjs'],
       rules: {
         'typescript/require-array-sort-compare': 'off',
+        'typescript/no-misused-spread': 'off',
       },
     },
     {
@@ -131,6 +132,32 @@ export default defineConfig({
       },
     },
     {
+      // Names and ids of saved records, or rows that begin with one, whose type is not known there
+      files: ['src/data/oldRosters.ts', 'tests/kt21-old-rosters.test.ts', 'tests/painting-words.test.ts'],
+      rules: {
+        'typescript/require-array-sort-compare': 'off',
+      },
+    },
+    {
+      // The guide's own listeners have to find the parts as they were drawn last
+      files: ['src/ui/components/CarryOn.tsx'],
+      rules: {
+        'react/refs': 'off',
+      },
+    },
+    {
+      // The guide read last is looked up again when the address changes or a box closes, which it cannot name itself
+      files: ['src/ui/screens/Painting.tsx'],
+      rules: {
+        'react/use-memo': 'off',
+      },
+    },
+    {
+      // It runs in an old Kill Team 2021 page, which has these
+      files: ['tools/check/kt21-rosters.js'],
+      globals: { KT21DATA: 'readonly', KTFill: 'readonly', KTLocal: 'readonly' },
+    },
+    {
       // The records copied there have a handful of fields
       files: ['src/rulesets/kt21/shown.ts'],
       rules: {
@@ -138,8 +165,8 @@ export default defineConfig({
       },
     },
     {
-      // These tests look for lines of source with their indent
-      files: ['tests/kt18-cards.test.ts', 'tests/kt21-extra-rules.test.ts'],
+      // They look for lines of source with their indent
+      files: ['tests/kt18-cards.test.ts', 'tests/kt21-extra-rules.test.ts', 'tests/kt21-page-words.test.ts', 'tests/menus-lists-tabs.test.ts', 'tools/check/selftest.mjs'],
       rules: {
         'no-regex-spaces': 'off',
       },
