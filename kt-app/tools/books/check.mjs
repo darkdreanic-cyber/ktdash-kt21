@@ -40,6 +40,8 @@ export const FIELDS = {
       'id', 'edition', 'schemaVersion', 'title', 'source.kind', 'source.label', 'source.url', 'source.importedAt', 'source.files[]', 'factions[].id', 'factions[].name', 'factions[].description', 'factions[].portrait',
       'teams[].id', 'teams[].edition', 'teams[].factionId', 'teams[].description', 'teams[].portrait', 'teams[].operatives[].id', 'teams[].operatives[].portrait', 'teams[].operatives[].weapons[].id', 'teams[].operatives[].abilities[].id',
       'teams[].operatives[].options[].id', 'teams[].ploys[].id', 'teams[].equipment[].id', 'teams[].equipment[].category', 'teams[].equipment[].weapon.id', 'teams[].rules[].id', 'universalEquipment[].id', 'universalEquipment[].category', 'universalEquipment[].weapon.id',
+      // The ids a choice had in an older pack, so that a saved roster finds it again: no book prints them
+      'teams[].operatives[].options[].was[]',
     ],
   },
 };
