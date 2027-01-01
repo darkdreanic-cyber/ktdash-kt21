@@ -28,14 +28,15 @@ const SITE = {
   'high.html': page('', '<div style="height:33000px">High</div>'),
   'asks.html': page('', `<img src="http://127.0.0.2:PORT/img"><iframe src="http://127.0.0.2:PORT/frame"></iframe><script>const at = 'http://127.0.0.2:PORT/'; fetch(at + 'fetch').catch(() => {}); fetch('http://outside.invalid/name').catch(() => {}); navigator.sendBeacon(at + 'beacon', 'x'); new WebSocket('ws://127.0.0.2:PORT/socket').onerror = () => {}; new Worker('asks.js'); navigator.serviceWorker.register('asks-sw.js');</script>`),
   // Sound and film: Windows would fetch them with a player of its own, which knows no proxy
-  'media.html': page('', `<img src="https://127.0.0.2:PORT/secure"><audio src="http://127.0.0.2:PORT/audio" preload="auto"></audio><video src="http://127.0.0.2:PORT/video" autoplay muted></video><video autoplay muted><source src="http://127.0.0.2:PORT/source" type="video/mp4"></video><iframe src="drawn.svg"></iframe><script>new Audio('http://127.0.0.2:PORT/new-audio').load();</script>`),
-  'drawn.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="99" height="99"><foreignObject width="99" height="99"><audio xmlns="http://www.w3.org/1999/xhtml" src="http://127.0.0.2:PORT/drawn" preload="auto"></audio></foreignObject></svg>',
+  'media.html': page('', `<img src="https://127.0.0.2:PORT/secure"><audio src="http://127.0.0.2:PORT/audio" preload="auto"></audio><video src="http://127.0.0.2:PORT/video" autoplay muted></video><video autoplay muted><source src="http://127.0.0.2:PORT/source" type="video/mp4"></video><iframe src="drawn.svg"></iframe><script>new Audio('http://127.0.0.2:PORT/new-audio'); setTimeout(() => { const v = document.createElement('video'); v.setAttribute('src', 'http://127.0.0.2:PORT/late'); document.body.append(v); }, 200);</script>`),
+  'drawn.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="99" height="99"><foreignObject width="99" height="99"><audio xmlns="http://www.w3.org/1999/xhtml" src="http://127.0.0.2:PORT/drawn" preload="auto"></audio></foreignObject><script>new Audio("http://127.0.0.2:PORT/drawn-new")</script></svg>',
+  'film.html': page('', '<p>Film</p><iframe src="FILM"></iframe>'),
   'asks-one.html': page('', '<p>One</p><img width="20" height="20" alt="One" src="http://127.0.0.2:PORT/one">'),
   'leads.html': page('', `<p>Seven</p><script>if (!('vibrate' in navigator)) location.replace('same.html');</script>`),
   'asks.js': "fetch('http://127.0.0.2:PORT/worker').catch(() => {});",
   'asks-sw.js': "addEventListener('install', (e) => e.waitUntil(fetch('http://127.0.0.2:PORT/offline-worker').catch(() => {})));",
 };
-const MEDIA = ['audio', 'video', 'source', 'drawn', 'new-audio'];
+const MEDIA = ['audio', 'video', 'source', 'drawn', 'drawn-new', 'new-audio', 'late'];
 const PARTS = ['img', 'frame', 'fetch', 'beacon', 'socket', 'worker', 'offline-worker'];
 
 await cli(import.meta, async (args) => {
@@ -47,9 +48,13 @@ await cli(import.meta, async (args) => {
   const arrived = [];
   const other = createServer((q, r) => { arrived.push(q.url); r.end('x'); }).on('upgrade', (q, s) => { arrived.push(q.url); s.end(); });
   await new Promise((done) => { other.listen(0, '127.0.0.2', done); });
+  // A film of our own whose server sends everybody on to the other host who asks for it a second time: that is the player of Windows, the engine asked first
+  let asked = 0;
+  const film = createServer((q, r) => { if (asked++) r.writeHead(302, { location: `http://127.0.0.2:${other.address().port}/sent-on` }).end(); else r.writeHead(200, { 'content-type': 'video/mp4' }).end(Buffer.alloc(4000)); });
+  await new Promise((done) => { film.listen(0, '127.0.0.1', done); });
   const root = `${folder}/webkit-site`;
   rmSync(root, { recursive: true, force: true });
-  for (const [f, text] of Object.entries(SITE)) { mkdirSync(dirname(`${root}/${f}`), { recursive: true }); writeFileSync(`${root}/${f}`, text.replaceAll('PORT', String(other.address().port))); }
+  for (const [f, text] of Object.entries(SITE)) { mkdirSync(dirname(`${root}/${f}`), { recursive: true }); writeFileSync(`${root}/${f}`, text.replaceAll('PORT', String(other.address().port)).replace('FILM', `http://127.0.0.1:${film.address().port}/film.mp4`)); }
   writeFileSync(`${root}/noimg.jpg`, Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')); // a picture of one point; browsers go by what is in it, not by its name
 
   await check('an engine that is not there is an error that says nothing is fetched', () => { assert.throws(() => findWebkit(`${folder}/no-such-engine`), /is not on this PC.*Nothing is fetched/); });
@@ -95,14 +100,14 @@ await cli(import.meta, async (args) => {
   await check('a late picture that did not come, and noimg.jpg in the place of one: both named', () => assert.deepEqual(report.differences.find((d) => d.name === 'picture.html' && d.kind === 'picture missing')?.onlyWebkit, ['no-such.png', 'noimg.jpg']));
 
   const again = (at) => compareSafari({ side: root, at, sizes: ['390x844'], out: 'webkit-selftest-2', port }).catch((e) => ({ differences: [], errors: [{ error: e.message }], compared: 0, outside: [], pages: [] }));
-  const asked = await again(['asks-one.html', 'leads.html']);
+  const asking = await again(['asks-one.html', 'leads.html']);
   await check('a page that asks another host: the comparison names it for WebKit too, and its verdict is 2', () => {
-    assert.deepEqual([asked.compared, asked.errors], [2, []]);
-    assert.ok(asked.outside.some((o) => /^webkit: .*\/one$/.test(o)), `named: ${asked.outside}`);
-    assert.equal(safariExit(asked), 2);
+    assert.deepEqual([asking.compared, asking.errors], [2, []]);
+    assert.ok(asking.outside.some((o) => /^webkit: .*\/one$/.test(o)), `named: ${asking.outside}`);
+    assert.equal(safariExit(asking), 2);
   });
   await check('a page that leads elsewhere in one engine only: another address is named', () => {
-    const { edge, webkit } = asked.differences.find((d) => d.name === 'leads.html' && d.kind === 'another address') ?? {};
+    const { edge, webkit } = asking.differences.find((d) => d.name === 'leads.html' && d.kind === 'another address') ?? {};
     assert.deepEqual([edge, webkit], ['leads.html', 'same.html']);
   });
   const gone = await again(['no-such-page.html', 'same.html']);
@@ -160,12 +165,24 @@ await cli(import.meta, async (args) => {
       assert.ok(browser.outside.some((o) => o.by === 'the wall' && o.url.startsWith('https://127.0.0.2')), `the wall does not name the https picture: ${named}`);
       for (const part of MEDIA) assert.ok(named.some((u) => u.endsWith(`/${part}`)), `${part} is not named: ${named}`);
     });
+    await check('the first lock: a film opened as a frame, which only the policy holds, does not reach the other host its server sends on to', async () => {
+      await p.open(`${site.address}film.html`);
+      await sleep(2500);
+      assert.ok(asked, 'the engine did not ask for the film, so this proves nothing');
+      assert.deepEqual(arrived, []);
+    });
+    await check('the second lock: no page gets a real player, by a tag or by new Audio(), a drawing neither', async () => {
+      for (const at of ['same.html', 'drawn.svg']) {
+        await p.open(`${site.address}${at}`);
+        assert.deepEqual(await p.evaluate("[...['audio', 'video'].map((n) => document.createElementNS('http://www.w3.org/1999/xhtml', n)), new Audio()].map((e) => typeof e.load)"), ['undefined', 'undefined', 'undefined'], at);
+      }
+    });
     await check('closing leaves no process and no record', async () => {
       const pids = (await browser.close()).processes;
       assert.ok(pids.length >= 2);
       assert.ok(!recorded(folder).some((e) => e.pid === browser.root.pid));
     });
-  } finally { await browser?.close().catch((e) => failed.push({ name: 'the end of the browser', error: e.message })); await site.close(); other.close(); other.closeAllConnections(); }
+  } finally { await browser?.close().catch((e) => failed.push({ name: 'the end of the browser', error: e.message })); await site.close(); for (const s of [other, film]) { s.close(); s.closeAllConnections(); } }
 
   const elsewhere = `${folder}/temp-elsewhere`;
   rmSync(elsewhere, { recursive: true, force: true }); mkdirSync(elsewhere);

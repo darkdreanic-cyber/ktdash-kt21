@@ -33,7 +33,8 @@ export function findWebkit(folder = process.env.KTDASH_WEBKIT || ENGINE) {
  * The way out. WebKit is told that every address but 127.0.0.1 lies behind a proxy, and the proxy is this: it writes down what was
  * asked for, refuses it and passes nothing on. So pages, frames, workers and the offline worker are held. Sound and film are not:
  * on Windows a player of Windows fetches them, and it does not know the proxy. They are refused before that, our own too, by two
- * locks, and neither is enough alone: NO_PLAYER misses `new Audio()`, NO_MEDIA a sound in an SVG drawing shown as a frame.
+ * locks. The policy (NO_MEDIA) holds every document, a film opened as a page or a frame too. And no page gets a real player: with
+ * NO_PLAYER a tag is a plain element, and NO_MEDIA puts a plain one in the place of `new Audio()`, which that setting leaves alone.
  */
 async function wall(outside) {
   const sockets = new Set();
@@ -48,22 +49,28 @@ async function wall(outside) {
 
 const NO_PLAYER = '--webkit-settings={"MediaEnabled":false}';
 const ASKS = 'ktdash-media-asks ';
-/* Runs in each document before its own scripts: forbids sound and film, and tells (through the console) which tags name an address. With NO_PLAYER the tags are plain elements, so the browser itself says nothing of them */
+/* Runs in each document before anything of it is read. The tags are plain elements (NO_PLAYER), so the browser says nothing of them: this tells their addresses, through the console */
 const NO_MEDIA = `(() => {
   const tell = console.debug.bind(console);
-  const rule = document.createElementNS('http://www.w3.org/1999/xhtml', 'meta'); rule.httpEquiv = 'Content-Security-Policy'; rule.content = "media-src 'none'";
-  let put = false; const told = new WeakMap();
-  const look = () => {
-    if (!put && document.head) { put = true; document.head.prepend(rule); rule.remove(); }
+  const make = (name) => document.createElementNS('http://www.w3.org/1999/xhtml', name);
+  const say = (src) => { try { tell('${ASKS}' + new URL(src, document.baseURI).href); } catch { /* no address */ } };
+  globalThis.Audio = function Audio(src) { const e = make('audio'); if (src !== undefined) { e.setAttribute('src', src); say(src); } return e; };
+  // A policy counts only from the head of a page, and a drawing, an XML file or a film has none. So the document gets a page with a head for a moment; the policy stays when that is gone
+  const rule = make('meta'), head = make('head'), page = make('html'), was = document.documentElement;
+  rule.httpEquiv = 'Content-Security-Policy'; rule.content = "media-src 'none'"; page.append(head);
+  if (was) was.replaceWith(page); else document.append(page);
+  head.append(rule);
+  if (was) page.replaceWith(was); else page.remove();
+  const told = new WeakMap();
+  new MutationObserver(() => {
     for (const e of document.querySelectorAll('audio[src], video[src], audio source[src], video source[src]')) {
       const src = e.getAttribute('src'); if (told.get(e) === src) continue;
-      told.set(e, src); try { tell('${ASKS}' + new URL(src, document.baseURI).href); } catch { /* no address */ }
+      told.set(e, src); say(src);
     }
-  };
-  look(); new MutationObserver(look).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 })()`;
-/** The address of a sound or film that a line of the console speaks of: one of NO_MEDIA's own, or WebKit's refusal of `new Audio()` */
-const mediaIn = (text) => (text.startsWith(ASKS) ? text.slice(ASKS.length) : /^Refused to load (\S+) .*media-src/.exec(text)?.[1]);
+/** The address that a line of NO_MEDIA in the console tells */
+const mediaIn = (text) => (text.startsWith(ASKS) ? text.slice(ASKS.length) : undefined);
 
 /** Starts the browser: one at a time on the whole PC, and only when edge.mjs would start one too. */
 export async function startWebkit({ scratch: label, limits = {}, measure } = {}) {
