@@ -277,6 +277,9 @@ test('old rosters: one damaged roster is left out and named, the others come, an
   for (const o of y.operatives) { o.xp = String(o.xp); o.rested = ` ${o.rested}`; o.hidden = String(o.hidden); o.seq = String(o.seq); if (!o.notes) delete o.notes; if (!o.specialism) o.specialism = null; }
   for (const r of y.rosters) { r.reqpts = String(r.reqpts); r.seq = String(r.seq); if (!r.keyword) delete r.keyword; }
   assert.deepEqual(readOf(y), readOf(s()));
+  // An id saved as a number is an id
+  const n = { rosters: [{ rosterid: 5, rostername: 'N', factionid: 'IMP', killteamid: 'KAS' }], operatives: [{ rosterid: 5, rosteropid: 6, factionid: 'IMP', killteamid: 'KAS', fireteamid: 'KAS', opid: 'SGT' }] };
+  assert.deepEqual(readOf(n).rosters.map(({ roster: r }) => [r.id, r.operatives.map((o) => o.uid)]), [['kt21-5', ['kt21-6']]]);
   // One id twice: both rosters come, each with an id of its own that no other roster has
   const z = s();
   z.rosters.sort((a, b) => Number(a.seq) - Number(b.seq));
@@ -354,7 +357,16 @@ test('fingerprint: it stands in receipts on devices, so its rule never changes',
   assert.ok(more.operatives.some((o) => o.xp === 0 || o.rested === 0 || o.notes === ''));
   assert.equal(fingerprint(more), fingerprint(r), 'a field that is there and empty is one that is missing');
   assert.notEqual(fingerprint({ ...r, campaign: { ...r.campaign, settledGames: ['match_1'] } }), fingerprint(r), 'what only the app writes counts as a change too');
-  assert.notEqual(fingerprint({ ...r, fieldOfTomorrow: 1 } as Roster), fingerprint(r));
+  // A field of tomorrow counts as it is: also one that holds only an id, a date or a uid, deeper down, and a list that is in another order
+  const [one, ...others] = r.operatives;
+  const roster = (x: object) => fingerprint({ ...r, ...x } as Roster), operative = (x: object) => roster({ operatives: [{ ...one, ...x }, ...others] });
+  for (const x of [{ later: 1 }, { later: { id: 'a' } }, { later: { uid: 'a' } }, { later: [{ createdAt: 'a' }] }, { later: { sitsOut: true } }, { later: ['b', 'a'] }]) {
+    assert.ok(roster(x) !== fingerprint(r) && operative(x) !== fingerprint(r), text(x));
+  }
+  assert.ok(roster({ later: ['b', 'a'] }) !== roster({ later: ['a', 'b'] }) && operative({ later: ['b', 'a'] }) !== operative({ later: ['a', 'b'] }));
+  // What is left out is left out in its own place alone
+  for (const x of [{ id: 'z' }, { schemaVersion: 9 }, { createdAt: 'z' }, { updatedAt: 'z' }]) assert.equal(roster(x), fingerprint(r), text(x));
+  for (const x of [{ uid: 'z' }, { sitsOut: true }]) assert.equal(operative(x), fingerprint(r), text(x));
 });
 
 test('crossing: a roster changed on one side, on the other, and on both, three times in a row', async () => {
@@ -492,6 +504,19 @@ test('crossing: what changed on the old side while a roster was deleted here wai
   d.open('2');
   d.have.set(id, first);
   assert.deepEqual([d.open('1'), d.notes()], ['nothing', [[id, '1']]]);
+  // The first one is again as the tool wrote it while a further one stands: the further one alone goes on
+  const f = device();
+  f.open('1');
+  const again = f.have.get(id)!;
+  f.edit(id, 'mine');
+  f.open('2');
+  f.have.set(id, again);
+  assert.deepEqual([f.open('3'), f.notes()], ['update-beside', [[id, '1'], [two, '3']]]);
+  // The same change on both sides makes them one again: the next old change is written over it, and adds none
+  const g = device();
+  g.open('1');
+  g.edit(id, '2');
+  assert.deepEqual([g.open('2'), g.open('3'), g.notes()], ['nothing', 'update', [[id, '3']]]);
   // The same roster from a backup file is here when the old one is first seen: an equal one says nothing, another one is named, once
   for (const [notes, step] of [['1', 'nothing'], ['other', 'differs']] as const) {
     const e = device();

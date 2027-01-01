@@ -275,14 +275,19 @@ export function toOldFile(rosters: Roster[], pack: DataPack, now: string): OldFi
 
 // ---------- was it changed since the copy? ----------
 
-/** Not part of the fingerprint: ids, dates and the version, and who plays tonight. Everything else is, also a field that comes later. */
-const NOT_LOOKED_AT = ['id', 'uid', 'schemaVersion', 'createdAt', 'updatedAt', 'sitsOut'];
+/** Not part of the fingerprint, each in its own place alone: ids, dates and the version, and who plays tonight. Everything else is, also a field that comes later. */
+const NOT_OF_ROSTER = ['id', 'schemaVersion', 'createdAt', 'updatedAt'], NOT_OF_OPERATIVE = ['uid', 'sitsOut'];
+/** The old pages change the order of these two lists of an operative by themselves. */
+const IN_ANY_ORDER = ['weaponIds', 'equipmentIds'];
 
-/** A value without what is empty, its fields in one order. A list of texts is a set here: the old pages change the order of weapons and items by themselves. */
-function bare(x: unknown): unknown {
-  if (Array.isArray(x)) return x.length === 0 ? undefined : x.every((v) => typeof v === 'string') ? [...new Set(x)].sort() : x.map((v) => bare(v) ?? null);
+/** A value without what is empty and without the fields `not`, its fields in one order. The lists `sets` are sets. Both only on `x` itself, never deeper. */
+function bare(x: unknown, not: string[] = [], sets: string[] = []): unknown {
+  if (Array.isArray(x)) return x.length === 0 ? undefined : x.map((v) => bare(v) ?? null);
   if (!isRec(x)) return x || undefined;
-  const kept = Object.keys(x).sort().flatMap((k) => { const v = NOT_LOOKED_AT.includes(k) ? undefined : bare(x[k]); return v === undefined ? [] : [[k, v] as const]; });
+  const kept = Object.keys(x).sort().flatMap((k) => {
+    const v = not.includes(k) ? undefined : sets.includes(k) && Array.isArray(x[k]) ? bare([...new Set(x[k])].sort()) : bare(x[k]);
+    return v === undefined ? [] : [[k, v] as const];
+  });
   return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
@@ -292,7 +297,8 @@ function bare(x: unknown): unknown {
  * it. A new optional field changes nothing for a roster that lacks it. "1:" is the number of the rule.
  */
 export function fingerprint(r: Roster): string {
-  const s = JSON.stringify(bare(r));
+  const operatives = Array.isArray(r.operatives) ? r.operatives.map((o) => bare(o, NOT_OF_OPERATIVE, IN_ANY_ORDER)) : r.operatives;
+  const s = JSON.stringify(bare({ ...r, operatives }, NOT_OF_ROSTER));
   // cyrb53: 53 bits. Not against anybody, only to tell one version of a roster from the next
   let [a, b] = [0xdeadbeef, 0x41c6ce57];
   for (let i = 0; i < s.length; i++) {
@@ -311,7 +317,10 @@ export interface Seen {
   old: string;
   /** Fingerprint of the app's copy as the copy tool wrote it. Any other one today: the player changed it here. */
   copy: string;
-  /** The one further roster that stands beside the copy, since both were changed: its id, and its fingerprint as written. */
+  /**
+   * The one further roster that stands beside the copy, since both were changed: its id, and its fingerprint as written. Its id ends in "~2", which
+   * no id of the old pages can hold (`safeId` and `shortId` in js/local-api.js), so it is never another old roster's.
+   */
   beside?: { id: string; copy: string };
 }
 /** Kept by the app beside the rosters it copied: one record, written in the same step as they are. */
