@@ -115,7 +115,7 @@
    "operatives": {
     "bdd7-ead3-b45c-6db0": "BOOKS/characters/x-101.jpg",
     "6e18-ecd1-65da-b7d1": "MINIS/battleclade/technoarcheologist.jpg",
-    "7c1f-0c7e-884e-00e0": "BOOKS/adeptus-mechanicus/magos-dalathrust.jpg",
+    "7c1f-0c7e-884e-00e0": "CARDS/adeptus-mechanicus/magos-dalathrust.jpg",
     "935b-fc24-e4e9-c125": "BOOKS/adeptus-mechanicus/balphamus-valk.jpg",
     "8fe6-d415-13e1-9274": "MINIS/hunter-clade/skitarii-ranger-alpha.jpg",
     "013d-acd0-bf48-92f5": "MINIS/hunter-clade/skitarii-ranger-warrior.jpg",
@@ -149,9 +149,9 @@
     "8d63-9ed2-1596-d8e6": "BOOKS/astra-militarum/sergeant.jpg",
     "0e48-4b39-f955-7e20": "BOOKS/astra-militarum/special-weapons-guardsman.jpg",
     "d863-7299-321c-ccec": "BOOKS/astra-militarum/special-weapons-gunner.jpg",
-    "1896-6dfe-2a22-7878": "BOOKS/astra-militarum/tempestor.jpg",
-    "3092-d4ca-7c11-034a": "BOOKS/astra-militarum/scion-gunner.jpg",
-    "0f8c-8784-485a-5063": "BOOKS/astra-militarum/scion.jpg",
+    "1896-6dfe-2a22-7878": "CARDS/tempestus-scions/tempestor.jpg",
+    "3092-d4ca-7c11-034a": "CARDS/tempestus-scions/gunner.jpg",
+    "0f8c-8784-485a-5063": "CARDS/tempestus-scions/trooper.jpg",
     "7206-4819-ffd3-1f3f": "BOOKS/astra-militarum/lord-commissar.jpg",
     "5dc9-5992-cb96-1a85": "BOOKS/astra-militarum/platoon-commander.jpg",
     "234d-fd85-b46d-5257": "BOOKS/astra-militarum/company-commander.jpg",
@@ -656,10 +656,10 @@
   "AEL-EXO": {
    "portrait": "MINIS/kill-teams/exodite-dragon-masters.jpg",
    "operatives": {
-    "AEL-EXO-CB": "BOOKS/exodite-dragon-masters/clanblade.jpg",
-    "AEL-EXO-LS": "BOOKS/exodite-dragon-masters/leystalker.jpg",
-    "AEL-EXO-SS": "BOOKS/exodite-dragon-masters/stonesinger.jpg",
-    "AEL-EXO-DR": "BOOKS/exodite-dragon-masters/drakolithe.jpg"
+    "AEL-EXO-CB": "CARDS/exodite-dragon-masters/clanblade.jpg",
+    "AEL-EXO-LS": "CARDS/exodite-dragon-masters/leystalker.jpg",
+    "AEL-EXO-SS": "CARDS/exodite-dragon-masters/stonesinger.jpg",
+    "AEL-EXO-DR": "CARDS/exodite-dragon-masters/drakolithe.jpg"
    }
   },
   "AEL-HOTA": {
@@ -786,15 +786,15 @@
   "CHAOS-MW": {
    "portrait": "MINIS/kill-teams/murderwing.jpg",
    "operatives": {
-    "CHAOS-MW-CL": "BOOKS/murderwing/chaos-lord.jpg",
-    "CHAOS-MW-CHP": "BOOKS/murderwing/champion.jpg",
-    "CHAOS-MW-CC": "BOOKS/murderwing/curseclaw.jpg",
-    "CHAOS-MW-DEP": "BOOKS/murderwing/depredator.jpg",
-    "CHAOS-MW-HM": "BOOKS/murderwing/huntmaster.jpg",
-    "CHAOS-MW-RAP": "BOOKS/murderwing/raptor.jpg",
-    "CHAOS-MW-SHR": "BOOKS/murderwing/shrieker.jpg",
-    "CHAOS-MW-SS": "BOOKS/murderwing/skysear.jpg",
-    "CHAOS-MW-WT": "BOOKS/murderwing/warp-talon.jpg"
+    "CHAOS-MW-CL": "CARDS/murderwing/chaos-lord.jpg",
+    "CHAOS-MW-CHP": "CARDS/murderwing/champion.jpg",
+    "CHAOS-MW-CC": "CARDS/murderwing/curseclaw.jpg",
+    "CHAOS-MW-DEP": "CARDS/murderwing/depredator.jpg",
+    "CHAOS-MW-HM": "CARDS/murderwing/huntmaster.jpg",
+    "CHAOS-MW-RAP": "CARDS/murderwing/raptor.jpg",
+    "CHAOS-MW-SHR": "CARDS/murderwing/shrieker.jpg",
+    "CHAOS-MW-SS": "CARDS/murderwing/skysear.jpg",
+    "CHAOS-MW-WT": "CARDS/murderwing/warp-talon.jpg"
    }
   },
   "CHAOS-NC": {
@@ -883,14 +883,14 @@
   "IMP-CI": {
    "portrait": "MINIS/kill-teams/celestian-insidiants.jpg",
    "operatives": {
-    "IMP-CI-SUP": "BOOKS/celestian-insidiants/superior.jpg",
-    "IMP-CI-ABJ": "BOOKS/celestian-insidiants/abjuror.jpg",
-    "IMP-CI-CEN": "BOOKS/celestian-insidiants/censor.jpg",
-    "IMP-CI-CRE": "BOOKS/celestian-insidiants/cremator.jpg",
-    "IMP-CI-DEN": "BOOKS/celestian-insidiants/denuncia.jpg",
-    "IMP-CI-MOR": "BOOKS/celestian-insidiants/mortisanctus.jpg",
-    "IMP-CI-REL": "BOOKS/celestian-insidiants/reliquarius.jpg",
-    "IMP-CI-WAR": "BOOKS/celestian-insidiants/warrior.jpg"
+    "IMP-CI-SUP": "CARDS/celestian-insidiants/superior.jpg",
+    "IMP-CI-ABJ": "CARDS/celestian-insidiants/abjuror.jpg",
+    "IMP-CI-CEN": "CARDS/celestian-insidiants/censor.jpg",
+    "IMP-CI-CRE": "CARDS/celestian-insidiants/cremator.jpg",
+    "IMP-CI-DEN": "CARDS/celestian-insidiants/denuncia.jpg",
+    "IMP-CI-MOR": "CARDS/celestian-insidiants/mortisanctus.jpg",
+    "IMP-CI-REL": "CARDS/celestian-insidiants/reliquarius.jpg",
+    "IMP-CI-WAR": "CARDS/celestian-insidiants/warrior.jpg"
    }
   },
   "IMP-DKK": {
@@ -1001,9 +1001,9 @@
     "IMP-INQ-DKK24-VOX": "MINIS/death-korps/vox-operator.jpg",
     "IMP-INQ-DKK24-ZLT": "MINIS/death-korps/zealot.jpg",
     "IMP-INQ-TS24-TSVOX": "BOOKS/inquisitorial-agents/tempestus-scion-vox-operator.jpg",
-    "IMP-INQ-TS24-TSGUN": "MINIS/tempestus-aquilons/gunner-2.jpg",
+    "IMP-INQ-TS24-TSGUN": "CARDS/tempestus-scions/gunner.jpg",
     "IMP-INQ-TS24-TSMED": "BOOKS/inquisitorial-agents/tempestus-scion-medic.jpg",
-    "IMP-INQ-TS24-TSTRP": "MINIS/tempestus-aquilons/trooper-2.jpg",
+    "IMP-INQ-TS24-TSTRP": "CARDS/tempestus-scions/trooper.jpg",
     "IMP-INQ-AES24-CAST": "MINIS/exaction-squad/castigator.jpg",
     "IMP-INQ-AES24-CHI": "MINIS/exaction-squad/chirurgant.jpg",
     "IMP-INQ-AES24-GNR": "MINIS/exaction-squad/gunner.jpg",
@@ -1050,11 +1050,11 @@
   "IMP-LOTD": {
    "portrait": "MINIS/kill-teams/legion-of-the-damned.jpg",
    "operatives": {
-    "IMP-LOTD-SGT": "BOOKS/legion-of-the-damned/legionnaire-sergeant.jpg",
-    "IMP-LOTD-ANC": "BOOKS/legion-of-the-damned/legionnaire-ancient.jpg",
-    "IMP-LOTD-GNR": "BOOKS/legion-of-the-damned/legionnaire-gunner.jpg",
-    "IMP-LOTD-INC": "BOOKS/legion-of-the-damned/legionnaire-incinerator.jpg",
-    "IMP-LOTD-SPEC": "BOOKS/legion-of-the-damned/spectral-legionnaire.jpg"
+    "IMP-LOTD-SGT": "CARDS/legion-of-the-damned/legionnaire-sergeant.jpg",
+    "IMP-LOTD-ANC": "CARDS/legion-of-the-damned/legionnaire-ancient.jpg",
+    "IMP-LOTD-GNR": "CARDS/legion-of-the-damned/legionnaire-gunner.jpg",
+    "IMP-LOTD-INC": "CARDS/legion-of-the-damned/legionnaire-incinerator.jpg",
+    "IMP-LOTD-SPEC": "CARDS/legion-of-the-damned/spectral-legionnaire.jpg"
    }
   },
   "IMP-NOV": {
@@ -1152,17 +1152,17 @@
   "IMP-SPECT": {
    "portrait": "MINIS/kill-teams/spectre-squad.jpg",
    "operatives": {
-    "IMP-SPECT-SGT": "BOOKS/spectre-squad/veteran-sergeant.jpg",
-    "IMP-SPECT-MED": "BOOKS/spectre-squad/field-medicae.jpg",
-    "IMP-SPECT-GRN": "BOOKS/spectre-squad/grenadier.jpg",
-    "IMP-SPECT-GDE": "BOOKS/spectre-squad/guide.jpg",
-    "IMP-SPECT-GNR": "BOOKS/spectre-squad/gunner.jpg",
-    "IMP-SPECT-HGNR": "BOOKS/spectre-squad/heavy-gunner.jpg",
-    "IMP-SPECT-LDR": "BOOKS/spectre-squad/loader.jpg",
-    "IMP-SPECT-SS": "BOOKS/spectre-squad/sharpshooter.jpg",
-    "IMP-SPECT-STUB": "BOOKS/spectre-squad/stub-gunner.jpg",
-    "IMP-SPECT-TRP": "BOOKS/spectre-squad/trooper.jpg",
-    "IMP-SPECT-VOX": "BOOKS/spectre-squad/vox-operator.jpg",
+    "IMP-SPECT-SGT": "CARDS/spectre-squad/veteran-sergeant.jpg",
+    "IMP-SPECT-MED": "CARDS/spectre-squad/field-medicae.jpg",
+    "IMP-SPECT-GRN": "CARDS/spectre-squad/grenadier.jpg",
+    "IMP-SPECT-GDE": "CARDS/spectre-squad/guide.jpg",
+    "IMP-SPECT-GNR": "CARDS/spectre-squad/gunner.jpg",
+    "IMP-SPECT-HGNR": "CARDS/spectre-squad/heavy-gunner.jpg",
+    "IMP-SPECT-LDR": "CARDS/spectre-squad/loader.jpg",
+    "IMP-SPECT-SS": "CARDS/spectre-squad/sharpshooter.jpg",
+    "IMP-SPECT-STUB": "CARDS/spectre-squad/stub-gunner.jpg",
+    "IMP-SPECT-TRP": "CARDS/spectre-squad/trooper.jpg",
+    "IMP-SPECT-VOX": "CARDS/spectre-squad/vox-operator.jpg",
     "IMP-SPECT-BCN": "BOOKS/spectre-squad/vox-relay-beacon.jpg"
    }
   },
@@ -1186,7 +1186,7 @@
     "IMP-WS-FB": "MINIS/wolf-scouts/fangbearer.jpg",
     "IMP-WS-FE": "MINIS/wolf-scouts/frosteye.jpg",
     "IMP-WS-GNR": "MINIS/wolf-scouts/gunner.jpg",
-    "IMP-WS-HNT": "MINIS/wolf-scouts/hunter.jpg",
+    "IMP-WS-HNT": "CARDS/wolf-scouts/hunter.jpg",
     "IMP-WS-RP": "MINIS/wolf-scouts/rune-priest-skjald.jpg",
     "IMP-WS-TM": "MINIS/wolf-scouts/trapmaster.jpg",
     "IMP-WS-WLF": "MINIS/wolf-scouts/fenrisian-wolf.jpg"
@@ -1235,16 +1235,16 @@
   "ORK-NOB": {
    "portrait": "MINIS/kill-teams/nobz-mob.jpg",
    "operatives": {
-    "ORK-NOB-KILLA": "BOOKS/nobz-mob/killa-boss.jpg",
-    "ORK-NOB-BOSS": "BOOKS/nobz-mob/boss-nob.jpg",
-    "ORK-NOB-DAKKA": "BOOKS/nobz-mob/dakka-boss.jpg",
-    "ORK-NOB-HACKA": "BOOKS/nobz-mob/hacka-boss.jpg",
-    "ORK-NOB-KLAW": "BOOKS/nobz-mob/klaw-boss.jpg",
-    "ORK-NOB-KLOB": "BOOKS/nobz-mob/klobber-boss.jpg",
-    "ORK-NOB-SKOR": "BOOKS/nobz-mob/skorcha-boss.jpg",
+    "ORK-NOB-KILLA": "CARDS/nobz-mob/killa-boss.jpg",
+    "ORK-NOB-BOSS": "CARDS/nobz-mob/boss-nob.jpg",
+    "ORK-NOB-DAKKA": "CARDS/nobz-mob/dakka-boss.jpg",
+    "ORK-NOB-HACKA": "CARDS/nobz-mob/hacka-boss.jpg",
+    "ORK-NOB-KLAW": "CARDS/nobz-mob/klaw-boss.jpg",
+    "ORK-NOB-KLOB": "CARDS/nobz-mob/klobber-boss.jpg",
+    "ORK-NOB-SKOR": "CARDS/nobz-mob/skorcha-boss.jpg",
     "ORK-NOB-BGROT": "BOOKS/nobz-mob/bomb-grot.jpg",
-    "ORK-NOB-GGROT": "BOOKS/nobz-mob/gun-grot.jpg",
-    "ORK-NOB-KGROT": "BOOKS/nobz-mob/knife-grot.jpg"
+    "ORK-NOB-GGROT": "CARDS/nobz-mob/gun-grot.jpg",
+    "ORK-NOB-KGROT": "CARDS/nobz-mob/knife-grot.jpg"
    }
   },
   "ORK-WK": {
@@ -1437,7 +1437,7 @@
     "SPEC-NPO-TY-RVN": "MINIS/raveners/warrior.jpg",
     "SPEC-NPO-TY-TRM": "BOOKS/non-player-operatives/tyr-termagant-2.jpg",
     "SPEC-NPO-TY-VRL": "BOOKS/non-player-operatives/tyr-von-ryans-leaper.jpg",
-    "SPEC-NPO-WD517-RW": "MINIS/hierotek-circle/immortal-despotek.jpg",
+    "SPEC-NPO-WD517-RW": "CARDS/non-player-operatives/royal-warden.jpg",
     "SPEC-NPO-WD517-FO": "BOOKS/non-player-operatives/nec-flayed-one.jpg",
     "SPEC-NPO-WD517-HMD": "BOOKS/non-player-operatives/nec-hexmark-destroyer.jpg",
     "SPEC-NPO-WD517-LG": "BOOKS/non-player-operatives/nec-lychguard.jpg",

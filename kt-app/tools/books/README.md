@@ -267,7 +267,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 ## Pictures out of the PDFs: `pictures.py`
 
-Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`. The one exception is a picture that the owner has picked, cut or saved whole from a finished PNG with `site_picture.py` (below).
+Pulls every picture a PDF holds, at its own size, with its transparency, in sRGB, as PNG. The PDFs are only read, and nothing goes to the web. **No picture goes into a repository from here:** all of it stays in `G:/Claude Code Environment/books-pictures/`. The one exception is a picture that the owner has picked, made with `site_picture.py` or `card_picture.py` (both below).
 
 | Command | What it does |
 |:--|:--|
@@ -320,9 +320,32 @@ Cuts the frame (x, y, width, height in the pulled picture's own pixels) onto the
 | `also` | Only in a `whole` row: a picture of the site that a part of it comes from |
 | `note` | In the same rows: what was done to the photograph besides the new ground |
 
+### An operative's picture for its card: `card_picture.py`
+
+The standard since 31 December 2026: the whole model with a little of the top of its base, in the shape of the card's window (152 to 140), on the ground of the Kasrkin pictures. `site_picture.py` stays for kill teams and factions.
+
+| Command | What it does |
+|:--|:--|
+| `<py> card_picture.py --fill card-pictures.json --to "<scratch>"` | For new rows: places the model by its mark `foot` and writes `frame`, `size` and `sha256` where they are missing |
+| `<py> card_picture.py --sheets card-pictures.json --to "<scratch>"` | Old beside new, as the card draws them, for the owner's phone: only rows he has not seen |
+| `<py> card_picture.py --table card-pictures.json` | Checks each source, makes the missing files in `img/portraits/CARDS/`, and compares and measures every one. Refuses a row without `seen`, and never writes over a file. `--to "<folder>"` makes them elsewhere, seen or not: take an empty folder |
+| `<py> selftest_cards.py` | 68 checks with drawn models and planted faults. `KTDASH_SCRATCH` names the folder it may write in |
+
+A fault names its row and ends with exit code 1. Limits, in hundredths of the window: tip 2 to 6 from the top, sides 3 or more and within 2 of each other, soles at 93 to 97, model at least 90 high. A long weapon or a wide model sets the size by its sides, and its tip may then stand lower. At most 720 wide, never enlarged, under 130,000 bytes.
+
+| What | How it is known |
+|:--|:--|
+| Tip, sides, height of the model, lower rim of the base out of sight | Measured, by the clearness of the cut-out or of its `mask` |
+| The soles | **Not measured.** `foot` is a mark set by eye on the source: the lowest sole, or the lowest line where the rock or stand that carries the model meets the top of the base. Never the front edge of the base. Everything else rests on it, and a wrong mark can pass |
+| A source with no clear ground and no mask, or a model that touches the source's edge | Refused |
+| A tip or a pale part the cut-out itself lost | **Not measured.** White paint goes with a white page: lay each cut from a white ground beside its source, enlarged, all the way round |
+| The right model and weapon, a ragged edge, a scrap of a neighbour | **Not measured:** looked at beside the page |
+
+Beside the fields that `site-pictures.json` has too, a row of `card-pictures.json` holds: `operative`, `team` and `edition` as the sheets print them, `page` (the PDF's), `foot`, `size`, `seen` (the owner's words, with the date and the decision), and where needed `mask` and `maskSha256`, `label` and `note` (a line on the sheet) and `other` (a second pair on the sheet, where a card of another edition showed another picture).
+
 ## Magazines: `magazines.py`
 
-Finds the pages of the White Dwarf and Warhammer Visions issues in `J:/40k/Magazines/White Dwarf/` that name a faction or a model, so that only those are pulled: whole issues would be about 70 GB, mostly other games, backgrounds and art. The issues are only read. **Nothing of a magazine goes into a repository:** no page, picture or text, not in a test, a commit message or a report. The one exception is a picture that the owner has picked, cut or saved whole from a finished PNG with `site_picture.py` (above). An issue number, a page number and a size are fine.
+Finds the pages of the White Dwarf and Warhammer Visions issues in `J:/40k/Magazines/White Dwarf/` that name a faction or a model, so that only those are pulled: whole issues would be about 70 GB, mostly other games, backgrounds and art. The issues are only read. **Nothing of a magazine goes into a repository:** no page, picture or text, not in a test, a commit message or a report. The one exception is a picture that the owner has picked, made with `site_picture.py` or `card_picture.py` (both above). An issue number, a page number and a size are fine.
 
 | Command, in this order | What it does |
 |:--|:--|
