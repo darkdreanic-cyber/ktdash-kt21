@@ -280,7 +280,7 @@ const isStats: Record<Edition, Is> = {
 };
 /** A weapon profile of each edition, with every number and text its line on a datacard prints. KT18's range is a number, or null for melee. */
 const isProfile: Record<Edition, Is> = {
-  kt18: has({ range: (v) => v === null || isNum(v), type: isText, S: isText, AP: isNum, D: isText }, { name: isText, abilities: isText }, isProfileField),
+  kt18: has({ range: (v) => v === null || isNum(v), type: isText, S: isText, AP: isNum, D: isText }, { name: isText, abilities: isText, APText: isText }, isProfileField),
   kt21: has({ A: isNum, hit: isNum, D: isNum, DC: isNum, SR: isTexts }, { name: isText, hitText: isText, crit: isTexts, blank: isTexts }, isProfileField),
   kt24: has({ atk: isNum, hit: isNum, dmg: isNum, crit: isNum, wr: isTexts }, { name: isText, dmgText: isText }, isProfileField),
 };
@@ -313,6 +313,7 @@ export function migrateOverride(o: DatacardEdit, edition?: Edition): DatacardEdi
   const of = edition ?? editionOf(packId) ?? EDITIONS.find((e) => isStats[e](card.stats));
   if (!of) return bad('stats');
   exact(card, isStats[of], ['stats'], bad);
+  exact(card, has({}, {}, isText), ['statText'], bad, true);
   exact(card, isTexts, ['keywords'], bad);
   exact(card, isListOf(isWeapon(of)), ['weapons'], bad);
   exact(card, isListOf(isRule), ['abilities'], bad);

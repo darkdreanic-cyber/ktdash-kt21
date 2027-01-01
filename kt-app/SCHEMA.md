@@ -11,7 +11,7 @@ DataPack { id; edition: 'kt18'|'kt21'|'kt24'; schemaVersion; title; source: Sour
 KillTeam  { id; edition; factionId; name; keyword?; archetypes?; composition?; fireteams?;
            operatives: OperativeType[]; ploys: Ploy[]; equipment: EquipmentItem[]; rules: RuleText[];
            tacOps?; campaign? (KT21, see below); description?; portrait?; needsReview? }
-OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilities: RuleText[];
+OperativeType<S, P> { id; name; stats: S; statText? (KT18: stats as printed when they are not a number, by the stat's key: { A: "D3" }); keywords; weapons: Weapon<P>[]; abilities: RuleText[];
            cost? (KT18 pts); max? (0, only in KT18: no roster can take it, it comes into play by another model's rule); isLeader? (KT18: false = cannot be the Leader); fireteamId?; specialisms? (KT18: [] = none at all, no list = the source does not say); baseSize?; portrait?; needsReview?; notes?;
            equipmentIds? (the team's items it may take: KT18 wargear, KT21 equipment and campaign; undefined = any);
            equipmentCosts? (KT18: what an item costs this model, by the item's id, only where that is not the item's own cost);
@@ -20,7 +20,7 @@ OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilit
 
 | Edition | Stats `S` | Weapon profile `P` |
 | :-- | :-- | :-- |
-| KT18 | `M WS BS S T W A Ld Sv inv?` | `range (null=melee) type S AP D abilities?` |
+| KT18 | `M WS BS S T W A Ld Sv inv?` | `range (null=melee) type S AP APText? D abilities?` (`APText`: the AP as printed when it is not a number: "-D3", "*" or "-"; `AP` above 0 is rolled for) |
 | KT21 | `M mShape mCount APL GA DF SV W blank[]?` | `A hit D DC SR[] crit[]? blank[]? hitText?` |
 | KT24 | `APL move save wounds` | `atk hit dmg crit wr[] dmgText? (the damage as printed when it is not two numbers: "*" or "-")` |
 
@@ -41,7 +41,7 @@ On the published site it is made when needed and never stored. These fields are 
 | `KillTeam.campaign`, `DataPack.campaign` | Battle Honours, Battle Scars and Rare Equipment, for Spec Ops: a team's own, and once those that every team shares. Not in `equipment` |
 | `DataPack.unlisted` | The twelve "Universal Equipment" items, whose rules are Kill Team 2024's. No team is offered them; they are kept so that a saved roster that has one can be read |
 | `Ploy.cpText`, `EquipmentItem.costText` | The cost as printed when it is not a plain number: `1/2`, `0+`, `2/3` |
-| `EquipmentItem.effect` `{ type; target?; change? }` | What KTDash's file says the item does, unparsed. `type` is `Ability`, `Action`, `Weapon`, `WepMod` or `OpMod` (three items have `Weapon,Action`); for `WepMod` and `OpMod` `target` names the weapons or the stat and `change` what happens to it |
+| `EquipmentItem.effect` `{ type; target?; change? }` | What `../data/kt21.js` says the item does, unparsed. `type` is `Ability`, `Action`, `Weapon`, `WepMod` or `OpMod` (three items have `Weapon,Action`); for `WepMod` and `OpMod` `target` names the weapons or the stat and `change` what happens to it |
 | `Weapon.kind` | `equipment` or `psychic`: weapons with a symbol of their own. Their `type` is `ranged` |
 | `FireTeam.composition` | Who is in it, as text |
 | `blank` (stats and weapon profile), `hitText` | Which numbers are printed as `-` (they are 0 here, but not every 0 is a dash), and a to-hit printed as `*` |
@@ -170,7 +170,7 @@ RuleCheck   { start; tally?; nodes: Record<id, question { short; q; help?; answe
 - `addOn` marks what belongs to an expansion: the page has a checkbox for each, in the folded line "Extra rules" when it has `underExtras` (all three editions today), else beside the search. `extrasNote` is one sentence of the edition's own in that line. `extra` is what an expansion changes about a core rule.
 - Where a tick stands and what holds before anyone ticks are two things. `startsOff` is a whole section that is hidden until ticked: Kill Team 2021's six (`KT21_EXTRAS` in `src/rulesets/kt21/rules.ts`). Into the Dark has `underExtras` without `startsOff`: with it, everybody who never chose would lose it. A link to a rule of an add-on that is off shows it for the visit without storing; so does the search, which names the add-ons with `underExtras`.
 - `tests/rules.test.ts` checks keys, links, tables, pictures and icons, and that no edition uses another's terms.
-- KT21's `rules/*.ts`, all but `rules/line-of-sight-check.ts`, are written by `scripts/import/kt21-rules.ts` from KTDash's Rules page (`../js/rules.js`): see `src/rulesets/kt21/CLAUDE.md` before you change a word.
+- KT21's `rules/*.ts`, all but `rules/line-of-sight-check.ts`, are written by `scripts/import/kt21-rules.ts` from the old Rules page (`../js/rules.js`): see `src/rulesets/kt21/CLAUDE.md` before you change a word.
 
 ## Maps (Dexie `maps`; standalone build only)
 
@@ -179,7 +179,7 @@ MapsPack { id; schemaVersion; source; maps: MapEntry[] }
 MapEntry { id; pack; packName; title; killzone; boardInches: [w, h]; image?; thumb?; note?; editions: Edition[] }
 ```
 
-On the published site the Maps page is KTDash's and reads `../data/maps.js`: `window.KT21MAPS = { packs, maps, terrain }`.
+On the published site the Maps page is an old page and reads `../data/maps.js`: `window.KT21MAPS = { packs, maps, terrain }`.
 
 ```ts
 packs             { id; name; killzone; edition; keys?; community?; credit?; link?; licence? }[]

@@ -1487,7 +1487,7 @@
 			if (a.getAttribute('data-edition') === ed) a.setAttribute('aria-current', 'true');
 			else a.removeAttribute('aria-current');
 		});
-		// KTDash at the top left: the landing page of the edition on show
+		// The name at the top left: the landing page of the edition on show
 		document.querySelector('.navbar-brand').setAttribute('href', ed === 'kt18' || ed === 'kt24' ? 'app/index.html#' + ed : 'index.html');
 		// the menu's other pages, in the edition on show (KT18 and KT24 have theirs in app/)
 		Array.prototype.forEach.call(document.querySelectorAll('#navbarNav [data-page]'), function (a) {
@@ -1497,7 +1497,7 @@
 			a.setAttribute('href', !other ? a.getAttribute('data-kt21') : page === 'maps' ? 'maps.html#' + ed : 'app/index.html#' + ed + '/' + page);
 			a.parentNode.classList.toggle('hidden', other && page === 'names');
 		});
-		document.title = 'Maps | KTDash ' + (ed || 'kt21').toUpperCase();
+		document.title = 'Maps | KT Primer \u00b7 Kill Team 20' + (ed || 'kt21').slice(2);
 		$('mtCritOps').classList.toggle('hidden', ed === 'kt18' || ed === 'kt24');
 		$('mtZonesLabel').textContent = ed === 'kt18' ? 'Deployment zones' : 'Drop zones';
 		fillFilters();

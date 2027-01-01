@@ -2,6 +2,8 @@
 // Every value is found by its place under its own heading, never by its order, and is given as it is printed. What is not
 // found at its place is missing, never guessed. Importing this file starts nothing and reads nothing.
 
+import { asPrinted } from '../../src/rulesets/kt18/shown.ts';
+
 const midX = (w) => (w[0] + w[2]) / 2;
 const midY = (w) => (w[1] + w[3]) / 2;
 const high = (w) => w[3] - w[1];
@@ -411,7 +413,7 @@ const shownStat = (op, key) => {
   if (key === 'Max') return op.max === undefined ? '-' : String(op.max);
   const v = op.stats[key];
   if (v === undefined || v === null || (v === 0 && /^(WS|BS|Sv)$/.test(key))) return '-'; // the app shows a 0 there as a dash
-  return key === 'M' ? `${v}"` : /^(WS|BS|Sv)$/.test(key) ? `${v}+` : String(v);
+  return key === 'M' ? `${v}"` : /^(WS|BS|Sv)$/.test(key) ? `${v}+` : asPrinted(v, op.statText?.[key]);
 };
 /** An operative has his name, nine values, Max, his invulnerable save and his keyword line; a weapon line has its name and five values */
 const PER_MODEL = 13, PER_LINE = 6; // and one for the name of each weapon, which stands on the card
@@ -614,7 +616,7 @@ export function compareTeam18(team, library) {
       line('range', p.range === null || p.range === undefined ? 'Melee' : `${p.range}"`, hit.r.range, RANGE);
       line('type', p.type, hit.r.type, TYPE);
       line('S', String(p.S ?? ''), hit.r.S, OF_WEAPON.S);
-      line('AP', String(p.AP ?? ''), hit.r.AP, OF_WEAPON.AP);
+      line('AP', asPrinted(p.AP, p.APText), hit.r.AP, OF_WEAPON.AP);
       line('D', String(p.D ?? ''), hit.r.D, OF_WEAPON.D);
     }
       if (!weapon.profiles.some((p) => plainName(weapon, p))) {
