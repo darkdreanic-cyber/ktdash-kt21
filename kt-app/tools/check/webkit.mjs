@@ -19,9 +19,9 @@ const late = (promise, what, ms = LATE) => {
   return Promise.race([promise, new Promise((_, no) => { clock = setTimeout(() => no(new Error(`WebKit did not answer ${what} within ${ms / 1000} seconds`)), ms); })]).finally(() => clearTimeout(clock));
 };
 
-/** Playwright from the engine's folder; an error that says what is missing and that nothing is fetched. */
+/** Playwright from the engine's folder; an error that says what is missing and that nothing is fetched. PrintDeps.exe is Playwright's own, used once a month: without it its text tells the reader to download it. */
 export function findWebkit(folder = process.env.KTDASH_WEBKIT || ENGINE) {
-  const missing = ['node_modules/playwright/package.json', 'browsers'].filter((f) => !existsSync(`${folder}/${f}`));
+  const missing = ['node_modules/playwright/package.json', 'browsers/winldd-1007/PrintDeps.exe'].filter((f) => !existsSync(`${folder}/${f}`));
   if (missing.length) throw new Error(`The stand-in for Safari is not on this PC: ${folder} has no ${missing.join(' and no ')}. Nothing is fetched: ask the architect.`);
   process.env.PLAYWRIGHT_BROWSERS_PATH = `${folder}/browsers`;
   const { webkit } = createRequire(`${folder}/`)('playwright');
@@ -31,7 +31,9 @@ export function findWebkit(folder = process.env.KTDASH_WEBKIT || ENGINE) {
 
 /**
  * The way out. WebKit is told that every address but 127.0.0.1 lies behind a proxy, and the proxy is this: it writes down what was
- * asked for, refuses it and passes nothing on. So pages, frames, workers and the offline worker are all held, whatever they use.
+ * asked for, refuses it and passes nothing on. So pages, frames, workers and the offline worker are held. Sound and film are not:
+ * on Windows a player of Windows fetches them, and it does not know the proxy. They are refused before that, our own too, by two
+ * locks, and neither is enough alone: NO_PLAYER misses `new Audio()`, NO_MEDIA a sound in an SVG drawing shown as a frame.
  */
 async function wall(outside) {
   const sockets = new Set();
@@ -43,6 +45,25 @@ async function wall(outside) {
   await new Promise((done, no) => { server.once('error', no); server.listen(0, '127.0.0.1', done); });
   return { address: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((done) => { server.close(done); for (const s of sockets) s.destroy(); }) };
 }
+
+const NO_PLAYER = '--webkit-settings={"MediaEnabled":false}';
+const ASKS = 'ktdash-media-asks ';
+/* Runs in each document before its own scripts: forbids sound and film, and tells (through the console) which tags name an address. With NO_PLAYER the tags are plain elements, so the browser itself says nothing of them */
+const NO_MEDIA = `(() => {
+  const tell = console.debug.bind(console);
+  const rule = document.createElementNS('http://www.w3.org/1999/xhtml', 'meta'); rule.httpEquiv = 'Content-Security-Policy'; rule.content = "media-src 'none'";
+  let put = false; const told = new WeakMap();
+  const look = () => {
+    if (!put && document.head) { put = true; document.head.prepend(rule); rule.remove(); }
+    for (const e of document.querySelectorAll('audio[src], video[src], audio source[src], video source[src]')) {
+      const src = e.getAttribute('src'); if (told.get(e) === src) continue;
+      told.set(e, src); try { tell('${ASKS}' + new URL(src, document.baseURI).href); } catch { /* no address */ }
+    }
+  };
+  look(); new MutationObserver(look).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+})()`;
+/** The address of a sound or film that a line of the console speaks of: one of NO_MEDIA's own, or WebKit's refusal of `new Audio()` */
+const mediaIn = (text) => (text.startsWith(ASKS) ? text.slice(ASKS.length) : /^Refused to load (\S+) .*media-src/.exec(text)?.[1]);
 
 /** Starts the browser: one at a time on the whole PC, and only when edge.mjs would start one too. */
 export async function startWebkit({ scratch: label, limits = {}, measure } = {}) {
@@ -59,9 +80,12 @@ export async function startWebkit({ scratch: label, limits = {}, measure } = {})
   try {
     room = await waitForRoom(wanted, measure, undefined, folder);
     const loose = loosened(wanted, measure);
+    if (loose.length) say(`WARNING: the guard that keeps this PC from freezing is loosened for this browser: ${loose.join('; ')}.`);
     const outside = [];
     out = await wall(outside);
-    core = await webkit.launch({ proxy: { server: out.address, bypass: '127.0.0.1' }, timeout: LATE, env: { ...process.env, TEMP: `${folder}/tmp`, TMP: `${folder}/tmp` } });
+    // Of this process, not only of the browser: Playwright itself makes the profile, and would make it on drive C
+    process.env.TEMP = process.env.TMP = `${folder}/tmp`;
+    core = await webkit.launch({ args: [NO_PLAYER], proxy: { server: out.address, bypass: '127.0.0.1' }, timeout: LATE });
     const root = (await look()).processes.find((p) => p.parent === process.pid && p.name === 'Playwright.exe');
     if (!root) throw new Error('The process of WebKit was not found, so it could not be put on the list');
     await record(folder, root.pid, 'webkit');
@@ -127,14 +151,15 @@ export class Page {
 
   async #make() {
     if (this.tab) return;
-    this.context.own ??= await this.browser.core.newContext({ viewport: { width: this.width ?? 1280, height: this.height ?? 800 }, hasTouch: !!this.touch, isMobile: !!this.touch, deviceScaleFactor: this.scale ?? 1, serviceWorkers: this.#bypass ? 'block' : 'allow' });
+    if (!this.context.own) { this.context.own = await this.browser.core.newContext({ viewport: { width: this.width ?? 1280, height: this.height ?? 800 }, hasTouch: !!this.touch, isMobile: !!this.touch, deviceScaleFactor: this.scale ?? 1, serviceWorkers: this.#bypass ? 'block' : 'allow' }); await this.context.own.addInitScript(NO_MEDIA); }
     const tab = this.tab = await this.context.own.newPage();
     tab.setDefaultTimeout(LATE);
     for (const s of this.#first) await tab.addInitScript(s);
     tab.on('pageerror', (e) => this.errors.push(`${e.name}: ${e.message}`.split('\n')[0]));
-    tab.on('console', (m) => { if (m.type() === 'error') this.errors.push(`${m.text()} ${m.location()?.url ?? ''}`.trim()); });
+    const away = (url) => { this.outside.push(url); this.browser.outside.push({ url, by: this.address }); };
+    tab.on('console', (m) => { const media = mediaIn(m.text()); if (media && !fromHere(media)) away(media); if (m.type() === 'error') this.errors.push(`${m.text()} ${m.location()?.url ?? ''}`.trim()); });
     tab.on('dialog', (d) => { this.dialogs.push(d.message()); const a = typeof this.answer === 'function' ? this.answer(d.message()) : this.answer; (a === false ? d.dismiss() : d.accept(typeof a === 'string' ? a : undefined)).catch(() => {}); });
-    tab.on('request', (q) => { const url = q.url(); if (!/^(http|ws)/.test(url)) return; const entry = { url, type: q.resourceType(), main: q.isNavigationRequest() && q.frame() === tab.mainFrame() }; this.requests.set(q, entry); this.#busy.add(q); this.heard = performance.now(); if (!fromHere(url)) { this.outside.push(url); this.browser.outside.push({ url, by: this.address }); } });
+    tab.on('request', (q) => { const url = q.url(); if (!/^(http|ws)/.test(url)) return; const entry = { url, type: q.resourceType(), main: q.isNavigationRequest() && q.frame() === tab.mainFrame() }; this.requests.set(q, entry); this.#busy.add(q); this.heard = performance.now(); if (!fromHere(url)) away(url); });
     tab.on('response', (r) => { Object.assign(this.requests.get(r.request()) ?? {}, { status: r.status(), worker: r.fromServiceWorker() }); });
     const over = (q, failed) => { if (failed) Object.assign(this.requests.get(q) ?? {}, { failed }); this.#busy.delete(q); this.heard = performance.now(); };
     tab.on('requestfinished', (q) => over(q));

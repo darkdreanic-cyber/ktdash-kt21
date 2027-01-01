@@ -2,7 +2,7 @@
 // It is apart from selftest.mjs, which proves the other tools and does not need the engine.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname } from 'node:path';
 import { cli, look, recorded, say, scratch, sleep, stillThere, withChildren } from './common.mjs';
@@ -27,9 +27,15 @@ const SITE = {
   'sw.js': 'addEventListener("install", (e) => e.waitUntil(caches.open("c-1").then((c) => c.addAll(["store.html"])).then(() => skipWaiting()))); addEventListener("activate", (e) => e.waitUntil(clients.claim())); addEventListener("fetch", (e) => e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request))));',
   'high.html': page('', '<div style="height:33000px">High</div>'),
   'asks.html': page('', `<img src="http://127.0.0.2:PORT/img"><iframe src="http://127.0.0.2:PORT/frame"></iframe><script>const at = 'http://127.0.0.2:PORT/'; fetch(at + 'fetch').catch(() => {}); fetch('http://outside.invalid/name').catch(() => {}); navigator.sendBeacon(at + 'beacon', 'x'); new WebSocket('ws://127.0.0.2:PORT/socket').onerror = () => {}; new Worker('asks.js'); navigator.serviceWorker.register('asks-sw.js');</script>`),
+  // Sound and film: Windows would fetch them with a player of its own, which knows no proxy
+  'media.html': page('', `<img src="https://127.0.0.2:PORT/secure"><audio src="http://127.0.0.2:PORT/audio" preload="auto"></audio><video src="http://127.0.0.2:PORT/video" autoplay muted></video><video autoplay muted><source src="http://127.0.0.2:PORT/source" type="video/mp4"></video><iframe src="drawn.svg"></iframe><script>new Audio('http://127.0.0.2:PORT/new-audio').load();</script>`),
+  'drawn.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="99" height="99"><foreignObject width="99" height="99"><audio xmlns="http://www.w3.org/1999/xhtml" src="http://127.0.0.2:PORT/drawn" preload="auto"></audio></foreignObject></svg>',
+  'asks-one.html': page('', '<p>One</p><img width="20" height="20" alt="One" src="http://127.0.0.2:PORT/one">'),
+  'leads.html': page('', `<p>Seven</p><script>if (!('vibrate' in navigator)) location.replace('same.html');</script>`),
   'asks.js': "fetch('http://127.0.0.2:PORT/worker').catch(() => {});",
   'asks-sw.js': "addEventListener('install', (e) => e.waitUntil(fetch('http://127.0.0.2:PORT/offline-worker').catch(() => {})));",
 };
+const MEDIA = ['audio', 'video', 'source', 'drawn', 'new-audio'];
 const PARTS = ['img', 'frame', 'fetch', 'beacon', 'socket', 'worker', 'offline-worker'];
 
 await cli(import.meta, async (args) => {
@@ -47,6 +53,12 @@ await cli(import.meta, async (args) => {
   writeFileSync(`${root}/noimg.jpg`, Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')); // a picture of one point; browsers go by what is in it, not by its name
 
   await check('an engine that is not there is an error that says nothing is fetched', () => { assert.throws(() => findWebkit(`${folder}/no-such-engine`), /is not on this PC.*Nothing is fetched/); });
+  await check('an engine of which a file is missing is an error of ours, not Playwright\'s, which tells the reader to fetch it', () => {
+    const half = `${folder}/half-engine`;
+    mkdirSync(`${half}/node_modules/playwright`, { recursive: true }); mkdirSync(`${half}/browsers`, { recursive: true });
+    writeFileSync(`${half}/node_modules/playwright/package.json`, '{}');
+    assert.throws(() => findWebkit(half), /PrintDeps\.exe.*Nothing is fetched/);
+  });
   await check('the verdict: nothing 0, a difference 1, an error or a request to another host 2', () => {
     const r = (d, e, o) => safariExit({ differences: d, errors: e, outside: o });
     assert.deepEqual([r([], [], []), r([1], [], []), r([1], [1], []), r([], [], [1])], [0, 1, 2, 2]);
@@ -81,6 +93,23 @@ await cli(import.meta, async (args) => {
   await check('a field that WebKit draws wider by itself: named', () => assert.ok(kinds('field.html').includes('place or size')));
 
   await check('a late picture that did not come, and noimg.jpg in the place of one: both named', () => assert.deepEqual(report.differences.find((d) => d.name === 'picture.html' && d.kind === 'picture missing')?.onlyWebkit, ['no-such.png', 'noimg.jpg']));
+
+  const again = (at) => compareSafari({ side: root, at, sizes: ['390x844'], out: 'webkit-selftest-2', port }).catch((e) => ({ differences: [], errors: [{ error: e.message }], compared: 0, outside: [], pages: [] }));
+  const asked = await again(['asks-one.html', 'leads.html']);
+  await check('a page that asks another host: the comparison names it for WebKit too, and its verdict is 2', () => {
+    assert.deepEqual([asked.compared, asked.errors], [2, []]);
+    assert.ok(asked.outside.some((o) => /^webkit: .*\/one$/.test(o)), `named: ${asked.outside}`);
+    assert.equal(safariExit(asked), 2);
+  });
+  await check('a page that leads elsewhere in one engine only: another address is named', () => {
+    const { edge, webkit } = asked.differences.find((d) => d.name === 'leads.html' && d.kind === 'another address') ?? {};
+    assert.deepEqual([edge, webkit], ['leads.html', 'same.html']);
+  });
+  const gone = await again(['no-such-page.html', 'same.html']);
+  await check('an address that does not exist is an error, the one beside it is looked at, and the verdict is 2', () => {
+    assert.deepEqual([gone.compared, gone.errors.map((e) => e.name), gone.pages.map((p) => p.at), safariExit(gone)], [1, ['no-such-page.html'], ['same.html'], 2]);
+    assert.match(gone.errors[0].error, /edge: .*404.*webkit: .*404/);
+  });
 
   const site = await serve(root, port, { next: true });
   let browser;
@@ -122,6 +151,15 @@ await cli(import.meta, async (args) => {
       for (const part of PARTS) assert.ok(new RegExp(`/${part}( |$)`).test(walled), `${part} is not named: ${walled}`);
       assert.match(walled, /outside\.invalid/);
     });
+    await check('sound and film go past the wall, so they are refused: none arrives, and each that names another host is named, so is a picture by https', async () => {
+      browser.outside.length = 0;
+      await p.open(`${site.address}media.html`);
+      await sleep(2500); // the player of Windows would ask after the page is quiet
+      assert.deepEqual(arrived, []);
+      const named = browser.outside.map((o) => o.url);
+      assert.ok(named.some((u) => u.startsWith('https://127.0.0.2')), `the https picture is not named: ${named}`);
+      for (const part of MEDIA) assert.ok(named.some((u) => u.endsWith(`/${part}`)), `${part} is not named: ${named}`);
+    });
     await check('closing leaves no process and no record', async () => {
       const pids = (await browser.close()).processes;
       assert.ok(pids.length >= 2);
@@ -129,19 +167,31 @@ await cli(import.meta, async (args) => {
     });
   } finally { await browser?.close().catch((e) => failed.push({ name: 'the end of the browser', error: e.message })); await site.close(); other.close(); other.closeAllConnections(); }
 
+  const elsewhere = `${folder}/temp-elsewhere`;
+  rmSync(elsewhere, { recursive: true, force: true }); mkdirSync(elsewhere);
+  let written;
   await check('a script that is cut off takes its browser with it, or stop.mjs ends it', async () => {
     const before = recorded(folder).map((e) => e.pid);
-    const child = spawn(process.execPath, ['-e', `import(${JSON.stringify(new URL('./webkit.mjs', import.meta.url).href)}).then(async (m) => { await m.startWebkit(); console.log('up'); setInterval(() => {}, 1000); })`], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const child = spawn(process.execPath, ['-e', `import(${JSON.stringify(new URL('./webkit.mjs', import.meta.url).href)}).then(async (m) => { const b = await m.startWebkit(); await (await b.page()).evaluate('1'); console.log('up'); setInterval(() => {}, 1000); })`], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, KTDASH_CHECK: folder, TEMP: elsewhere, TMP: elsewhere } });
     await new Promise((done, no) => { child.stdout.once('data', done); child.once('exit', () => no(new Error('it did not start'))); });
     const entry = recorded(folder).find((e) => e.what === 'webkit' && !before.includes(e.pid));
     const { processes } = await look();
     const list = withChildren(processes.find((p) => p.pid === entry.pid), processes);
+    written = readdirSync(elsewhere);
+    assert.ok(list.length > 1, 'a page was open, so there is more than one process');
     child.kill('SIGKILL');
     await sleep(1500);
     const left = stillThere(list, (await look()).processes).length;
     say(`     ${left} of ${list.length} processes outlived the script`);
     await stop(folder, entry.pid);
     assert.equal(stillThere(list, (await look()).processes).length, 0);
+  });
+  await check('what a run writes lies in the scratch folder, also when TEMP names another place', () => assert.deepEqual(written, []));
+  await check('a start that is guarded less than usual is said aloud', async () => {
+    const write = process.stderr.write; let heard = '';
+    process.stderr.write = function (text, ...rest) { heard += text; return write.call(this, text, ...rest); };
+    try { await (await startWebkit({ measure: () => look() })).close(); } finally { process.stderr.write = write; }
+    assert.match(heard, /WARNING: the guard .* loosened/);
   });
   return { tool: 'webkit-selftest', checks, failed, code: failed.length ? 1 : 0 };
 });
