@@ -225,7 +225,8 @@ export function bookOf18(file, pages) {
   }
   groups.push(group);
   for (const g of groups) for (const s of g.sheets) s.lists = g.tables;
-  return { file, sheets, tables, strange };
+  for (const t of tables) t.pdf = `${file}.pdf`;
+  return { name: file, pdf: `${file}.pdf`, sheets, tables, strange };
 }
 export const FORM_WEAPON18 = { range: RANGE, type: TYPE, ...OF_WEAPON };
 
@@ -322,7 +323,7 @@ export function referred(abilities, sheets) {
   const open = [];
   for (const m of String(abilities).matchAll(/((?:^|(?<=[.)] )|(?<=, ))[^.():]{3,200}?)\s*\((?:see|pg|page)\b[^)]*\)/gi)) for (const name of m[1].split(',').map((n) => n.trim()).filter((n) => /^[A-Z]/.test(n) && n.split(/\s+/).length < 6)) {
     const text = sheets.flatMap((s) => { const i = even(s.abilities).indexOf(`${even(name)}: `); return i < 0 ? [] : [even(s.abilities).slice(i + even(name).length + 2).split(/(?<=\.) (?=[^.:]{3,60}: )/)[0]]; })[0];
-    if (text) more += ` ${text}`; else if (!NO_SAVE.includes(even(name))) open.push(name);
+    if (text) more += ` ${name}: ${text}`; else if (!NO_SAVE.includes(even(name))) open.push(name);
   }
   return { more, open };
 }
@@ -343,8 +344,8 @@ const valuesOf18 = (op) => PER_MODEL + PER_LINE * (op.weapons ?? []).reduce((n, 
 const namesOf = (sheet, row) => [row.name, ...(sheet.title ? [`${sheet.title} ${row.name}`] : []), ...(sheet.rows.length === 1 && sheet.title ? [sheet.title] : [])];
 const serves = (sheet, team) => { const f = letters(sheet.faction); return [team.name, ...(ALSO18[team.id] ?? [])].some((n) => f.includes(letters(n))); };
 const boxOf = (sheet, row) => [sheet.left - 0.5 * sheet.k, row.y - 0.9 * sheet.k, sheet.right + 0.5 * sheet.k, row.y + 0.9 * sheet.k].map(Math.round);
-const headOf = (sheet) => [sheet.left - 0.5 * sheet.k, sheet.y - 3 * sheet.k, sheet.right + 0.5 * sheet.k, sheet.y + 0.7 * sheet.k].map((v) => Math.max(0, Math.round(v)));
-const rowBox = (t, row) => [t.left - 0.5 * t.k, row.y - 1.5 * t.k, t.right + 9 * t.k, row.y + 1.5 * t.k].map(Math.round);
+const headOf = (sheet) => [sheet.left - 0.5 * sheet.k, sheet.y - 4.6 * sheet.k, sheet.right + 0.5 * sheet.k, sheet.y + 0.7 * sheet.k].map((v) => Math.max(0, Math.round(v)));
+const rowBox = (t, row) => [t.left - 0.5 * t.k, row.y - 1.1 * t.k, t.right + 9 * t.k, row.y + 1.1 * t.k].map(Math.round);
 const tableHead = (t) => [t.left - 0.5 * t.k, t.y - 0.8 * t.k, t.right + 9 * t.k, t.y + 0.8 * t.k].map(Math.round);
 
 /** The datasheet and row of a model: in the newest book of its faction that prints it, a pair of his own faction before one that serves it too */

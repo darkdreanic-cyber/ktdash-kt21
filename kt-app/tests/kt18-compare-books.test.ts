@@ -1,0 +1,216 @@
+// tools/books/cards18.mjs reads the datasheets of Kill Team 2018 from the pieces of a page and holds our data against them. It must never
+// say "agrees" about a value it did not read at its place. Every model and page here is invented; faction ids and book names are
+// real only because the tool finds a book by them. No book is needed.
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+const reader = await import(new URL('../tools/books/cards18.mjs', import.meta.url).href);
+const check = await import(new URL('../tools/books/check.mjs', import.meta.url).href);
+
+type Piece = [number, number, number, number, string, number | null];
+type Line = { team: string; operative: string; what: string; at: string; site: string; book: string; list: string; reason?: string; marks: string[]; values: number; file?: string; page?: number; parts?: object[] };
+type Stat = (string | null)[];
+type Sheet = { title: string; rows: [string | [string, string], Stat][]; faction?: string; keywords?: string; abilities?: string[]; own?: Gun[]; noMax?: boolean };
+type Gun = [name: string, range: string, type: string, S: string, AP: string, D: string] | [over: string];
+
+const X = { M: 940, WS: 1090, BS: 1245, S: 1395, T: 1547, W: 1697, A: 1847, Ld: 1998, Sv: 2150, Max: 2310 };
+/** A piece whose middle lies at x */
+const mid = (x: number, y: number, t: string, high = 31, sure: number | null = null): Piece => [x - t.length * 10, y - high / 2, x + t.length * 10, y + high / 2, t, sure];
+const left = (x: number, y: number, t: string, high = 44, sure: number | null = null): Piece => [x, y - high / 2, x + t.length * 20, y + high / 2, t, sure];
+
+/** A weapon table with the measures of the books: its name, range, type, S, AP and D each under its heading */
+function guns(rows: Gun[], y: number, title = ''): Piece[] {
+  const out: Piece[] = title ? [left(308, y - 80, title, 50)] : [];
+  out.push(left(306, y, 'WEAPON', 45), left(862, y, 'RANGE', 45), left(1097, y, 'TYPE', 45), mid(1545, y, 'S', 45), mid(1695, y, 'AP', 45), mid(1845, y, 'D', 45), left(1972, y, 'ABILITIES', 45));
+  let at = y + 90;
+  for (const [name, range, type, S, AP, D] of rows) {
+    out.push(left(308, at, name, 35));
+    if (range === undefined) { out.push(left(872, at, 'When attacking with this weapon, choose one of the profiles below.', 44)); at += 85; continue; }
+    if (range) out.push(left(872, at, range, 35));
+    if (type) out.push(left(1097, at, type, 35));
+    if (S) out.push(mid(1545, at, S));
+    if (AP) out.push(mid(1695, at, AP));
+    if (D) out.push(mid(1845, at, D));
+    out.push(mid(1980, at, '-', 3));
+    at += 85;
+  }
+  return out;
+}
+/** A datasheet at the height y: heading, rows, abilities, faction and keywords */
+function sheet(s: Sheet, y = 660): Piece[] {
+  const out: Piece[] = [mid(1690, y - 145, s.title, 90), left(327, y, 'NAME', 48)];
+  for (const [h, x] of Object.entries(X)) if (!(s.noMax && h === 'Max')) out.push(mid(x, y, h, 48));
+  let at = y + 110;
+  for (const [name, stats] of s.rows) {
+    if (Array.isArray(name)) out.push(left(326, at - 28, name[0], 40), left(326, at + 28, name[1], 40)); else out.push(left(326, at, name, 40));
+    Object.values(X).forEach((x, i) => { const v = stats[i]; if (v) out.push(mid(x, at, v, v === '-' ? 4 : 31)); });
+    at += 110;
+  }
+  out.push(left(325, at, 'This model is armed with a boat hook.', 46));
+  at += 120;
+  if (s.own) { out.push(...guns(s.own, at)); at += 90 + 85 * s.own.length + 60; }
+  out.push(left(325, at, 'ABILITIES', 42));
+  for (const t of s.abilities ?? ['Steady: Re-roll nothing.']) { out.push(left(883, at, t, 46)); at += 58; }
+  out.push(left(325, at + 40, 'SPECIALISTS', 42), left(883, at + 40, 'Leader, Scout', 46), left(325, at + 120, 'FACTION KEYWORD', 42), left(883, at + 120, s.faction ?? 'ORKS', 46), left(325, at + 200, 'KEYWORDS', 42), left(883, at + 200, s.keywords ?? 'HARBOUR, KEEPER', 46));
+  return out;
+}
+const KEEP: Stat = ['5"', '3+', '4+', '4', '4', '1', '2', '7', '4+', '-'];
+const KEEPER: Sheet = { title: 'HARBOUR KEEPER', rows: [['Harbour Keeper', KEEP]] };
+const HOOK: Gun = ['Boat hook', 'Melee', 'Melee', 'User', '-1', 'D3'];
+const GUNS: Gun[] = [['Flare pistol', '12"', 'Pistol 1', '4', '0', '1'], ['Oil thrower'], ['- Standard', '24"', 'Rapid Fire 1', '7', '-3', '1'], ['- Supercharge', '24"', 'Rapid Fire 1', '8', '-3', '2'], HOOK];
+const page = (n: number, ...pieces: Piece[][]) => ({ page: n, scanned: false, pieces: pieces.flat() });
+const lists = (rows = GUNS, y = 2400) => guns(rows, y, 'WEAPONS');
+
+const gun = (name: string, range: number | null, type: string, S: string, AP: number, D: string, profile = name): Record<string, unknown> => ({ name: profile, range, type, S, AP, D });
+const weapon = (id: string, name: string, profiles: Record<string, unknown>[]) => ({ id, name, cost: 0, type: 'ranged', profiles, isDefault: true });
+const keeper = () => ({
+  id: 'K', name: 'Harbour Keeper', stats: { M: 5, WS: 3, BS: 4, S: 4, T: 4, W: 1, A: 2, Ld: 7, Sv: 4 } as Record<string, number>, keywords: ['HARBOUR', 'KEEPER'], cost: 5, specialisms: [], equipmentIds: [], portrait: '', abilities: [] as object[],
+  weapons: [weapon('F', 'Flare pistol', [gun('Flare pistol', 12, 'Pistol 1', '4', 0, '1')]), weapon('O', 'Oil thrower', [gun('Oil thrower - standard', 24, 'Rapid Fire 1', '7', -3, '1'), gun('Oil thrower - supercharge', 24, 'Rapid Fire 1', '8', -3, '2')]), weapon('H', 'Boat hook', [gun('Boat hook', null, 'Melee', 'User', -1, 'D3')])] as { id: string; name: string; profiles: Record<string, unknown>[] }[],
+});
+type Model = ReturnType<typeof keeper> & { max?: number };
+const changed = (f: (o: Model) => void): Model => { const o = keeper(); f(o); return o; };
+const team = (operatives: object[], id = 'orks', name = 'Orks') => ({ id, edition: 'kt18', factionId: 'X', name, portrait: '', operatives, equipment: [], rules: [] });
+const pack = (...teams: object[]) => ({ id: 'p', edition: 'kt18', schemaVersion: 1, teams });
+const CORE = 'Kill Team - Core Manual (errata v1.0)', ELITES = 'Kill Team - Elites (Bookmarked & ToC)', PARIAH = 'Pariah Nexus';
+type Pages = { page: number; scanned: boolean; pieces: Piece[] }[];
+
+function library(books: Record<string, Pages>, maker: (name: string) => string | undefined = () => 'publisher') {
+  const names = [...reader.books18(), ...new Set(reader.UPDATES18.map((u: { file: string }) => u.file))] as string[];
+  const all = Object.fromEntries(names.map((n) => [n, { sha256: n, pages: books[n] ?? [] }]));
+  return check.makeLibrary18(names, (n: string) => all[n], names.map((n) => ({ sha256: n, maker: maker(n) })));
+}
+/** The updates find nothing to change in an invented book: that alone is no matter here */
+const compared = (data: object, books: Record<string, Pages>, maker?: (n: string) => string | undefined) => { const lib = library(books, maker); const r = check.compareAll(data, 'kt18', lib); return { lines: r.lines as Line[], problems: (r.problems as string[]).filter((p) => !/nothing in the book to change|not found on the page/.test(p)) }; };
+const one = (op: object, ...pages: Pages) => { const r = compared(pack(team([op])), { [CORE]: pages }); assert.deepEqual(r.problems, []); return r.lines; };
+const open = (lines: Line[]) => lines.filter((l) => l.list !== 'agreed');
+const brief = (lines: Line[]) => open(lines).map((l) => [l.what, l.list, l.site, l.book, ...l.marks]);
+const find = (lines: Line[], what: string) => { const l = lines.find((x) => x.what === what); assert.ok(l, `no "${what}" among ${lines.map((x) => x.what).join(', ')}`); return l; };
+const sheetPage = (s: Partial<Sheet> = {}, rows = GUNS) => page(1, sheet({ ...KEEPER, ...s }), lists(rows));
+
+describe('Kill Team 2018 data against the books', () => {
+  test('the same values agree, each as a line of its own, and the sum comes out', () => {
+    const lines = one(keeper(), sheetPage());
+    assert.deepEqual(brief(lines), []);
+    assert.equal(lines.reduce((n, l) => n + l.values, 0), 13 + 4 * 6);
+  });
+
+  test('one value differs: each of the nine, Max, each of a weapon line; that place alone is named', () => {
+    const faults: [string, string, string, (o: Model) => void][] = [
+      ['M', '6"', '5"', (o) => { o.stats.M = 6; }], ['WS', '4+', '3+', (o) => { o.stats.WS = 4; }], ['BS', '3+', '4+', (o) => { o.stats.BS = 3; }], ['S', '5', '4', (o) => { o.stats.S = 5; }], ['T', '3', '4', (o) => { o.stats.T = 3; }], ['W', '2', '1', (o) => { o.stats.W = 2; }], ['A', '1', '2', (o) => { o.stats.A = 1; }], ['Ld', '8', '7', (o) => { o.stats.Ld = 8; }], ['Sv', '3+', '4+', (o) => { o.stats.Sv = 3; }], ['Max', '2', '-', (o) => { o.max = 2; }],
+      ['Flare pistol: range', '18"', '12"', (o) => { o.weapons[0].profiles[0].range = 18; }], ['Flare pistol: type', 'Pistol 2', 'Pistol 1', (o) => { o.weapons[0].profiles[0].type = 'Pistol 2'; }], ['Flare pistol: S', '5', '4', (o) => { o.weapons[0].profiles[0].S = '5'; }], ['Flare pistol: AP', '-1', '0', (o) => { o.weapons[0].profiles[0].AP = -1; }], ['Flare pistol: D', 'D3', '1', (o) => { o.weapons[0].profiles[0].D = 'D3'; }], ['Boat hook: range', '1"', 'Melee', (o) => { o.weapons[2].profiles[0].range = 1; }],
+      ['Oil thrower, Oil thrower - supercharge: S', '7', '8', (o) => { o.weapons[1].profiles[1].S = '7'; }],
+    ];
+    for (const [what, site, book, f] of faults) assert.deepEqual(brief(one(changed(f), sheetPage())), [[what, 'differs', site, book]], what);
+  });
+
+  test('a value is found by its place: where one is missing its neighbour does not take its place, and it never agrees', () => {
+    const without = (i: number): Stat => KEEP.map((v, n) => (n === i ? null : v));
+    for (const [i, what] of ['M', 'WS', 'BS', 'S', 'T', 'W', 'A', 'Ld', 'Sv', 'Max'].entries()) assert.deepEqual(brief(one(keeper(), sheetPage({ rows: [['Harbour Keeper', without(i)]] }))).map((l) => l.slice(0, 2)), [[what, 'not compared']], what);
+    assert.deepEqual(brief(one(keeper(), sheetPage({}, [['Flare pistol', '12"', 'Pistol 1', '', '0', '1'], ...GUNS.slice(1)]))).map((l) => l.slice(0, 2)), [['Flare pistol: S', 'not compared']]);
+    assert.equal(find(one(keeper(), sheetPage({ noMax: true })), 'Max').reason, 'the page prints no Max');
+  });
+
+  test('a dash that a picture gives as a sure 1 is no 1: it is a third as high as its row. On a printed page the height says nothing', () => {
+    const low = (p: Piece[]) => p.map((q) => (q[4] === '-' && q[0] > 2200 ? [q[0], q[1], q[2], q[1] + 11, '1', 0.93] as Piece : q));
+    const scan = { page: 1, scanned: true, pieces: low([...sheet(KEEPER), ...lists()]) };
+    for (const max of [undefined, 1]) assert.equal(find(one(changed((o) => { o.max = max; }), scan), 'Max').list, 'not compared', String(max));
+    assert.equal(find(one(changed((o) => { o.max = 1; }), { ...scan, scanned: false }), 'Max').list, 'agreed');
+  });
+
+  test('a reading below the limit is not compared; a lost inch sign is no difference', () => {
+    const scan = (t: string, sure: number) => ({ page: 1, scanned: true, pieces: [...sheet(KEEPER), ...lists()].map((q) => (q[4] === '5"' ? [q[0], q[1], q[2], q[3], t, sure] as Piece : q)) });
+    assert.match(find(one(keeper(), scan('5"', 0.5)), 'M').reason!, /sureness of 0.50/);
+    assert.equal(find(one(keeper(), scan('5', 0.95)), 'M').list, 'agreed');
+    assert.equal(find(one(keeper(), scan('6', 0.95)), 'M').list, 'differs');
+  });
+
+  test('a name on two lines is read from top to bottom, and two rows of one name are not compared', () => {
+    const op = changed((o) => { o.name = 'Harbour Keeper Gunner'; });
+    const rows: Sheet['rows'] = [['Harbour Keeper', KEEP], [['Harbour Keeper', 'Gunner'], KEEP]];
+    assert.deepEqual(brief(one(op, sheetPage({ rows }))).filter(([w]) => w !== 'model only on the page'), []);
+    const twice = one(keeper(), sheetPage({ rows: [['Harbour Keeper', KEEP], ['Harbour Keeper', KEEP]] }));
+    assert.match(find(twice, 'WS').reason!, /two rows of this table have the same name/);
+  });
+
+  test("the name of a row together with its sheet, and a name with a word more, less or other", () => {
+    const at = (name: string, row: string, title = 'HARBOUR KEEPER') => brief(one(changed((o) => { o.name = name; }), sheetPage({ title, rows: [[row, KEEP], ['Other', KEEP]] }))).filter(([w]) => w !== 'model only on the page').map((l) => [l[0], l[1], l.at(-1)]);
+    assert.deepEqual(at('Harbour Keeper Boatswain', 'Boatswain'), []);
+    assert.deepEqual(at('Harbour-Keeper Boatswain', 'Boatswain'), [['name', 'differs', 'spelling']]);
+    assert.deepEqual(at('Harbour Keeper Boatswein', 'Boatswain'), [['name', 'differs', 'near name']]);
+    for (const name of ['Old Harbour Keeper Boatswain Ancient', 'Keeper']) assert.equal(at(name, 'Boatswain')[0][1], 'not compared', name);
+  });
+
+  test('the newest book of the faction counts, for the weapon lines too; an older one only for what it lacks', () => {
+    const old = sheetPage({ rows: [['Harbour Keeper', KEEP.map((v, i) => (i === 5 ? '3' : v))]] }, [...GUNS.slice(0, 4), ['Boat hook', 'Melee', 'Melee', 'User', '-2', 'D3'], ['Old lamp', '6"', 'Grenade D6', '3', '0', '1']]);
+    const op = changed((o) => { o.weapons.push(weapon('L', 'Old lamp', [gun('Old lamp', 6, 'Grenade D6', '3', 0, '1')])); });
+    const r = compared(pack(team([op])), { [ELITES]: [sheetPage()], [CORE]: [old] });
+    assert.deepEqual(brief(r.lines), []);
+    assert.deepEqual([find(r.lines, 'W').file, find(r.lines, 'Old lamp: S').file, find(r.lines, 'Old lamp: S').marks], [`${ELITES}.pdf`, `${CORE}.pdf`, ['line of an older book']]);
+  });
+
+  test("another faction's sheet does not count, but for Adeptus Astartes in a Deathwatch team", () => {
+    assert.equal(find(one(keeper(), sheetPage({ faction: 'DRUKHARI' })), 'whole model').values, 13 + 4 * 6);
+    const r = (own: string) => compared(pack(team([keeper()], 'deathwatch', 'Deathwatch')), { [PARIAH]: [sheetPage({ faction: 'ADEPTUS ASTARTES', rows: [['Harbour Keeper', KEEP.map((v, i) => (i === 5 ? '3' : v))]] }), { ...sheetPage({ faction: own }), page: 2 }] }).lines;
+    assert.equal(find(r('DEATHWATCH'), 'W').list, 'agreed', 'his own sheet before the other');
+    assert.equal(find(r('NECRONS'), 'W').list, 'differs');
+  });
+
+  test('weapon lines: one only in the book and a model only in the book are on the list; one only on the site is not compared', () => {
+    const op = changed((o) => { o.weapons.pop(); o.weapons.push(weapon('Z', 'Anchor', [gun('Anchor', null, 'Melee', 'x2', -3, '3')])); });
+    const lines = one(op, sheetPage({ rows: [['Harbour Keeper', KEEP], ['Cabin Boy', KEEP]] }));
+    assert.deepEqual(brief(lines), [['Anchor', 'not compared', '', ''], ['model only on the page', 'differs', '', 'HARBOUR KEEPER / Cabin Boy', 'only on the page'], ['weapon line only on the page', 'differs', '', 'Boat hook | Melee | Melee | User | -1 | D3', 'only on the page']]);
+  });
+
+  test('a table inside a datasheet is that model\'s own, before the lists of the faction', () => {
+    const own: Gun[] = [['Boat hook', 'Melee', 'Melee', 'x2', '-1', 'D3']];
+    assert.deepEqual(brief(one(keeper(), page(1, sheet({ ...KEEPER, own }), lists(GUNS, 2700)))).filter(([w]) => /^Boat hook/.test(w)), [['Boat hook: S', 'differs', 'User', 'x2']]);
+  });
+
+  test('the invulnerable save: always, under a condition, for one row alone, and behind a reference', () => {
+    const save = (abilities: string[], inv?: number, rows: Sheet['rows'] = KEEPER.rows) => { const l = find(one(changed((o) => { if (inv) o.stats.inv = inv; }), sheetPage({ abilities, rows })), 'invulnerable save'); return [l.list, l.site, l.book]; };
+    assert.deepEqual(save(['Lamp: This model has a 5+ invulnerable save.'], 5), ['agreed', '5+', '5+']);
+    assert.deepEqual(save(['Lamp: This model has a 5+ invulnerable save.']), ['differs', '-', '5+']);
+    assert.deepEqual(save(['Steady: Re-roll nothing.'], 5), ['differs', '5+', '-']);
+    for (const t of ['A model with a storm shield has a 3+ invulnerable save.', 'This model has a 4+ invulnerable save in the Fight phase.', 'Friendly models within 6" of this model have a 6+ invulnerable save.']) for (const inv of [undefined, 3, 4, 6]) assert.equal(save([`Lamp: ${t}`], inv)[0], 'not compared', `${t} ${inv}`);
+    assert.equal(save(['Veil: This model has a 2+ invulnerable save, which cannot be re-rolled.', 'The first time this invulnerable save is failed the veil is gone.'], 2)[0], 'not compared');
+    const two: Sheet['rows'] = [['Harbour Keeper', KEEP], ['Cabin Boy', KEEP]];
+    assert.deepEqual(save(['Lamp: A Cabin Boy has a 5+ invulnerable save.'], undefined, two), ['agreed', '-', '-']);
+    assert.deepEqual(save(['Lamp: A Harbour Keeper has a 5+ invulnerable save.'], undefined, two), ['differs', '-', '5+']);
+    // "Heavy Plate (pg 48)" stands on another sheet, or nowhere: then nobody can say "none"
+    assert.match(find(one(keeper(), sheetPage({ abilities: ['Steady, Heavy Plate (pg 48)'] })), 'invulnerable save').reason!, /refers to another for/);
+    const other = { ...sheetPage({ title: 'PILOT', rows: [['Pilot', KEEP]], abilities: ['Heavy Plate: This model has a 5+ invulnerable save.'] }), page: 2 };
+    assert.deepEqual(brief(one(keeper(), sheetPage({ abilities: ['Heavy Plate (pg 48)'] }), other)).filter(([w]) => w === 'invulnerable save'), [['invulnerable save', 'differs', '-', '5+']]);
+  });
+
+  test('keywords: what stands on one side only is named, and a line for one row holds for that row', () => {
+    const k = (keywords: string, rows: Sheet['rows'] = KEEPER.rows) => brief(one(keeper(), sheetPage({ keywords, rows }))).filter(([w]) => w === 'keywords').map((l) => l.slice(1, 4));
+    assert.deepEqual(k('HARBOUR, KEEPER'), []);
+    assert.deepEqual(k('HARBOUR, KEEPER, PSYKER'), [['differs', '-', 'PSYKER']]);
+    assert.deepEqual(k('HARBOUR'), [['differs', 'KEEPER', '-']]);
+    assert.deepEqual(k('SHIP, MATE (Harbour Keeper is HARBOUR, KEEPER)', [['Harbour Keeper', KEEP], ['Mate', KEEP]]), []);
+  });
+
+  test('an update outranks the book: the old value differs, the new one agrees, and the page named is the one of the update', () => {
+    const update = [{ page: 3, scanned: false, pieces: [left(900, 3200, 'Change the Damage characteristic of the mining laser', 40)] }];
+    const laser = (D: string) => { const op = changed((o) => { o.weapons = [weapon('M', 'Mining laser', [gun('Mining laser', 24, 'Heavy 1', '9', -3, D)])] as never; }); return find(compared(pack(team([op], 'genestealer-cults', 'Genestealer Cults')), { [CORE]: [sheetPage({ faction: 'GENESTEALER CULTS' }, [['Mining laser', '24"', 'Heavy 1', '9', '-3', 'D3']])], kill_team_errata_en: [{ page: 1, scanned: false, pieces: [] }, { page: 2, scanned: false, pieces: [] }, ...update] }).lines, 'Mining laser: D'); };
+    assert.deepEqual([laser('D3').list, laser('D3').book, laser('D3').file, laser('D3').page, laser('D3').marks], ['differs', 'D6', 'kill_team_errata_en.pdf', 3, ['update August 2019']]);
+    assert.equal(laser('D6').list, 'agreed');
+  });
+
+  test('who made a book: a fan\'s proves nothing, one without a mark ends the run with 2', () => {
+    const run = (maker: string | undefined) => compared(pack(team([keeper()])), { [CORE]: [sheetPage()] }, (n) => (n === CORE ? maker : 'publisher'));
+    assert.deepEqual([run('fan').problems, run('fan').lines.map((l) => [l.what, l.list])], [[], [['whole model', 'not compared']]]);
+    assert.match(run(undefined).problems[0], /nobody has said who made/);
+    for (const s of check.SOURCES18) assert.ok(['publisher', 'fan', 'other game'].includes(s.maker) && s.how && /^[0-9a-f]{64}$/.test(s.sha256), s.file);
+    const named = new Map(check.SOURCES18.map((s: { file: string; maker: string }) => [s.file, s.maker]));
+    for (const b of reader.books18()) assert.equal(named.get(`${b}.pdf`), 'publisher', b);
+  });
+
+  test('every field of the published data stands in a list, and each of its teams has its books', async () => {
+    const { readFileSync } = await import('node:fs');
+    const data = JSON.parse(readFileSync(new URL('../../data/kt18-battlescribe.json', import.meta.url), 'utf8'));
+    assert.deepEqual(check.unknownFields(data, 'kt18'), []);
+    assert.deepEqual(check.missingIn(data, Object.keys(reader.BOOKS18), 'kt18'), []);
+    for (const t of data.teams) assert.ok(reader.BOOKS18[t.id]?.length, t.id);
+  });
+});

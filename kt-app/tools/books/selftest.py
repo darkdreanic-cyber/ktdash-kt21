@@ -267,6 +267,8 @@ def main() -> None:
     check('a second run reads no page', '0 pages read' in second and ' 0 pages to read' in second, second)
     found = script('find.py', 'water the invisible tulips', '--edition', 'kt21')
     check('find.py follows a sentence over the end of a line, and gives book and page', 'Gardeners (scan)' in found and 'PDF page 1' in found, found)
+    alone = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(HERE / 'find.py'), 'water the invisible tulips', '--edition', 'kt21'], capture_output=True, text=True, encoding='utf8')
+    check('find.py finds the same when Python is started with -I', alone.returncode == 0 and alone.stdout == found, alone.stderr)
     # A PDF replaced by a shorter one: nothing of the old one is found any more
     slanted_file = WORK / 'books' / 'Kill Team 2018' / 'Pond (photographed).pdf'
     slanted_file.write_bytes((WORK / 'books' / 'Kill Team 2024' / 'Teapots.pdf').read_bytes() + b'\n% another file\n')

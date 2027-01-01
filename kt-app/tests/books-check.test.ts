@@ -191,6 +191,7 @@ describe('the whole-book check, the shared part', () => {
 
   test('what it is asked on the command line: an unknown edition or option stops it', () => {
     assert.deepEqual(check.argumentsOf(['kt24', '--team', 'X', '--no-cuts']), { edition: 'kt24', cuts: false, team: 'X' });
-    for (const argv of [[], ['kt18'], ['kt24', '--tam', 'X'], ['kt24', '--team']]) assert.throws(() => check.argumentsOf(argv), check.Stop);
+    assert.equal(check.argumentsOf(['kt18']).edition, 'kt18');
+    for (const argv of [[], ['kt21'], ['kt24', '--tam', 'X'], ['kt24', '--team']]) assert.throws(() => check.argumentsOf(argv), check.Stop);
   });
 });
