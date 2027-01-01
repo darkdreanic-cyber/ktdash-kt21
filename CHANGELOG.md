@@ -2,6 +2,8 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-fifty-second release:** Kill Team 2018: weapon ranges, damage and names now match the books for the Sisters, Meganobz, Breachers of the T'au and others, and Gotfret de Montbard always has his Storm Shield. Sixteen models now show how many a team may take; a saved team with more stays as it is and shows a red line.
+- **1 January 2027, hundred-and-fifty-first release:** Nothing changes for visitors: four files for those who work on the site say what is true since the old Kill Team 2021 pages are gone.
 - **1 January 2027, hundred-and-fiftieth release:** The old Kill Team 2021 pages for Rules, Factions, a faction and a kill team are gone, and with them "Use the old page" and the choice in Settings. Old links and bookmarks open the same rule or kill team in the new pages; on an iPhone or iPad older than iOS 15.4, or in another browser older than about March 2022, these pages can no longer be read.
 - **1 January 2027, hundred-and-forty-ninth release:** For those who work on the site: a check that compares the Kill Team 2024 datacards with the printed cards, value by value. Nothing changes for visitors.
 - **1 January 2027, hundred-and-forty-eighth release:** Kill Team 2024, Warp Coven: only Sorcerers can take a Boon of Tzeentch, the old Leader choice with its extra Wound is gone, Astral Bombardment is listed once, and Arcane Robes work once per turning point for the whole team. Saved rosters follow the same rules, and a Sorcerer who had either entry of Astral Bombardment keeps it.
