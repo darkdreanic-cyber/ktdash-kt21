@@ -11,7 +11,7 @@ import type { MatchState } from '../src/core/types.ts';
 type Rec = Record<string, unknown>;
 interface Store {
   match: MatchState | null; unsaved: boolean; failed: { id: string; why: Error } | null; load: (id: string) => Promise<void>; start: (m: MatchState) => Promise<void>;
-  close: () => void; apply: (fn: (m: MatchState) => MatchState) => void; retry: () => Promise<boolean>; keep: () => Promise<boolean>;
+  close: () => void; undo: () => void; apply: (fn: (m: MatchState) => MatchState) => void; retry: () => Promise<boolean>; keep: () => Promise<boolean>;
 }
 const { db } = await load<{ db: Record<string, Rec> }>('core/db.ts');
 const { useMatch, GameNotRead } = await load<{ useMatch: { getState: () => Store; getInitialState: () => Store; subscribe: (f: (s: Store) => void) => () => void }; GameNotRead: new (m: string) => Error }>('store/matchStore.ts');
@@ -352,6 +352,49 @@ test('an older state of the open game that is stored late does not count as the 
   assert.deepEqual([store().unsaved, useApp.getState().toast], [true, `The game could not be saved: ${CLOSED}`]);
   assert.equal(await store().retry(), true);
   assert.deepEqual([cp(stored.get(store().match!.id)), useApp.getState().toast], [2, null]);
+});
+
+test('Undo puts an earlier state back on screen: that it was stored once does not mean that it is stored now', { timeout: 5000 }, async () => {
+  await store().start(whole('Open')); // stored
+  const answers: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  answers[0](true); // stored in its place
+  store().undo(); // no answer yet
+  const seen: string[] = [];
+  const reload = () => reloadKeeping(store().keep, async () => { seen.push('ask'); return false; }, () => { seen.push('reload'); }, 20);
+  await reload();
+  assert.deepEqual(seen.splice(0), ['ask']);
+  waiting = null;
+  answers.slice(1).forEach((answer) => answer(true));
+  await settle();
+  await reload();
+  assert.deepEqual([seen.splice(0), cp(stored.get(store().match!.id))], [['reload'], 0]);
+  // Also when the first write of that state is answered only now: another state was written after it
+  const late: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  const was = store().match;
+  cpUp();
+  store().undo();
+  assert.equal(store().match, was);
+  late[0](true);
+  await settle();
+  await reload();
+  assert.deepEqual(seen.splice(0), ['ask']);
+  late[1](true);
+  late[2](false);
+  late[3](false);
+  await settle();
+  assert.equal(store().unsaved, true);
+  // The same state written twice: whichever write works, it is stored
+  waiting = null;
+  const twice: ((works: boolean) => void)[] = waiting = [];
+  const answer = store().retry();
+  const second = store().retry();
+  twice[1](false);
+  assert.equal(await second, false);
+  twice[0](true);
+  assert.equal(await answer, true);
+  assert.equal(store().unsaved, false);
 });
 
 test('a game that is let go unsaved is named, and its message stays when the next game is saved', async () => {

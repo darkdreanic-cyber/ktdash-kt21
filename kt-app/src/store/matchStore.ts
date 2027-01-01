@@ -45,6 +45,10 @@ export function announceMatch(id = '*'): void {
 /** The state of the open game that the browser has: read from it, or stored by it. Not a count of writes: one that is never answered would stay in it for good. */
 let confirmed: MatchState | null = null;
 
+/** The state that was written last. Another one begins a new round: an answer to an earlier round says nothing about the state that is stored now. */
+let written: MatchState | null = null;
+let round = 0;
+
 /** The last write, and how long its answer takes at most when nothing is wrong. In ms. */
 let latest: Promise<boolean> = Promise.resolve(true);
 const MOMENT = 300;
@@ -87,16 +91,24 @@ function takeBack(id: string): void {
  * a tap on Try Again ('again') or on Reload ('reload'). True when this state is stored, whatever is open by then.
  */
 function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean> {
+  if (m !== written) { // Undo also writes a state that was stored before, and is not now
+    written = m;
+    round++;
+    confirmed = null;
+  }
   latest = write(m, asked);
   return latest;
 }
 
 async function write(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean> {
+  const mine = round;
+  /** The game is open, and a later change of it is on its way: that one decides. */
+  const older = (match: MatchState | null) => match?.id === m.id && (match !== m || mine !== round);
   try {
     await db.matches.put(m);
   } catch (e) {
     const { match, unsaved } = useMatch.getState();
-    if (match?.id === m.id && match !== m) return false; // a later change is on its way, and decides
+    if (older(match)) return false;
     const { notify } = useApp.getState();
     const why = reasonOf(e);
     if (match !== m) { // closed meanwhile, by its button or by another game: its changes are lost, and this message waits for its X
@@ -113,11 +125,13 @@ async function write(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean
     return false;
   }
   const { match } = useMatch.getState();
-  if (match === m) {
-    confirmed = m;
-    useMatch.setState({ unsaved: false });
+  if (!older(match)) {
+    if (match === m) {
+      confirmed = m;
+      useMatch.setState({ unsaved: false });
+    }
+    takeBack(m.id);
   }
-  if (match === m || match?.id !== m.id) takeBack(m.id); // not for an older state of the open game: the newer one decides
   announceMatch(m.id);
   return true;
 }
