@@ -14,9 +14,9 @@ interface Store {
   close: () => void; apply: (fn: (m: MatchState) => MatchState) => void; retry: () => Promise<boolean>; keep: () => Promise<boolean>;
 }
 const { db } = await load<{ db: Record<string, Rec> }>('core/db.ts');
-const { useMatch, GameNotRead } = await load<{ useMatch: { getState: () => Store; getInitialState: () => Store }; GameNotRead: new (m: string) => Error }>('store/matchStore.ts');
+const { useMatch, GameNotRead } = await load<{ useMatch: { getState: () => Store; getInitialState: () => Store; subscribe: (f: (s: Store) => void) => () => void }; GameNotRead: new (m: string) => Error }>('store/matchStore.ts');
 const { useApp } = await load<{ useApp: { getState: () => { toast: string | null; waiting: { words: string }[]; notify: (w: string | null, stays?: boolean) => void }; setState: (s: Rec) => void } }>('store/appStore.ts');
-const { PageError, RELOAD_QUESTION, reloadKeeping } = await load<{ PageError: unknown; RELOAD_QUESTION: Rec; reloadKeeping: (keep: () => Promise<boolean>, sure: () => Promise<boolean>, reload: () => void, patience?: number) => Promise<void> }>('ui/components/ErrorBoundary.tsx');
+const { PageError, RELOAD_QUESTION, reloadKeeping } = await load<{ PageError: unknown; RELOAD_QUESTION: Rec; reloadKeeping: (keep: () => Promise<boolean>, sure: () => Promise<boolean>, reload: () => void, patience?: number, kept?: () => boolean) => Promise<void> }>('ui/components/ErrorBoundary.tsx');
 const { DashboardScreen } = await load<Rec>('ui/screens/Dashboard.tsx');
 const { saveBackup } = await load<{ saveBackup: () => Promise<boolean> }>('ui/components/Keep.tsx');
 
@@ -105,7 +105,7 @@ test('while a game is unsaved, no button leads to a page outside the app', () =>
 
 test('Reload stores the game first; only when that fails, or never answers, it asks', { timeout: 5000 }, async () => {
   const seen: string[] = [];
-  const run = (keep: () => Promise<boolean>, yes: boolean) => reloadKeeping(async () => { seen.push('store'); return keep(); }, async () => { seen.push('ask'); return yes; }, () => { seen.push('reload'); }, 20);
+  const run = (keep: () => Promise<boolean>, yes: boolean) => reloadKeeping(async () => { seen.push('store'); return keep(); }, async () => { seen.push('ask'); return yes; }, () => { seen.push('reload'); }, 20, () => false);
   await run(async () => true, false);
   assert.deepEqual(seen.splice(0), ['store', 'reload']);
   await run(async () => false, false);
@@ -136,6 +136,58 @@ test('Reload after a change that has no answer yet: it asks, and with nothing un
   assert.equal(store().unsaved, true);
   await reload();
   assert.deepEqual([seen.splice(0), cp(stored.get(store().match!.id))], [['reload'], 1]);
+});
+
+test('Reload waits three seconds, once at a time, and looks again before it asks', { timeout: 15_000 }, async () => {
+  const seen: string[] = [];
+  const never = () => new Promise<boolean>(() => {});
+  const go = (kept: boolean, patience?: number) => reloadKeeping(never, async () => { seen.push('ask'); return false; }, () => { seen.push('reload'); }, patience, () => kept);
+  const began = performance.now();
+  await Promise.all([go(false), go(false, 1), go(true, 1)]); // taps while the first one waits
+  const took = performance.now() - began;
+  assert.ok(took > 2900 && took < 4500, `${took} ms`);
+  assert.deepEqual(seen.splice(0), ['ask']);
+  await go(true, 20); // another write has stored the game by then
+  assert.deepEqual(seen.splice(0), ['reload']);
+  await go(false, 20);
+  assert.deepEqual(seen.splice(0), ['ask'], 'and after the answer the button works again');
+});
+
+test('a change without an answer, and another game that cannot be read: the page learns that the open game may be lost', { timeout: 10_000 }, async () => {
+  const other = whole('Other');
+  stored.set(other.id, other);
+  await store().start(whole('Open'));
+  const open = () => store().match!;
+  // Answered at once, as nearly always: nothing flashes up, and the other game has its own page
+  const marks: boolean[] = [];
+  let answers: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  waiting = null;
+  reads = false;
+  const stop = useMatch.subscribe((s) => { marks.push(s.unsaved); });
+  setTimeout(() => answers[0](true), 20);
+  await store().load(other.id);
+  stop();
+  assert.ok(!marks.includes(true), 'no warning for a save that is answered');
+  assert.deepEqual([store().match?.id, store().failed], [other.id, null]);
+  assert.throws(() => open().title);
+  // No answer: the open game stays and counts as not saved, so its page has the warning and Try Again too
+  reads = true;
+  useApp.setState({ route: { edition: 'kt24', page: 'rosters' } });
+  await store().start(whole('Open'));
+  answers = waiting = [];
+  cpUp();
+  waiting = null;
+  const shownGame = open();
+  reads = false;
+  await store().load(other.id);
+  assert.deepEqual([store().match === shownGame, store().failed?.id, store().unsaved, messages()], [true, other.id, true, []]);
+  // The answer comes after all, and it is no: then the reason is told, once
+  answers[0](false);
+  await settle();
+  assert.deepEqual([store().unsaved, messages()], [true, [`The game could not be saved: ${CLOSED}`]]);
+  assert.equal(await store().retry(), true);
+  assert.deepEqual([store().unsaved, messages(), cp(stored.get(shownGame.id))], [false, [], 1]);
 });
 
 test('Try Again and Reload answer for the game they tried to store, not for one that was opened meanwhile', async () => {
@@ -188,7 +240,7 @@ test('a change still being written when another game is opened: it counts as not
   }
 });
 
-test('the stand-in of a stored game that cannot be shown is never stored in its place, also while an older write has no answer', async () => {
+test('the stand-in of a stored game that cannot be shown is never stored in its place, also while an older write has no answer', { timeout: 10_000 }, async () => {
   const newer = { ...newMatch('kt24', 'Newer', ['Strategy', 'Firefight']), schemaVersion: 999 } as MatchState;
   stored.set(newer.id, newer);
   await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));

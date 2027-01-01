@@ -2,6 +2,7 @@
 import { Component, type ReactNode } from 'react';
 import { reasonOf } from '../../data/packs.ts';
 import { useApp } from '../../store/appStore.ts';
+import { allKept } from '../../store/matchStore.ts';
 import { Button, Icon, Menu, TitleBar, ask, type MenuItem } from './ui.tsx';
 
 interface Props {
@@ -48,15 +49,26 @@ export const RELOAD_QUESTION = {
   yes: 'Reload Anyway', no: 'Stay Here', danger: true,
 };
 
+/** One Reload at a time: a second tap while the first one waits would only ask again after the answer. */
+let reloading = false;
+
 /** Reload throws the page away, and with it a game that is only here. So the game is stored first; when that fails, the person decides. */
 export async function reloadKeeping(
   keep: () => Promise<boolean>,
   sure = () => ask(RELOAD_QUESTION),
   reload = () => location.reload(),
   patience = PATIENCE,
+  kept = allKept,
 ): Promise<void> {
-  const stored = await Promise.race([keep(), new Promise<boolean>((late) => { setTimeout(() => late(false), patience); })]);
-  if (stored || await sure()) reload();
+  if (reloading) return;
+  reloading = true;
+  try {
+    // Without an answer in time it may still be stored by now, by an earlier write
+    const stored = await Promise.race([keep(), new Promise<boolean>((late) => { setTimeout(() => late(kept()), patience); })]);
+    if (stored || await sure()) reload();
+  } finally {
+    reloading = false;
+  }
 }
 
 /**

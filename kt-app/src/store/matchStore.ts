@@ -16,7 +16,7 @@ interface MatchStore {
   match: MatchState | null;
   /** The game that was asked for but isn't stored (any more). */
   missing: string | null;
-  /** The game on screen is not stored as it is: this is the only copy. */
+  /** The game on screen is not stored as it is, or the browser has not said so for long: this is the only copy. */
   unsaved: boolean;
   /** A stored game that the browser did not give out while the open one is not stored. The open one stays; the page of the other shows why. */
   failed: { id: string; why: GameNotRead } | null;
@@ -45,11 +45,18 @@ export function announceMatch(id = '*'): void {
 /** The state of the open game that the browser has: read from it, or stored by it. Not a count of writes: one that is never answered would stay in it for good. */
 let confirmed: MatchState | null = null;
 
+/** The last write, and how long its answer takes at most when nothing is wrong. In ms. */
+let latest: Promise<boolean> = Promise.resolve(true);
+const MOMENT = 300;
+
 /** What is open may be only here: its last write failed, or has no answer yet. A stand-in (below) never is, and must never be stored. */
 function onlyHere(): boolean {
   const { match, unsaved } = useMatch.getState();
   return !!match && (unsaved || match !== confirmed) && !unreadable.has(match);
 }
+
+/** Nothing would be lost if this page of the app went now. */
+export const allKept = (): boolean => !onlyHere();
 
 /** Why a full device refuses, in the words the person reads. */
 const NO_ROOM = reasonOf(new DOMException('', 'QuotaExceededError'));
@@ -79,7 +86,12 @@ function takeBack(id: string): void {
  * Each write is the whole game, so the next one that works makes up for all that failed. `asked`: somebody waits for an answer, after
  * a tap on Try Again ('again') or on Reload ('reload'). True when this state is stored, whatever is open by then.
  */
-async function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean> {
+function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean> {
+  latest = write(m, asked);
+  return latest;
+}
+
+async function write(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean> {
   try {
     await db.matches.put(m);
   } catch (e) {
@@ -94,7 +106,7 @@ async function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<boole
       return false;
     }
     useMatch.setState({ unsaved: true });
-    if (unsaved && !asked) return false; // told once: the Dashboard keeps showing it
+    if (unsaved && told === m.id && !asked) return false; // told once: the Dashboard keeps showing it
     told = m.id;
     // What to do now: only after a tap on Try Again, and only when there is no room
     notify(`${UNSAVED}${why}${asked === 'again' && why === NO_ROOM ? ' Free some space on this device, then tap Try Again.' : ''}`, true);
@@ -161,7 +173,13 @@ export const useMatch = create<MatchStore>((set, get) => ({
       // Only a message (main.tsx) when something else has the screen: another game since, or this same game; or when another game was
       // asked for since, whose page waits for its own read
       if (get().match !== before || before?.id === id || asked !== id) throw why;
-      if (onlyHere()) return set({ failed: { id, why } }); // and stays
+      if (onlyHere()) {
+        // As a rule the browser answers a save at once: then it was only a moment, and no warning may flash up for it
+        if (!get().unsaved) await Promise.race([latest, new Promise((over) => { setTimeout(over, MOMENT); })]);
+        if (get().match !== before || asked !== id) throw why;
+        // The open one stays, as not saved: also when no answer came. Its page then has the warning and the button Try Again, to which the other page leads
+        if (onlyHere()) return set({ failed: { id, why }, unsaved: true });
+      }
       return set({ match: cannotBeShown(id, why), missing: null, past: [], future: [] });
     }
     if (get().match !== before) return; // changed by a tap in the meantime
