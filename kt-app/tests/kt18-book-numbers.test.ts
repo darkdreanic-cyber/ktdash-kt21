@@ -43,10 +43,10 @@ test('KT18 book numbers: the Sisters have the weapon lines of their own table, t
     [['12 Assault D6 4 0 1'], ['12 Heavy D6 5 -1 1'], ['12 Pistol D6 3 0 1'], ['36 Heavy 3 5 -1 2'], [' Melee +1 -3 1']]);
 });
 
-test('KT18 book numbers: the Sisters roll two dice with the Meltagun at half range, the Space Marines add 2', () => {
+test('KT18 book numbers: the Sisters roll two D6 with the Meltagun near the target and keep either, the Space Marines add 2', () => {
   const rules = (only: (t: string) => boolean) => [...new Set(teams.filter((t) => only(t.id)).flatMap((t) => t.operatives.flatMap((o) => o.weapons.flatMap((w) => (w.profiles as Kt18WeaponProfile[])
     .filter((p) => p.name === 'Meltagun').map((p) => p.abilities)))))];
-  assert.deepEqual(rules((t) => t === SISTERS), ['If the target is within half range of this weapon, roll two dice when inflicting damage with it and discard one of the results.']);
+  assert.deepEqual(rules((t) => t === SISTERS), ["Against a target within half of this weapon's range, roll two D6 for its damage instead of one, and keep either result."]);
   assert.equal(lines(/^Meltagun$/, (t) => t === SISTERS).length, 2, 'alone and in the Combi-melta');
   const marines = rules((t) => MARINES.includes(t));
   assert.equal(marines.length, 1);
