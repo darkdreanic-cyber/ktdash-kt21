@@ -1933,6 +1933,96 @@ async function driver(folder, at) {
         await browser.closeContext(p.context);
       } finally { await other.close(); }
     });
+    // An offline worker that answers messages: it fetches what it is asked to fetch, and says what it is asked to say as an error
+    const listening = (name) => `${SITE['sw.js'].replace('fixture-1', name)}
+addEventListener('message', (e) => { const { ask, say } = e.data; if (say) console.error(say); e.waitUntil(ask ? fetch(ask).then((r) => r.status, () => 'lost').then((a) => e.source.postMessage(a)) : caches.keys()); });`;
+    /** A page in a context of its own with its offline worker in charge; `states` gets every state of every worker the browser tells of, `id` is this worker. */
+    const withWorker = async (address) => {
+      const p = await browser.page({ context: await browser.newContext() });
+      const states = [];
+      const hear = p.hear;
+      p.hear = function (m, q, ...more) {
+        if (m === 'ServiceWorker.workerVersionUpdated') states.push(...q.versions.map((v) => ({ id: v.versionId, status: v.status, run: v.runningStatus })));
+        return hear.call(this, m, q, ...more);
+      };
+      await p.send('ServiceWorker.enable');
+      await p.open(`${address}index.html`);
+      await p.until('!!navigator.serviceWorker.controller');
+      await comes('the worker runs', () => states.at(-1)?.status === 'activated' && states.at(-1).run === 'running');
+      return { p, states, id: states.at(-1).id };
+    };
+    // A page that hangs can keep its context from closing: then the browser takes it along at the end
+    const closeSoon = (p) => Promise.race([browser.closeContext(p.context).catch(() => {}), sleep(5000)]);
+    await check('edge.mjs: a page opens after an update at which the browser started the old offline worker again', async () => {
+      const [one, two] = ['fixture-1', 'fixture-2'].map((name) => build(`${at}/again/${name}`, { 'sw.js': listening(name) }));
+      for (let n = 1; n <= 3; n++) {
+        const other = await serve(one, 5770, { next: true });
+        const { p, states, id } = await withWorker(other.address);
+        try {
+          // The browser stops the old worker once the new one is installed. Messages in that moment make it start the old one again
+          await p.evaluate(async () => {
+            const reg = await navigator.serviceWorker.ready;
+            const old = reg.active;
+            reg.addEventListener('updatefound', () => {
+              const next = reg.installing;
+              next.addEventListener('statechange', () => { if (next.state === 'installed') for (let i = 0; i < 40; i++) setTimeout(() => old.postMessage({}), i * 2.5); });
+            });
+          });
+          states.length = 0;
+          other.swap(two);
+          await p.evaluate('navigator.serviceWorker.ready.then((reg) => reg.update()).then(() => true)');
+          // The new worker passes through "starting" too: only the old one counts, and only after it was stopped
+          const again = () => { const old = states.filter((s) => s.id === id && s.status === 'activated'); const down = old.findIndex((s) => /^stop/.test(s.run)); return down >= 0 && old.slice(down).some((s) => s.run === 'starting'); };
+          const soon = async (what) => { for (const start = performance.now(); !what() && performance.now() - start < 5000;) await sleep(20); return what(); };
+          if (!await soon(again)) continue;
+          // The old worker stays until its page is left. A page asked for in the moment the browser then stops it for good can be lost, without a tool too.
+          // So the change of workers is over first: it takes a second or two, and never ends while the old worker is held at its start
+          await p.send('Page.navigate', { url: 'about:blank' });
+          await soon(() => states.some((s) => s.id !== id && s.status === 'activated'));
+          // Nothing is asked of a worker until the clock has run out: a question can end the hang
+          const came = await Promise.race([p.open(`${other.address}two.html`).then(() => true, (e) => e.message), sleep(30_000).then(() => 'it still waits after 30 seconds')]);
+          assert.equal(came, true, `the old worker was started again and the page did not open: ${came}`);
+          assert.deepEqual(await p.evaluate('caches.keys()'), ['fixture-2']);
+          return `try ${n}`;
+        } finally { await closeSoon(p); await other.close(); }
+      }
+      throw new Error('The browser did not start the old worker again in three updates: what this check is for was not seen');
+    });
+    await check('edge.mjs: an offline worker that was stopped and started again is heard, held and failed as before', async () => {
+      // It asks for a file and another host and writes an error as it starts, too: no request may slip through before the rules are in force
+      const atStart = "console.error('at start'); for (const a of ['/extra.js?start', 'http://other.example.invalid/start']) fetch(a).catch(() => {});\n";
+      const other = await serve(build(`${at}/restart`, { 'sw.js': atStart + listening('fixture-1') }), 5770, { next: true });
+      const { p, states, id } = await withWorker(other.address);
+      const reached = () => other.requests.filter((q) => q.path.startsWith('/extra.js?')).map((q) => q.path);
+      const answers = () => p.evaluate('window.answers');
+      /** Stops the worker, and wakes it with a message. */
+      const restart = async (message) => {
+        let from = states.length;
+        await p.send('ServiceWorker.stopWorker', { versionId: id });
+        await comes('the worker is stopped', () => states.slice(from).some((s) => s.run === 'stopped'));
+        from = states.length;
+        other.requests.length = p.workerErrors.length = browser.outside.length = 0;
+        await p.evaluate((m) => { window.answers = []; navigator.serviceWorker.onmessage = (e) => window.answers.push(e.data); navigator.serviceWorker.controller.postMessage(m); }, message);
+        await comes('the worker runs again', () => states.slice(from).some((s) => s.run === 'running'));
+      };
+      try {
+        await restart({ ask: 'http://other.example.invalid/asked', say: 'oh dear' });
+        await comes('the answer', async () => (await answers()).length);
+        assert.deepEqual([browser.outside.map((o) => o.url.split('/').at(-1)), p.workerErrors], [['start', 'asked'], ['at start', 'oh dear']]);
+        const held = await p.hold('extra.js?');
+        await restart({ ask: '/extra.js?asked' });
+        await comes('both requests are held', () => held.hits === 2);
+        await sleep(500);
+        assert.deepEqual([reached(), await answers()], [[], []]);
+        await held.release();
+        await comes('the answer', async () => (await answers()).length);
+        assert.deepEqual([reached(), await answers()], [['/extra.js?start', '/extra.js?asked'], [200]]);
+        const lost = await p.fail('extra.js?');
+        await restart({ ask: '/extra.js?asked' });
+        await comes('the answer', async () => (await answers()).length);
+        assert.deepEqual([lost.hits, reached(), await answers()], [2, [], ['lost']]);
+      } finally { browser.outside.length = 0; await closeSoon(p); await other.close(); }
+    });
     await check('store.mjs reads every kind of value, and sees each of them change', async () => {
       const p = await browser.page({ context: await browser.newContext() });
       await p.open(`${server.address}two.html`);

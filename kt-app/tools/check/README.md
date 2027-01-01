@@ -66,6 +66,7 @@ try {
 } finally { console.log(await browser.close()); }          // the processes it stopped; an error if one is left
 ```
 
+- An offline worker that the browser starts again, as it can at an update, is let go and watched like a new one (WP-152). Before that the tools held it at its start, and a page then waited for ever. What is left is rare: a page asked for in the very moment the browser stops the old worker for good can stay empty for about half a minute, without a tool too. Open it again.
 - `page.until()` wants true or false, not an element: put `!!` before it, as in `!!document.querySelector('.card')`. For an element that React drew it stops at once and says so.
 - After a change of the window's size open the page anew: Edge can keep it zoomed. But where only places are read, one visit for all sizes took 55 seconds and a page opened anew for each over eight minutes.
 - A script that sets `loading="eager"` on pictures takes it out again before it compares HTML.
