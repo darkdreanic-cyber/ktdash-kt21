@@ -54,7 +54,7 @@ FIELDS.kt18 = {
   values: { 'teams[].operatives[]': 13, 'teams[].operatives[].weapons[]': 1, 'teams[].operatives[].weapons[].profiles[]': 6 },
   compared: [
     'teams[].operatives[].name', ...['M', 'WS', 'BS', 'S', 'T', 'W', 'A', 'Ld', 'Sv', 'inv'].map((k) => `teams[].operatives[].stats.${k}`), 'teams[].operatives[].max', 'teams[].operatives[].keywords[]',
-    'teams[].operatives[].weapons[].name', ...['name', 'range', 'type', 'S', 'AP', 'D'].map((k) => `teams[].operatives[].weapons[].profiles[].${k}`),
+    'teams[].operatives[].weapons[].name', ...['name', 'range', 'type', 'S', 'AP', 'APText', 'D'].map((k) => `teams[].operatives[].weapons[].profiles[].${k}`), 'teams[].operatives[].statText.A',
   ],
   notMeasured: {
     'points and prices': { why: 'they stand in tables of their own: a part of its own', fields: ['teams[].operatives[].cost', 'teams[].operatives[].weapons[].cost', 'teams[].equipment[].cost', 'teams[].operatives[].equipmentCosts'] },
