@@ -210,6 +210,8 @@ test('the dice calculator shows an operative in the shape of its card, as high a
     const width = px(value(root, img, 'width', way));
     assert.equal(width, 137);
     assert.equal(value(root, img, 'height', way), undefined);
+    // Beside two lists with long names a picture that may shrink is squeezed on a narrow phone
+    assert.equal(value(root, img, 'flex', way), 'none');
     // Inside its line of 1px. The card's own shape is 152 to 140 (card.css)
     assert.ok(Math.abs((width - 2) / (126 - 2) / (152 / 140) - 1) < 0.005, 'the shape of the card');
   }
