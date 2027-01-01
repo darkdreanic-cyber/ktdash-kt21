@@ -450,19 +450,23 @@ test('crossing: a roster changed on one side, on the other, and on both, three t
 
 test('crossing: what changed on the old side while a roster was deleted here waits until the roster comes back', () => {
   const team = { factionid: 'IMP', killteamid: 'KAS' };
-  const store = (notes: string) => text({ rosters: [{ rosterid: 'a', rostername: 'R', notes, ...team }], operatives: [] });
+  const store = (notes: string | null) => text({ rosters: notes === null ? [] : [{ rosterid: 'a', rostername: 'R', notes, ...team }], operatives: [] });
   const id = 'kt21-a', two = `${id}~2`;
   /** A device of its own for each row: what is said at each opening, and what stands there at the end. */
   const device = () => {
     const have = new Map<string, Roster>();
     let receipt: Receipt | undefined;
+    let waits: string[] = [];
     return {
-      have, receipt: () => receipt!, notes: () => [...have.values()].map((r) => [r.id, r.notes]).sort(),
+      have, waits: () => waits, receipt: () => receipt!, notes: () => [...have.values()].map((r) => [r.id, r.notes]).sort(),
       edit: (key: string, notes: string) => { have.set(key, { ...have.get(key)!, notes }); },
-      open: (notes: string) => {
+      /** `null`: the roster is deleted on the old page too. */
+      open: (notes: string | null) => {
         const out = crossOver(store(notes), readOf(store(notes)).rosters, receipt, [...have.values()], NOW, (n) => `${n} (old)`);
         receipt = JSON.parse(text(out.receipt)) as Receipt;
+        waits = out.waits;
         for (const r of out.put) have.set(r.id, r);
+        assert.ok(!text(receipt).includes('waits'), 'said, and stored nowhere');
         assert.equal(receipt.later ?? receipt.kept, store(notes), 'the newest old text is kept, also while it waits');
         return out.steps[id];
       },
@@ -482,6 +486,24 @@ test('crossing: what changed on the old side while a roster was deleted here wai
   h.have.delete(id);
   const entry = text(h.receipt().rosters);
   for (const n of ['2', '3', '4', '4', '5']) assert.deepEqual([h.open(n), h.notes(), text(h.receipt().rosters), Object.keys(h.receipt()).sort()], ['nothing', [], entry, ['at', 'kept', 'later', 'rosters']]);
+  // Which ones wait is said at every opening: while the copy is deleted, or the further roster alone, and the old one changed. Else it is not
+  const w = device();
+  const says = (notes: string | null) => { w.open(notes); return w.waits(); };
+  assert.deepEqual([says('1'), says('2')], [[], []]);
+  const back = w.have.get(id)!;
+  w.have.delete(id);
+  assert.deepEqual([says('2'), says('3'), says('3'), says(null), says('2'), says('4')], [[], [id], [id], [], [], [id]], 'deleted: unchanged, changed, still, gone there too, as it was, changed');
+  w.have.set(id, back);
+  assert.deepEqual([says('4'), says('4')], [[], []], 'back again, and taken in');
+  w.edit(id, 'mine');
+  says('5');
+  const beside = w.have.get(two)!;
+  w.have.delete(two);
+  assert.deepEqual([says('5'), says('6'), says('6')], [[], [id], [id]], 'the further one alone is deleted');
+  w.have.set(two, beside);
+  assert.deepEqual([says('6'), says('7')], [[], []]);
+  w.edit(two, 'mine too');
+  assert.deepEqual([w.open('8'), w.waits()], ['both-changed', []], 'told is not waiting');
   // It comes back from a backup older than the copy the receipt knows: it counts as the player's, and nothing is written over it
   const o = device();
   o.open('1');

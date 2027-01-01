@@ -362,13 +362,15 @@ function stepFor(now: string, seen: Seen | undefined, copy: Roster | undefined, 
  * One crossing: which rosters to store, and the receipt to store with them in the same step. `saved` is the old text, `old` what
  * `readOldStore` made of it, `have` the app's rosters of today. `named` gives the further roster its name, with its date.
  * Nothing is ever deleted, and no roster that the player changed in the app is written over.
+ * `waits`: the ids of old rosters that changed while their copy, or the further roster, is deleted here. Said at every opening until it is
+ * back or the change is undone; stored nowhere.
  */
 export function crossOver(
   saved: string, old: OldRoster[], receipt: Receipt | undefined, have: Roster[], now: string, named: (name: string) => string,
-): { put: Roster[]; receipt: Receipt; steps: Record<string, Step> } {
+): { put: Roster[]; receipt: Receipt; steps: Record<string, Step>; waits: string[] } {
   const mine = new Map(have.map((r) => [r.id, r]));
   const out: Receipt = { at: now, kept: receipt?.kept ?? saved, ...(receipt && receipt.kept !== saved && { later: saved }), rosters: { ...receipt?.rosters } };
-  const put: Roster[] = [], steps: Record<string, Step> = {};
+  const put: Roster[] = [], steps: Record<string, Step> = {}, waits: string[] = [];
   for (const { roster } of old) {
     const seen = receipt?.rosters[roster.id];
     const print = fingerprint(roster);
@@ -379,11 +381,13 @@ export function crossOver(
     if (step === 'beside' || step === 'update-beside') put.push(beside);
     // A roster that was here from a file and differs counts as changed here: it must not be written over
     const same = !seen || step === 'update' || (copy && fingerprint(copy) === print);
+    // Deleted here: the change is not ticked off, for the roster can come back from a backup file, and then it counts
+    const last = seen && step === 'nothing' && !same ? seen.old : print;
+    if (last !== print) waits.push(roster.id);
     out.rosters[roster.id] = {
-      // Deleted here: the change is not ticked off, for the roster can come back from a backup file, and then it counts
-      old: seen && step === 'nothing' && !same ? seen.old : print, copy: same ? print : seen.copy,
+      old: last, copy: same ? print : seen.copy,
       ...(step === 'beside' || step === 'update-beside' ? { beside: { id: beside.id, copy: fingerprint(beside) } } : seen?.beside && { beside: seen.beside }),
     };
   }
-  return { put, receipt: out, steps };
+  return { put, receipt: out, steps, waits };
 }
