@@ -424,7 +424,7 @@ test('crossing: a roster changed on one side, on the other, and on both, three t
 
   // It was here from a backup file before the first copy, and differs: it is not written over, then or later
   device.set(id, { ...device.get(id)!, notes: 'from a file' }); receipt = undefined;
-  assert.deepEqual([open(), shown()], ['nothing', [[id, 'from a file']]]);
+  assert.deepEqual([open(), open(), shown()], ['differs', 'nothing', [[id, 'from a file']]], 'said once');
   await there('8');
   assert.deepEqual([open(), shown()], ['beside', [[id, 'from a file'], [two, '8']]]);
 
@@ -432,6 +432,73 @@ test('crossing: a roster changed on one side, on the other, and on both, three t
   here(two, 'my own'); receipt = undefined;
   open(); await there('9');
   assert.deepEqual([open(), shown()], ['both-changed', [[id, 'from a file'], [two, 'my own']]]);
+});
+
+test('crossing: what changed on the old side while a roster was deleted here waits until the roster comes back', () => {
+  const team = { factionid: 'IMP', killteamid: 'KAS' };
+  const store = (notes: string) => text({ rosters: [{ rosterid: 'a', rostername: 'R', notes, ...team }], operatives: [] });
+  const id = 'kt21-a', two = `${id}~2`;
+  /** A device of its own for each row: what is said at each opening, and what stands there at the end. */
+  const device = () => {
+    const have = new Map<string, Roster>();
+    let receipt: Receipt | undefined;
+    return {
+      have, notes: () => [...have.values()].map((r) => [r.id, r.notes]).sort(),
+      edit: (key: string, notes: string) => { have.set(key, { ...have.get(key)!, notes }); },
+      open: (notes: string) => {
+        const out = crossOver(store(notes), readOf(store(notes)).rosters, receipt, [...have.values()], NOW, (n) => `${n} (old)`);
+        receipt = JSON.parse(text(out.receipt)) as Receipt;
+        for (const r of out.put) have.set(r.id, r);
+        assert.equal(receipt.later ?? receipt.kept, store(notes), 'the newest old text is kept, also while it waits');
+        return out.steps[id];
+      },
+    };
+  };
+  // The copy comes back from a backup as the tool wrote it
+  const a = device();
+  a.open('1');
+  const asWritten = a.have.get(id)!;
+  a.have.delete(id);
+  assert.deepEqual([a.open('2'), a.open('2'), a.notes()], ['nothing', 'nothing', []], 'deleted, and stays so');
+  a.have.set(id, asWritten);
+  assert.deepEqual([a.open('2'), a.open('2'), a.notes()], ['update', 'nothing', [[id, '2']]]);
+  // It comes back with the player's own change: both changed
+  const b = device();
+  b.open('1');
+  b.edit(id, 'mine');
+  const mine = b.have.get(id)!;
+  b.have.delete(id);
+  b.open('2');
+  b.have.set(id, mine);
+  assert.deepEqual([b.open('2'), b.open('2'), b.notes()], ['beside', 'nothing', [[id, 'mine'], [two, '2']]]);
+  // The further roster is deleted and comes back: as written, and with a change
+  for (const [own, step, at] of [[false, 'update-beside', '3'], [true, 'both-changed', 'mine too']] as const) {
+    const c = device();
+    c.open('1');
+    c.edit(id, 'mine');
+    c.open('2');
+    if (own) c.edit(two, 'mine too');
+    const further = c.have.get(two)!;
+    c.have.delete(two);
+    assert.deepEqual([c.open('3'), c.notes()], ['nothing', [[id, 'mine']]]);
+    c.have.set(two, further);
+    assert.deepEqual([c.open('3'), c.open('3'), c.notes()], [step, 'nothing', [[id, 'mine'], [two, at]]]);
+  }
+  // The old one is back where it was: nothing waits any more
+  const d = device();
+  d.open('1');
+  const first = d.have.get(id)!;
+  d.have.delete(id);
+  d.open('2');
+  d.have.set(id, first);
+  assert.deepEqual([d.open('1'), d.notes()], ['nothing', [[id, '1']]]);
+  // The same roster from a backup file is here when the old one is first seen: an equal one says nothing, another one is named, once
+  for (const [notes, step] of [['1', 'nothing'], ['other', 'differs']] as const) {
+    const e = device();
+    e.have.set(id, { ...first, notes });
+    assert.deepEqual([e.open('1'), e.open('1'), e.notes()], [step, 'nothing', [[id, notes]]]);
+    assert.deepEqual([e.open('2'), e.notes()], notes === '1' ? ['update', [[id, '2']]] : ['beside', [[id, 'other'], [two, '2']]]);
+  }
 });
 
 test('old rosters: the ready-made teams show the same points, warnings and hints as those made in the app', () => {

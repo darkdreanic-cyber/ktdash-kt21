@@ -307,7 +307,7 @@ export function fingerprint(r: Roster): string {
 
 /** What the receipt knows of one old roster. */
 export interface Seen {
-  /** Fingerprint of the old roster when it was last looked at. */
+  /** Fingerprint of the old roster as the app last got it, or told of it. While the roster is deleted here it stays as it was: what changed meanwhile waits. */
   old: string;
   /** Fingerprint of the app's copy as the copy tool wrote it. Any other one today: the player changed it here. */
   copy: string;
@@ -327,16 +327,18 @@ export interface Receipt {
 /**
  * What the copy does with one old roster:
  * - `add`: it is new.
- * - `nothing`: nothing changed on the old side, or the same is here already, or it was deleted here and stays so, or it came from a file.
+ * - `nothing`: nothing changed on the old side, or the same is here already, or it was deleted here and stays so.
+ * - `differs`: first seen, and another version of it is here already, from a backup file. Nothing is written, and the person is told, once.
+ *   Both stand: the app's under its id, the old one in what `readOldStore` gives.
  * - `update`: only the old one changed. Its copy is written over, under the same id.
  * - `beside`: both changed. It is added as a further roster, once.
  * - `update-beside`: that further roster is written over.
  * - `both-changed`: the further roster was changed here too. Nothing is written, and the person is told.
  */
-export type Step = 'add' | 'nothing' | 'update' | 'beside' | 'update-beside' | 'both-changed';
+export type Step = 'add' | 'nothing' | 'update' | 'beside' | 'update-beside' | 'both-changed' | 'differs';
 
 function stepFor(now: string, seen: Seen | undefined, copy: Roster | undefined, beside: Roster | undefined): Step {
-  if (!seen) return copy ? 'nothing' : 'add';
+  if (!seen) return !copy ? 'add' : fingerprint(copy) === now ? 'nothing' : 'differs';
   if (now === seen.old) return 'nothing';
   if (seen.beside) return !beside ? 'nothing' : fingerprint(beside) === seen.beside.copy ? 'update-beside' : 'both-changed';
   if (!copy || fingerprint(copy) === now) return 'nothing';
@@ -365,9 +367,11 @@ export function crossOver(
     if (step === 'add' || step === 'update') put.push(roster);
     if (step === 'beside' || step === 'update-beside') put.push(beside);
     // A roster that was here from a file and differs counts as changed here: it must not be written over
-    const same = !seen || step === 'update' || (copy && fingerprint(copy) === print);
+    const equal = copy !== undefined && fingerprint(copy) === print;
+    const same = !seen || step === 'update' || equal;
     out.rosters[roster.id] = {
-      old: print, copy: same ? print : seen.copy,
+      // Deleted here: the change is not ticked off, for the roster can come back from a backup file, and then it counts
+      old: seen && step === 'nothing' && !equal ? seen.old : print, copy: same ? print : seen.copy,
       ...(step === 'beside' || step === 'update-beside' ? { beside: { id: beside.id, copy: fingerprint(beside) } } : seen?.beside && { beside: seen.beside }),
     };
   }
