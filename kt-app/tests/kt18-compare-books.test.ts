@@ -2,6 +2,9 @@
 // say "agrees" about a value it did not read at its place. Every model and page here is invented; faction ids and book names are
 // real only because the tool finds a book by them. No book is needed.
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
 const reader = await import(new URL('../tools/books/cards18.mjs', import.meta.url).href);
@@ -91,7 +94,7 @@ describe('Kill Team 2018 data against the books', () => {
   test('the same values agree, each as a line of its own, and the sum comes out', () => {
     const lines = one(keeper(), sheetPage());
     assert.deepEqual(brief(lines), []);
-    assert.equal(lines.reduce((n, l) => n + l.values, 0), 13 + 4 * 6);
+    assert.equal(lines.reduce((n, l) => n + l.values, 0), 13 + 3 + 4 * 6);
   });
 
   test('one value differs: each of the nine, Max, each of a weapon line; that place alone is named', () => {
@@ -242,7 +245,7 @@ describe('Kill Team 2018 data against the books', () => {
   });
 
   test("another faction's sheet does not count, but for Adeptus Astartes in a Deathwatch team", () => {
-    assert.equal(find(one(keeper(), sheetPage({ faction: 'DRUKHARI' })), 'whole model').values, 13 + 4 * 6);
+    assert.equal(find(one(keeper(), sheetPage({ faction: 'DRUKHARI' })), 'whole model').values, 13 + 3 + 4 * 6);
     const r = (own: string) => compared(pack(team([keeper()], 'deathwatch', 'Deathwatch')), { [PARIAH]: [sheetPage({ faction: 'ADEPTUS ASTARTES', rows: [['Harbour Keeper', KEEP.map((v, i) => (i === 5 ? '3' : v))]] }), { ...sheetPage({ faction: own }), page: 2 }] }).lines;
     assert.equal(find(r('DEATHWATCH'), 'W').list, 'agreed', 'his own sheet before the other');
     assert.equal(find(r('NECRONS'), 'W').list, 'differs');
@@ -299,6 +302,142 @@ describe('Kill Team 2018 data against the books', () => {
     const abilities = 'Lamp: This model has an invulnerable save of 4+. Blue Keepers instead have an invulnerable save of 5+. Pairs of Small Keepers instead have an invulnerable save of 6+.';
     const names = ['Harbour Keeper', 'Blue Keeper', 'Pair of Small Keepers'];
     assert.deepEqual(names.map((n) => reader.saveOf(abilities, n, names.filter((o) => o !== n))).map((r) => [r.save, r.condition]), [['4', undefined], ['5', undefined], ['6', undefined]]);
+  });
+
+  test('"PSYKER (Lamp Sorcerer only)" in a line of capitals is his alone: a wrong one on the others is named, and a missing one is his', () => {
+    const rows: Sheet['rows'] = [['Harbour Keeper', KEEP], ['Lamp Sorcerer', KEEP]];
+    const sheets = { [CORE]: [sheetPage({ rows, keywords: 'HARBOUR, PSYKER (Lamp Sorcerer only), KEEPER' })] };
+    const both = (...keywords: string[][]) => brief(compared(pack(team(keywords.map((k, i) => changed((o) => { o.id = String(i); o.name = String(rows[i][0]); o.keywords = k; })))), sheets).lines).map((l) => [l[0], l[2], l[3]]);
+    assert.deepEqual(both(['HARBOUR', 'KEEPER'], ['HARBOUR', 'PSYKER', 'KEEPER']), []);
+    assert.deepEqual(both(['HARBOUR', 'PSYKER', 'KEEPER'], ['HARBOUR', 'KEEPER']), [['keywords', 'PSYKER', '-'], ['keywords', '-', 'PSYKER']]);
+  });
+
+  test('the name of a weapon on the card: another one is named, for a weapon of one line and of several; our names for several weapons together agree', () => {
+    const on = (name: string, i: number, rows = GUNS) => brief(one(changed((o) => { o.weapons[i].name = name; }), sheetPage({}, rows)));
+    assert.deepEqual(on('Star sword', 2), [['Star sword: name on the card', 'differs', 'Star sword', 'Boat hook']]);
+    assert.deepEqual(on('Star sword', 1).filter((l) => l[0] === 'Star sword: name on the card'), [['Star sword: name on the card', 'differs', 'Star sword', 'Oil thrower']]);
+    assert.deepEqual(on('Boat hok', 2), [['Boat hok: name on the card', 'differs', 'Boat hok', 'Boat hook', 'near name']]);
+    for (const same of ['Boat hooks', 'Two boat hooks', 'Pair of Boat hooks']) assert.deepEqual(on(same, 2), [], same);
+    const two = (name: string) => brief(one(changed((o) => { o.weapons = [weapon('G', name, [gun('x', 6, 'Grenade D6', '3', 0, '1', 'Fog grenade'), gun('x', 6, 'Grenade 1', '6', -1, 'D3', 'Salt grenade')])] as never; }), sheetPage({}, [['Fog grenade', '6"', 'Grenade D6', '3', '0', '1'], ['Salt grenade', '6"', 'Grenade 1', '6', '-1', 'D3']])));
+    assert.deepEqual(two('Fog and salt grenades'), []);
+    assert.deepEqual(two('Fog and star grenades').map((l) => [l[1], l[2], l[3]]), [['differs', 'Fog and star grenades', 'Fog grenade + Salt grenade']]);
+    assert.deepEqual(two('Fog grenade').map((l) => [l[1], l[2], l[3]]), [['differs', 'Fog grenade', 'Fog grenade + Salt grenade']], 'named after one of its two lines');
+    assert.deepEqual(on('Boat hook and', 2).map((l) => l[1]), ['not compared']);
+    assert.deepEqual(two('Grenades').map((l) => [l[0], l[1]]), [['Grenades: name on the card', 'not compared']]);
+    assert.deepEqual(on('Boat hook and bell', 2).map((l) => l.slice(0, 2)), [['Boat hook and bell: name on the card', 'not compared']], 'the bell has no line');
+  });
+
+  test('a line of ours without values that bears the name of its weapon: both names are counted once', () => {
+    const lines = one(changed((o) => { o.weapons[1].profiles.unshift(gun('Oil thrower', 0, '-', '-', 0, '-')); }), sheetPage()); // `one` sees that the sum comes out
+    assert.deepEqual([brief(lines), lines.reduce((n, l) => n + l.values, 0)], [[], 13 + 3 + 5 * 6]);
+  });
+
+  test("the grav-cannon: the newer book's short name is meant, and its value decides", () => {
+    const op = (range: number) => changed((o) => { o.weapons.push(weapon('G', 'Grav-cannon and grav-amp', [gun('Grav-cannon and grav-amp', range, 'Heavy 4', '5', -3, '1')])); });
+    const line = (name: string, range: string) => [...GUNS, [name, range, 'Heavy 4', '5', '-3', '1']] as Gun[];
+    const r = (range: number) => compared(pack(team([op(range)], 'adeptus-astartes', 'Adeptus Astartes')), { [PARIAH]: [sheetPage({ faction: 'ADEPTUS ASTARTES' }, line('Grav-cannon', '30"'))], [ELITES]: [sheetPage({ faction: 'ADEPTUS ASTARTES' }, line('Grav-cannon and grav-amp', '24"'))] }).lines;
+    assert.deepEqual(brief(r(30)), [['Grav-cannon and grav-amp: name', 'differs', 'Grav-cannon and grav-amp', 'Grav-cannon', 'other name']]);
+    assert.deepEqual(brief(r(24)).filter((l) => /range/.test(String(l[0]))), [['Grav-cannon and grav-amp: range', 'differs', '24"', '30"']]);
+  });
+
+  test('a line of an older book is not taken while the newer one has an unused line whose name begins ours', () => {
+    const op = changed((o) => { o.weapons.push(weapon('G', 'Star lamp and mirror', [gun('Star lamp and mirror', 24, 'Heavy 4', '5', -3, '1')])); });
+    const r = (newer: string) => brief(compared(pack(team([op])), { [ELITES]: [sheetPage({}, [...GUNS, [newer, '30"', 'Heavy 4', '5', '-3', '1']])], [CORE]: [sheetPage({}, [...GUNS, ['Star lamp and mirror', '24"', 'Heavy 4', '5', '-3', '1']])] }).lines);
+    const [line] = r('Star lamp').filter((l) => String(l[0]).startsWith('Star lamp and mirror'));
+    assert.deepEqual(line.slice(0, 2), ['Star lamp and mirror', 'not compared']);
+    assert.deepEqual(r('Moon lamp').map((l) => l[0]), ['weapon line only on the page'], 'another name: the older book gives the line, and it agrees');
+  });
+
+  test('"line of an older book" stands only where the line is from another book than the datasheet', () => {
+    const op = changed((o) => { o.weapons.push(weapon('L', 'Old lamp', [gun('Old lamp', 6, 'Grenade D6', '4', 0, '1')])); });
+    const second = page(2, sheet({ title: 'DOCK HAND', rows: [['Dock Hand', KEEP]] }), lists([['Old lamp', '6"', 'Grenade D6', '3', '0', '1']]));
+    const r = compared(pack(team([op])), { [CORE]: [sheetPage(), second] });
+    assert.deepEqual([find(r.lines, 'Old lamp: S').list, find(r.lines, 'Old lamp: S').marks], ['differs', []]);
+  });
+
+  test('a save that always holds beside one under a condition: a card without any differs', () => {
+    const abilities = ['Halo: This model has a 4+ invulnerable save. If it is armed with a shield, it has a 3+ invulnerable save instead.'];
+    const save = (inv?: number) => { const l = find(one(changed((o) => { if (inv) o.stats.inv = inv; }), sheetPage({ abilities })), 'invulnerable save'); return [l.list, l.site, l.book]; };
+    assert.deepEqual([save(4)[0], save(3)[0]], ['agreed', 'not compared']);
+    assert.deepEqual([save(), save(5)], [['differs', '-', '4+'], ['differs', '5+', '4+']]);
+  });
+
+  test('the cut of a keyword line shows that line, however long the datasheet is', () => {
+    const abilities = Array.from({ length: 24 }, (_, i) => 'Lamp ' + i + ': A long sentence about nothing at all.');
+    const p = page(1, sheet({ ...KEEPER, abilities }));
+    const line = find(one(changed((o) => { o.keywords = ['HARBOUR']; }), p), 'keywords') as unknown as { box: number[] };
+    const at = p.pieces.find((x) => x[4] === 'KEYWORDS') as Piece;
+    assert.ok(line.box[1] < at[1] && line.box[3] > at[3], JSON.stringify([line.box, at]));
+  });
+
+  test('a Move of 12 is not one of 10, and 1 not 11', () => {
+    for (const [site, book] of [[12, '10"'], [10, '12"'], [1, '11"'], [6, '6"-'] ] as [number, string][]) {
+      const rows: Sheet['rows'] = [['Harbour Keeper', KEEP.map((v, i) => (i === 0 ? book : v))]];
+      assert.notEqual(find(one(changed((o) => { o.stats.M = site; }), sheetPage({ rows })), 'M').list, 'agreed', site + ' ' + book);
+    }
+  });
+
+  test('a page that is not read, a PDF that is gone and one of another size stop the run', () => {
+    const top = mkdtempSync(join(tmpdir(), 'read-'));
+    try {
+      const pdf = join(top, 'b.pdf'), folder = join(top, 'b');
+      writeFileSync(pdf, '12345'); mkdirSync(folder);
+      writeFileSync(join(folder, 'pages.jsonl'), '{"page":1,"method":"text layer","sha256":"S"}\n{"page":2,"method":"ocr","sha256":"S"}\n');
+      writeFileSync(join(folder, 'p0001.json'), '[]'); writeFileSync(join(folder, 'p0002.json'), '[]');
+      const listed = { path: pdf, bytes: 5, pages: 2 };
+      assert.deepEqual(check.readBook(folder, 'b', listed), { sha256: 'S', pages: [{ page: 1, scanned: false, pieces: [] }, { page: 2, scanned: true, pieces: [] }] });
+      assert.throws(() => check.readBook(folder, 'b', { ...listed, pages: 3 }), /page 3 is not read/);
+      assert.throws(() => check.readBook(folder, 'b', { ...listed, bytes: 6 }), /another than the one that was read/);
+      assert.throws(() => check.readBook(folder, 'b', { ...listed, path: pdf + 'x' }), /is not there/);
+      rmSync(join(folder, 'p0002.json'));
+      assert.throws(() => check.readBook(folder, 'b', listed), /page 2 is not read/);
+    } finally { rmSync(top, { recursive: true, force: true }); }
+  });
+
+  // The editor confirmed both tables on 31 December 2026. Whoever changes one changes this test, with the page that says so
+  test('the updates of August 2019, row by row', () => {
+    const rows = reader.UPDATES18.map((u: Record<string, string | object>) => [u.book, u.sheet ?? u.list ?? '', u.row ?? '', u.weapon ?? '', Object.entries(u.to ?? u.add).map((x) => x.join(' ')).join(', '), u.file, u.page].join(' | '));
+    assert.deepEqual(rows, [
+      'Kill Team - Core Manual (errata v1.0) |  |  | Flail of corruption | D 1 | kill_team_errata_en | 2',
+      'Kill Team - Core Manual (errata v1.0) |  |  | Neuro disruptor | S 4 | kill_team_errata_en | 3',
+      'Kill Team - Core Manual (errata v1.0) |  |  | Mining laser | D D6 | kill_team_errata_en | 3',
+      'Kill Team - Core Manual (errata v1.0) | Drone |  |  | Sv 4+ | kill_team_errata_en | 3',
+      'Kill Team - Elites (Bookmarked & ToC) | Wrack | Wrack |  | M 7", WS 3+, BS 3+, S 3, T 4, W 1, A 2, Ld 7, Sv 6+, Max - | kill_team_elites_errata_en | 1',
+      'Kill Team - Elites (Bookmarked & ToC) | Wrack | Wrack Gunner |  | M 7", WS 3+, BS 3+, S 3, T 4, W 1, A 2, Ld 7, Sv 6+, Max 2 | kill_team_elites_errata_en | 1',
+      'Kill Team - Elites (Bookmarked & ToC) | Wrack | Acothyst |  | M 7", WS 3+, BS 3+, S 3, T 4, W 1, A 3, Ld 8, Sv 6+, Max 1 | kill_team_elites_errata_en | 1',
+      'Kill Team - Elites (Bookmarked & ToC) | Blightlord Terminator |  | Plague spewer | range 9", type Heavy D6, S 5, AP -1, D 1 | kill_team_elites_errata_en | 1',
+      'Commanders - Rule Book (Bookmarked) | Exalted Champion |  | Power fist | AP -3 | kill_team_commanders_errata_en | 1',
+    ]);
+  });
+
+  test('which book counts, newest first, faction by faction', () => {
+    assert.deepEqual(reader.BOOKS18, {
+      'adepta-sororitas': ["Kill Team Annual 2019"],
+      'adeptus-astartes': ["Pariah Nexus", "Kill Team Annual 2019", "Kill Team - Vanguard Reinforcements", "Kill Team - Daemons", "Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      deathwatch: ["Pariah Nexus", "Kill Team - Daemons", "Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      necrons: ["Pariah Nexus", "Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'chaos-daemons': ["Kill Team Annual 2019", "Kill Team - Daemons"],
+      'heretic-astartes': ["Kill Team Annual 2019", "Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      kroot: ["Kill Team Annual 2019", "Kill Team - Kroot Mercenaries"],
+      'servants-of-the-abyss': ["Kill Team Annual 2019", "Kill Team - BSF Escalation Adventurers & Servants of the Abyss", "Kill Team - BSF Adventurers & Servants of the Abyss"],
+      'adeptus-mechanicus': ["Kill Team Annual 2019", "Kill Team - BSF Escalation Adventurers & Servants of the Abyss", "Kill Team - Daemons", "Kill Team - Elites (Bookmarked & ToC)", "Theta-7 Acquisitus", "Kill Team - BSF Adventurers & Servants of the Abyss", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'astra-militarum': ["Kill Team Annual 2019", "Kill Team - BSF Escalation Adventurers & Servants of the Abyss", "Kill Team - Daemons", "Kill Team - Elites (Bookmarked & ToC)", "Kill Team - Severina Raine", "Kill Team - BSF Adventurers & Servants of the Abyss", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      asuryani: ["Kill Team Annual 2019", "Kill Team - Elites (Bookmarked & ToC)", "Kill Team - BSF Adventurers & Servants of the Abyss", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'tau-empire': ["Kill Team Annual 2019", "Kill Team - Elites (Bookmarked & ToC)", "Kill Team - BSF Adventurers & Servants of the Abyss", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'genestealer-cults': ["Kill Team - Elites (Bookmarked & ToC)", "Starns Disciples", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      orks: ["Kill Team - Da Red Gobbo", "Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'death-guard': ["Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      drukhari: ["Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'grey-knights': ["Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'thousand-sons': ["Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      tyranids: ["Kill Team - Elites (Bookmarked & ToC)", "Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      harlequins: ["Commanders - Rule Book (Bookmarked)", "Kill Team - Core Manual (errata v1.0)"],
+      'adeptus-custodes': ["Kill Team - Elites (Bookmarked & ToC)"],
+      'elucidian-starstriders': ["Rogue Trader Rules", "Rogue Trader Cards"],
+      'gellerpox-infected': ["Rogue Trader Rules", "Rogue Trader Cards"],
+      'sisters-of-silence': ["Kill Team - Sisters of Silence"],
+      unaligned: ["Kill Team - A Mysterious Menace (Zoat Rules)", "Kill Team Annual 2019", "Kill Team - Dreaded Ambull Rules"],
+    });
   });
 
   test('a name the book breaks at the end of its line is that name', () => {

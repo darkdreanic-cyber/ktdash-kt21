@@ -47,8 +47,9 @@ export const FIELDS = {
 
 /** Kill Team 2018. Prices are another part: the points of models, levels and wargear stand in other tables */
 FIELDS.kt18 = {
+  // A weapon has the name that stands on the card; its lines have names of their own, most often the same
   // A model has its name, nine values, Max, its invulnerable save and its keyword line. Having no Max and no such save says something too, so both count always
-  values: { 'teams[].operatives[]': 13, 'teams[].operatives[].weapons[].profiles[]': 6 },
+  values: { 'teams[].operatives[]': 13, 'teams[].operatives[].weapons[]': 1, 'teams[].operatives[].weapons[].profiles[]': 6 },
   compared: [
     'teams[].operatives[].name', ...['M', 'WS', 'BS', 'S', 'T', 'W', 'A', 'Ld', 'Sv', 'inv'].map((k) => `teams[].operatives[].stats.${k}`), 'teams[].operatives[].max', 'teams[].operatives[].keywords[]',
     'teams[].operatives[].weapons[].name', ...['name', 'range', 'type', 'S', 'AP', 'D'].map((k) => `teams[].operatives[].weapons[].profiles[].${k}`),
@@ -368,8 +369,9 @@ function openPdfs({ about, args, pack, edition }) {
 }
 
 /** The pages of a book as read.py left them, with the sha256 of the PDF they were read from. A page that is not there stops the run */
-function readBook(edition, name, listed) {
-  const folder = join(TEXTS, edition, name);
+export function readBook(folder, name, listed) {
+  if (!existsSync(listed.path)) throw new Stop(`The PDF is not there: ${listed.path}`);
+  if (statSync(listed.path).size !== listed.bytes) throw new Stop(`The PDF is another than the one that was read: ${listed.path}. Read it again with read.py (README.md, "Run")`);
   const about = existsSync(join(folder, 'pages.jsonl')) ? readFileSync(join(folder, 'pages.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
   const how = new Map(about.map((p) => [p.page, p]));
   const pages = Array.from({ length: listed.pages }, (_, i) => i + 1).map((page) => {
@@ -390,9 +392,7 @@ function openBooks({ edition, pack }) {
   for (const name of names) {
     const listed = list.find((b) => nameOf(b) === name);
     if (!listed) continue;
-    if (!existsSync(listed.path)) throw new Stop(`The PDF is not there: ${listed.path}`);
-    if (statSync(listed.path).size !== listed.bytes) throw new Stop(`The PDF is another than the one that was read: ${listed.path}. Read it again (README.md, "After new books")`);
-    read.set(name, readBook(edition, name, listed));
+    read.set(name, readBook(join(TEXTS, edition, name), name, listed));
     paths.set(`${name}.pdf`, listed.path);
   }
   return { library: makeLibrary18(names, (name) => read.get(name), SOURCES18, pack), paths, close() {} };

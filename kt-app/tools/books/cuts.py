@@ -50,6 +50,7 @@ def page_of(job: dict) -> str:
            f'<h1>Whole-book check, {escape(job["edition"])}</h1>',
            f'<p>{counts["values"]} values: {counts["agreed"]} agreed, {counts["differs"]} differ, {counts["settled"]} settled, <b>{counts["not compared"]} not compared</b> (not-compared.tsv). A difference is a place to look, not a fault.</p>',
            '<p class="note"><b>Conditions inside rule texts are not compared.</b> A limit such as "once per turning point" that our text lacks is not on this list, and nothing here says that a rule is complete.</p>',
+           *(['<p class="note"><b>A weapon that one model lacks is not named</b> when another model of the team has it, nor one on a model that may not carry it: who may carry what stands in sentences.</p>'] if job['edition'] == 'kt18' else []),
            '<p>A number belongs to its place and stays with it from run to run in this folder. Gaps are entries that have gone.</p>']
     last = None
     for group in job['groups']:

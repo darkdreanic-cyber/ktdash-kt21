@@ -149,6 +149,9 @@ const LABELS = /^(WARGEAR OPTIONS|ABILITIES|SPECIALISTS?|FACTION KEYWORDS?|KEYWO
 /** Without the large letters beside a table, which name the page ("Chaos Space Marine" at its edge): they lie over the columns */
 const small = (pieces, k) => pieces.filter((p) => high(p) < 1.35 * k);
 
+/** The words in capitals of an entry. "PSYKER (Aspiring Sorcerer only)" keeps its bracket: it says whose the keyword is */
+function loud(entry) { const [, words, only = ''] = /^(.*?)(\s*\([^()]* only\))?$/is.exec(entry); const own = words.split(/\s+/).filter((w) => !/[a-z]/.test(w)).join(' '); return own && own + only; }
+
 /** The keyword lines of a datasheet, most often one. "Keywords (Ammo Runt):" holds for the row it names: { who, list } */
 function keywordLines(block, labels, right) {
   return labels.filter((l) => /^KEYWORDS/i.test(l[4])).flatMap((l) => {
@@ -161,7 +164,7 @@ function keywordLines(block, labels, right) {
       const list = rest.replace(/^[:\s]+|[:\s]+$/g, '').split(',').map((k) => k.trim()).filter(Boolean);
       // The name of a datasheet can stand close by in other letters: "ORK BOY Gretchin"
       const capitals = list.some((k) => /(^|\s)[A-Z]{3,}(\s|$)/.test(k));
-      return { who, list: capitals ? list.map((k) => k.split(/\s+/).filter((w) => !/[a-z]/.test(w)).join(' ')).filter(Boolean) : list };
+      return { who, y: midY(l), list: capitals ? list.map(loud).filter(Boolean) : list };
     }).filter((k) => k.list.length);
   });
 }
@@ -400,8 +403,8 @@ const shownStat = (op, key) => {
   return key === 'M' ? `${v}"` : /^(WS|BS|Sv)$/.test(key) ? `${v}+` : String(v);
 };
 /** An operative has his name, nine values, Max, his invulnerable save and his keyword line; a weapon line has its name and five values */
-const PER_MODEL = 13, PER_LINE = 6;
-const valuesOf18 = (op) => PER_MODEL + PER_LINE * (op.weapons ?? []).reduce((n, w) => n + w.profiles.length, 0);
+const PER_MODEL = 13, PER_LINE = 6; // and one for the name of each weapon, which stands on the card
+const valuesOf18 = (op) => PER_MODEL + (op.weapons ?? []).reduce((n, w) => n + 1 + PER_LINE * w.profiles.length, 0);
 
 /** Every name under which a row of a datasheet can be meant: "Shas'la" on the sheet "Fire Warrior" is the Fire Warrior Shas'la */
 const namesOf = (sheet, row) => [row.name, ...(sheet.title ? [`${sheet.title} ${row.name}`, withoutTwice(sheet.title, row.name)] : []), ...(sheet.rows.length === 1 && sheet.title ? [sheet.title] : [])];
@@ -465,6 +468,40 @@ function bearsLabel(row, n) {
   return Boolean(m) && exact(m[1], n.base) && sameLabel(m[2], n.label);
 }
 
+/**
+ * Names of ours that the book which counts prints otherwise in its weapon list, each seen on the page. The line is found by it, its
+ * name stays a difference (`other name`) until the editor has settled it
+ */
+const NAMED18 = [
+  // Pariah Nexus PDF 88 prints the line "Grav-cannon"; its points lists (91, 93) say "Grav-cannon and grav-amp", as Elites does (43)
+  { book: PARIAH, ours: 'Grav-cannon and grav-amp', theirs: 'Grav-cannon' },
+];
+const otherName = (row, n, pdf) => !row.sub && NAMED18.some((o) => pdf === `${o.book}.pdf` && letters(o.ours) === letters(n.whole) && letters(o.theirs) === letters(row.name));
+/** Does one name begin the other, word for word? "Grav-cannon" and "Grav-cannon and grav-amp" */
+const begins = (a, b) => { const [x, y] = [even(a), even(b)].sort((p, q) => p.length - q.length); return x.length > 3 && x !== y && y.startsWith(`${x} `); };
+
+/**
+ * The name on the card of a weapon beside what the book calls its lines. Ours can be a name for several ("Frag and krak grenades", "Pair
+ * of lightning claws", "Autopistol and chainsword"): it agrees when each part is a line and each line a part. A plural is no difference
+ */
+function cardName(name, rows) {
+  const one = (t) => even(t).split(' ').map((w) => w.replace(/(?<=[a-z]{3})s$/, '')).join(' ');
+  const bare = (t) => one(t).replace(/^(pair of|two|three) /, '');
+  const ownOf = (r) => (r.sub ? [r.parent ?? ''] : [r.name, /^(.*?)\s*\([^()]+\)$/.exec(r.name)?.[1] ?? r.name]);
+  const printed = [...new Set(rows.map((r) => ownOf(r)[0]))];
+  const book = printed.join(' + ');
+  if (rows.every((r) => ownOf(r).some((n) => bare(n) === bare(name) || one(n) === one(name)))) return { book, verdict: 'agrees' };
+  const split = bare(name).split(/\s*(?:,|&|\band\b|\bw\/)\s*/);
+  const last = split.at(-1)?.split(' ').at(-1);
+  const parts = split.map((p) => (!p.includes(' ') && /^(grenade|bomb)$/.test(last) && p !== last ? `${p} ${last}` : p));
+  const own = (r) => [...ownOf(r), r.name].map(one);
+  const covered = rows.every((r) => own(r).some((n) => parts.includes(n)));
+  if (covered) return parts.every((p) => rows.some((r) => own(r).includes(p))) ? { book, verdict: 'agrees' } : { book, verdict: 'not compared', reason: 'a part of this name has no line of its own' };
+  if (rows.every((r) => own(r).some((n) => parts.some((p) => n === p || n.endsWith(` ${p}`))))) return { book, verdict: 'not compared', reason: 'a short name of ours for these lines' };
+  const mark = printed.length === 1 ? TIERS.find(([, same]) => same(printed[0], name))?.[0] : undefined;
+  return { book, verdict: 'differs', marks: [mark] };
+}
+
 /** The values of a team, as lines for check.mjs. `library.book(name)` gives a book with its datasheets */
 export function compareTeam18(team, library) {
   const lines = [], names18 = new Set(), usedRows = new Set(), usedWeapons = new Set(), groups = new Set();
@@ -500,34 +537,45 @@ export function compareTeam18(team, library) {
     const sheetBox = [sheet.left - 0.5 * sheet.k, row.y, sheet.right + 30 * sheet.k, row.y + 26 * sheet.k].map(Math.round);
     if (!sheet.abilities) put('invulnerable save', 'stats/inv', inv, '', { verdict: 'not compared', reason: 'the abilities were not read', box: sheetBox });
     else if (!said.save && !said.condition && open.length) put('invulnerable save', 'stats/inv', inv, '', { verdict: 'not compared', reason: `the page refers to another for ${open.join(', ')}, which was not found`, box: sheetBox });
-    else if (said.condition && inv !== `${said.save}+`) put('invulnerable save', 'stats/inv', inv, `${said.condition}+ with a condition`, { verdict: 'not compared', reason: `condition: the page gives ${said.condition}+ under a condition${said.save ? `, and ${said.save}+ always` : ''}`, box: sheetBox });
+    else if (said.condition && inv !== `${said.save}+` && (!said.save || inv === `${said.condition}+`)) put('invulnerable save', 'stats/inv', inv, `${said.condition}+ with a condition`, { verdict: 'not compared', reason: `condition: the page gives ${said.condition}+ under a condition${said.save ? `, and ${said.save}+ always` : ''}`, box: sheetBox });
     else put('invulnerable save', 'stats/inv', inv, said.save ? `${said.save}+` : '-', { box: sheetBox });
     // Keywords: the whole line is one value; named is what stands on one side only. The faction keyword stands on a line of its own
+    const lines18 = sheet.keywords.map((k) => k.y).filter(Boolean);
+    // From the faction keyword down to the last keyword line, wherever the datasheet ends
+    const wordsBox = lines18.length ? [sheet.left - 0.5 * sheet.k, Math.min(...lines18) - 3.5 * sheet.k, sheet.right + 30 * sheet.k, Math.max(...lines18) + 3.5 * sheet.k].map(Math.round) : sheetBox;
     const printed = (sheet.keywords.find((k) => k.who && (letters(k.who).includes(letters(row.name)) || letters(row.name).includes(letters(k.who)))) ?? sheet.keywords.find((k) => !k.who) ?? { list: [] }).list
       // "PSYKER (Aspiring Sorcerer only)" holds for him alone; of "PLATOON COMMANDER/COMPANY COMMANDER" each model has his own
       .flatMap((k) => { const m = /^(.*?)\s*\((.+?) only\)$/i.exec(k); return m ? (letters(row.name) === letters(m[2]) || letters(op.name) === letters(m[2]) ? [m[1]] : []) : [k]; })
       .map((k) => (k.includes('/') ? k.split('/').find((part) => (op.keywords ?? []).some((o) => letters(o) === letters(part))) ?? k : k));
     const [x, y] = [(op.keywords ?? []).filter((k) => !printed.some((p) => letters(p) === letters(k)) && !sheet.faction.split(',').some((f) => letters(f) === letters(k))), printed.filter((p) => !(op.keywords ?? []).some((k) => letters(p) === letters(k)))];
-    if (!printed.length) put('keywords', 'keywords', (op.keywords ?? []).join(', '), '', { verdict: 'not compared', reason: 'the keywords were not read', box: sheetBox });
-    else put('keywords', 'keywords', x.length || y.length ? x.join(', ') || '-' : op.keywords.join(', '), x.length || y.length ? y.join(', ') || '-' : printed.join(', '), { verdict: x.length || y.length ? 'differs' : 'agrees', box: sheetBox });
+    if (!printed.length) put('keywords', 'keywords', (op.keywords ?? []).join(', '), '', { verdict: 'not compared', reason: 'the keywords were not read', box: wordsBox });
+    else put('keywords', 'keywords', x.length || y.length ? x.join(', ') || '-' : op.keywords.join(', '), x.length || y.length ? y.join(', ') || '-' : printed.join(', '), { verdict: x.length || y.length ? 'differs' : 'agrees', box: wordsBox });
     // The weapons: a table of the model's own first, then the lists that hold for his datasheet
     const tables = [...sheet.own, ...sheet.lists];
     for (const t of tables) groups.add(t);
     // Elites and the Annual print only what is new and leave the rest to the older books: for each line the newest book that prints it counts
     const further = (BOOKS18[team.id] ?? []).slice((BOOKS18[team.id] ?? []).indexOf(book.name)).flatMap((name) => library.book(name).sheets.filter((s) => serves(s, team)).flatMap((s) => s.lists)).filter((t, i, all) => !tables.includes(t) && all.indexOf(t) === i);
     const taken = new Set();
+    const owned = (row) => team.operatives.some((o) => (o.weapons ?? []).some((w) => w.profiles.some((p) => bears(row, partsOfName(w, p), TIERS[1][1]))));
+    // The name of a weapon and that of its only line, or of the line over its profiles, are most often one: then they are one line on the list, for two values
+    const plainName = (weapon, p) => p === weapon.profiles.find((q) => (q.name ?? weapon.name) === weapon.name && (weapon.profiles.length === 1 || (q.type === '-' && !q.range)));
     const headed = (some, weapon) => some.some((t) => t.headed.some((h) => TIERS[1][1](h, weapon.name)));
     for (const weapon of op.weapons ?? []) { const hits = new Map(); for (const [i, p] of weapon.profiles.entries()) {
       const n = { ...partsOfName(weapon, p), own: headed(tables, weapon) || (!tables.some((t) => t.rows.some((r) => !r.sub && letters(r.name).startsWith(letters(weapon.name)))) && headed(further, weapon)) };
       const path = `${here}/weapons/${weapon.id}/profiles/${i}`;
       // A line of ours without values: the book prints the name of the weapon over its sub-lines
-      if (p.type === '-' && !p.range) { const t = [...tables, ...further].find((q) => q.headed.some((h) => TIERS[1][1](h, weapon.name))); say({ what: `${p.name}: the line over its profiles`, at: path, site: p.name, book: t ? t.headed.find((h) => TIERS[1][1](h, weapon.name)) : '', verdict: t ? 'agrees' : 'not compared', reason: t ? undefined : 'no such weapon line in the book', values: PER_LINE, file: book.pdf, page: t?.page ?? sheet.page }); continue; }
+      if (p.type === '-' && !p.range) { const t = [...tables, ...further].find((q) => q.headed.some((h) => TIERS[1][1](h, weapon.name))); say({ what: `${p.name}: the line over its profiles`, at: path, site: p.name, book: t ? t.headed.find((h) => TIERS[1][1](h, weapon.name)) : '', verdict: t ? 'agrees' : 'not compared', reason: t ? undefined : 'no such weapon line in the book', values: PER_LINE + (plainName(weapon, p) ? 1 : 0), file: book.pdf, page: t?.page ?? sheet.page }); continue; }
       let hit;
       // The boltgun of a combi-flamer comes before the boltgun
       const [whole, ...less] = TIERS;
       const labelled = ['label', undefined];
-      for (const some of [tables, further]) { for (const [mark, same] of [whole, labelled, ...less]) { for (const t of some) { const all = t.rows.filter((q) => (same ? bears(q, n, same) : bearsLabel(q, n))); const r = all.some((q) => q.sub) ? all.filter((q) => q.sub) : all; if (r.length) { hit = { t, r: r.find((q) => !taken.has(q)) ?? r[0], mark, twice: r.length > 1 }; break; } } if (hit) break; } if (hit) break; }
-      if (!hit) { say({ what: n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`, at: path, site: '', book: '', verdict: 'not compared', reason: 'no such weapon line in the book that counts', values: PER_LINE, file: book.pdf, page: sheet.page }); continue; }
+      for (const some of [tables, further]) { for (const [mark, same] of [whole, labelled, ['other name'], ...less]) { for (const t of some) { const all = t.rows.filter((q) => (mark === 'other name' ? otherName(q, n, t.pdf ?? book.pdf) : same ? bears(q, n, same) : bearsLabel(q, n))); const r = all.some((q) => q.sub) ? all.filter((q) => q.sub) : all; if (r.length) { hit = { t, r: r.find((q) => !taken.has(q)) ?? r[0], mark, twice: r.length > 1 }; break; } } if (hit) break; } if (hit) break; }
+      // An older book gives a line only when no newer one may have it under a shorter or longer name
+      const newer = hit && !tables.includes(hit.t) ? [...tables, ...further.slice(0, further.indexOf(hit.t))].filter((t) => t.pdf !== hit.t.pdf) : [];
+      const near = newer.flatMap((t) => t.rows.filter((q) => !q.sub && begins(q.name, n.base) && !owned(q)).map((q) => ({ t, q })))[0];
+      const counted = plainName(weapon, p) ? 1 : 0;
+      if (near) { say({ what: n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`, at: path, site: p.name, book: near.q.name, verdict: 'not compared', reason: `the newer book has "${near.q.name}", which may be this line`, values: PER_LINE + counted, file: near.t.pdf, page: near.t.page, parts: [{ file: book.pdf, page: sheet.page, box: head }, { file: near.t.pdf, page: near.t.page, box: tableHead(near.t) }, { file: near.t.pdf, page: near.t.page, box: rowBox(near.t, near.q) }] }); continue; }
+      if (!hit) { say({ what: n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`, at: path, site: '', book: '', verdict: 'not compared', reason: 'no such weapon line in the book that counts', values: PER_LINE + counted, file: book.pdf, page: sheet.page }); continue; }
       taken.add(hit.r); usedWeapons.add(hit.r); hits.set(hit.r, hit.t);
       const title = n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`;
       const name = hit.r.sub ? `${hit.r.parent} - ${hit.r.name}` : hit.r.name;
@@ -535,7 +583,7 @@ export function compareTeam18(team, library) {
       const box = { file: from, page: hit.t.page, box: rowBox(hit.t, hit.r), parts: [{ file: book.pdf, page: sheet.page, box: head }, { file: from, page: hit.t.page, box: tableHead(hit.t) }, { file: from, page: hit.t.page, box: rowBox(hit.t, hit.r) }] };
       const line = (key, site, book18, form) => {
         const change = hit.r.changed?.[key];
-        const more = { ...box, marks: tables.includes(hit.t) ? [] : ['line of an older book'], ...(change ? { parts: [box.parts[0], box.parts[2], change.part], marks: ['update August 2019'], file: change.part.file, page: change.part.page } : {}) };
+        const more = { ...box, marks: from === book.pdf ? [] : ['line of an older book'], ...(change ? { parts: [box.parts[0], box.parts[2], change.part], marks: ['update August 2019'], file: change.part.file, page: change.part.page } : {}) };
         const sure = change ? null : hit.r.sure[key];
         const base = { what: `${title}: ${key}`, at: `${path}/${key}`, site, book: book18, sure, ...more };
         if (hit.twice && hit.r.sub === undefined) say({ ...base, verdict: 'not compared', reason: 'two lines of this table have the same name' });
@@ -543,13 +591,18 @@ export function compareTeam18(team, library) {
         else if (sure !== null && sure !== undefined && sure < SURE) say({ ...base, verdict: 'not compared', reason: `read with a sureness of ${sure.toFixed(2)} only: "${book18}"` });
         else say({ ...base, verdict: (key === 'range' ? inches(site) === inches(book18) : value(site) === value(book18)) ? 'agrees' : 'differs' });
       };
-      say({ what: `${title}: name`, at: `${path}/name`, site: p.name, book: name, ...box, verdict: hit.mark ? 'differs' : 'agrees', marks: [hit.mark] });
+      say({ what: `${title}: name`, at: `${path}/name`, site: p.name, book: name, ...box, values: 1 + counted, verdict: hit.mark ? 'differs' : 'agrees', marks: [hit.mark] });
       line('range', p.range === null || p.range === undefined ? 'Melee' : `${p.range}"`, hit.r.range, RANGE);
       line('type', p.type, hit.r.type, TYPE);
       line('S', String(p.S ?? ''), hit.r.S, OF_WEAPON.S);
       line('AP', String(p.AP ?? ''), hit.r.AP, OF_WEAPON.AP);
       line('D', String(p.D ?? ''), hit.r.D, OF_WEAPON.D);
     }
+      if (!weapon.profiles.some((p) => plainName(weapon, p))) {
+        const used = [...hits].filter(([r]) => r.name);
+        const base = { what: `${weapon.name}: name on the card`, at: `${here}/weapons/${weapon.id}/name`, site: weapon.name, file: used[0]?.[1].pdf ?? book.pdf, page: used[0]?.[1].page ?? sheet.page, parts: [{ file: book.pdf, page: sheet.page, box: head }, ...used.slice(0, 3).map(([r, t]) => ({ file: t.pdf ?? book.pdf, page: t.page, box: rowBox(t, r) }))] };
+        say(used.length ? { ...base, ...cardName(weapon.name, used.map(([r]) => r)) } : { ...base, book: '', verdict: 'not compared', reason: 'none of its lines was found' });
+      }
       // Of a weapon with several lines the model has all or the site has forgotten one
       for (const [row, t] of hits) if (row.sub && row.parent) for (const r of t.rows.filter((q) => q.sub && q.parent === row.parent && !hits.has(q))) {
         hits.set(r, t); usedWeapons.add(r);

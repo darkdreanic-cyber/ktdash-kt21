@@ -271,11 +271,11 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 ### Kill Team 2018
 
-`node check.mjs kt18`: for every model its name, M, WS, BS, S, T, W, A, Ld, Sv, Max, its invulnerable save and its keyword line (13 values); for every weapon line its name, range, type, S, AP and D (6). Points, wargear options, specialists and the wording of rules are not measured. Everything above holds for it too, but for what is said here.
+`node check.mjs kt18`: for every model its name, M, WS, BS, S, T, W, A, Ld, Sv, Max, its invulnerable save and its keyword line (13 values); for every weapon the name that stands on the card (1), and for each of its lines name, range, type, S, AP and D (6). Where the name on the card and that of its only line are one, they are one entry for two values. A name of ours for several ("Frag and krak grenades", "Pair of lightning claws") agrees when each part of it is a line of the book; a plural is no difference. "PSYKER (Aspiring Sorcerer only)" counts for him alone. Points, wargear options, specialists and the wording of rules are not measured. Everything above holds for it too, but for what is said here.
 
 **What it reads.** The pages as they stand in `books-text/kt18`, for a third of them are pictures. A page that was not read, or a PDF of another size than the one that was read, stops the run. What was read from a picture carries its sureness in the list, and below 0.80 it is not compared. **On a picture a dash can be read as a sure `1`:** a mark less than half as high as the figures of its row counts as not read. A figure counts only under its own heading; a missing one is never filled from beside it.
 
-**Which book counts.** For each model the newest book of this row that prints it; for a weapon line the lists that go with its datasheet, then the older books of the row (mark `line of an older book`). Confirmed by the editor on 31 December 2026.
+**Which book counts.** For each model the newest book of this row that prints it; for a weapon line the lists that go with its datasheet, then the older books of the row (mark `line of an older book`), unless a newer one has an unused line whose name begins ours or is begun by it: then it is not compared. `NAMED18` joins a name of ours with the other one that the book prints (the grav-cannon, mark `other name`). Confirmed by the editor on 31 December 2026.
 
 | Faction | Books, newest first |
 |:--|:--|
@@ -302,25 +302,29 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 Above the books stand the publisher's updates of August 2019, each for the book it names only: nine rows in `UPDATES18`, each seen on the page (mark `update August 2019`; the cut shows the update). The file named "errata v1.0" has most of them printed in already.
 
-**Who made the files:** `sources18.json`, 28 of them: 24 the publisher's, 2 by fans (they never decide), 2 for another game. "Kill Team - Daemons" is the weakest: somebody set its text anew. It counts for Eisenhorn alone, whom no other book here has; look at a difference of his with that in mind.
+**Who made the files:** `sources18.json`, 28 of them: 24 the publisher's, 2 by fans (they never decide), 2 for another game. The Rogue Trader Cards are a poor picture and read badly; no value of a run comes from them, for the Rules of the same box stand before them. "Kill Team - Daemons" is the weakest: somebody set its text anew. It counts for Eisenhorn alone, whom no other book here has; look at a difference of his with that in mind.
 
 | Mark | Means |
 |:--|:--|
 | `label` | The same line in other words: "(shooting)" for "(ranged)", "long" for "long range" |
+| `other name` | The book calls this weapon otherwise, and `NAMED18` says so |
 | `twice on the site` | The team has the model twice |
 | `line of an older book` | The book that counts for the model lacks this weapon line, an older one has it |
 | `only on the page` | A model, a weapon line, or one line of a weapon that the site lacks |
 
 **Not compared, and why:** twelve named Commanders, sold on a card, of whom there are pictures only; the four Space Wolf models that no book gives a row; the Genestealer of the Genestealer Cults and the Exalted Sorcerer on a Disc, without a datasheet of their own in the books of their faction; a save that hangs on a condition (a shield, a phase); two lines of one table with the same name; what was read too unsurely.
 
-**Measured,** 31 December 2026, on the data of e5d1d58 (21,558 values): **19,939 agreed, 161 differ, 1,458 not compared** (994 of these because no book has the model). 51 seconds with the cuts, 3 without.
+**Measured,** 31 December 2026, on the data of f58d9c6 (23,659 values): **21,868 agreed, 199 differ (171 lines), 1,592 not compared** (about 1,200 of these because no book has the model). 42 to 60 seconds with the cuts, 2 to 6 without.
 
-- **Reading:** two draws (seeds 180771 and 181231), 32 datasheets and 22 weapon tables, 1,685 values against the page as a picture: none wrong. The first draw found one printed line that had not been read, in silence (two values in one piece); mended, and a name without values is on the second list now. Each difference but the names was looked at on its cut, one of each kind: all stand on the page.
-- **Planted:** 400 numbers changed by 1, twice (seeds 181301 and 181302): 746 named, 54 on the second list, none lost. Every stat, Max, save, range, type, S, AP and D of the pack, all of them one after the other: none lost. 36 faults in the tool itself: each turns a test red.
+- **Reading:** three draws (seeds 180771, 181231 and 190443), 48 datasheets and 31 weapon tables, 2,555 values against the page as a picture, in the last one every weapon name, keyword line and save too: none wrong. The first draw found one printed line that had not been read, in silence (two values in one piece); mended, and a name without values is on the second list now.
+- **Older books:** for every weapon line taken from one (they are 56) no other book of the faction prints other values.
+- **Planted:** 400 numbers changed by 1, four times (seeds 181301, 181302, 190881, 190882): 1,480 named, 120 on the second list, none lost. Every stat, Max, save, range, type, S, AP and D of the pack, all of them one after the other: none lost. Every weapon name on a card replaced by another of the team (1,993): none lost but "Lightning claw" and "Pair of lightning claws". Each keyword that the book gives to one model only, given to the others or taken from him: all named. 50 faults in the tool itself: each turns a test red.
 - **Faults that were there:** of the 16 numbers that WP-149 mended, 14 are named in the older data and agree in the new; the other two are a Space Wolf's, whom no book prints. Of the saves, stats, names and keyword lines mended since 28 December every one that can be compared is named, but for one keyword (below).
 
 **Lost in silence:**
 
+- how many of a weapon a model has ("Lightning claw" for "Pair of lightning claws"), and a weapon, one of its lines or a keyword that stands twice
+- a model that has lost all its weapons, when others of the team have them
 - a weapon that one model lacks, while another model of the team has it; **a weapon on a model that may not carry it**, when the lists of his book have it. Who may carry what stands in sentences
 - the same for one line of "Frag and krak grenades" and of other weapons that the books print as lines of their own: missing for one model, it is not named
 - a weapon that the whole team lacks, when its line also serves another weapon of ours ("Lightning claw" and "Pair of lightning claws", "Power sword" and "Power sword and shuriken pistol")
