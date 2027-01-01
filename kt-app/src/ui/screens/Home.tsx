@@ -63,7 +63,6 @@ export function HomeScreen({ edition }: { edition: Edition }) {
   const blocked = useApp((s) => s.blocked);
   useTitle('Home');
   const to = (page: Page) => routeHref({ edition, page });
-  const { short } = ruleset(edition);
   const { ops } = figureWords(edition);
   const maps = HOSTED ? mapsOf(edition) : to('maps');
   return (
@@ -75,7 +74,7 @@ export function HomeScreen({ edition }: { edition: Edition }) {
       >
         <h4 className="m-0 p-0 text-center orangetext">{EDITION_LABEL[edition]} &middot; Works Offline</h4>
         <p className="kt-hero-text">
-          KTDash {short} is an unofficial app for running your {EDITION_LABEL[edition]} games.
+          Unofficial Kill Team companion: rules, rosters, games and painting.
         </p>
       </div>
       <div className="kt-home">

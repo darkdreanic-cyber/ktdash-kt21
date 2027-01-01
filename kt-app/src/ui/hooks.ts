@@ -1,12 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState } from 'react';
 import { indexPictures, teamPictures } from '../core/pictures.ts';
-import type { AnyKillTeam, DataPack, Edition, EquipmentItem } from '../core/types.ts';
+import { EDITION_LABEL, type AnyKillTeam, type DataPack, type Edition, type EquipmentItem } from '../core/types.ts';
 import {
   isBorrowed, isMainPack, isSamplePack, loadKtdash21, loadTeam, loadTeams, packOfTeam, teamIn, teamsOf, type TeamRef,
 } from '../data/packs.ts';
 import { loadPrinted, type PrintedLines } from '../data/kt21Sources.ts';
-import { ruleset } from '../rulesets/index.ts';
 import { useApp, useEdition } from '../store/appStore.ts';
 import { routeHref } from '../store/route.ts';
 import { keepPictures } from './offline.ts';
@@ -88,10 +87,10 @@ export function equipmentFor(team: AnyKillTeam, pack?: DataPack): EquipmentItem[
   return [...own, ...universal.filter((u) => !own.some((o) => o.id === u.id))];
 }
 
-/** Browser tab title, worded as on KTDash's pages. */
+/** Browser tab title, worded as on the old pages. */
 export function useTitle(page: string | undefined): void {
   const edition = useEdition();
   useEffect(() => {
-    document.title = `${page ? `${page} | ` : ''}KTDash ${ruleset(edition).short}`;
+    document.title = `${page ? `${page} | ` : ''}KT Primer \u00b7 ${EDITION_LABEL[edition]}`;
   }, [page, edition]);
 }

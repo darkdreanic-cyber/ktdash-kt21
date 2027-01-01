@@ -142,7 +142,7 @@ button.kt-chip:disabled {
 		padding-right: min(0.5rem, 8px);
 	}
 }
-/* On a phone the name KTDash keeps its usual size, for the same reason. At the usual size nothing changes */
+/* On a phone the name of the site keeps its usual size, for the same reason. At the usual size nothing changes */
 @media screen and (max-width: 400px) {
 	.navbar-brand h1 {
 		font-size: min(1.6rem, 25.6px);
@@ -665,9 +665,9 @@ button.form-select {
 		margin-left: 4px; /* Where the word is dropped nothing else keeps the button off KT24 */
 	}
 }
-@media screen and (min-width: 340.02px) and (max-width: 400px) {
+@media screen and (min-width: 340.02px) and (max-width: 450px) {
 	#root > .navbar > .navbar-brand {
-		margin-right: 4px; /* or the word is dropped at 375 */
+		margin-right: 4px; /* or the name is dropped at 375 and at 402 */
 	}
 }
 /* The smallest phones: they stay beside the editions */
