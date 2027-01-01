@@ -419,6 +419,26 @@ describe('Kill Team 2024 data against the cards', () => {
     assert.deepEqual([line('2AP').list, line('2AP').reason, line('1AP').list], ['not compared', 'the file prints two prices: 1 and 2', 'agreed']);
   });
 
+  test("the sentence that explains a starred rule under a table is no part of the table's value", () => {
+    const lines = (rules: string) => brief(compared(pack(team([keeper()])), { [FILE]: [page(KEEPER), at(3, equipmentPage([['Oyster knife', '3', '4+', '3/4', rules]]))] }).lines).map((l) => l[3]);
+    assert.deepEqual(lines('Brutal, Salt* *Salt: This wound stays open.'), ['Oyster knife | 3 | 4+ | 3/4 | Brutal, Salt*']);
+    assert.deepEqual(lines('Brutal, Salt *Tide: Nobody knows.'), ['Oyster knife | 3 | 4+ | 3/4 | Brutal, Salt *Tide: Nobody knows.'], 'no rule of that name has the star: then nothing is cut off unseen');
+  });
+
+  test('a table whose rules were not read shows the line of our own text beside it, so a settled row goes stale when that changes', () => {
+    const lines = (text: string, settled: object[] = []) => compared(pack(team([keeper()], { equipment: [{ id: 'E', name: 'Oyster Knife', text, category: 'Faction Equipment' }] })), { [FILE]: [page(KEEPER), at(3, equipmentPage([['Oyster knife', '3', '4+', '3/4', '']]))] }, { settled });
+    const ours = 'Once per battle:\n\nNAME · ATK · HIT · DMG\nOyster knife · 3 · 4+ · 3/4\nWR\nBrutal\n\nIt is sharp.';
+    const tables = (r: { lines: Line[] }) => r.lines.filter((l) => l.what === 'weapon table only on the page');
+    const [line] = tables(lines(ours));
+    assert.deepEqual([line.site, line.book], ['Oyster knife · 3 · 4+ · 3/4 · WR · Brutal', 'Oyster knife | 3 | 4+ | 3/4 | rules not read']);
+    const row = { edition: 'kt24', at: line.at, site: line.site, book: line.book, file: 'f', page: 3, who: 'editor', why: 'seen' };
+    assert.deepEqual(tables(lines(ours, [row])).map((l) => l.list), ['settled']);
+    const stale = lines(ours.replace('Brutal', 'Lethal 5+'), [row]);
+    assert.deepEqual([tables(stale).map((l) => l.list), stale.said.filter((t: string) => t.includes('open again')).length], [['differs'], 1]);
+    assert.deepEqual(tables(lines('An oyster knife.')).map((l) => l.site), ['An oyster knife.'], 'no such line: then the text that names it');
+    assert.deepEqual(tables(lines('Nothing.')).map((l) => l.site), ['Oyster Knife'], 'only the name of the item');
+  });
+
   test('a weapon table of the book that no item of ours has is on the list, for the team and for the universal equipment', () => {
     const files = { [FILE]: [page(KEEPER), at(3, equipmentPage([['Oyster knife', '3', '4+', '3/4', '-']]))] };
     const item = { id: 'E', name: 'Oyster Knife (x1)', text: '', category: 'Faction Equipment' };

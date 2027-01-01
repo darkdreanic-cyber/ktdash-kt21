@@ -224,6 +224,8 @@ Holds every value of the cards in our data against the printed cards and makes t
 - `settled.json`: no fault. The place moves to `settled.tsv`.
 - `faults.json`: a fault, seen on the page. The place stays, with the mark `fault, seen`.
 - A row counts only while both values are as written. The run says which rows are open again, mended, or no longer needed.
+- A table of the book whose rules were not read (`rules not read`) shows our own text of that weapon as the site's value. So it can be settled by a row, and the row is open again once our text changes.
+- No sentence of a book stands in a row: the one under a table that explains its starred rule is left out of the book's value.
 
 | Mark | Means |
 |:--|:--|
@@ -300,7 +302,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 Above the books stand the publisher's updates of August 2019, each for the book it names only: nine rows in `UPDATES18`, each seen on the page (mark `update August 2019`; the cut shows the update). The file named "errata v1.0" has most of them printed in already.
 
-**Who made the files:** `sources18.json`, 28 of them: 24 the publisher's, 2 by fans (they never decide), 2 for another game.
+**Who made the files:** `sources18.json`, 28 of them: 24 the publisher's, 2 by fans (they never decide), 2 for another game. "Kill Team - Daemons" is the weakest: somebody set its text anew. It counts for Eisenhorn alone, whom no other book here has; look at a difference of his with that in mind.
 
 | Mark | Means |
 |:--|:--|
