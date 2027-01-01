@@ -15,7 +15,7 @@ interface Store {
 }
 const { db } = await load<{ db: Record<string, Rec> }>('core/db.ts');
 const { useMatch, GameNotRead } = await load<{ useMatch: { getState: () => Store; getInitialState: () => Store }; GameNotRead: new (m: string) => Error }>('store/matchStore.ts');
-const { useApp } = await load<{ useApp: { getState: () => { toast: string | null; notify: (w: string | null, stays?: boolean) => void }; setState: (s: Rec) => void } }>('store/appStore.ts');
+const { useApp } = await load<{ useApp: { getState: () => { toast: string | null; waiting: { words: string }[]; notify: (w: string | null, stays?: boolean) => void }; setState: (s: Rec) => void } }>('store/appStore.ts');
 const { PageError, RELOAD_QUESTION, reloadKeeping } = await load<{ PageError: unknown; RELOAD_QUESTION: Rec; reloadKeeping: (keep: () => Promise<boolean>, sure: () => Promise<boolean>, reload: () => void, patience?: number) => Promise<void> }>('ui/components/ErrorBoundary.tsx');
 const { DashboardScreen } = await load<Rec>('ui/screens/Dashboard.tsx');
 const { saveBackup } = await load<{ saveBackup: () => Promise<boolean> }>('ui/components/Keep.tsx');
@@ -41,6 +41,7 @@ const settle = () => new Promise((r) => { setTimeout(r); });
 const cpUp = () => store().apply((m) => updateSide(m, 0, (s) => ({ ...s, cp: s.cp + 1 })));
 const cp = (m?: MatchState | null) => m?.sides[0].cp;
 const TOLD = 'The game could not be saved: this browser has no room left for this site.';
+const AGAIN = `${TOLD} Free some space on this device, then tap Try Again.`;
 /** An open game whose last change could not be stored. */
 async function unsavedGame(): Promise<MatchState> {
   await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));
@@ -202,6 +203,119 @@ test('the message after Try Again: its next step only for a full device and only
   assert.equal(toast(), TOLD);
 });
 
+test('a write that is never answered: what another tab stores of the same game stays, a deleted game stays away, and a later save ends it', async () => {
+  const whole = (title: string): MatchState => ({ ...newMatch('kt24', title, ['Strategy', 'Firefight']), meta: { cpTurn: 0 } });
+  const other = whole('Other');
+  for (const deleted of [false, true]) {
+    store().close();
+    stored.set(other.id, other);
+    await store().start(whole('Open'));
+    waiting = []; // the answer to this write never comes
+    cpUp();
+    waiting = null;
+    const { id } = store().match!;
+    // The other tab had read the game before, and stores a change of its own, or deletes the game; then it tells this tab
+    if (deleted) stored.delete(id);
+    else stored.set(id, updateSide(store().match!, 1, (s) => ({ ...s, cp: 7 })));
+    await store().load(id);
+    await settle();
+    assert.equal(stored.get(id)?.sides[1].cp, deleted ? undefined : 7);
+    assert.equal(stored.has(id), !deleted);
+    assert.equal(store().match?.sides[1].cp, deleted ? undefined : 7, 'and this tab shows it');
+    if (deleted) continue;
+    // It was read anew, so the old write says nothing about it: opening another game writes nothing, whatever that tab has stored since
+    const newest = updateSide(store().match!, 1, (s) => ({ ...s, cp: 8 }));
+    stored.set(id, newest);
+    await store().load(other.id);
+    await settle();
+    assert.equal(stored.get(id), newest);
+  }
+  // One that no answer came for, then one that is stored: nothing is only here any more, so opening another game writes nothing
+  await store().start(whole('Third'));
+  waiting = [];
+  cpUp();
+  waiting = null;
+  cpUp();
+  await settle();
+  const newer = updateSide(store().match!, 1, (s) => ({ ...s, cp: 7 }));
+  stored.set(newer.id, newer);
+  await store().load(other.id);
+  await settle();
+  assert.equal(stored.get(newer.id), newer);
+});
+
+test('an older state of the open game that is stored late does not count as the game being saved', async () => {
+  await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));
+  const answers: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  cpUp();
+  waiting = null;
+  answers[1](false); // the newer one fails first
+  await settle();
+  assert.deepEqual([store().unsaved, useApp.getState().toast], [true, `The game could not be saved: ${CLOSED}`]);
+  answers[0](true);
+  await settle();
+  assert.deepEqual([store().unsaved, useApp.getState().toast], [true, `The game could not be saved: ${CLOSED}`]);
+  assert.equal(await store().retry(), true);
+  assert.deepEqual([cp(stored.get(store().match!.id)), useApp.getState().toast], [2, null]);
+});
+
+test('what was said about a game goes only when that game is saved: a lost one keeps its message when the next one is saved', async () => {
+  const told = () => [useApp.getState().toast, ...useApp.getState().waiting.map((m) => m.words)].filter(Boolean);
+  // The old game and the new one are both refused; then the new one is saved
+  await unsavedGame();
+  await store().start(newMatch('kt24', 'New', ['Strategy', 'Firefight']));
+  await settle();
+  assert.deepEqual([store().unsaved, told()], [true, [TOLD]]);
+  await store().retry();
+  assert.deepEqual(told(), [AGAIN, TOLD]);
+  writes = true;
+  assert.equal(await store().retry(), true);
+  assert.deepEqual(told(), [TOLD], 'the changes of the old game are lost');
+  useApp.getState().notify(null);
+  // Closed with its X it no longer stands for anything: the next failure and save leave nothing behind
+  writes = false;
+  cpUp();
+  await settle();
+  assert.deepEqual(told(), [TOLD]);
+  writes = true;
+  assert.equal(await store().retry(), true);
+  assert.deepEqual(told(), []);
+  // Try Again had been tapped in the old game: that button is gone with it, its loss is told
+  writes = false;
+  cpUp();
+  await settle();
+  await store().retry();
+  store().close();
+  await settle();
+  assert.deepEqual(told(), [TOLD]);
+  // That game is opened again, as it was stored, and saved: what it lost is lost all the same
+  writes = true;
+  const old = { ...newMatch('kt24', 'Old', ['Strategy', 'Firefight']), meta: { cpTurn: 0 } } as MatchState;
+  await store().start(old);
+  useApp.getState().notify(null);
+  writes = false;
+  cpUp();
+  await settle();
+  store().close();
+  await settle();
+  writes = true;
+  await store().load(old.id);
+  cpUp();
+  await settle();
+  assert.deepEqual([store().unsaved, told()], [false, [TOLD]]);
+  useApp.getState().notify(null);
+  // The last try of the old game works after all: nothing was lost
+  writes = true;
+  await unsavedGame();
+  await store().retry();
+  assert.deepEqual(told(), [AGAIN]);
+  writes = true;
+  store().close();
+  await settle();
+  assert.deepEqual(told(), []);
+});
+
 test('a game that cannot be read while an unsaved one is open: its page says so, the open game stays, and it is asked anew later', async () => {
   const other = newMatch('kt24', 'Other', ['Strategy', 'Firefight']);
   stored.set(other.id, other);
@@ -233,4 +347,13 @@ test('a reading that fails is told as one: a stored game, and a backup file', as
   db.rosters.toArray = async () => { throw new Error(CLOSED); };
   assert.equal(await saveBackup(), false);
   assert.equal(useApp.getState().toast, 'The backup file could not be made: The storage was closed.');
+});
+
+test('App hands the page what it needs (by its source: Node cannot draw App, nor an error page inside it)', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  for (const line of [
+    "const openGame = useMatch((s) => (s.unsaved && s.match ? routeHref({ edition: s.match.edition, page: 'dashboard', id: s.match.id }) : undefined));",
+    'const held = openGame ? { game: openGame, here: openGame === routeHref(route), retry, keep } : undefined;',
+    'fallback={(error) => <PageError error={error} {...ways} unread={error instanceof GameNotRead} held={held} />}',
+  ]) assert.ok(app.includes(line), line);
 });

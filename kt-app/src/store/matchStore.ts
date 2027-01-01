@@ -4,7 +4,7 @@ import { db } from '../core/db.ts';
 import { migrateMatch, MigrationError } from '../core/migrations.ts';
 import { nowIso } from '../core/ids.ts';
 import type { MatchState } from '../core/types.ts';
-import { notSaved, reasonOf } from '../data/packs.ts';
+import { reasonOf } from '../data/packs.ts';
 import { useApp } from './appStore.ts';
 
 const MAX_HISTORY = 200;
@@ -42,26 +42,39 @@ export function announceMatch(id = '*'): void {
   tabs?.postMessage(id);
 }
 
-/** Writes that the browser has not answered yet. Each may still fail. */
-let writing = 0;
+/** The state that was written last, until the browser answers: it may still fail. Not a count: one write that is never answered would stay in it for good. */
+let unanswered: MatchState | undefined;
 
 /** What is open may be only here: its last write failed, or has no answer yet. A stand-in (below) never is, and must never be stored. */
 function onlyHere(): boolean {
   const { match, unsaved } = useMatch.getState();
-  return !!match && (unsaved || writing > 0) && !unreadable.has(match);
+  return !!match && (unsaved || unanswered === match) && !unreadable.has(match);
 }
 
 /** Why a full device refuses, in the words the person reads. */
 const NO_ROOM = reasonOf(new DOMException('', 'QuotaExceededError'));
-/** Only after a tap on Try Again that found no room: what to do before the next tap. */
-const TRY_AGAIN_FULL = `The game could not be saved: ${NO_ROOM} Free some space on this device, then tap Try Again.`;
 
-/** The open game is stored after all: what was said about it is no longer true, and would stand in front of "The game is saved." */
-function takeBack(): void {
-  const ours = (words: string | null) => !!words?.startsWith('The game could not be saved: ');
-  useApp.setState((s) => ({ waiting: s.waiting.filter((w) => !ours(w.words)) }));
+/** What was said about which game not being saved. Two games can share one message: the same words are shown once. */
+let told: { id: string; words: string }[] = [];
+
+/** `next`: what to do now, only after a tap on Try Again that found no room. */
+function tell(id: string, e: unknown, next = ''): void {
+  const words = `The game could not be saved: ${reasonOf(e)}${next}`;
+  const { toast, waiting, notify } = useApp.getState();
+  // One that was closed with its X speaks of no game any more
+  if (toast !== words && !waiting.some((w) => w.words === words)) told = told.filter((x) => x.words !== words);
+  told.push({ id, words });
+  notify(words, true);
+}
+
+/** What was said about this game is no longer true, and would stand in front of "The game is saved." A message that also speaks of another game stays. */
+function takeBack(id: string): void {
+  const rest = told.filter((x) => x.id !== id);
+  const gone = told.filter((x) => x.id === id && !rest.some((y) => y.words === x.words)).map((x) => x.words);
+  told = rest;
+  useApp.setState((s) => ({ waiting: s.waiting.filter((w) => !gone.includes(w.words)) }));
   const { toast, notify } = useApp.getState();
-  if (ours(toast)) notify(null);
+  if (toast && gone.includes(toast)) notify(null);
 }
 
 /**
@@ -69,22 +82,23 @@ function takeBack(): void {
  * a tap on Try Again ('again') or on Reload ('reload').
  */
 async function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<void> {
-  writing++;
+  unanswered = m;
   try {
     await db.matches.put(m);
   } catch (e) {
     const { match, unsaved } = useMatch.getState();
     if (match?.id === m.id && match !== m) return; // a later change is on its way, and decides
     if (match === m) useMatch.setState({ unsaved: true });
-    if (asked === 'again' && reasonOf(e) === NO_ROOM) useApp.getState().notify(TRY_AGAIN_FULL, true);
-    else if (!unsaved || asked) notSaved('The game', e); // once: the Dashboard keeps showing it
+    else takeBack(m.id); // it is no longer open, and its button Try Again is gone: only the loss is told
+    if (asked === 'again' && match === m && reasonOf(e) === NO_ROOM) tell(m.id, e, ' Free some space on this device, then tap Try Again.');
+    else if (match !== m || !unsaved || asked) tell(m.id, e); // once for the open game: the Dashboard keeps showing it
     return;
   } finally {
-    writing--;
+    if (unanswered === m) unanswered = undefined;
   }
-  const { match, unsaved } = useMatch.getState();
+  const { match } = useMatch.getState();
   if (match === m) useMatch.setState({ unsaved: false });
-  if (match === m && unsaved) takeBack();
+  if (match === m || match?.id !== m.id) takeBack(m.id); // not for an older state of the open game: the newer one decides
   announceMatch(m.id);
 }
 
@@ -145,7 +159,8 @@ export const useMatch = create<MatchStore>((set, get) => ({
       return set({ match: cannotBeShown(id, why), missing: null, past: [], future: [] });
     }
     if (get().match !== before) return; // changed by a tap in the meantime
-    if (before && onlyHere()) void persist(before); // its last try
+    // Its last try. Not when this same game is only read anew, because another tab has stored it: that one is newer
+    if (before && (get().unsaved || before.id !== id) && onlyHere()) void persist(before);
     let match: MatchState | null = null;
     try {
       match = m ? migrateMatch(m) : null;
@@ -153,6 +168,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
       if (!(e instanceof MigrationError)) throw e;
       match = cannotBeShown(id, e);
     }
+    for (const x of told) if (x.id === id) x.id = ''; // what this game lost before stays lost, also when it is saved from now on
     set({ match, unsaved: false, missing: m ? null : id, past: [], future: [] });
   },
   async start(m) {
