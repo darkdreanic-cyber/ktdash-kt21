@@ -39,6 +39,7 @@ const isGame = (id: string | undefined) => !!id?.startsWith('match_');
 export function DashboardScreen({ edition, id }: { edition: Edition; id?: string }) {
   const match = useMatch((s) => s.match);
   const missing = useMatch((s) => s.missing);
+  const failed = useMatch((s) => s.failed);
   const load = useMatch((s) => s.load);
   const wanted = isGame(id) ? id : undefined;
   useTitle('Play');
@@ -46,6 +47,7 @@ export function DashboardScreen({ edition, id }: { edition: Edition; id?: string
     if (!wanted || useMatch.getState().match?.id === wanted) return;
     void load(wanted);
   }, [wanted, load]);
+  if (wanted && match?.id !== wanted && failed?.id === wanted) throw failed.why; // the page shows it, with a way to the open game (ErrorBoundary.tsx)
   if (wanted && missing !== wanted) return match?.id === wanted ? <Tracker match={match} /> : <Loading>Loading…</Loading>;
   return <GameSetup edition={edition} rosterId={id} />;
 }

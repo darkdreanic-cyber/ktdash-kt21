@@ -1,0 +1,236 @@
+// WP-156: a game that could not be stored is only in the open page of the app. The page for what cannot be shown must not send anybody
+// into losing it, and words about a failed reading do not speak of saving.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { beforeEach, test } from 'node:test';
+import { load } from './fixtures/browser.ts';
+import { all, draw, has, parse, words } from './fixtures/draw.ts';
+import { newMatch, updateSide } from '../src/core/match.ts';
+import type { MatchState } from '../src/core/types.ts';
+
+type Rec = Record<string, unknown>;
+interface Store {
+  match: MatchState | null; unsaved: boolean; failed: { id: string; why: Error } | null; load: (id: string) => Promise<void>; start: (m: MatchState) => Promise<void>;
+  close: () => void; apply: (fn: (m: MatchState) => MatchState) => void; retry: () => Promise<boolean>; keep: () => Promise<boolean>;
+}
+const { db } = await load<{ db: Record<string, Rec> }>('core/db.ts');
+const { useMatch, GameNotRead } = await load<{ useMatch: { getState: () => Store; getInitialState: () => Store }; GameNotRead: new (m: string) => Error }>('store/matchStore.ts');
+const { useApp } = await load<{ useApp: { getState: () => { toast: string | null; notify: (w: string | null, stays?: boolean) => void }; setState: (s: Rec) => void } }>('store/appStore.ts');
+const { PageError, RELOAD_QUESTION, reloadKeeping } = await load<{ PageError: unknown; RELOAD_QUESTION: Rec; reloadKeeping: (keep: () => Promise<boolean>, sure: () => Promise<boolean>, reload: () => void, patience?: number) => Promise<void> }>('ui/components/ErrorBoundary.tsx');
+const { DashboardScreen } = await load<Rec>('ui/screens/Dashboard.tsx');
+const { saveBackup } = await load<{ saveBackup: () => Promise<boolean> }>('ui/components/Keep.tsx');
+
+const stored = new Map<string, MatchState>();
+let writes = true, reads = true;
+/** Why a write is refused while `writes` is false. */
+const FULL = Object.assign(new Error('The quota has been exceeded.'), { name: 'QuotaExceededError' });
+let refusal: Error = FULL;
+/** While this is a list, each write waits in it for its answer. */
+let waiting: ((works: boolean) => void)[] | null = null;
+db.matches.put = async (m: MatchState) => {
+  if (waiting) await new Promise<void>((ok, no) => { waiting!.push((works) => (works ? ok() : no(new Error(CLOSED)))); });
+  if (!writes) throw refusal;
+  stored.set(m.id, m);
+};
+db.matches.get = async (id: string) => {
+  if (!reads) throw new Error('The storage was closed.');
+  return stored.get(id);
+};
+const store = () => useMatch.getState();
+const settle = () => new Promise((r) => { setTimeout(r); });
+const cpUp = () => store().apply((m) => updateSide(m, 0, (s) => ({ ...s, cp: s.cp + 1 })));
+const cp = (m?: MatchState | null) => m?.sides[0].cp;
+const TOLD = 'The game could not be saved: this browser has no room left for this site.';
+/** An open game whose last change could not be stored. */
+async function unsavedGame(): Promise<MatchState> {
+  await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));
+  writes = false;
+  cpUp();
+  await settle();
+  assert.deepEqual([store().unsaved, cp(store().match), cp(stored.get(store().match!.id))], [true, 1, 0]);
+  assert.equal(useApp.getState().toast, TOLD, 'a change that could not be stored: the words of ever');
+  useApp.getState().notify(null);
+  return store().match!;
+}
+beforeEach(() => { refusal = FULL; writes = true; reads = true; waiting = null; store().close(); useApp.getState().notify(null); });
+
+const CLOSED = 'The storage was closed.';
+/** The page's paragraphs, and its ways on in their order: the words, where a link leads, and a star for the coloured one. */
+function shown(props: Rec): { said: string[]; ways: string[] } {
+  const box = all(parse(draw(PageError, { error: new Error(CLOSED), rosters: '#kt24/rosters', backup: '#kt24/settings/backup', ...props })), (e) => has(e, 'kt-page-error'))[0];
+  const ways = all(box, (e) => has(e, 'btn')).map((e) => [has(e, 'btn-primary') && '*', words(e), e.attrs.href].filter(Boolean).join(' '));
+  return { said: all(box, (e) => e.tag === 'p' && !all(e, (x) => has(x, 'btn')).length).map(words), ways };
+}
+const held = (here: boolean) => ({ game: '#kt24/dashboard/match_1', here, retry: async () => true, keep: async () => true });
+
+test('the page with no unsaved game: as WP-163 left it; a game the browser does not give out has one paragraph of its own', () => {
+  const ways = ['Saved Games #kt24/dashboard', 'My Rosters #kt24/rosters', 'Backup #kt24/settings/backup', '* Reload'];
+  const first = 'Something in it could not be read. This app has not deleted anything. Try Reload first.'; // M379
+  assert.deepEqual(shown({ games: '#kt24/dashboard' }), { said: [first, CLOSED], ways });
+  assert.deepEqual(shown({ games: '#kt24/dashboard', unread: true }), {
+    said: ['The browser could not read this game. This app has not deleted anything. Tap Reload. If that does not help, close the app or the browser and open it again.', CLOSED], ways,
+  });
+});
+
+test('an unsaved game is open and another page fails: the way back in colour, and nothing says Reload first', () => {
+  for (const unread of [false, true]) {
+    assert.deepEqual(shown({ games: '#kt24/dashboard', unread, held: held(false) }), {
+      said: [
+        'Something in it could not be read. This app has not deleted anything.',
+        'Your open game has changes that are not saved yet. Do not reload or close the app: you would lose them. Go back to the game and tap Try Again.', CLOSED,
+      ],
+      ways: ['* Back to the Game #kt24/dashboard/match_1', 'My Rosters #kt24/rosters', 'Reload'], // no Backup (M397)
+    });
+  }
+});
+
+test('the page of the unsaved game itself fails: Try Again stands on this page', () => {
+  const { said, ways } = shown({ games: '#kt24/dashboard', held: held(true) });
+  assert.equal(said[1], 'Your open game has changes that are not saved yet. Do not reload or close the app: you would lose them. Tap Try Again.');
+  assert.deepEqual(ways, ['* Try Again', 'My Rosters #kt24/rosters', 'Reload']);
+});
+
+test('while a game is unsaved, no button leads to a page outside the app', () => {
+  const old = { rosters: '../rosters.html', backup: '../settings.html#backup' };
+  assert.deepEqual(shown({ ...old, held: held(false) }).ways, ['* Back to the Game #kt24/dashboard/match_1', 'Reload']);
+  assert.deepEqual(shown(old).ways, ['My Rosters ../rosters.html', 'Backup ../settings.html#backup', '* Reload']);
+});
+
+test('Reload stores the game first; only when that fails, or never answers, it asks', { timeout: 5000 }, async () => {
+  const seen: string[] = [];
+  const run = (keep: () => Promise<boolean>, yes: boolean) => reloadKeeping(async () => { seen.push('store'); return keep(); }, async () => { seen.push('ask'); return yes; }, () => { seen.push('reload'); }, 20);
+  await run(async () => true, false);
+  assert.deepEqual(seen.splice(0), ['store', 'reload']);
+  await run(async () => false, false);
+  assert.deepEqual(seen.splice(0), ['store', 'ask']);
+  await run(async () => false, true);
+  assert.deepEqual(seen.splice(0), ['store', 'ask', 'reload']);
+  await run(() => new Promise(() => {}), false);
+  assert.deepEqual(seen.splice(0), ['store', 'ask']);
+});
+
+test('the question before a reload is true also of a game that was never stored', () => {
+  assert.deepEqual([RELOAD_QUESTION.title, RELOAD_QUESTION.body, RELOAD_QUESTION.no, RELOAD_QUESTION.yes], [
+    'Reload without saving your open game?', 'It is still not saved. If you reload, you lose every change since the last save, or the whole game if it was never saved.',
+    'Stay Here', 'Reload Anyway',
+  ]);
+});
+
+test('the small line never advises a reload, nor names a full device by its error', () => {
+  const small = (error: Error) => shown({ error, held: held(false) }).said.at(-1);
+  assert.equal(small(new Error('Connection to Indexed Database server lost. Refresh the page to try again')), 'Connection to Indexed Database server lost.');
+  assert.equal(small(Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' })), 'this browser has no room left for this site.');
+});
+
+test('a change still being written when another game is opened: it counts as not stored, and the write may yet fail', async () => {
+  for (const readable of [false, true]) {
+    reads = true;
+    const other = newMatch('kt24', 'Other', ['Strategy', 'Firefight']);
+    stored.set(other.id, other);
+    await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));
+    const answers: ((works: boolean) => void)[] = waiting = [];
+    cpUp();
+    const open = store().match!;
+    assert.equal(store().unsaved, false, 'nobody knows yet');
+    reads = readable;
+    await store().load(other.id);
+    waiting = null;
+    answers.forEach((answer, i) => answer(i > 0)); // the first write fails
+    await settle();
+    if (readable) assert.deepEqual([store().match?.id, cp(stored.get(open.id))], [other.id, 1], 'it got a last try');
+    else assert.deepEqual([store().match === open, store().unsaved, store().failed?.id], [true, true, other.id]);
+  }
+});
+
+test('the stand-in of a stored game that cannot be shown is never stored in its place, also while an older write has no answer', async () => {
+  const newer = { ...newMatch('kt24', 'Newer', ['Strategy', 'Firefight']), schemaVersion: 999 } as MatchState;
+  stored.set(newer.id, newer);
+  await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));
+  const answers: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  await store().load(newer.id);
+  assert.throws(() => store().match!.title);
+  await store().load(newer.id); // as when another tab says that a game has changed
+  waiting = null;
+  answers.forEach((answer) => answer(true));
+  await settle();
+  assert.equal(stored.get(newer.id), newer);
+});
+
+test('Try Again answers: false and a message each time it fails, true once the last change is stored', async () => {
+  const m = await unsavedGame();
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await store().retry(), false);
+    assert.equal(useApp.getState().toast, `${TOLD} Free some space on this device, then tap Try Again.`);
+    useApp.getState().notify(null);
+  }
+  writes = true;
+  assert.equal(await store().retry(), true);
+  assert.deepEqual([cp(stored.get(m.id)), store().unsaved, useApp.getState().toast], [1, false, null]);
+  assert.equal(await store().retry(), true, 'nothing left to store');
+});
+
+test('the message after Try Again: its next step only for a full device and only after that tap, and it goes once the game is saved', async () => {
+  const toast = () => useApp.getState().toast;
+  await unsavedGame();
+  refusal = new Error(CLOSED);
+  assert.equal(await store().retry(), false);
+  assert.equal(toast(), `The game could not be saved: ${CLOSED}`, 'another reason keeps the words of ever');
+  refusal = FULL;
+  useApp.getState().notify(null);
+  assert.equal(await store().keep(), false);
+  assert.equal(toast(), TOLD, 'Reload tried it, nobody tapped Try Again');
+  await store().retry();
+  assert.notEqual(toast(), TOLD);
+  writes = true;
+  cpUp(); // a change tries again too
+  await settle();
+  assert.deepEqual([store().unsaved, toast()], [false, null], 'both messages have gone: on screen, and the one that waited behind it');
+  // Another message that waits is not lost with them, and what was said of a game that gave way to another one stays
+  await unsavedGame();
+  useApp.getState().notify('Another message', true);
+  await store().retry();
+  writes = true;
+  assert.equal(await store().retry(), true);
+  assert.equal(toast(), 'Another message');
+  useApp.getState().notify(null);
+  store().close();
+  useApp.getState().notify(TOLD, true); // said of a game that is no longer open
+  await store().start(newMatch('kt24', 'Later', ['Strategy', 'Firefight']));
+  cpUp();
+  await settle();
+  assert.equal(toast(), TOLD);
+});
+
+test('a game that cannot be read while an unsaved one is open: its page says so, the open game stays, and it is asked anew later', async () => {
+  const other = newMatch('kt24', 'Other', ['Strategy', 'Firefight']);
+  stored.set(other.id, other);
+  const open = await unsavedGame();
+  reads = false;
+  await store().load(other.id);
+  assert.deepEqual([store().match === open, store().unsaved, store().failed?.id, store().failed?.why instanceof GameNotRead], [true, true, other.id, true]);
+  // Drawing on the server reads the store's first state
+  const was = { ...useMatch.getInitialState() };
+  const first = (s: Partial<Store>) => Object.assign(useMatch.getInitialState(), s);
+  try {
+    first({ match: open, failed: store().failed });
+    assert.throws(() => draw(DashboardScreen, { edition: 'kt24', id: other.id }), { message: CLOSED }); // not "Loading…" for ever
+    first({ match: null, failed: null });
+    assert.match(draw(DashboardScreen, { edition: 'kt24', id: other.id }), /Loading/);
+  } finally {
+    first(was);
+  }
+  useApp.setState({ route: { edition: 'kt24', page: 'dashboard' } });
+  assert.deepEqual([store().failed, store().match === open], [null, true]);
+});
+
+test('a reading that fails is told as one: a stored game, and a backup file', async () => {
+  await store().start(newMatch('kt24', 'Open', ['Strategy', 'Firefight']));
+  reads = false;
+  await assert.rejects(store().load(store().match!.id), (e) => e instanceof GameNotRead && e.message === CLOSED);
+  const last = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.ok(last.includes("e.reason instanceof GameNotRead ? 'A saved game could not be read' : 'Something went wrong, and a change may not be saved'"));
+  db.rosters.toArray = async () => { throw new Error(CLOSED); };
+  assert.equal(await saveBackup(), false);
+  assert.equal(useApp.getState().toast, 'The backup file could not be made: The storage was closed.');
+});
