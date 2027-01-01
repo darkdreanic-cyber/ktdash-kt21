@@ -6,6 +6,7 @@ One .json for each PDF, all places in 300 dpi pixels:
     {"rule": 1, "pdf": "x.pdf", "sha256": "...", "pages": [{"page": 1, "size": [w, h], "kind": "text", "seg": [...], "words": [...]}]}
 `seg` is what `layer` of common.py gives, whole pieces of a line: [x0, y0, x1, y1, text, null]. `words` are single words,
 [x0, y0, x1, y1, text, size of the letters]: the cells of a narrow table stand so close that a piece of a line can hold two.
+The store is the text of the books: a folder inside a repository is refused, but for `books-check`.
 A PDF is read again only when its bytes or RULE changed. The PDFs are only read. Nothing here corrects a letter.
 The last line says what was done, as JSON. Exit code 2: a PDF could not be read, and is named.
 """
@@ -97,11 +98,26 @@ def read(pdf: Path) -> list:
         doc.close()
 
 
+def repository_over(folder: Path) -> Path | None:
+    """The repository this folder lies in, whatever link leads there. `books-check` is made for the store, and
+    `books-env` is where selftest.py works: both lie outside of every commit."""
+    at = folder.resolve()
+    for p in (at, *at.parents):
+        if (p / '.git').exists():
+            return p
+        if p.name in ('books-check', 'books-env'):
+            return None
+    return None
+
+
 def main() -> int:
     if len(sys.argv) < 3:
         print(__doc__, file=sys.stderr)
         return 2
     out, *sources = map(Path, sys.argv[1:])
+    if over := repository_over(out):
+        print(f'The text of a book never goes into a repository: {out} is inside {over}', file=sys.stderr)
+        return 2
     be_kind()
     no_network()
     pdfs = []

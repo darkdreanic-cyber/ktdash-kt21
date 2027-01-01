@@ -381,7 +381,7 @@ describe('Kill Team 2024 data against the cards', () => {
   const written = (n: number, ...rows: [string, number?][]) => { const words: Word[] = []; rows.forEach(([t, high], i) => put(words, 300, 300 + i * 120, t, high ?? 21)); return { page: n, size: [2480, 3508], words }; };
   const at = (n: number, p: object) => ({ ...p, page: n });
 
-  test('the update log in a team\'s file counts for nothing, struck-out text that it is: no table, price, sentence or number of it; what follows it counts again', () => {
+  test('the update log in a team\'s file counts for nothing: no table, price, sentence or number of it; what follows it counts again', () => {
     const op = changed((o) => { o.options.push({ id: 'L', name: 'Leader - Wick', text: 'It gains 7 lanterns of oil.', wounds: 1 }); });
     const data = (more: object = {}) => pack(team([op], { rules: [{ id: 'R', name: 'Swim', text: '', ap: 1 }], equipment: [{ id: 'E', name: 'Oyster Knives', text: '', category: 'Faction Equipment', weapon: { id: 'W', name: 'Oyster Knife', type: 'melee', profiles: [{ atk: 3, hit: 4, dmg: 3, crit: 4, wr: [] }] } }], ...more }));
     const says: [string, number?][] = [['It gains 7 lanterns of oil.'], ['Add 1 to that Keeper operative’s Wounds stat for the battle.']];
@@ -417,6 +417,26 @@ describe('Kill Team 2024 data against the cards', () => {
     const op = changed((o) => { o.abilities.push({ id: 'S', name: 'Swim', kind: 'action', ap: 1, text: '' }); });
     const line = (second: string) => find(compared(pack(team([op])), { [FILE]: [page(KEEPER), swim(2, '1AP'), swim(3, second)] }).lines, 'AP of Swim');
     assert.deepEqual([line('2AP').list, line('2AP').reason, line('1AP').list], ['not compared', 'the file prints two prices: 1 and 2', 'agreed']);
+  });
+
+  test("the sentence that explains a starred rule under a table is no part of the table's value", () => {
+    const lines = (rules: string) => brief(compared(pack(team([keeper()])), { [FILE]: [page(KEEPER), at(3, equipmentPage([['Oyster knife', '3', '4+', '3/4', rules]]))] }).lines).map((l) => l[3]);
+    assert.deepEqual(lines('Brutal, Salt* *Salt: This wound stays open.'), ['Oyster knife | 3 | 4+ | 3/4 | Brutal, Salt*']);
+    assert.deepEqual(lines('Brutal, Salt *Tide: Nobody knows.'), ['Oyster knife | 3 | 4+ | 3/4 | Brutal, Salt *Tide: Nobody knows.'], 'no rule of that name has the star: then nothing is cut off unseen');
+  });
+
+  test('a table whose rules were not read shows the line of our own text beside it, so a settled row goes stale when that changes', () => {
+    const lines = (text: string, settled: object[] = []) => compared(pack(team([keeper()], { equipment: [{ id: 'E', name: 'Oyster Knife', text, category: 'Faction Equipment' }] })), { [FILE]: [page(KEEPER), at(3, equipmentPage([['Oyster knife', '3', '4+', '3/4', '']]))] }, { settled });
+    const ours = 'Once per battle:\n\nNAME · ATK · HIT · DMG\nOyster knife · 3 · 4+ · 3/4\nWR\nBrutal\n\nIt is sharp.';
+    const tables = (r: { lines: Line[] }) => r.lines.filter((l) => l.what === 'weapon table only on the page');
+    const [line] = tables(lines(ours));
+    assert.deepEqual([line.site, line.book], ['Oyster knife · 3 · 4+ · 3/4 · WR · Brutal', 'Oyster knife | 3 | 4+ | 3/4 | rules not read']);
+    const row = { edition: 'kt24', at: line.at, site: line.site, book: line.book, file: 'f', page: 3, who: 'editor', why: 'seen' };
+    assert.deepEqual(tables(lines(ours, [row])).map((l) => l.list), ['settled']);
+    const stale = lines(ours.replace('Brutal', 'Lethal 5+'), [row]);
+    assert.deepEqual([tables(stale).map((l) => l.list), stale.said.filter((t: string) => t.includes('open again')).length], [['differs'], 1]);
+    assert.deepEqual(tables(lines('An oyster knife.')).map((l) => l.site), ['An oyster knife.'], 'no such line: then the text that names it');
+    assert.deepEqual(tables(lines('Nothing.')).map((l) => l.site), ['Oyster Knife'], 'only the name of the item');
   });
 
   test('a weapon table of the book that no item of ours has is on the list, for the team and for the universal equipment', () => {

@@ -1,9 +1,10 @@
 // tools/books/check.mjs: the part of the whole-book check that all editions share. What it must never do is lose a value in silence, or
 // let a decision of the editor hide a place whose values have changed since. Everything here is invented; no book is needed.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { describe, test } from 'node:test';
 
 const check = await import(new URL('../tools/books/check.mjs', import.meta.url).href);
@@ -179,6 +180,22 @@ describe('the whole-book check, the shared part', () => {
     } finally { rmSync(top, { recursive: true, force: true }); }
   });
 
+  test('a folder outside of every repository is accepted, named or not', () => {
+    const out = join(parse(tmpdir()).root, 'ktdash-no-such-folder', 'lists'); // right under the drive: no repository is over it, and nothing is made there
+    assert.equal(check.safeOut(out, []), out);
+  });
+
+  // What the tools read from the books is the publisher's text. It lies in books-text/ and books-check/, which no repository holds
+  test('the folder of the tools holds the tools alone: no store, list or page of a book lies in it or could be added to a commit', () => {
+    const folder = new URL('../tools/books/', import.meta.url);
+    const own = ['.gitignore', 'README.md', 'cards18.mjs', 'cards24.mjs', 'check.mjs', 'common.py', 'compare.mjs', 'cuts.py', 'find.py', 'magazines.py', 'measure.py', 'pictures.py', 'read.py', 'readers.py', 'selftest.py', 'selftest_pictures.py', 'site-pictures.json', 'site_picture.py', 'sources18.json', 'sources24.json', 'survey.py', 'words.py'];
+    assert.deepEqual(readdirSync(folder).filter((f) => f !== '__pycache__').sort(), own.sort(), 'a new tool gets its name here; anything else goes out');
+    const git = (...args: string[]) => spawnSync('git', args, { cwd: folder, encoding: 'utf8' });
+    for (const stray of ['pages.json', 'pages18.json', 'pages.jsonl', 'p0001.json', 'p0001.txt', 'agreed.tsv', 'look.html', 'cut.png', '_words/a.json']) assert.equal(git('check-ignore', '-q', '--no-index', stray).status, 0, stray + ' must be ignored');
+    for (const name of own) assert.equal(git('check-ignore', '-q', '--no-index', name).status, 1, name + ' must not be');
+    assert.equal(git('check-ignore', '-q', '--no-index', '../../pages.json').status, 0);
+  });
+
   test('the list of what agreed shows both values', () => {
     const [head, first] = check.asTable([{ ...line({ site: 'Keeper', book: 'LAMPLIGHTER KEEPER' }), list: 'agreed', edition: 'kt24' }], 'agreed').split('\n').map((l: string) => l.split('\t'));
     assert.deepEqual([first[head.indexOf('site value')], first[head.indexOf('book value')]], ['Keeper', 'LAMPLIGHTER KEEPER']);
@@ -191,6 +208,7 @@ describe('the whole-book check, the shared part', () => {
 
   test('what it is asked on the command line: an unknown edition or option stops it', () => {
     assert.deepEqual(check.argumentsOf(['kt24', '--team', 'X', '--no-cuts']), { edition: 'kt24', cuts: false, team: 'X' });
-    for (const argv of [[], ['kt18'], ['kt24', '--tam', 'X'], ['kt24', '--team']]) assert.throws(() => check.argumentsOf(argv), check.Stop);
+    assert.equal(check.argumentsOf(['kt18']).edition, 'kt18');
+    for (const argv of [[], ['kt21'], ['kt24', '--tam', 'X'], ['kt24', '--team']]) assert.throws(() => check.argumentsOf(argv), check.Stop);
   });
 });

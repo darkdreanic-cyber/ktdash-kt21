@@ -285,7 +285,7 @@ export function readCards24(pages) {
     }
     for (const name of names) if (!done.tables.has(name)) {
       const table = readTable(words, name, page.size[0], page.size[1]);
-      if (table && !table.empty) tables.push(...table.rows.map((r) => ({ ...r, page: page.page })));
+      if (table && !table.empty) tables.push(...table.rows.map((r) => ({ ...r, wr: withoutNote(r.wr), page: page.page })));
     }
     // Some operatives have so many actions that these have cards of their own, named "<OPERATIVE> ACTIONS"
     const titles = linesOf(words.filter((w) => high(w) > 32 && high(w) < 60), 12).map((l) => ({ y: l.y, x: l.words[0][0], name: text(l.words.filter((w, i, a) => !i || w[0] - a[i - 1][2] < 60)) })).filter((t) => / ACTIONS$/.test(t.name));
@@ -676,11 +676,24 @@ function priceLine(item, bars, file) {
 const one = (t) => letters(t).replace(/s$/, '');
 const nameOfWeapon = (weapon, p) => (p.name ? `${weapon.name} (${p.name})` : weapon.name);
 
+/** "Saturate, Salt* *Salt: If the target ...": the sentence under a table that explains its starred rule is no value of the table */
+const withoutNote = (wr) => { const m = /^(.*?)\s+\*\s?([^*,:]{2,60}):\s/.exec(wr ?? ''); return m && even(m[1]).includes(`${even(m[2])}*`) ? m[1] : wr; };
+
+/** Our own words for such a weapon: in each text that names it the lines from its name to the next empty one, or the whole text. So a settled row fits only as long as they stand */
+function ownWords(name, texts) {
+  const found = [];
+  const walk = (v) => { if (typeof v === 'string') { if (letters(v).includes(one(name))) found.push(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  walk(texts);
+  const said = found.map((t) => { const lines = t.split('\n').map((l) => l.trim()); const from = lines.findIndex((l) => /\d/.test(l) && letters(l).startsWith(one(name))); if (from < 0) return { part: lines.filter(Boolean).join(' ') }; const to = lines.indexOf('', from); return { table: lines.slice(from, to < 0 ? undefined : to).join(' · ') }; });
+  const tables = said.filter((s) => s.table).map((s) => s.table), parts = said.map((s) => s.part).filter((p) => p && letters(p) !== one(name));
+  return [...new Set(tables.length ? tables : parts.length ? parts : found)].join(' | ');
+}
+
 /** Weapon tables outside of the cards that no item of ours has. That a text of ours names the weapon does not take it off the list */
 function unusedTables(items, file, at, texts) {
   const have = new Set(items.flatMap((i) => (i.weapon?.profiles ?? []).map((p) => one(nameOfWeapon(i.weapon, p)))));
   const said = letters(JSON.stringify(texts));
-  return (file?.tables ?? []).filter((r, i, all) => !have.has(one(r.name)) && all.findIndex((x) => one(x.name) === one(r.name)) === i).map((r) => ({ what: 'weapon table only on the page', at: `${at}#page-only:${r.name}`, site: '', book: [r.name, r.atk, r.hit, r.dmg, r.wr || 'rules not read'].join(' | '), verdict: 'differs', values: 0, marks: ['only on the page', 'equipment', said.includes(one(r.name)) ? 'a text of ours names it' : ''].filter(Boolean), file: file.file, page: r.page, head: r.box, box: r.box }));
+  return (file?.tables ?? []).filter((r, i, all) => !have.has(one(r.name)) && all.findIndex((x) => one(x.name) === one(r.name)) === i).map((r) => ({ what: 'weapon table only on the page', at: `${at}#page-only:${r.name}`, site: r.wr ? '' : ownWords(r.name, texts), book: [r.name, r.atk, r.hit, r.dmg, r.wr || 'rules not read'].join(' | '), verdict: 'differs', values: 0, marks: ['only on the page', 'equipment', said.includes(one(r.name)) ? 'a text of ours names it' : ''].filter(Boolean), file: file.file, page: r.page, head: r.box, box: r.box }));
 }
 
 function equipmentLines(items, file, at) {

@@ -46,10 +46,14 @@ h1{font-size:24px}h2{color:#f4581c;border-bottom:1px solid #555;margin:32px 0 4p
 
 def page_of(job: dict) -> str:
     counts = job['counts']
+    old = job['edition'] == 'kt18'
     out = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Whole-book check</title>', f'<style>{STYLE}</style></head><body>',
            f'<h1>Whole-book check, {escape(job["edition"])}</h1>',
            f'<p>{counts["values"]} values: {counts["agreed"]} agreed, {counts["differs"]} differ, {counts["settled"]} settled, <b>{counts["not compared"]} not compared</b> (not-compared.tsv). A difference is a place to look, not a fault.</p>',
-           '<p class="note"><b>Conditions inside rule texts are not compared.</b> A limit such as "once per turning point" that our text lacks is not on this list, and nothing here says that a rule is complete.</p>',
+           f'<p class="note"><b>Conditions inside rule texts are not compared.</b> A limit such as "once per {"battle round" if old else "turning point"}" that our text lacks is not on this list, and nothing here says that a rule is complete.</p>',
+           *(['<p class="note"><b>Points, wargear options and specialists are not compared.</b></p>',
+              '<p class="note"><b>A weapon that one model lacks is not named</b> when another model of the team has it, nor one on a model that may not carry it: who may carry what stands in sentences.</p>',
+              '<p class="note">Most of the values that are not compared belong to models without a datasheet the tool can use: twelve Commanders sold on a card, four Space Wolves, and two models that the books of their faction do not print.</p>'] if old else []),
            '<p>A number belongs to its place and stays with it from run to run in this folder. Gaps are entries that have gone.</p>']
     last = None
     for group in job['groups']:
