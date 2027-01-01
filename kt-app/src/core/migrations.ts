@@ -277,7 +277,7 @@ const isWeapon = (edition: Edition): Is => {
   return edition === 'kt18' ? has({ ...weapon, cost: isCount }, { kind: isText, isDefault: isFlag }) : has(weapon, { kind: isText, cost: isCount, isDefault: isFlag });
 };
 /** An ability, a unique action, a rule of the kill team or an option. An action has its AP cost, which the card prints beside its name. */
-const isRule: Is = (x) => has({ id: isText, name: isText, text: isText }, { kind: isText, ap: isCount, wounds: isNum })(x) && ((x as Rec).kind !== 'action' || isCount((x as Rec).ap));
+const isRule: Is = (x) => has({ id: isText, name: isText, text: isText }, { kind: isText, ap: isCount, wounds: isNum, was: isTexts })(x) && ((x as Rec).kind !== 'action' || isCount((x as Rec).ap));
 
 /**
  * A datacard edit is a whole datacard, and is kept as it is or refused: which weapons, numbers and rules a card has is what a player

@@ -1,6 +1,7 @@
 import type { Issue, Kt24Operative, Kt24Team, MatchState } from '../../core/types.ts';
 import { advancePhase, applyWounds, belowHalfWounds, log, sideOperatives, startingVp, updateSide } from '../../core/match.ts';
 import { uid } from '../../core/ids.ts';
+import { optionTaken } from '../../core/options.ts';
 import { displaySettings, switchOptions, settingsFrom, upTo, type AnySetting } from '../../core/settings.ts';
 import type { RulesetAdapter } from '../types.ts';
 import { missingFrom, readStarter, withPackNames, type Starter } from '../starters.ts';
@@ -152,7 +153,7 @@ export const kt24: RulesetAdapter<Kt24Team> = {
   matchOperatives(roster, team, side) {
     return roster.operatives.map((ro) => {
       const t = typeOf(team, ro.typeId);
-      const extra = t?.options?.reduce((a, o) => a + (ro.equipmentIds.includes(o.id) ? o.wounds ?? 0 : 0), 0) ?? 0;
+      const extra = t?.options?.reduce((a, o) => a + (optionTaken(o, ro.equipmentIds) ? o.wounds ?? 0 : 0), 0) ?? 0;
       const w = (t?.stats.wounds || 1) + extra;
       return {
         uid: `${side}-${ro.uid}`, side, typeId: ro.typeId, name: ro.name || t?.name || 'Operative',
