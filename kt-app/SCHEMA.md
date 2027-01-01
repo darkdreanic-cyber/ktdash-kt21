@@ -22,7 +22,7 @@ OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilit
 | :-- | :-- | :-- |
 | KT18 | `M WS BS S T W A Ld Sv inv?` | `range (null=melee) type S AP D abilities?` |
 | KT21 | `M mShape mCount APL GA DF SV W blank[]?` | `A hit D DC SR[] crit[]? blank[]? hitText?` |
-| KT24 | `APL move save wounds` | `atk hit dmg crit wr[]` |
+| KT24 | `APL move save wounds` | `atk hit dmg crit wr[] dmgText? (the damage as printed when it is not two numbers: "*" or "-")` |
 
 `public/data/index.json` (`../data/index.json` on the published site) lists packs (`PackIndexEntry`); the app syncs them into IndexedDB on start
 (re-imported when the bundled `source.importedAt` is newer; the index repeats it as `importedAt` so unchanged packs aren't

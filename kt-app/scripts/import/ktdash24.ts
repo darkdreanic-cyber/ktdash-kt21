@@ -97,7 +97,9 @@ export function weaponRules(wr: string): string[] {
 
 function profile(p: Omit<Profile, 'wepId'>): Kt24WeaponProfile {
   const [dmg, crit] = p.DMG.split('/');
-  return { name: p.profileName.trim() || undefined, atk: n(p.ATK), hit: n(p.HIT), dmg: n(dmg), crit: n(crit ?? dmg), wr: weaponRules(p.WR) };
+  // "*" or "-" in place of the damage. Beside a dash for the Atk the dash needs no mark: the card draws both by itself
+  const mark = n(p.ATK) && !/\d/.test(p.DMG) ? p.DMG.trim() : '';
+  return { name: p.profileName.trim() || undefined, atk: n(p.ATK), hit: n(p.HIT), dmg: n(dmg), crit: n(crit ?? dmg), wr: weaponRules(p.WR), ...(mark && { dmgText: mark }) };
 }
 
 function weaponType(type: string, wr: string): 'ranged' | 'melee' {
