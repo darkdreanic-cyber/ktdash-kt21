@@ -20,7 +20,7 @@ No text from a book goes into a repository: not in a test, a commit message or a
 | `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56`. Raise `RULE` in it when a change of the reading should make every page be read anew (about 80 minutes). `--recount` reads no page: after a change of `bad_lines` it counts the lines not read again from the stored pages |
 | `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
 | `<py> measure.py rapid-v6 --fresh <seed>` | A new draw of pages no earlier draw had, datacard pages and the rest apart |
-| `<py> selftest.py` | 40 checks in about a minute, invented text only. Run it after any change here or in `books-env` |
+| `<py> selftest.py` | 41 checks in about a minute, invented text only. Run it after any change here or in `books-env` |
 
 **The exit code of `find.py`:** 0 found, 1 not found, 2 it could not search what was asked, with the reason on stderr. It never passes over a book in silence: one that has no folder, or lacks a page file, stops the run and is named (`read.py` reads what is missing; `--book` searches one other book meanwhile). The name of a copy searches the book it is a copy of, and a folder that `books.json` does not name is named but not searched. In a script of your own, join a book to its folder by `edition` and `book`, never by the PDF's file name.
 
@@ -213,7 +213,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with both values and its page; what is settled, by whom and why; the numbers for each team, the names that agree but for a word of the team's name, the log pages left out, and the actions with a price that only a text of ours names |
 | `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named. The last column says that the number stands in the update log too: then our text can be the newer one. **It does not say whether the number is struck out there or new:** look |
 
-**Where the lists may go:** nowhere inside a repository, whatever link leads there, except `books-check/` and `wt/_scratch/`. `look.html` is made for a computer or an iPad; on a phone its cuts are too small to read.
+**Where the lists may go:** nowhere inside a repository, whatever link leads there, except `books-check/` and `wt/_scratch/`. `words.py` refuses the same for the text of the PDFs. **A script of your own that keeps pages or words writes them there too, by a full path, never beside itself or into the folder it is started from;** and a commit takes files by their names, never `git add -A`. A test and `kt-app/.gitignore` hold the folder of the tools clean. `look.html` is made for a computer or an iPad; on a phone its cuts are too small to read.
 
 **Exit code:** 0 no open difference, 1 there are differences, 2 it could not run whole: a PDF is missing, there twice or without a row in `sources24.json`, a Python part failed, the sum does not come out, the pack has a field that `FIELDS` in `check.mjs` does not know, or `settled.json` or `faults.json` is missing or broken.
 

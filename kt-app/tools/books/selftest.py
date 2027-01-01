@@ -306,6 +306,16 @@ def main() -> None:
     p = find('--book', 'Teapots')
     check('find.py: a folder that no entry names is named, and the search ends as without it', (p.returncode, p.stdout) == (without.returncode, without.stdout) and 'Stray' in p.stderr, says(p))
     (OUT / 'kt24' / 'Stray').rmdir()
+    # words.py keeps the text of the books: never in a repository, but for the folder made for it
+    (WORK / 'repo' / '.git').mkdir(parents=True)
+    (WORK / 'repo' / 'books-check').mkdir()
+
+    def words(out: Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(HERE / 'words.py'), str(out), str(WORK / 'books' / 'Kill Team 2024' / 'Teapots.pdf')], capture_output=True, text=True, encoding='utf8')
+
+    inside, made = WORK / 'repo' / 'tools' / 'store', WORK / 'repo' / 'books-check' / '_words'
+    p, q = words(inside), words(made)
+    check('words.py: a store inside a repository is refused with 2 and nothing is written; books-check is the place for it', p.returncode == 2 and 'repository' in p.stderr and not inside.exists() and q.returncode == 0 and (made / 'Teapots.json').is_file(), f'{says(p)} / {says(q)}')
     print(f'{sum(said)} of {len(said)} checks passed')
     if all(said):
         import shutil
