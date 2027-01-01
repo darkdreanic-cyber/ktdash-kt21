@@ -157,7 +157,7 @@ await cli(import.meta, async (args) => {
       await sleep(2500); // the player of Windows would ask after the page is quiet
       assert.deepEqual(arrived, []);
       const named = browser.outside.map((o) => o.url);
-      assert.ok(named.some((u) => u.startsWith('https://127.0.0.2')), `the https picture is not named: ${named}`);
+      assert.ok(browser.outside.some((o) => o.by === 'the wall' && o.url.startsWith('https://127.0.0.2')), `the wall does not name the https picture: ${named}`);
       for (const part of MEDIA) assert.ok(named.some((u) => u.endsWith(`/${part}`)), `${part} is not named: ${named}`);
     });
     await check('closing leaves no process and no record', async () => {
