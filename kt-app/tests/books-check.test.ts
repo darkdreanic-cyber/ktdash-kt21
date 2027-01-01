@@ -64,7 +64,7 @@ describe('the whole-book check, the shared part', () => {
 
   const operative = { id: 'K', name: 'Keeper', stats: { APL: 2, move: 6, save: 4, wounds: 8 }, baseSize: 28, keywords: [], isLeader: false, weapons: [{ id: 'W', name: 'Hook', type: 'melee', isDefault: true, profiles: [{ atk: 1, hit: 2, dmg: 3, crit: 4, wr: [] }, { name: 'x', atk: 1, hit: 2, dmg: 3, crit: 4, wr: ['Hot'] }] }], abilities: [{ id: 'A', name: 'a', text: '', kind: 'action', ap: 1 }, { id: 'B', name: 'b', text: '', kind: 'ability' }], portrait: '' };
   const pack = { id: 'p', edition: 'kt24', schemaVersion: 1, teams: [{ id: 'NO-BOOK', name: 'T', operatives: [operative], ploys: [], equipment: [], rules: [{ id: 'R', name: 'r', text: '', kind: 'rule', ap: 0 }] }] };
-  const nothing = () => check.makeLibrary(['key_downloads_universal_equipment.pdf'], (file: string) => ({ file, cards: [], tables: [], actions: [], pages: [] }), pack);
+  const nothing = () => check.makeLibrary(['key_downloads_universal_equipment.pdf'], (file: string) => ({ file, cards: [], tables: [], actions: [], pages: [] }), pack, () => 'publisher');
 
   test('how many values there are is counted from the pack alone, and a team without a book leaves all of them not compared', () => {
     assert.deepEqual(check.expectedValues(pack, 'kt24'), { 'NO-BOOK': 7 + 2 * 5 + 1 + 1 });
@@ -95,10 +95,56 @@ describe('the whole-book check, the shared part', () => {
   test('a file that is missing, or there twice, is a problem that is named; the other teams run on', () => {
     const two = { ...pack, teams: [{ ...pack.teams[0], id: 'AEL-MND', rules: [] }, { ...pack.teams[0], id: 'IMP-KAS', rules: [] }] };
     const book = (file: string) => ({ file, cards: [], tables: [], actions: [], pages: [] });
-    const r = check.compareAll(two, 'kt24', check.makeLibrary(['a_mandrakes.pdf', 'b_mandrakes.pdf', 'key_downloads_universal_equipment.pdf'], book, two));
+    const r = check.compareAll(two, 'kt24', check.makeLibrary(['a_mandrakes.pdf', 'b_mandrakes.pdf', 'key_downloads_universal_equipment.pdf'], book, two, () => 'publisher'));
     assert.deepEqual(r.problems, ['two files for one team: a_mandrakes.pdf and b_mandrakes.pdf', 'no file for "kasrkin"']);
     assert.equal(check.exitCode(r), 2);
     assert.deepEqual(r.lines.map((l: Line & { reason: string }) => [l.team, l.list, l.reason]), [['AEL-MND', 'not compared', r.problems[0]], ['IMP-KAS', 'not compared', r.problems[1]]]);
+  });
+
+  test("a fan-made file proves nothing: its team is not compared, whatever it says, and that is no problem of the run", () => {
+    const fan = { ...pack, teams: [{ ...pack.teams[0], id: 'IMP-KAS' }] };
+    // The file would agree with everything
+    const card = { page: 1, title: 'KEEPER', stats: { APL: '2', move: '6"', save: '4+', wounds: '8' }, rows: [], actions: [], keywords: [], base: '28', box: [0, 0, 1, 1], text: '' };
+    const load = (file: string) => ({ file, cards: [card], tables: [], actions: [{ name: 'R', ap: '0', page: 1, box: [0, 0, 1, 1] }], pages: [] });
+    const run = (maker: string) => check.compareAll(fan, 'kt24', check.makeLibrary(['x_kasrkin.pdf', 'key_downloads_universal_equipment.pdf'], load, fan, (n: string) => (n === 'x_kasrkin.pdf' ? maker : 'publisher')));
+    assert.ok(run('publisher').lines.some((l: Line) => l.list === 'agreed'));
+    const r = run('fan');
+    assert.deepEqual(r.problems, []);
+    assert.deepEqual(r.lines.map((l: Line & { reason: string }) => [l.list, l.reason]), Array(2).fill(['not compared', 'only a fan-made file']));
+  });
+
+  test('a file nobody has a mark for ends the run with 2, and is not used; also one that no team needs, and a mark that says something else', () => {
+    const book = (file: string) => ({ file, cards: [], tables: [], actions: [], pages: [] });
+    const names = ['x_kasrkin.pdf', 'holiday_photos.pdf', 'key_downloads_universal_equipment.pdf'];
+    const one = { ...pack, teams: [{ ...pack.teams[0], id: 'IMP-KAS', rules: [] }] };
+    for (const [makerOf, who] of [[(n: string) => (n === 'x_kasrkin.pdf' ? undefined : 'publisher'), 'x_kasrkin.pdf'], [(n: string) => (n === 'holiday_photos.pdf' ? undefined : 'publisher'), 'holiday_photos.pdf'], [(n: string) => (n === 'x_kasrkin.pdf' ? 'somebody' : 'publisher'), 'x_kasrkin.pdf']] as [(n: string) => string | undefined, string][]) {
+      const r = check.compareAll(one, 'kt24', check.makeLibrary(names, book, one, makerOf));
+      assert.equal(r.problems.length, 1);
+      assert.ok(r.problems[0].includes(who), r.problems[0]);
+      assert.equal(check.exitCode(r), 2);
+      assert.ok(r.lines.every((l: Line) => l.list === 'not compared'));
+    }
+    // And without any word on who made them
+    assert.equal(check.makeLibrary(names, book, one).problems.length, 3);
+  });
+
+  test('the table of who made the files: every row says who and how one knows, and no file stands there twice', () => {
+    for (const s of check.SOURCES) { assert.match(s.sha256, /^[0-9a-f]{64}$/, s.file); assert.ok(['publisher', 'fan'].includes(s.maker), s.file); assert.ok(s.how.length > 20, s.file); }
+    assert.equal(new Set(check.SOURCES.map((s: { sha256: string }) => s.sha256)).size, check.SOURCES.length);
+    assert.equal(check.SOURCES.find((s: { file: string }) => /Strike Force Variel/.test(s.file)).maker, 'fan');
+  });
+
+  test('what is shown: the same difference in a team once, every member with its number and its cut; a number stays with its place', () => {
+    const shown = (operative: string, more: object = {}) => ({ ...line({ operative, at: `teams/T/${operative}`, ...more }), list: 'differs', page: 1, box: [0, 0, 1, 1] });
+    const lines = [shown('A'), shown('B', { site: '7' }), shown('C'), shown('K', { what: 'keywords' }), { ...shown('S'), list: 'settled' }, { ...shown('N'), list: 'not compared', reason: 'not read' }];
+    const groups = check.groupsOf(lines) as { section: number; members: (Line & { number: number })[] }[];
+    assert.deepEqual(groups.map((g) => g.members.map((m) => m.operative)), [['A', 'C'], ['B'], ['K'], ['N']]);
+    const first = check.numbered(groups);
+    assert.deepEqual(groups.flatMap((g) => g.members.map((m) => m.number)), [1, 2, 3, 4, 5]);
+    // A goes, D comes: nobody else moves, and the number of A is not given again
+    const later = check.groupsOf([shown('D'), ...lines.slice(1)]) as typeof groups;
+    check.numbered(later, first);
+    assert.deepEqual(Object.fromEntries(later.flatMap((g) => g.members.map((m) => [m.operative, m.number]))), { D: 6, C: 2, B: 3, K: 4, N: 5 });
   });
 
   test('settled.json and faults.json: a missing file, a broken one and a row without its reason stop the run, and never mean "nothing settled"', () => {

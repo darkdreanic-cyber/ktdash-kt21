@@ -8,7 +8,8 @@ const reader = await import(new URL('../tools/books/cards24.mjs', import.meta.ur
 const check = await import(new URL('../tools/books/check.mjs', import.meta.url).href);
 
 type Word = [number, number, number, number, string, number];
-type Line = { team: string; operative: string; what: string; at: string; site: string; book: string; list: string; reason?: string; marks: string[]; values: number; page?: number };
+type Part = { file: string; page: number; box: number[] };
+type Line = { parts?: Part[]; team: string; operative: string; what: string; at: string; site: string; book: string; list: string; reason?: string; marks: string[]; values: number; page?: number };
 type Row = { name: string; atk?: string; hit?: string; dmg?: string; wr?: string; more?: [string, string]; note?: boolean };
 type Card = { name: string; APL?: string; move?: string; save?: string; wounds?: string; rows?: Row[]; keywords?: string; base?: string[]; actions?: [string, string][]; text?: string[]; heads?: string[] };
 
@@ -95,7 +96,7 @@ const GRENADES = [equipmentPage([['Frag grenade', '4', '4+', '2/4', 'Range 6", B
 
 function compared(data: { teams: object[] }, files: Record<string, unknown[]>, options = {}): { lines: Line[]; problems: string[]; said: string[] } {
   const all: Record<string, unknown[]> = { [UNIVERSAL]: GRENADES, ...files };
-  const library = check.makeLibrary(Object.keys(all), (name: string) => reader.bookOf24(name, all[name]), data);
+  const library = check.makeLibrary(Object.keys(all), (name: string) => reader.bookOf24(name, all[name]), data, () => 'publisher');
   return check.compareAll(data, 'kt24', library, options);
 }
 const one = (op: object, ...cards: Card[]) => { const r = compared(pack(team([op])), { [FILE]: [page(...cards)] }); assert.deepEqual(r.problems, []); return r.lines; };
@@ -301,6 +302,40 @@ describe('Kill Team 2024 data against the cards', () => {
     }
   });
 
+  test('every action a card names beside another is on the list, also when a text of ours names it; a mere comparison with one is not', () => {
+    const universal = () => { const p = equipmentPage([['Frag grenade', '4', '4+', '2/4', 'Blast 2"']]); put(p.words, 1278, 2000, 'SMOKE GRENADE', 24); put(p.words, 1960, 2000, '1AP', 24); put(p.words, 1278, 2400, 'STUN GRENADE', 24); put(p.words, 1960, 2400, '1AP', 24); return [p]; };
+    const named = (sentence: string, f: (o: Operative) => void = () => {}) => {
+      const r = compared(pack(team([changed(f)])), { [UNIVERSAL]: universal(), [FILE]: [page({ ...KEEPER, text: [sentence] })] });
+      assert.deepEqual(r.problems, []);
+      return open(r.lines).map((l) => [l.what, l.book, ...l.marks]);
+    };
+    const line = (name: string, ...more: string[]) => ['action only named on the page', name, 'only on the page', 'universal', ...more];
+    assert.deepEqual(named('This operative can use smoke and stun grenades (see universal equipment).'), [line('SMOKE GRENADE'), line('STUN GRENADE')]);
+    // Our text is the card's sentence, but there is no action to tap
+    assert.deepEqual(named('This operative can use smoke and stun grenades (see universal equipment).', (o) => { o.abilities[0].text = 'This operative can use smoke and stun grenades.'; }), [line('SMOKE GRENADE'), line('STUN GRENADE', 'a text of ours names it')]);
+    assert.deepEqual(named('The fog is the same as a smoke grenade (see universal equipment).'), []);
+  });
+
+  test("a grenade of the team's own equipment that the card names is found too, and not where our operative has it", () => {
+    const card = { ...KEEPER, text: ['Grenadier: This operative can use smelly and krak grenades (see faction and universal equipment).'] };
+    const books = { [UNIVERSAL]: GRENADES, [FILE]: [page(card), equipmentPage([['Smelly grenade', '4', '4+', '2/4', 'Range 6"']])] };
+    const named = (op: object) => compared(pack(team([op])), books).lines.filter((l) => / only named on the page/.test(l.what) && /smelly/i.test(l.book!)).map((l) => [l.what, l.book, l.marks]);
+    assert.deepEqual(named(keeper()), [['weapon only named on the page', 'Smelly grenade', ['only on the page', 'equipment']]]);
+    assert.deepEqual(named(changed((o) => { o.weapons.push(weapon('G', 'Smelly Grenade', 'ranged', [{ atk: 4, hit: 4, dmg: 2, crit: 4, wr: ['Range 6"'] }])); })), []);
+  });
+
+  test('a value from another card comes with the sentence of the own card: name, sentence and line, each from its page', () => {
+    const op = changed((o) => { o.weapons.push(weapon('G', 'Frag Grenade', 'ranged', [{ atk: 4, hit: 3, dmg: 2, crit: 4, wr: ['Range 6"', 'Blast 2"'] }])); });
+    const hit = find(one(op, { ...KEEPER, text: ['Grenadier: This operative can use frag grenades (see universal', 'equipment). Whenever it is doing so, improve the Hit stat by 1.', 'Another rule that nobody asked about.'] }), 'Frag Grenade: Hit');
+    assert.deepEqual(hit.marks, ['universal', 'the card says: improve the Hit']);
+    const [name, sentence, row] = hit.parts!;
+    assert.deepEqual([name.file, sentence.file, row.file, row.page], [FILE, FILE, UNIVERSAL, 2]);
+    // From the first line of the rule to the line that improves the Hit, and not the rule after it
+    assert.ok(sentence.box[1] > name.box[3], 'below the strip with the name');
+    const high = sentence.box[3] - sentence.box[1];
+    assert.ok(high > 60 && high < 100, `two lines of 37, got ${high}`);
+  });
+
   test('the weapons of equipment are compared with their own table; one without the heading WR has no rules', () => {
     const knife = (atk: number, wr: string[]) => ({ id: 'E', name: 'Oyster Knives', text: '', category: 'Faction Equipment', weapon: { id: 'W', name: 'Oyster Knife', type: 'melee', profiles: [{ atk, hit: 4, dmg: 3, crit: 4, wr }] } });
     const lines = (item: object, wr: string | null) => { const r = compared(pack(team([keeper()], { equipment: [item] })), { [FILE]: [page(KEEPER), equipmentPage([['Oyster knife', '3', '4+', '3/4', wr]])] }); assert.deepEqual(r.problems, []); return r.lines; };
@@ -332,7 +367,7 @@ describe('Kill Team 2024 data against the cards', () => {
     const book = reader.bookOfNemesis('scan.pdf', [scan]);
     const op = { ...keeper(), id: 'SPEC-NEM-S', name: 'Nemesis - Small', stats: { APL: 4, move: 6, save: 4, wounds: 35 }, abilities: [], weapons: [weapon('A', 'Old Flare Pistol', 'ranged', [{ atk: 4, hit: 3, dmg: 3, crit: 4, wr: ['Piercing 1'] }]), weapon('B', 'Lantern', 'ranged', [{ atk: 4, hit: 3, dmg: 3, crit: 4, wr: ['Piercing 1'] }])] };
     const data = pack({ ...team([op]), id: 'SPEC-NEM' });
-    const library = check.makeLibrary(['nemesis operatives - dossier.pdf', UNIVERSAL], (n: string) => (n === UNIVERSAL ? reader.bookOf24(n, GRENADES) : book), data);
+    const library = check.makeLibrary(['nemesis operatives - dossier.pdf', UNIVERSAL], (n: string) => (n === UNIVERSAL ? reader.bookOf24(n, GRENADES) : book), data, () => 'publisher');
     const { lines, problems }: { lines: Line[]; problems: string[] } = check.compareAll(data, 'kt24', library);
     assert.deepEqual(problems, []);
     for (const what of ['Old Flare Pistol: Atk', 'Lantern: Atk', 'wounds']) { const l = find(lines, what); assert.equal(l.list, 'not compared', what); assert.match(l.reason!, /sureness of 0\.[56]0/); assert.ok(l.marks.includes('scan')); }
@@ -343,7 +378,7 @@ describe('Kill Team 2024 data against the cards', () => {
   });
 
   test('numbers in sentences: one that stands beside no equal neighbour is named; "1D6" for "D6" and "2" for "two" are not', () => {
-    const text = (t: string) => { const data = pack(team([keeper()], { ploys: [{ id: 'P', name: 'Fog', kind: 'strategy', cp: 1, text: t }] })); const library = check.makeLibrary([FILE, UNIVERSAL], (n: string) => reader.bookOf24(n, n === FILE ? [page({ ...KEEPER, text: ['Roll one D6 and add two lanterns within 6" of the pier'] })] : GRENADES), data); return reader.textNumbers24(data.teams[0], library).lines.map((l: string[]) => l[3]); };
+    const text = (t: string) => { const data = pack(team([keeper()], { ploys: [{ id: 'P', name: 'Fog', kind: 'strategy', cp: 1, text: t }] })); const library = check.makeLibrary([FILE, UNIVERSAL], (n: string) => reader.bookOf24(n, n === FILE ? [page({ ...KEEPER, text: ['Roll one D6 and add two lanterns within 6" of the pier'] })] : GRENADES), data, () => 'publisher'); return reader.textNumbers24(data.teams[0], library).lines.map((l: string[]) => l[3]); };
     assert.deepEqual(text('Roll 1D6 and add 2 lanterns within 6" of the pier'), []);
     assert.deepEqual(text('Roll 1D6 and add 3 lanterns within 6" of the pier'), ['3']);
   });

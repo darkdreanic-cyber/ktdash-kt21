@@ -178,10 +178,30 @@ function readActions(words) {
   return out;
 }
 
-/** The sentences of a part of a page, the left column before the right one: the pieces of the text layer hold whole lines */
+/** The pieces of the text layer, which hold whole lines; where a page has none, its words line by line */
+const piecesOf = (page) => page.seg ?? linesOf(page.words, 12).map((l) => [l.words[0][0], Math.min(...l.words.map((w) => w[1])), l.words.at(-1)[2], Math.max(...l.words.map((w) => w[3])), text(l.words)]);
+
+/** The sentences of a part of a page, the left column before the right one */
 function runningText(page, inside, middle) {
-  const pieces = (page.seg ?? linesOf(page.words, 12).map((l) => [l.words[0][0], Math.min(...l.words.map((w) => w[1])), l.words.at(-1)[2], Math.max(...l.words.map((w) => w[3])), text(l.words)])).filter(inside);
+  const pieces = piecesOf(page).filter(inside);
   return [false, true].flatMap((right) => linesOf(pieces.filter((s) => (s[0] > middle - 20) === right), 12).map((l) => text(l.words))).join(' ');
+}
+
+/** Where a card names a thing in a sentence: from the line with the word to the line that improves its Hit, or three lines on */
+function sentenceOn(cards, word) {
+  for (const card of cards) {
+    const middle = (card.box[0] + card.box[2]) / 2;
+    const at = (card.pieces ?? []).filter((p) => new RegExp(`\\b${word}`, 'i').test(p[4])).sort(by(midY))[0];
+    if (!at) continue;
+    const column = card.pieces.filter((p) => (p[0] > middle - 20) === (at[0] > middle - 20) && midY(p) > midY(at) - 10 * card.k).sort(by(midY));
+    const end = column.find((p) => /\bimprove\b/i.test(p[4]) && midY(p) - midY(at) < 400 * card.k);
+    // The sentence ends in that line, or in the next one
+    const ends = end && /\bimprove\b[^.]*\./i.test(text(column.filter((p) => Math.abs(midY(p) - midY(end)) < 12 * card.k)));
+    const last = midY(end ?? at) + (end ? (ends ? 15 : 45) : 115) * card.k;
+    const some = column.filter((p) => midY(p) < last);
+    return { page: card.page, box: [Math.min(...some.map((p) => p[0])) - 20, at[1] - 12, Math.max(...some.map((p) => p[2])) + 20, Math.max(...some.map((p) => p[3])) + 12].map(Math.round) };
+  }
+  return undefined;
 }
 
 // ---- Cards ----
@@ -260,6 +280,7 @@ export function readCards24(pages) {
       for (const bar of bars) if (bar.x > left && bar.x < right && bar.y > top && bar.y < end) { card.actions.push(bar); done.actions.add(bar); }
       card.control = head.APL?.[4] === 'CONTROL';
       card.text = runningText(page, inside, (left + right) / 2);
+      if (/\bequipment\b/i.test(card.text)) card.pieces = piecesOf(page).filter(inside);
       cards.push(card);
     }
     for (const name of names) if (!done.tables.has(name)) {
@@ -456,6 +477,8 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   cards.forEach((c) => taken.add(c));
   const first = cards[0];
   const scan = file.scan ? 'scan' : '';
+  /** What a value from another card needs beside it: the operative's name, the sentence that refers there, and the line itself */
+  const referring = (word, from, page, box) => [{ file: file.file, page: first.page, box: first.box }, ...[sentenceOn(cards, word)].filter(Boolean).map((s) => ({ file: file.file, ...s })), ...(box ? [{ file: from.file, page, box }] : [])];
   const put = (what, path, site, book, more = {}) => {
     const { card = first, box = card.box, marks = [], sure = null, form, ...rest } = more;
     const line = { what, at: `${at}/${path}`, site, book, file: file.file, page: card.page, head: card.box, box, sure, marks: [...borrowed, scan, ...marks], ...rest };
@@ -537,21 +560,23 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
       put(`${l.full}`, l.path, '', '', { verdict: 'not compared', reason, values: 5 });
       continue;
     }
-    for (const line of weaponLines(l, hit, from, marks)) put(line.what, line.path, line.site, line.book, line.more);
+    const parts = marks.length ? referring(wordsOf(l.weapon.name)[0], from, hit.card.page, hit.row.box) : undefined;
+    for (const line of weaponLines(l, hit, from, marks)) put(line.what, line.path, line.site, line.book, { ...line.more, parts });
   }
   for (const { row, card, used } of rows) if (!used && (row.sure?.names ?? 1) >= SURE) put('weapon only on the page', `#page-only:${row.name}`, '', [row.name, row.atk, row.hit, row.dmg, row.wr].join(' | '), { verdict: 'differs', marks: ['only on the page'], values: 0, card, box: row.box });
 
   // "This operative can use frag and krak grenades (see universal equipment)": weapons and actions the card only names
   const says = mentions ? cards.map((c) => c.text).join(' ') : '';
-  // An action may stand in a sentence of ours too; a weapon needs its line
-  const known = { weapon: letters(JSON.stringify(op.weapons)), action: letters(JSON.stringify([op.weapons, op.abilities])) };
+  const known = { weapon: letters(JSON.stringify(op.weapons)), action: (op.abilities ?? []).map((a) => letters(a.name)).join('|') };
+  const inText = letters(JSON.stringify((op.abilities ?? []).map((a) => a.text)));
   const named = new Set();
-  for (const r of mentions ? [...universal.tables, ...universal.actions] : []) {
+  const own = [...file.tables, ...file.actions].filter((r) => /\bgrenades?$/i.test(r.name));
+  for (const r of mentions ? [...universal.tables, ...universal.actions, ...own] : []) {
     const [kind] = wordsOf(r.name);
     const sort = r.ap === undefined ? 'weapon' : 'action';
-    if (named.has(r.name) || known[sort].includes(letters(r.name)) || !new RegExp(`\\b${kind}\\b[^.]{0,35}\\bgrenades?\\b`, 'i').test(says)) continue;
+    if (named.has(r.name) || known[sort].includes(letters(r.name).replace(/s$/, '')) || !new RegExp(`\\bcan (?:use|perform)\\b[^.]{0,80}\\b${kind}\\b[^.]{0,35}\\bgrenades?\\b`, 'i').test(says)) continue;
     named.add(r.name);
-    put(`${sort} only named on the page`, `#page-only:${r.name}`, '', r.name, { verdict: 'differs', marks: ['only on the page', 'universal'], values: 0, box: [first.box[0], first.box[1], first.box[2], first.foot?.[3] ?? first.box[3] + 600] }); // the whole card, for the sentence
+    put(`${sort} only named on the page`, `#page-only:${r.name}`, '', r.name, { verdict: 'differs', marks: ['only on the page', own.includes(r) ? 'equipment' : 'universal', sort === 'action' && inText.includes(letters(r.name)) ? 'a text of ours names it' : ''], values: 0, parts: referring(kind) });
   }
 
   // Actions: the name in a coloured bar with its price
@@ -567,14 +592,14 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
       continue;
     }
     // Some actions have a card of their own, and those of the whole team stand with its rules
-    const own = bar ? [] : file.actions.filter((b) => !b.owner && letters(b.name) === letters(a.name));
-    for (const b of own) b.used = true;
-    if (new Set(own.map((b) => b.ap)).size > 1) { put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), '', { verdict: 'not compared', reason: `the file prints two prices: ${[...new Set(own.map((b) => b.ap))].join(' and ')}` }); continue; }
-    if (own.length) { put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), own[0].ap, { card: { page: own[0].page, box: own[0].box }, box: own[0].box, marks: ['on a card of its own'] }); continue; }
+    const apart = bar ? [] : file.actions.filter((b) => !b.owner && letters(b.name) === letters(a.name));
+    for (const b of apart) b.used = true;
+    if (new Set(apart.map((b) => b.ap)).size > 1) { put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), '', { verdict: 'not compared', reason: `the file prints two prices: ${[...new Set(apart.map((b) => b.ap))].join(' and ')}` }); continue; }
+    if (apart.length) { put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), apart[0].ap, { card: { page: apart[0].page, box: apart[0].box }, box: apart[0].box, marks: ['on a card of its own'] }); continue; }
     const other = bar ? undefined : universal.actions.find((b) => letters(b.name) === letters(a.name));
     if (bar || (other && mentions)) {
       const b = bar ?? other;
-      put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), b.ap, { card: bar?.card ?? { page: other.page, box: other.box }, box: b.box, marks: [bar ? '' : 'universal'], ...(bar ? {} : { file: universal.file }) });
+      put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), b.ap, { card: bar?.card ?? { page: other.page, box: other.box }, box: b.box, marks: [bar ? '' : 'universal'], ...(bar ? {} : { file: universal.file, parts: referring(wordsOf(a.name)[0], universal, other.page, other.box) }) });
       if (bar && (letters(bar.name) !== letters(a.name) || accented(bar.name, a.name))) put(`name of ${a.name}`, `abilities/${a.id}/name`, a.name, bar.name, { verdict: 'differs', marks: [stem(bar.name) === stem(a.name) ? 'spelling' : 'near name'], values: 0, card: bar.card, box: bar.box });
     } else put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), '', { verdict: 'not compared', reason: 'no such action on the card' });
   }
@@ -656,7 +681,7 @@ const tokens = (t) => even(t).replace(/(\d)(?=[a-z]{3,})/g, '$1 ').replace(/[^a-
  * a wrong number that stands beside the same word elsewhere in the file is not named.
  */
 export function textNumbers24(team, library) {
-  const parts = [BOOKS24[team.id], ...(team.id === BORROWER.team ? BORROWED24.map(([, id]) => BOOKS24[id]) : [])].filter(Boolean);
+  const parts = [BOOKS24[team.id], ...(team.id === BORROWER.team ? BORROWED24.map(([, id]) => BOOKS24[id]) : [])].filter((part) => part && !library.book(part).problem);
   const out = { numbers: 0, lines: [] };
   if (!parts.length) return out;
   const pairs = new Set();

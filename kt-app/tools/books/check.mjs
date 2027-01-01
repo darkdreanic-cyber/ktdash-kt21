@@ -3,7 +3,7 @@
 // It mends nothing and proves nothing: a difference is a place for the editor's eye (README.md, "The whole-book check").
 // Exit code: 0 no open difference, 1 there are differences, 2 it could not run whole.
 // This file is the part all editions share: which fields count, the sum, what is settled, the lists. cards24.mjs reads and compares.
-// Importing it starts nothing and reads nothing.
+// Importing it starts nothing and reads only the table of who made the files (sources24.json).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -133,14 +133,14 @@ export const exitCode = ({ problems, lines }) => (problems.length ? 2 : lines.so
 
 const clean = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ');
 const COLUMNS = {
-  differs: ['edition', 'team', 'operative', 'what', 'site value', 'book value', 'book file', 'PDF page', 'sureness', 'mark', 'path in the pack', 'cut'],
-  'not compared': ['edition', 'team', 'operative', 'what', 'reason', 'values', 'site value', 'book file', 'PDF page', 'path in the pack', 'cut'],
+  differs: ['edition', 'team', 'operative', 'what', 'site value', 'book value', 'book file', 'PDF page', 'sureness', 'mark', 'path in the pack', 'number'],
+  'not compared': ['edition', 'team', 'operative', 'what', 'reason', 'values', 'site value', 'book file', 'PDF page', 'path in the pack', 'number'],
   agreed: ['edition', 'team', 'operative', 'what', 'value', 'book file', 'PDF page', 'mark', 'path in the pack'],
   settled: ['edition', 'team', 'operative', 'what', 'site value', 'book value', 'book file', 'PDF page', 'path in the pack', 'who', 'why'],
 };
 const CELLS = {
-  differs: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.book, l.file, l.page, l.sure ?? 'printed text', l.marks.join('; '), l.at, l.cut],
-  'not compared': (l) => [l.edition, l.team, l.operative, l.what, l.reason, l.values, l.site, l.file, l.page, l.at, l.cut],
+  differs: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.book, l.file, l.page, l.sure ?? 'printed text', l.marks.join('; '), l.at, l.number],
+  'not compared': (l) => [l.edition, l.team, l.operative, l.what, l.reason, l.values, l.site, l.file, l.page, l.at, l.number],
   agreed: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.file, l.page, l.marks.join('; '), l.at],
   settled: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.book, l.file, l.page, l.at, l.who, l.why],
 };
@@ -161,9 +161,49 @@ export function countsOf(lines, pack, edition, expected) {
   };
 }
 
+// ---- For the eye ----
+
+export const SECTIONS = [
+  ['Numbers, rules and bases', 'Values the page prints otherwise.'],
+  ['Keywords', 'Named is what stands on one side only. The whole line is one value.'],
+  ['Names', 'The line was found by a near name.'],
+  ['Spelling only', 'A hyphen, a space, an "and", an accent or a plural. No wrong number.'],
+  ['Label only', 'One side has a word in brackets, such as (melee), and the other has not.'],
+  ['Only on the page', 'The page has it, the site has not.'],
+  ['Not read', 'The card was found, this value on it was not read. Not a difference: look at the page.'],
+];
+const sectionOf = (l) => {
+  const has = (m) => l.marks.includes(m);
+  if (l.list !== 'differs') return 6;
+  if (has('only on the page')) return 5;
+  if (l.what === 'keywords') return 1;
+  return has('label') ? 4 : has('spelling') ? 3 : has('near name') || l.what === 'name' || l.what.startsWith('name of') ? 2 : 0;
+};
+/** What is shown, in its order: the same difference in one team stands once, with every operative and a cut of each */
+export function groupsOf(lines) {
+  const groups = new Map();
+  for (const l of lines) {
+    if (!l.page || !(l.box || l.parts) || !(l.list === 'differs' || (l.list === 'not compared' && /^(not read|read with)/.test(l.reason)))) continue;
+    const key = [sectionOf(l), l.team, l.what, l.site, l.book, l.reason ?? ''].join('\t');
+    if (!groups.has(key)) groups.set(key, { section: sectionOf(l), members: [] });
+    groups.get(key).members.push(l);
+  }
+  return [...groups.values()].map((g, i) => ({ g, i })).sort((a, b) => a.g.section - b.g.section || a.i - b.i).map(({ g }) => g);
+}
+
+/** Gives every entry its number. A place that had one in `given` keeps it, a new one gets the next that was never used */
+export function numbered(groups, given = {}) {
+  const numbers = { ...given };
+  let next = Math.max(0, ...Object.values(numbers));
+  for (const l of groups.flatMap((g) => g.members)) l.number = numbers[`${l.at} | ${l.what}`] ??= ++next;
+  return numbers;
+}
+
 // ---- The run ----
 
 const HERE = import.meta.dirname;
+/** Who made each file, known by its bytes: looked at by a person, never guessed by the tool */
+export const SOURCES = JSON.parse(readFileSync(join(HERE, 'sources24.json'), 'utf8'));
 const ROOT = resolve(HERE, '../../..');
 const WORKSPACE = process.env.KTDASH_WORKSPACE ?? 'G:/Claude Code Environment';
 const BOOKS = process.env.KTDASH_BOOKS ?? 'J:/40k/Warhammer 40,000/Kill Team all editions';
@@ -192,17 +232,27 @@ function python(script, args, minutes) {
   return run.stdout.trim().split('\n').at(-1);
 }
 
-/** The files as the comparison asks for them, by a part of their name. What is missing or there twice is a problem, never a silence */
-export function makeLibrary(names, load, pack) {
+const FAN = 'only a fan-made file';
+const unmarked = (name) => `nobody has said who made ${name}: it is not used (README.md, "Who made the files")`;
+
+/**
+ * The files as the comparison asks for them, by a part of their name. What is missing or there twice is a problem, never a silence.
+ * `makerOf(name)` says who made a file: what agrees with a fan's file is no proof, so nothing is compared with one, and a file
+ * without a mark is a problem, also when no team needs it.
+ */
+export function makeLibrary(names, load, pack, makerOf = () => undefined) {
   const shelf = new Map();
-  const problems = [];
-  const empty = (part, problem) => { problems.push(problem); return { file: part, cards: [], tables: [], actions: [], pages: [], strange: [], problem }; };
+  const problems = names.filter((n) => !['publisher', 'fan'].includes(makerOf(n))).map(unmarked);
+  const nothing = (file) => ({ file, cards: [], tables: [], actions: [], pages: [], strange: [] });
+  const empty = (part, problem) => { problems.push(problem); return { ...nothing(part), problem }; };
   return {
     pack, problems, files: shelf,
     book(part) {
       if (!shelf.has(part)) {
         const fit = names.filter((n) => n.toLowerCase().includes(part));
-        shelf.set(part, fit.length === 1 ? load(fit[0]) : empty(part, fit.length ? `two files for one team: ${fit.join(' and ')}` : `no file for "${part}"`));
+        const maker = fit.length === 1 && makerOf(fit[0]);
+        if (fit.length !== 1) shelf.set(part, empty(part, fit.length ? `two files for one team: ${fit.join(' and ')}` : `no file for "${part}"`));
+        else shelf.set(part, maker === 'publisher' ? load(fit[0]) : { ...nothing(fit[0]), problem: maker === 'fan' ? FAN : unmarked(fit[0]) });
       }
       return shelf.get(part);
     },
@@ -266,7 +316,10 @@ function main(argv) {
       return { page, size: [Math.max(...segments.map((s) => s[2])) + 50, Math.max(...segments.map((s) => s[3])) + 50], words: wordsOfReading(segments) };
     }));
   };
-  const library = makeLibrary([...paths.keys()], load, pack);
+  // A file is known by its bytes, not by its name: a new version of a file has to be looked at too
+  const bytesOf = (name) => JSON.parse(others.get(name)?.scan ? readFileSync(join(TEXTS, others.get(name).scan, 'pages.jsonl'), 'utf8').split('\n')[0] : readFileSync(join(store, name.replace(/\.pdf$/i, '.json')), 'utf8')).sha256;
+  const makers = new Map([...paths.keys()].map((name) => { const sha256 = bytesOf(name); return [name, SOURCES.find((s) => s.sha256 === sha256)?.maker]; }));
+  const library = makeLibrary([...paths.keys()], load, pack, (name) => makers.get(name));
   const result = compareAll(pack, edition, library, { team: args.team, settled, faults, ours });
   const { lines, problems } = result;
 
@@ -277,8 +330,9 @@ function main(argv) {
   mkdirSync(join(out, 'cuts'), { recursive: true });
   // Only what an earlier run of this tool drew
   for (const f of readdirSync(join(out, 'cuts'))) if (/^\d{4}\.png$/.test(f)) rmSync(join(out, 'cuts', f));
-  const wanted = lines.filter((l) => l.box && l.page && (l.list === 'differs' || (l.list === 'not compared' && /^(not read|read with)/.test(l.reason))));
-  if (args.cuts) wanted.forEach((l, i) => { l.cut = `${String(i + 1).padStart(4, '0')}.png`; });
+  const groups = groupsOf(lines);
+  const known = join(out, 'numbers.json');
+  writeFileSync(known, `${JSON.stringify(numbered(groups, existsSync(known) ? JSON.parse(readFileSync(known, 'utf8')) : {}), null, 1)}\n`);
   writeFileSync(join(out, 'differences.tsv'), asTable(lines, 'differs'));
   writeFileSync(join(out, 'not-compared.tsv'), asTable(lines, 'not compared'));
   writeFileSync(join(out, 'agreed.tsv'), asTable(lines, 'agreed'));
@@ -287,7 +341,8 @@ function main(argv) {
   writeFileSync(join(out, 'counts.json'), `${JSON.stringify(counts, null, 1)}\n`);
   if (args.cuts) {
     const job = join(out, 'cuts.json');
-    writeFileSync(job, JSON.stringify({ edition, counts, cuts: wanted.map((l) => ({ cut: l.cut, list: l.list, team: l.team, operative: l.operative, what: l.what, site: l.site, book: l.book, reason: l.reason, marks: l.marks, at: l.at, file: l.file, pdf: paths.get(l.file), page: l.page, head: l.head, box: l.box })) }));
+    const partsOf = (l) => (l.parts ?? [l.head, l.box].filter(Boolean).map((box) => ({ file: l.file, page: l.page, box }))).map((p) => ({ ...p, pdf: paths.get(p.file) }));
+    writeFileSync(job, JSON.stringify({ edition, counts, sections: SECTIONS, groups: groups.map((g) => ({ section: g.section, members: g.members.map((l) => ({ number: l.number, cut: `${String(l.number).padStart(4, '0')}.png`, team: l.team, operative: l.operative, what: l.what, site: l.site, book: l.book, reason: l.reason, marks: l.marks, at: l.at, file: l.file, page: l.page, parts: partsOf(l) })) })) }));
     python('cuts.py', [job, out], 10);
   }
 

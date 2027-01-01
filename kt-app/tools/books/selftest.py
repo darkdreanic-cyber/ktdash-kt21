@@ -201,15 +201,20 @@ def main() -> None:
     bad = [subprocess.run([sys.executable, str(HERE / 'words.py'), str(store), *a], capture_output=True, text=True, encoding='utf8') for a in ([str(cards)], [str(WORK / 'nowhere')])]
     check('words.py: a PDF it cannot read, and a folder without one, are named and end with 2', all(p.returncode == 2 for p in bad) and 'Broken.pdf' in bad[0].stderr and 'nowhere' in bad[1].stderr, [p.stderr for p in bad])
     (cards / 'Broken.pdf').unlink()
-    job = {'edition': 'kt24', 'counts': {'values': 3, 'agreed': 1, 'differs': 2, 'settled': 0, 'not compared': 0}, 'cuts': [
-        {'cut': f'000{n}.png', 'list': 'differs', 'team': 'T', 'operative': who, 'what': 'Launcher: Atk', 'site': '<5>', 'book': '4', 'marks': [], 'at': f'teams/T/{who}', 'file': file.name, 'pdf': str(file), 'page': 1, 'head': [240, 560, 1000, 600], 'box': [240, 640, 1000, 700]} for n, who in ((1, 'Cook'), (2, 'Maid'))]}
+    def part(box: list) -> dict:
+        return {'pdf': str(file), 'page': 1, 'box': box}
+    job = {'edition': 'kt24', 'counts': {'values': 3, 'agreed': 1, 'differs': 2, 'settled': 0, 'not compared': 0}, 'sections': [['Numbers', 'Printed otherwise.']], 'groups': [{'section': 0, 'members': [
+        {'number': n, 'cut': f'{n:04}.png', 'team': 'T', 'operative': who, 'what': 'Launcher: Atk', 'site': '<5>', 'book': '4', 'marks': [], 'at': f'teams/T/{who}', 'file': file.name, 'page': 1, 'parts': parts}
+        for n, who, parts in ((7, 'Cook', [part([240, 560, 1000, 600]), part([240, 640, 1000, 700])]), (9, 'Maid', [part([240, 560, 1000, 600]), part([240, 560, 1000, 600]), part([240, 620, 1000, 680]), part([300, 630, 900, 670]), part([240, 700, 1000, 760])]))]}]}
     (WORK / 'cuts.json').write_text(json.dumps(job), encoding='utf8')
     script('cuts.py', str(WORK / 'cuts.json'), str(WORK / 'look'))
     from PIL import Image
-    size = Image.open(WORK / 'look' / 'cuts' / '0001.png').size
+    size, more = (Image.open(WORK / 'look' / 'cuts' / f'{n}.png').size for n in ('0007', '0009'))
     shown = (WORK / 'look' / 'look.html').read_text(encoding='utf8')
     check('cuts.py: a cut holds the strip with the name and the line, at 150 dpi', 400 <= size[0] <= 410 and 70 <= size[1] <= 90, size)
-    check('cuts.py: look.html shows the same difference of two operatives once, names both, and a value is never read as HTML', shown.count('class="row"') == 1 and 'Cook, Maid' in shown and '&lt;5&gt;' in shown and '<5>' not in shown, shown)
+    check('cuts.py: three parts one under the other, and none twice: not the same one, not one that lies inside another', more[0] == size[0] and 110 <= more[1] <= 140, (size, more))
+    check('cuts.py: look.html shows the same difference of two operatives once, each with its number and its own cut, and a value is never read as HTML', shown.count('class="row"') == 1 and all(x in shown for x in ('cuts/0007.png', 'cuts/0009.png', '>7</span>', '>9</span>', 'Cook', 'Maid', '&lt;5&gt;')) and '<5>' not in shown, shown)
+    check('cuts.py: look.html says at its top that conditions inside rule texts are not compared', 'Conditions inside rule texts are not compared' in shown.split('<h2>')[0], shown[:900])
 
     scan(), printed('Teapots', 0), printed('Old scan', 3), slanted(), squeezed(), large()
     script('survey.py')
