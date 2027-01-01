@@ -42,7 +42,7 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 
 `scripts/import/kt24-names.json` lists operative names that are misspelt in his data, with the name printed on the card, and a misspelt word of a kill team's composition; every import puts them right. After adding a line, without a fresh import: `npm run import -- --names --out ../data`.
 
-`scripts/import/kt18-texts.json`, `kt21-texts.json` and `kt24-texts.json` list the words of the kill team texts that are typed or read wrongly in the sources, with the right words and where they were read. Every import of the Kill Team 2018 and 2024 packs puts them right, and stops where a text no longer has the words the list expects. After changing a row, without a fresh import (and always for Kill Team 2021, whose `../data/kt21.js` no import of ours writes):
+`scripts/import/kt18-texts.json`, `kt21-texts.json` and `kt24-texts.json` list the words of the kill team texts that are typed or read wrongly in the sources, with the right words and where they were read. Every import of the Kill Team 2018 and 2024 packs puts them right, and stops where a text no longer has the words the list expects. `kt24-texts.json` also adds a sentence of our own at the end of a rule on eleven grenadier cards (M369). After changing a row, without a fresh import (and always for Kill Team 2021, whose `../data/kt21.js` no import of ours writes):
 
 ```bash
 npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
