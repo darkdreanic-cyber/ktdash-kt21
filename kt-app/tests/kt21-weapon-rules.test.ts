@@ -25,7 +25,6 @@ const pack = convertKtdash21(parseKt21Data(read('../../data/kt21.js')));
 
 /** Rules that keep "See your rulebook.", each with its reason. A data package brings their texts (DECISIONS M46). */
 const WITHOUT: Record<string, string> = {
-  'bomb squig': 'the old page names Engagement Range, the book a circle (Octarius, PDF page 66)',
   'combi-boltgun': 'the old page says it can be combined with a boltgun, the book that the operative also has one (Compendium, PDF pages 20, 26 and 56)',
   'combi-dwbg': 'as Combi-Boltgun',
   'kombi-shoota': 'the old page has no text; the same rule for a shoota (Compendium, PDF page 124)',

@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { transformWithEsbuild, type Plugin } from 'vite';
 import { oldPage } from '../src/rulesets/kt21/oldPages.ts';
-import type { Route } from '../src/store/route.ts';
+import { routeHref, type Route } from '../src/store/route.ts';
 import viteConfig from '../vite.config.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -89,7 +89,7 @@ function openApp(hash: string, can: boolean | 'no script' | 'old script' = true,
   vm.createContext(page);
   vm.runInContext(ownScript(), page);
   const shown = () => (box.hidden ? null : { why: lines.filter((l) => !l.hidden).map((l) => l.attrs['data-why']), rules: rules.hidden ? null : rules.attrs.href, root: root.hidden });
-  return { page, app, other, root, shown, started: () => { vm.runInContext("'use strict'; window.KTAppStarted = true;", page); } };
+  return { page, app, other, root, shown, link: rules as FakeEl & { textContent?: string }, started: () => { vm.runInContext("'use strict'; window.KTAppStarted = true;", page); } };
 }
 
 const KT21 = (id?: string): Route => ({ edition: 'kt21', page: 'rules', id });
@@ -111,11 +111,34 @@ test('cannot start: a browser that cannot run the app reads the sentence at once
     assert.deepEqual(app.heard, {}, 'nothing waits for the app');
   }
   // Every other address: the sentence and the link to the Kill Team 2021 home page, which is in the page as written
-  for (const hash of ['', '#', '#kt18/rules', '#kt24/dashboard/abc', '#paint', '#kt21/dice', '#kt21/factions', '#kt21/rules/', '#kt21/rules/a b', '#kt21/rules/%zz', '#kt21/rules/a/b', '#kt21/rules/<b>', '#kt21/rulesx']) {
+  for (const hash of ['', '#', '#kt18/rules', '#kt24/dashboard/abc', '#paint', '#kt21/dice', '#kt21/faction', '#kt21/team', '#kt21/team/IMP', '#kt21/team/IMP-KAS/x', '#kt21/faction/%zz', '#kt24/team/IMP-KAS', '#kt21/rules/', '#kt21/rules/a b', '#kt21/rules/%zz', '#kt21/rules/a/b', '#kt21/rules/<b>', '#kt21/rulesx']) {
     assert.deepEqual(openApp(hash, false).shown(), { why: ['old'], rules: null, root: true }, hash);
   }
   assert.match(FRAGMENT, /<a class="[^"]*" href="\.\.\/index\.html">Kill Team 2021 home<\/a>/);
   for (const file of ['index.html', 'rules.html']) assert.ok(existsSync(new URL(`../../${file}`, import.meta.url)), file);
+});
+
+test('cannot start: from an address of Factions, a faction or a kill team the link leads to the same old page, and never back', () => {
+  const page: { KT21DATA?: { factions: { factionid: string }[]; killteams: { factionid: string; killteamid: string }[] }; window?: unknown } = {};
+  page.window = page;
+  vm.createContext(page);
+  vm.runInContext(read('data/kt21.js'), page);
+  const { factions, killteams } = page.KT21DATA!;
+  const routes: Route[] = [
+    { edition: 'kt21', page: 'factions' }, ...factions.map((f): Route => ({ edition: 'kt21', page: 'faction', id: f.factionid })),
+    ...killteams.map((k): Route => ({ edition: 'kt21', page: 'team', id: `${k.factionid}-${k.killteamid}` })),
+  ];
+  assert.equal(routes.length, 1 + 9 + 52);
+  for (const route of routes) {
+    const hash = routeHref(route);
+    // A browser too old, and one whose app did not load: since Factions is on for everyone the menu alone would lead back here
+    const old = openApp(hash, false);
+    assert.deepEqual([old.shown(), old.link.textContent], [{ why: ['old'], rules: `../${oldPage(route, true)}`, root: true }, 'Kill Team 2021 Factions'], hash);
+    const failed = openApp(hash, true);
+    failed.app.heard.error();
+    assert.deepEqual([failed.shown(), failed.link.textContent], [{ why: ['failed'], rules: `../${oldPage(route, true)}`, root: true }, 'Kill Team 2021 Factions'], hash);
+  }
+  assert.equal(openApp('#kt21/rules/cover', false).link.textContent, undefined, 'the link to a rule keeps its words');
 });
 
 test('cannot start: a browser that can run the app never reads it, however slow, unless the script fails to load or stops before its end', () => {
