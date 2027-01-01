@@ -77,7 +77,7 @@ test('kt24 borrowed: every copy of the Stun Grenade action is as the universal o
   const universal = action(pack.universalEquipment!.find((e) => e.id === 'UNIVERSAL-UE-UG-STN')!.text!);
   assert.match(universal, /on a 3\+, or a 2\+ if it’s a valid target/);
   const copies = pack.teams.flatMap((t) => (t.operatives as Kt24Operative[]).flatMap((o) => o.abilities.filter((a) => a.name === 'Stun Grenade').map((a) => [o.id, action(a.text)])));
-  assert.deepEqual(Object.fromEntries(copies), { 'TAU-XV26-LIB': universal, 'VOT-HKS-GRN': universal });
+  assert.deepEqual(Object.fromEntries(copies), Object.fromEntries(['CHAOS-FELL-TOX', 'IMP-INB-GRN', 'IMP-INQ-INB24-GRN', 'IMP-TEMPAQ-GRN', 'TAU-XV26-LIB', 'VOT-HKS-GRN'].map((id) => [id, universal])));
 });
 
 test('kt24 borrowed: the C.A.T. Unit and the Gheistskull still count for nothing in the kill op', () => {
