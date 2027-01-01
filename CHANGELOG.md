@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-forty-ninth release:** For those who work on the site: a check that compares the Kill Team 2024 datacards with the printed cards, value by value. Nothing changes for visitors.
 - **1 January 2027, hundred-and-forty-eighth release:** Kill Team 2024, Warp Coven: only Sorcerers can take a Boon of Tzeentch, the old Leader choice with its extra Wound is gone, Astral Bombardment is listed once, and Arcane Robes work once per turning point for the whole team. Saved rosters follow the same rules, and a Sorcerer who had either entry of Astral Bombardment keeps it.
 - **1 January 2027, hundred-and-forty-seventh release:** Kill Team 2024: the Spectre and the Aquilon Grenadier show their grenades, and four operatives their grenade actions. Jam, Fog of Dreams, Get it Dun, Cunning and the Multispectrum Sensor Package say when they can be used, as their cards do. Lieutenant Titus has 15 Wounds. Eleven grenadier cards say that their better Hit is already counted in.
 - **31 December 2026, hundred-and-forty-sixth release:** A light bulb at the top of every page keeps the screen on while you pass the phone or iPad around the table. Tap it again to turn it off; Settings has it too. In the Home Screen app it needs iOS or iPadOS 18.4 or newer.
