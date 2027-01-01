@@ -17,6 +17,7 @@ data-raw/
 pages*.json
 *.jsonl
 tools/books/*.json
+!tools/books/card-pictures.json
 !tools/books/site-pictures.json
 !tools/books/sources18.json
 !tools/books/sources24.json

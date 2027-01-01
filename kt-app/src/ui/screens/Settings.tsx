@@ -302,12 +302,14 @@ export function SettingsScreen({ edition, id }: { edition: Edition; id?: string 
               Stingwings, Void-Dancer Troupe, Warp Coven, Wolf Scouts, Wrecka Krew, Wyrmblade and XV26 Stealth Battlesuits, from its Terror on Devlan and
               Joint Ops: Tomb World mission packs, White Dwarf 409, 412, 420, 427, 447, 452, 462, 489 and 505, Warhammer Visions 18 and 30, Codex:
               Chaos Daemons (7th edition) and the Blackstone Fortress: Escalation booklet. Photos of single operatives also come from White Dwarf 341,
-              361, 393, 410, 413, 419 and 424, Warhammer Visions 22 and 29, the weekly White Dwarf 13, Codex: Orks (4th edition), Codex: Chaos
-              Daemons (7th edition), Codex: Deathwatch (7th edition), Codex: Orks (7th edition), Codex: Chaos Space Marines (8th edition), Codex:
-              Genestealer Cults (10th edition), Codex: Necrons (10th edition), the Battlefleet Gothic rulebook, the Hierotek Circle team rules and
-              the T'au Empire Combat Patrol rules. The light cruiser was painted by its designer, Dave Andrews (Battlefleet Gothic rulebook), the
-              Acolyte Hybrid Gunner and the Hybrid Metamorph Leader by Tom Winstone (White Dwarf 424). The Acolyte Hybrid Icon Bearer is completed
-              from several photographs (Kill Team: Compendium, White Dwarf 411 and a photo already on this site). Operatives without a picture of
+              361, 393, 410, 413, 419, 424 and 456, Warhammer Visions 17, 22 and 29, the weekly White Dwarf 13, Codex: Orks (4th edition), Codex:
+              Adepta Sororitas (6th edition, digital), Codex: Astra Militarum (6th edition), Codex: Chaos Daemons (7th edition), Codex: Deathwatch
+              (7th edition), Codex: Orks (7th edition), Codex: Space Marines (7th edition), Codex: Chaos Space Marines (8th edition), Codex: Necrons
+              (9th edition), Codex: Genestealer Cults (10th edition), Codex: Necrons (10th edition), the Battlefleet Gothic rulebook, the Hierotek
+              Circle team rules and the T'au Empire Combat Patrol rules. The light cruiser was painted by its designer, Dave Andrews (Battlefleet
+              Gothic rulebook), the Acolyte Hybrid Gunner and the Hybrid Metamorph Leader by Tom Winstone (White Dwarf 424), and the Battle Sister
+              Icon Bearer by Damien Tomasina (White Dwarf 456). The Acolyte Hybrid Icon Bearer is completed from several photographs (Kill Team:
+              Compendium, White Dwarf 411 and a photo already on this site). Operatives without a picture of
               their own show the closest one. The paint colours are approximations, most of
               them measured from the <a href="https://taleofpainters.com/paint-swatches/">paint swatches</a> of Stahly, the others based on
               the makers' charts and the databases <a href="https://github.com/Arcturus5404/miniature-paints">miniature-paints</a> by Rick Fleuren,{' '}

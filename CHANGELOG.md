@@ -2,6 +2,8 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-fifty-seventh release:** Fifty-five operatives have a new picture that shows the whole model with a little of its base, among them most of Murderwing, Nobz Mob, Spectre Squad, Legion of the Damned, Celestian Insidiants and Exodite Dragon Masters. To have them without a connection, open your rosters and games once while online, or press Save All in Settings.
+- **1 January 2027, hundred-and-fifty-sixth release:** Kill Team 2021: My Rosters, a roster and Play should open again on iPhones and iPads that stop at iOS 12. If the page loads without end on the first visit, open it once more. Moving a map with a finger still does not work there. This was tried in a newer browser made to behave like an old one, not on such a device. Nobody else sees a difference.
 - **1 January 2027, hundred-and-fifty-fifth release:** If the browser cannot read a saved game, the app now says so and offers Saved Games, My Rosters, Backup and Reload, where it used to keep loading without end. The page for something that cannot be read now says that the app has not deleted anything and to try Reload first.
 - **1 January 2027, hundred-and-fifty-fourth release:** Nothing changes for visitors: this is a repair of the tools that check the site before a release.
 - **1 January 2027, hundred-and-fifty-third release:** For those who work on the site: the same check for the Kill Team 2018 datacards, and locks that keep the text of the books out of the repository. Nothing changes for visitors.

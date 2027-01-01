@@ -457,6 +457,7 @@ test('kt21 pages in the app: the old address of the pages that have not moved', 
     [kt21('dashboard', 'abc'), 'dashboard.html'], [kt21('settings'), 'settings.html'], [kt21('settings', 'data'), 'settings.html'],
   ];
   for (const [route, old] of cases) assert.equal(oldPage(route), old, JSON.stringify(route));
+  assert.ok(read('kt-app/src/App.tsx').includes('location.replace(ROOT + oldPage(route))'), 'the app hands over with replace: with a step in the history, Back would only lead there again');
 });
 
 test('kt21 pages in the app: a link to a part of the Maps page is written as the map tool reads it', () => {
@@ -535,6 +536,7 @@ test('kt21 pages, trial: as committed, no page is left to try, and the choice of
   assert.deepEqual([...kept], [[TRIAL_KEY, '1']]);
   assert.doesNotMatch(SOURCE, /ktdash\.kt21-pages|shipped|data-kt21-pages|Try the new page/);
   const html = read('settings.html');
+  assert.ok(html.includes('<script src="js/kt21-pages.js"></script>'), 'settings.html loads the script, or no device can turn a trial on or off');
   const display = html.slice(html.indexOf('id="display"'), html.indexOf('id="game-options"'));
   assert.match(display, /<div id="kt21Pages" hidden><\/div>\s*<\/div>\s*<h2[^>]*$/, 'the place for the setting of the trial, last of the Display settings');
   assert.doesNotMatch(html, /data-kt21-pages|Kill Team 2021 Pages/);
