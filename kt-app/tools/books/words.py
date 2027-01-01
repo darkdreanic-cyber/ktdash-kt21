@@ -99,12 +99,13 @@ def read(pdf: Path) -> list:
 
 
 def repository_over(folder: Path) -> Path | None:
-    """The repository this folder lies in, whatever link leads there. `books-check` is made for the store and lies outside of every commit."""
+    """The repository this folder lies in, whatever link leads there. `books-check` is made for the store, and
+    `books-env` is where selftest.py works: both lie outside of every commit."""
     at = folder.resolve()
     for p in (at, *at.parents):
         if (p / '.git').exists():
             return p
-        if p.name == 'books-check':
+        if p.name in ('books-check', 'books-env'):
             return None
     return None
 
