@@ -31,7 +31,7 @@ interface MatchStore {
   redo: () => void;
   /** Try Again: store the game as it is now, after a write that failed. Says so when it fails again. True once nothing is left to store. */
   retry: () => Promise<boolean>;
-  /** The same before a reload, where nobody tapped Try Again. */
+  /** The same before a reload, where nobody tapped Try Again. Also for a change that has no answer yet. */
   keep: () => Promise<boolean>;
 }
 
@@ -42,13 +42,13 @@ export function announceMatch(id = '*'): void {
   tabs?.postMessage(id);
 }
 
-/** The state that was written last, until the browser answers: it may still fail. Not a count: one write that is never answered would stay in it for good. */
-let unanswered: MatchState | undefined;
+/** The state of the open game that the browser has: read from it, or stored by it. Not a count of writes: one that is never answered would stay in it for good. */
+let confirmed: MatchState | null = null;
 
 /** What is open may be only here: its last write failed, or has no answer yet. A stand-in (below) never is, and must never be stored. */
 function onlyHere(): boolean {
   const { match, unsaved } = useMatch.getState();
-  return !!match && (unsaved || unanswered === match) && !unreadable.has(match);
+  return !!match && (unsaved || match !== confirmed) && !unreadable.has(match);
 }
 
 /** Why a full device refuses, in the words the person reads. */
@@ -77,35 +77,37 @@ function takeBack(id: string): void {
 
 /**
  * Each write is the whole game, so the next one that works makes up for all that failed. `asked`: somebody waits for an answer, after
- * a tap on Try Again ('again') or on Reload ('reload').
+ * a tap on Try Again ('again') or on Reload ('reload'). True when this state is stored, whatever is open by then.
  */
-async function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<void> {
-  unanswered = m;
+async function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean> {
   try {
     await db.matches.put(m);
   } catch (e) {
     const { match, unsaved } = useMatch.getState();
-    if (match?.id === m.id && match !== m) return; // a later change is on its way, and decides
+    if (match?.id === m.id && match !== m) return false; // a later change is on its way, and decides
     const { notify } = useApp.getState();
     const why = reasonOf(e);
     if (match !== m) { // closed meanwhile, by its button or by another game: its changes are lost, and this message waits for its X
       takeBack(m.id);
       lost = { id: m.id, words: `The game "${m.title}" could not be saved before it was closed: ${why}` };
-      return notify(lost.words, true);
+      notify(lost.words, true);
+      return false;
     }
     useMatch.setState({ unsaved: true });
-    if (unsaved && !asked) return; // told once: the Dashboard keeps showing it
+    if (unsaved && !asked) return false; // told once: the Dashboard keeps showing it
     told = m.id;
     // What to do now: only after a tap on Try Again, and only when there is no room
     notify(`${UNSAVED}${why}${asked === 'again' && why === NO_ROOM ? ' Free some space on this device, then tap Try Again.' : ''}`, true);
-    return;
-  } finally {
-    if (unanswered === m) unanswered = undefined;
+    return false;
   }
   const { match } = useMatch.getState();
-  if (match === m) useMatch.setState({ unsaved: false });
+  if (match === m) {
+    confirmed = m;
+    useMatch.setState({ unsaved: false });
+  }
   if (match === m || match?.id !== m.id) takeBack(m.id); // not for an older state of the open game: the newer one decides
   announceMatch(m.id);
+  return true;
 }
 
 /** Before another game takes its place: a last try to store what isn't. */
@@ -114,11 +116,9 @@ function lastTry(): void {
   if (match && unsaved) void persist(match);
 }
 
-/** Stores the open game if its last write failed. True once nothing is left to store. */
+/** Stores the open game if the browser may not have it as it is. True once that game is stored and nothing else is only here. */
 async function storeOpen(asked: 'again' | 'reload'): Promise<boolean> {
-  const { match, unsaved } = useMatch.getState();
-  if (match && unsaved) await persist(match, asked);
-  return !useMatch.getState().unsaved;
+  return !onlyHere() || (await persist(useMatch.getState().match!, asked) && !onlyHere());
 }
 
 /** The stand-ins for stored games that cannot be shown. No change is ever made to one, so none is ever stored. */
@@ -174,6 +174,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
       if (!(e instanceof MigrationError)) throw e;
       match = cannotBeShown(id, e);
     }
+    if (match && !unreadable.has(match)) confirmed = match;
     if (lost.id === id) lost.id = ''; // what it lost stays lost, also when it is saved from now on
     set({ match, unsaved: false, missing: m ? null : id, past: [], future: [] });
   },

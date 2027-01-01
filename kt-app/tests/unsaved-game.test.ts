@@ -64,11 +64,11 @@ beforeEach(() => { refusal = FULL; writes = true; reads = true; waiting = null; 
 const CLOSED = 'The storage was closed.';
 /** The page's paragraphs, and its ways on in their order: the words, where a link leads, and a star for the coloured one. */
 function shown(props: Rec): { said: string[]; ways: string[] } {
-  const box = all(parse(draw(PageError, { error: new Error(CLOSED), rosters: '#kt24/rosters', backup: '#kt24/settings/backup', ...props })), (e) => has(e, 'kt-page-error'))[0];
+  const box = all(parse(draw(PageError, { error: new Error(CLOSED), rosters: '#kt24/rosters', backup: '#kt24/settings/backup', keep: async () => true, ...props })), (e) => has(e, 'kt-page-error'))[0];
   const ways = all(box, (e) => has(e, 'btn')).map((e) => [has(e, 'btn-primary') && '*', words(e), e.attrs.href].filter(Boolean).join(' '));
   return { said: all(box, (e) => e.tag === 'p' && !all(e, (x) => has(x, 'btn')).length).map(words), ways };
 }
-const held = (here: boolean) => ({ game: '#kt24/dashboard/match_1', here, retry: async () => true, keep: async () => true });
+const held = (here: boolean) => ({ game: '#kt24/dashboard/match_1', here, retry: async () => true });
 
 test('the page with no unsaved game: as WP-163 left it; a game the browser does not give out has one paragraph of its own', () => {
   const ways = ['Saved Games #kt24/dashboard', 'My Rosters #kt24/rosters', 'Backup #kt24/settings/backup', '* Reload'];
@@ -116,6 +116,45 @@ test('Reload stores the game first; only when that fails, or never answers, it a
   assert.deepEqual(seen.splice(0), ['store', 'ask']);
 });
 
+test('Reload after a change that has no answer yet: it asks, and with nothing unsaved it reloads at once and writes nothing', { timeout: 5000 }, async () => {
+  const seen: string[] = [];
+  const reload = () => reloadKeeping(store().keep, async () => { seen.push('ask'); return false; }, () => { seen.push('reload'); }, 20);
+  await reload(); // no game is open
+  await store().start(whole('Open'));
+  const put = stored.get(store().match!.id);
+  await reload();
+  assert.deepEqual(seen.splice(0), ['reload', 'reload']);
+  assert.equal(stored.get(store().match!.id), put);
+  const answers: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  assert.equal(store().unsaved, false, 'nobody knows yet');
+  await reload();
+  assert.deepEqual([seen.splice(0), answers.length], [['ask'], 2], 'it tried to store it once more');
+  waiting = null;
+  answers.forEach((answer) => answer(false));
+  await settle();
+  assert.equal(store().unsaved, true);
+  await reload();
+  assert.deepEqual([seen.splice(0), cp(stored.get(store().match!.id))], [['reload'], 1]);
+});
+
+test('Try Again and Reload answer for the game they tried to store, not for one that was opened meanwhile', async () => {
+  const other = whole('Other');
+  stored.set(other.id, other);
+  for (const way of ['retry', 'keep'] as const) for (const works of [false, true]) {
+    store().close();
+    await unsavedGame();
+    writes = true;
+    const answers: ((works: boolean) => void)[] = waiting = [];
+    const answer = store()[way]();
+    waiting = null;
+    await store().load(other.id);
+    answers[0](works);
+    assert.equal(await answer, works, way);
+    assert.equal(store().match?.id, other.id);
+  }
+});
+
 test('the question before a reload is true also of a game that was never stored', () => {
   assert.deepEqual([RELOAD_QUESTION.title, RELOAD_QUESTION.body, RELOAD_QUESTION.no, RELOAD_QUESTION.yes], [
     'Reload without saving your open game?', 'It is still not saved. If you reload, you lose every change since the last save, or the whole game if it was never saved.',
@@ -158,6 +197,10 @@ test('the stand-in of a stored game that cannot be shown is never stored in its 
   await store().load(newer.id);
   assert.throws(() => store().match!.title);
   await store().load(newer.id); // as when another tab says that a game has changed
+  assert.equal(await store().keep(), true, 'Reload has nothing to store');
+  const other = whole('Other');
+  stored.set(other.id, other);
+  await store().load(other.id); // another game takes its place
   waiting = null;
   answers.forEach((answer) => answer(true));
   await settle();
@@ -366,7 +409,8 @@ test('App hands the page what it needs (by its source: Node cannot draw App, nor
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   for (const line of [
     "const openGame = useMatch((s) => (s.unsaved && s.match ? routeHref({ edition: s.match.edition, page: 'dashboard', id: s.match.id }) : undefined));",
-    'const held = openGame ? { game: openGame, here: openGame === routeHref(route), retry, keep } : undefined;',
-    'fallback={(error) => <PageError error={error} {...ways} unread={error instanceof GameNotRead} held={held} />}',
+    'const held = openGame ? { game: openGame, here: openGame === routeHref(route), retry } : undefined;',
+    'fallback={(error) => <PageError error={error} {...ways} unread={error instanceof GameNotRead} keep={keep} held={held} />}',
   ]) assert.ok(app.includes(line), line);
+  assert.ok(readFileSync(new URL('../src/ui/components/ErrorBoundary.tsx', import.meta.url), 'utf8').includes('onClick={() => void reloadKeeping(keep)}'), 'Reload never goes around the question');
 });

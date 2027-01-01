@@ -36,8 +36,6 @@ export interface Held {
   here: boolean;
   /** Try Again: tries to store it, and says so when that fails. True once it is stored. */
   retry: () => Promise<boolean>;
-  /** The same before a reload. */
-  keep: () => Promise<boolean>;
 }
 
 /** How long Reload waits for the browser to store the game: a storage that the browser has closed may never answer. */
@@ -61,8 +59,11 @@ export async function reloadKeeping(
   if (stored || await sure()) reload();
 }
 
-/** In place of a page. The menu above it still works. `unread`: the browser did not give out the game that was asked for. */
-export function PageError({ error, rosters, backup, games, unread, held }: { error: Error; rosters: string; backup: string; games?: string; unread?: boolean; held?: Held }) {
+/**
+ * In place of a page. The menu above it still works. `unread`: the browser did not give out the game that was asked for. `keep` stores the
+ * open game before a reload, if need be: also a change that the browser has not answered yet, of which this page does not know.
+ */
+export function PageError({ error, rosters, backup, games, unread, keep, held }: { error: Error; rosters: string; backup: string; games?: string; unread?: boolean; keep: () => Promise<boolean>; held?: Held }) {
   const notify = useApp((s) => s.notify);
   const tryAgain = async () => { if (await held!.retry()) notify('The game is saved.'); };
   // While a game is only here, no button may leave the app's page: the old Kill Team 2021 page (../rosters.html) would take its place
@@ -83,7 +84,7 @@ export function PageError({ error, rosters, backup, games, unread, held }: { err
           {stays && <a className="btn btn-secondary" href={rosters}><Icon name="users" />&nbsp;My Rosters</a>}
           {/* A backup file made now would lack the changes that are at risk (M397) */}
           {!held && <a className="btn btn-secondary" href={backup}><Icon name="save" />&nbsp;Backup</a>}
-          <Button kind={held ? 'secondary' : 'primary'} onClick={() => { if (held) void reloadKeeping(held.keep); else location.reload(); }}><Icon name="redo-alt" />&nbsp;Reload</Button>
+          <Button kind={held ? 'secondary' : 'primary'} onClick={() => void reloadKeeping(keep)}><Icon name="redo-alt" />&nbsp;Reload</Button>
         </p>
         <p className="small greytext m-0">{reasonOf(error)}</p>
       </div>

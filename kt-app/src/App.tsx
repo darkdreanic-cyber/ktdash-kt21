@@ -177,7 +177,7 @@ export function App() {
   const openGame = useMatch((s) => (s.unsaved && s.match ? routeHref({ edition: s.match.edition, page: 'dashboard', id: s.match.id }) : undefined));
   const retry = useMatch((s) => s.retry);
   const keep = useMatch((s) => s.keep);
-  const held = openGame ? { game: openGame, here: openGame === routeHref(route), retry, keep } : undefined;
+  const held = openGame ? { game: openGame, here: openGame === routeHref(route), retry } : undefined;
   useEffect(() => {
     const sync = async () => {
       const first = !(await db.packs.count()); // a first visit needs no message: the kill teams simply appear
@@ -204,7 +204,7 @@ export function App() {
       )}
       {away ? <Loading>Loading…</Loading> : (!blocked || !needsSaved(route)) && (
         // Any other address clears an error, also one that keeps the same screen
-        <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} unread={error instanceof GameNotRead} held={held} />}>
+        <ErrorBoundary resetKey={routeHref(route)} fallback={(error) => <PageError error={error} {...ways} unread={error instanceof GameNotRead} keep={keep} held={held} />}>
           <Suspense fallback={<Loading>Loading…</Loading>}><Sheet key={screenKey(route)}><Screen route={route} /></Sheet></Suspense>
         </ErrorBoundary>
       )}
