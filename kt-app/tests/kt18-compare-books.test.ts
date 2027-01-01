@@ -181,7 +181,7 @@ describe('Kill Team 2018 data against the books', () => {
     const op = changed((o) => { o.name = 'Guest'; o.weapons = o.weapons.slice(2); });
     assert.deepEqual(brief(compared(pack(team([op])), { [CORE]: [guest, others] }).lines), []);
     const two = (second: object[]) => brief(compared(pack(team([keeper()], 'adeptus-astartes', 'Adeptus Astartes'), team(second, 'deathwatch', 'Deathwatch')), { [PARIAH]: [sheetPage({ faction: 'ADEPTUS ASTARTES' }, [...GUNS, ['Star lamp', '9"', 'Pistol 1', '4', '0', '1']])] }).lines).map((l) => l[0]);
-    assert.deepEqual(two([changed((o) => { o.weapons.push(weapon('S', 'Star lamp', [gun('Star lamp', 9, 'Pistol 1', '4', 0, '1')])); })]), []);
+    assert.deepEqual(two([changed((o) => { o.weapons.push(weapon('S', 'Star lamp', [gun('Star lamp', 9, 'Pistol 1', '4', 0, '1')])); })]), ['a line of the shared list that only the other faction has']);
     assert.deepEqual(two([keeper()]), ['weapon line only on the page', 'weapon line only on the page']);
   });
 
@@ -240,6 +240,36 @@ describe('Kill Team 2018 data against the books', () => {
     const op = changed((o) => { o.weapons.pop(); o.weapons.push(weapon('Z', 'Anchor', [gun('Anchor', null, 'Melee', 'x2', -3, '3')])); });
     const lines = one(op, sheetPage({ rows: [['Harbour Keeper', KEEP], ['Cabin Boy', KEEP]] }));
     assert.deepEqual(brief(lines), [['Anchor', 'not compared', '', ''], ['model only on the page', 'differs', '', 'HARBOUR KEEPER / Cabin Boy', 'only on the page'], ['weapon line only on the page', 'differs', '', 'Boat hook | Melee | Melee | User | -1 | D3', 'only on the page']]);
+  });
+
+  test('a weapon that lacks one of its lines is named for that model, though another model has it whole; a model that stands twice is named', () => {
+    const half = changed((o) => { o.id = 'B'; o.name = 'Mate'; o.weapons[1].profiles.pop(); });
+    const rows: Sheet['rows'] = [['Harbour Keeper', KEEP], ['Mate', KEEP]];
+    const both = (second: object) => brief(compared(pack(team([keeper(), second])), { [CORE]: [sheetPage({ rows })] }).lines);
+    assert.deepEqual(both(half), [['Oil thrower: a line only on the page', 'differs', '', 'Oil thrower - Supercharge | 24" | Rapid Fire 1 | 8 | -3 | 2', 'only on the page']]);
+    assert.deepEqual(both({ ...half, weapons: keeper().weapons }), []);
+    assert.deepEqual(both({ ...keeper(), id: 'B' }).map((l) => [l[0], l[1], l.at(-1)]), [['name', 'differs', 'twice on the site'], ['model only on the page', 'differs', 'only on the page']]);
+  });
+
+  test("a weapon made of two is held against its own lines alone: what they lack is not taken from the single weapon", () => {
+    const rows: Gun[] = [...GUNS, ['Combi-thrower'], ['- Flare pistol', '12"', 'Pistol 1', '4', '0', '1'], ['- Oil thrower', '24"', 'Rapid Fire 1', '7', '-3', '1']];
+    const op = changed((o) => { o.weapons.push(weapon('C', 'Combi-thrower', [gun('x', 12, 'Pistol 1', '4', 0, '1', 'Flare pistol'), gun('x', 24, 'Rapid Fire 1', '7', -3, '1', 'Oil thrower - standard'), gun('x', 24, 'Rapid Fire 1', '8', -3, '2', 'Oil thrower - supercharge')])); });
+    assert.deepEqual(brief(one(op, sheetPage({}, rows))), [['Combi-thrower, Oil thrower - supercharge', 'not compared', '', '']]);
+    const short = changed((o) => { o.weapons[1].profiles.pop(); });
+    assert.deepEqual(brief(one(short, sheetPage({}, rows))).map((l) => l[0]), ['Oil thrower: a line only on the page', 'weapon line only on the page', 'weapon line only on the page']);
+  });
+
+  test('a model that is missing is named though another has nearly its name, also one of two Boss Nobs', () => {
+    const sheets = [page(1, sheet({ title: 'PRIMARIS CAPTAIN', rows: [['Primaris Captain', KEEP]] }), sheet({ title: 'PRIMARIS CHAPLAIN', rows: [['Primaris Chaplain', KEEP]] }, 1900)), page(2, sheet({ title: 'ORK BOY', rows: [['Boss Nob', KEEP]] }), sheet({ title: 'NOB', rows: [['Boss Nob', KEEP]] }, 1900), lists(GUNS, 3100))];
+    const named = (...names: string[]) => brief(compared(pack(team(names.map((n, i) => changed((o) => { o.id = String(i); o.name = n; })))), { [CORE]: sheets }).lines).map((l) => l[3]);
+    assert.deepEqual(named('Primaris Captain', 'Primaris Chaplain', 'Boss Nob (Boyz)', 'Boss Nob (Nobs)'), []);
+    assert.deepEqual(named('Primaris Captain', 'Boss Nob (Boyz)'), ['PRIMARIS CHAPLAIN / Primaris Chaplain', 'NOB / Boss Nob']);
+  });
+
+  test('a line of the book that counts comes before the sub-lines of an older one', () => {
+    const op = changed((o) => { o.weapons.push(weapon('R', 'Rod', [gun('Rod', 12, 'Assault 1', '5', -3, '2', 'Rod (ranged)')])); });
+    const r = compared(pack(team([op])), { [ELITES]: [sheetPage({}, [...GUNS, ['Rod (ranged)', '12"', 'Assault 1', '5', '-3', '2']])], [CORE]: [sheetPage({}, [['Rod'], ['- Ranged', '12"', 'Assault 1', '5', '-3', '1']])] });
+    assert.deepEqual(brief(r.lines), []);
   });
 
   test('a table inside a datasheet is that model\'s own, before the lists of the faction', () => {
