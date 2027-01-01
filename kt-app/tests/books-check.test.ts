@@ -173,7 +173,7 @@ describe('the whole-book check, the shared part', () => {
       writeFileSync(at('work/books-check/other/.git'), 'gitdir: elsewhere');
       symlinkSync(at('work/plan'), at('free/way'), 'junction');
       symlinkSync(at('work/books-check'), at('free/good'), 'junction');
-      const ok = (p: string) => check.safeOut(at(p), [at('work/books-check')]);
+      const ok = (p: string) => check.safeOut(at(p), [at('work/books-check'), at('free')]); // the temporary folder can itself lie in a repository
       for (const p of ['free/new/deep', 'work/books-check', 'work/books-check/kt24', 'free/good/kt24']) assert.equal(typeof ok(p), 'string', p);
       for (const p of ['work', 'work/plan/x', 'free/way', 'free/way/new/deep', 'work/books-check/../plan', 'work/books-check-2', 'work/books-check/other/x']) assert.throws(() => ok(p), /never go into a repository/, p);
     } finally { rmSync(top, { recursive: true, force: true }); }

@@ -396,13 +396,27 @@ describe('Kill Team 2024 data against the cards', () => {
     assert.deepEqual([book.log, book.pages.map((p: { page: number }) => p.page)], [[2, 3], [1, 4, 5]]);
     const files: Record<string, unknown[]> = { [UNIVERSAL]: GRENADES, [FILE]: [page(KEEPER), title, swim(3), end] };
     const library = check.makeLibrary(Object.keys(files), (n: string) => reader.bookOf24(n, files[n]), data(), () => 'publisher');
-    assert.deepEqual(reader.textNumbers24(data().teams[0], library).lines.map((l: string[]) => l[3]), ['7']);
+    assert.deepEqual(reader.textNumbers24(data().teams[0], library).lines.map((l: string[]) => [l[3], l[5]]), [['7', 'in the update log, PDF page 3']]);
+    const without = { ...library, book: (part: string) => ({ ...library.book(part), logged: [] }) };
+    assert.deepEqual(reader.textNumbers24(data().teams[0], without).lines.map((l: string[]) => l[5]), ['']);
   });
 
   test('a name with a word missing or added differs, also when the word is a keyword; only the words of the team\'s name may be left over', () => {
     const named = (name: string, title = KEEPER.name) => brief(one(changed((o) => { o.name = name; }), { ...KEEPER, name: title })).map(([what, list, , , ...marks]) => [what, list, ...marks]);
     assert.deepEqual(named('Keeper'), []);
     for (const [name, title] of [['Lamplighter Harbour Keeper'], ['Lamplighter Veteran Keeper'], ['Keeper', 'LAMPLIGHTER HARBOUR KEEPER'], ['Lamplighter Keeper Sergeant'], ['Keeper of the Lamp', 'KEEPER OF LAMP']] as [string, string?][]) assert.deepEqual(named(name, title), [['name', 'differs', 'near name']], name + ' / ' + title);
+  });
+
+  test('names that agree but for a word of the team\'s name are counted for each team', () => {
+    const count = (name: string) => { const data = pack(team([changed((o) => { o.name = name; })])); const { lines, expected } = compared(data, { [FILE]: [page(KEEPER)] }) as unknown as { lines: Line[]; expected: object }; return check.countsOf(lines, data, 'kt24', expected)['names that agree but for a word of the team\'s name']; };
+    assert.deepEqual([count('Keeper'), count('Lamplighter Keeper')], [{ [TEAM]: 1 }, {}]);
+  });
+
+  test('an action whose price the file prints twice, and not the same, is not compared, with both', () => {
+    const swim = (n: number, ap: string) => { const p = written(n, ['Rules of the team']); put(p.words, 574, 2000, 'SWIM', 24); put(p.words, 1869, 2000, ap, 24); return p; };
+    const op = changed((o) => { o.abilities.push({ id: 'S', name: 'Swim', kind: 'action', ap: 1, text: '' }); });
+    const line = (second: string) => find(compared(pack(team([op])), { [FILE]: [page(KEEPER), swim(2, '1AP'), swim(3, second)] }).lines, 'AP of Swim');
+    assert.deepEqual([line('2AP').list, line('2AP').reason, line('1AP').list], ['not compared', 'the file prints two prices: 1 and 2', 'agreed']);
   });
 
   test('a weapon table of the book that no item of ours has is on the list, for the team and for the universal equipment', () => {

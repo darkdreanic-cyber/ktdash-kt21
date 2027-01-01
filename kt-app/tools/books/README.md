@@ -184,7 +184,9 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `cuts.py` | The cuts and `look.html` |
 | `sources24.json` | Who made each file (below) |
 
-**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and from J: the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`). The Kabalite Archsybarite has no datacard in the publisher's file, so he is not compared. The card counts. **The update log in the same file is left out,** from the page headed "UPDATE LOG" to the page headed "... OPERATIVES" (or the end): it prints former errata and struck-out sentences, which no longer hold. `counts.json` names the pages left out of each file.
+**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and from J: the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`). The Kabalite Archsybarite has no datacard in the publisher's file, so he is not compared. The card counts. **The update log in the same file is left out,** from the page headed "UPDATE LOG" to the page headed "... OPERATIVES" (or the end): it prints changes, struck-out sentences among them, and nothing may agree with those. `counts.json` names the pages left out of each file.
+
+**Before a rule is changed, look for the operative in the log of the same file.** What is struck out there is gone, what is coloured is new, and **a card can be older than its log**: then our text can follow the log and be right where the card differs.
 
 **Who made the files.** What agrees with a fan's file is no proof, so nothing is compared with one. `sources24.json` has a row for every file, 76 of them, known by its sha256 and not by its name:
 
@@ -205,8 +207,8 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `numbers.json` | The number of each entry, by its place. **A number stays with its place from run to run in the same folder**, whatever else comes or goes; gaps are entries that have gone. In another folder, or without this file, the numbers begin anew |
 | `differences.tsv` | The same, one line for each place |
 | `not-compared.tsv` | What it could not compare, with the reason and how many values the line stands for. **Read it too: it is not small** |
-| `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with both values and its page; what is settled, by whom and why; the numbers for each team, the log pages left out, and the actions with a price that only a text of ours names |
-| `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named |
+| `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with both values and its page; what is settled, by whom and why; the numbers for each team, the names that agree but for a word of the team's name, the log pages left out, and the actions with a price that only a text of ours names |
+| `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named. The last column says where the number stands in the update log: then our text can be the newer one |
 
 **Where the lists may go:** nowhere inside a repository, whatever link leads there, except `books-check/` and `wt/_scratch/`. `look.html` is made for a computer or an iPad; on a phone its cuts are too small to read.
 
@@ -252,6 +254,11 @@ Holds every value of the cards in our data against the printed cards and makes t
   - the three actions of the Titus cards, whose price no card prints: missing whole, or without its AP
   - a word of the team's name that is missing in an operative's name or too much in it ("Mandrake Warrior", "Warrior")
   - a star on a rule or a name, which is levelled: that `Poison*` has lost its star
+  - a rule without a price, a ploy, or an item without a weapon, when it is missing whole
+  - an equipment weapon on the wrong item of ours
+  - the same operative twice in a team
+  - the same action twice on one operative
+  - a name in the wrong letter case
   - a team or an operative for whom no book is here: nothing about them can be named
 - **A team that the books have and the pack lacks** is on no list. The end of a run says so, one line for each.
 - **What a card only names in a sentence** is found for one kind: "can use" or "can perform" a grenade, on a card that refers to universal equipment; the grenade may stand in the universal equipment or in the team's own. **Not caught:** any other action or weapon of equipment or of the team's rules that a sentence gives to an operative (such as Sanctification Orb or Clawed Charge; `counts.json` names those with a price of their own), a grenade worded in another way, and one on a card that speaks of faction equipment alone.

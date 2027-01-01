@@ -156,6 +156,7 @@ export function countsOf(lines, pack, edition, expected) {
     'lines of difference': open.length, 'lines not compared': lines.filter((l) => l.list === 'not compared').length, 'only on the page (not in the sum)': open.filter((l) => !l.values && l.marks.includes('only on the page')).length,
     'differences by mark': Object.fromEntries([...new Set(open.flatMap((l) => l.marks.map((m) => m.replace(/^our list:.*/, 'our list'))))].sort().map((m) => [m, open.filter((l) => l.marks.some((x) => x.replace(/^our list:.*/, 'our list') === m)).length])),
     'not compared, values by reason': by(lines.filter((l) => l.list === 'not compared'), (l) => l.reason.replace(/".*"/, '...').replace(/in \S+\.pdf$/, 'in the file of the team').replace(/: .*/, '').replace(/ of 0\.\d+ only/, ' below the limit')),
+    'names that agree but for a word of the team\'s name': by(lines.filter((l) => l.teamWord && l.list === 'agreed'), (l) => l.team),
     'not measured': Object.fromEntries(Object.entries(FIELDS[edition].notMeasured).map(([kind, n]) => [kind, n.why])), 'ploys with another price than 1CP': ploys.filter((p) => p.cp !== 1).length, ploys: ploys.length,
     teams: Object.fromEntries(Object.keys(expected).map((id) => [id, { values: expected[id], ...sum(lines.filter((l) => l.team === id)) }])),
   };
@@ -362,7 +363,7 @@ function main(argv) {
   writeFileSync(join(out, 'not-compared.tsv'), asTable(lines, 'not compared'));
   writeFileSync(join(out, 'agreed.tsv'), asTable(lines, 'agreed'));
   writeFileSync(join(out, 'settled.tsv'), asTable(lines, 'settled'));
-  writeFileSync(join(out, 'text-numbers.tsv'), `${[['edition', 'team', 'text', 'number on the site', 'words around it'], ...said.flatMap((s) => s.lines)].map((r) => r.map(clean).join('\t')).join('\n')}\n`);
+  writeFileSync(join(out, 'text-numbers.tsv'), `${[['edition', 'team', 'text', 'number on the site', 'words around it', 'update log'], ...said.flatMap((s) => s.lines)].map((r) => r.map(clean).join('\t')).join('\n')}\n`);
   writeFileSync(join(out, 'counts.json'), `${JSON.stringify(counts, null, 1)}\n`);
   if (args.cuts) {
     const job = join(out, 'cuts.json');

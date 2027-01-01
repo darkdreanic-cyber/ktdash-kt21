@@ -482,7 +482,7 @@ function findCards(op, team, file, lend) {
   if (turned) return { cards: cardsOf(turned), ...(SPECIAL24.some(([id]) => id.test(op.id)) ? {} : { differs: 'near name' }) };
   const within = (t, words) => !others.has(letters(t)) && leftOver(name, t)?.every((w) => words.has(w));
   const same = only(titles.filter((t) => within(t, teams)));
-  if (same) return { cards: cardsOf(same) };
+  if (same) return { cards: cardsOf(same), teamWord: true };
   const longer = only(titles.filter((t) => within(t, extra)));
   if (longer) return { cards: cardsOf(longer), differs: 'near name' };
   const close = only(titles.filter((t) => !others.has(letters(t)) && nearly(letters(t), letters(name))));
@@ -514,7 +514,7 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   };
 
   if (found.differs) put('name', 'name', op.name, first.title, { verdict: 'differs', marks: [found.differs] });
-  else put('name', 'name', op.name, first.title, { verdict: 'agrees' });
+  else put('name', 'name', op.name, first.title, { verdict: 'agrees', teamWord: found.teamWord });
 
   // Both sides of a card print the stats: they must say the same
   const shown = { APL: String(op.stats.APL), move: `${op.stats.move}"`, save: `${op.stats.save}+`, wounds: String(op.stats.wounds) };
@@ -728,14 +728,16 @@ const tokens = (t) => even(t).replace(/(\d)(?=[a-z]{3,})/g, '$1 ').replace(/[^a-
 
 /**
  * Numbers in the rule texts of a team that stand beside none of their two neighbours anywhere in its files. It proves nothing:
- * a wrong number that stands beside the same word elsewhere in the file is not named.
+ * a wrong number that stands beside the same word elsewhere in the file is not named. The last cell says where such a number stands in
+ * the update log: then our text can be the newer one.
  */
 export function textNumbers24(team, library) {
   const parts = [BOOKS24[team.id], ...(team.id === BORROWER.team ? BORROWED24.map(([, id]) => BOOKS24[id]) : [])].filter((part) => part && !library.book(part).problem);
   const out = { numbers: 0, lines: [] };
   if (!parts.length) return out;
-  const pairs = new Set();
-  for (const part of new Set([...parts, UNIVERSAL24])) for (const page of library.book(part).pages) { const t = tokens(page.running); t.forEach((w, i) => { if (/\d/.test(w) || /\d/.test(t[i + 1] ?? '')) pairs.add(`${w} ${t[i + 1]}`); }); }
+  const pairsOf = (pages) => new Map(pages.flatMap((page) => tokens(page.running).map((w, i, t) => [`${w} ${t[i + 1]}`, page.page])).filter(([pair]) => /\d/.test(pair)));
+  const pairs = pairsOf([...new Set([...parts, UNIVERSAL24])].flatMap((part) => library.book(part).pages));
+  const logged = pairsOf(parts.flatMap((part) => library.book(part).logged ?? []));
   const seen = new Set();
   const texts = [
     ...team.operatives.flatMap((o) => [...(o.abilities ?? []), ...(o.options ?? [])].map((a) => [`${o.name}, ${a.name}`, a.text])),
@@ -749,7 +751,8 @@ export function textNumbers24(team, library) {
       if (!/\d/.test(w)) return;
       out.numbers++;
       if ((i > 0 && pairs.has(`${list[i - 1]} ${w}`)) || (i + 1 < list.length && pairs.has(`${w} ${list[i + 1]}`))) return;
-      out.lines.push(['kt24', team.id, where, w, list.slice(Math.max(0, i - 4), i + 5).join(' ')]);
+      const inLog = logged.get(`${list[i - 1]} ${w}`) ?? logged.get(`${w} ${list[i + 1]}`);
+      out.lines.push(['kt24', team.id, where, w, list.slice(Math.max(0, i - 4), i + 5).join(' '), inLog ? `in the update log, PDF page ${inLog}` : '']);
     });
   }
   return out;
@@ -814,7 +817,8 @@ export function bookOfNemesis(file, pages, more = {}) {
 const headingsOf = (page) => piecesOf(page).filter((p) => high(p) > 40).map((p) => p[4].trim());
 /**
  * The pages of the update log in a team's file, from the one headed "<TEAM>: UPDATE LOG" to the one headed "<TEAM> OPERATIVES", where
- * the team's own story begins, or to the end. They hold former errata and rules, with sentences that are struck out: none of it is a rule of today.
+ * the team's own story begins, or to the end. They print CHANGES: what is struck out is gone, what is coloured is new, and a card can be
+ * older than its log. So nothing is held against them here, and the editor looks into them before a rule is changed (README.md).
  */
 export function logOf(pages) {
   const from = pages.findIndex((p) => headingsOf(p).some((h) => /UPDATE LOG$/.test(h)));
@@ -828,5 +832,6 @@ export function bookOf24(file, pages, more = {}) {
   const log = logOf(pages);
   const counted = pages.filter((p) => !log.includes(p.page));
   const read = readCards24(counted);
-  return { file, log, ...read, pages: counted.map((p) => ({ page: p.page, running: runningText(p, () => true, p.size[0] / 2), pieces: piecesOf(p) })), ...more };
+  const logged = pages.filter((p) => log.includes(p.page)).map((p) => ({ page: p.page, running: runningText(p, () => true, p.size[0] / 2) }));
+  return { file, log, logged, ...read, pages: counted.map((p) => ({ page: p.page, running: runningText(p, () => true, p.size[0] / 2), pieces: piecesOf(p) })), ...more };
 }
