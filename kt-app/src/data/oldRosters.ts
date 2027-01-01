@@ -275,7 +275,9 @@ export function toOldFile(rosters: Roster[], pack: DataPack, now: string): OldFi
 
 // ---------- was it changed since the copy? ----------
 
-/** Not part of the fingerprint, each in its own place alone: ids, dates and the version, and who plays tonight. Everything else is, also a field that comes later. */
+/**
+ * Not part of the fingerprint, each in its own place alone: ids, dates and the version, and who plays tonight. Everything else is, also a
+ * field that comes later. But empty counts like missing, as an old roster has it: a later field must never mean something by false, 0 or '' that a missing one does not. */
 const NOT_OF_ROSTER = ['id', 'schemaVersion', 'createdAt', 'updatedAt'], NOT_OF_OPERATIVE = ['uid', 'sitsOut'];
 /** The old pages change the order of these two lists of an operative by themselves. */
 const IN_ANY_ORDER = ['weaponIds', 'equipmentIds'];
@@ -313,7 +315,7 @@ export function fingerprint(r: Roster): string {
 
 /** What the receipt knows of one old roster. */
 export interface Seen {
-  /** Fingerprint of the old roster as the app last got it, or told of it. While the roster is deleted here it stays as it was: what changed meanwhile waits. */
+  /** Fingerprint of the old roster last taken in or told, not the last one looked at. While the roster is deleted here it stays as it was: what changed meanwhile waits. */
   old: string;
   /** Fingerprint of the app's copy as the copy tool wrote it. Any other one today: the player changed it here. */
   copy: string;
@@ -376,11 +378,10 @@ export function crossOver(
     if (step === 'add' || step === 'update') put.push(roster);
     if (step === 'beside' || step === 'update-beside') put.push(beside);
     // A roster that was here from a file and differs counts as changed here: it must not be written over
-    const equal = copy !== undefined && fingerprint(copy) === print;
-    const same = !seen || step === 'update' || equal;
+    const same = !seen || step === 'update' || (copy && fingerprint(copy) === print);
     out.rosters[roster.id] = {
       // Deleted here: the change is not ticked off, for the roster can come back from a backup file, and then it counts
-      old: seen && step === 'nothing' && !equal ? seen.old : print, copy: same ? print : seen.copy,
+      old: seen && step === 'nothing' && !same ? seen.old : print, copy: same ? print : seen.copy,
       ...(step === 'beside' || step === 'update-beside' ? { beside: { id: beside.id, copy: fingerprint(beside) } } : seen?.beside && { beside: seen.beside }),
     };
   }

@@ -364,6 +364,8 @@ test('fingerprint: it stands in receipts on devices, so its rule never changes',
     assert.ok(roster(x) !== fingerprint(r) && operative(x) !== fingerprint(r), text(x));
   }
   assert.ok(roster({ later: ['b', 'a'] }) !== roster({ later: ['a', 'b'] }) && operative({ later: ['b', 'a'] }) !== operative({ later: ['a', 'b'] }));
+  // Empty counts like missing, also in a field of tomorrow
+  for (const later of [false, 0, '', null, [], {}]) assert.ok(roster({ later }) === fingerprint(r) && operative({ later }) === fingerprint(r));
   // What is left out is left out in its own place alone
   for (const x of [{ id: 'z' }, { schemaVersion: 9 }, { createdAt: 'z' }, { updatedAt: 'z' }]) assert.equal(roster(x), fingerprint(r), text(x));
   for (const x of [{ uid: 'z' }, { sitsOut: true }]) assert.equal(operative(x), fingerprint(r), text(x));
@@ -455,7 +457,7 @@ test('crossing: what changed on the old side while a roster was deleted here wai
     const have = new Map<string, Roster>();
     let receipt: Receipt | undefined;
     return {
-      have, notes: () => [...have.values()].map((r) => [r.id, r.notes]).sort(),
+      have, receipt: () => receipt!, notes: () => [...have.values()].map((r) => [r.id, r.notes]).sort(),
       edit: (key: string, notes: string) => { have.set(key, { ...have.get(key)!, notes }); },
       open: (notes: string) => {
         const out = crossOver(store(notes), readOf(store(notes)).rosters, receipt, [...have.values()], NOW, (n) => `${n} (old)`);
@@ -474,6 +476,21 @@ test('crossing: what changed on the old side while a roster was deleted here wai
   assert.deepEqual([a.open('2'), a.open('2'), a.notes()], ['nothing', 'nothing', []], 'deleted, and stays so');
   a.have.set(id, asWritten);
   assert.deepEqual([a.open('2'), a.open('2'), a.notes()], ['update', 'nothing', [[id, '2']]]);
+  // Opening after opening while it is deleted, with a change each time: nothing stored, nothing back, and the receipt does not grow
+  const h = device();
+  h.open('1');
+  h.have.delete(id);
+  const entry = text(h.receipt().rosters);
+  for (const n of ['2', '3', '4', '4', '5']) assert.deepEqual([h.open(n), h.notes(), text(h.receipt().rosters), Object.keys(h.receipt()).sort()], ['nothing', [], entry, ['at', 'kept', 'later', 'rosters']]);
+  // It comes back from a backup older than the copy the receipt knows: it counts as the player's, and nothing is written over it
+  const o = device();
+  o.open('1');
+  const older = o.have.get(id)!;
+  o.open('2');
+  o.have.delete(id);
+  o.open('3');
+  o.have.set(id, older);
+  assert.deepEqual([o.open('3'), o.open('3'), o.notes()], ['beside', 'nothing', [[id, '1'], [two, '3']]]);
   // It comes back with the player's own change: both changed
   const b = device();
   b.open('1');
