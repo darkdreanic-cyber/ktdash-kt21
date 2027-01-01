@@ -15,7 +15,7 @@ OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilit
            cost? (KT18 pts); max? (0, only in KT18: no roster can take it, it comes into play by another model's rule); isLeader? (KT18: false = cannot be the Leader); fireteamId?; specialisms? (KT18: [] = none at all, no list = the source does not say); baseSize?; portrait?; needsReview?; notes?;
            equipmentIds? (the team's items it may take: KT18 wargear, KT21 equipment and campaign; undefined = any);
            equipmentCosts? (KT18: what an item costs this model, by the item's id, only where that is not the item's own cost);
-           options? (KT24: Chapter Tactics, marks, upgrades; may add wounds) }
+           options? (KT24: Chapter Tactics, marks, upgrades; may add wounds; `was`: ids it had besides its own, which saved rosters may hold) }
 ```
 
 | Edition | Stats `S` | Weapon profile `P` |
