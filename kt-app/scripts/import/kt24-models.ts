@@ -1,6 +1,6 @@
 // Numbers, weapon rows and whole keyword lines of Kill Team 2024 datacards that vjosset's data has wrong or lacks (WP-145, WP-155), and rules left off a borrowed card
 // because they can do nothing there (WP-148): kt24-models.json, in the rows of models.ts. Applied on every import and by
-// run.ts --texts kt24, after the texts. Words of a rule, and a keyword that only changes its word, are in kt24-texts.json, whole missing rules in kt24-rules.json. A text
+// run.ts --texts kt24, after the texts. Words of a rule, and a keyword that only changes its word, are in kt24-texts.json, whole missing rules in kt24-rules.json, but an action with its AP stands here (WP-157). A text
 // stands here as a whole where a sentence is added at its end: any other text stops the import.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
