@@ -204,11 +204,11 @@ test('taps are only listened to: no handler stops one', () => {
   assert.match(SCRIPT, /\{ capture: true, passive: true \}/);
 });
 
-test('every page loads it once: the thirteen with a bar and the app; the two print pages do not', () => {
+test('every page loads it once: the nine with a bar and the app; the two print pages and the four old addresses do not', () => {
   const tag = '<script src="js/screen-on.js"></script>';
   const pages = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html')).sort();
   const without = pages.filter((f) => read(f).split(tag).length !== 2);
-  assert.deepEqual([pages.length, without], [15, ['printcards.html', 'printroster.html']]);
+  assert.deepEqual([pages.length, without], [15, ['compendium.html', 'faction.html', 'killteam.html', 'printcards.html', 'printroster.html', 'rules.html']]);
   for (const f of without) assert.ok(!read(f).includes('screen-on'), f);
   assert.match(read('kt-app/vite.config.ts'), /site \? \['<script src="\.\.\/js\/screen-on\.js"><\/script>'\]/);
   assert.equal(read('sw.js').split('"js/screen-on.js"').length, 2, 'in the offline list');

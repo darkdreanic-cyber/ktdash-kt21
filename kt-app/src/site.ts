@@ -11,26 +11,12 @@ export const DATA_URL = `${ROOT}data/`;
 /** KTDash pages, relative to app/index.html. */
 export const KTDASH = {
   home: '../index.html',
-  factions: '../compendium.html',
   rosters: '../rosters.html',
   dashboard: '../dashboard.html',
   maps: '../maps.html',
-  rules: '../rules.html',
   names: '../name.html',
   about: '../about.html',
 } as const;
 
 /** The Maps page, showing one edition's maps. */
 export const mapsOf = (edition: string) => `${KTDASH.maps}#${edition}`;
-
-declare global {
-  interface Window {
-    /** ../js/kt21-pages.js, on the published site only: which Kill Team 2021 pages have moved into the app. */
-    KT21Pages?: {
-      isNew(pages: string | undefined): boolean;
-      choose(which: 'old' | 'new'): void;
-      /** Not shipped, but tried on this device. Optional: a phone can hold the new app and the old script for one page load. */
-      onTrial?(pages: string | undefined): boolean;
-    };
-  }
-}

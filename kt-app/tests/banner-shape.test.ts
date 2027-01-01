@@ -66,8 +66,8 @@ test('the old pages: every faction, kill team or roster picture on a page carrie
     }
     if (pictures.length) found[page] = pictures.length;
   }
-  assert.deepEqual(found, { 'compendium.html': 1, 'faction.html': 2, 'gallery.html': 1, 'killteam.html': 1, 'rosters.html': 1 });
-  for (const [page, name] of [['compendium.html', 'col'], ['faction.html', 'col'], ['rosters.html', 'col'], ['compendium.html', 'row'], ['faction.html', 'row'], ['rosters.html', 'row'], ['faction.html', 'beside'], ['killteam.html', 'beside']]) {
+  assert.deepEqual(found, { 'gallery.html': 1, 'rosters.html': 1 });
+  for (const [page, name] of [['rosters.html', 'col'], ['rosters.html', 'row']]) {
     assert.equal(count(read(page), new RegExp(`\\bkt-banner-${name}\\b`, 'g')), 1, `${page}: kt-banner-${name}`);
   }
 });

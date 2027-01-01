@@ -22,7 +22,7 @@ function only(sheet: string, ...wanted: string[]) {
   }
 }
 
-test('paper, Rules pages: a heading stays with its rules; the check, the ITD sign and an open box only on the old page', () => {
+test('paper, Rules pages: a heading stays with its rules; what was for the old page alone does not reach the app', () => {
   only('css/rules.css',
     '.rsection[open] > .rsection-head { page-break-after: avoid; break-after: avoid; }',
     '.oswald.rules-page .rflow, .oswald.rules-page .rflow-result { background: none; }',
@@ -30,7 +30,6 @@ test('paper, Rules pages: a heading stays with its rules; the check, the ITD sig
     '.oswald.rules-page .rflow .btn { background: none !important; color: #000 !important; }',
     '.oswald.rules-page .rbadge-itd { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
     'body > .rpop:not(.kt-rpop) { display: none; }');
-  assert.ok(read('rules.html').includes('<div class="container oswald rules-page">'), 'the old page has both classes');
   assert.ok(read('kt-app/src/ui/screens/Rules.tsx').includes('className="container rules-page"'), 'the app has one of them');
   assert.ok(read('kt-app/src/ui/components/RuleBook.tsx').includes("className={cx('rpop kt-rpop'"), 'and a name of its own for its box');
 });

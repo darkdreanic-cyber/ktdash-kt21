@@ -1,9 +1,8 @@
-// The line that explains the asterisk on the Equipment tab of a Kill Team 2021 kill team (WP-76, DECISIONS M140, M144): on the old kill
-// team page (KTOnce in js/app.js, killteam.html) and in the app (equipmentNote in rulesets/kt21/index.ts, EquipmentTab in ui/screens/Factions.tsx).
+// The line that explains the asterisk on the Equipment tab of a Kill Team 2021 kill team (WP-76, DECISIONS M140, M144), in
+// the app (equipmentNote in rulesets/kt21/index.ts, EquipmentTab in ui/screens/Factions.tsx).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import { draw } from './fixtures/draw.ts';
 import { load } from './fixtures/browser.ts';
 import { convertKtdash21, parseKt21Data } from '../src/data/ktdash21.ts';
@@ -35,40 +34,12 @@ const raw = parseKt21Data(source).killteams as Old[];
 const pack = convertKtdash21(parseKt21Data(source));
 const id = (k: Old) => `${k.factionid}-${k.killteamid}`;
 
-/** js/app.js as a page runs it: KTOnce, and what the page's scope asks */
-function oldPage(): { KTOnce: { of(k?: unknown): string }; scope: { onceNote?: unknown } } {
-  const noop = () => { /* nothing to do */ };
-  const chain: unknown = new Proxy(function () { /* any call */ }, { get: () => chain, apply: () => chain });
-  let controller: ((...args: unknown[]) => void) | undefined;
-  const module = { controller: (_: string, fn: (...args: unknown[]) => void) => { controller = fn; return chain; } };
-  const win: Record<string, unknown> = {
-    localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, console: { ...console, log: noop }, crypto, setTimeout: noop, clearTimeout: noop,
-    setInterval: noop, addEventListener: noop, angular: { module: () => module }, $: chain, toast: noop, GetQS: () => null, navigator: {}, URLSearchParams,
-    location: { search: '', href: 'http://localhost/killteam.html', pathname: '/killteam.html' },
-    document: { addEventListener: noop, body: { setAttribute: noop }, readyState: 'complete', getElementById: () => null, querySelectorAll: () => [] },
-  };
-  win.window = win;
-  win.self = win;
-  vm.createContext(win);
-  for (const f of ['data/kt21.js', 'js/local-api.js', 'js/app.js']) new vm.Script(read(f), { filename: f }).runInContext(win);
-  win.scope = {};
-  controller?.(win.scope, {}, { get: () => ({ then: () => ({ catch: noop }) }) });
-  return win as never;
-}
-const page = oldPage();
-
-test('kt21 equipment line: the old page and the app give the same kill teams the same line, those with a marked item on the tab', () => {
+test('kt21 equipment line: the kill teams with a marked item on the tab have their line, and no other', () => {
   assert.equal(raw.length, 52);
   const app = (t: AnyKillTeam) => /^<p class="p-2 m-0">([^<]*)<\/p>/.exec(draw(EquipmentTab, { edition: 'kt21', team: t, items: equipmentFor(t, pack), pack }).slice(above(t.id).length))?.[1] ?? '';
-  assert.deepEqual(Object.fromEntries(raw.map((k) => [id(k), page.KTOnce.of(k)])), Object.fromEntries(pack.teams.map((t) => [t.id, app(t)])));
-  assert.equal(raw.filter((k) => page.KTOnce.of(k) === LINE).length, 44);
+  assert.deepEqual(Object.fromEntries(pack.teams.map((t) => [t.id, app(t)])), Object.fromEntries(raw.map((k) => [id(k), lineOf(id(k))])));
+  assert.equal(pack.teams.filter((t) => app(t) === LINE).length, 44);
   assert.deepEqual(raw.filter((k) => !k.equipments.some((e) => e.eqcategory === 'Equipment' && e.eqname.endsWith('*'))).map(id).sort(), UNMARKED);
-  for (const k of raw) assert.equal(page.KTOnce.of(k), lineOf(id(k)), id(k));
-  // A mark on Rare Equipment does not count, it is not on the tab; before the kill team is there, nothing breaks
-  const item = (eqname: string, eqcategory: string) => ({ equipments: [{ eqname, eqcategory }] });
-  assert.equal(page.KTOnce.of(item('Arc Grenade*', 'Rare Equipment')), '');
-  assert.equal(page.KTOnce.of(item('Frag Grenade*', 'Equipment')), LINE);
-  for (const odd of [undefined, null, {}, { equipments: null }, { equipments: [] }, item('Frag Grenade', 'Equipment')]) assert.equal(page.KTOnce.of(odd), '');
 });
 
 test('kt21 equipment line: every item on the tab that has the Indirect rule is marked, and no mark stands elsewhere than at the end', () => {
@@ -78,14 +49,6 @@ test('kt21 equipment line: every item on the tab that has the Indirect rule is m
   assert.ok(indirect.length > 60);
   assert.deepEqual(indirect.filter((e) => !e.eqname.endsWith('*')).map((e) => e.at), []);
   assert.deepEqual(items.filter((e) => /\*(?!$)/.test(e.eqname)).map((e) => e.at), []);
-});
-
-test('kt21 equipment line: killteam.html draws it once, first on the Equipment tab, and no other page asks for it', () => {
-  const html = read('killteam.html');
-  assert.match(html, /<div class="tab-pane" id="eqs" role="tabpanel">\s*<p class="[^"]*" ng-if="onceNote\(killteam\)" ng-bind="onceNote\(killteam\)"><\/p>\s*<div class="row p-0 m-0">/);
-  assert.equal(html.split('onceNote(').length - 1, 2);
-  assert.deepEqual(readdirSync(ROOT).filter((f) => f.endsWith('.html') && read(f).includes('onceNote')), ['killteam.html']);
-  assert.equal(page.scope.onceNote, page.KTOnce.of, 'the page asks KTOnce');
 });
 
 test('kt21 equipment line: in the app it stands once, before the list; Kill Team 2018 and 2024 have none', () => {

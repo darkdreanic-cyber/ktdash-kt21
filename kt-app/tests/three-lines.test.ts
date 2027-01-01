@@ -10,9 +10,9 @@ const read = (p: string) => readFileSync(new URL(p, ROOT), 'utf8').replace(/\r\n
 const TWO = ['about.html', 'maps.html'];
 const barOf = (file: string) => /<nav class="navbar[\s\S]*?<\/nav>/.exec(read(file))?.[0];
 
-test('the two pages have the list behind the three lines at every width, the eleven others keep their row', () => {
+test('the two pages have the list behind the three lines at every width, the seven others keep their row', () => {
   const bars = readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort().flatMap((f) => { const bar = barOf(f); return bar ? [[f, bar] as const] : []; });
-  assert.equal(bars.length, 13);
+  assert.equal(bars.length, 9);
   assert.deepEqual(bars.filter(([, bar]) => bar.includes('kt-three-lines')).map(([f]) => f), TWO);
   for (const [file, bar] of bars) {
     if (TWO.includes(file)) {

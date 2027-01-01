@@ -183,7 +183,7 @@ test('set aside: with the data of before, the pages of today open the three rost
   assert.deepEqual(b.written, []);
 });
 
-test('set aside: a typed address of the faction or of one of the three finds nothing and leads to the Factions page, and New Roster refuses them', async () => {
+test('set aside: a typed address of the faction or of one of the three finds nothing (kt21-pages.test.ts says what its old page does), and New Roster refuses them', async () => {
   const b = browser(TEXT);
   const { page, local, went } = at(b, '?fa=HBR&kt=AEF');
   assert.deepEqual(plain(local.factions()).map((f: { factionid: string }) => f.factionid), ['IMP', 'ORK', 'AEL', 'TAU', 'CHAOS', 'TYR', 'NEC', 'VOT', 'SPEC']);
@@ -200,8 +200,4 @@ test('set aside: a typed address of the faction or of one of the three finds not
   }
   assert.equal(local.factionPortraitUrl('HBR'), 'img/noimg.jpg');
   assert.deepEqual([went, b.written], [[], []]);
-  // The two pages send an id they do not know to the Factions page
-  const script = (file: string) => read(file).replace(/\s+/g, ' ');
-  assert.ok(script('faction.html').includes("if (!KTLocal.factions().some(function (f) { return f.factionid === GetQS('fa'); })) { location.replace('compendium.html'); }"));
-  assert.ok(script('killteam.html').includes("if (!KTLocal.preload.killteam(GetQS('fa'), GetQS('kt'))) { location.replace('compendium.html'); }"));
 });

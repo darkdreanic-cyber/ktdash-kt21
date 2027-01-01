@@ -27,7 +27,7 @@ restart the dev server or rebuild, and choose **Settings → Reload Bundled Data
 `npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to KTDash's offline
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
-- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `../js/kt21-pages.js` says which have moved;
+- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `OWN` in `src/rulesets/kt21/oldPages.ts` says which have moved;
   `src/store/links.ts` sends every link to the right one. The KT21 dice calculator is the app's and reads the kill teams from
   the site's own `data/kt21.js`.
 - **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.

@@ -111,7 +111,7 @@ test('the old pages: each page that shows a rule loads the file and has a place 
     count(t, '<div class="kt-drawing" ng-if="drawingOf(ab)" ng-bind-html="drawingOf(ab)"></div>'), count(t, TAG),
   ]]));
   assert.deepEqual(at, {
-    'dashboard.html': [2, 2, 1, 0, 1], 'killteam.html': [1, 1, 1, 0, 1], 'printcards.html': [1, 0, 0, 1, 1], 'printroster.html': [0, 0, 0, 1, 1], 'roster.html': [1, 1, 1, 0, 1],
+    'dashboard.html': [2, 2, 1, 0, 1], 'printcards.html': [1, 0, 0, 1, 1], 'printroster.html': [0, 0, 0, 1, 1], 'roster.html': [1, 1, 1, 0, 1],
   });
   // A printed rule stands on the card itself, without a place for a drawing, unless it is longer than this (initRosterForPrint in js/app.js)
   assert.equal(count(read('js/app.js'), 'if (ab.description.length > 550)'), 1);

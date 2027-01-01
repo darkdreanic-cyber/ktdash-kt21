@@ -1,5 +1,5 @@
 // What the Ploys, Equipment and Tac Ops tabs of a Kill Team 2021 kill team show in the app (TeamScreen in ui/screens/Factions.tsx),
-// against what the old page shows: KTLocal.getKillteam (js/local-api.js) with the conditions of killteam.html, which are pinned here too.
+// against what the old page shows: KTLocal.getKillteam (js/local-api.js) with the conditions its page had.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -66,14 +66,6 @@ const old = (() => {
 })();
 const sp = (s: unknown) => String(s).replace(/\s+/g, ' ').trim();
 const sum = (f: (k: Raw) => number) => raw.reduce((n, k) => n + f(k), 0);
-
-test('kt21 team tabs: killteam.html still shows what this file compares with', () => {
-  const html = read('killteam.html');
-  for (const part of [
-    `ng-if="eq.eqcategory == 'Equipment' && (settings['shownarrative']`, `ng-if="eq.eqpts > '0'">{{ eq.eqpts }} EP&nbsp;`,
-    '{{ ploy.CP }} CP&nbsp;', '{{ tacop.archetype }} {{ tacop.tacopseq }}&nbsp;',
-  ]) assert.ok(html.includes(part), part);
-});
 
 test('kt21 team tabs: Equipment lists the items of the old page, in its order and at its price, and nothing else', () => {
   for (const k of raw) {
