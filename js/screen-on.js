@@ -17,7 +17,7 @@
 	var WORDS = {
 		button: 'Keep the screen on',
 		tapOnce: 'Keep the screen on: tap once',
-		on: 'The screen stays on. After opening a page or unlocking, tap the page once. Uses more battery.',
+		on: 'The screen should stay on. After opening a page or unlocking, tap the page once. Uses more battery.',
 		off: 'The screen goes dark by itself again.',
 		waiting: 'Tap the page once to keep the screen on.',
 		refused: 'Your device did not allow this just now, so the screen can go dark. Tap the bulb to try again.',

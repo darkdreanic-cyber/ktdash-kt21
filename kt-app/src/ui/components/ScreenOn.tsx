@@ -50,7 +50,7 @@ export function ScreenOnSetting() {
           />
         </div>
       )}
-      {now !== 'off' && <div className="pt-1" aria-live="polite">{screen.says()}</div>}
+      {now !== 'off' && <div className="pt-1">{screen.says()}</div>}
     </div>
   );
 }

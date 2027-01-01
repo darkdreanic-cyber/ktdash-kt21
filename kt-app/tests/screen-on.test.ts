@@ -158,6 +158,47 @@ test('storage is blocked or full: it works until the page is left, also after th
   assert.equal(p.screen.state(), 'off');
 });
 
+test('the sentence for "turned on" goes by itself: over 100 letters it would wait for its X in the app', () => {
+  assert.ok(open().screen.WORDS.on.length <= 100);
+  assert.match(read('kt-app/src/ui/components/ScreenOn.tsx'), /notify\(words, words\.length > 100\)/);
+});
+
+test('the system takes the lock away while the page is in view: the watchers hear of it, the bulb waits, one tap has it back', async () => {
+  const p = open({ stored: '1' });
+  await p.settle();
+  const heard: string[] = [];
+  p.screen.watch(() => heard.push(p.screen.state()));
+  await p.log.locks[0].release(); // not by us: a battery that is low
+  await p.settle();
+  assert.deepEqual([heard, p.screen.state(), p.log.asked, p.kept.get(KEY)], [['waiting'], 'waiting', 1, '1']);
+  const old = oldPage({ stored: '1' });
+  await old.settle();
+  const [button] = old.bar.row;
+  assert.equal(button.className, 'kt-screen kt-screen-on');
+  await old.locks[0].release();
+  await old.settle();
+  assert.deepEqual([button.className, old.line.textContent], ['kt-screen kt-screen-waiting', open().screen.WORDS.waiting]);
+  await old.tap({ closest: () => null });
+  assert.deepEqual([button.className, old.locks.filter((l) => !l.released).length], ['kt-screen kt-screen-on', 1]);
+});
+
+test('turned on or off in another tab: this one follows, and another key is none of its business', async () => {
+  const p = open();
+  p.kept.set(KEY, '1');
+  await p.fire('storage', { key: 'ktdash.other' });
+  assert.deepEqual([p.screen.state(), p.log.asked], ['off', 0]);
+  await p.fire('storage', { key: KEY });
+  assert.deepEqual([p.screen.state(), p.log.asked], ['on', 1]);
+  p.kept.delete(KEY);
+  await p.fire('storage', { key: null }); // all was cleared there
+  assert.deepEqual([p.screen.state(), p.log.released, p.said], ['off', 1, []]);
+});
+
+test('Settings: the line under the choice is not read out by itself, for the box with the sentence is', () => {
+  assert.match(read('settings.html'), /<div id="ktScreenSays"><\/div>/);
+  assert.ok(!read('kt-app/src/ui/components/ScreenOn.tsx').includes('aria-live'));
+});
+
 test('taps are only listened to: no handler stops one', () => {
   assert.doesNotMatch(SCRIPT, /preventDefault|stopPropagation|stopImmediatePropagation|setInterval/);
   assert.match(SCRIPT, /\{ capture: true, passive: true \}/);
@@ -220,11 +261,11 @@ function oldPage({ stored = '', refuse = 0 } = {}) {
   const kept = new Map(stored ? [[KEY, stored]] : []);
   const heard: Record<string, ((e: object) => void)[]> = {};
   const hear = (t: string, f: (e: object) => void) => void (heard[t] ??= []).push(f);
-  const locks: { released: boolean }[] = [];
+  const locks: { released: boolean; release(): Promise<void> }[] = [];
   const page: Record<string, unknown> = {
     cookieStore: {}, addEventListener: hear, setTimeout: () => 0, clearTimeout: () => {},
     localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) },
-    navigator: { wakeLock: { request: () => { if (refuse-- > 0) return Promise.reject(new Error('NotAllowedError')); const one = { released: false, addEventListener() {}, release() { one.released = true; return Promise.resolve(); } }; locks.push(one); return Promise.resolve(one); } } },
+    navigator: { wakeLock: { request: () => { if (refuse-- > 0) return Promise.reject(new Error('NotAllowedError')); let gone = () => { /* nobody listens yet */ }; const one = { released: false, addEventListener(_: string, f: () => void) { gone = f; }, release() { one.released = true; gone(); return Promise.resolve(); } }; locks.push(one); return Promise.resolve(one); } } },
     document: {
       visibilityState: 'visible', readyState: 'complete', body, addEventListener: hear, createElement: () => made(),
       getElementById: (id: string) => (id === 'navbarNav' ? { parentNode: bar } : id === 'ktScreenSays' ? line : null), querySelectorAll: () => halves,
