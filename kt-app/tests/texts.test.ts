@@ -16,7 +16,7 @@ const { applyOverrides } = await load<{ applyOverrides: (team: AnyKillTeam, pack
 const DATA = join(import.meta.dirname, '../../data');
 const FILE: Record<TextEdition, string> = { kt18: 'kt18-battlescribe.json', kt21: 'kt21.js', kt24: 'kt24-ktdash.json' };
 /** Rows and places of each list. A package that adds or takes out rows changes its line here. An edition whose part is not built yet has 0. */
-const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [381, 559], kt24: [246, 517] };
+const COUNT: Record<TextEdition, [number, number]> = { kt18: [78, 290], kt21: [381, 559], kt24: [249, 519] };
 const EDITIONS = (['kt18', 'kt21', 'kt24'] as const).filter((e) => COUNT[e][0]);
 
 const parse = (src: string): unknown => JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
@@ -49,8 +49,8 @@ test('texts: every row says where the right words were read, and moves no figure
     // WP-143: the gauge of Slave Run was lost
     'Subtract from their Movement',
     // WP-145, Kill Team 2024: distances and dice of the operatives Inquisitorial Agents borrow, the Death Korps Sapper and the Stun Grenade
-    'SUPPORT Select one enemy operative visible to this operative.', 'SUPPORT. Select one enemy operative visible to this operative.', ' operative within 3" of this operative is shooting', 'Until the end of the activation, add 6" to this operative’s Move stat.',
-    '(e.g. Vantage terrain).', 'remove your Mine marker from the killzone.', 'roll one D6: on a 3+, subtract'];
+    'SUPPORT Select one enemy operative visible to this operative.', 'SUPPORT. Select one enemy operative visible to this operative.', 'whenever a friendly INQUISITORIAL AGENT operative within 3" of this operative is shooting', 'Until the end of the activation, add 6" to this operative’s Move stat.',
+    '(e.g. Vantage terrain).', 'roll one D6: on a 3+, subtract'];
   for (const e of EDITIONS) {
     for (const f of readTextFixes(e)) {
       for (const from of [f.from].flat()) {

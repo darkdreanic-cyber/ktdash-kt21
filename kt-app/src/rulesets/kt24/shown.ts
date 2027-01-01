@@ -10,6 +10,16 @@ export function condensed(wr: string[]): string[] {
   return [...wr, 'Lethal 5+'];
 }
 
+/**
+ * The damage of a profile as its card prints it. A second number of 0 is a number ("4/0", "0/0"); where the card prints "*" or "-" beside an
+ * Atk, the profile says so (`dmgText`), and both numbers are 0. Numbers a player typed into his own card show in its place. Without an Atk
+ * there is no damage either.
+ */
+export function printedDamage(p: Kt24WeaponProfile): string {
+  if (p.dmgText && !p.dmg && !p.crit) return p.dmgText;
+  return p.atk || p.crit ? `${p.dmg}/${p.crit}` : '-';
+}
+
 /** Injured: Move 2" less, though no change takes it below 4", and the Hit of its weapons 1 worse. */
 export function injuredMove(move: number): number {
   return Math.min(move, Math.max(4, move - 2));

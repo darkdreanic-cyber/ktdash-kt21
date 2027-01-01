@@ -146,6 +146,8 @@ export interface Kt24WeaponProfile {
   hit: number;
   dmg: number;
   crit: number;
+  /** Damage as printed, when it is not two numbers: "*", explained by a rule on the card, or "-". `dmg` and `crit` are 0 then. */
+  dmgText?: string;
   /** Weapon rules, e.g. ["Range 8\"", "Lethal 5+", "Piercing 1"]. */
   wr: string[];
 }

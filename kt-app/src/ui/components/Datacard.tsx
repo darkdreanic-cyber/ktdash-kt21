@@ -9,6 +9,7 @@ import { kt18Listed } from '../../rulesets/kt18/index.ts';
 import { drawingUnder } from '../../rulesets/kt21/drawings.ts';
 import { glyphify, moveInches } from '../../rulesets/kt21/gauges.ts';
 import { printedCells } from '../../rulesets/kt21/shown.ts';
+import { printedDamage } from '../../rulesets/kt24/shown.ts';
 import { ROOT } from '../../site.ts';
 import { useApp } from '../../store/appStore.ts';
 import { pageHref } from '../../store/links.ts';
@@ -199,7 +200,7 @@ function line(edition: Edition, profile: unknown, title: string, op?: AnyOperati
   }
   const p = profile as Kt24WeaponProfile;
   return {
-    cells: [p.atk ? String(p.atk) : '-', p.hit ? `${p.hit}+` : '-', p.crit ? `${p.dmg}/${p.crit}` : p.atk ? '*' : '-'],
+    cells: [p.atk ? String(p.atk) : '-', p.hit ? `${p.hit}+` : '-', printedDamage(p)],
     extra: <WeaponRules edition={edition} title={title} rules={p.wr} op={op} pack={pack} />,
   };
 }

@@ -40,7 +40,7 @@ test('KT24 Operate Hatch: every text says "excluding Breach and Operate Hatch" t
     'CHAOS-GPI: Nightmare Hulk': 5,
     'CHAOS-LEG: Unleash Daemon': 1,
     'IMP-AES: Execution Order': 1,
-    'IMP-HC: Scrap Code Overload': 1,
+    'IMP-HC: Scrapcode Overload': 1,
     'IMP-INQ: Intimidating Presence': 1,
     'IMP-RAT: Slow-Witted': 2,
     'TAU-VESP: Communion': 8,
