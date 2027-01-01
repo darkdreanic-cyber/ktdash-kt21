@@ -195,8 +195,8 @@ describe('Kill Team 2024 data against the cards', () => {
 
   test("the team's name before or after the operative's is the same name; another word is not", () => {
     for (const title of ['KEEPER', 'LAMPLIGHTER KEEPER', 'KEEPER LAMPLIGHTER']) assert.deepEqual(open(one(changed((o) => { o.name = 'Keeper'; }), { ...KEEPER, name: title })), [], title);
-    const lines = one(changed((o) => { o.name = 'Keeper'; }), { ...KEEPER, name: 'KEEPERS' });
-    assert.deepEqual(brief(lines), [['name', 'differs', 'Keeper', 'KEEPERS', 'near name']]);
+    const lines = one(changed((o) => { o.name = 'Keeper'; }), { ...KEEPER, name: 'KEEPIR' });
+    assert.deepEqual(brief(lines), [['name', 'differs', 'Keeper', 'KEEPIR', 'near name']]);
   });
 
   test('a card that is not found leaves every value of its operative not compared, with the number of them', () => {
@@ -238,6 +238,23 @@ describe('Kill Team 2024 data against the cards', () => {
     assert.deepEqual(brief(one(keeper(), withRow(3, { name: 'Boat-hook' }))), [['Boat Hook: name', 'differs', 'Boat Hook', 'Boat-hook', 'spelling']]);
     const op = changed((o) => { o.weapons[3 - 1].name = 'Boat and Hook'; });
     assert.deepEqual(brief(one(op, withRow(3, { name: 'Boat & hook' }))), [['Boat and Hook: name', 'differs', 'Boat and Hook', 'Boat & hook', 'spelling']]);
+  });
+
+  test('an accent or a plural only is a spelling too, in every kind of name; a wrong number beside it keeps a line of its own', () => {
+    assert.deepEqual(brief(one(keeper(), withRow(3, { name: 'Boat hooks' }))), [['Boat Hook: name', 'differs', 'Boat Hook', 'Boat hooks', 'spelling']]);
+    assert.deepEqual(brief(one(keeper(), withRow(3, { name: 'Bôat hook', atk: '4' }))), [['Boat Hook: name', 'differs', 'Boat Hook', 'Bôat hook', 'spelling'], ['Boat Hook: Atk', 'differs', '3', '4']]);
+    assert.deepEqual(brief(one(keeper(), { ...KEEPER, name: 'LAMPLIGHTER KÊEPER' })), [['name', 'differs', 'Lamplighter Keeper', 'LAMPLIGHTER KÊEPER', 'spelling']]);
+    assert.deepEqual(brief(one(keeper(), { ...KEEPER, keywords: 'LAMPLIGHTER, HARBOURS, KÊEPER' })), [['keywords', 'differs', 'HARBOUR, KEEPER', 'HARBOURS, KÊEPER', 'spelling']]);
+    assert.deepEqual(brief(one(keeper(), { ...KEEPER, actions: [['TRÎM THE WICKS', '1AP']] })), [['name of Trim the Wick', 'differs', 'Trim the Wick', 'TRÎM THE WICKS', 'spelling']]);
+    // The same accent, written as one letter or as two
+    const op = changed((o) => { o.weapons[2].name = 'Bo\u0302at Hook'; });
+    assert.deepEqual(open(one(op, withRow(3, { name: 'B\u00f4at hook' }))), []);
+  });
+
+  test('an operative for whom the publisher has no datacard is not compared, and the reason says so', () => {
+    const r = compared(pack({ ...team([{ ...keeper(), id: 'AEL-HOTA-KAS', name: 'Kabalite Archsybarite' }]), id: 'AEL-HOTA' }), { 'x_hand_of_the_archon.pdf': [page({ ...KEEPER, name: 'KABALITE OYSTER', rows: [] })] });
+    const [line] = r.lines;
+    assert.deepEqual([line.what, line.list, line.values, line.reason], ['whole card', 'not compared', 28, "the publisher's file has no datacard of this operative"]);
   });
 
   test('keywords: named is what stands on one side only, also a misprint of the book', () => {

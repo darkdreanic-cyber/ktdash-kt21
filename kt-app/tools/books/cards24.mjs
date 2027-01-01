@@ -293,15 +293,14 @@ const SPECIAL24 = [
 ];
 /**
  * Books outside of the publisher's folder, in the folder of the rule books: a team or a card that no file of the publisher has now.
- * The Archsybarite is missing in the file of November 2025; his card stands in the one of 2 October 2024.
  */
 export const OTHER24 = {
   'strike force variel - en': { path: 'Kill Team 2024/**/Kill Team - Strike Force Variel - EN.pdf' },
   // A scan: its words come from books-text, which reads a page as a picture, and each has its sureness
   'nemesis operatives - dossier': { path: 'Kill Team 2024/**/Kill Team - Nemesis Operatives - Dossier [[]300dpi scan].pdf', scan: 'kt24/Kill Team - Nemesis Operatives - Dossier [300dpi scan]', pages: [8, 9, 10] },
-  'hand of the archon_eng_02.10.24': { path: 'Kill Team 2024/**/Kill team3 teamrules Hand of the Archon_eng_02.10.24.pdf', mark: 'older file, 2 October 2024' },
 };
-const CARD24 = { 'AEL-HOTA-KAS': { team: 'AEL-HOTA', part: 'hand of the archon_eng_02.10.24', title: 'KABALITE ARCHSYBARITE' } };
+/** Operatives for whom the publisher's file of today has no datacard, looked for by eye. Should a card come, it is found as any other */
+const NO_CARD24 = { 'AEL-HOTA-KAS': "the publisher's file has no datacard of this operative" };
 const UNIVERSAL24 = 'key_downloads_universal_equipment';
 /** Files without a card of a team, and why: what is in neither table is named at the end of a run */
 export const NO_TEAM24 = [
@@ -311,9 +310,14 @@ export const NO_TEAM24 = [
 /** The part of a file's name for every file that counts for some team */
 export const partsOf24 = () => [...new Set([...Object.values(BOOKS24), ...SPECIAL24.flatMap(([, parts]) => parts), UNIVERSAL24])];
 
-/** Case, accents and the kinds of quote and dash made equal. Spelling is not: a missing hyphen is a difference */
+/** Case, accents and the kinds of quote and dash made equal. Spelling is not: a missing hyphen is a difference. For names see `written` */
 export const even = (t) => String(t ?? '').replace(/[¹²³]/g, '').replace(/[’‘`´]/g, "'").replace(/[“”″]/g, '"').replace(/[‐‑‒–—―−]/g, '-').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** A name as it is written, its accents too: "Dozr" for "Dôzr" is a spelling, not the same */
+const written = (t) => String(t ?? '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}]/gu, '');
+const accented = (a, b) => even(a) === even(b) && written(a) !== written(b);
 const letters = (t) => even(t).replace(/&/g, ' and ').replace(/[^a-z0-9]/g, '');
+/** Letters alone, each word in the singular: what is equal here differs by a hyphen, an accent, an "and" or a plural only */
+const stem = (t) => even(t).replace(/&/g, ' and ').split(/[^a-z0-9]+/).map((w) => w.replace(/(?<=[a-z]{2})s$/, '')).join('');
 const wordsOf = (t) => even(t).split(/[^a-z0-9']+/).filter(Boolean);
 function apart(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -326,6 +330,8 @@ const nearly = (a, b) => a.length > 3 && b.length > 3 && apart(a, b) <= Math.max
 export function rulesOf(cell) {
   return (Array.isArray(cell) ? cell : [cell]).flatMap((c) => even(c).split(/,(?![^(]*\))/)).map((r) => r.replace(/\*/g, '').replace(/\s+/g, ' ').trim()).filter((r) => r && !/^[- ]+$/.test(r));
 }
+/** A keyword in one form that keeps its accents */
+const marked = (t) => even(t) + (written(t) === written(even(t)) ? '' : `|${written(t)}`);
 const without = (a, b) => { const rest = [...b]; return a.filter((x) => { const i = rest.indexOf(x); if (i >= 0) rest.splice(i, 1); return i < 0; }); };
 
 const FORMS = { APL: /^(\d|-)$/, move: /^(\d{1,2}"|-)$/, save: /^([2-6]\+|-)$/, wounds: /^\d{1,2}$/ };
@@ -345,7 +351,6 @@ export function compareTeam24(team, library) {
     const files = own ? [lending ? library.book(BOOKS24[lending[1]]) : own] : (SPECIAL24.find(([id]) => id.test(op.id))?.[1] ?? []).map((part) => library.book(part));
     // The special packs have an operative of their own file too
     if (own && SPECIAL24.some(([id]) => id.test(op.id))) files.splice(0, 1, ...SPECIAL24.find(([id]) => id.test(op.id))[1].map((part) => library.book(part)));
-    if (own && CARD24[op.id] && !findCards(op, team, own)) files.splice(0, 1, library.book(CARD24[op.id].part));
     const taken = files.length === 1 && files[0] === own ? used : lending ? new Set() : special;
     const lend = lending && library.pack.teams.find((t) => t.id === lending[1]);
     const all = files.map((file) => againstCard(op, team, file, `${at}/operatives/${op.id}`, { lend, taken, universal: library.book(UNIVERSAL24) }));
@@ -369,10 +374,6 @@ export function compareTeam24(team, library) {
       if ([...used].some((c) => c.title === title)) continue;
       say({ what: 'card only on the page', at: `${at}#page-only:${title}`, site: '', book: title, verdict: 'differs', marks: ['only on the page'], values: 0, file: own.file, page: card.page, head: card.box, box: card.box });
     }
-  }
-  for (const [id, { team: whose, part, title }] of Object.entries(CARD24)) if (whose === team.id && !team.operatives.some((o) => o.id === id)) {
-    const file = library.book(part), card = file.cards.find((c) => c.title === title);
-    if (card) say({ what: 'card only on the page', at: `${at}#page-only:${title}`, site: '', book: title, verdict: 'differs', marks: ['only on the page', file.mark], values: 0, file: file.file, page: card.page, head: card.box, box: card.box });
   }
   const onShow = new Set();
   for (const part of new Set(SPECIAL24.filter(([, , who]) => who === team.id).flatMap(([, parts]) => parts))) for (const card of library.book(part).cards) {
@@ -429,8 +430,8 @@ function findCards(op, team, file, lend) {
   const only = (list) => { if (list.length < 2) return list[0]; const [a, b] = [...list].sort((x, y) => like(y) - like(x)); return like(a) > like(b) ? a : undefined; };
 
   const exact = titles.find((t) => even(t) === even(name));
-  if (exact) return { cards: cardsOf(exact) };
-  const spelled = titles.find((t) => letters(t) === letters(name));
+  if (exact) return { cards: cardsOf(exact), ...(accented(exact, name) ? { differs: 'spelling' } : {}) };
+  const spelled = titles.find((t) => letters(t) === letters(name)) ?? titles.find((t) => stem(t) === stem(name) && !others.has(letters(t)));
   if (spelled) return { cards: cardsOf(spelled), differs: 'spelling' };
   const extra = new Set([team.name, team.keyword, lend?.name, lend?.keyword, ...(op.keywords ?? [])].flatMap(wordsOf).flatMap((w) => [w, w.replace(/s$/, '')]).concat('agent', 'requisitioned', 'the', 'brother', 'sergeant', 'veteran', 'operative'));
   // "TROOPER (BRAWLER)" in one pack is the "BRAWLER TROOPER" of another
@@ -450,7 +451,7 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   const lines = [];
   const found = findCards(op, team, file, lend);
   const borrowed = [lend ? 'borrowed' : '', file.mark];
-  if (!found) return [{ what: 'whole card', at, verdict: 'not compared', reason: file.problem ?? `no card found in ${file.file}`, values: valuesOf(op) }];
+  if (!found) return [{ what: 'whole card', at, verdict: 'not compared', reason: file.problem ?? NO_CARD24[op.id] ?? `no card found in ${file.file}`, values: valuesOf(op) }];
   const { cards } = found;
   cards.forEach((c) => taken.add(c));
   const first = cards[0];
@@ -488,9 +489,9 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
     const swap = lend?.keyword && even(lend.keyword);
     const page = lined.keywords.map((k) => (swap && even(k) === swap ? BORROWER.keyword : k));
     const site = op.keywords ?? [];
-    const [x, y] = [without(site.map(even), page.map(even)), without(page.map(even), site.map(even))];
-    const names = (few, list) => list.filter((k) => few.includes(even(k))).join(', ') || '-';
-    const spelling = x.length === y.length && !without(x.map(letters), y.map(letters)).length ? 'spelling' : '';
+    const [x, y] = [without(site.map(marked), page.map(marked)), without(page.map(marked), site.map(marked))];
+    const names = (few, list) => list.filter((k) => few.includes(marked(k))).join(', ') || '-';
+    const spelling = x.length === y.length && !without(x.map((k) => stem(k.split('|')[0])), y.map((k) => stem(k.split('|')[0]))).length ? 'spelling' : '';
     const sure = sureOf(lined.sure?.keywords);
     if (!x.length && !y.length) put('keywords', 'keywords', site.join(', '), page.join(', '), { verdict: sure !== null && sure < SURE ? 'not compared' : 'agrees', reason: 'read with little sureness', card: lined, sure });
     else put('keywords', 'keywords', names(x, site), names(y, page), { verdict: 'differs', card: lined, box: lined.foot, marks: [spelling], sure });
@@ -505,8 +506,9 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   const pick = (mark, fits) => { for (const l of list) if (!l.hit) { const hit = rows.find((r) => !r.used && fits(l, r.row)); if (hit) { l.hit = hit; l.mark = mark; hit.used = true; } } };
   const star = (t) => even(t).replace(/\*/g, '').trim();
   const split = (t) => { const m = /^(.*?)\s*\(([^()]*)\)$/.exec(star(t)); return m ? { name: m[1], label: m[2] } : { name: star(t), label: '' }; };
-  pick('', (l, r) => star(r.name) === star(l.full));
+  pick('', (l, r) => star(r.name) === star(l.full) && !accented(r.name, l.full));
   pick('spelling', (l, r) => letters(r.name) === letters(l.full));
+  pick('spelling', (l, r) => stem(r.name) === stem(l.full));
   pick('label', (l, r) => letters(split(r.name).name) === letters(split(l.full).name) && !(split(r.name).label && split(l.full).label) && (l.only || /^(ranged|melee)$/.test(split(r.name).label)) && (!/^(ranged|melee)$/.test(split(r.name).label) || split(r.name).label === l.weapon.type));
   pick('near name', (l, r) => letters(split(r.name).label) === letters(split(l.full).label) && nearly(letters(r.name), letters(l.full)));
   pick('near name', (l, r) => { const [a, b] = [split(r.name), split(l.full)]; const [x, y] = [letters(a.name), letters(b.name)]; return letters(a.label) === letters(b.label) && Math.min(x.length, y.length) > 4 && (x.includes(y) || y.includes(x)); });
@@ -573,7 +575,7 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
     if (bar || (other && mentions)) {
       const b = bar ?? other;
       put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), b.ap, { card: bar?.card ?? { page: other.page, box: other.box }, box: b.box, marks: [bar ? '' : 'universal'], ...(bar ? {} : { file: universal.file }) });
-      if (bar && letters(bar.name) !== letters(a.name)) put(`name of ${a.name}`, `abilities/${a.id}/name`, a.name, bar.name, { verdict: 'differs', marks: ['near name'], values: 0, card: bar.card, box: bar.box });
+      if (bar && (letters(bar.name) !== letters(a.name) || accented(bar.name, a.name))) put(`name of ${a.name}`, `abilities/${a.id}/name`, a.name, bar.name, { verdict: 'differs', marks: [stem(bar.name) === stem(a.name) ? 'spelling' : 'near name'], values: 0, card: bar.card, box: bar.box });
     } else put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), '', { verdict: 'not compared', reason: 'no such action on the card' });
   }
   for (const b of bars) if (!seen.has(b) && ![...seen].some((s) => s.name === b.name)) { seen.add(b); put('action only on the page', `#page-only:${b.name}`, '', `${b.name} ${b.ap}AP`, { verdict: 'differs', marks: ['only on the page'], values: 0, card: b.card, box: b.box }); }
@@ -621,7 +623,7 @@ function equipmentLines(items, file, at) {
     const path = `${at}/${item.id}/weapon/profiles/${i}`;
     const row = file?.tables.find((r) => one(r.name.replace(/\*/g, '')) === one(full));
     if (!row) { out.push({ ...base, what: full, at: path, verdict: 'not compared', reason: file ? file.problem ?? 'no such weapon table in the file' : 'no book', values: 5, file: file?.file }); continue; }
-    const mark = even(row.name) === even(full) ? '' : letters(row.name) === letters(full) ? 'spelling' : 'near name';
+    const mark = even(row.name) === even(full) && !accented(row.name, full) ? '' : stem(row.name) === stem(full) ? 'spelling' : 'near name';
     for (const l of weaponLines({ profile: p, full, path, mark }, { row, card: { page: row.page, box: row.box } }, file, [])) {
       const { verdict, form, card, box, marks, ...rest } = l.more;
       const line = { ...base, what: l.what, at: l.path, site: l.site, book: l.book, page: card.page, head: box, box, values: 1, ...rest, marks: [...base.marks, ...marks].filter(Boolean) };

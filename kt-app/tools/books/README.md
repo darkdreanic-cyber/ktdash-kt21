@@ -183,7 +183,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `cards24.mjs` | From words to cards, which file has which team, and the comparison. `BOOKS24` names the file of a team by a part of its name |
 | `cuts.py` | The cuts and `look.html` |
 
-**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and three books on J: for what no file there has: Strike Force Variel, the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`), and the file of 2 October 2024 for the Kabalite Archsybarite, whose card the newer file lacks (mark `older file`). The card counts; the update log in the same file is not read. `-Core Reference Sheet` is made by fans and counts for nothing.
+**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and two books on J: for what no file there has: Strike Force Variel, and the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`). The Kabalite Archsybarite has no datacard in the publisher's file, so he is not compared. The card counts; the update log in the same file is not read. `-Core Reference Sheet` is made by fans and counts for nothing.
 
 **What comes out,** in `G:/Claude Code Environment/books-check/kt24/`, never in a repository:
 
@@ -207,7 +207,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 | Mark | Means |
 |:--|:--|
-| `near name`, `spelling`, `label` | The line was found by a near name; only a hyphen, a space or "&" differs; only one side has a word in brackets |
+| `near name`, `spelling`, `label` | The line was found by a near name; only a hyphen, a space, "&", an accent or a plural differs, in a name or a keyword; only one side has a word in brackets |
 | `only on the page` | The page has a card, weapon or action that the site lacks |
 | `borrowed` | Another team's card (Inquisitorial Agents), its first keyword replaced by INQUISITORIAL AGENT |
 | `universal`, `the card says: improve the Hit` | Held against the universal equipment, because the card only refers to it; and a sentence of the card changes that value, so the site can be right |
@@ -217,7 +217,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 ### Measured
 
-31 December 2026, on the data of 2db907c (14,140 values): **12,991 agreed, 229 differ, 920 not compared** (799 of these because no book here has the team's card), and 11 more lines outside of the sum, 10 of them for what only the page has. A full run takes about 70 seconds from nothing, 47 when the words are there, 3 with `--no-cuts`.
+31 December 2026, on the data of 2db907c (14,140 values): **12,948 agreed, 230 differ, 962 not compared** (799 of these because no book here has the team's card, 42 because the publisher has none of the Archsybarite), and 11 more lines outside of the sum, 10 of them for what only the page has. A full run takes about 70 seconds from nothing, 47 to 81 when the words are there (it depends on what else the PC does), 3 with `--no-cuts`.
 
 - **Reading:** 20 cards drawn at random (seed 150124), 457 values against the page as a picture: 457 right, none wrong. The scanned tables of the Nemesis dossier, all 202 values: at first 2 names cut short, mended; then 198 right, 4 left as not read, none wrong.
 - **Planted faults:** 400 numbers changed by 1, twice (seeds 771234 and 150777): 751 named, 49 on the second list, none lost. Of 17 other kinds, up to 40 each (all where there are fewer), twice, lost is only what stands below.

@@ -53,7 +53,7 @@ SECTIONS = [
     ('Numbers, rules and bases', 'Values the page prints otherwise.'),
     ('Keywords', 'Named is what stands on one side only. The whole line is one value.'),
     ('Names', 'The line was found by a near name.'),
-    ('Spelling only', 'A hyphen, a space or an "and".'),
+    ('Spelling only', 'A hyphen, a space, an "and", an accent or a plural. No wrong number.'),
     ('Label only', 'One side has a word in brackets, such as (melee), and the other has not.'),
     ('Only on the page', 'The page has it, the site has not.'),
     ('Not read', 'The card was found, this value on it was not read. Not a difference: look at the page.'),
