@@ -43,7 +43,7 @@ const PINS: [string, string, string, number][] = [
   ['Death Guard', 'Blightlord Terminator', 'Flail of corruption', 0], ['Death Guard', 'Plague Marine Fighter', 'Flail of corruption', 4], ['Death Guard', 'Tallyman', 'Plasma pistol', 0],
   // A model of the Space Marines in a Deathwatch team pays for its special issue ammunition as well; a Deathwatch Veteran does not
   ['Deathwatch', 'Intercessor', 'Bolt pistol', 2], ['Deathwatch', 'Terminator', 'Storm bolter', 6], ['Deathwatch', 'Deathwatch Veteran', 'Storm bolter', 2], ['Deathwatch', 'Deathwatch Veteran', 'Combi-melta', 3],
-  ['Drukhari', 'Archon', 'Blast pistol', 10], ['Drukhari', 'Succubus', 'Agonizer', 0], ['Drukhari', 'Vysa Kharavyxis', 'Agonizer', 0],
+  ['Drukhari', 'Archon', 'Blast pistol', 10], ['Drukhari', 'Succubus', 'Agoniser', 0], ['Drukhari', 'Vysa Kharavyxis', 'Agoniser', 0],
   ['Genestealer Cults', 'Primus', 'Bonesword', 0],
   ['Grey Knights', 'Brother-Captain', 'Psilencer', 16], ['Grey Knights', 'Terminator Gunner', 'Psilencer', 8], ['Grey Knights', 'Grey Knight Gunner', 'Psilencer', 3], ['Grey Knights', 'Librarian', 'Nemesis Daemon Hammer', 8],
   ['Harlequins', 'Troupe Master', 'Fusion pistol', 10], ['Harlequins', 'Player', 'Fusion pistol', 3],
