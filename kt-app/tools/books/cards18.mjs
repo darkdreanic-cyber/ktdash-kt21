@@ -1,0 +1,495 @@
+// Kill Team 2018: from the pieces of a page (books-text) to its datasheets and weapon tables. For check.mjs.
+// Every value is found by its place under its own heading, never by its order, and is given as it is printed. What is not
+// found at its place is missing, never guessed. Importing this file starts nothing and reads nothing.
+
+const midX = (w) => (w[0] + w[2]) / 2;
+const midY = (w) => (w[1] + w[3]) / 2;
+const high = (w) => w[3] - w[1];
+const by = (f) => (a, b) => f(a) - f(b);
+const text = (pieces) => [...pieces].sort(by((w) => w[0])).map((w) => w[4]).join(' ').replace(/\s+/g, ' ').trim();
+/** The least sure of some readings. Printed text has no sureness (null): that counts as sure */
+const sureOf = (pieces) => { const known = pieces.map((p) => p[5]).filter((s) => s !== null && s !== undefined); return known.length ? Math.min(...known) : null; };
+
+/** A piece that holds several words, cut by the share of its letters: "3+ 3+" stands in two columns. Each keeps the sureness of the piece */
+const wordsOf = (pieces) => pieces.flatMap(([x0, y0, x1, y1, t, sure]) => {
+  const each = (x1 - x0) / Math.max(t.length, 1);
+  return [...String(t).matchAll(/[^\s\d]+(?=\d{1,2}"(?:\s|$))|\S+/g)].map((m) => [x0 + m.index * each, y0, x0 + (m.index + m[0].length) * each, y1, m[0], sure]);
+});
+
+const plain = (t) => t.replace(/×/g, 'x').replace(/[‐‑‒–—―−]/g, '-').replace(/[”″“]|''/g, '"').replace(/[’‘`´]/g, "'").replace(/\s+/g, '');
+
+// ---- The stat line ----
+
+export const STATS18 = ['M', 'WS', 'BS', 'S', 'T', 'W', 'A', 'Ld', 'Sv', 'Max'];
+/** What a cell may hold. A cell of another form is not read */
+export const FORMS18 = {
+  M: /^(\d{1,2}(-\d{1,2})?["°']*|\*|-)$/, WS: /^([2-6]\+|\*|-)$/, BS: /^([2-6]\+|\*|-)$/, S: /^(\d{1,2}|\*)$/, T: /^(\d{1,2}|\*)$/, W: /^(\d{1,2}|\*)$/, A: /^(\d{1,2}|D\d|\*)$/, Ld: /^(\d{1,2}|\*|-)$/, Sv: /^([2-7]\+|-)$/, Max: /^(\d{1,2}|-|\*)$/,
+};
+
+/** The heading lines of stat tables: NAME M WS BS S T W A Ld Sv Max in one line, by their letters alone */
+function statHeads(words) {
+  const same = (w, h) => w[4].toUpperCase() === h.toUpperCase();
+  const out = [];
+  for (const ws of words.filter((w) => same(w, 'WS'))) {
+    const line = words.filter((w) => Math.abs(midY(w) - midY(ws)) < 0.6 * high(ws));
+    const cols = {};
+    // From WS outwards: M is the nearest at its left, the others follow at its right, each after the one before
+    cols.WS = ws;
+    cols.M = line.filter((w) => same(w, 'M') && w[2] <= ws[0] + 2).sort(by((w) => -w[0]))[0];
+    let at = ws[2];
+    for (const h of STATS18.slice(2)) { const w = line.filter((x) => same(x, h) && x[0] >= at - 2).sort(by((x) => x[0]))[0]; if (w) { cols[h] = w; at = w[2]; } }
+    if (!cols.M || !cols.BS || !cols.Ld || !cols.Sv) continue;
+    const name = line.filter((w) => same(w, 'NAME') && w[2] < cols.M[0]).sort(by((w) => -w[0]))[0];
+    out.push({ y: midY(ws), k: high(ws), name, cols: Object.fromEntries(STATS18.filter((h) => cols[h]).map((h) => [h, cols[h]])) });
+  }
+  return out.sort(by((h) => h.y));
+}
+
+/** Groups of pieces whose middles lie within `near`, top to bottom */
+function linesOf(pieces, near) {
+  const out = [];
+  for (const p of [...pieces].sort(by(midY))) { const l = out.at(-1); if (l && midY(p) - l.y <= near) { l.pieces.push(p); l.y = l.pieces.reduce((n, q) => n + midY(q), 0) / l.pieces.length; } else out.push({ y: midY(p), pieces: [p] }); }
+  return out;
+}
+
+/**
+ * The rows under a heading. A row is a line with values in at least half of the columns, and it ends the table when a sentence follows.
+ * `through`: sentences do not end the table, and a row lacks one value at the most.
+ * `scanned`: on a picture a dash can be read as a sure 1, so a mark less than half as high as the digits of its row is no digit
+ */
+function rowsUnder(head, cols, pieces, words, { bottom, left, forms, scanned, through = false }) {
+  const names = Object.keys(cols);
+  const x = Object.fromEntries(names.map((h) => [h, midX(cols[h])]));
+  const order = names.map((h) => x[h]).sort((a, b) => a - b);
+  const reach = 0.48 * Math.min(...order.slice(1).map((v, i) => v - order[i]));
+  const first = Math.min(...names.map((h) => cols[h][0]));
+  const inside = words.filter((w) => midY(w) > head.y + 0.6 * head.k && midY(w) < bottom);
+  const rows = [];
+  for (const line of linesOf(inside.filter((w) => midX(w) > order[0] - reach && midX(w) < order.at(-1) + reach), 0.35 * head.k)) {
+    const cells = Object.fromEntries(names.map((h) => [h, line.pieces.filter((w) => Math.abs(midX(w) - x[h]) < reach)]));
+    const good = names.filter((h) => forms[h].test(plain(text(cells[h]))));
+    if (through && good.length < names.length - 1) continue; // between two lines of a weapon table stand its sentences
+    if (good.length < names.length / 2) { if (line.pieces.length > 1 || rows.length) { if (line.pieces.some((w) => /[a-z]{2}/.test(w[4]))) break; } continue; }
+    const row = { y: line.y, sure: {} };
+    for (const h of names) { row[h] = plain(text(cells[h])); row.sure[h] = sureOf(cells[h]); }
+    if (scanned) {
+      const digits = names.flatMap((h) => cells[h]).filter((w) => /\d/.test(w[4])).map(high).sort((a, b) => a - b);
+      const usual = digits[digits.length >> 1];
+      for (const h of names) if (cells[h].some((w) => /\d/.test(w[4]) && high(w) < 0.5 * usual)) row[h] = '';
+    }
+    rows.push(row);
+  }
+  if (!rows.length) return rows;
+  // The names: at the left of the first column. One on two lines stands above and below the middle of its row
+  const side = pieces.filter((p) => p[2] < first + 0.2 * head.k && p[0] > left - head.k && midY(p) > head.y + 0.6 * head.k && midY(p) < bottom);
+  const gap = rows.length > 1 ? Math.min(...rows.slice(1).map((r, i) => r.y - rows[i].y)) : 2.4 * head.k;
+  for (const p of side) {
+    const row = rows.reduce((a, b) => (Math.abs(b.y - midY(p)) < Math.abs(a.y - midY(p)) ? b : a));
+    if (Math.abs(row.y - midY(p)) < 0.55 * gap) (row.parts ??= []).push(p);
+  }
+  for (const row of rows) { const parts = linesOf(row.parts ?? [], 0.35 * head.k); row.name = parts.map((l) => text(l.pieces)).join(' '); row.sure.name = sureOf(row.parts ?? []); delete row.parts; }
+  return rows;
+}
+
+/**
+ * The value beside a label in the left column of a datasheet ("FACTION KEYWORD", "ABILITIES"), down to the next label. Abilities can
+ * stand in two columns: the left one is read before the right one. Keywords end where the lines no longer follow each other
+ */
+function beside(pieces, label, labels, right, { columns = false, close = false } = {}) {
+  const next = labels.filter((l) => midY(l) > midY(label) + 0.5 * high(label)).sort(by(midY))[0];
+  const own = pieces.filter((p) => p[0] > label[2] && p[0] < right && midY(p) > label[1] - 0.3 * high(label) && (!next || midY(p) < next[1] - 0.1 * high(label)));
+  const read = (some) => linesOf(some, 0.4 * high(label)).map((l) => text(l.pieces)).join(' ');
+  if (close) { const lines = linesOf(own, 0.4 * high(label)); const end = lines.findIndex((l, i) => i && l.y - lines[i - 1].y > 1.9 * high(label)); return (end < 0 ? lines : lines.slice(0, end)).map((l) => text(l.pieces)).join(' '); }
+  if (!columns) return read(own);
+  const middle = (Math.min(...own.map((p) => p[0])) + Math.max(...own.map((p) => p[2]))) / 2;
+  const second = (p) => p[0] > middle - 2 * high(label);
+  return `${read(own.filter((p) => !second(p)))} ${read(own.filter(second))}`.trim();
+}
+
+const LABELS = /^(WARGEAR OPTIONS|ABILITIES|SPECIALISTS?|FACTION KEYWORDS?|KEYWORDS|PSYKER|PSYCHIC POWERS?)\b/i;
+
+/** Without the large letters beside a table, which name the page ("Chaos Space Marine" at its edge): they lie over the columns */
+const small = (pieces, k) => pieces.filter((p) => high(p) < 1.35 * k);
+
+/** The keyword lines of a datasheet, most often one. "Keywords (Ammo Runt):" holds for the row it names: { who, list } */
+function keywordLines(block, labels, right) {
+  return labels.filter((l) => /^KEYWORDS/i.test(l[4])).flatMap((l) => {
+    const all = `${l[4].replace(/^KEYWORDS\s*/i, '')} ${beside(block, l, labels, right, { close: true })}`;
+    // "INFANTRY, NOB (Ammo Runt is INFANTRY, GRETCHIN)" says it in one line
+    return all.replace(/\(([^()]+?) is ([^()]+)\)/g, ' KEYWORDS ($1): $2').split(/\bKEYWORDS\b/i).map((part) => {
+      const [, who = '', rest] = /^\s*:?\s*(?:\(([^)]*)\)\s*:?)?\s*([\s\S]*)$/.exec(part);
+      const list = rest.replace(/^[:\s]+|[:\s]+$/g, '').split(',').map((k) => k.trim()).filter(Boolean);
+      // The name of the next datasheet can stand close below in other letters: "ORK BOY Gretchin"
+      const capitals = list.length && /^[^a-z]+$/.test(list[0]);
+      return { who, list: capitals ? list.map((k) => k.replace(/\s+\S*[a-z].*$/, '')) : list };
+    }).filter((k) => k.list.length);
+  });
+}
+
+/** The datasheets of some pages: { page, title, faction, abilities, keywords, rows }, and how many stat headings had no row */
+export function readSheets18(pages) {
+  const sheets = [], strange = [];
+  for (const page of pages) {
+    const words = wordsOf(page.pieces);
+    const heads = statHeads(words);
+    for (const head of heads) {
+      const left = head.name?.[0] ?? head.cols.M[0] - 14 * head.k;
+      const right = Math.max(...Object.values(head.cols).map((w) => w[2]));
+      const next = heads.find((h) => h.y > head.y + 2 * head.k && Math.abs(midX(h.cols.WS) - midX(head.cols.WS)) < 8 * head.k);
+      const bottom = next ? next.y - 3 * head.k : Infinity;
+      const rows = rowsUnder(head, head.cols, small(page.pieces, head.k), small(words, head.k), { bottom, left, forms: FORMS18, scanned: page.scanned });
+      if (!rows.length) { strange.push({ page: page.page, what: 'a stat heading without a row' }); continue; }
+      const over = page.pieces.filter((p) => midY(p) < head.y - 0.8 * head.k && midY(p) > head.y - 6 * head.k && midX(p) > left && midX(p) < right + 6 * head.k && high(p) > 1.05 * head.k && /[A-Z]{2}/.test(p[4]));
+      const block = small(page.pieces, head.k).filter((p) => midY(p) > rows.at(-1).y && midY(p) < bottom && p[2] > left - head.k);
+      const labels = block.filter((p) => LABELS.test(p[4]) && p[0] < left + 2 * head.k);
+      const edge = right + 30 * head.k;
+      const of = (what, how) => { const l = labels.find((p) => what.test(p[4])); return l ? beside(block, l, labels, edge, how) : ''; };
+      const titles = linesOf(over, 0.5 * head.k).map((l) => text(l.pieces));
+      sheets.push({ page: page.page, y: head.y, k: head.k, left, right, title: titles[0] ?? '', titles, faction: of(/^FACTION KEY/i, { close: true }), keywords: keywordLines(block, labels, edge), abilities: of(/^ABILITIES/i, { columns: true }), columns: Object.keys(head.cols), rows });
+    }
+  }
+  return { sheets, strange };
+}
+
+// ---- The weapon tables ----
+
+export const WEAPON18 = ['range', 'type', 'S', 'AP', 'D'];
+const OF_WEAPON = { S: /^(User|x\d|\+\d+|\d{1,2}|\d?D\d|\*|-)$/i, AP: /^(-?\d|-D\d|\*|-)$/, D: /^(\d{1,2}|\d?D\d(\+\d)?|\*|-)$/ };
+const RANGE = /^(\d{1,2}["°']*|Melee|\*|-)$/i; // on a picture the inch sign can be lost; the number stands
+const TYPE = /^(Melee|(Pistol|Assault|Heavy|Rapid Fire|Grenade) ?(\d+|\d?D\d|\*)?|-)$/i;
+
+/** The weapon tables of a page: { y, left, title, rows: [{ name, parent, range, type, S, AP, D }], headed: names that stand over sub-lines } */
+function readTables(page) {
+  const words = wordsOf(page.pieces);
+  const caps = page.pieces.filter((p) => /^[^a-z]*[A-Z]{3}[^a-z]*$/.test(p[4]));
+  const is = (w, t) => w[4].toUpperCase() === t;
+  const heads = words.filter((w) => is(w, 'RANGE')).map((range) => {
+    const line = words.filter((w) => Math.abs(midY(w) - midY(range)) < 0.6 * high(range));
+    const after = (t, x) => line.filter((w) => is(w, t) && w[0] >= x - 2).sort(by((w) => w[0]))[0];
+    const name = line.filter((w) => is(w, 'WEAPON') && w[2] <= range[0]).sort(by((w) => -w[0]))[0];
+    const type = after('TYPE', range[2]), S = type && after('S', type[2]), AP = S && after('AP', S[2]), D = AP && after('D', AP[2]);
+    return name && D ? { y: midY(range), k: high(range), name, range, type, S, AP, D, more: after('ABILITIES', D[2]) } : undefined;
+  }).filter(Boolean).sort(by((h) => h.y));
+  // What ends a table: the next one in the same column, a heading of another kind, a stat line
+  const others = words.filter((w) => /^(NAME|MODEL|WARGEAR|POINTS|WEAPON)$/.test(w[4]));
+  return heads.map((h) => {
+    const width = (h.more?.[2] ?? h.D[2]) - h.name[0];
+    const ends = [...others, ...caps.filter((p) => p[0] < h.range[0])]; // also the labels of a datasheet ("ABILITIES") and the title of the next table, at its left
+    const bottom = Math.min(...ends.filter((w) => midY(w) > h.y + h.k && w[0] > h.name[0] - 2 * h.k && w[0] < h.name[0] + width).map((w) => w[1]), Infinity);
+    const edge = { range: (h.name[2] + h.range[0]) / 2, type: h.type[0] - 0.6 * h.k, S: h.S[0] - 1.4 * h.k, more: h.more ? h.more[0] - 0.5 * h.k : h.D[2] + 2 * h.k };
+    edge.range = Math.max(h.name[2], h.range[0] - 1.2 * h.k);
+    const all = small(page.pieces, h.k).filter((p) => midY(p) > h.y + 0.6 * h.k && midY(p) < bottom && p[0] > h.name[0] - 1.5 * h.k);
+    // A sentence over sub-lines ("When attacking with this weapon, choose one of the profiles below") runs through the columns
+    const wide = all.filter((p) => p[0] > h.name[0] + 2 * h.k && p[0] < edge.S && /\b[a-z]{2,} [a-z]{2,}/.test(p[4]));
+    const cells = wordsOf(all.filter((p) => !wide.includes(p))).filter((w) => midY(w) > h.y + 0.6 * h.k && midY(w) < bottom);
+    const rows = rowsUnder({ y: h.y, k: h.k }, { S: h.S, AP: h.AP, D: h.D }, [], cells.filter((w) => w[0] > edge.S && w[2] < edge.more + 0.6 * h.k), { bottom, left: h.name[0], forms: OF_WEAPON, scanned: page.scanned, through: true });
+    // A name that runs into its range is one piece on a picture: cut it at its words
+    const names = all.filter((p) => p[0] < edge.range && !wide.includes(p)).flatMap((p) => (p[2] > edge.range + h.k ? wordsOf([p]) : [p])).filter((p) => midX(p) < edge.range);
+    const headed = [];
+    const over = names.filter((p) => wide.some((w) => Math.abs(midY(w) - midY(p)) < 0.9 * h.k) && !rows.some((r) => Math.abs(r.y - midY(p)) < 0.5 * h.k));
+    // (a name of two lines is one: "Kombi-weapon" and "with rokkit launcha" under it)
+    for (const l of linesOf(over, 0.4 * h.k)) { const last = headed.at(-1); if (last && l.y - last.end < 1.5 * h.k && !rows.some((r) => r.y > last.end && r.y < l.y)) { last.name += ` ${text(l.pieces)}`; last.end = l.y; } else headed.push({ y: l.y, end: l.y, name: text(l.pieces) }); }
+    const line = (p) => rows.reduce((a, b) => (Math.abs(b.y - midY(p)) < Math.abs(a.y - midY(p)) ? b : a), rows[0]);
+    for (const p of names.filter((q) => !over.includes(q))) { const r = line(p); if (r && Math.abs(r.y - midY(p)) < 1.9 * h.k) (r.parts ??= []).push(p); }
+    for (const row of rows) {
+      const own = (from, to) => cells.filter((w) => midX(w) > from && w[0] < to && midX(w) < to && Math.abs(midY(w) - row.y) < 1.5 * h.k && line(w) === row);
+      const range = own(edge.range, edge.type).filter((w) => Math.abs(midY(w) - row.y) < 0.7 * h.k), type = own(edge.type, edge.S);
+      row.range = plain(text(range)); row.sure.range = sureOf(range);
+      row.type = linesOf(type, 0.4 * h.k).map((l) => text(l.pieces)).join(' '); row.sure.type = sureOf(type);
+      const parts = linesOf(row.parts ?? [], 0.4 * h.k);
+      row.name = parts.map((l) => text(l.pieces)).join(' ').replace(/^[-‐‑–—•]\s*/, (m) => (row.sub = true, ''));
+      row.sure.name = sureOf(row.parts ?? []);
+      delete row.parts;
+      if (row.sub) row.parent = headed.filter((n) => n.y < row.y).at(-1)?.name;
+    }
+    const title = page.pieces.filter((p) => /WEAPONS?\b/.test(p[4]) && midY(p) < h.y - 0.8 * h.k && midY(p) > h.y - 3.5 * h.k && p[0] < h.D[2] && p[0] > h.name[0] - 2 * h.k)[0]?.[4] ?? '';
+    return { page: page.page, y: h.y, k: h.k, left: h.name[0], right: h.more?.[2] ?? h.D[2], title, headed: headed.map((n) => n.name), rows };
+  });
+}
+
+/**
+ * A book: its datasheets, each with the weapon lines that hold for it. A table inside a datasheet is that model's own; the lists
+ * that follow some datasheets hold for all of these, up to the next datasheet after a list.
+ */
+export function bookOf18(file, pages) {
+  const { sheets, strange } = readSheets18(pages);
+  const tables = pages.flatMap(readTables);
+  const things = [...sheets.map((sheet) => ({ sheet, page: sheet.page, y: sheet.y })), ...tables.map((table) => ({ table, page: table.page, y: table.y }))].sort((a, b) => a.page - b.page || a.y - b.y);
+  const groups = [];
+  let group = { sheets: [], tables: [] }, before;
+  for (const t of things) {
+    if (t.sheet) { if (group.tables.length) { groups.push(group); group = { sheets: [], tables: [] }; } group.sheets.push(t.sheet); t.sheet.own = []; before = t.sheet; continue; }
+    // Without a title of its own, on the page of a datasheet and under it: a table of that datasheet
+    if (!t.table.title && before?.page === t.page) { before.own.push(t.table); continue; }
+    group.tables.push(t.table);
+  }
+  groups.push(group);
+  for (const g of groups) for (const s of g.sheets) s.lists = g.tables;
+  return { file, sheets, tables, strange };
+}
+export const FORM_WEAPON18 = { range: RANGE, type: TYPE, ...OF_WEAPON };
+
+// ---- Which book counts ----
+
+const CORE = 'Kill Team - Core Manual (errata v1.0)', COMMANDERS = 'Commanders - Rule Book (Bookmarked)', ELITES = 'Kill Team - Elites (Bookmarked & ToC)', ANNUAL = 'Kill Team Annual 2019', PARIAH = 'Pariah Nexus';
+const DAEMONS = 'Kill Team - Daemons', FIELD = 'Kill Team - BSF Adventurers & Servants of the Abyss', ESCALATION = 'Kill Team - BSF Escalation Adventurers & Servants of the Abyss', REINFORCED = 'Kill Team - Vanguard Reinforcements';
+/**
+ * The books of each faction, newest first: for a model the first of them that prints it counts. Older ones stand there too, for a
+ * model the newer ones lack. The table and its reasons: README.md. Names are the folders in books-text
+ */
+export const BOOKS18 = {
+  'adepta-sororitas': [ANNUAL], 'adeptus-astartes': [PARIAH, ANNUAL, REINFORCED, DAEMONS, ELITES, COMMANDERS, CORE], deathwatch: [PARIAH, DAEMONS, ELITES, COMMANDERS, CORE], necrons: [PARIAH, ELITES, COMMANDERS, CORE],
+  'chaos-daemons': [ANNUAL, DAEMONS], 'heretic-astartes': [ANNUAL, ELITES, COMMANDERS, CORE], kroot: [ANNUAL, 'Kill Team - Kroot Mercenaries'], 'servants-of-the-abyss': [ANNUAL, ESCALATION, FIELD],
+  'adeptus-mechanicus': [ANNUAL, ESCALATION, DAEMONS, ELITES, 'Theta-7 Acquisitus', FIELD, COMMANDERS, CORE], 'astra-militarum': [ANNUAL, ESCALATION, DAEMONS, ELITES, 'Kill Team - Severina Raine', FIELD, COMMANDERS, CORE],
+  asuryani: [ANNUAL, ELITES, FIELD, COMMANDERS, CORE], 'tau-empire': [ANNUAL, ELITES, FIELD, COMMANDERS, CORE], 'genestealer-cults': [ELITES, 'Starns Disciples', COMMANDERS, CORE], orks: ['Kill Team - Da Red Gobbo', ELITES, COMMANDERS, CORE],
+  'death-guard': [ELITES, COMMANDERS, CORE], drukhari: [ELITES, COMMANDERS, CORE], 'grey-knights': [ELITES, COMMANDERS, CORE], 'thousand-sons': [ELITES, COMMANDERS, CORE], tyranids: [ELITES, COMMANDERS, CORE], harlequins: [COMMANDERS, CORE], 'adeptus-custodes': [ELITES],
+  'elucidian-starstriders': ['Rogue Trader Rules', 'Rogue Trader Cards'], 'gellerpox-infected': ['Rogue Trader Rules', 'Rogue Trader Cards'], 'sisters-of-silence': ['Kill Team - Sisters of Silence'],
+  unaligned: ['Kill Team - A Mysterious Menace (Zoat Rules)', ANNUAL, 'Kill Team - Dreaded Ambull Rules'],
+};
+export const books18 = () => [...new Set(Object.values(BOOKS18).flat())];
+/** A faction whose datasheets serve another too: Pariah Nexus prints most models of the Deathwatch for Adeptus Astartes alone */
+const ALSO18 = { deathwatch: ['ADEPTUS ASTARTES'] };
+/** Named Commanders whose rules were sold on a card: no book prints them, and a picture is not read */
+const CARD_ONLY = ['Torrvald Orksbane', 'Gaius Acastian', 'Feodor Lasko', 'Magos Dalathrust', 'Balphamus Vaulk', 'Vysa Kharavyxis', 'Crasker Matterzhek', 'Ghyrson Starn', 'Ankra the Colossus', 'Gitzog Wurldkilla', "Shas'nel Vior'la Atsumo Twinflame", 'Nemesis 9 Tyrantis'];
+/** Names of ours that say which of two like-named rows is meant: [title of the datasheet, name of the row] */
+const LABELLED = { 'Boss Nob (Boyz)': ['Ork Boy', 'Boss Nob'], 'Boss Nob (Nobs)': ['Nob', 'Boss Nob'] };
+
+// ---- The updates of August 2019: they outrank the books ----
+
+const CORE_UPDATE = 'kill_team_errata_en', ELITES_UPDATE = 'kill_team_elites_errata_en', COMMANDERS_UPDATE = 'kill_team_commanders_errata_en';
+/** Every change of a number in the stat lines and weapon lines, seen on the page. \`at\`: the words that stand over it, for the cut. Other changes are wording, specialists and wargear */
+export const UPDATES18 = [
+  { book: CORE, weapon: 'Flail of corruption', to: { D: '1' }, file: CORE_UPDATE, page: 2, at: 'Flail of corruption' },
+  { book: CORE, weapon: 'Neuro disruptor', to: { S: '4' }, file: CORE_UPDATE, page: 3, at: 'Neuro disruptor' },
+  { book: CORE, weapon: 'Mining laser', to: { D: 'D6' }, file: CORE_UPDATE, page: 3, at: 'mining laser' },
+  { book: CORE, sheet: 'Drone', to: { Sv: '4+' }, file: CORE_UPDATE, page: 3, at: 'Drone, Characteristics' },
+  ...[['Wrack', '2', '7', '-'], ['Wrack Gunner', '2', '7', '2'], ['Acothyst', '3', '8', '1']].map(([row, A, Ld, Max]) => ({ book: ELITES, sheet: 'Wrack', row, to: { M: '7"', WS: '3+', BS: '3+', S: '3', T: '4', W: '1', A, Ld, Sv: '6+', Max }, file: ELITES_UPDATE, page: 1, at: 'Wrack', high: 560 })),
+  { book: ELITES, weapon: 'Plague spewer', list: 'Blightlord Terminator', add: { range: '9"', type: 'Heavy D6', S: '5', AP: '-1', D: '1' }, file: ELITES_UPDATE, page: 1, at: 'Ranged Weapons profiles table', high: 480 },
+  { book: COMMANDERS, sheet: 'Exalted Champion', weapon: 'Power fist', to: { AP: '-3' }, file: COMMANDERS_UPDATE, page: 1, at: 'Exalted Champion' },
+];
+
+// ---- Names and values in one form ----
+
+const even = (t) => String(t ?? '').replace(/[’‘`´]/g, "'").replace(/[“”″]/g, '"').replace(/[‐‑‒–—―−]/g, '-').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const letters = (t) => even(t).replace(/&/g, ' and ').replace(/[^a-z0-9]/g, '');
+/** Letters alone, each word in the singular: what is equal here differs by a hyphen, an accent, an "and" or a plural only */
+const stem = (t) => even(t).replace(/&/g, ' and ').split(/[^a-z0-9]+/).map((w) => w.replace(/(?<=[a-z]{2})s$/, '')).join('');
+function apart(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+const nearly = (a, b) => a.length > 3 && b.length > 3 && apart(a, b) <= Math.max(1, Math.floor(Math.min(a.length, b.length) / 5));
+/** The same name; a name with other signs ("Special-issue", "Dozr" for "Dôzr", a plural); a near one */
+const TIERS = [['', (a, b) => even(a) === even(b) && letters(a) === letters(b)], ['spelling', (a, b) => letters(a) === letters(b) || stem(a) === stem(b)], ['near name', (a, b) => nearly(letters(a), letters(b))]];
+const SURE = 0.8;
+/** Values in one form: the inch sign can be lost on a picture, "User" and "user" are one, a damage of 1 is not "I" */
+const value = (t) => plain(String(t ?? '')).replace(/[°']+$/, '"').toLowerCase();
+const inches = (t) => value(t).replace(/"+$/, '');
+
+// ---- The invulnerable save, which stands in a sentence ----
+
+/**
+ * What the sentences of a datasheet say of this model's invulnerable save: { save } where it always holds, { condition } where it hangs
+ * on something (a shield, a phase, a model near by, until it fails), {} where none is given. "A Dark Apostle has ..." counts for him alone
+ */
+export function saveOf(abilities, name, others = []) {
+  const all = even(abilities).split(/(?<=[.:]) /);
+  const isFor = (subject, who) => { const s = stem(subject.replace(/^(an?|the|pairs? of|models?) /, '')); return s.length > 2 && (s === stem(who) || stem(who).endsWith(s) || s === stem(who.replace(/^pair of /i, ''))); };
+  let save, condition;
+  for (const [i, s] of all.entries()) {
+    const m = /\b(?:has|have) an? (\d)\+ invulnerable save|\b(?:has|have) an invulnerable save of (\d)\+/.exec(s);
+    if (!m) continue;
+    const n = m[1] ?? m[2];
+    const before = s.slice(0, m.index).replace(/^in addition, /, '').replace(/ (instead|also)$/, '').trim();
+    const named = [name, ...others].find((w) => isFor(before, w));
+    if (named && named !== name) continue;
+    const always = named || /^(this model|it|models with this ability)$/.test(before);
+    const after = s.slice(m.index + m[0].length);
+    if (always && !/\b(phase|while|whilst|until|against|if|when)\b/.test(after.replace(/when determining how far/, '')) && !/first time this invulnerable save is failed/.test(all[i + 1] ?? '')) { if (!save || named) save = n; } else condition ??= n;
+  }
+  return { save, condition };
+}
+
+/** Rules of a faction that datasheets refer to. Their pages were looked through: none speaks of an invulnerable save (Core Manual PDF 101, 108, 143 and 90; Pariah Nexus 62) */
+const NO_SAVE = ['canticles of the omnissiah', 'power from pain', 'combat drugs', 'voice of command', 'special issue ammunition'];
+/**
+ * Abilities a datasheet only names ("Crux Terminatus (pg 48)", "Bionics (see opposite)"), with their text where a datasheet of the same
+ * books prints it. What is found nowhere stays in \`open\`: then nobody can say that the model has no save
+ */
+export function referred(abilities, sheets) {
+  let more = '';
+  const open = [];
+  for (const m of String(abilities).matchAll(/((?:^|(?<=[.)] )|(?<=, ))[^.():]{3,200}?)\s*\((?:see|pg|page)\b[^)]*\)/gi)) for (const name of m[1].split(',').map((n) => n.trim()).filter((n) => /^[A-Z]/.test(n) && n.split(/\s+/).length < 6)) {
+    const text = sheets.flatMap((s) => { const i = even(s.abilities).indexOf(`${even(name)}: `); return i < 0 ? [] : [even(s.abilities).slice(i + even(name).length + 2).split(/(?<=\.) (?=[^.:]{3,60}: )/)[0]]; })[0];
+    if (text) more += ` ${text}`; else if (!NO_SAVE.includes(even(name))) open.push(name);
+  }
+  return { more, open };
+}
+
+// ---- The comparison ----
+
+const shownStat = (op, key) => {
+  if (key === 'Max') return op.max === undefined ? '-' : String(op.max);
+  const v = op.stats[key];
+  if (v === undefined || v === null) return '-';
+  return key === 'M' ? `${v}"` : /^(WS|BS|Sv)$/.test(key) ? `${v}+` : String(v);
+};
+/** An operative has his name, nine values, Max, his invulnerable save and his keyword line; a weapon line has its name and five values */
+const PER_MODEL = 13, PER_LINE = 6;
+const valuesOf18 = (op) => PER_MODEL + PER_LINE * (op.weapons ?? []).reduce((n, w) => n + w.profiles.length, 0);
+
+/** Every name under which a row of a datasheet can be meant: "Shas'la" on the sheet "Fire Warrior" is the Fire Warrior Shas'la */
+const namesOf = (sheet, row) => [row.name, ...(sheet.title ? [`${sheet.title} ${row.name}`] : []), ...(sheet.rows.length === 1 && sheet.title ? [sheet.title] : [])];
+const serves = (sheet, team) => { const f = letters(sheet.faction); return [team.name, ...(ALSO18[team.id] ?? [])].some((n) => f.includes(letters(n))); };
+const boxOf = (sheet, row) => [sheet.left - 0.5 * sheet.k, row.y - 0.9 * sheet.k, sheet.right + 0.5 * sheet.k, row.y + 0.9 * sheet.k].map(Math.round);
+const headOf = (sheet) => [sheet.left - 0.5 * sheet.k, sheet.y - 3 * sheet.k, sheet.right + 0.5 * sheet.k, sheet.y + 0.7 * sheet.k].map((v) => Math.max(0, Math.round(v)));
+const rowBox = (t, row) => [t.left - 0.5 * t.k, row.y - 1.5 * t.k, t.right + 9 * t.k, row.y + 1.5 * t.k].map(Math.round);
+const tableHead = (t) => [t.left - 0.5 * t.k, t.y - 0.8 * t.k, t.right + 9 * t.k, t.y + 0.8 * t.k].map(Math.round);
+
+/** The datasheet and row of a model: in the newest book of its faction that prints it, a pair of his own faction before one that serves it too */
+function findModel(op, team, library) {
+  const wanted = LABELLED[op.name];
+  const books = (BOOKS18[team.id] ?? []).map((name) => library.book(name));
+  const problem = books.find((b) => b.problem)?.problem;
+  for (const book of books) {
+    const own = book.sheets.filter((s) => serves(s, team)).sort((a, b) => (letters(b.faction).includes(letters(team.name)) ? 1 : 0) - (letters(a.faction).includes(letters(team.name)) ? 1 : 0));
+    for (const [mark, same] of wanted ? [['label', () => false]] : TIERS) for (const sheet of own) {
+      const hits = sheet.rows.filter((row) => namesOf(sheet, row).some((n) => same(n, op.name)));
+      if (hits.length) return { book, sheet, row: hits[0], twice: hits.length > 1, mark };
+    }
+    if (wanted) for (const sheet of own) if (letters(sheet.title) === letters(wanted[0])) { const row = sheet.rows.find((r) => letters(r.name) === letters(wanted[1])); if (row) return { book, sheet, row, mark: '' }; }
+  }
+  return { problem };
+}
+
+/** The name of a weapon line of ours: the weapon, and what follows its name in the profile ("Plasma gun - standard" is "standard" of the plasma gun) */
+function partsOfName(weapon, profile) {
+  const cut = (t) => { const m = /^(.*?)\s+-\s+(.+)$/.exec(even(t)) ?? /^(.*?)\s*\(([^()]+)\)$/.exec(even(t)); return m ? [m[1], m[2]] : [even(t), '']; };
+  const [base, label] = cut(profile.name ?? weapon.name);
+  return { weapon: even(weapon.name), base, label, whole: even(profile.name ?? weapon.name) };
+}
+/** Does this line of a book bear that name? A sub-line ("- Standard") bears it together with the name above it */
+function bears(row, n, same) {
+  const printed = even(row.name), over = even(row.parent ?? '');
+  // Our "Plasma gun - standard" inside a combi-plasma, where the book prints the plasma gun in one line
+  if (row.sub && n.label === 'standard' && same(over, n.weapon) && same(printed, n.base)) return true;
+  if (row.sub) return n.label ? (same(over, n.base) || same(over, n.weapon)) && same(printed, n.label) : same(over, n.weapon) && same(printed, n.base);
+  if (same(printed, n.whole)) return true;
+  return Boolean(n.label) && same(printed.replace(/[()]/g, ' ').replace(/\s+/g, ' '), `${n.base} ${n.label}`);
+}
+
+/** The values of a team, as lines for check.mjs. \`library.book(name)\` gives a book with its datasheets */
+export function compareTeam18(team, library) {
+  const lines = [], usedRows = new Set(), usedWeapons = new Set(), groups = new Set();
+  const at = `teams/${team.id}`;
+  for (const op of team.operatives) {
+    const here = `${at}/operatives/${op.id}`;
+    const say = (line) => lines.push({ edition: 'kt18', team: team.id, operative: op.name, values: 1, sure: null, ...line, marks: [...new Set(line.marks ?? [])].filter(Boolean) });
+    const found = findModel(op, team, library);
+    if (!found.row) { say({ what: 'whole model', at: here, verdict: 'not compared', reason: found.problem ?? (CARD_ONLY.includes(op.name) ? 'only a picture of the card, no book prints this model' : 'no datasheet found in the books of this faction'), values: valuesOf18(op) }); continue; }
+    const { book, sheet, row } = found;
+    usedRows.add(row);
+    const head = headOf(sheet);
+    const put = (what, path, site, printed, { form, sure = null, marks = [], verdict, reason, box = boxOf(sheet, row), ...rest } = {}) => {
+      const change = row.changed?.[what];
+      const line = { what, at: `${here}/${path}`, site, book: printed, file: book.pdf, page: sheet.page, head, box, sure, marks, ...(change ? { parts: [{ file: book.pdf, page: sheet.page, box: head }, change.part], marks: [...marks, 'update August 2019'], file: change.part.file, page: change.part.page } : {}), ...rest };
+      if (verdict) say({ ...line, verdict, reason });
+      else if (found.twice) say({ ...line, verdict: 'not compared', reason: 'two rows of this table have the same name: it was cut' });
+      else if (!printed || (form && !form.test(printed))) say({ ...line, verdict: 'not compared', reason: printed ? `not read: "${printed}"` : 'not read' });
+      else if (sure !== null && sure < SURE) say({ ...line, verdict: 'not compared', reason: `read with a sureness of ${sure.toFixed(2)} only: "${printed}"` });
+      else say({ ...line, verdict: (what === 'M' ? inches(site) === inches(printed) : value(site) === value(printed)) ? 'agrees' : 'differs' });
+    };
+    put('name', 'name', op.name, [row.name, sheet.title].filter((n, i) => !i || (n && even(n) !== even(row.name))).join(', on the sheet '), { verdict: found.mark ? 'differs' : 'agrees', marks: [found.mark] });
+    for (const key of STATS18) {
+      if (key === 'Max' && !sheet.columns.includes('Max')) put('Max', 'max', shownStat(op, key), '', { verdict: 'not compared', reason: 'the page prints no Max' });
+      else put(key, key === 'Max' ? 'max' : `stats/${key}`, shownStat(op, key), row[key], { form: FORMS18[key], sure: row.changed?.[key] ? null : row.sure[key] });
+    }
+    // The save
+    const others = (BOOKS18[team.id] ?? []).flatMap((name) => library.book(name).sheets).filter((s) => s !== sheet && serves(s, team));
+    const { more, open } = referred(sheet.abilities, others);
+    const said = saveOf(sheet.abilities + more, row.name, sheet.rows.filter((r) => r !== row).map((r) => r.name));
+    const inv = op.stats.inv === undefined ? '-' : `${op.stats.inv}+`;
+    const sheetBox = [sheet.left - 0.5 * sheet.k, row.y, sheet.right + 30 * sheet.k, row.y + 26 * sheet.k].map(Math.round);
+    if (!sheet.abilities) put('invulnerable save', 'stats/inv', inv, '', { verdict: 'not compared', reason: 'the abilities were not read', box: sheetBox });
+    else if (!said.save && !said.condition && open.length) put('invulnerable save', 'stats/inv', inv, '', { verdict: 'not compared', reason: `the page refers to another for ${open.join(', ')}, which was not found`, box: sheetBox });
+    else if (said.condition && inv !== `${said.save}+`) put('invulnerable save', 'stats/inv', inv, `${said.condition}+ with a condition`, { verdict: 'not compared', reason: `condition: the page gives ${said.condition}+ under a condition${said.save ? `, and ${said.save}+ always` : ''}`, box: sheetBox });
+    else put('invulnerable save', 'stats/inv', inv, said.save ? `${said.save}+` : '-', { box: sheetBox });
+    // Keywords: the whole line is one value; named is what stands on one side only. The faction keyword stands on a line of its own
+    const printed = (sheet.keywords.find((k) => k.who && letters(k.who).includes(letters(row.name))) ?? sheet.keywords.find((k) => !k.who) ?? { list: [] }).list;
+    const [x, y] = [(op.keywords ?? []).filter((k) => !printed.some((p) => letters(p) === letters(k))), printed.filter((p) => !(op.keywords ?? []).some((k) => letters(p) === letters(k)))];
+    if (!printed.length) put('keywords', 'keywords', (op.keywords ?? []).join(', '), '', { verdict: 'not compared', reason: 'the keywords were not read', box: sheetBox });
+    else put('keywords', 'keywords', x.length || y.length ? x.join(', ') || '-' : op.keywords.join(', '), x.length || y.length ? y.join(', ') || '-' : printed.join(', '), { verdict: x.length || y.length ? 'differs' : 'agrees', box: sheetBox });
+    // The weapons: a table of the model's own first, then the lists that hold for his datasheet
+    const tables = [...sheet.own, ...sheet.lists];
+    for (const t of tables) groups.add(t);
+    // Elites and the Annual print only what is new and leave the rest to the older books: for each line the newest book that prints it counts
+    const further = (BOOKS18[team.id] ?? []).slice((BOOKS18[team.id] ?? []).indexOf(book.name)).flatMap((name) => library.book(name).sheets.filter((s) => serves(s, team)).flatMap((s) => s.lists)).filter((t, i, all) => !tables.includes(t) && all.indexOf(t) === i);
+    const taken = new Set();
+    for (const weapon of op.weapons ?? []) for (const [i, p] of weapon.profiles.entries()) {
+      const n = partsOfName(weapon, p);
+      const path = `${here}/weapons/${weapon.id}/profiles/${i}`;
+      // A line of ours without values: the book prints the name of the weapon over its sub-lines
+      if (p.type === '-' && !p.range) { const t = [...tables, ...further].find((q) => q.headed.some((h) => TIERS[1][1](h, weapon.name))); say({ what: `${p.name}: the line over its profiles`, at: path, site: p.name, book: t ? t.headed.find((h) => TIERS[1][1](h, weapon.name)) : '', verdict: t ? 'agrees' : 'not compared', reason: t ? undefined : 'no such weapon line in the book', values: PER_LINE, file: book.pdf, page: t?.page ?? sheet.page }); continue; }
+      let hit;
+      for (const some of [tables, further]) { for (const [mark, same] of some === further ? TIERS.slice(0, 2) : TIERS) { for (const t of some) { const r = t.rows.filter((q) => bears(q, n, same)); if (r.length) { hit = { t, r: r.find((q) => !taken.has(q)) ?? r[0], mark, twice: r.length > 1 }; break; } } if (hit) break; } if (hit) break; }
+      if (!hit) { say({ what: n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`, at: path, site: '', book: '', verdict: 'not compared', reason: 'no such weapon line in the book that counts', values: PER_LINE, file: book.pdf, page: sheet.page }); continue; }
+      taken.add(hit.r); usedWeapons.add(hit.r);
+      const title = n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`;
+      const name = hit.r.sub ? `${hit.r.parent} - ${hit.r.name}` : hit.r.name;
+      const from = hit.t.pdf ?? book.pdf;
+      const box = { file: from, page: hit.t.page, box: rowBox(hit.t, hit.r), parts: [{ file: book.pdf, page: sheet.page, box: head }, { file: from, page: hit.t.page, box: tableHead(hit.t) }, { file: from, page: hit.t.page, box: rowBox(hit.t, hit.r) }] };
+      const line = (key, site, book18, form) => {
+        const change = hit.r.changed?.[key];
+        const more = { ...box, marks: tables.includes(hit.t) ? [] : ['line of an older book'], ...(change ? { parts: [box.parts[0], box.parts[2], change.part], marks: ['update August 2019'], file: change.part.file, page: change.part.page } : {}) };
+        const sure = change ? null : hit.r.sure[key];
+        const base = { what: `${title}: ${key}`, at: `${path}/${key}`, site, book: book18, sure, ...more };
+        if (hit.twice && hit.r.sub === undefined) say({ ...base, verdict: 'not compared', reason: 'two lines of this table have the same name' });
+        else if (!book18 || !form.test(book18)) say({ ...base, verdict: 'not compared', reason: book18 ? `not read: "${book18}"` : 'not read' });
+        else if (sure !== null && sure !== undefined && sure < SURE) say({ ...base, verdict: 'not compared', reason: `read with a sureness of ${sure.toFixed(2)} only: "${book18}"` });
+        else say({ ...base, verdict: (key === 'range' ? inches(site) === inches(book18) : value(site) === value(book18)) ? 'agrees' : 'differs' });
+      };
+      say({ what: `${title}: name`, at: `${path}/name`, site: p.name, book: name, ...box, verdict: hit.mark ? 'differs' : 'agrees', marks: [hit.mark] });
+      line('range', p.range === null || p.range === undefined ? 'Melee' : `${p.range}"`, hit.r.range, RANGE);
+      line('type', p.type, hit.r.type, TYPE);
+      line('S', String(p.S ?? ''), hit.r.S, OF_WEAPON.S);
+      line('AP', String(p.AP ?? ''), hit.r.AP, OF_WEAPON.AP);
+      line('D', String(p.D ?? ''), hit.r.D, OF_WEAPON.D);
+    }
+  }
+  // What only the books have: a model in the book that counts for it, and a weapon line in the lists that were used
+  const has = (row, sheet) => team.operatives.some((op) => namesOf(sheet, row).some((n) => TIERS[2][1](n, op.name)) || (LABELLED[op.name] && letters(LABELLED[op.name][1]) === letters(row.name)));
+  const only = (what, name, line) => lines.push({ edition: 'kt18', team: team.id, operative: '', what, at: `${at}#page-only:${name}`, site: '', book: name, verdict: 'differs', marks: ['only on the page'], values: 0, sure: null, ...line });
+  const told = new Set();
+  for (const name of BOOKS18[team.id] ?? []) for (const sheet of library.book(name).sheets.filter((s) => letters(s.faction).includes(letters(team.name)))) for (const row of sheet.rows) {
+    const full = [sheet.title, row.name].filter((n, i, a) => n && a.indexOf(n) === i).join(' / ');
+    if (!row.name || usedRows.has(row) || told.has(letters(full)) || has(row, sheet)) continue;
+    told.add(letters(full));
+    only('model only on the page', full, { file: library.book(name).pdf, page: sheet.page, head: headOf(sheet), box: boxOf(sheet, row) });
+  }
+  for (const t of groups) for (const row of t.rows) {
+    const full = row.sub ? `${row.parent} - ${row.name}` : row.name;
+    if (!row.name || usedWeapons.has(row) || told.has(letters(full)) || [...groups].some((g) => g.rows.some((r) => usedWeapons.has(r) && letters(r.name) === letters(row.name) && letters(r.parent ?? '') === letters(row.parent ?? '')))) continue;
+    told.add(letters(full));
+    only('weapon line only on the page', full, { book: [full, ...WEAPON18.map((k) => row[k])].join(' | '), file: t.pdf, page: t.page, head: tableHead(t), box: rowBox(t, row) });
+  }
+  return lines;
+}
+
+/** Writes the updates over what the books print. \`pagesOf(file)\` gives the pages of an update, for the place of the words */
+export function update18(books, updatePages) {
+  const missed = [];
+  for (const u of UPDATES18) {
+    const book = books(u.book);
+    if (!book || book.problem) continue;
+    const piece = updatePages(u.file)?.find((p) => p.page === u.page)?.pieces.find((p) => even(p[4]).includes(even(u.at)));
+    const part = { file: `${u.file}.pdf`, page: u.page, box: piece ? [piece[0] - 20, piece[1] - 20, piece[0] + 1150, piece[1] + (u.high ?? 200)].map(Math.round) : [0, 0, 2480, 900] };
+    const note = (row) => { for (const [k, v] of Object.entries(u.to)) { row[k] = v; (row.changed ??= {})[k] = { part }; } };
+    let done = 0;
+    if (u.add) { const s = book.sheets.find((x) => letters(x.title) === letters(u.list)); const t = s?.lists[0]; if (t) { const row = { name: u.weapon, y: t.y, sure: {}, ...u.add, changed: Object.fromEntries(Object.keys(u.add).map((k) => [k, { part }])) }; t.rows.push(row); done++; } }
+    else if (u.weapon) for (const t of u.sheet ? book.sheets.filter((s) => letters(s.title) === letters(u.sheet)).flatMap((s) => s.own) : book.tables) for (const row of t.rows.filter((r) => letters(r.name) === letters(u.weapon))) { note(row); done++; }
+    else for (const s of book.sheets.filter((x) => letters(x.title) === letters(u.sheet))) for (const row of s.rows) if (!u.row || letters(row.name) === letters(u.row)) { note(row); done++; }
+    if (!done || !piece) missed.push(`${u.file}, ${u.weapon ?? u.row ?? u.sheet}: ${done ? 'its words were not found on the page' : 'nothing in the book to change'}`);
+  }
+  return missed;
+}
