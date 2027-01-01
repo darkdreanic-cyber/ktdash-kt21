@@ -643,8 +643,11 @@ button.form-select {
 		flex-wrap: nowrap;
 	}
 	#root > .navbar > .navbar-brand {
+		display: flex;
 		flex: 0 1 auto;
+		align-items: center;
 		min-width: 0;
+		min-height: 2.05em; /* as high as the line of larger letters was */
 		white-space: normal;
 	}
 	#root > .navbar > .navbar-brand > h1 {
@@ -671,6 +674,9 @@ button.form-select {
 @media screen and (max-width: 340px) {
 	.navbar > .navbar-brand {
 		margin-right: 0;
+	}
+	#root > .navbar {
+		padding-inline: 8px !important; /* With the largest letters the picture is cut off without it */
 	}
 }
 

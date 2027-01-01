@@ -822,7 +822,7 @@ span[ng-click^="updateOpW"] {
 }
 .kt-screen:focus-visible {
 	outline: 2px solid var(--white);
-	outline-offset: 2px;
+	outline-offset: 0; /* further out its top is cut off by the edge of a phone */
 }
 @media (forced-colors: active) {
 	.kt-screen.kt-screen-on {
@@ -859,6 +859,7 @@ span[ng-click^="updateOpW"] {
 		display: inline-block !important;
 		width: 1.5em;
 		height: 1.5em;
+		margin: 0; /* or the bar is 8px higher */
 		overflow: hidden;
 		white-space: normal;
 		vertical-align: middle;
