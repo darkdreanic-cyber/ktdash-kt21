@@ -15,6 +15,7 @@ import { pageHref } from '../../store/links.ts';
 import { announceMatch, useMatch } from '../../store/matchStore.ts';
 import { addOnShown, chooseTextSize, setPlayerName, setSetting, showAddOn, usePlayerName, useSettings, useTextSize } from '../../store/settings.ts';
 import { saveBackup } from '../components/Keep.tsx';
+import { ScreenOnSetting } from '../components/ScreenOn.tsx';
 import { Badge, Button, Checkbox, Halves, Icon, Select, TitleBar, ask, pickFiles } from '../components/ui.tsx';
 import { useTitle } from '../hooks.ts';
 import { lookForWorker, paintingAddress, portraitAddress, removePictures, saveRow, showRow, usePictures } from '../offline.ts';
@@ -122,6 +123,7 @@ function EditionSettings({ edition }: { edition: Edition }) {
         {g.note && <p className="mx-2 mb-2 greytext">{g.note}</p>}
         <div className="row m-2">
           {g.id === 'display' && <TableSize />}
+          {g.id === 'display' && <ScreenOnSetting />}
           {own.map((d) => <Setting key={d.key} edition={edition} def={d} settings={settings} />)}
           {g.id === 'game' && <Expansions edition={edition} />}
         </div>

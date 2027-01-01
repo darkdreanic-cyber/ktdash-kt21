@@ -172,6 +172,7 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | localStorage | `kt-app.paint.tiles` | `0` when a paint's swatch is drawn flat; `1` or nothing: as raised tiles. For every edition. Not in the backup file | `src/store/settings.ts` |
 | localStorage | `kt-app.paint.last` | The painting guide read last and its part, for the row "Carry on" in Painting: `{ kind, id, part, name }`. `kind` is `recipe` (one that comes with the app) or `scheme` (one of your own), `part` its place in that guide from 0, `name` the name of the part. For every edition. Not in the backup file | `src/store/reading.ts` |
 | localStorage | `kt-app.text-size` | The size of the letters: `phone` (as the device has it), `normal`, `large` or `extra`. Nothing stored counts as `START` in `src/core/textSize.ts`. For every edition. Not in the backup file | `src/store/settings.ts` |
+| localStorage | `ktdash.screen-on` | `1` while the screen is to stay on, else nothing. For every page and edition. Not in the backup file | `../js/screen-on.js` |
 | localStorage | `kt-app.edition` | The edition last opened, KT18 or KT24 | `src/store/appStore.ts` |
 | localStorage | `ktdash.backup.kt-app`, `ktdash.backup.kt21` | Date of the last backup, for the reminder | `src/ui/components/Keep.tsx`, `../js/local-api.js` |
 | localStorage | `ktdash.home-screen-hint` | The Home Screen hint was closed | `src/ui/components/Keep.tsx`, `../js/offline-boot.js` |

@@ -32,6 +32,8 @@ function ktdash(site: boolean): Plugin {
         ...(site ? [`<link rel="manifest" href="${root}manifest.webmanifest" />`] : []),
         // Which Kill Team 2021 pages have moved into the app: the old pages load the same file
         ...(site ? ['<script src="../js/kt21-pages.js"></script>'] : []),
+        // Keeps the screen on: the old pages load the same file
+        ...(site ? ['<script src="../js/screen-on.js"></script>'] : []),
         ...STYLES.map((f) => `<link rel="stylesheet" href="${root}${f}" />`),
       ];
       // What a visitor reads where the app cannot start, with links to KTDash's own pages: only the published build has those
