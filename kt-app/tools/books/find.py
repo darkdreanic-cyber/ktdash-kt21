@@ -14,8 +14,10 @@ import json
 import re
 import sys
 import traceback
+from pathlib import Path
 
-from common import EDITIONS, OUT, columns, level, lined, load_books, rows
+sys.path.insert(0, str(Path(__file__).parent))  # also where Python is started with -I, which leaves the script's own folder out
+from common import EDITIONS, OUT, columns, level, lined, load_books, rows  # noqa: E402
 
 
 class Unsearchable(Exception):
