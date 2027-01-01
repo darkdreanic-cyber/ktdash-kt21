@@ -112,9 +112,9 @@ test('kt21 three lines: "Start a new game?" names the numbers it sets, from the 
   assert.ok(read('settings.html').includes('2 is the bonus for a roster painted to Battle Ready standard'), 'Settings does say why (WP-114 part a)');
 });
 
-test('kt21 three lines: the New Roster box says which kill team to pick, the same in all nine pages', () => {
+test('kt21 three lines: the New Roster box says which kill team to pick, the same in all eight pages', () => {
   const pages = readdirSync(new URL('../../', import.meta.url)).filter((f) => f.endsWith('.html') && read(f).includes('id="newrostermodal"'));
-  assert.deepEqual(pages, ['about.html', 'dashboard.html', 'gallery.html', 'index.html', 'killteam.html', 'name.html', 'roster.html', 'rosters.html', 'settings.html']);
+  assert.deepEqual(pages, ['about.html', 'dashboard.html', 'gallery.html', 'index.html', 'name.html', 'roster.html', 'rosters.html', 'settings.html']);
   const boxes = pages.map((f) => read(f).split('id="newrostermodal"')[1].split('ng-click="createRoster();"')[0]);
   assert.equal(new Set(boxes).size, 1);
   // Without the tick the roster starts empty: the second sentence is hidden and keeps its room, so the tick does not move under the finger

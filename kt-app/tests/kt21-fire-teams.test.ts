@@ -100,18 +100,12 @@ test('kt21 composition: the kill team\'s text, then each fire team the old box n
 });
 
 test('kt21 shapes: one line with the four, read out in words, which leads to the rule on the Rules page', () => {
-  const line = (isNew: boolean) => {
-    Object.assign(globalThis, { window: { KT21Pages: { isNew: () => isNew } } });
-    try { return parse(draw(ShapeLegend, {})); } finally { delete (globalThis as { window?: unknown }).window; }
-  };
-  const [link] = all(line(true), isTag('a'));
+  const [link] = all(parse(draw(ShapeLegend, {})), isTag('a'));
   assert.match(words(link), /^Distances /);
   assert.deepEqual(all(link, (e) => e.tag === 'span' && !has(e, 'rsym')).map(words), ['[TRI] 1"', '[CIRCLE] 2"', '[SQUARE] 3"', '[PENT] 6"']);
   assert.equal(link.attrs['aria-label'], 'Distances: triangle 1", circle 2", square 3", pentagon 6"');
   assert.equal(link.attrs.href, '#kt21/rules/distances');
   assert.ok(findRule(KT21_RULES, 'distances'), 'the rule is there');
-  // Whoever chose the old pages gets the old Rules page
-  assert.equal(all(line(false), isTag('a'))[0].attrs.href, '../rules.html#distances');
   // Only on a page of Kill Team 2021, under the tabs. The screen itself cannot be drawn here: it waits for its data
   const screen = read('../src/ui/screens/Factions.tsx');
   assert.equal(screen.split('\n').filter((l) => l.trim() === '<Operatives').length, 1, 'the screen hands its cards to Operatives');
