@@ -10,7 +10,6 @@ import { pageHref } from '../../store/links.ts';
 import { routeHref } from '../../store/route.ts';
 import { addOnShown, showAddOn } from '../../store/settings.ts';
 import { Calculator } from '../components/Calculator.tsx';
-import { OldPageLink } from '../components/OldPageLink.tsx';
 import { BookContext, Explanation, Marked, Section, newTab, spotId, type Explained } from '../components/RuleBook.tsx';
 import { Button, Checkbox, Icon, TitleBar } from '../components/ui.tsx';
 import { still } from '../fade.ts';
@@ -140,7 +139,6 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
   return (
     <BookContext value={{ edition, book, addOns, explain }}>
       <TitleBar icon="book">Rules</TitleBar>
-      <OldPageLink />
       <div className="container rules-page">
         <div className="rules-toolbar noprint">
           <input id="rulesSearch" className="form-control form-control-sm" type="search" placeholder="Search the rules (e.g. cover, charge)" aria-label="Search the rules" value={q} onChange={(e) => search(e.target.value)} />

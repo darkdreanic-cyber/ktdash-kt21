@@ -1,6 +1,6 @@
 // Copies the rules of KTDash's Kill Team 2021 Rules page (../js/rules.js) into the app: node scripts/import/kt21-rules.ts
 // It writes src/rulesets/kt21/rules/*.ts, except line-of-sight-check.ts, which is written by hand. Correct a rule in js/rules.js and run
-// this again; tests/kt21-rules.test.ts compares the two. Both go when the old page is retired.
+// this again; tests/kt21-rules.test.ts compares the two. The old page itself is gone; js/rules.js stays as the source until the rules are kept here.
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

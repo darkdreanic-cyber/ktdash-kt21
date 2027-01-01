@@ -185,8 +185,7 @@ const kasrkin = (from: DataPack) => {
 };
 
 test('weapon rules box: Kill Team 2021 has title, text and a link to the rule; Kill Team 2024 title and text', () => {
-  const kt21 = { isNew: () => true };
-  Object.assign(globalThis, { window: { KT21Pages: kt21 } });
+  Object.assign(globalThis, { window: {} });
   try {
     const [op] = kasrkin(pack);
     assert.deepEqual(box('kt21', pack, op, ['Rng [PENT]', 'AP1', 'Psychic Power']), [
@@ -194,10 +193,6 @@ test('weapon rules box: Kill Team 2021 has title, text and a link to the rule; K
       { title: 'AP1', text: said('AP1'), link: ['Show in the rules', '#kt21/rules/rule-apx'] },
       { title: 'Psychic Power', text: 'See your rulebook.' },
     ]);
-    // Whoever chose the old pages gets the old Rules page
-    kt21.isNew = () => false;
-    assert.deepEqual(box('kt21', pack, op, ['AP1'])[0].link, ['Show in the rules', '../rules.html#rule-apx']);
-    kt21.isNew = () => true;
     // A rule this file has the text of, but the Rules page does not
     assert.deepEqual(box('kt21', pack, op, ['*Grav']), [{ title: '*Grav', text: ONE_TEAM.Grav }]);
 

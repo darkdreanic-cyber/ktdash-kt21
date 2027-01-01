@@ -1,5 +1,5 @@
-// Where the rules of each Kill Team 2021 kill team were printed: data/kt21-sources.js, and the one line the old kill team
-// page draws from it (KTPrinted in js/app.js, killteam.html). A line is in that file only when the page that proves it was
+// Where the rules of each Kill Team 2021 kill team were printed: data/kt21-sources.js, and the one line the kill team
+// page of the app draws from it (kt21-page-words.test.ts). A line is in that file only when the page that proves it was
 // seen as a picture (DECISIONS M46). These tests hold the form: they cannot tell a right line from a wrong one of the same form.
 // "Kill Team: Moroch" on Kasrkin and "White Dwarf 999" on Hunter Clade pass every test here: only the eye on the page stops them.
 import { test } from 'node:test';
@@ -39,7 +39,6 @@ const NONE: string[] = [
 ];
 
 interface Team { factionid: string; killteamid: string }
-interface Printed { of(killteam?: unknown): string }
 
 /** Scripts of the old pages, run as a page runs them (as in kt21-offered.test.ts): their `window`, and the page's scope as `scope`. */
 function run(...files: string[]): Record<string, unknown> {
@@ -68,7 +67,6 @@ const DATA = run('data/kt21.js').KT21DATA as { killteams: Team[]; setaside?: Rec
 const TEAMS = Array.from(DATA.killteams, (k) => `${k.factionid}/${k.killteamid}`);
 const LINES: Record<string, unknown> = { ...(run(FILE).KT21SOURCES as object) };
 const HTML = readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort();
-const LINE = '<p class="small greytext m-0 ng-cloak" ng-if="printedIn(killteam)">Rules printed in <span ng-bind="printedIn(killteam)"></span></p>';
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 test('the file: one comment, one list, one kill team to a row, in the order of the keys, none twice', () => {
@@ -104,66 +102,19 @@ test('the kill teams without a line are the ones written down here, and no other
   assert.deepEqual(TEAMS.filter((t) => !(t in LINES)).sort(), NONE, 'A kill team gets a line only when its page was seen as a picture, and NONE in this test names the teams without one: change both on purpose');
 });
 
-test('the old page: KTPrinted gives the line of a kill team that has one, and nothing for any other', () => {
-  const page = run('data/kt21.js', FILE, 'js/local-api.js', 'js/app.js');
-  const printed = page.KTPrinted as Printed;
-  for (const k of DATA.killteams) {
-    const key = `${k.factionid}/${k.killteamid}`;
-    assert.equal(printed.of(k), key in LINES ? LINES[key] : '', key);
-  }
-  assert.equal((page.scope as { printedIn: unknown }).printedIn, printed.of, 'the page asks KTPrinted');
-  // Before the kill team is there, what is no kill team, and one taken off the site
-  for (const odd of [undefined, null, {}, { factionid: 'IMP' }, { killteamid: 'HC' }, 'IMP/HC', { factionid: 'HBR', killteamid: 'AEF' }]) assert.equal(printed.of(odd), '');
-  // A page that does not load the file (every page but killteam.html)
-  const without = run('data/kt21.js', 'js/local-api.js', 'js/app.js').KTPrinted as Printed;
-  for (const k of DATA.killteams) assert.equal(without.of(k), '');
-  // A line of this test's own: the function is tried even while the file holds no row
-  page.KT21SOURCES = { 'IMP/HC': 'a line of this test' };
-  assert.equal(printed.of({ factionid: 'IMP', killteamid: 'HC' }), 'a line of this test');
-  assert.equal(printed.of({ factionid: 'TAU', killteamid: 'HC' }), '', 'two kill teams share the id HC');
-  // A file that holds something else: nothing is drawn, nothing breaks
-  for (const junk of [null, 'White Dwarf 468', 7, [], { 'IMP/HC': 468 }, { 'IMP/HC': { first: 'White Dwarf 468' } }, { 'IMP/HC': null }, { __proto__: { 'IMP/HC': 'inherited' } }]) {
-    page.KT21SOURCES = junk;
-    assert.equal(printed.of({ factionid: 'IMP', killteamid: 'HC' }), '', JSON.stringify(junk));
-  }
-});
-
-test('the old page: killteam.html draws the line once, straight under the description, and no element without one', () => {
-  const page = read('killteam.html');
-  assert.equal(count(page, LINE), 1, 'the line, as written in this test, stands once in killteam.html');
-  assert.equal(count(page, 'printedIn('), 2, 'nothing else on the page asks for it');
-  const [description, at, tabs] = ['ng-bind-html="killteam.description"', LINE, 'id="mytabs"'].map((mark) => page.indexOf(mark));
-  assert.ok(description > 0 && description < at && at < tabs, 'after the description, before the tabs and the datacards');
-  assert.match(page.slice(description, at), /^ng-bind-html="killteam\.description"><\/p>\s*$/, 'straight after the description, in its column');
-  // The words come from the data file: neither page nor script holds the name of a book or a magazine
-  for (const f of ['killteam.html', 'js/app.js']) assert.doesNotMatch(read(f), /White Dwarf|Kill Team: [A-Z]|Kill Team Annual/, f);
-});
-
-test('killteam.html alone loads the file, after the game data and before the page script, and it is kept for offline', () => {
-  const tag = `<script src="${FILE}"></script>`;
-  const page = read('killteam.html');
-  assert.deepEqual(HTML.filter((f) => read(f).includes(FILE)), ['killteam.html']);
-  assert.deepEqual(HTML.filter((f) => read(f).includes('printedIn')), ['killteam.html'], 'the print pages, the roster pages and the lists do not show it');
-  assert.equal(count(page, tag), 1);
-  assert.ok(page.indexOf('<script src="data/kt21.js"></script>') < page.indexOf(tag) && page.indexOf(tag) < page.indexOf('<script src="js/app.js"></script>'));
+test('the app alone reads the file, no root page does, and it is kept for offline', () => {
+  assert.deepEqual(HTML.filter((f) => /kt21-sources|printedIn/.test(read(f))), []);
+  assert.ok(read('kt-app/src/data/kt21Sources.ts').includes('fetch(`${DATA_URL}kt21-sources.js`)'));
   // The one line a package adds to sw.js by hand (CLAUDE.md, "Publishing"); the build stops without it (tests/sw.test.ts)
   const core = JSON.parse(/var CORE = (\[[\s\S]*?\]);/.exec(read('sw.js'))![1]) as string[];
   assert.equal(core.filter((f) => f === FILE).length, 1, `${FILE} stands once in the CORE list of sw.js`);
   assert.ok(read('.github/workflows/check.yml').includes(` ../${FILE} `), 'the GitHub check parses the file with the other data files');
 });
 
-test('nothing that saves can see the line: of the scripts only js/app.js names it, in one place', () => {
+test('nothing that saves can see the line: of the scripts only js/app.js names it, in one place (KTPrinted, which no page asks any more)', () => {
   const scripts = readdirSync(new URL('js/', ROOT)).filter((f) => f.endsWith('.js'));
   assert.deepEqual(scripts.filter((f) => /KT21SOURCES|KTPrinted|kt21-sources/.test(read(`js/${f}`))), ['app.js']);
   assert.equal(count(read('js/app.js'), 'window.KT21SOURCES'), 1, 'read in one place');
   assert.equal(count(read('js/app.js'), 'KTPrinted.of'), 1, 'used in one place: $scope.printedIn');
   assert.doesNotMatch(read('data/kt21.js'), /KT21SOURCES|White Dwarf/, 'the game data holds no source');
-});
-
-test('the move: the app shows the line before its own kill team page can be tried or is turned on', () => {
-  const flags = ['shipped', 'canTry'].map((name) => new RegExp(`\\bvar ${name} = \\{([^}]*)\\}`).exec(read('js/kt21-pages.js'))?.[1] ?? '');
-  assert.ok(flags.every((f) => /\bfactions: (true|false)\b/.test(f)), 'shipped and canTry found in js/kt21-pages.js, each with its factions entry');
-  const src = readdirSync(new URL('kt-app/src/', ROOT), { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f));
-  const reads = src.some((f) => read(`kt-app/src/${f.replaceAll('\\', '/')}`).includes('kt21-sources.js'));
-  assert.ok(reads || !flags.some((f) => /\bfactions: true\b/.test(f)), `The old kill team page says where a team's rules were printed ("Rules printed in White Dwarf 468", from ${FILE}, under the description). The app's kill team page does not read that file yet and is about to be shown: make TeamScreen (kt-app/src/ui/screens/Factions.tsx) draw the same line from the same file for Kill Team 2021, and nothing for a team without one, in the commit that sets factions to true`);
 });

@@ -1,4 +1,4 @@
-// The app's Kill Team 2021 rules say word for word what the old Rules page (../js/rules.js, ../rules.html) says. It stays until that
+// The app's Kill Team 2021 rules say word for word what the old Rules page (../js/rules.js) said. It stays until that
 // page is retired. The old text is read by the import script, but taken apart here, not by the script's own mapping.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -148,19 +148,6 @@ test('kt21 rules: every way through the line of sight check asks and says the sa
   assert.deepEqual(now.map(answers), old.map(answers), 'line-of-sight check: other ways through it');
   old.forEach((way, i) => assert.deepEqual(now[i], way, `line-of-sight check: ${answers(way)}`));
   assert.equal(NEW.find((s) => s.id === 'line-of-sight')?.check?.tally, undefined);
-});
-
-test('kt21 rules: the source is the paragraph at the foot of the old page', () => {
-  const html = readFileSync(new URL('../../rules.html', import.meta.url), 'utf8');
-  const paragraphs = [...html.matchAll(/<p class="[^"]*\brules-source\b[^"]*">([\s\S]*?)<\/p>/g)];
-  assert.equal(paragraphs.length, 1);
-  const text = paragraphs[0][1].replace(/\s+/g, ' ').trim();
-  const words = text.replace(/<\/?em>/g, '');
-  assert.doesNotMatch(words, /[<&]/, 'rules-source: HTML this test does not read');
-  const now = newLine(KT21_RULES.source);
-  assert.equal(now.words, words, 'rules-source');
-  assert.deepEqual(now.bold, [...text.matchAll(/<em>(.*?)<\/em>/g)].map((m) => m[1]), 'rules-source');
-  assert.equal(now.bold.length, 3);
 });
 
 test('kt21 rules: no way through the line of sight check says "Valid target" without asking about your own operatives', () => {

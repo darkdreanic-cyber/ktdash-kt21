@@ -1,5 +1,4 @@
-// Which browsers can run the app, said once: NEEDS and canRunApp in js/kt21-pages.js. The old pages ask it before they
-// hand a visitor over (tests/kt21-pages.test.ts), and the app's own page asks it before it shows an empty screen
+// Which browsers can run the app, said once: NEEDS and canRunApp in js/kt21-pages.js. The app's own page asks it before it shows an empty screen
 // (cannot-start.html). Here: that page's script, that there is one list, and that the app needs nothing the list does not cover.
 // Which Safari has what is general knowledge and esbuild's table: nobody here can run an old Safari.
 import { test } from 'node:test';
@@ -7,8 +6,6 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { transformWithEsbuild, type Plugin } from 'vite';
-import { oldPage } from '../src/rulesets/kt21/oldPages.ts';
-import { routeHref, type Route } from '../src/store/route.ts';
 import viteConfig from '../vite.config.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -62,20 +59,21 @@ const answers = (attrs: Record<string, string>, selector: string) => [...selecto
 /**
  * Opens the app's page at `hash`. `can`: what canRunApp answers; 'no script': js/kt21-pages.js did not load; 'old script': a copy
  * from before it had canRunApp. `foreign`: a browser extension has put a module script of its own in front of the app's.
- * `without`: an element that is missing from the page.
+ * `without`: an element that is missing from the page. `steps`: the pages this tab has been on, this one included.
  */
-function openApp(hash: string, can: boolean | 'no script' | 'old script' = true, { entry = true, foreign = false, without = '' } = {}) {
+function openApp(hash: string, can: boolean | 'no script' | 'old script' = true, { entry = true, foreign = false, without = '', steps = 2 } = {}) {
   const root = el();
   const old = el({ 'data-why': 'old' });
   const failed = el({ 'data-why': 'failed' });
-  const rules = el({ 'data-to': 'rules', href: '../rules.html?old=1' }, true);
-  const lines = [old, failed];
-  const box = { hidden: true, querySelectorAll: (s: string) => { assert.equal(s, '[data-why]'); return lines; }, querySelector: (s: string) => { assert.equal(s, '[data-to]'); return rules; } };
+  const back = el({ 'data-why': 'old' });
+  const again = el({ 'data-why': 'failed' });
+  const lines = [old, el({ 'data-why': 'old' }), failed, el({ 'data-why': 'failed' })]; // two paragraphs for each case
+  const box = { hidden: true, querySelectorAll: (s: string) => { assert.equal(s, '[data-why]'); return [...lines, again, back]; }, querySelector: (s: string) => { assert.equal(s, 'button[data-why="old"]'); return back; } };
   const app = el({ type: 'module', src: './assets/index.js' });
   const other = el({ type: 'module', src: 'chrome-extension://abc/m.js' });
   const scripts = [...(foreign ? [other] : []), ...(entry ? [app] : [])];
   const page: Record<string, unknown> = {
-    location: { hash },
+    location: { hash }, history: { length: steps },
     document: {
       getElementById: (id: string) => (id === without ? null : ({ 'cannot-start': box, root })[id] ?? null),
       querySelector: (s: string) => { assert.equal(s, OWN); return scripts.find((e) => answers(e.attrs, s)) ?? null; },
@@ -88,57 +86,35 @@ function openApp(hash: string, can: boolean | 'no script' | 'old script' = true,
   page.window = page;
   vm.createContext(page);
   vm.runInContext(ownScript(), page);
-  const shown = () => (box.hidden ? null : { why: lines.filter((l) => !l.hidden).map((l) => l.attrs['data-why']), rules: rules.hidden ? null : rules.attrs.href, root: root.hidden });
-  return { page, app, other, root, shown, link: rules as FakeEl & { textContent?: string }, started: () => { vm.runInContext("'use strict'; window.KTAppStarted = true;", page); } };
+  const shown = () => (box.hidden ? null : { why: lines.filter((l) => !l.hidden).map((l) => l.attrs['data-why']).filter((w, i, all) => all.indexOf(w) !== i) /* both of a case, or none */, root: root.hidden });
+  const buttons = () => [!back.hidden && 'Back', !again.hidden && 'Load the page again'].filter(Boolean);
+  return { page, app, other, root, shown, buttons, started: () => { vm.runInContext("'use strict'; window.KTAppStarted = true;", page); } };
 }
 
-const KT21 = (id?: string): Route => ({ edition: 'kt21', page: 'rules', id });
-
-function ruleKeys(): string[] {
-  const list = /\n\tvar SECTIONS = (\[[\s\S]*?\n\t\]);/.exec(read('js/rules.js'));
-  assert.ok(list, 'SECTIONS found in js/rules.js');
-  const sections = vm.runInNewContext(`(${list[1]})`) as { id: string; items: { key: string }[] }[];
-  return sections.flatMap((s) => [s.id, ...s.items.map((i) => i.key)]);
-}
-
-test('cannot start: a browser that cannot run the app reads the sentence at once, with a link to the same rule on the old page', () => {
-  const keys = ruleKeys();
-  assert.equal(keys.length, 181);
-  for (const key of [undefined, ...keys]) {
-    const { shown, app } = openApp(`#kt21/rules${key ? `/${key}` : ''}`, false);
-    // The address the app itself would send them to: old=1, so that no copy of the script hands them back
-    assert.deepEqual(shown(), { why: ['old'], rules: `../${oldPage(KT21(key), true)}`, root: true }, key);
+test('cannot start: a browser that cannot run the app reads the sentence at once, whatever the address, and no way out leads back here', () => {
+  for (const hash of ['', '#', '#kt21/rules', '#kt21/rules/cover', '#kt21/rules/%zz', '#kt21/factions', '#kt21/faction/IMP', '#kt21/team/IMP-KAS', '#kt21/dice', '#kt18/rules', '#kt24/dashboard/abc', '#paint']) {
+    const { shown, app, buttons } = openApp(hash, false);
+    assert.deepEqual([shown(), buttons()], [{ why: ['old'], root: true }, ['Back']], hash);
     assert.deepEqual(app.heard, {}, 'nothing waits for the app');
   }
-  // Every other address: the sentence and the link to the Kill Team 2021 home page, which is in the page as written
-  for (const hash of ['', '#', '#kt18/rules', '#kt24/dashboard/abc', '#paint', '#kt21/dice', '#kt21/faction', '#kt21/team', '#kt21/team/IMP', '#kt21/team/IMP-KAS/x', '#kt21/faction/%zz', '#kt24/team/IMP-KAS', '#kt21/rules/', '#kt21/rules/a b', '#kt21/rules/%zz', '#kt21/rules/a/b', '#kt21/rules/<b>', '#kt21/rulesx']) {
-    assert.deepEqual(openApp(hash, false).shown(), { why: ['old'], rules: null, root: true }, hash);
-  }
-  assert.match(FRAGMENT, /<a class="[^"]*" href="\.\.\/index\.html">Kill Team 2021 home<\/a>/);
-  for (const file of ['index.html', 'rules.html']) assert.ok(existsSync(new URL(`../../${file}`, import.meta.url)), file);
-});
-
-test('cannot start: from an address of Factions, a faction or a kill team the link leads to the same old page, and never back', () => {
-  const page: { KT21DATA?: { factions: { factionid: string }[]; killteams: { factionid: string; killteamid: string }[] }; window?: unknown } = {};
-  page.window = page;
-  vm.createContext(page);
-  vm.runInContext(read('data/kt21.js'), page);
-  const { factions, killteams } = page.KT21DATA!;
-  const routes: Route[] = [
-    { edition: 'kt21', page: 'factions' }, ...factions.map((f): Route => ({ edition: 'kt21', page: 'faction', id: f.factionid })),
-    ...killteams.map((k): Route => ({ edition: 'kt21', page: 'team', id: `${k.factionid}-${k.killteamid}` })),
-  ];
-  assert.equal(routes.length, 1 + 9 + 52);
-  for (const route of routes) {
-    const hash = routeHref(route);
-    // A browser too old, and one whose app did not load: since Factions is on for everyone the menu alone would lead back here
-    const old = openApp(hash, false);
-    assert.deepEqual([old.shown(), old.link.textContent], [{ why: ['old'], rules: `../${oldPage(route, true)}`, root: true }, 'Kill Team 2021 Factions'], hash);
-    const failed = openApp(hash, true);
-    failed.app.heard.error();
-    assert.deepEqual([failed.shown(), failed.link.textContent], [{ why: ['failed'], rules: `../${oldPage(route, true)}`, root: true }, 'Kill Team 2021 Factions'], hash);
-  }
-  assert.equal(openApp('#kt21/rules/cover', false).link.textContent, undefined, 'the link to a rule keeps its words');
+  assert.deepEqual(openApp('#kt21/factions', false, { steps: 1 }).buttons(), [], 'from a bookmark: nothing to go back to');
+  for (const steps of [1, 2]) { const failed = openApp('#kt21/factions', true, { steps }); failed.app.heard.error(); assert.deepEqual(failed.buttons(), ['Load the page again']); }
+  // One link, in the page as written, to a page that is no tiny one; and a button for each of the two cases
+  assert.deepEqual([...FRAGMENT.matchAll(/href="([^"]*)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]), [['../index.html', 'Kill Team 2021 home']]);
+  assert.deepEqual([...FRAGMENT.matchAll(/<button type="button" class="btn btn-primary btn-lg m-1" data-why="(\w+)" onclick="([^"]*)">([^<]*)<\/button>/g)].map((m) => [m[1], m[2], m[3]]), [
+    ['failed', 'window.location.reload()', 'Load the page again'], ['old', 'window.history.back()', 'Back'],
+  ]);
+  // The words as the owner settled them (31 December 2026): two short paragraphs for each case, nothing between them
+  assert.deepEqual([...FRAGMENT.matchAll(/<p data-why="(\w+)">([^<]*)<\/p>/g)].map((m) => [m[1], m[2]]), [
+    ['old', 'This page needs a newer browser. On an iPhone or iPad, update the device to iOS or iPadOS 15.4 or later.'],
+    ['old', 'For Kill Team 2021, My Rosters, Play and Maps still work here.'],
+    ['failed', 'This page could not start. Check your connection and load the page again. If that does not help, try again later.'],
+    ['failed', 'For Kill Team 2021, My Rosters, Play and Maps still work.'],
+  ]);
+  const home = read('index.html');
+  assert.ok(!home.includes('kt21-pages.js') && !/location\.(?:replace|href)\s*[=(]/.test(home), 'the home page sends nobody on');
+  // What the two sentences promise is there
+  for (const file of ['rosters.html', 'dashboard.html', 'maps.html']) assert.ok(read(file).length > 10000, file);
 });
 
 test('cannot start: a browser that can run the app never reads it, however slow, unless the script fails to load or stops before its end', () => {
@@ -155,7 +131,7 @@ test('cannot start: a browser that can run the app never reads it, however slow,
 
       const stopped = openApp(hash, can);
       stopped.app.heard.load();
-      assert.deepEqual(stopped.shown(), { why: ['failed'], rules: hash === '#kt21/rules/cover' ? '../rules.html?old=1#cover' : null, root: true }, note);
+      assert.deepEqual(stopped.shown(), { why: ['failed'], root: true }, note);
 
       const missing = openApp(hash, can);
       missing.app.heard.error();
@@ -210,7 +186,7 @@ test('cannot start: the second sentence goes away when the app starts after all,
   stopped.app.heard.load();
   for (const value of [undefined, false, 1, 'true']) {
     stopped.page.KTAppStarted = value;
-    assert.deepEqual(stopped.shown(), { why: ['failed'], rules: null, root: true }, String(value));
+    assert.deepEqual(stopped.shown(), { why: ['failed'], root: true }, String(value));
   }
   // The mark is set inside the app's first file: setting it never throws, whatever is missing from the page
   for (const without of ['cannot-start', 'root']) {
@@ -237,13 +213,12 @@ test('cannot start: the sentence is in the page of the published build only, hid
   assert.ok(site.indexOf('</script>\n  </body>') > site.indexOf('id="cannot-start"'));
   for (const html of [site, page('production'), page('development')]) assert.ok(!html.includes('<!-- cannot-start -->') && !html.includes('What a visitor reads'), 'no comment is left');
   for (const mode of ['production', 'development']) assert.ok(!page(mode).includes('cannot-start') && !page(mode).includes('KTAppStarted'), mode);
-  // Hidden as written: both sentences and the link to the rule show only when the script says so
-  assert.match(FRAGMENT, /<a class="[^"]*" data-to="rules" href="\.\.\/rules\.html\?old=1" hidden>/);
-  assert.equal(FRAGMENT.split('data-why=').length, 3);
+  // Two paragraphs and a button for each of the two cases: the script shows one set
+  assert.equal(FRAGMENT.match(/<(?:p|button)[^>]* data-why=/g)?.length, 6);
   // The title is set in from the edge of the screen, as the other page titles are
   assert.match(FRAGMENT, /<h1 class="orange cinzel px-2">KTDash<\/h1>/);
   // The sentence names the oldest iOS the list stands for
-  assert.match(FRAGMENT, new RegExp(`<p data-why="old">[^<]*\\(iOS ${FLOOR.replace('.', '\\.')} or later\\)[^<]*</p>`));
+  assert.match(FRAGMENT, new RegExp(`<p data-why="old">[^<]*iOS or iPadOS ${FLOOR.replace('.', '\\.')} or later\\.</p>`));
 });
 
 test('cannot start: one list. The page asks js/kt21-pages.js and names no feature itself, and the app says when it has started', () => {
