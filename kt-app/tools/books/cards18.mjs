@@ -226,7 +226,9 @@ function readTables(page) {
     const all = small(page.pieces, h.k).filter((p) => midY(p) > h.y + 0.6 * h.k && midY(p) < bottom && p[0] > h.name[0] - 1.5 * h.k);
     // A sentence over sub-lines ("When attacking with this weapon, choose one of the profiles below") runs through the columns
     const wide = all.filter((p) => p[0] > h.name[0] + 2 * h.k && p[0] < edge.S && /\b[a-z]{2,} [a-z]{2,}/.test(p[4]));
-    const cells = wordsOf(all.filter((p) => !wide.includes(p))).filter((w) => midY(w) > h.y + 0.6 * h.k && midY(w) < bottom);
+    // "-4D6": two values read as one piece. It lies over both columns, so it is cut between them
+    const apiece = (w) => { const m = page.scanned && w[0] < midX(h.AP) && w[2] > midX(h.D) && /^(-?\d|\*)(D?\d|\*)$/.exec(w[4]); if (!m) return [w]; const cut = (midX(h.AP) + midX(h.D)) / 2; return [[w[0], w[1], cut, w[3], m[1], ...w.slice(5)], [cut, w[1], w[2], w[3], m[2], ...w.slice(5)]]; };
+    const cells = wordsOf(all.filter((p) => !wide.includes(p))).flatMap(apiece).filter((w) => midY(w) > h.y + 0.6 * h.k && midY(w) < bottom);
     const rows = rowsUnder({ y: h.y, k: h.k }, { S: h.S, AP: h.AP, D: h.D }, [], cells.filter((w) => w[0] > edge.S && w[2] < edge.more + 0.6 * h.k), { bottom, left: h.name[0], forms: OF_WEAPON, scanned: page.scanned, through: true });
     // A name that runs into its range is one piece on a picture: cut it at its words
     const names = all.filter((p) => p[0] < edge.range && !wide.includes(p)).flatMap((p) => (p[2] > edge.range + h.k ? wordsOf([p]) : [p])).filter((p) => midX(p) < edge.range);
@@ -234,8 +236,9 @@ function readTables(page) {
     const over = names.filter((p) => wide.some((w) => Math.abs(midY(w) - midY(p)) < 0.9 * h.k) && !rows.some((r) => Math.abs(r.y - midY(p)) < 0.5 * h.k));
     // (a name of two lines is one: "Kombi-weapon" and "with rokkit launcha" under it)
     for (const l of linesOf(over, 0.4 * h.k)) { const last = headed.at(-1); if (last && l.y - last.end < 1.5 * h.k && !rows.some((r) => r.y > last.end && r.y < l.y)) { last.name += ` ${text(l.pieces)}`; last.end = l.y; } else headed.push({ y: l.y, end: l.y, name: text(l.pieces) }); }
+    const lost = []; // names beside which no values were read
     const line = (p) => rows.reduce((a, b) => (Math.abs(b.y - midY(p)) < Math.abs(a.y - midY(p)) ? b : a), rows[0]);
-    for (const p of names.filter((q) => !over.includes(q))) { const r = line(p); if (r && Math.abs(r.y - midY(p)) < 1.35 * h.k) (r.parts ??= []).push(p); }
+    for (const p of names.filter((q) => !over.includes(q))) { const r = line(p); if (r && Math.abs(r.y - midY(p)) < 1.35 * h.k) (r.parts ??= []).push(p); else lost.push(p); }
     for (const row of rows) {
       const own = (from, to) => cells.filter((w) => midX(w) > from && w[0] < to && midX(w) < to && Math.abs(midY(w) - row.y) < 1.5 * h.k && line(w) === row);
       // A name that runs into the range leaves its last word there
@@ -250,7 +253,7 @@ function readTables(page) {
       if (row.sub) row.parent = headed.filter((n) => n.y < row.y).at(-1)?.name;
     }
     const title = page.pieces.filter((p) => /WEAPONS?\b/.test(p[4]) && midY(p) < h.y - 0.8 * h.k && midY(p) > h.y - 3.5 * h.k && p[0] < h.D[2] && p[0] > h.name[0] - 2 * h.k)[0]?.[4] ?? '';
-    return { page: page.page, y: h.y, k: h.k, left: h.name[0], right: h.more?.[2] ?? h.D[2], title, headed: headed.map((n) => n.name), rows };
+    return { page: page.page, y: h.y, k: h.k, left: h.name[0], right: h.more?.[2] ?? h.D[2], title, headed: headed.map((n) => n.name), rows, lost: linesOf(lost, 0.4 * h.k).map((l) => ({ name: text(l.pieces), y: l.y })) };
   });
 }
 
@@ -566,6 +569,7 @@ export function compareTeam18(team, library) {
     told.add(letters(full));
     only('model only on the page', full, { file: library.book(name).pdf, page: sheet.page, head: headOf(sheet), box: boxOf(sheet, row) });
   }
+  for (const t of groups) for (const l of t.lost.filter((x) => x.y < (t.rows.at(-1)?.y ?? 0) && !team.operatives.some((op) => letters(op.name) === letters(x.name)))) /* (a model's name over its lines is a heading) */ only('a line of the list whose values were not read', l.name, { verdict: 'not compared', marks: [], reason: 'a name without values', file: t.pdf, page: t.page });
   for (const t of groups) for (const row of t.rows) {
     const full = row.sub ? `${row.parent} - ${row.name}` : row.name;
     if (!row.name || usedWeapons.has(row) || told.has(letters(full)) || [...groups].some((g) => g.rows.some((r) => usedWeapons.has(r) && stem(r.name) === stem(row.name) && letters(r.parent ?? '') === letters(row.parent ?? '')))) continue;

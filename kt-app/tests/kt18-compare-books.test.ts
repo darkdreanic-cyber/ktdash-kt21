@@ -146,6 +146,18 @@ describe('Kill Team 2018 data against the books', () => {
     assert.deepEqual(brief(one(keeper(), scan((p) => (p[4] === 'D' ? [] : [p])))), []);
   });
 
+  test('AP and D that a picture gives as one piece are two values; a name beside which no value was read is said', () => {
+    const near = (p: Piece, x: number) => p[1] > 2400 && p[1] < 2500 && Math.abs((p[0] + p[2]) / 2 - x) < 20;
+    const pieces = [...sheet(KEEPER), ...lists()];
+    const glued = pieces.flatMap((p) => (near(p, 1845) ? [] : near(p, 1695) ? [[1680, p[1], 1860, p[3], '-4D6', 1] as Piece] : [p]));
+    const melta = changed((o) => { o.weapons[0].profiles[0].AP = -4; o.weapons[0].profiles[0].D = 'D6'; });
+    assert.deepEqual(brief(one(melta, { page: 1, scanned: true, pieces: glued })), []);
+    const row = pieces.find((p) => p[4] === '- Standard') as Piece;
+    const bare = pieces.filter((p) => p[1] < row[1] - 20 || p[1] > row[1] + 20 || p[0] < 800);
+    const lines = brief(one(keeper(), { page: 1, scanned: false, pieces: bare }));
+    assert.deepEqual(lines.filter((l) => l[0] === 'a line of the list whose values were not read').map((l) => [l[1], l[3]]), [['not compared', '- Standard']]);
+  });
+
   test('a printed page to which a picture was read as well: its own text counts alone', () => {
     const p = sheetPage();
     const ghost = p.pieces.filter((q) => q[1] > 2300).map((q) => [q[0], q[1] + 30, q[2], q[3] + 30, q[4] === '4' ? '9' : q[4], 0.99] as Piece);
@@ -165,7 +177,7 @@ describe('Kill Team 2018 data against the books', () => {
   });
 
   test('a small heading over some lines of a table is no part of the next name; a sub-line with its full name is the same line', () => {
-    const rows: Gun[] = [['Keeper of the Lamp', '', '', '', '', ''], ...GUNS.slice(0, 1), ['Oil thrower'], ['- Standard oil thrower', '24"', 'Rapid Fire 1', '7', '-3', '1'], ['- Oil thrower (supercharge)', '24"', 'Rapid Fire 1', '8', '-3', '2'], HOOK];
+    const rows: Gun[] = [['Harbour Keeper', '', '', '', '', ''], ...GUNS.slice(0, 1), ['Oil thrower'], ['- Standard oil thrower', '24"', 'Rapid Fire 1', '7', '-3', '1'], ['- Oil thrower (supercharge)', '24"', 'Rapid Fire 1', '8', '-3', '2'], HOOK];
     assert.deepEqual(brief(one(keeper(), sheetPage({}, rows))), []);
   });
 
