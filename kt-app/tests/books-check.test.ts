@@ -73,6 +73,15 @@ describe('the whole-book check, the shared part', () => {
     assert.deepEqual(lines.map((l: Line) => [l.what, l.list, l.values]), [['whole card', 'not compared', 18], ['AP of r', 'not compared', 1]]);
   });
 
+  test('a comparison that loses a value does not pass: the sum does not come out, the team is named, exit code 2', () => {
+    const whole = check.compareAll(pack, 'kt24', nothing()).lines as Line[];
+    for (const lost of [whole.slice(1), whole.map((l, i) => (i ? l : { ...l, values: l.values - 1 })), []]) {
+      const r = check.compareAll(pack, 'kt24', nothing(), { compare: { team: () => lost, universal: () => [] } });
+      assert.match(r.problems[0], /^NO-BOOK: the pack holds 19 values, the lists (1|18|0)$/);
+      assert.equal(check.exitCode(r), 2);
+    }
+  });
+
   test('a field of the pack that stands in no list stops the run, by name', () => {
     assert.throws(() => check.compareAll({ ...pack, teams: [{ ...pack.teams[0], operatives: [{ ...operative, mood: 'sour' }] }] }, 'kt24', nothing()), /teams\[\]\.operatives\[\]\.mood/);
     assert.deepEqual(check.unknownFields(pack, 'kt24'), []);

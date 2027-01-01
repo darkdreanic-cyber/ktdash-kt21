@@ -275,6 +275,9 @@ describe('Kill Team 2024 data against the cards', () => {
     const right = one(grenadier('Frag Grenade'), card).filter((l) => l.what.startsWith('Frag'));
     assert.deepEqual(right.map((l) => [l.list, ...l.marks]), Array(5).fill(['agreed', 'universal']));
     assert.deepEqual(brief(one(grenadier('Frag Grenade', 5), card)), [['Frag Grenade: Atk', 'differs', '5', '4', 'universal']]);
+    // The site has forgotten one of the two
+    const both = { ...KEEPER, text: ['Grenadier: This operative can use frag and krak grenades (see universal equipment).'] };
+    assert.deepEqual(open(one(grenadier('Frag Grenade'), both)).map((l) => [l.what, l.book, l.values]), [['weapon only named on the page', 'Krak grenade', 0]]);
     for (const [name, text] of [['Smelly Grenade', card.text], ['Frag Grenade', []]] as const) {
       const [line] = one(grenadier(name), { ...card, text: [...text] }).filter((l) => l.what === name);
       assert.deepEqual([line.list, line.values], ['not compared', 5], name);
@@ -298,7 +301,8 @@ describe('Kill Team 2024 data against the cards', () => {
 
   test('two books of equal rank that disagree: not compared, with both values', () => {
     const op = { ...keeper(), id: 'SPEC-NPO-TY-X', name: 'TYR: Lamplighter Keeper' };
-    const r = compared(pack({ ...team([op]), id: 'SPEC-NPO' }), { 'x_typhon_mission_pack.pdf': [page(KEEPER)], 'x_terror_on_devlan.pdf': [page({ ...KEEPER, wounds: '9' })] });
+    const rest = Object.fromEntries(['volkus_compound', 'sniper_rules', 'shadowhunt', 'mission_pack_tomb_world'].map((n) => [`x_${n}.pdf`, [page()]]));
+    const r = compared(pack({ ...team([op]), id: 'SPEC-NPO' }), { ...rest, 'x_typhon_mission_pack.pdf': [page(KEEPER)], 'x_terror_on_devlan.pdf': [page({ ...KEEPER, wounds: '9' })] });
     assert.deepEqual(r.problems, []);
     assert.deepEqual(open(r.lines).map((l) => [l.what, l.list]), [['wounds', 'not compared']]);
     assert.match(open(r.lines)[0].reason!, /two books of equal rank disagree: 8 .*, 9 /);
@@ -306,16 +310,16 @@ describe('Kill Team 2024 data against the cards', () => {
 
   test('a reading from a picture below the limit is not compared, and a letter the file does not name is not read', () => {
     const scan = { page: 9, size: [2480, 3508], words: reader.wordsOfReading([[100, 100, 200, 150, 'NAME', 1], [420, 100, 480, 150, 'ATK', 1], [580, 100, 640, 150, 'HIT', 1], [740, 100, 800, 150, 'DMG', 1], [900, 100, 950, 150, 'WR', 1], [1700, 100, 1900, 150, 'ALTERNATIVES', 1],
-      [100, 175, 330, 220, 'Flare', 1], [100, 222, 330, 265, 'pistol', 1], [430, 200, 470, 245, '4', 0.6], [580, 200, 640, 245, '3+', 0.99], [735, 200, 805, 245, '3/4', 0.99], [900, 200, 1300, 245, 'Piercing 1', 0.9], [1700, 200, 1900, 245, 'Lantern', 1],
+      [100, 152, 330, 197, 'Old', 1], [100, 200, 330, 245, 'flare', 1], [100, 248, 330, 293, 'pistol', 1], [430, 200, 470, 245, '4', 0.6], [580, 200, 640, 245, '3+', 0.99], [735, 200, 805, 245, '3/4', 0.99], [900, 200, 1300, 245, 'Piercing 1', 0.9], [1700, 200, 1900, 245, 'Lantern', 1],
       [100, 600, 300, 650, 'Small (S)', 1], [400, 500, 500, 540, 'CONTROL*', 1], [600, 500, 700, 540, 'MOVE', 1], [800, 500, 900, 540, 'SAVE', 1], [1000, 500, 1150, 540, 'WOUNDS', 1], [430, 600, 470, 650, '4', 1], [630, 600, 670, 650, '6"', 1], [830, 600, 870, 650, '4+', 1], [1050, 600, 1090, 650, '35', 0.5]]) };
     const book = reader.bookOfNemesis('scan.pdf', [scan]);
-    const op = { ...keeper(), id: 'SPEC-NEM-S', name: 'Nemesis - Small', stats: { APL: 4, move: 6, save: 4, wounds: 35 }, abilities: [], weapons: [weapon('A', 'Flare Pistol', 'ranged', [{ atk: 4, hit: 3, dmg: 3, crit: 4, wr: ['Piercing 1'] }]), weapon('B', 'Lantern', 'ranged', [{ atk: 4, hit: 3, dmg: 3, crit: 4, wr: ['Piercing 1'] }])] };
+    const op = { ...keeper(), id: 'SPEC-NEM-S', name: 'Nemesis - Small', stats: { APL: 4, move: 6, save: 4, wounds: 35 }, abilities: [], weapons: [weapon('A', 'Old Flare Pistol', 'ranged', [{ atk: 4, hit: 3, dmg: 3, crit: 4, wr: ['Piercing 1'] }]), weapon('B', 'Lantern', 'ranged', [{ atk: 4, hit: 3, dmg: 3, crit: 4, wr: ['Piercing 1'] }])] };
     const data = pack({ ...team([op]), id: 'SPEC-NEM' });
     const library = check.makeLibrary(['nemesis operatives - dossier.pdf', UNIVERSAL], (n: string) => (n === UNIVERSAL ? reader.bookOf24(n, GRENADES) : book), data);
     const { lines, problems }: { lines: Line[]; problems: string[] } = check.compareAll(data, 'kt24', library);
     assert.deepEqual(problems, []);
-    for (const what of ['Flare Pistol: Atk', 'Lantern: Atk', 'wounds']) { const l = find(lines, what); assert.equal(l.list, 'not compared', what); assert.match(l.reason!, /sureness of 0\.[56]0/); assert.ok(l.marks.includes('scan')); }
-    for (const what of ['APL', 'Flare Pistol: name', 'Flare Pistol: Hit', 'Lantern: Dmg', 'Lantern: rules']) assert.equal(find(lines, what).list, 'agreed', what);
+    for (const what of ['Old Flare Pistol: Atk', 'Lantern: Atk', 'wounds']) { const l = find(lines, what); assert.equal(l.list, 'not compared', what); assert.match(l.reason!, /sureness of 0\.[56]0/); assert.ok(l.marks.includes('scan')); }
+    for (const what of ['APL', 'Old Flare Pistol: name', 'Old Flare Pistol: Hit', 'Lantern: Dmg', 'Lantern: rules']) assert.equal(find(lines, what).list, 'agreed', what);
 
     const torn = find(one(keeper(), withRow(0, { name: 'Fla\ufffd pistol' })), 'Flare Pistol: name');
     assert.deepEqual([torn.list, torn.reason], ['not compared', 'a letter of the name was not read']);

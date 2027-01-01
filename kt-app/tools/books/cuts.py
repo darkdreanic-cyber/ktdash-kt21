@@ -22,8 +22,12 @@ def strips(head: list | None, box: list | None) -> list:
     """What to cut, top to bottom. One strip where the two lie in each other."""
     if not box or not head:
         return [b for b in (head, box) if b]
-    if head == box or (box[1] >= head[1] and box[3] <= head[3] and box[0] >= head[0] and box[2] <= head[2]):
+    def holds(a: list, b: list) -> bool:
+        return b[1] >= a[1] and b[3] <= a[3] and b[0] >= a[0] and b[2] <= a[2]
+    if holds(head, box):
         return [head]
+    if holds(box, head):
+        return [box]
     return [head, box]
 
 

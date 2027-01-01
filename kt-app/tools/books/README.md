@@ -20,7 +20,7 @@ No text from a book goes into a repository: not in a test, a commit message or a
 | `<py> read.py` | Reads all that is not read yet, Kill Team 2021 first. Stop it at any time and start it again. `--only <part of a name>`, `--limit <pages>`, `--pages 37,54-56`. Raise `RULE` in it when a change of the reading should make every page be read anew (about 80 minutes). `--recount` reads no page: after a change of `bad_lines` it counts the lines not read again from the stored pages |
 | `<py> measure.py rapid-v6` | Compares a reader with printed text layers. `--each 20` for a quick look, `--worn` for pages made to look like a poor scan |
 | `<py> measure.py rapid-v6 --fresh <seed>` | A new draw of pages no earlier draw had, datacard pages and the rest apart |
-| `<py> selftest.py` | 30 checks in about a minute, invented text only. Run it after any change here or in `books-env` |
+| `<py> selftest.py` | 37 checks in about a minute, invented text only. Run it after any change here or in `books-env` |
 
 **The exit code of `find.py`:** 0 found, 1 not found, 2 it could not search what was asked, with the reason on stderr. It never passes over a book in silence: one that has no folder, or lacks a page file, stops the run and is named (`read.py` reads what is missing; `--book` searches one other book meanwhile). The name of a copy searches the book it is a copy of, and a folder that `books.json` does not name is named but not searched. In a script of your own, join a book to its folder by `edition` and `book`, never by the PDF's file name.
 
@@ -161,11 +161,75 @@ The script was committed first, then run on the data as it was before two packag
 ### What it does not do
 
 - **It is never the proof.** A difference is a place to look: the data follows the errata and the dataslate, which outrank the card. "Same" on a scan can still be a misreading that happens to agree.
+- **"Same" means the printed card, not the card after an update.** A value that an update has changed, and the site has not, comes out as `same`.
+- One column of a weapon's rules that could not be read still counts as `same` when all rules of the data stand in the other. A keyword line that could not be read puts the whole card in doubt.
+- Case, spaces and punctuation are levelled before anything is compared.
 - It does not read abilities, unique actions, ploys, equipment, Tac Ops or any other text, nor who may take which weapon.
 - It does not say when a card has a weapon that the data lacks: it goes through the data, not through the page.
 - An update page beside a difference says where the name stands, not that the update explains it.
 - The gauges other than the circle are mostly not in the text, so a wrong triangle, square or pentagon is `shape not read`, not `differs`.
 - Strike Force Justian and Apprehend the Prisoner have no printed page here. Three replaced teams ("Outdated") have the Compendium only.
+
+## The whole-book check: `check.mjs`
+
+Holds every value of the cards in our data against the printed cards and makes three things: a list of the places where they disagree, each with a small picture cut from the page; a list of all it could not compare; and a count of what agreed. It changes nothing. So far it knows Kill Team 2024.
+
+`node check.mjs kt24 [--data <pack>] [--team <id>] [--out <folder>] [--settled <file>] [--faults <file>] [--no-cuts]`
+
+| File | What it does |
+|:--|:--|
+| `check.mjs` | What all editions share: which fields of the pack count, the sum, what the editor settled, the lists, the exit code. It starts the two Python parts itself |
+| `words.py` | The words of every PDF with their places, into `books-check/_words/`. A PDF is read again only when its bytes change |
+| `cards24.mjs` | From words to cards, which file has which team, and the comparison. `BOOKS24` names the file of a team by a part of its name |
+| `cuts.py` | The cuts and `look.html` |
+
+**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and three books on J: for what no file there has: Strike Force Variel, the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`), and the file of 2 October 2024 for the Kabalite Archsybarite, whose card the newer file lacks (mark `older file`). The card counts; the update log in the same file is not read. `-Core Reference Sheet` is made by fans and counts for nothing.
+
+**What comes out,** in `G:/Claude Code Environment/books-check/kt24/`, never in a repository:
+
+| File | What |
+|:--|:--|
+| `look.html` | For the eye: site value, book value and the cut, the same difference in one team once, with every operative named. Opens from the disk |
+| `differences.tsv` | The same, one line for each place |
+| `not-compared.tsv` | What it could not compare, with the reason and how many values the line stands for. **Read it too: it is not small** |
+| `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with its page; what is settled, by whom and why; the numbers for each team |
+| `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named |
+
+**Exit code:** 0 no open difference, 1 there are differences, 2 it could not run whole: a PDF is missing or there twice, a Python part failed, the sum does not come out, the pack has a field that `FIELDS` in `check.mjs` does not know, or `settled.json` or `faults.json` is missing or broken.
+
+**The sum.** How many values there are is counted from the pack alone. Agreed, different, settled and not compared must together be that number, team by team. "One value" is a name, a stat, a base, a whole keyword line, an action's AP, and for each weapon profile its name, Atk, Hit, Dmg and its whole rules cell. What stands only on the page is listed and counted apart.
+
+**What the editor decides** lasts in `Planning/book-check/`, which this tool reads and never writes. One row: `edition`, `at` (the path in the pack, last column but one of the list), `site`, `book`, `file`, `page`, `who`, `why`.
+
+- `settled.json`: no fault. The place moves to `settled.tsv`.
+- `faults.json`: a fault, seen on the page. The place stays, with the mark `fault, seen`.
+- A row counts only while both values are as written. The run says which rows are open again, mended, or no longer needed.
+
+| Mark | Means |
+|:--|:--|
+| `near name`, `spelling`, `label` | The line was found by a near name; only a hyphen, a space or "&" differs; only one side has a word in brackets |
+| `only on the page` | The page has a card, weapon or action that the site lacks |
+| `borrowed` | Another team's card (Inquisitorial Agents), its first keyword replaced by INQUISITORIAL AGENT |
+| `universal`, `the card says: improve the Hit` | Held against the universal equipment, because the card only refers to it; and a sentence of the card changes that value, so the site can be right |
+| `on a card of its own`, `footnote` | The action stands on another card of the file; a small raised figure was taken off |
+| `our list: ...` | The place also stands in one of our own lists of corrections, with the page seen then |
+| `printed as CONTROL` | A Nemesis operative, which has Control in the place of APL |
+
+### Measured
+
+31 December 2026, on the data of 2db907c (14,140 values): **12,991 agreed, 229 differ, 920 not compared** (799 of these because no book here has the team's card), and 11 more lines outside of the sum, 10 of them for what only the page has. A full run takes about 70 seconds from nothing, 47 when the words are there, 3 with `--no-cuts`.
+
+- **Reading:** 20 cards drawn at random (seed 150124), 457 values against the page as a picture: 457 right, none wrong. The scanned tables of the Nemesis dossier, all 202 values: at first 2 names cut short, mended; then 198 right, 4 left as not read, none wrong.
+- **Planted faults:** 400 numbers changed by 1, twice (seeds 771234 and 150777): 751 named, 49 on the second list, none lost. Of 17 other kinds, up to 40 each (all where there are fewer), twice, lost is only what stands below.
+- **Faults that were there:** on the data from before WP-145 all 12 mended places and all ten keyword lines are named.
+
+### What it does not do
+
+- **It is never the proof.** The eye on the page is (M46). "Agreed" can also be a fault that book and site share, and a value that a sentence of the card changes.
+- **Not measured at all:** whether a weapon is ranged or melee, the CP of ploys (the cards print none; `counts.json` says how many of ours are not 1), names of ploys, equipment and choices, who may be in a team, and which operatives Inquisitorial Agents may borrow.
+- **Lost in silence, all three found by planting:** an operative that Inquisitorial Agents borrow and the site lacks; an action of the whole team (such as Burrow) that one operative of the site lacks; an action the card only names in a sentence, when a text of ours names it too. And for an action whose price no card prints, a missing AP.
+- Six NPOs of one name in several mission packs are compared with all of them; a value on which the packs disagree is not compared.
+- It never judges the wording of a rule, which weapon belongs to which choice, or what a star or a dash means.
 
 ## Pictures out of the PDFs: `pictures.py`
 

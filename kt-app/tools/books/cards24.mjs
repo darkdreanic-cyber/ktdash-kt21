@@ -225,7 +225,10 @@ export function readCards24(pages) {
         if (!at) { card.stats[key] = undefined; continue; }
         const found = own.filter((w) => midY(w) > at[3] && midY(w) < at[3] + (grid ? 2.4 : 7.6) * label && (high(w) > (grid ? 0.85 : 1.5) * label || /^[+"”″]$/.test(w[4]) || DASH.test(w[4])) && Math.abs(midX(w) - midX(at)) < 2.2 * label);
         // The first line under the label: what stands lower belongs to the text of the card
-        card.stats[key] = plain(text(linesOf(found, 14 * k)[0]?.words ?? []));
+        const value = linesOf(found, 14 * k)[0]?.words ?? [];
+        card.stats[key] = plain(text(value));
+        // The strip with the name reaches down to the values: on some cards they stand lower
+        card.box[3] = Math.max(card.box[3], ...value.map((w) => Math.round(w[3] + 0.5 * label)));
       }
       if (!Object.values(card.stats).some(Boolean)) { strange.push({ page: page.page, what: 'the four labels without a value' }); continue; }
       const title = grid ? [] : own.filter((w) => !HEADS.includes(w[4]) && w[2] < head.first[0] - 40 * k && midY(w) < line[3] + (k > 1.2 ? 5 : 2) * label && high(w) > 1.1 * label);
@@ -263,7 +266,12 @@ export function readCards24(pages) {
       const table = readTable(words, name, page.size[0], page.size[1]);
       if (table && !table.empty) tables.push(...table.rows.map((r) => ({ ...r, page: page.page })));
     }
-    actions.push(...bars.filter((b) => !done.actions.has(b)).map((b) => ({ ...b, page: page.page })));
+    // Some operatives have so many actions that these have cards of their own, named "<OPERATIVE> ACTIONS"
+    const titles = linesOf(words.filter((w) => high(w) > 32 && high(w) < 60), 12).map((l) => ({ y: l.y, x: l.words[0][0], name: text(l.words.filter((w, i, a) => !i || w[0] - a[i - 1][2] < 60)) })).filter((t) => / ACTIONS$/.test(t.name));
+    actions.push(...bars.filter((b) => !done.actions.has(b)).map((b) => {
+      const title = titles.filter((t) => t.y < b.y && b.y - t.y < 700 && t.x < b.box[0] + 40).sort(by((t) => b.y - t.y))[0];
+      return { ...b, page: page.page, ...(title ? { owner: title.name.replace(/ ACTIONS$/, '') } : {}) };
+    }));
   }
   return { cards, tables, actions, strange };
 }
@@ -278,9 +286,10 @@ const BORROWER = { team: 'IMP-INQ', keyword: 'INQUISITORIAL AGENT' };
 
 /** Teams without a book of their own: which files have their cards, by the operative's id. Several files of one line have equal rank */
 const NPO = ['volkus_compound', 'sniper_rules', 'shadowhunt'];
+// The team named last answers for the cards of these files that no operative has
 const SPECIAL24 = [
-  [/^SPEC-(NPO|AMB)-(BR|MM)-/, NPO], [/^SPEC-NPO-SNP$/, ['sniper_rules']], [/^SPEC-NPO-TW-/, ['mission_pack_tomb_world', 'shadowhunt']], [/^SPEC-NPO-TY-/, ['typhon_mission_pack', 'terror_on_devlan']],
-  [/^SPEC-NEM-/, ['nemesis operatives - dossier']], [/^SPEC-ARCH-/, ['archivist_mission_pack']], [/^SPEC-TITUS-/, ['titus_mission_pack']],
+  [/^SPEC-(NPO|AMB)-(BR|MM)-/, NPO, 'SPEC-NPO'], [/^SPEC-NPO-SNP$/, ['sniper_rules'], 'SPEC-NPO'], [/^SPEC-NPO-TW-/, ['mission_pack_tomb_world', 'shadowhunt'], 'SPEC-NPO'], [/^SPEC-NPO-TY-/, ['typhon_mission_pack', 'terror_on_devlan'], 'SPEC-NPO'],
+  [/^SPEC-NEM-/, ['nemesis operatives - dossier'], 'SPEC-NEM'], [/^SPEC-ARCH-/, ['archivist_mission_pack'], 'SPEC-ARCH'], [/^SPEC-TITUS-/, ['titus_mission_pack'], 'SPEC-TITUS'],
 ];
 /**
  * Books outside of the publisher's folder, in the folder of the rule books: a team or a card that no file of the publisher has now.
@@ -292,12 +301,12 @@ export const OTHER24 = {
   'nemesis operatives - dossier': { path: 'Kill Team 2024/**/Kill Team - Nemesis Operatives - Dossier [[]300dpi scan].pdf', scan: 'kt24/Kill Team - Nemesis Operatives - Dossier [300dpi scan]', pages: [8, 9, 10] },
   'hand of the archon_eng_02.10.24': { path: 'Kill Team 2024/**/Kill team3 teamrules Hand of the Archon_eng_02.10.24.pdf', mark: 'older file, 2 October 2024' },
 };
-const CARD24 = { 'AEL-HOTA-KAS': 'hand of the archon_eng_02.10.24' };
+const CARD24 = { 'AEL-HOTA-KAS': { team: 'AEL-HOTA', part: 'hand of the archon_eng_02.10.24', title: 'KABALITE ARCHSYBARITE' } };
 const UNIVERSAL24 = 'key_downloads_universal_equipment';
 /** Files without a card of a team, and why: what is in neither table is named at the end of a run */
 export const NO_TEAM24 = [
   ['Core Reference Sheet', 'a reference sheet'], ['update_log', 'a list of changes: the changed cards count'], ['tournament_companion', 'missions'], ['killzone_armageddon', 'missions'], ['killzone_tomb_world-', 'terrain rules'],
-  ['terrain_templates', 'terrain'], ['lite_rules', 'the short rules'], ['hivestorm_eng', 'missions'], ['blood_and_zeal', 'missions'],
+  ['terrain_templates', 'terrain'], ['lite_rules', 'the short rules'], ['hivestorm_eng', 'missions'], ['blood_and_zeal', 'missions'], ['ctesiphus_expedition', 'a campaign'],
 ];
 /** The part of a file's name for every file that counts for some team */
 export const partsOf24 = () => [...new Set([...Object.values(BOOKS24), ...SPECIAL24.flatMap(([, parts]) => parts), UNIVERSAL24])];
@@ -329,14 +338,15 @@ export function compareTeam24(team, library) {
   const say = (line) => lines.push({ edition: 'kt24', team: team.id, operative: '', marks: [], values: 1, sure: null, ...line, marks: [...new Set(line.marks ?? [])].filter(Boolean) });
   const own = BOOKS24[team.id] && library.book(BOOKS24[team.id]);
   const used = new Set();
+  const special = new Set(); // cards of the special packs that an operative has
 
   for (const op of team.operatives) {
     const lending = team.id === BORROWER.team && BORROWED24.find(([name]) => op.name.startsWith(name));
     const files = own ? [lending ? library.book(BOOKS24[lending[1]]) : own] : (SPECIAL24.find(([id]) => id.test(op.id))?.[1] ?? []).map((part) => library.book(part));
     // The special packs have an operative of their own file too
     if (own && SPECIAL24.some(([id]) => id.test(op.id))) files.splice(0, 1, ...SPECIAL24.find(([id]) => id.test(op.id))[1].map((part) => library.book(part)));
-    if (own && CARD24[op.id] && !findCards(op, team, own)) files.splice(0, 1, library.book(CARD24[op.id]));
-    const taken = files.length === 1 && files[0] === own ? used : new Set();
+    if (own && CARD24[op.id] && !findCards(op, team, own)) files.splice(0, 1, library.book(CARD24[op.id].part));
+    const taken = files.length === 1 && files[0] === own ? used : lending ? new Set() : special;
     const lend = lending && library.pack.teams.find((t) => t.id === lending[1]);
     const all = files.map((file) => againstCard(op, team, file, `${at}/operatives/${op.id}`, { lend, taken, universal: library.book(UNIVERSAL24) }));
     if (!all.length) say({ operative: op.name, what: 'whole card', at: `${at}/operatives/${op.id}`, verdict: 'not compared', reason: 'no book', values: valuesOf(op) });
@@ -359,7 +369,20 @@ export function compareTeam24(team, library) {
       if ([...used].some((c) => c.title === title)) continue;
       say({ what: 'card only on the page', at: `${at}#page-only:${title}`, site: '', book: title, verdict: 'differs', marks: ['only on the page'], values: 0, file: own.file, page: card.page, head: card.box, box: card.box });
     }
-  } else for (const [i, rule] of (team.rules ?? []).entries()) if (rule.ap !== undefined) say({ what: `AP of ${rule.name}`, at: `${at}/rules/${rule.id ?? i}/ap`, verdict: 'not compared', reason: 'no book' });
+  }
+  for (const [id, { team: whose, part, title }] of Object.entries(CARD24)) if (whose === team.id && !team.operatives.some((o) => o.id === id)) {
+    const file = library.book(part), card = file.cards.find((c) => c.title === title);
+    if (card) say({ what: 'card only on the page', at: `${at}#page-only:${title}`, site: '', book: title, verdict: 'differs', marks: ['only on the page', file.mark], values: 0, file: file.file, page: card.page, head: card.box, box: card.box });
+  }
+  const onShow = new Set();
+  for (const part of new Set(SPECIAL24.filter(([, , who]) => who === team.id).flatMap(([, parts]) => parts))) for (const card of library.book(part).cards) {
+    const name = [...wordsOf(card.title)].sort().join();
+    if (special.has(card) || onShow.has(name) || [...special].some((c) => [...wordsOf(c.title)].sort().join() === name)) continue;
+    onShow.add(name);
+    const file = library.book(part);
+    say({ what: 'card only on the page', at: `${at}#page-only:${card.title}`, site: '', book: card.title, verdict: 'differs', marks: ['only on the page'], values: 0, file: file.file, page: card.page, head: card.box, box: card.box });
+  }
+  if (!own) for (const [i, rule] of (team.rules ?? []).entries()) if (rule.ap !== undefined) say({ what: `AP of ${rule.name}`, at: `${at}/rules/${rule.id ?? i}/ap`, verdict: 'not compared', reason: 'no book' });
   for (const line of equipmentLines(team.equipment ?? [], own, `${at}/equipment`)) say(line);
   for (const op of team.operatives) for (const option of op.options ?? []) if (option.wounds !== undefined) say({ operative: op.name, ...optionLine(option, own, `${at}/operatives/${op.id}/options/${option.id}/wounds`) });
   return lines;
@@ -474,7 +497,7 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   }
 
   // Weapons. Exact names first for all lines, near ones after: "short range" must not take the line of "long range"
-  const rows = cards.flatMap((card) => card.rows.map((row) => ({ row, card: { page: row.page ?? card.page, box: card.box } })));
+  const rows = cards.flatMap((card) => card.rows.map((row) => ({ row, card: { page: row.page ?? card.page, box: row.page && row.page !== card.page ? row.box : card.box } })));
   const list = (op.weapons ?? []).flatMap((weapon) => weapon.profiles.map((profile, i) => {
     const label = profile.name && even(profile.name) !== 'default' ? profile.name : '';
     return { weapon, profile, full: label ? `${weapon.name} (${label})` : weapon.name, label, path: `weapons/${weapon.id}/profiles/${i}`, only: weapon.profiles.length === 1 };
@@ -514,17 +537,35 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
     }
     for (const line of weaponLines(l, hit, from, marks)) put(line.what, line.path, line.site, line.book, line.more);
   }
-  for (const { row, card, used } of rows) if (!used && !file.scan) put('weapon only on the page', `#page-only:${row.name}`, '', [row.name, row.atk, row.hit, row.dmg, row.wr].join(' | '), { verdict: 'differs', marks: ['only on the page'], values: 0, card, box: row.box });
+  for (const { row, card, used } of rows) if (!used && (row.sure?.names ?? 1) >= SURE) put('weapon only on the page', `#page-only:${row.name}`, '', [row.name, row.atk, row.hit, row.dmg, row.wr].join(' | '), { verdict: 'differs', marks: ['only on the page'], values: 0, card, box: row.box });
+
+  // "This operative can use frag and krak grenades (see universal equipment)": weapons and actions the card only names
+  const says = mentions ? cards.map((c) => c.text).join(' ') : '';
+  // An action may stand in a sentence of ours too; a weapon needs its line
+  const known = { weapon: letters(JSON.stringify(op.weapons)), action: letters(JSON.stringify([op.weapons, op.abilities])) };
+  const named = new Set();
+  for (const r of mentions ? [...universal.tables, ...universal.actions] : []) {
+    const [kind] = wordsOf(r.name);
+    const sort = r.ap === undefined ? 'weapon' : 'action';
+    if (named.has(r.name) || known[sort].includes(letters(r.name)) || !new RegExp(`\\b${kind}\\b[^.]{0,35}\\bgrenades?\\b`, 'i').test(says)) continue;
+    named.add(r.name);
+    put(`${sort} only named on the page`, `#page-only:${r.name}`, '', r.name, { verdict: 'differs', marks: ['only on the page', 'universal'], values: 0, box: [first.box[0], first.box[1], first.box[2], first.foot?.[3] ?? first.box[3] + 600] }); // the whole card, for the sentence
+  }
 
   // Actions: the name in a coloured bar with its price
   const bars = cards.flatMap((card) => card.actions.map((a) => ({ ...a, page: card.page, card })));
+  for (const a of file.actions) if (a.owner && even(a.owner) === even(first.title)) { a.used = true; bars.push({ ...a, card: { page: a.page, box: a.box } }); }
   const seen = new Set();
   for (const a of op.abilities ?? []) {
     const bar = bars.find((b) => even(b.name).replace(/\*/g, '') === even(a.name).replace(/\*/g, '')) ?? bars.find((b) => letters(b.name) === letters(a.name)) ?? bars.find((b) => !(op.abilities ?? []).some((o) => o !== a && letters(o.name) === letters(b.name)) && nearly(letters(b.name), letters(a.name)));
     if (bar) seen.add(bar);
-    if (a.ap === undefined) { if (bar) put(`AP of ${a.name}`, `abilities/${a.id}/ap`, '', bar.ap, { verdict: 'differs', values: 0, card: bar.card, box: bar.box }); continue; }
+    if (a.ap === undefined) {
+      const loose = bar ?? file.actions.find((b) => letters(b.name) === letters(a.name));
+      if (loose) put(`AP of ${a.name}`, `abilities/${a.id}/ap`, '', loose.ap, { verdict: 'differs', values: 0, card: loose.card ?? { page: loose.page, box: loose.box }, box: loose.box });
+      continue;
+    }
     // Some actions have a card of their own, and those of the whole team stand with its rules
-    const own = bar ? [] : file.actions.filter((b) => letters(b.name) === letters(a.name));
+    const own = bar ? [] : file.actions.filter((b) => !b.owner && letters(b.name) === letters(a.name));
     for (const b of own) b.used = true;
     if (new Set(own.map((b) => b.ap)).size > 1) { put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), '', { verdict: 'not compared', reason: `the file prints two prices: ${[...new Set(own.map((b) => b.ap))].join(' and ')}` }); continue; }
     if (own.length) { put(`AP of ${a.name}`, `abilities/${a.id}/ap`, String(a.ap), own[0].ap, { card: { page: own[0].page, box: own[0].box }, box: own[0].box, marks: ['on a card of its own'] }); continue; }
@@ -660,7 +701,7 @@ function readScanTable(words, name) {
     for (const c of Object.keys(cols)) { const found = line.words.filter((w) => inside(w, c)); row[c] = plain(text(found)); row.sure[c] = sureOf(found.map((w) => w[6])); }
     if (Object.keys(cols).filter((c) => FORM[c].test(row[c])).length >= 2) rows.push(row);
   }
-  const part = (row, from, to) => below.filter((w) => w[0] >= from && w[0] < to && Math.abs(midY(w) - row.y) < 36 && !rows.some((r) => Math.abs(midY(w) - r.y) < Math.abs(midY(w) - row.y)));
+  const part = (row, from, to) => below.filter((w) => w[0] >= from && w[0] < to && Math.abs(midY(w) - row.y) < 56 && !rows.some((r) => Math.abs(midY(w) - r.y) < Math.abs(midY(w) - row.y)));
   const said = (found) => linesOf(found, 14).map((l) => text(l.words)).join(' ');
   return rows.map((row) => {
     const names = part(row, name[0] - 25, head.ATK[0] - 15), rules = part(row, head.WR[0] - 25, head.ALTERNATIVES[0] - 25), alts = part(row, head.ALTERNATIVES[0] - 25, Math.min(stop, head.ALTERNATIVES[2] + 120));

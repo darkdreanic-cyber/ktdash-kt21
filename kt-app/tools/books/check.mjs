@@ -209,14 +209,17 @@ export function makeLibrary(names, load, pack) {
   };
 }
 
-/** Compares a pack with a library. No file is read or written here: the tests call it with invented cards */
-export function compareAll(pack, edition, library, { team, settled, faults, ours } = {}) {
+/** What an edition's own file does: the lines of a team, and of what belongs to no team */
+const COMPARE = { kt24: { team: compareTeam24, universal: (pack, library) => compareUniversal24(pack.universalEquipment, library) } };
+
+/** Compares a pack with a library. No file is read or written here: the tests call it with invented cards, and with a comparison that loses a line */
+export function compareAll(pack, edition, library, { team, settled, faults, ours, compare = COMPARE[edition] } = {}) {
   const unknown = unknownFields(pack, edition);
   if (unknown.length) throw new Stop(`The pack has fields that stand in no list of check.mjs: ${unknown.join(', ')}`);
   const teams = pack.teams.filter((t) => !team || t.id === team);
   if (!teams.length) throw new Stop(`There is no team ${team}`);
-  const lines = teams.flatMap((t) => compareTeam24(t, library));
-  if (!team) lines.push(...compareUniversal24(pack.universalEquipment, library));
+  const lines = teams.flatMap((t) => compare.team(t, library));
+  if (!team) lines.push(...compare.universal(pack, library));
   const whole = expectedValues(pack, edition);
   const expected = team ? { [team]: whole[team] } : whole;
   const mine = (rows = []) => rows.filter((r) => r.edition === undefined || (r.edition === edition && (!team || r.at.startsWith(`teams/${team}/`) || r.at.startsWith(`teams/${team}#`))));

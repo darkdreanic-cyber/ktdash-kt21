@@ -110,10 +110,10 @@ def large() -> Path:
     return file
 
 
-def printed(name: str, mode: int) -> Path:
+def printed(name: str, mode: int, body: str = '') -> Path:
     """One page with a text layer: mode 0 is printed text, mode 3 the hidden text of an old OCR pass."""
     lines = ['The printed page says that a teapot is of use to the team on each turn.', 'It has 7 cups and a save of 3+ within 4" of the table.', 'If it is not in the kitchen then it can be in the garden, and that is that.']
-    body = f'BT /F1 14 Tf {mode} Tr 60 700 Td ' + ' '.join(f"({x}) Tj 0 -24 Td" for x in lines) + ' ET'
+    body = body or f'BT /F1 14 Tf {mode} Tr 60 700 Td ' + ' '.join(f"({x}) Tj 0 -24 Td" for x in lines) + ' ET'
     objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
                f'<< /Length {len(body)} >>\nstream\n{body}\nendstream', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
     out, places = b'%PDF-1.4\n', []
@@ -126,6 +126,18 @@ def printed(name: str, mode: int) -> Path:
     file = WORK / 'books' / 'Kill Team 2024' / f'{name}.pdf'
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_bytes(out)
+    return file
+
+
+def card(name: str, *more: str) -> Path:
+    """One printed page with words at given places (points from the left and the foot), as on a datacard."""
+    parts = [(60, 700, 12, 'Teapot launcher'), (200, 700, 12, '4'), (214, 700, 12, '3+'), (240, 700, 12, '4/6'), (60, 680, 12, 'Ladle'), (94, 686, 5, '2'), (60, 660, 12, 'Twice'), (60, 660, 12, 'Twice'), (700, 640, 12, 'Outside')]
+    parts += [(60, 620 - 20 * i, 12, x) for i, x in enumerate(more)]
+    body = 'BT ' + ' '.join(f'/F1 {size} Tf 1 0 0 1 {x} {y} Tm ({text}) Tj' for x, y, size, text in parts) + ' ET'
+    file = WORK / 'cards' / f'{name}.pdf'
+    file.parent.mkdir(parents=True, exist_ok=True)
+    made = printed(name, 0, body)
+    made.replace(file)
     return file
 
 
@@ -171,6 +183,33 @@ def main() -> None:
     pages[6], pages[13] = set(), set()
     said_pages = printed_pages(pages)
     check('printed page numbers: right on both sides of missing pages, none for a cover or in doubt', said_pages == {**{n: n - 2 for n in range(3, 13)}, **{n: n for n in range(14, 26)}}, said_pages)
+
+    # words.py and cuts.py, the Python parts of the whole-book check
+    store, cards = WORK / 'words', WORK / 'cards'
+    file = card('Kitchen')
+    done = json.loads(script('words.py', str(store), str(cards)).splitlines()[-1])
+    page = json.loads((store / 'Kitchen.json').read_text(encoding='utf8'))['pages'][0]
+    found = {w[4]: w for w in page['words']}
+    check('words.py: every word once with its place at 300 dpi; cells that stand close stay apart; what lies off the page is left out', sorted(w[4] for w in page['words']) == sorted(['Teapot', 'launcher', '4', '3+', '4/6', 'Ladle', '2', 'Twice']) and abs(found['Teapot'][0] - 60 * 300 / 72) < 6 and abs(found['Teapot'][3] - (842 - 700) * 300 / 72) < 16, page['words'])
+    check('words.py: a small raised figure is a word of its own, lower than a full one', found['2'][3] - found['2'][1] < 0.6 * (found['4'][3] - found['4'][1]) and found['Ladle'][4] == 'Ladle', page['words'])
+    check('words.py: the pieces of a line are there too, and say that the page is printed text or has too little of it', any('Teapot launcher' in s[4] for s in page['seg']) and page['kind'] in ('text', 'none'), page['seg'])
+    again = json.loads(script('words.py', str(store), str(cards)).splitlines()[-1])
+    card('Kitchen', 'Another line')
+    third = json.loads(script('words.py', str(store), str(cards), ).splitlines()[-1])
+    check('words.py: a second run reads nothing, and a changed PDF is read again', (done['read'], again['read'], again['kept'], third['read']) == (1, 0, 1, 1) and 'Another' in (store / 'Kitchen.json').read_text(encoding='utf8'), (done, again, third))
+    (cards / 'Broken.pdf').write_bytes(b'no PDF at all')
+    bad = [subprocess.run([sys.executable, str(HERE / 'words.py'), str(store), *a], capture_output=True, text=True, encoding='utf8') for a in ([str(cards)], [str(WORK / 'nowhere')])]
+    check('words.py: a PDF it cannot read, and a folder without one, are named and end with 2', all(p.returncode == 2 for p in bad) and 'Broken.pdf' in bad[0].stderr and 'nowhere' in bad[1].stderr, [p.stderr for p in bad])
+    (cards / 'Broken.pdf').unlink()
+    job = {'edition': 'kt24', 'counts': {'values': 3, 'agreed': 1, 'differs': 2, 'settled': 0, 'not compared': 0}, 'cuts': [
+        {'cut': f'000{n}.png', 'list': 'differs', 'team': 'T', 'operative': who, 'what': 'Launcher: Atk', 'site': '<5>', 'book': '4', 'marks': [], 'at': f'teams/T/{who}', 'file': file.name, 'pdf': str(file), 'page': 1, 'head': [240, 560, 1000, 600], 'box': [240, 640, 1000, 700]} for n, who in ((1, 'Cook'), (2, 'Maid'))]}
+    (WORK / 'cuts.json').write_text(json.dumps(job), encoding='utf8')
+    script('cuts.py', str(WORK / 'cuts.json'), str(WORK / 'look'))
+    from PIL import Image
+    size = Image.open(WORK / 'look' / 'cuts' / '0001.png').size
+    shown = (WORK / 'look' / 'look.html').read_text(encoding='utf8')
+    check('cuts.py: a cut holds the strip with the name and the line, at 150 dpi', 400 <= size[0] <= 410 and 70 <= size[1] <= 90, size)
+    check('cuts.py: look.html shows the same difference of two operatives once, names both, and a value is never read as HTML', shown.count('class="row"') == 1 and 'Cook, Maid' in shown and '&lt;5&gt;' in shown and '<5>' not in shown, shown)
 
     scan(), printed('Teapots', 0), printed('Old scan', 3), slanted(), squeezed(), large()
     script('survey.py')
