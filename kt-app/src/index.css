@@ -2905,6 +2905,11 @@ button.kt-score-open {
 		color: var(--white);
 		font-size: var(--type-head);
 	}
+	/* The picture of an operative: the shape of the one on its card (152 to 140), so that no weapon is cut (M395). 126px high as in the markup, which
+	   on paper keeps its 100px */
+	.kt-calc .kt-unit-picture {
+		width: 137px;
+	}
 	/* The names over the lists and fields */
 	.kt-calc .h6.cinzel {
 		color: var(--maincolor);

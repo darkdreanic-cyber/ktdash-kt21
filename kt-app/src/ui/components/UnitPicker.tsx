@@ -91,7 +91,7 @@ export function UnitPicker(props: { teams: Teams; unit: Unit; who: string; choic
     <div className="d-flex gap-2 mb-2">
       {unit.team && (
         <img
-          src={portraitUrl(unit.op?.portrait, unit.team.portrait)} alt="" width="100" height="126"
+          className="kt-unit-picture" src={portraitUrl(unit.op?.portrait, unit.team.portrait)} alt="" width="100" height="126"
           style={{ objectFit: 'cover', objectPosition: '50% 0%', border: '1px solid #EEE' }}
         />
       )}
