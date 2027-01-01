@@ -2,11 +2,13 @@
 // (kt18-models.json, kt24-models.json). Nothing here belongs to one edition.
 //
 // A row: `at` the place, `from` the value that stands there, `to` the right one, `seen` the page or card. null: nothing there. The last
-// step of `at` is a field, or an entry of a list: by its id (abilities), or the word itself (keywords, equipmentIds).
-// A value that is right already stays. Any other value stops the import: somebody has to look at the page.
+// step of `at` is a field, or an entry of a list: by its id (abilities), or the word itself (keywords, equipmentIds). `or`: a second old
+// value, for a place where the source and our published pack differ.
+// A value that is right already stays. Any other value stops the import, and so does a list that holds the old word and the right one:
+// somebody has to look at the page.
 import { isDeepStrictEqual } from 'node:util';
 
-export interface ModelFix { at: string; what: string; from: unknown; to: unknown; seen: string }
+export interface ModelFix { at: string; what: string; from: unknown; or?: unknown; to: unknown; seen: string }
 
 type Raw = Record<string, unknown>;
 const keyOf = (x: unknown): unknown => (x && typeof x === 'object' ? (x as Raw).id : x);
@@ -41,7 +43,8 @@ export function putRight(next: unknown, fixes: ModelFix[], file: string): void {
     const isWord = f.from === f.at.split('/').at(-1);
     if (p && isDeepStrictEqual(p.value ?? null, f.to)) continue;
     if (p && isWord && p.value === undefined && list?.value === f.to) continue;
-    if (p && isDeepStrictEqual(p.value ?? null, f.from)) p.put(to);
+    if (p && isWord && p.value === f.from && list?.value === f.to) odd.push(`${f.what} (${f.at}): the list holds "${f.from}" and "${f.to}"`);
+    else if (p && [f.from, ...(f.or === undefined ? [] : [f.or])].some((old) => isDeepStrictEqual(p.value ?? null, old))) p.put(to);
     else odd.push(`${f.what} (${f.at}): ${p ? `${JSON.stringify(p.value ?? null)?.slice(0, 200)} is neither the old nor the right value` : 'is not there'}`);
   }
   if (odd.length) throw new Error(`${file}: ${odd.length} do not fit. Look at the page, then change the list.\n${odd.join('\n')}`);

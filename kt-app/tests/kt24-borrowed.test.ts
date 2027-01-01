@@ -20,7 +20,7 @@ const GROUPS: [string, string, string, string[], number][] = [
   ['KAS24', 'IMP-KAS', 'KASRKIN', ['Rapid Fire', 'Skill at Arms'], 7],
 ];
 /** Rules of one card that speak only of what the borrowed operative cannot use: an order nobody issues, a ploy of the old team. */
-const LEFT_OFF: Record<string, string> = { 'IMP-DKK-CON': 'Second in Command', 'IMP-KAS-RT': 'Reconnoitre Killzone' };
+const LEFT_OFF: Record<string, string> = { 'IMP-DKK-CON': 'Second in Command', 'IMP-DKK-VOX': 'Relay Orders', 'IMP-DKK-VET': 'Veteran Guardsman', 'IMP-KAS-RT': 'Reconnoitre Killzone' };
 /** Differences without a rule in them. The card of the Zealot's own team explains Severe behind its rule. */
 const REMINDER = { 'IMP-DKK-ZLT': '\n\nSevere: If you do not retain' } as Record<string, string>;
 /** Repress is a permitted faction rule: our own Subductor lists it under Faction Rules, the borrowed one under Abilities. */

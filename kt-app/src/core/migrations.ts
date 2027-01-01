@@ -265,7 +265,7 @@ const isStats: Record<Edition, Is> = {
 const isProfile: Record<Edition, Is> = {
   kt18: has({ range: (v) => v === null || isNum(v), type: isText, S: isText, AP: isNum, D: isText }, { name: isText, abilities: isText }, isProfileField),
   kt21: has({ A: isNum, hit: isNum, D: isNum, DC: isNum, SR: isTexts }, { name: isText, hitText: isText, crit: isTexts, blank: isTexts }, isProfileField),
-  kt24: has({ atk: isNum, hit: isNum, dmg: isNum, crit: isNum, wr: isTexts }, { name: isText }, isProfileField),
+  kt24: has({ atk: isNum, hit: isNum, dmg: isNum, crit: isNum, wr: isTexts }, { name: isText, dmgText: isText }, isProfileField),
 };
 /**
  * A weapon has at least one profile: its line on the card is the numbers of its profiles, and no published weapon is without one.
