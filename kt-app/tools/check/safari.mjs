@@ -10,9 +10,10 @@ import { readPort, serve } from './serve.mjs';
 import { MAY_SAY, startWebkit } from './webkit.mjs';
 
 export const SIZES = ['390x844', '1024x1366:touch'];
-/** A roster of 2021 made by the site itself, opened at `to`; with `play` its game. */
+/** A roster of 2021 made by the site itself, opened at `to`; with `play` its game. One set of rosters serves all walks of a tab: each further set would only make the page of rosters higher. */
 const old21 = (to, play) => async (page, base) => {
-  const ids = await page.evaluate(readFileSync(join(import.meta.dirname, 'kt21-rosters.js'), 'utf8'));
+  const ids = JSON.parse(await page.evaluate("sessionStorage.getItem('made-by-safari.mjs')") ?? 'null') ?? await page.evaluate(readFileSync(join(import.meta.dirname, 'kt21-rosters.js'), 'utf8'));
+  await page.evaluate((made) => sessionStorage.setItem('made-by-safari.mjs', made), JSON.stringify(ids));
   await page.open(new URL(`${to}rid=${ids['IMP-KAS']}`, base).href);
   if (!play) return;
   const button = "[...document.querySelectorAll('button, a.btn')].find((e) => /^(Deploy|Play with this roster|Play)$/.test(e.textContent.trim()) && !e.disabled && e.checkVisibility())";
