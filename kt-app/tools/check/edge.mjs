@@ -303,6 +303,8 @@ class Browser {
     } else {
       const near = () => [...this.pages].filter((p) => p.context === browserContextId);
       this.#sessions.set(sessionId, (m, p) => {
+        // The browser has started this worker again, in the same session, and holds it at its start as it does a new one
+        if (m === 'Inspector.targetReloadedAfterCrash') setUp();
         if (m === 'Network.requestWillBeSent') this.leaves(p.request.url, targetInfo.url);
         if (m === 'Fetch.requestPaused') (near().find((q) => q.rules.some((r) => r.matches(p.request.url))) ?? near()[0])?.paused(p, send) ?? send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
         if (m === 'Runtime.exceptionThrown' || (m === 'Runtime.consoleAPICalled' && p.type === 'error')) for (const q of near()) q.workerErrors.push(sentence(m, p));
@@ -311,11 +313,14 @@ class Browser {
     }
     // Sent in order but not waited for: an offline worker that is held at its start answers only once it runs
     const optional = (method, params) => { send(method, params).catch(() => { /* this kind of target has no such part */ }); };
-    optional('Runtime.enable');
-    optional('Network.enable');
-    if (owner) optional('Target.setAutoAttach', BELOW_PAGE);
-    if ((owner ? [owner] : [...this.pages].filter((p) => p.context === browserContextId)).some((p) => p.rules.length)) optional('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-    optional('Runtime.runIfWaitingForDebugger');
+    const setUp = () => {
+      optional('Runtime.enable');
+      optional('Network.enable');
+      if (owner) optional('Target.setAutoAttach', BELOW_PAGE);
+      if ((owner ? [owner] : [...this.pages].filter((p) => p.context === browserContextId)).some((p) => p.rules.length)) optional('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+      optional('Runtime.runIfWaitingForDebugger');
+    };
+    setUp();
   }
 
   workers = new Map();
