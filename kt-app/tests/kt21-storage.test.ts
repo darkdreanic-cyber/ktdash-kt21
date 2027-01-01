@@ -416,7 +416,7 @@ test('kt21 storage: a file that is not a Kill Team 2021 backup is refused before
   const page = visit(b);
   for (const file of [null, [], 'text', {}, { app: 'ktdash-offline-kt21' }, { app: 'ktdash-offline-kt21', rosters: {} }, { kind: 'kt-app-backup', schemaVersion: 1, rosters: [] }, { app: 'kt-app', rosters: [] }]) {
     for (const replace of [true, false]) {
-      assert.throws(() => page.KTLocal.importData(file, replace), { message: 'This is not a KTDash KT21 roster or backup file' });
+      assert.throws(() => page.KTLocal.importData(file, replace), { message: 'This is not a KT Primer roster or backup file for Kill Team 2021' });
     }
   }
   assert.deepEqual(b.written, []);

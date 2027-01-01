@@ -40,7 +40,7 @@ function Nav({ route }: { route: Route }) {
   return (
     <nav className="navbar navbar-dark sticky-top dark noprint py-0 px-2 m-0">
       <a className="navbar-brand" href={HOSTED && edition === 'kt21' ? KTDASH.home : routeHref({ edition, page: 'home' })}>
-        <h1><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> KTDash</h1>
+        <h1><img style={{ height: '1.5em' }} alt="" src={`${ROOT}img/icons/icon-96x96.png`} /> <span className="kt-brand">KT&nbsp;Primer</span></h1>
       </a>
       <span className="kt-editions h6 m-0 me-auto" role="group" aria-label="Edition">
         {EDITIONS.map((e) => (
@@ -213,8 +213,8 @@ export function App() {
           </div>
           {/* Breaks only between its three parts, and on a phone no dot is left at the end of a line (but with much larger text) */}
           <span className="greytext">
-            <span className="d-inline-block">KTDash {ruleset(route.edition).short} &middot;</span>{' '}
-            <span className="d-inline-block">Unofficial {EDITION_LABEL[route.edition]} fan tool<span className="d-none d-md-inline"> &middot;</span></span>{' '}
+            <span className="d-inline-block">KT Primer &middot; {EDITION_LABEL[route.edition]} &middot;</span>{' '}
+            <span className="d-inline-block">Unofficial fan tool<span className="d-none d-md-inline"> &middot;</span></span>{' '}
             <span className="d-block d-md-inline-block">Your {painting ? 'colour schemes' : 'rosters'} stay in this browser</span>
           </span>
         </div>

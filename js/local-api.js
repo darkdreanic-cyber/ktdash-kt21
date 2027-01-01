@@ -1417,7 +1417,7 @@
 
 	function validateBackup(data) {
 		if (!data || data.app !== 'ktdash-offline-kt21' || !Array.isArray(data.rosters)) {
-			throw new Error('This is not a KTDash KT21 roster or backup file');
+			throw new Error('This is not a KT Primer roster or backup file for Kill Team 2021');
 		}
 	}
 
@@ -1561,12 +1561,12 @@
 		downloadRoster: function (rid) {
 			var r = rosterById[rid];
 			return exportData([rid]).then(function (d) {
-				downloadJson(d, 'ktdash21-' + fileName(r ? r.rostername : rid) + '.json');
+				downloadJson(d, 'kt-primer-2021-' + fileName(r ? r.rostername : rid) + '.json');
 			});
 		},
 		downloadBackup: function () {
 			return exportData(null).then(function (d) {
-				downloadJson(d, 'ktdash21-backup-' + stamp() + '.json');
+				downloadJson(d, 'kt-primer-2021-backup-' + stamp() + '.json');
 				return d;
 			});
 		},
@@ -1616,7 +1616,7 @@
 				try {
 					resolve(JSON.parse(fr.result));
 				} catch (e) {
-					reject(new Error('This is not a KTDash KT21 roster or backup file'));
+					reject(new Error('This is not a KT Primer roster or backup file for Kill Team 2021'));
 				}
 			};
 			fr.onerror = function () { reject(fr.error || new Error('Could not read the file')); };

@@ -1,7 +1,7 @@
 {
- "name": "KTDash KT21",
- "short_name": "KTDash KT21",
- "description": "Unofficial Kill Team 2021 roster builder and game dashboard that also works offline",
+ "name": "KT Primer",
+ "short_name": "KT Primer",
+ "description": "Unofficial Kill Team companion: rules, rosters, games and painting",
  "start_url": "index.html",
  "scope": "./",
  "display": "standalone",

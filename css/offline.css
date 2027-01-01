@@ -78,7 +78,20 @@ nav.navbar a, nav.navbar button {
 	overflow: visible;
 }
 
-/* Edition switch next to the KTDash name */
+/* The name in the bar, in every page and in the app. KT Primer is longer than the name before it: at this size it is as wide as that
+   was (4.512 against 4.54 of the heading's letters, the picture included), so the bar keeps its room. kt-app/tests/name.test.ts */
+.kt-brand {
+	font-size: 0.71em;
+	vertical-align: 0.08em; /* its middle stands beside the middle of the picture */
+}
+@media (min-width: 620px) and (max-width: 991.98px), (min-width: 1100px) { /* where the bar has the room */
+	.kt-brand {
+		font-size: 1em;
+		vertical-align: baseline;
+	}
+}
+
+/* Edition switch next to the name */
 .kt-editions {
 	display: inline-flex;
 	vertical-align: middle;
@@ -847,7 +860,7 @@ span[ng-click^="updateOpW"] {
 	}
 }
 /* The smallest phones: the picture stands for the name, or the bar takes two lines */
-@media (max-width: 374.98px) {
+@media (max-width: 23.436em) { /* 374.98px. In em: with larger letters in the browser a wider phone is too small as well */
 	.navbar-brand > h1 {
 		display: inline-block !important;
 		width: 1.5em;
@@ -856,6 +869,16 @@ span[ng-click^="updateOpW"] {
 		overflow: hidden;
 		white-space: normal;
 		vertical-align: middle;
+	}
+}
+/* Larger letters in the browser, on a screen that shows the menu as a row: the row goes into a second line together with the bulb, or
+   its end and the bulb lie beyond the side. At the usual size neither half is ever true (62em are 992px, 71em are 1136px) */
+@media (min-width: 992px) and (max-width: 61.98em), (min-width: 1200px) and (max-width: 71em) {
+	.navbar-expand-lg {
+		flex-wrap: wrap;
+	}
+	.navbar-expand-lg > .navbar-collapse {
+		flex-basis: calc(100% - 52px); /* the bulb and its gap are 48px: never the bulb alone in the second line */
 	}
 }
 .kt-screen-told {

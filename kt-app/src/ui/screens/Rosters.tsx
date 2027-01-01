@@ -47,7 +47,7 @@ async function deleteRoster(r: Roster): Promise<boolean> {
   return true;
 }
 
-const saveFile = (r: Roster) => download(`${r.name}.ktroster.json`, r);
+const saveFile = (r: Roster) => download(`kt-primer-20${r.edition.slice(2)}-${r.name}.json`, r);
 
 /** Adds a roster from a file the person picks. */
 export async function importRoster(edition: Edition, notify: (msg: string, stays?: boolean) => void): Promise<void> {

@@ -35,7 +35,7 @@ export function HomeScreenHint() {
   if (!shown) return null;
   return (
     <div className="offline-box m-2">
-      <strong>Keep your rosters:</strong> Safari can delete them after a week without a visit. Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, and open KTDash from there.{' '}
+      <strong>Keep your rosters:</strong> Safari can delete them after a week without a visit. Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, and open KT Primer from there.{' '}
       <a href={`${KTDASH.about}#home-screen`}>How it works</a>{' · '}
       <button type="button" className="kt-plain text-decoration-underline" onClick={() => { write(HIDDEN, '1'); setShown(false); }}>Hide</button>
     </div>
@@ -43,7 +43,7 @@ export function HomeScreenHint() {
 }
 
 export async function saveBackup(): Promise<void> {
-  download(`kt-app-backup-${nowIso().slice(0, 10)}.json`, await exportBackup());
+  download(`kt-primer-2018-2024-backup-${nowIso().slice(0, 10)}.json`, await exportBackup());
   write(SAVED, nowIso());
 }
 

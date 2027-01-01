@@ -216,7 +216,7 @@ test('cannot start: the sentence is in the page of the published build only, hid
   // Two paragraphs and a button for each of the two cases: the script shows one set
   assert.equal(FRAGMENT.match(/<(?:p|button)[^>]* data-why=/g)?.length, 6);
   // The title is set in from the edge of the screen, as the other page titles are
-  assert.match(FRAGMENT, /<h1 class="orange cinzel px-2">KTDash<\/h1>/);
+  assert.match(FRAGMENT, /<h1 class="orange cinzel px-2">KT Primer<\/h1>/);
   // The sentence names the oldest iOS the list stands for
   assert.match(FRAGMENT, new RegExp(`<p data-why="old">[^<]*iOS or iPadOS ${FLOOR.replace('.', '\\.')} or later\\.</p>`));
 });

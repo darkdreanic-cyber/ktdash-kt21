@@ -1,8 +1,9 @@
-# KTDash
+# KT Primer
 
 An unofficial Kill Team companion for the 2018, 2021 and 2024 editions: kill teams, rosters, a game
 dashboard, rules, maps, a dice calculator and painting recipes. A static site that also works offline.
-It began as a Kill Team 2021 copy of vjosset's KTDash.
+It began as a Kill Team 2021 copy of vjosset's KTDash, and was called KTDash itself until the name changed.
+The web address, the repository and the names of saved data keep the old word.
 
 **Open it: https://darkdreanic-cyber.github.io/ktdash-kt21/**
 
@@ -27,7 +28,7 @@ Factions, My Rosters, Dashboard, Names, Spec Ops and Rules below are the Kill Te
   Warfare cards, the Spec Ops campaign, Allied Games (4 players) and optional house rules.
   Click an underlined term to see the rule it refers to.
 - **KT18 & KT24** (`app/`): a home page, kill teams, rosters and a game tracker for the 2018 and 2024
-  editions, laid out like KTDash, and a dice calculator for all three: pick the attacker, the weapon and the target.
+  editions, laid out like the Kill Team 2021 pages, and a dice calculator for all three: pick the attacker, the weapon and the target.
   Each has its own Rules page like the one above, with the updates and expansions of that edition (Elites, Commanders
   and Arena for KT18; close quarters for KT24). The KT24 data is
   [KTDash](https://ktdash.app) data by vjosset. The Kill Team 2021 pages above move into this section one at a time.
