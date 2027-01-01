@@ -275,7 +275,25 @@ export interface RosterOperative {
   specialism?: string;
   /** KT18 campaign level 1-4. */
   level?: number;
+  /** KT21 Spec Ops: experience points. Missing: 0. Battle Honours and Battle Scars need no field: their ids stand in `equipmentIds`. */
+  xp?: number;
+  /** KT21 Spec Ops: battles rested in a row. Missing: 0. */
+  rested?: number;
+  /** KT21: does not play tonight. Missing: plays. */
+  sitsOut?: boolean;
   notes?: string;
+}
+
+/** KT21 Spec Ops: what a roster keeps from battle to battle. Each part may be missing: nothing was written there. */
+export interface RosterCampaign {
+  /** Requisition points. May be below 0: the old page let them be tapped there. */
+  requisition?: number;
+  /** Three notes, as the old page has them: "Strategic Assets", "Equipment Notes", "Spec Ops Notes". */
+  assets?: string;
+  equipmentNotes?: string;
+  notes?: string;
+  /** Ids of the games whose After the Battle is done, so that none is counted twice. */
+  settledGames?: string[];
 }
 
 export interface Roster {
@@ -293,6 +311,9 @@ export interface Roster {
     pointsLimit?: number;
   };
   notes?: string;
+  /** KT21: the team's own keyword, chosen by the player, without brackets. Missing or empty: as the card prints it. */
+  keyword?: string;
+  campaign?: RosterCampaign;
   createdAt: string;
   updatedAt: string;
 }
@@ -323,6 +344,8 @@ export interface MatchOperative {
   counteracted?: boolean;
   /** KT24: its datacard says it is ignored for the opponent's kill op. Missing in games from before this: counted. */
   killOpIgnored?: boolean;
+  /** KT21: a rule decides whether it is injured, whatever its wounds. Missing: its wounds decide. */
+  injury?: 'on' | 'off';
   /** KT18 state. */
   fleshWounds?: number;
   shaken?: boolean;
@@ -352,6 +375,12 @@ export interface MatchSide {
   /** KT18: broken; KT24: secret primary op and kill grade. */
   broken?: boolean;
   primaryOp?: 'crit' | 'tac' | 'kill';
+  /** KT21: the Tac Ops chosen, in the order of `tac1`, `tac2` and `tac3` in `vp`. Missing: none chosen. */
+  tacOps?: { id: string; revealed: boolean }[];
+  /** KT21: the counter of a kill team with points of its own, such as Faith Points. Missing: not counted. */
+  points?: number;
+  /** KT21: ploy id -> how often it was used in this battle, for the ploys whose cost depends on that. `ployUsage` knows only the last time. */
+  ployCount?: Record<string, number>;
   startingOperatives: number;
 }
 

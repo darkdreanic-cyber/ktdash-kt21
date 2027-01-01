@@ -74,7 +74,11 @@ The pictures are in `../img/portraits/`:
 - `MINIS/operatives/`: single operatives that had a painting, the wrong model or no picture, for all editions, from magazines, books and free downloads.
 - For these three folders `tools/books/site-pictures.json` says for each file which factions, kill teams or operatives show it, where it comes from and which
   picture each had before (`was`); `tools/books/site_picture.py` makes it.
-- `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/` with the face in the middle, or cropped around the face where no clean cut-out exists.
+- `BOOKS/`: the other models, from Games Workshop's Kill Team and Warhammer 40,000 books and free downloads: cut out onto the backdrop of `MINIS/`, most with the face in the middle, or cropped around the face where no clean cut-out exists. New pictures are not made this way any more: see `CARDS/`.
+- `CARDS/<team>/`: single operatives by the standard of 31 December 2026: the whole model with a little of the top of its base, in the shape of the card's window
+  (152 to 140), for all editions. `tools/books/card-pictures.json` says for each file which cards show it, its book, page and painter, how it was cut, the owner's
+  word (`seen`) and which picture each card had before (`was`); `tools/books/card_picture.py` makes and measures it. A new picture gets a new name here and never
+  takes the place of an old file: a device keeps the picture it has under a name.
 - the rest: vjosset's KTDash portraits. `npm run import -- --portraits <clone of vjosset/ktdash> …` copies the ones that are still missing.
 
 KT21 operatives get theirs in `../data/kt21.js`: `portraitRenames` points an operative, a kill team (`IMP/KAS/KAS`) or a faction (`IMP/IMP`) at another picture.
@@ -91,6 +95,10 @@ An operative goes back the same way: its `was` in `portraits.json`, or its `port
 KT21 id itself, such as `CHAOS/DAEM/BH/BLUE.jpg`). Where `was` is `null` the card had no picture: take its KT21 id out of `portraitRenames` and out of the list
 `portraits` in `../data/kt21.js`. Then take its card out of `shows` and out of `OPERATIVES` in `tests/kill-team-pictures.test.ts`. Take the marks again
 (`node tests/card-drawn.test.ts --pin`); the numbers of pictures in `tests/offline-pictures.test.ts` and `../settings.html` can change with it.
+
+A card with a picture from `CARDS/` goes back by its row in `tools/books/card-pictures.json`: put `was` back in `portraits.json` (KT18, KT24) or, without `.jpg`, in
+`portraitRenames` (KT21; taken out where `was` is the KT21 id itself). Where no card shows the file any more take out the row and the file, and the credits no other
+row needs. Then run the import, take the marks again and run the tests. The old files are all still in their folders.
 
 Do not use `git revert` on the data files: it brings the old `importedAt` back, the import then finds nothing to change, and devices keep the
 new pictures. After a revert, first `git checkout <the commit before the revert> -- data/kt18-battlescribe.json data/kt24-ktdash.json data/index.json`

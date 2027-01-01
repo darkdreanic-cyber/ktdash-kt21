@@ -4138,7 +4138,7 @@ var app = angular.module("kt", ['ngSanitize'])
 				for (let key in $scope.PlaceHolders) {
 					let keyTemp = key;
 					keyTemp = "/" + keyTemp.replace("[", "\[").replace("]", "\]") + "/g";
-					input = input.replaceAll(key, $scope.PlaceHolders[key]);
+					input = input.split(key).join($scope.PlaceHolders[key]);
 				}
 				
 				return input;

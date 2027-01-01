@@ -56,25 +56,53 @@ Descriptions (lore) hold none of this.
 
 ```ts
 Roster { id; edition; schemaVersion; name; packId; teamId; operatives: RosterOperative[];
-         equipmentIds (KT24 team picks); settings { pointsLimit? (KT18) }; notes?; createdAt; updatedAt }
-RosterOperative { uid; typeId; name?; weaponIds; equipmentIds (KT21 EP / KT18 wargear / KT24 chosen options); specialism?; level?; notes? }
+         equipmentIds (KT24 team picks); settings { pointsLimit? (KT18) }; notes?; keyword?, campaign? (KT21); createdAt; updatedAt }
+RosterOperative { uid; typeId; name?; weaponIds; equipmentIds (KT21 EP, Battle Honours and Scars / KT18 wargear / KT24 chosen options); specialism?; level?; notes?;
+                  xp?, rested?, sitsOut? (KT21) }
+RosterCampaign  { requisition? (may be below 0); assets?; equipmentNotes?; notes?; settledGames?: string[] (ids of games) }
 ```
+
+The KT21 fields of a roster and of a game have had their place since WP-163. Nothing writes or shows them until its own package of the move does
+(the keys are those of `Planning/kt21-move/stage-2-plan.md`), and no version number was raised: every older build keeps a field it does not know.
+
+| Field | On the old page | Missing means | First read by |
+| :-- | :-- | :-- | :-- |
+| operative `xp`, `rested` | `xp`, `rested` | 0 | F2a, F3 |
+| operative `sitsOut` | `hidden` | it plays | D3, E2 |
+| roster `keyword` | `keyword` | as the card prints it | D4, D5 |
+| `campaign.requisition`, `assets`, `equipmentNotes`, `notes` | `reqpts`, `stratnotes`, `eqnotes`, `specopnotes` | nothing was written | F2b |
+| `campaign.settledGames` | nothing like it | no battle was settled here | F3 |
+| game, operative `injury` | nothing like it (`isinjured` is worked out from the wounds) | the wounds decide | E1 |
+| game, side `tacOps` | rows of `tacops`: `tacopid`, `revealed` | none chosen | E4 |
+| game, side `points` | `RP` | not counted | E6 |
+| game, side `ployCount` | nothing like it | never used | E5 |
 
 ## Matches (Dexie `matches`)
 
 ```ts
 MatchState { id; edition; schemaVersion; title; createdAt; updatedAt; turn (0 = setup); phase; initiative: 0|1|null;
              sides: [MatchSide, MatchSide]; operatives: MatchOperative[]; log; finished; meta? }
-MatchSide  { name; rosterId?; packId?; teamId?; teamName?; equipmentIds? (KT24, chosen for the battle); cp; vp: Record<key, number>; ployUsage; broken?; primaryOp?; startingOperatives }
+MatchSide  { name; rosterId?; packId?; teamId?; teamName?; equipmentIds? (KT24, chosen for the battle); cp; vp: Record<key, number>; ployUsage; broken?; primaryOp?; startingOperatives;
+             tacOps?: { id; revealed }[], points?, ployCount?: Record<ploy id, number> (KT21) }
 MatchOperative { uid; side; typeId; name; maxWounds; wounds; incapacitated; activated;
                  order? (KT21/24); counteracted?/killOpIgnored? (KT24); fleshWounds?/shaken?/readied?/specialism? (KT18);
-                 weaponIds?; equipmentIds?; notes? }
+                 injury?: 'on'|'off' (KT21); weaponIds?; equipmentIds?; notes? }
 ```
 
 - `killOpIgnored`: the datacard says the operative doesn't count for the opponent's Kill Op (Expendable). Missing in older games: counted.
 - `vp` also holds, in KT24, `killAdjust` (the players' correction to the counted kill grade) and `killManual` (the grade when no operatives are tracked).
 - `meta` is small bookkeeping. `autoCp` (KT18, KT24) and `rounds` (KT18) keep the settings the game was started with. In KT24 `cpTurn` is the turning point CP was last
   given for, `cpInit` who had initiative then, and `cpShort` the CP that player had already spent, for when initiative is corrected.
+
+### What the check of a saved roster or game asks (`src/core/migrations.ts`)
+
+It runs when a file is restored or added and when a game is opened; a roster on the device is not checked when a page reads it. Each field it knows must be of its kind, or the record is
+called damaged: left out of a restore and named, or not shown, and never changed.
+- Numbers are 0 or more, but for `vp.killAdjust`, a game's `wounds` and `maxWounds` and `campaign.requisition`. `vp`, `ployUsage` and `ployCount` hold such numbers by key and `meta` numbers, texts and switches, nothing else:
+  a new kind in them needs a higher version. Anywhere else a field it does not know is kept.
+- Always there: `settings.pointsLimit` (KT18), a roster's `equipmentIds` (KT24), the states in `OWN_STATES` and the keys in `OWN_META`, and as many operatives a side as `startingOperatives` says. A pack id that names an edition names the record's.
+- Any other field that `types.ts` marks optional may be missing, and the check cannot tell that it was lost.
+- So a new optional field needs no new version, and a changed or a new required one does.
 
 ## Colour schemes (Dexie `schemes`, since database version 2; version 3 dropped `system`, version 4 split two technique tags)
 

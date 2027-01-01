@@ -32,7 +32,7 @@ export function PageError({ error, rosters, backup, games }: { error: Error; ros
     <>
       <TitleBar icon="exclamation-triangle">This Page Can't Be Shown</TitleBar>
       <div className="kt-page-error" role="alert">
-        <p>Something in it could not be read. Nothing was deleted: what you saved is still on this device.</p>
+        <p>Something in it could not be read. This app has not deleted anything. Try Reload first.</p>
         <p className="d-flex flex-wrap justify-content-center gap-2">
           {games && <a className="btn btn-secondary" href={games}><Icon name="dice" />&nbsp;Saved Games</a>}
           <a className="btn btn-secondary" href={rosters}><Icon name="users" />&nbsp;My Rosters</a>
