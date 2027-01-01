@@ -27,7 +27,7 @@ restart the dev server or rebuild, and choose **Settings → Reload Bundled Data
 `npm run build:site` writes `../app/` (served at `/ktdash-kt21/app/`) and adds those files to KTDash's offline
 list in `../sw.js`. It differs from the normal build in three ways (`HOSTED` in `src/site.ts`):
 
-- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `../js/kt21-pages.js` says which have moved;
+- **Maps, and the Kill Team 2021 pages that have not moved yet, are KTDash's own.** `OWN` in `src/rulesets/kt21/oldPages.ts` says which have moved;
   `src/store/links.ts` sends every link to the right one. The KT21 dice calculator is the app's and reads the kill teams from
   the site's own `data/kt21.js`.
 - **The KT18 and KT24 packs come from the site's `data/` folder** (`../data/index.json`), next to KTDash's `kt21.js`.
@@ -48,7 +48,7 @@ npm run import -- --ktdash24 <folder> --out ../data     # fresh clones of vjosse
 npm run import -- --texts kt21 --out ../data     # or kt18, or kt24
 ```
 
-`scripts/import/kt24-models.json` holds the numbers, weapon rows and whole keyword lines of Kill Team 2024 datacards that his data has wrong or lacks, grenade actions a card only names, and two rules left off the cards Inquisitorial Agents borrow, with the page where the card was read. Every import puts them right, and so does `--texts kt24`; a value that is neither the old nor the right one stops it.
+`scripts/import/kt24-models.json` holds the numbers, weapon rows and whole keyword lines of Kill Team 2024 datacards that his data has wrong or lacks, grenade actions a card only names, and two rules left off the cards Inquisitorial Agents borrow, and the choices the Warp Coven's pages do not give, with the page where the card was read. Every import puts them right, and so does `--texts kt24`; a value that is neither the old nor the right one stops it.
 
 `scripts/import/kt24-rules.json` holds whole rules of a Kill Team 2024 datacard that his data lacks, with the page where the card was read. Every import puts them in, and so does `--texts kt24`; it stops when the operative or the place is gone, or when the card has a rule of that name under another id.
 

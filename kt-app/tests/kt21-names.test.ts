@@ -98,9 +98,8 @@ test('kt21: saved data is not written into <body> attributes, where AngularJS wo
   assert.doesNotMatch(read('../../js/app.js'), /document\.body\.(get|set)Attribute/);
 });
 
-test('kt21: the map tool and the rules page are closed to AngularJS', () => {
+test('kt21: the map tool is closed to AngularJS', () => {
   const maps = read('../../maps.html');
   assert.match(maps, /<div class="mt-wrap" id="mtWrap" ng-non-bindable>/);
   assert.match(maps, /<div [^>]*id="mtRosterModal" ng-non-bindable[ >]/);
-  assert.match(read('../../rules.html'), /<div id="rulesContent" ng-non-bindable>/);
 });

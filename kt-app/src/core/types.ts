@@ -51,6 +51,8 @@ export interface Ploy {
 export interface OperativeOption extends RuleText {
   /** Added to the operative's Wounds when chosen. */
   wounds?: number;
+  /** Ids this option had besides its own in an older pack: a saved roster that holds one of them has chosen this option (`options.ts`). */
+  was?: string[];
 }
 
 export interface EquipmentItem<P = unknown> {

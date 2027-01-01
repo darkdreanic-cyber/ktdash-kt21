@@ -8,16 +8,15 @@ Working from a package (`WP-nn`)? Read `Planning/AGENT-BRIEF.md` first. It is no
 
 | Pages | Code | To change it |
 | :-- | :-- | :-- |
-| Kill Team 2021: `index`, `compendium` (Factions), `faction`, `killteam`, `rosters`, `roster`, `dashboard`, `rules`, `name`, `gallery`, `settings`, `about`, `printcards`, `printroster`. Maps of all three editions: `maps` | The root: `*.html`, `js/`, `css/`, `data/kt21.js`, `data/maps.js`. AngularJS 1.8 (the map tool is plain JavaScript); `js/local-api.js` stands in for KTDash's old server | Edit in place, no build step. Kill Team 2021 gets fixes only here: its pages are being replaced |
-| Kill Team 2018 and 2024, Painting, and the dice calculator of all three editions | `kt-app/`: Vite, React 19, TypeScript, Dexie, Zustand | Read `kt-app/CLAUDE.md` and `kt-app/SCHEMA.md` first |
+| Kill Team 2021: `index`, `rosters`, `roster`, `dashboard`, `name`, `gallery`, `settings`, `about`, `printcards`, `printroster`. Maps of all three editions: `maps` | The root: `*.html`, `js/`, `css/`, `data/kt21.js`, `data/maps.js`. AngularJS 1.8 (the map tool is plain JavaScript); `js/local-api.js` stands in for KTDash's old server | Edit in place, no build step. Kill Team 2021 gets fixes only here: its pages are being replaced |
+| Kill Team 2018 and 2024, Painting, and of Kill Team 2021 Rules, Factions, a faction, a kill team and the dice calculator | `kt-app/`: Vite, React 19, TypeScript, Dexie, Zustand | Read `kt-app/CLAUDE.md` and `kt-app/SCHEMA.md` first |
 | (the build of `kt-app/`) | `app/` | Never by hand |
 
 ## Kill Team 2021 is moving into the app
 
-- Page by page. `shipped` in `js/kt21-pages.js` says which pages have moved. While an entry is `false`, visitors get the old page, whatever the app already holds. A device can keep to the old pages (`ktdash.kt21-pages` in localStorage). One device can try the pages listed in `canTry` before they ship (`ktdash.kt21-trial` in localStorage; the setting shows on `settings.html?try=1` or after five taps on its title). The first test of `kt-app/tests/kt21-pages.test.ts` says what `shipped` holds: the commit that turns a page on, or back off, changes that test too.
+- Page by page. Rules, Factions, a faction and a kill team are in the app, and their old pages are gone: `rules.html`, `compendium.html`, `faction.html` and `killteam.html` are tiny pages that hand over to the app (`js/kt21-pages.js`), and stay for good, for bookmarks and old links. One device can try a page listed in `canTry` of that file before it is turned on (`ktdash.kt21-trial` in localStorage; the setting shows on `settings.html?try=1` or after five taps on its title); none is listed now.
 - In the app a link to a page uses `pageHref` (`kt-app/src/store/links.ts`), never a hand-written old address. `kt-app/src/rulesets/kt21/oldPages.ts` knows which old page belongs to which address.
-- A redirect from the app to an old page uses `oldPage(route, true)` from that file: it adds `old=1` where the old page could otherwise send the visitor back, in circles.
-- The old Rules page (`js/rules.js`) is the source of the app's copy: see `kt-app/src/rulesets/kt21/CLAUDE.md`. When the old pages retire, `rules.html` stays as a forwarder, so links to a rule keep working.
+- `js/rules.js` is loaded by no page. It stays as the source of the app's rules: see `kt-app/src/rulesets/kt21/CLAUDE.md`.
 
 ## Always
 

@@ -155,12 +155,12 @@ export function App() {
   const notify = useApp((s) => s.notify);
   const syncDone = useApp((s) => s.syncDone);
   const blocked = useApp((s) => s.blocked);
-  // A Kill Team 2021 page that hasn't moved into the app, or whose visitor chose the old ones: the old page takes over
+  // A Kill Team 2021 page that hasn't moved into the app: KTDash's own page takes over
   const away = HOSTED && route.edition === 'kt21' && !isHere(route);
   useEffect(() => {
-    if (away) location.replace(ROOT + oldPage(route, true)); // no step for Back, which would only lead here again
+    if (away) location.replace(ROOT + oldPage(route)); // no step for Back, which would only lead here again
   }, [away, route]);
-  const teamsWork = isBorrowed(route.edition) && isHere({ edition: route.edition, page: 'factions' });
+  const teamsWork = isBorrowed(route.edition);
   const painting = ['paint', 'scheme'].includes(route.page);
   // KTDash backs up the KT21 rosters, but the colour schemes are in this app's own backup
   const backup = HOSTED && route.edition === 'kt21'

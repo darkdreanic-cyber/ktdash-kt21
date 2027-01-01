@@ -15,7 +15,7 @@ OperativeType<S, P> { id; name; stats: S; keywords; weapons: Weapon<P>[]; abilit
            cost? (KT18 pts); max? (0, only in KT18: no roster can take it, it comes into play by another model's rule); isLeader? (KT18: false = cannot be the Leader); fireteamId?; specialisms? (KT18: [] = none at all, no list = the source does not say); baseSize?; portrait?; needsReview?; notes?;
            equipmentIds? (the team's items it may take: KT18 wargear, KT21 equipment and campaign; undefined = any);
            equipmentCosts? (KT18: what an item costs this model, by the item's id, only where that is not the item's own cost);
-           options? (KT24: Chapter Tactics, marks, upgrades; may add wounds) }
+           options? (KT24: Chapter Tactics, marks, upgrades; may add wounds; `was`: ids it had besides its own, which saved rosters may hold) }
 ```
 
 | Edition | Stats `S` | Weapon profile `P` |
@@ -176,12 +176,12 @@ Nothing leaves the device. Changing a name or a shape below loses someone's rost
 | localStorage | `kt-app.edition` | The edition last opened, KT18 or KT24 | `src/store/appStore.ts` |
 | localStorage | `ktdash.backup.kt-app`, `ktdash.backup.kt21` | Date of the last backup, for the reminder | `src/ui/components/Keep.tsx`, `../js/local-api.js` |
 | localStorage | `ktdash.home-screen-hint` | The Home Screen hint was closed | `src/ui/components/Keep.tsx`, `../js/offline-boot.js` |
-| localStorage | `ktdash.kt21-pages` | `old` when this device keeps to the old KT21 pages, else `new` or nothing | `../js/kt21-pages.js` |
+| localStorage | `ktdash.kt21-pages` | Left over: `old` or `new`, when a device could keep to the old KT21 pages. Nothing reads it; `../rules.html`, `../compendium.html`, `../faction.html` and `../killteam.html` remove it | those four |
 | localStorage | `ktdash.kt21-trial` | `1` while this device tries the new KT21 pages that are not finished, else nothing | `../js/kt21-pages.js` |
 | localStorage | `ktdash21.db` | KT21 rosters, their operatives and Tac Ops: `{ app, version: 1, rosters, operatives, tacops }`. A roster's `ployids` are its Strategic Ploys in play; an operative's `curW` and `maxW` together give the wounds lost. Without `maxW` (saved before 23 December 2026) they are counted from the card's `oldW`, or its `W` when it has none | `../js/local-api.js`, `../js/app.js` |
 | localStorage | `ktdash21.username` | The player's name, shared by both codebases | `../js/local-api.js`, `src/store/settings.ts` |
 | localStorage | `ktdash21.settings`, `ktdash21.dashboardrosterid`, `ktdash21.dashboardopponentrosterid` | KT21 settings (`startcpset` marks that the old start of 3 CP was turned into 2 once); the Dashboard's two rosters | `../js/app.js` |
-| localStorage | `ktdash21.maptool.*`, `ktdash21.rules.itd` | The map tool; the Into the Dark switch of the old Rules page, which the old Rules page writes each time it opens as the old page | `../js/maptool.js`, `../js/rules.js` |
+| localStorage | `ktdash21.maptool.*`, `ktdash21.rules.itd` | The map tool; the Into the Dark switch of the old Rules page, written by nothing any more and read by the app's Rules page until its own switch is used | `../js/maptool.js`, `src/store/settings.ts` |
 | localStorage | `ktdash21.myteams` | Rosters of a very early version: read once, converted and removed. Keep the converter | `importV1Teams` in `../js/app.js` |
 | IndexedDB `ktdash21` | `portraits` | Photos added to KT21 rosters and operatives | `../js/local-api.js` |
 

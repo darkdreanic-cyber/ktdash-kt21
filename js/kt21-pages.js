@@ -1,57 +1,28 @@
 /*
- * KTDash: old or new Kill Team 2021 pages. The pages move into the app (app/index.html) one at a
- * time; `shipped` below lists the ones that have. An old page that has moved hands its visitor to
- * the new one, unless they chose the old pages (kept in localStorage under KEY, on this device).
+ * KTDash: what the Kill Team 2021 pages at the root and the app (app/index.html) share while the pages move into the app.
  *
- * Once a page is in `shipped`, the script also offers that choice: it shows the setting on
- * settings.html (#kt21Pages) and adds a line under the title of the old page, with a link to the new
- * one. The line on the new page, which leads back here, is kt-app/src/ui/components/OldPageLink.tsx.
- * A page opened from disk gets neither, because the new pages can't be shown from there.
+ * Rules, Factions, a faction and a kill team are in the app, for good. Their old addresses stay as four tiny pages (rules.html,
+ * compendium.html, faction.html, killteam.html), which hand over at once to what appAddress() says. They must go on working
+ * for ever: bookmarks, links from outside and the pages that have not moved use them. The other pages are still the old ones.
  *
- * A browser too old for the app gets none of this either (canRunApp below): for it no page is new, whatever
- * `shipped` and the stored keys say. The old pages stay as they are, nothing is offered and nothing is stored.
+ * canRunApp() says whether a browser is new enough for the app. The app's own page asks it (kt-app/cannot-start.html) and shows
+ * a sentence where it is not: there is no old page to fall back on. Nothing may hand a visitor over and back again.
  *
- * One device can try a page before it is shipped (the trial, kept in localStorage under TRIAL_KEY: '1' or nothing).
- * A page that `canTry` lists and `shipped` does not is then new for that device, as if it were shipped, and says
- * that it is not finished. The setting that turns the trial on is built here and is in no page. It shows on
- * settings.html in three ways: with try=1 in the address and after five taps on the title, both only while a page
- * is left to try, and for as long as the trial is on, so that it can be turned off. To let a page be tried, set
- * its entry in `canTry` to true, and only once the app shows something for it on the published site.
+ * One device can try a page before it is turned on for everyone (the trial, kept in localStorage under TRIAL_KEY: '1' or
+ * nothing). The setting for it is built here and is in no page. It shows on settings.html in three ways: with try=1 in the
+ * address and after five taps on the title, both only while `canTry` lists a page, and for as long as the trial is on, so that
+ * it can be turned off. `canTry` is empty now. To let the next page be tried: list it there, let the old page hand over and
+ * the app show the page (isHere in kt-app/src/rulesets/kt21/oldPages.ts) where onTrial() says so, and give it an address in
+ * appAddress(). How that was done for Rules and Factions: this file and its test before WP-159.
  *
- * To put an old page back for everyone: set its entry in `shipped` to false, and say so in the first test of
- * kt-app/tests/kt21-pages.test.ts (its name and its first line; no other test follows this file). At the release,
- * run node kt-app/scripts/site-sw.ts and commit sw.js too. The app need not be built again. Visitors get it on their
- * second visit; until then "Use the old page" under the new page's title works at once, on each device.
- *
- * It has to be the first script in the <head> of the old pages, so that they hand over before they
- * load the game data. An address with old=1 never hands over: whatever sends people from the app to
- * an old page must add it, or the two could send them back and forth when storage is blocked.
+ * In old syntax: the oldest phones read this file. It has to be the first script in the <head> of the tiny pages.
  */
 (function () {
 	'use strict';
 
-	var KEY = 'ktdash.kt21-pages';
 	var TRIAL_KEY = 'ktdash.kt21-trial';
-	var shipped = { rules: true, factions: true };
-	// Built and showing something: such a page can be tried on one device until it is in `shipped`, where its entry here does nothing (see the header)
-	var canTry = { rules: true, factions: true };
-	// compendium, faction and killteam link to each other, so they move together
-	var PAGES = { rules: 'rules', compendium: 'factions', faction: 'factions', killteam: 'factions' };
-
-	function choice() {
-		try {
-			return window.localStorage.getItem(KEY) === 'old' ? 'old' : 'new';
-		} catch (e) {
-			return 'new'; // storage is blocked
-		}
-	}
-
-	function choose(which) {
-		if (which !== 'old' && which !== 'new') return;
-		try {
-			window.localStorage.setItem(KEY, which);
-		} catch (e) { /* storage is blocked */ }
-	}
+	// Built and showing something, not yet turned on for everyone: such a page can be tried on one device
+	var canTry = {};
 
 	function trying() {
 		try {
@@ -73,7 +44,7 @@
 	// searches the app for anything newer: when the app comes to need more, it is added here, or that test stops it.
 	var NEEDS = ['BroadcastChannel', 'structuredClone', 'Array.prototype.at'];
 
-	// Whether this browser can run the app. In doubt it cannot: the old pages work everywhere.
+	// Whether this browser can run the app. In doubt it cannot: it then reads a sentence, not an empty page.
 	function canRunApp() {
 		try {
 			for (var i = 0; i < NEEDS.length; i++) {
@@ -88,23 +59,14 @@
 		}
 	}
 
-	// A page that is not shipped, and that this device gets anyway because it asked
+	// A page that this device gets before the others, because it asked
 	function onTrial(page) {
-		return shipped[page] !== true && canTry[page] === true && window.location.protocol !== 'file:' && trying() && canRunApp();
-	}
-
-	function isNew(page) {
-		return (shipped[page] === true || onTrial(page)) && choice() !== 'old' && window.location.protocol !== 'file:' && canRunApp();
+		return canTry[page] === true && window.location.protocol !== 'file:' && trying() && canRunApp();
 	}
 
 	// "/rules.html" or "/rules" gives "rules"; the web server answers to both
 	function nameOf(pathname) {
 		return pathname.slice(pathname.lastIndexOf('/') + 1).replace(/\.html$/, '');
-	}
-
-	function pageOf(pathname) {
-		var name = nameOf(pathname);
-		return PAGES.hasOwnProperty(name) ? PAGES[name] : undefined;
 	}
 
 	// Part of an address, encoded again for the app; empty when it is malformed
@@ -137,99 +99,24 @@
 	}
 
 	window.KT21Pages = {
-		KEY: KEY,
 		TRIAL_KEY: TRIAL_KEY,
-		shipped: shipped,
 		canTry: canTry,
-		choice: choice,
-		choose: choose,
 		trying: trying,
 		tryOut: tryOut,
 		onTrial: onTrial,
-		isNew: isNew,
 		canRunApp: canRunApp,
-		pageOf: pageOf,
+		// A copy of the app from before WP-159 may ask these two, for one page load after the update: it then keeps its own pages
+		isNew: function (page) { return page === 'rules' || page === 'factions'; },
+		choose: function () { /* there is nothing left to choose */ },
 		appAddress: appAddress
 	};
-
-	// What a visitor can touch, once a page has moved. Here, above the hand-over, which leaves the script on
-	// every page that has nothing to hand over: settings.html among them.
-	function offer(doc) {
-		var here = window.location;
-
-		function mark() {
-			var buttons = doc.querySelectorAll('[data-kt21-pages]');
-			for (var i = 0; i < buttons.length; i++) {
-				var on = buttons[i].getAttribute('data-kt21-pages') === choice();
-				buttons[i].classList.toggle('btn-primary', on);
-				buttons[i].classList.toggle('btn-secondary', !on);
-				buttons[i].setAttribute('aria-pressed', String(on));
-			}
-		}
-
-		// The old Rules page changes its #rule without an event, so the address is worked out when it is wanted
-		function newAddress() {
-			return appAddress(here.pathname, here.search, here.hash);
-		}
-
-		function addLine() {
-			var title = doc.querySelector('h1.orange');
-			if (!title) return false;
-			var line = doc.createElement('p');
-			line.className = 'kt-switch-line small greytext center noprint m-0';
-			var link = doc.createElement('a');
-			link.textContent = onTrial(pageOf(here.pathname)) ? 'Try the new page (not finished)' : 'Try the new page';
-			link.setAttribute('href', newAddress());
-			link.setAttribute('data-kt21-try', '');
-			line.appendChild(doc.createTextNode('This is the old page. '));
-			line.appendChild(link);
-			title.parentNode.insertBefore(line, title.nextSibling);
-			return true;
-		}
-
-		// One listener on the document, so that AngularJS drawing the page can't drop it
-		function press(event) {
-			var button = event.type === 'click' && event.target.closest('[data-kt21-pages]');
-			if (button) {
-				choose(button.getAttribute('data-kt21-pages'));
-				mark();
-				return;
-			}
-			var link = event.target.closest('[data-kt21-try]');
-			if (!link) return;
-			link.setAttribute('href', newAddress());
-			// A new tab or window (auxclick is the middle button) is left to the browser
-			if (event.type !== 'click' || event.ctrlKey || event.metaKey || event.shiftKey) return;
-			event.preventDefault();
-			choose('new');
-			here.replace(link.getAttribute('href'));
-		}
-
-		doc.addEventListener('DOMContentLoaded', function () {
-			var setting = doc.getElementById('kt21Pages');
-			if (setting) {
-				setting.hidden = false;
-				mark();
-				// Back to this page from the browser's memory, the choice may have changed
-				window.addEventListener('pageshow', mark);
-			}
-			var mine = pageOf(here.pathname);
-			var added = (shipped[mine] === true || onTrial(mine)) && addLine();
-			if (!setting && !added) return;
-			doc.addEventListener('click', press);
-			doc.addEventListener('auxclick', press);
-		});
-	}
-
-	var moved = Object.keys(shipped).some(function (p) { return shipped[p] === true || onTrial(p); });
-	if (window.document && moved && window.location.protocol !== 'file:' && canRunApp()) offer(window.document);
 
 	// The setting of the trial. It is built here and is in no page, so nobody meets it by accident: it shows on
 	// settings.html to whoever has try=1 in the address or taps the title five times (the Home Screen app has no
 	// address bar), and for as long as the trial is on, so that it can always be turned off.
 	function offerTrial(doc) {
 		var here = window.location;
-		var open = Object.keys(canTry).some(function (p) { return canTry[p] === true && shipped[p] !== true; });
+		var open = Object.keys(canTry).some(function (p) { return canTry[p] === true; });
 		if (!open && !trying()) return;
 		var asked = here.search.replace(/^\?/, '').split('&').indexOf('try=1') >= 0;
 
@@ -284,20 +171,4 @@
 	}
 
 	if (window.document && nameOf(window.location.pathname) === 'settings' && window.location.protocol !== 'file:' && canRunApp()) offerTrial(window.document);
-
-	var at = window.location;
-	var page = pageOf(at.pathname);
-	if (!page) return;
-	var params = at.search.replace(/^\?/, '').split('&');
-	var others = params.filter(function (p) { return p !== 'old=1'; });
-	var stay = others.length < params.length;
-	if (isNew(page)) {
-		if (!stay) at.replace(appAddress(at.pathname, at.search, at.hash));
-	} else if (stay) {
-		// This is the page they get anyway: leave the address as it was before old=1
-		try {
-			window.history.replaceState(null, '', at.pathname.slice(at.pathname.lastIndexOf('/') + 1) +
-				(others.length ? '?' + others.join('&') : '') + at.hash);
-		} catch (e) { /* opened from disk: some browsers refuse */ }
-	}
 })();
