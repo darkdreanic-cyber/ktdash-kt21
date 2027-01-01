@@ -55,12 +55,14 @@ https://github.com/vjosset/ktdash-v4-public and https://github.com/vjosset/killt
 from the BSData BattleScribe catalogues (https://github.com/BSData). The photos of painted miniatures
 (`img/portraits/MINIS/`) are Games Workshop's, from its free Kill Team downloads, its books and its magazines; so are the photos and artwork in
 `img/portraits/BOOKS/`, from its Kill Team and Warhammer 40,000 books and downloads. Photos of single operatives also come from
-White Dwarf 341, 361, 393, 410, 413, 419 and 424, Warhammer Visions 22 and 29, the weekly White Dwarf 13, Codex: Orks (4th edition),
-Codex: Chaos Daemons (7th edition), Codex: Deathwatch (7th edition), Codex: Orks (7th edition), Codex: Chaos Space Marines (8th edition),
-Codex: Genestealer Cults (10th edition), Codex: Necrons (10th edition), the Battlefleet Gothic rulebook, the Hierotek Circle team rules and
-the T'au Empire Combat Patrol rules. The light cruiser was painted by its designer, Dave Andrews (Battlefleet Gothic rulebook), the Acolyte
-Hybrid Gunner and the Hybrid Metamorph Leader by Tom Winstone (White Dwarf 424). The Acolyte Hybrid Icon Bearer is completed from several photographs (Kill Team: Compendium,
-White Dwarf 411 and a photo already on this site). Bundled libraries: AngularJS 1.8.3,
+White Dwarf 341, 361, 393, 410, 413, 419, 424 and 456, Warhammer Visions 17, 22 and 29, the weekly White Dwarf 13, Codex: Orks (4th
+edition), Codex: Adepta Sororitas (6th edition, digital), Codex: Astra Militarum (6th edition), Codex: Chaos Daemons (7th edition), Codex:
+Deathwatch (7th edition), Codex: Orks (7th edition), Codex: Space Marines (7th edition), Codex: Chaos Space Marines (8th edition), Codex:
+Necrons (9th edition), Codex: Genestealer Cults (10th edition), Codex: Necrons (10th edition), the Battlefleet Gothic rulebook, the Hierotek
+Circle team rules and the T'au Empire Combat Patrol rules. The light cruiser was painted by its designer, Dave Andrews (Battlefleet Gothic
+rulebook), the Acolyte Hybrid Gunner and the Hybrid Metamorph Leader by Tom Winstone (White Dwarf 424), and the Battle Sister Icon Bearer by
+Damien Tomasina (White Dwarf 456). The Acolyte Hybrid Icon Bearer is completed from several photographs (Kill Team: Compendium, White Dwarf
+411 and a photo already on this site). Bundled libraries: AngularJS 1.8.3,
 jQuery 3.6.0, Bootstrap 5.1.0 (MIT), Font Awesome Free 5.13.0 (icons CC BY 4.0, fonts
 SIL OFL 1.1, code MIT), Oswald and Anton fonts (SIL OFL 1.1). Most paint colours are measured from the
 swatches of Stahly (https://taleofpainters.com/paint-swatches/); the others come from the makers' charts and the databases miniature-paints by Rick Fleuren (MIT), Paint Commons (CC0), Paintdex (MIT) and Hobby Desk

@@ -188,7 +188,7 @@ describe('the whole-book check, the shared part', () => {
   // What the tools read from the books is the publisher's text. It lies in books-text/ and books-check/, which no repository holds
   test('the folder of the tools holds the tools alone: no store, list or page of a book lies in it or could be added to a commit', () => {
     const folder = new URL('../tools/books/', import.meta.url);
-    const own = ['.gitignore', 'README.md', 'cards18.mjs', 'cards24.mjs', 'check.mjs', 'common.py', 'compare.mjs', 'cuts.py', 'find.py', 'magazines.py', 'measure.py', 'pictures.py', 'read.py', 'readers.py', 'selftest.py', 'selftest_pictures.py', 'site-pictures.json', 'site_picture.py', 'sources18.json', 'sources24.json', 'survey.py', 'words.py'];
+    const own = ['.gitignore', 'README.md', 'card-pictures.json', 'card_picture.py', 'cards18.mjs', 'cards24.mjs', 'check.mjs', 'common.py', 'compare.mjs', 'cuts.py', 'find.py', 'magazines.py', 'measure.py', 'pictures.py', 'read.py', 'readers.py', 'selftest.py', 'selftest_cards.py', 'selftest_pictures.py', 'site-pictures.json', 'site_picture.py', 'sources18.json', 'sources24.json', 'survey.py', 'words.py'];
     assert.deepEqual(readdirSync(folder).filter((f) => f !== '__pycache__').sort(), own.sort(), 'a new tool gets its name here; anything else goes out');
     const git = (...args: string[]) => spawnSync('git', args, { cwd: folder, encoding: 'utf8' });
     for (const stray of ['pages.json', 'pages18.json', 'pages.jsonl', 'p0001.json', 'p0001.txt', 'agreed.tsv', 'look.html', 'cut.png', '_words/a.json']) assert.equal(git('check-ignore', '-q', '--no-index', stray).status, 0, stray + ' must be ignored');
