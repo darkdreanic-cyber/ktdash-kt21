@@ -1972,13 +1972,15 @@ addEventListener('message', (e) => { const { ask, say } = e.data; if (say) conso
           other.swap(two);
           await p.evaluate('navigator.serviceWorker.ready.then((reg) => reg.update()).then(() => true)');
           // The new worker passes through "starting" too: only the old one counts, and only after it was stopped
-          const again = () => { const old = states.filter((s) => s.id === id && s.status === 'activated'); const down = old.findIndex((s) => /^stop/.test(s.run)); return down >= 0 && old.slice(down).some((s) => s.run === 'starting'); };
+          const after = (run) => { const old = states.filter((s) => s.id === id && s.status === 'activated'); const down = old.findIndex((s) => /^stop/.test(s.run)); return down >= 0 && old.slice(down).some((s) => s.run === run); };
           const soon = async (what) => { for (const start = performance.now(); !what() && performance.now() - start < 5000;) await sleep(20); return what(); };
-          if (!await soon(again)) continue;
+          if (!await soon(() => after('starting'))) continue;
           // The old worker stays until its page is left. A page asked for in the moment the browser then stops it for good can be lost, without a tool too.
-          // So the change of workers is over first: it takes a second or two, and never ends while the old worker is held at its start
+          // So the change of workers is over first. It takes a second or two when the old worker runs as its page is left; left sooner, the browser puts it
+          // off until the next page is asked for. While the old worker is held at its start it never runs, and there is no change: then the page is asked for as it is
+          const runs = await soon(() => after('running'));
           await p.send('Page.navigate', { url: 'about:blank' });
-          await soon(() => states.some((s) => s.id !== id && s.status === 'activated'));
+          if (!await soon(() => states.some((s) => s.id !== id && s.status === 'activated')) && runs) continue;
           // Nothing is asked of a worker until the clock has run out: a question can end the hang
           const came = await Promise.race([p.open(`${other.address}two.html`).then(() => true, (e) => e.message), sleep(30_000).then(() => 'it still waits after 30 seconds')]);
           assert.equal(came, true, `the old worker was started again and the page did not open: ${came}`);
@@ -1986,7 +1988,7 @@ addEventListener('message', (e) => { const { ask, say } = e.data; if (say) conso
           return `try ${n}`;
         } finally { await closeSoon(p); await other.close(); }
       }
-      throw new Error('The browser did not start the old worker again in three updates: what this check is for was not seen');
+      throw new Error('In three updates the browser did not start the old worker again, or did not change to the new one: what this check is for was not seen');
     });
     await check('edge.mjs: an offline worker that was stopped and started again is heard, held and failed as before', async () => {
       // It asks for a file and another host and writes an error as it starts, too: no request may slip through before the rules are in force
