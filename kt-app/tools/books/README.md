@@ -184,7 +184,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `cuts.py` | The cuts and `look.html` |
 | `sources24.json` | Who made each file (below) |
 
-**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and from J: the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`). The Kabalite Archsybarite has no datacard in the publisher's file, so he is not compared. The card counts; the update log in the same file is not read.
+**What it reads.** The publisher's PDFs in `Kill Team 2024/`, and from J: the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`). The Kabalite Archsybarite has no datacard in the publisher's file, so he is not compared. The card counts. **The update log in the same file is left out,** from the page headed "UPDATE LOG" to the page headed "... OPERATIVES" (or the end): it prints former errata and struck-out sentences, which no longer hold. `counts.json` names the pages left out of each file.
 
 **Who made the files.** What agrees with a fan's file is no proof, so nothing is compared with one. `sources24.json` has a row for every file, 76 of them, known by its sha256 and not by its name:
 
@@ -205,8 +205,10 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `numbers.json` | The number of each entry, by its place. **A number stays with its place from run to run in the same folder**, whatever else comes or goes; gaps are entries that have gone. In another folder, or without this file, the numbers begin anew |
 | `differences.tsv` | The same, one line for each place |
 | `not-compared.tsv` | What it could not compare, with the reason and how many values the line stands for. **Read it too: it is not small** |
-| `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with its page; what is settled, by whom and why; the numbers for each team |
+| `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with both values and its page; what is settled, by whom and why; the numbers for each team, the log pages left out, and the actions with a price that only a text of ours names |
 | `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named |
+
+**Where the lists may go:** nowhere inside a repository, whatever link leads there, except `books-check/` and `wt/_scratch/`. `look.html` is made for a computer or an iPad; on a phone its cuts are too small to read.
 
 **Exit code:** 0 no open difference, 1 there are differences, 2 it could not run whole: a PDF is missing, there twice or without a row in `sources24.json`, a Python part failed, the sum does not come out, the pack has a field that `FIELDS` in `check.mjs` does not know, or `settled.json` or `faults.json` is missing or broken.
 
@@ -220,21 +222,23 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 | Mark | Means |
 |:--|:--|
-| `near name`, `spelling`, `label` | The line was found by a near name; only a hyphen, a space, "&", an accent or a plural differs, in a name or a keyword; only one side has a word in brackets |
-| `only on the page` | The page has a card, weapon or action that the site lacks |
-| `a text of ours names it` | With `only on the page`: the site lacks the action, but a rule text of that operative speaks of it |
+| `near name`, `spelling`, `label` | The line was found by a near name, or an operative's name has a word more or less than the card (only the words of the team's name may be left over, and VETERAN for Deathwatch); only a hyphen, a space, "&", an accent or a plural differs, in a name or a keyword; only one side has a word in brackets |
+| `only on the page` | The page has a card, weapon, weapon table or action that the site lacks |
+| `only on the site` | A choice of ours adds a Wound, and no rule of the file does |
+| `a text of ours names it` | With `only on the page`: the site lacks the action or the weapon's numbers, but a text of ours speaks of it |
+| `equipment` | Held against the equipment of the team. For an operative only where a sentence of his card names the weapon; else not compared |
 | `borrowed` | Another team's card (Inquisitorial Agents), its first keyword replaced by INQUISITORIAL AGENT |
-| `universal`, `the card says: improve the Hit` | Held against the universal equipment, because the card only refers to it; and a sentence of the card changes that value, so the site can be right. The cut shows that sentence |
+| `universal`, `the card says: improve the Hit` | Held against the universal equipment, because the card only refers to it; and a sentence of the card changes that value, so the site can be right. The cut shows that sentence. A Hit that equals the table is on the list too: then the rule was forgotten |
 | `on a card of its own`, `footnote` | The action stands on another card of the file; a small raised figure was taken off |
 | `our list: ...` | The place also stands in one of our own lists of corrections, with the page seen then |
 | `printed as CONTROL` | A Nemesis operative, which has Control in the place of APL |
 
 ### Measured
 
-31 December 2026, on the data of 2db907c (14,140 values): **12,816 agreed, 206 differ, 23 settled, 1,095 not compared** (799 of these because no book here has the team's card, 134 because Strike Force Variel has only a fan-made file, 42 because the publisher has no card of the Archsybarite), and 25 more lines for what only the page has, outside of the sum. A full run takes about 70 seconds from nothing, 47 to 81 when the words are there (it depends on what else the PC does), 3 with `--no-cuts`.
+31 December 2026, on the data of 2db907c (14,140 values): **12,810 agreed, 212 differ, 23 settled, 1,095 not compared** (799 of these because no book here has the team's card, 134 because Strike Force Variel has only a fan-made file, 42 because the publisher has no card of the Archsybarite), and 34 more lines outside of the sum, 33 of them for what only the page has. A full run takes about 70 seconds from nothing, 47 to 81 when the words are there (it depends on what else the PC does), 3 with `--no-cuts`.
 
-- **Reading:** 20 cards drawn at random (seed 150124), 457 values against the page as a picture: 457 right, none wrong; a second draw after the last change (seed 310712), 440 values: 440 right. The scanned tables of the Nemesis dossier, all 202 values: at first 2 names cut short, mended; then 198 right, 4 left as not read, none wrong.
-- **Planted faults:** 400 numbers changed by 1, twice (seeds 771234 and 612031): 738 named, 62 on the second list, none lost. Of 17 other kinds, up to 40 each (all where there are fewer), twice, lost is only what stands below.
+- **Reading:** 20 cards drawn at random (seed 150124), 457 values against the page as a picture: 457 right, none wrong; two more draws after later changes (seeds 310712 and 418553), 440 and 417 values: all right. The scanned tables of the Nemesis dossier, all 202 values: at first 2 names cut short, mended; then 198 right, 4 left as not read, none wrong.
+- **Planted faults:** 400 numbers changed by 1, three times (seeds 771234, 612031 and 905217): 1,111 named, 89 on the second list, none lost. Every place of a kind, one at a time: a word missing in or added to an operative's name, equipment weapons taken out or given to an operative whose card does not name them, prices of actions taken out, a Wound that no rule gives; lost is only what stands below. Of 17 other kinds, up to 40 each (all where there are fewer), twice, lost is only what stands below.
 - **Faults that were there:** on the data from before WP-145 all 12 mended places and all ten keyword lines are named.
 
 ### What it does not do
@@ -242,8 +246,15 @@ Holds every value of the cards in our data against the printed cards and makes t
 - **Conditions inside rule texts are not compared.** The Brood Brothers' Vox-Operator lacked "once per turning point" in his Jam, and no list names that. `look.html` says so at its top.
 - **It is never the proof.** The eye on the page is (M46). "Agreed" can also be a fault that book and site share, and a value that a sentence of the card changes.
 - **Not measured at all:** whether a weapon is ranged or melee, the CP of ploys (the cards print none; `counts.json` says how many of ours are not 1), names of ploys, equipment and choices, who may be in a team, and which operatives Inquisitorial Agents may borrow.
-- **Lost in silence:** an operative that Inquisitorial Agents borrow and the site lacks; an action of the whole team (such as Burrow) that one operative of the site lacks. And for an action whose price no card prints, a missing AP.
-- **What a card only names in a sentence** is found for one kind: "can use" or "can perform" a grenade, on a card that refers to universal equipment; the grenade may stand in the universal equipment or in the team's own. **Not caught:** any other action or weapon of equipment or of the team's rules that a sentence gives to an operative (such as Sanctification Orb or Clawed Charge), a grenade worded in another way, and one on a card that speaks of faction equipment alone.
+- **Lost in silence:**
+  - an operative that Inquisitorial Agents borrow and the site lacks; an operative of `SPEC-AMB` that the site lacks, for the cards of those packs answer to `SPEC-NPO`
+  - an action of the whole team (Burrow, Turn, Sprint, Markerlight) that one operative or the rules of the team lack, while another place of ours has it
+  - the three actions of the Titus cards, whose price no card prints: missing whole, or without its AP
+  - a word of the team's name that is missing in an operative's name or too much in it ("Mandrake Warrior", "Warrior")
+  - a star on a rule or a name, which is levelled: that `Poison*` has lost its star
+  - a team or an operative for whom no book is here: nothing about them can be named
+- **A team that the books have and the pack lacks** is on no list. The end of a run says so, one line for each.
+- **What a card only names in a sentence** is found for one kind: "can use" or "can perform" a grenade, on a card that refers to universal equipment; the grenade may stand in the universal equipment or in the team's own. **Not caught:** any other action or weapon of equipment or of the team's rules that a sentence gives to an operative (such as Sanctification Orb or Clawed Charge; `counts.json` names those with a price of their own), a grenade worded in another way, and one on a card that speaks of faction equipment alone.
 - Six NPOs of one name in several mission packs are compared with all of them; a value on which the packs disagree is not compared.
 - It never judges the wording of a rule, which weapon belongs to which choice, or what a star or a dash means.
 

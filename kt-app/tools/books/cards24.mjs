@@ -321,6 +321,8 @@ export const OTHER24 = {
   'nemesis operatives - dossier': { path: 'Kill Team 2024/**/Kill Team - Nemesis Operatives - Dossier [[]300dpi scan].pdf', scan: 'kt24/Kill Team - Nemesis Operatives - Dossier [300dpi scan]', pages: [8, 9, 10] },
 };
 /** Operatives for whom the publisher's file of today has no datacard, looked for by eye. Should a card come, it is found as any other */
+/** Words that the cards of a team add to the name of an operative, beside those of the team's name: DEATHWATCH AEGIS VETERAN is the Aegis */
+const ALSO24 = { 'IMP-DW': ['veteran'] };
 const NO_CARD24 = { 'AEL-HOTA-KAS': "the publisher's file has no datacard of this operative" };
 const UNIVERSAL24 = 'key_downloads_universal_equipment';
 /** Files without a card of a team, and why: what is in neither table is named at the end of a run */
@@ -381,14 +383,13 @@ export function compareTeam24(team, library) {
 
   if (own) {
     // What has a price or a weapon table outside of a card: rules and equipment of the team
-    for (const [i, rule] of (team.rules ?? []).entries()) if (rule.ap !== undefined) {
+    for (const [i, rule] of (team.rules ?? []).entries()) {
       const line = priceLine(rule, [...own.actions, ...own.cards.flatMap((c) => c.actions.map((a) => ({ ...a, page: c.page })))], own);
-      say({ ...line, what: `AP of ${rule.name}`, at: `${at}/rules/${rule.id ?? i}/ap` });
+      if (rule.ap !== undefined) say({ ...line, what: `AP of ${rule.name}`, at: `${at}/rules/${rule.id ?? i}/ap` });
+      else if (line.book !== undefined) say({ ...line, what: `AP of ${rule.name}`, at: `${at}/rules/${rule.id ?? i}/ap`, site: '', values: 0 });
     }
-    const named = new Set([...(team.rules ?? []), ...(team.equipment ?? []), ...(team.ploys ?? []), ...team.operatives.flatMap((o) => o.abilities ?? [])].map((x) => letters(x.name)));
-    // What the site has in a text only (a choice, an item) is no value of its own
-    const texts = letters(JSON.stringify([team.rules, team.equipment, team.ploys, team.operatives.map((o) => [o.abilities, o.options])]));
-    for (const a of own.actions.filter((x, i) => !x.used && !named.has(letters(x.name)) && !texts.includes(letters(x.name)) && own.actions.findIndex((y) => y.name === x.name) === i)) say({ what: 'action only on the page', at: `${at}#page-only:${a.name}`, site: '', book: `${a.name} ${a.ap}AP`, verdict: 'differs', marks: ['only on the page'], values: 0, file: own.file, page: a.page, head: a.box, box: a.box });
+    // What the site has in a text only (a choice, an item) is no value of its own: `inTexts24` names it for counts.json
+    for (const a of looseActions(team, own).filter((x) => !x.used && !x.priced && !x.told)) say({ what: 'action only on the page', at: `${at}#page-only:${a.name}`, site: '', book: `${a.name} ${a.ap}AP`, verdict: 'differs', marks: ['only on the page'], values: 0, file: own.file, page: a.page, head: a.box, box: a.box });
     const grouped = new Set(own.cards.filter((c) => !used.has(c)).map((c) => c.title));
     for (const title of grouped) {
       const card = own.cards.find((c) => c.title === title);
@@ -406,12 +407,29 @@ export function compareTeam24(team, library) {
   }
   if (!own) for (const [i, rule] of (team.rules ?? []).entries()) if (rule.ap !== undefined) say({ what: `AP of ${rule.name}`, at: `${at}/rules/${rule.id ?? i}/ap`, verdict: 'not compared', reason: 'no book' });
   for (const line of equipmentLines(team.equipment ?? [], own, `${at}/equipment`)) say(line);
-  for (const op of team.operatives) for (const option of op.options ?? []) if (option.wounds !== undefined) say({ operative: op.name, ...optionLine(option, own, `${at}/operatives/${op.id}/options/${option.id}/wounds`) });
+  for (const line of unusedTables(team.equipment ?? [], own, at, [team.rules, team.equipment, team.ploys, team.operatives.map((o) => [o.abilities, o.options])])) say(line);
+  for (const op of team.operatives) for (const option of op.options ?? []) if (option.wounds !== undefined) say({ operative: op.name, ...optionLine(option, op, own, `${at}/operatives/${op.id}/options/${option.id}/wounds`) });
   return lines;
 }
 
+/** The actions outside of the cards, each once: has an ability or a rule of ours that name (`priced`), or does a text or an item speak of it (`told`)? */
+function looseActions(team, own) {
+  const priced = new Set([...(team.rules ?? []), ...team.operatives.flatMap((o) => o.abilities ?? [])].map((x) => letters(x.name)));
+  const texts = letters(JSON.stringify([team.rules, team.equipment, team.ploys, team.operatives.map((o) => [o.abilities, o.options])]));
+  return own.actions.filter((a, i, all) => all.findIndex((b) => b.name === a.name) === i).map((a) => ({ ...a, priced: priced.has(letters(a.name)), told: texts.includes(letters(a.name)) }));
+}
+/** The actions with a price that stand only in a text or an item of ours: nothing holds their price against the page */
+export function inTexts24(team, library) {
+  const own = BOOKS24[team.id] && library.book(BOOKS24[team.id]);
+  return own ? looseActions(team, own).filter((a) => !a.used && !a.priced && a.told).map((a) => `${team.id}: ${a.name} ${a.ap}AP, PDF page ${a.page}`) : [];
+}
+
 /** The weapons of the universal equipment, which belong to no team */
-export const compareUniversal24 = (items, library) => equipmentLines(items ?? [], library.book(UNIVERSAL24), 'universalEquipment').map((line) => ({ edition: 'kt24', team: 'universal equipment', operative: '', sure: null, ...line }));
+export function compareUniversal24(items, library) {
+  if (!items) return [];
+  const book = library.book(UNIVERSAL24);
+  return [...equipmentLines(items, book, 'universalEquipment'), ...unusedTables(items, book, 'universalEquipment', items)].map((line) => ({ edition: 'kt24', team: 'universal equipment', operative: '', sure: null, ...line }));
+}
 
 /** How many values an operative has: the lines of a card that was not found stand for them */
 const valuesOf = (op) => 1 + 4 + 1 + 1 + (op.abilities ?? []).filter((a) => a.ap !== undefined).length + 5 * (op.weapons ?? []).reduce((n, w) => n + w.profiles.length, 0);
@@ -432,13 +450,14 @@ function joined(all, op, at) {
   return [...merged.values()];
 }
 
-/** The same name, but for the team's own words before or after it ("DEATHWATCH AEGIS VETERAN" is the Aegis) */
-function sameName(name, title, extra) {
+/** The words that one of two names has more than the other, where the shorter stands in the longer in its order; else undefined */
+function leftOver(name, title) {
   const [a, b] = [wordsOf(name), wordsOf(title)];
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
-  if (!short.length || short.length === long.length) return false;
-  for (let i = 0; i + short.length <= long.length; i++) if (short.every((w, n) => long[i + n] === w)) return [...long.slice(0, i), ...long.slice(i + short.length)].every((w) => extra.has(w));
-  return false;
+  if (!short.length || short.length === long.length) return undefined;
+  const rest = [...short];
+  const over = long.filter((w) => { if (w !== rest[0]) return true; rest.shift(); return false; });
+  return rest.length ? undefined : over;
 }
 
 function findCards(op, team, file, lend) {
@@ -454,12 +473,18 @@ function findCards(op, team, file, lend) {
   if (exact) return { cards: cardsOf(exact), ...(accented(exact, name) ? { differs: 'spelling' } : {}) };
   const spelled = titles.find((t) => letters(t) === letters(name)) ?? titles.find((t) => stem(t) === stem(name) && !others.has(letters(t)));
   if (spelled) return { cards: cardsOf(spelled), differs: 'spelling' };
-  const extra = new Set([team.name, team.keyword, lend?.name, lend?.keyword, ...(op.keywords ?? [])].flatMap(wordsOf).flatMap((w) => [w, w.replace(/s$/, '')]).concat('agent', 'requisitioned', 'the', 'brother', 'sergeant', 'veteran', 'operative'));
+  const both = (list) => new Set(list.flatMap(wordsOf).filter((w) => !['of', 'the'].includes(w)).flatMap((w) => [w, w.replace(/s$/, '')]));
+  // Only the words of the team's name may be left over in a name that agrees. Keywords help to find the card, and say nothing of the name
+  const teams = both([team.name, team.keyword, lend?.name, lend?.keyword, ...(ALSO24[team.id] ?? [])]);
+  const extra = new Set([...teams, ...both(op.keywords ?? []), 'agent', 'requisitioned', 'of', 'the', 'brother', 'sergeant', 'veteran', 'operative']);
   // "TROOPER (BRAWLER)" in one pack is the "BRAWLER TROOPER" of another
   const turned = titles.find((t) => [...wordsOf(t)].sort().join() === [...wordsOf(name)].sort().join());
-  if (turned) return { cards: cardsOf(turned) };
-  const same = only(titles.filter((t) => !others.has(letters(t)) && sameName(name, t, extra)));
+  if (turned) return { cards: cardsOf(turned), ...(SPECIAL24.some(([id]) => id.test(op.id)) ? {} : { differs: 'near name' }) };
+  const within = (t, words) => !others.has(letters(t)) && leftOver(name, t)?.every((w) => words.has(w));
+  const same = only(titles.filter((t) => within(t, teams)));
   if (same) return { cards: cardsOf(same) };
+  const longer = only(titles.filter((t) => within(t, extra)));
+  if (longer) return { cards: cardsOf(longer), differs: 'near name' };
   const close = only(titles.filter((t) => !others.has(letters(t)) && nearly(letters(t), letters(name))));
   if (close) return { cards: cardsOf(close), differs: 'near name' };
   const armed = only(titles.filter((t) => !others.has(letters(t)) && like(t) >= 0.7 && wordsOf(t).some((w) => wordsOf(name).includes(w))));
@@ -538,7 +563,12 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   pick('near name', (l, r) => letters(split(r.name).name) === letters(split(l.full).name) && nearly(letters(split(r.name).label), letters(split(l.full).label)));
   pick('near name', (l, r) => { const [a, b] = [wordsOf(star(r.name)), wordsOf(star(l.full))]; const same = a.filter((w) => b.includes(w)).length; return same >= 2 && same >= 0.6 * Math.max(a.length, b.length) && letters(split(r.name).label) === letters(split(l.full).label); });
 
-  const mentions = cards.some((c) => /universal equipment/i.test(c.text ?? ''));
+  const says = cards.map((c) => c.text ?? '').join(' ');
+  const mentions = /universal equipment/i.test(says);
+  /** Does a sentence of the card name this weapon? The line of a "Grot choppa" in its table does not name the choppa. "Frag and krak grenades" names both */
+  const sentences = letters(rows.reduce((t, { row }) => t.split(even(row.name)).join(' | '), even(says)));
+  const names = (name) => sentences.includes(one(name)) || (/\bgrenades?$/i.test(name) && new RegExp(`\\b${wordsOf(name)[0]}\\b[^.]{0,35}\\bgrenades?\\b`, 'i').test(says));
+  const improved = /\bimprove the hit\b/i.test(says) ? IMPROVED : '';
   // U+FFFD: a letter the file does not name (two letters drawn as one). The line is the right one, its name was not read whole
   const torn = (t) => new RegExp(`^${star(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\ufffd/g, '.{1,3}')}$`);
   pick('torn', (l, r) => r.name.includes('\ufffd') && torn(r.name).test(star(l.full)));
@@ -546,17 +576,16 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   for (const l of list) {
     let { hit } = l;
     let from = file, marks = [];
-    if (!hit) {
-      // A weapon of the team's own equipment that the card only names
-      const row = file.tables.find((r) => letters(r.name).replace(/s$/, '') === letters(l.full).replace(/s$/, ''));
-      if (row) { hit = { row, card: { page: row.page, box: row.box } }; marks = ['equipment']; }
-    }
-    if (!hit && /\bgrenade\b/i.test(l.weapon.name) && mentions) {
+    // A weapon of the equipment counts for an operative only where his card names it: that the table has it does not give it to him
+    const given = hit || names(l.weapon.name);
+    const table = hit ? undefined : file.tables.find((r) => one(r.name) === one(l.full));
+    if (table && given) { hit = { row: table, card: { page: table.page, box: table.box } }; marks = ['equipment', improved]; }
+    if (!hit && /\bgrenade\b/i.test(l.weapon.name) && mentions && given) {
       const row = universal.tables.find((r) => letters(r.name) === letters(l.full));
-      if (row) { hit = { row, card: { page: row.page, box: row.box } }; from = universal; marks = ['universal', /\bimprove the hit\b/i.test(cards.map((c) => c.text).join(' ')) ? 'the card says: improve the Hit' : '']; }
+      if (row) { hit = { row, card: { page: row.page, box: row.box } }; from = universal; marks = ['universal', improved]; }
     }
     if (!hit) {
-      const reason = mentions && /\bgrenade\b/i.test(l.weapon.name) ? 'the card refers to universal equipment, where it was not found' : 'no such weapon line on the card';
+      const reason = !given && (table || (/\bgrenade\b/i.test(l.weapon.name) && universal.tables.some((r) => one(r.name) === one(l.full)))) ? 'it stands in the equipment, and the card does not name this weapon' : mentions && /\bgrenade\b/i.test(l.weapon.name) ? 'the card refers to universal equipment, where it was not found' : 'no such weapon line on the card';
       put(`${l.full}`, l.path, '', '', { verdict: 'not compared', reason, values: 5 });
       continue;
     }
@@ -566,7 +595,6 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   for (const { row, card, used } of rows) if (!used && (row.sure?.names ?? 1) >= SURE) put('weapon only on the page', `#page-only:${row.name}`, '', [row.name, row.atk, row.hit, row.dmg, row.wr].join(' | '), { verdict: 'differs', marks: ['only on the page'], values: 0, card, box: row.box });
 
   // "This operative can use frag and krak grenades (see universal equipment)": weapons and actions the card only names
-  const says = mentions ? cards.map((c) => c.text).join(' ') : '';
   const known = { weapon: letters(JSON.stringify(op.weapons)), action: (op.abilities ?? []).map((a) => letters(a.name)).join('|') };
   const inText = letters(JSON.stringify((op.abilities ?? []).map((a) => a.text)));
   const named = new Set();
@@ -588,7 +616,9 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
     if (bar) seen.add(bar);
     if (a.ap === undefined) {
       const loose = bar ?? file.actions.find((b) => letters(b.name) === letters(a.name));
+      const general = loose || !mentions ? undefined : universal.actions.find((b) => letters(b.name) === letters(a.name));
       if (loose) put(`AP of ${a.name}`, `abilities/${a.id}/ap`, '', loose.ap, { verdict: 'differs', values: 0, card: loose.card ?? { page: loose.page, box: loose.box }, box: loose.box });
+      else if (general) put(`AP of ${a.name}`, `abilities/${a.id}/ap`, '', general.ap, { verdict: 'differs', values: 0, marks: ['universal'], card: { page: general.page, box: general.box }, box: general.box, file: universal.file, parts: referring(wordsOf(a.name)[0], universal, general.page, general.box) });
       continue;
     }
     // Some actions have a card of their own, and those of the whole team stand with its rules
@@ -608,6 +638,7 @@ function againstCard(op, team, file, at, { lend, taken, universal }) {
   return lines.map((l) => ({ ...l, at: l.at.replace('/#', '#') }));
 }
 
+const IMPROVED = 'the card says: improve the Hit';
 /** The five values of a weapon profile beside one line of a table */
 function weaponLines(l, { row, card }, from, marks) {
   const { profile: p, full, path } = l;
@@ -620,7 +651,9 @@ function weaponLines(l, { row, card }, from, marks) {
   const unread = l.mark === 'torn' ? 'a letter of the name was not read' : sureName !== null && sureName < SURE ? `read with a sureness of ${sureName.toFixed(2)} only` : '';
   add(`${full}: name`, 'name', full, row.name, { verdict: unread ? 'not compared' : l.mark ? 'differs' : 'agrees', reason: unread || undefined, marks: [unread ? '' : l.mark, notes('names')], sure: sureName });
   add(`${full}: Atk`, 'atk', String(p.atk || '-'), row.atk, { form: FORM.atk, marks: [notes('atk')], sure: sureOf(row.sure?.atk) });
-  add(`${full}: Hit`, 'hit', p.hit ? `${p.hit}+` : '-', row.hit, { form: FORM.hit, marks: [notes('hit')], sure: sureOf(row.sure?.hit) });
+  // Where the card improves the Hit, the number of the table is the wrong one: then it is on the list even if both are equal
+  const forgotten = marks.includes(IMPROVED) && FORM.hit.test(row.hit) && `${p.hit}+` === row.hit;
+  add(`${full}: Hit`, 'hit', p.hit ? `${p.hit}+` : '-', row.hit, { ...(forgotten ? { verdict: 'differs' } : {}), form: FORM.hit, marks: [notes('hit')], sure: sureOf(row.sure?.hit) });
   add(`${full}: Dmg`, 'dmg', text, row.dmg, { form: FORM.dmg, marks: [notes('dmg')], sure: sureOf(row.sure?.dmg) });
   const [a, b] = [rulesOf(p.wr ?? []), rulesOf(row.wr)];
   const [x, y] = [without(a, b), without(b, a)];
@@ -639,14 +672,24 @@ function priceLine(item, bars, file) {
   return { verdict: bar.ap === String(item.ap) ? 'agrees' : 'differs', site: String(item.ap), book: bar.ap, file: file.file, page: bar.page, box: bar.box, head: bar.box };
 }
 
+/** The name of a thing of the equipment: letters alone, in the singular */
+const one = (t) => letters(t).replace(/s$/, '');
+const nameOfWeapon = (weapon, p) => (p.name ? `${weapon.name} (${p.name})` : weapon.name);
+
+/** Weapon tables outside of the cards that no item of ours has. That a text of ours names the weapon does not take it off the list */
+function unusedTables(items, file, at, texts) {
+  const have = new Set(items.flatMap((i) => (i.weapon?.profiles ?? []).map((p) => one(nameOfWeapon(i.weapon, p)))));
+  const said = letters(JSON.stringify(texts));
+  return (file?.tables ?? []).filter((r, i, all) => !have.has(one(r.name)) && all.findIndex((x) => one(x.name) === one(r.name)) === i).map((r) => ({ what: 'weapon table only on the page', at: `${at}#page-only:${r.name}`, site: '', book: [r.name, r.atk, r.hit, r.dmg, r.wr || 'rules not read'].join(' | '), verdict: 'differs', values: 0, marks: ['only on the page', 'equipment', said.includes(one(r.name)) ? 'a text of ours names it' : ''].filter(Boolean), file: file.file, page: r.page, head: r.box, box: r.box }));
+}
+
 function equipmentLines(items, file, at) {
   const out = [];
-  const one = (t) => letters(t).replace(/s$/, '');
   for (const item of items) for (const [i, p] of (item.weapon?.profiles ?? []).entries()) {
-    const full = p.name ? `${item.weapon.name} (${p.name})` : item.weapon.name;
+    const full = nameOfWeapon(item.weapon, p);
     const base = { operative: item.name, marks: ['equipment'] };
     const path = `${at}/${item.id}/weapon/profiles/${i}`;
-    const row = file?.tables.find((r) => one(r.name.replace(/\*/g, '')) === one(full));
+    const row = file?.tables.find((r) => one(r.name) === one(full));
     if (!row) { out.push({ ...base, what: full, at: path, verdict: 'not compared', reason: file ? file.problem ?? 'no such weapon table in the file' : 'no book', values: 5, file: file?.file }); continue; }
     const mark = even(row.name) === even(full) && !accented(row.name, full) ? '' : stem(row.name) === stem(full) ? 'spelling' : 'near name';
     for (const l of weaponLines({ profile: p, full, path, mark }, { row, card: { page: row.page, box: row.box } }, file, [])) {
@@ -661,13 +704,20 @@ function equipmentLines(items, file, at) {
 }
 
 /** A choice that adds a Wound: the number stands in the sentence of the choice */
-function optionLine(option, file, at) {
+function optionLine(option, op, file, at) {
   const line = { what: `Wounds of ${option.name}`, at, site: String(option.wounds) };
   for (const page of file?.pages ?? []) {
     const found = /\badd (\d+) to (?:its|[^.]{0,40}operative's) wounds stat/i.exec(even(page.running));
     if (found) return { ...line, book: found[1], verdict: found[1] === line.site ? 'agrees' : 'differs', file: file.file, page: page.page };
   }
-  return { ...line, verdict: 'not compared', reason: file ? file.problem ?? 'no such sentence in the file' : 'no book' };
+  if (!file || file.problem) return { ...line, verdict: 'not compared', reason: file?.problem ?? 'no book' };
+  // No rule of the file adds a Wound. What is shown is where the team's list names the operative, outside of the cards
+  const cards = new Set(file.cards.map((c) => c.page));
+  for (const page of file.pages.filter((p) => !cards.has(p.page))) {
+    const named = page.pieces.find((p) => letters(p[4]).includes(letters(op.name)));
+    if (named) { const box = [named[0] - 60, named[1] - 250, named[0] + 1000, named[3] + 250].map((v) => Math.max(0, Math.round(v))); return { ...line, book: '', verdict: 'differs', marks: ['only on the site'], file: file.file, page: page.page, head: box, box }; }
+  }
+  return { ...line, book: '', verdict: 'differs', marks: ['only on the site'], file: file.file, page: file.pages[0]?.page, head: [0, 0, 2000, 400], box: [0, 0, 2000, 400] };
 }
 
 // ---- Numbers in sentences: a weaker list of its own ----
@@ -760,8 +810,23 @@ export function bookOfNemesis(file, pages, more = {}) {
   return { ...read, cards };
 }
 
-/** A file as the comparison wants it */
+/** What a page has in large letters, line by line */
+const headingsOf = (page) => piecesOf(page).filter((p) => high(p) > 40).map((p) => p[4].trim());
+/**
+ * The pages of the update log in a team's file, from the one headed "<TEAM>: UPDATE LOG" to the one headed "<TEAM> OPERATIVES", where
+ * the team's own story begins, or to the end. They hold former errata and rules, with sentences that are struck out: none of it is a rule of today.
+ */
+export function logOf(pages) {
+  const from = pages.findIndex((p) => headingsOf(p).some((h) => /UPDATE LOG$/.test(h)));
+  if (from < 0) return [];
+  const to = pages.findIndex((p, i) => i > from && headingsOf(p).some((h) => /\bOPERATIVES$/.test(h)));
+  return pages.slice(from, to < 0 ? undefined : to).map((p) => p.page);
+}
+
+/** A file as the comparison wants it. `log` names the pages that were left out */
 export function bookOf24(file, pages, more = {}) {
-  const read = readCards24(pages);
-  return { file, ...read, pages: pages.map((p) => ({ page: p.page, running: runningText(p, () => true, p.size[0] / 2) })), ...more };
+  const log = logOf(pages);
+  const counted = pages.filter((p) => !log.includes(p.page));
+  const read = readCards24(counted);
+  return { file, log, ...read, pages: counted.map((p) => ({ page: p.page, running: runningText(p, () => true, p.size[0] / 2), pieces: piecesOf(p) })), ...more };
 }

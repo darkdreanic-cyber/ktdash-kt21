@@ -1,7 +1,7 @@
 // tools/books/check.mjs: the part of the whole-book check that all editions share. What it must never do is lose a value in silence, or
 // let a decision of the editor hide a place whose values have changed since. Everything here is invented; no book is needed.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
@@ -163,6 +163,30 @@ describe('the whole-book check, the shared part', () => {
     assert.equal(head.split('\t').length, first.split('\t').length);
     assert.match(first, /\ta b c\t9\tx\.pdf\t3\tprinted text\t/);
     assert.equal(end, '');
+  });
+
+  test('the output folder: never inside a repository, whatever the way there, but for the two folders made for it', () => {
+    const top = mkdtempSync(join(tmpdir(), 'out-'));
+    try {
+      const at = (...p: string[]) => join(top, ...p);
+      for (const d of ['work/.git', 'work/books-check', 'work/plan', 'free', 'work/books-check/other']) mkdirSync(at(d), { recursive: true });
+      writeFileSync(at('work/books-check/other/.git'), 'gitdir: elsewhere');
+      symlinkSync(at('work/plan'), at('free/way'), 'junction');
+      symlinkSync(at('work/books-check'), at('free/good'), 'junction');
+      const ok = (p: string) => check.safeOut(at(p), [at('work/books-check')]);
+      for (const p of ['free/new/deep', 'work/books-check', 'work/books-check/kt24', 'free/good/kt24']) assert.equal(typeof ok(p), 'string', p);
+      for (const p of ['work', 'work/plan/x', 'free/way', 'free/way/new/deep', 'work/books-check/../plan', 'work/books-check-2', 'work/books-check/other/x']) assert.throws(() => ok(p), /never go into a repository/, p);
+    } finally { rmSync(top, { recursive: true, force: true }); }
+  });
+
+  test('the list of what agreed shows both values', () => {
+    const [head, first] = check.asTable([{ ...line({ site: 'Keeper', book: 'LAMPLIGHTER KEEPER' }), list: 'agreed', edition: 'kt24' }], 'agreed').split('\n').map((l: string) => l.split('\t'));
+    assert.deepEqual([first[head.indexOf('site value')], first[head.indexOf('book value')]], ['Keeper', 'LAMPLIGHTER KEEPER']);
+  });
+
+  test('what the pack lacks is said: a team of the books, and the universal equipment', () => {
+    assert.deepEqual(check.missingIn({ teams: [{ id: 'A' }] }, ['A', 'B']), ['B', 'the universal equipment']);
+    assert.deepEqual(check.missingIn({ teams: [{ id: 'A' }], universalEquipment: [{}] }, ['A']), []);
   });
 
   test('what it is asked on the command line: an unknown edition or option stops it', () => {

@@ -289,7 +289,7 @@ describe('Kill Team 2024 data against the cards', () => {
 
   test('a grenade the card only names is held against the universal equipment, and not compared where that lacks it', () => {
     const grenadier = (name: string, atk = 4) => changed((o) => { o.weapons.push(weapon('G', name, 'ranged', [{ atk, hit: 4, dmg: 2, crit: 4, wr: ['Range 6"', 'Blast 2"'] }])); });
-    const card = { ...KEEPER, text: ['Grenadier: This operative can use grenades (see universal equipment).'] };
+    const card = { ...KEEPER, text: ['Grenadier: This operative can use frag grenades (see universal equipment).'] };
     const right = one(grenadier('Frag Grenade'), card).filter((l) => l.what.startsWith('Frag'));
     assert.deepEqual(right.map((l) => [l.list, ...l.marks]), Array(5).fill(['agreed', 'universal']));
     assert.deepEqual(brief(one(grenadier('Frag Grenade', 5), card)), [['Frag Grenade: Atk', 'differs', '5', '4', 'universal']]);
@@ -375,6 +375,85 @@ describe('Kill Team 2024 data against the cards', () => {
 
     const torn = find(one(keeper(), withRow(0, { name: 'Fla\ufffd pistol' })), 'Flare Pistol: name');
     assert.deepEqual([torn.list, torn.reason], ['not compared', 'a letter of the name was not read']);
+  });
+
+  /** A page of plain text, each line with its height */
+  const written = (n: number, ...rows: [string, number?][]) => { const words: Word[] = []; rows.forEach(([t, high], i) => put(words, 300, 300 + i * 120, t, high ?? 21)); return { page: n, size: [2480, 3508], words }; };
+  const at = (n: number, p: object) => ({ ...p, page: n });
+
+  test('the update log in a team\'s file counts for nothing, struck-out text that it is: no table, price, sentence or number of it; what follows it counts again', () => {
+    const op = changed((o) => { o.options.push({ id: 'L', name: 'Leader - Wick', text: 'It gains 7 lanterns of oil.', wounds: 1 }); });
+    const data = (more: object = {}) => pack(team([op], { rules: [{ id: 'R', name: 'Swim', text: '', ap: 1 }], equipment: [{ id: 'E', name: 'Oyster Knives', text: '', category: 'Faction Equipment', weapon: { id: 'W', name: 'Oyster Knife', type: 'melee', profiles: [{ atk: 3, hit: 4, dmg: 3, crit: 4, wr: [] }] } }], ...more }));
+    const says: [string, number?][] = [['It gains 7 lanterns of oil.'], ['Add 1 to that Keeper operative’s Wounds stat for the battle.']];
+    const swim = (n: number) => { const p = written(n, ...says); put(p.words, 574, 2000, 'SWIM', 24); put(p.words, 1869, 2000, '1AP', 24); p.words.push(...equipmentPage([['Oyster knife', '3', '4+', '3/4', '-']]).words.map((w) => [w[0], w[1] + 2000, w[2], w[3] + 2000, w[4], w[5]] as Word)); return p; };
+    const title = written(2, ['LAMPLIGHTERS: UPDATE LOG', 60]), end = written(4, ['LAMPLIGHTER OPERATIVES', 60], ['A keeper has 3 lamps.']);
+    const wanted = (files: unknown[]) => compared(data(), { [FILE]: files }).lines.filter((l) => /^(AP of Swim|Oyster|Wounds of)/.test(l.what)).map((l) => [l.what, l.list, ...l.marks]);
+    // The same page counts where it is no part of the log: before its title, and after its end
+    assert.ok(wanted([page(KEEPER), swim(3)]).every(([, list]) => list === 'agreed'));
+    assert.ok(wanted([page(KEEPER), title, end, swim(5)]).every(([, list]) => list === 'agreed'));
+    assert.deepEqual(wanted([page(KEEPER), title, swim(3), end]), [['AP of Swim', 'not compared'], ['Oyster Knife', 'not compared', 'equipment'], ['Wounds of Leader - Wick', 'differs', 'only on the site']]);
+    const book = reader.bookOf24(FILE, [page(KEEPER), title, swim(3), end, swim(5)]);
+    assert.deepEqual([book.log, book.pages.map((p: { page: number }) => p.page)], [[2, 3], [1, 4, 5]]);
+    const files: Record<string, unknown[]> = { [UNIVERSAL]: GRENADES, [FILE]: [page(KEEPER), title, swim(3), end] };
+    const library = check.makeLibrary(Object.keys(files), (n: string) => reader.bookOf24(n, files[n]), data(), () => 'publisher');
+    assert.deepEqual(reader.textNumbers24(data().teams[0], library).lines.map((l: string[]) => l[3]), ['7']);
+  });
+
+  test('a name with a word missing or added differs, also when the word is a keyword; only the words of the team\'s name may be left over', () => {
+    const named = (name: string, title = KEEPER.name) => brief(one(changed((o) => { o.name = name; }), { ...KEEPER, name: title })).map(([what, list, , , ...marks]) => [what, list, ...marks]);
+    assert.deepEqual(named('Keeper'), []);
+    for (const [name, title] of [['Lamplighter Harbour Keeper'], ['Lamplighter Veteran Keeper'], ['Keeper', 'LAMPLIGHTER HARBOUR KEEPER'], ['Lamplighter Keeper Sergeant'], ['Keeper of the Lamp', 'KEEPER OF LAMP']] as [string, string?][]) assert.deepEqual(named(name, title), [['name', 'differs', 'near name']], name + ' / ' + title);
+  });
+
+  test('a weapon table of the book that no item of ours has is on the list, for the team and for the universal equipment', () => {
+    const files = { [FILE]: [page(KEEPER), at(3, equipmentPage([['Oyster knife', '3', '4+', '3/4', '-']]))] };
+    const item = { id: 'E', name: 'Oyster Knife (x1)', text: '', category: 'Faction Equipment' };
+    const weapons = { id: 'W', name: 'Oyster Knife', type: 'melee', profiles: [{ atk: 3, hit: 4, dmg: 3, crit: 4, wr: [] }] };
+    const lines = (equipment: object[], more: object = {}) => brief(compared({ ...pack(team([keeper()], { equipment })), ...more }, files).lines);
+    assert.deepEqual(lines([{ ...item, weapon: weapons }]), []);
+    assert.deepEqual(lines([]), [['weapon table only on the page', 'differs', '', 'Oyster knife | 3 | 4+ | 3/4 | -', 'only on the page', 'equipment']]);
+    // The item is there and has lost its weapon: a text of ours names it, and the line stands all the same
+    assert.deepEqual(lines([item]).map((l) => [l[0], l.at(-1)]), [['weapon table only on the page', 'a text of ours names it']]);
+    const frag = { id: 'F', name: 'Explosive Grenade', text: '', category: 'Universal Equipment', weapon: { id: 'W', name: 'Frag Grenade', type: 'ranged', profiles: [{ atk: 4, hit: 4, dmg: 2, crit: 4, wr: ['Range 6"', 'Blast 2"'] }] } };
+    assert.deepEqual(lines([{ ...item, weapon: weapons }], { universalEquipment: [frag] }).map((l) => [l[0], l[3]]), [['weapon table only on the page', 'Krak grenade | 4 | 4+ | 4/5 | Range 6", Piercing 1']]);
+  });
+
+  test('a weapon of the equipment on an operative: compared only where his card names it, and with the mark of an improved Hit', () => {
+    const op = changed((o) => { o.weapons.push(weapon('G', 'Smelly Grenade', 'ranged', [{ atk: 4, hit: 3, dmg: 2, crit: 4, wr: ['Range 6"'] }])); });
+    const lines = (o: object, ...says: string[]) => compared(pack(team([o])), { [UNIVERSAL]: GRENADES, [FILE]: [page({ ...KEEPER, text: says }), at(3, equipmentPage([['Smelly grenade', '4', '4+', '2/4', 'Range 6"']]))] }).lines.filter((l) => /^(Smelly|Frag)/.test(l.what));
+    assert.deepEqual(brief(lines(op, 'Nothing about it, and see universal equipment.')), [['Smelly Grenade', 'not compared', '', '']]);
+    assert.match(lines(op)[0].reason!, /the card does not name this weapon/);
+    assert.deepEqual(brief(lines(op, 'This operative can use smelly and krak grenades (see faction', 'equipment). Whenever it does, improve the Hit stat by 1.')), [['Smelly Grenade: Hit', 'differs', '3+', '4+', 'equipment', 'the card says: improve the Hit']]);
+    // A frag grenade for one whose card speaks of krak grenades alone
+    const frag = changed((o) => { o.weapons.push(weapon('G', 'Frag Grenade', 'ranged', [{ atk: 4, hit: 4, dmg: 2, crit: 4, wr: ['Range 6"', 'Blast 2"'] }])); });
+    assert.deepEqual(brief(lines(frag, 'This operative can use krak grenades (see universal equipment).')), [['Frag Grenade', 'not compared', '', '']]);
+  });
+
+  test('a Hit that equals the table does not agree where the card improves it: the rule was forgotten', () => {
+    const lines = (hit: number, ...says: string[]) => brief(one(changed((o) => { o.weapons.push(weapon('G', 'Frag Grenade', 'ranged', [{ atk: 4, hit, dmg: 2, crit: 4, wr: ['Range 6"', 'Blast 2"'] }])); }), { ...KEEPER, text: ['This operative can use frag grenades (see universal equipment).', ...says] }));
+    for (const hit of [3, 4]) assert.deepEqual(lines(hit, 'Whenever it does, improve the Hit stat by 1.'), [['Frag Grenade: Hit', 'differs', hit + '+', '4+', 'universal', 'the card says: improve the Hit']]);
+    assert.deepEqual(lines(4), []);
+  });
+
+  test('a weapon of the equipment is not named by the line of another weapon that holds its name', () => {
+    const op = changed((o) => { o.weapons.push(weapon('H', 'Hook', 'melee', [{ atk: 3, hit: 4, dmg: 4, crit: 5, wr: [] }])); });
+    const lines = (...says: string[]) => compared(pack(team([op], { equipment: [{ id: 'E', name: 'Hook', text: '', category: 'Faction Equipment', weapon: { id: 'W', name: 'Hook', type: 'melee', profiles: [{ atk: 3, hit: 4, dmg: 4, crit: 5, wr: [] }] } }] })), { [FILE]: [page({ ...KEEPER, text: says }), at(3, equipmentPage([['Hook', '3', '4+', '4/5', '-']]))] }).lines.filter((l) => /^Hook/.test(l.what) && l.operative === 'Lamplighter Keeper');
+    assert.deepEqual(brief(lines()), [['Hook', 'not compared', '', '']]);
+    assert.ok(lines('This operative has a hook (see faction equipment).').every((l) => l.list === 'agreed'));
+  });
+
+  test('a grenade action without AP on the site, where the card refers to the universal equipment, differs', () => {
+    const swell = (() => { const p = written(2, ['Universal']); put(p.words, 574, 2000, 'SMOKE GRENADE', 24); put(p.words, 1869, 2000, '1AP', 24); return p; })();
+    const lines = (ap?: number) => brief(compared(pack(team([changed((o) => { (o.abilities as object[]).push({ id: 'S', name: 'Smoke Grenade', kind: 'action', text: '', ...(ap ? { ap } : {}) }); })])), { [UNIVERSAL]: [swell], [FILE]: [page({ ...KEEPER, text: ['This operative can perform the smoke grenade action (see universal equipment).'] })] }).lines);
+    assert.deepEqual(lines(1), []);
+    assert.deepEqual(lines(), [['AP of Smoke Grenade', 'differs', '', '1', 'universal']]);
+  });
+
+  test('an action of the whole team without AP on the site, where the file prints the price, differs', () => {
+    const files = { [FILE]: [page(KEEPER), (() => { const p = written(2, ['Rules of the team']); put(p.words, 574, 2000, 'SWIM', 24); put(p.words, 1869, 2000, '1AP', 24); return p; })()] };
+    const lines = (rule: object) => brief(compared(pack(team([keeper()], { rules: [{ id: 'R', name: 'Swim', text: '', ...rule }] })), files).lines);
+    assert.deepEqual(lines({ ap: 1 }), []);
+    assert.deepEqual(lines({}), [['AP of Swim', 'differs', '', '1']]);
   });
 
   test('numbers in sentences: one that stands beside no equal neighbour is named; "1D6" for "D6" and "2" for "two" are not', () => {

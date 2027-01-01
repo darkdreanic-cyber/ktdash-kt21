@@ -6,10 +6,10 @@
 // Importing it starts nothing and reads only the table of who made the files (sources24.json).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { NO_TEAM24, OTHER24, bookOf24, bookOfNemesis, wordsOfReading, compareTeam24, compareUniversal24, partsOf24, textNumbers24 } from './cards24.mjs';
+import { BOOKS24, NO_TEAM24, OTHER24, bookOf24, bookOfNemesis, wordsOfReading, compareTeam24, compareUniversal24, inTexts24, partsOf24, textNumbers24 } from './cards24.mjs';
 
 /** It could not do its work: exit code 2 */
 export class Stop extends Error {}
@@ -135,13 +135,13 @@ const clean = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ');
 const COLUMNS = {
   differs: ['edition', 'team', 'operative', 'what', 'site value', 'book value', 'book file', 'PDF page', 'sureness', 'mark', 'path in the pack', 'number'],
   'not compared': ['edition', 'team', 'operative', 'what', 'reason', 'values', 'site value', 'book file', 'PDF page', 'path in the pack', 'number'],
-  agreed: ['edition', 'team', 'operative', 'what', 'value', 'book file', 'PDF page', 'mark', 'path in the pack'],
+  agreed: ['edition', 'team', 'operative', 'what', 'site value', 'book value', 'book file', 'PDF page', 'mark', 'path in the pack'],
   settled: ['edition', 'team', 'operative', 'what', 'site value', 'book value', 'book file', 'PDF page', 'path in the pack', 'who', 'why'],
 };
 const CELLS = {
   differs: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.book, l.file, l.page, l.sure ?? 'printed text', l.marks.join('; '), l.at, l.number],
   'not compared': (l) => [l.edition, l.team, l.operative, l.what, l.reason, l.values, l.site, l.file, l.page, l.at, l.number],
-  agreed: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.file, l.page, l.marks.join('; '), l.at],
+  agreed: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.book, l.file, l.page, l.marks.join('; '), l.at],
   settled: (l) => [l.edition, l.team, l.operative, l.what, l.site, l.book, l.file, l.page, l.at, l.who, l.why],
 };
 export const asTable = (lines, list) => `${[COLUMNS[list], ...lines.filter((l) => l.list === list).map((l) => CELLS[list](l))].map((row) => row.map(clean).join('\t')).join('\n')}\n`;
@@ -210,7 +210,13 @@ const BOOKS = process.env.KTDASH_BOOKS ?? 'J:/40k/Warhammer 40,000/Kill Team all
 const TEXTS = process.env.KTDASH_BOOKS_TEXT ?? join(WORKSPACE, 'books-text');
 const PYTHON = join(WORKSPACE, 'books-env/venv/Scripts/python.exe');
 const USE = 'Use node check.mjs kt24 [--data <pack>] [--team <id>] [--out <folder>] [--settled <file>] [--faults <file>] [--no-cuts].';
-const EDITIONS = { kt24: { data: 'data/kt24-ktdash.json', pdfs: 'Kill Team 2024', ours: ['kt24-models.json', 'kt24-texts.json'] } };
+/** All that main() needs of an edition: where its data and PDFs are, and the functions of its own file */
+const EDITIONS = {
+  kt24: {
+    data: 'data/kt24-ktdash.json', pdfs: 'Kill Team 2024', ours: ['kt24-models.json', 'kt24-texts.json'], others: OTHER24, noTeam: NO_TEAM24, teams: Object.keys(BOOKS24), parts: partsOf24,
+    book: bookOf24, scanned: (name, pages) => bookOfNemesis(name, pages.map((p) => ({ ...p, words: wordsOfReading(p.segments) }))), textNumbers: textNumbers24, inTexts: inTexts24,
+  },
+};
 
 export function argumentsOf(argv) {
   const [edition, ...rest] = argv;
@@ -224,6 +230,23 @@ export function argumentsOf(argv) {
   }
   return out;
 }
+
+/**
+ * Where the lists may go: never inside a repository, except in the folders made for them. A link on the way is followed first, and a
+ * folder that is not there yet counts as part of the one it would stand in. Gives the real path
+ */
+export function safeOut(path, allowed) {
+  const real = (p) => (existsSync(p) ? realpathSync.native(p) : dirname(p) === p ? p : join(real(dirname(p)), basename(p)));
+  const out = real(resolve(path));
+  const made = new Set(allowed.map((p) => real(resolve(p)).toLowerCase()));
+  for (let at = out; ; at = dirname(at)) {
+    if (existsSync(join(at, '.git'))) throw new Stop(`The lists never go into a repository: ${out} is inside ${at}`);
+    if (made.has(at.toLowerCase()) || dirname(at) === at) return out;
+  }
+}
+
+/** What the books have and the pack has not at all: nothing of it can stand on a list */
+export const missingIn = (pack, teams) => [...teams.filter((id) => !pack.teams.some((t) => t.id === id)), ...(pack.universalEquipment?.length ? [] : ['the universal equipment'])];
 
 /** A Python part, by its full path, its input closed, with a limit of time. Anything but exit code 0 stops the run */
 function python(script, args, minutes) {
@@ -285,8 +308,7 @@ function main(argv) {
   const { edition } = args;
   const about = EDITIONS[edition];
   const pdfs = args.pdfs ?? join(WORKSPACE, about.pdfs);
-  const out = resolve(args.out ?? join(WORKSPACE, 'books-check', edition));
-  if (out.toLowerCase().startsWith(ROOT.toLowerCase())) throw new Stop(`The lists never go into a repository: ${out}`);
+  const out = safeOut(args.out ?? join(WORKSPACE, 'books-check', edition), [join(WORKSPACE, 'books-check'), join(WORKSPACE, 'wt/_scratch')]);
   const plan = join(WORKSPACE, 'Planning/book-check');
   const settled = readRows(args.settled ?? join(plan, 'settled.json'));
   const faults = readRows(args.faults ?? join(plan, 'faults.json'));
@@ -301,19 +323,19 @@ function main(argv) {
   const names = readdirSync(pdfs).filter((f) => /\.pdf$/i.test(f)).sort();
   const paths = new Map(names.map((n) => [n, join(pdfs, n)]));
   const others = new Map();
-  for (const [part, other] of Object.entries(OTHER24)) {
+  for (const [part, other] of Object.entries(about.others)) {
     // One missing is named by the library, like every other file
     for (const found of globSync(other.path, { cwd: BOOKS })) { const name = found.split(/[\\/]/).at(-1); paths.set(name, join(BOOKS, found)); others.set(name, other); if (!name.toLowerCase().includes(part)) throw new Stop(`${name} does not hold "${part}"`); }
   }
   python('words.py', [store, pdfs, ...[...others.keys()].filter((n) => !others.get(n).scan).map((n) => paths.get(n))], 10);
   const load = (name) => {
     const other = others.get(name);
-    if (!other?.scan) return bookOf24(name, JSON.parse(readFileSync(join(store, name.replace(/\.pdf$/i, '.json')), 'utf8')).pages, { mark: other?.mark });
-    return bookOfNemesis(name, other.pages.map((page) => {
+    if (!other?.scan) return about.book(name, JSON.parse(readFileSync(join(store, name.replace(/\.pdf$/i, '.json')), 'utf8')).pages, { mark: other?.mark });
+    return about.scanned(name, other.pages.map((page) => {
       const file = join(TEXTS, other.scan, `p${String(page).padStart(4, '0')}.json`);
       if (!existsSync(file)) throw new Stop(`The book as text is not there: ${file}`);
       const segments = JSON.parse(readFileSync(file, 'utf8'));
-      return { page, size: [Math.max(...segments.map((s) => s[2])) + 50, Math.max(...segments.map((s) => s[3])) + 50], words: wordsOfReading(segments) };
+      return { page, size: [Math.max(...segments.map((s) => s[2])) + 50, Math.max(...segments.map((s) => s[3])) + 50], segments };
     }));
   };
   // A file is known by its bytes, not by its name: a new version of a file has to be looked at too
@@ -325,7 +347,10 @@ function main(argv) {
 
   const counts = countsOf(lines, pack, edition, result.expected);
   // Numbers in sentences are counted apart: they are not in the sum
-  const said = pack.teams.filter((t) => !args.team || t.id === args.team).map((t) => textNumbers24(t, library));
+  const some = pack.teams.filter((t) => !args.team || t.id === args.team);
+  const said = some.map((t) => about.textNumbers(t, library));
+  counts['actions with a price that only a text of ours names (not in the sum)'] = some.flatMap((t) => about.inTexts(t, library));
+  counts['pages of update logs, left out'] = Object.fromEntries([...library.files.values()].filter((b) => b.log?.length).map((b) => [b.file, `${b.log[0]} to ${b.log.at(-1)}`]).sort());
   counts['numbers in texts (not in the sum)'] = { looked: said.reduce((n, s) => n + s.numbers, 0), named: said.reduce((n, s) => n + s.lines.length, 0) };
   mkdirSync(join(out, 'cuts'), { recursive: true });
   // Only what an earlier run of this tool drew
@@ -348,9 +373,10 @@ function main(argv) {
 
   for (const s of result.said) console.log(s);
   if (!args.team) {
-    const parts = partsOf24();
+    for (const id of missingIn(pack, about.teams)) console.log(`the pack lacks ${id}, and the books have it: nothing of it is on a list`);
+    const parts = about.parts();
     for (const name of names.filter((n) => !parts.some((p) => n.toLowerCase().includes(p)))) {
-      const known = NO_TEAM24.find(([part]) => name.toLowerCase().includes(part.toLowerCase()));
+      const known = about.noTeam.find(([part]) => name.toLowerCase().includes(part.toLowerCase()));
       const { cards } = load(name);
       console.log(`given to no team: ${name}, ${cards.length} cards${known ? ` (${known[1]})` : ''}`);
     }
