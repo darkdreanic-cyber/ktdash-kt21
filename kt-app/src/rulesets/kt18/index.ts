@@ -6,6 +6,7 @@ import type { RulesetAdapter } from '../types.ts';
 import { startingWeaponIds } from '../../core/roster.ts';
 import { KT18_SPECIALISTS, kt18Fill } from './fill.ts';
 import { KT18_RULES, KT18_SPECIALISMS } from './rules.ts';
+import { asPrinted } from './shown.ts';
 
 export const KT18_POINTS_PRESETS = [
   { label: 'Core (100)', value: 100 },
@@ -166,7 +167,7 @@ export const kt18: RulesetAdapter<Kt18Team> = {
     if (v === undefined || v === null) return '-';
     if (key === 'M') return `${v}"`;
     if (key === 'WS' || key === 'BS' || key === 'Sv') return v ? `${v}+` : '-';
-    return String(v);
+    return asPrinted(v, op.statText?.[key]);
   },
   settings: SETTINGS,
   defaultRosterSettings: () => ({ pointsLimit: 100 }),

@@ -93,9 +93,10 @@ export function OperativeEditor(props: { edition: Edition; packId: string; teamI
       {weapons.map((w, wi) => (
         <div key={w.id} className="mb-3">
           <TextInput label="Weapon name" hideLabel value={w.name} onChange={(name) => setWeapon(wi, (x) => ({ ...x, name }))} />
+          {/* No box for APText: it says how the page prints the number, and gives way to one typed here */}
           {w.profiles.map((p, pi) => (
             <div key={pi} className="d-flex flex-wrap gap-1">
-              {Object.entries(p).map(([k, v]) => <FieldInput key={k} k={k} v={v} onChange={(nv) => setProfile(wi, pi, k, nv)} />)}
+              {Object.entries(p).filter(([k]) => k !== 'APText').map(([k, v]) => <FieldInput key={k} k={k} v={v} onChange={(nv) => setProfile(wi, pi, k, nv)} />)}
             </div>
           ))}
         </div>
