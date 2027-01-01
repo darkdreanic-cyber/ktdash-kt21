@@ -54,27 +54,25 @@ function onlyHere(): boolean {
 /** Why a full device refuses, in the words the person reads. */
 const NO_ROOM = reasonOf(new DOMException('', 'QuotaExceededError'));
 
-/** What was said about which game not being saved. Two games can share one message: the same words are shown once. */
-let told: { id: string; words: string }[] = [];
+/** The open game that was last said not to be saved. The words have no name in them, so they are for the open game alone. */
+let told = '';
+const UNSAVED = 'The game could not be saved: ';
 
-/** `next`: what to do now, only after a tap on Try Again that found no room. */
-function tell(id: string, e: unknown, next = ''): void {
-  const words = `The game could not be saved: ${reasonOf(e)}${next}`;
-  const { toast, waiting, notify } = useApp.getState();
-  // One that was closed with its X speaks of no game any more
-  if (toast !== words && !waiting.some((w) => w.words === words)) told = told.filter((x) => x.words !== words);
-  told.push({ id, words });
-  notify(words, true);
+/** The game that was closed unsaved last, and what was said of it. A try that was still on its way may save it after all. */
+let lost = { id: '', words: '' };
+
+/** Takes away the messages that begin so, on screen and behind it. */
+function unsay(begin: string): void {
+  useApp.setState((s) => ({ waiting: s.waiting.filter((w) => !w.words.startsWith(begin)) }));
+  const { toast, notify } = useApp.getState();
+  if (toast?.startsWith(begin)) notify(null);
 }
 
-/** What was said about this game is no longer true, and would stand in front of "The game is saved." A message that also speaks of another game stays. */
+/** That is no longer true of this game, and would stand in front of "The game is saved." */
 function takeBack(id: string): void {
-  const rest = told.filter((x) => x.id !== id);
-  const gone = told.filter((x) => x.id === id && !rest.some((y) => y.words === x.words)).map((x) => x.words);
-  told = rest;
-  useApp.setState((s) => ({ waiting: s.waiting.filter((w) => !gone.includes(w.words)) }));
-  const { toast, notify } = useApp.getState();
-  if (toast && gone.includes(toast)) notify(null);
+  if (told === id) unsay(UNSAVED);
+  if (lost.id === id) unsay(lost.words);
+  if (told === id) told = '';
 }
 
 /**
@@ -88,10 +86,18 @@ async function persist(m: MatchState, asked?: 'again' | 'reload'): Promise<void>
   } catch (e) {
     const { match, unsaved } = useMatch.getState();
     if (match?.id === m.id && match !== m) return; // a later change is on its way, and decides
-    if (match === m) useMatch.setState({ unsaved: true });
-    else takeBack(m.id); // it is no longer open, and its button Try Again is gone: only the loss is told
-    if (asked === 'again' && match === m && reasonOf(e) === NO_ROOM) tell(m.id, e, ' Free some space on this device, then tap Try Again.');
-    else if (match !== m || !unsaved || asked) tell(m.id, e); // once for the open game: the Dashboard keeps showing it
+    const { notify } = useApp.getState();
+    const why = reasonOf(e);
+    if (match !== m) { // closed meanwhile, by its button or by another game: its changes are lost, and this message waits for its X
+      takeBack(m.id);
+      lost = { id: m.id, words: `The game "${m.title}" could not be saved before it was closed: ${why}` };
+      return notify(lost.words, true);
+    }
+    useMatch.setState({ unsaved: true });
+    if (unsaved && !asked) return; // told once: the Dashboard keeps showing it
+    told = m.id;
+    // What to do now: only after a tap on Try Again, and only when there is no room
+    notify(`${UNSAVED}${why}${asked === 'again' && why === NO_ROOM ? ' Free some space on this device, then tap Try Again.' : ''}`, true);
     return;
   } finally {
     if (unanswered === m) unanswered = undefined;
@@ -168,7 +174,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
       if (!(e instanceof MigrationError)) throw e;
       match = cannotBeShown(id, e);
     }
-    for (const x of told) if (x.id === id) x.id = ''; // what this game lost before stays lost, also when it is saved from now on
+    if (lost.id === id) lost.id = ''; // what it lost stays lost, also when it is saved from now on
     set({ match, unsaved: false, missing: m ? null : id, past: [], future: [] });
   },
   async start(m) {

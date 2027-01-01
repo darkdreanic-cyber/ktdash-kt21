@@ -53,7 +53,13 @@ async function unsavedGame(): Promise<MatchState> {
   useApp.getState().notify(null);
   return store().match!;
 }
-beforeEach(() => { refusal = FULL; writes = true; reads = true; waiting = null; store().close(); useApp.getState().notify(null); });
+/** All messages: the one on screen, and those behind it. */
+const messages = () => [useApp.getState().toast, ...useApp.getState().waiting.map((m) => m.words)].filter(Boolean);
+/** What is said of a game that was let go unsaved (the editor, 1 January 2027). */
+const lost = (title: string, why = 'this browser has no room left for this site.') => `The game "${title}" could not be saved before it was closed: ${why}`;
+const whole = (title: string): MatchState => ({ ...newMatch('kt24', title, ['Strategy', 'Firefight']), meta: { cpTurn: 0 } });
+
+beforeEach(() => { refusal = FULL; writes = true; reads = true; waiting = null; store().close(); for (; messages().length;) useApp.getState().notify(null); });
 
 const CLOSED = 'The storage was closed.';
 /** The page's paragraphs, and its ways on in their order: the words, where a link leads, and a star for the coloured one. */
@@ -138,7 +144,7 @@ test('a change still being written when another game is opened: it counts as not
     waiting = null;
     answers.forEach((answer, i) => answer(i > 0)); // the first write fails
     await settle();
-    if (readable) assert.deepEqual([store().match?.id, cp(stored.get(open.id))], [other.id, 1], 'it got a last try');
+    if (readable) assert.deepEqual([store().match?.id, cp(stored.get(open.id)), messages()], [other.id, 1, []], 'it got a last try, which worked: nothing is lost');
     else assert.deepEqual([store().match === open, store().unsaved, store().failed?.id], [true, true, other.id]);
   }
 });
@@ -195,16 +201,9 @@ test('the message after Try Again: its next step only for a full device and only
   assert.equal(await store().retry(), true);
   assert.equal(toast(), 'Another message');
   useApp.getState().notify(null);
-  store().close();
-  useApp.getState().notify(TOLD, true); // said of a game that is no longer open
-  await store().start(newMatch('kt24', 'Later', ['Strategy', 'Firefight']));
-  cpUp();
-  await settle();
-  assert.equal(toast(), TOLD);
 });
 
 test('a write that is never answered: what another tab stores of the same game stays, a deleted game stays away, and a later save ends it', async () => {
-  const whole = (title: string): MatchState => ({ ...newMatch('kt24', title, ['Strategy', 'Firefight']), meta: { cpTurn: 0 } });
   const other = whole('Other');
   for (const deleted of [false, true]) {
     store().close();
@@ -260,40 +259,35 @@ test('an older state of the open game that is stored late does not count as the 
   assert.deepEqual([cp(stored.get(store().match!.id)), useApp.getState().toast], [2, null]);
 });
 
-test('what was said about a game goes only when that game is saved: a lost one keeps its message when the next one is saved', async () => {
-  const told = () => [useApp.getState().toast, ...useApp.getState().waiting.map((m) => m.words)].filter(Boolean);
-  // The old game and the new one are both refused; then the new one is saved
-  await unsavedGame();
-  await store().start(newMatch('kt24', 'New', ['Strategy', 'Firefight']));
-  await settle();
-  assert.deepEqual([store().unsaved, told()], [true, [TOLD]]);
-  await store().retry();
-  assert.deepEqual(told(), [AGAIN, TOLD]);
-  writes = true;
-  assert.equal(await store().retry(), true);
-  assert.deepEqual(told(), [TOLD], 'the changes of the old game are lost');
-  useApp.getState().notify(null);
-  // Closed with its X it no longer stands for anything: the next failure and save leave nothing behind
-  writes = false;
-  cpUp();
-  await settle();
-  assert.deepEqual(told(), [TOLD]);
-  writes = true;
-  assert.equal(await store().retry(), true);
-  assert.deepEqual(told(), []);
-  // Try Again had been tapped in the old game: that button is gone with it, its loss is told
-  writes = false;
-  cpUp();
-  await settle();
-  await store().retry();
-  store().close();
-  await settle();
-  assert.deepEqual(told(), [TOLD]);
-  // That game is opened again, as it was stored, and saved: what it lost is lost all the same
-  writes = true;
-  const old = { ...newMatch('kt24', 'Old', ['Strategy', 'Firefight']), meta: { cpTurn: 0 } } as MatchState;
+test('a game that is let go unsaved is named, and its message stays when the next game is saved', async () => {
+  const other = whole('Other');
+  stored.set(other.id, other);
+  for (const [how, leave] of Object.entries({
+    'Close Game': async () => store().close(), 'a new game': () => store().start(whole('New')), 'another saved game': () => store().load(other.id),
+  })) {
+    writes = true;
+    await unsavedGame();
+    await store().retry();
+    assert.deepEqual(messages(), [AGAIN], how); // it stood there, with a button that goes now
+    await leave();
+    await settle();
+    if (store().match) cpUp(); // refused too: the open game has the message without a name, and the closed one keeps its own
+    await settle();
+    assert.deepEqual(messages().sort(), [lost('Open'), ...(store().match ? [TOLD] : [])].sort(), how);
+    writes = true;
+    if (store().match) assert.equal(await store().retry(), true);
+    else await store().start(whole('Next'));
+    cpUp();
+    await settle();
+    assert.deepEqual([store().unsaved, messages()], [false, [lost('Open')]], how);
+    useApp.getState().notify(null);
+    assert.deepEqual(messages(), [], how);
+  }
+});
+
+test('a lost game that is opened again and saved: what it lost before stays lost, and its message stays', async () => {
+  const old = whole('Old');
   await store().start(old);
-  useApp.getState().notify(null);
   writes = false;
   cpUp();
   await settle();
@@ -301,19 +295,38 @@ test('what was said about a game goes only when that game is saved: a lost one k
   await settle();
   writes = true;
   await store().load(old.id);
+  waiting = [];
+  const answers = waiting;
   cpUp();
+  waiting = null;
+  store().close(); // the change is stored only after that
+  answers[0](true);
   await settle();
-  assert.deepEqual([store().unsaved, told()], [false, [TOLD]]);
+  assert.deepEqual(messages(), [lost('Old')]);
+});
+
+test('games lost one after the other, a title with quotes, another reason, and a game that was never saved: each has its own message', async () => {
+  writes = false;
+  await store().start(whole('Ann "the Hammer" vs Bo')); // never saved at all
+  await settle();
+  await store().start(whole('Second'));
+  await settle();
+  refusal = new Error(CLOSED);
+  store().close();
+  await settle();
+  assert.deepEqual(messages().sort(), [lost('Ann "the Hammer" vs Bo'), lost('Second', CLOSED)].sort());
   useApp.getState().notify(null);
-  // The last try of the old game works after all: nothing was lost
-  writes = true;
+  assert.equal(messages().length, 1);
+});
+
+test('a game whose last try works after all was not lost: no message is left', async () => {
   await unsavedGame();
   await store().retry();
-  assert.deepEqual(told(), [AGAIN]);
+  assert.deepEqual(messages(), [AGAIN]);
   writes = true;
   store().close();
   await settle();
-  assert.deepEqual(told(), []);
+  assert.deepEqual(messages(), []);
 });
 
 test('a game that cannot be read while an unsaved one is open: its page says so, the open game stays, and it is asked anew later', async () => {
