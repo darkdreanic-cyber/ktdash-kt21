@@ -74,13 +74,13 @@ const pack = (...teams: object[]) => ({ id: 'p', edition: 'kt18', schemaVersion:
 const CORE = 'Kill Team - Core Manual (errata v1.0)', ELITES = 'Kill Team - Elites (Bookmarked & ToC)', PARIAH = 'Pariah Nexus';
 type Pages = { page: number; scanned: boolean; pieces: Piece[] }[];
 
-function library(books: Record<string, Pages>, maker: (name: string) => string | undefined = () => 'publisher') {
+function library(data: object, books: Record<string, Pages>, maker: (name: string) => string | undefined = () => 'publisher') {
   const names = [...reader.books18(), ...new Set(reader.UPDATES18.map((u: { file: string }) => u.file))] as string[];
   const all = Object.fromEntries(names.map((n) => [n, { sha256: n, pages: books[n] ?? [] }]));
-  return check.makeLibrary18(names, (n: string) => all[n], names.map((n) => ({ sha256: n, maker: maker(n) })));
+  return check.makeLibrary18(names, (n: string) => all[n], names.map((n) => ({ sha256: n, maker: maker(n) })), data);
 }
 /** The updates find nothing to change in an invented book: that alone is no matter here */
-const compared = (data: object, books: Record<string, Pages>, maker?: (n: string) => string | undefined) => { const lib = library(books, maker); const r = check.compareAll(data, 'kt18', lib); return { lines: r.lines as Line[], problems: (r.problems as string[]).filter((p) => !/nothing in the book to change|not found on the page/.test(p)) }; };
+const compared = (data: object, books: Record<string, Pages>, maker?: (n: string) => string | undefined) => { const lib = library(data, books, maker); const r = check.compareAll(data, 'kt18', lib); return { lines: r.lines as Line[], problems: (r.problems as string[]).filter((p) => !/nothing in the book to change|not found on the page/.test(p)) }; };
 const one = (op: object, ...pages: Pages) => { const r = compared(pack(team([op])), { [CORE]: pages }); assert.deepEqual(r.problems, []); return r.lines; };
 const open = (lines: Line[]) => lines.filter((l) => l.list !== 'agreed');
 const brief = (lines: Line[]) => open(lines).map((l) => [l.what, l.list, l.site, l.book, ...l.marks]);
@@ -114,7 +114,88 @@ describe('Kill Team 2018 data against the books', () => {
     const low = (p: Piece[]) => p.map((q) => (q[4] === '-' && q[0] > 2200 ? [q[0], q[1], q[2], q[1] + 11, '1', 0.93] as Piece : q));
     const scan = { page: 1, scanned: true, pieces: low([...sheet(KEEPER), ...lists()]) };
     for (const max of [undefined, 1]) assert.equal(find(one(changed((o) => { o.max = max; }), scan), 'Max').list, 'not compared', String(max));
-    assert.equal(find(one(changed((o) => { o.max = 1; }), { ...scan, scanned: false }), 'Max').list, 'agreed');
+    assert.equal(find(one(changed((o) => { o.max = 1; }), { page: 1, scanned: false, pieces: scan.pieces.map((q) => [...q.slice(0, 5), null] as unknown as Piece) }), 'Max').list, 'agreed');
+  });
+
+  test('headings read as one piece have no places: the columns come from the values of all rows together, or nothing is compared', () => {
+    const joined = (rows: Sheet['rows']) => {
+      const pieces = [...sheet({ ...KEEPER, rows }), ...lists()], y = 660;
+      const rest = pieces.filter((p) => !(Math.abs((p[1] + p[3]) / 2 - y) < 5 && p[4] !== 'NAME'));
+      return { page: 1, scanned: true, pieces: [...rest, [930, y - 24, 2340, y + 24, 'M WS BS S T W A Ld Sv Max', 0.98] as Piece] };
+    };
+    const mate: Sheet['rows'][0] = ['Mate', ['6"', '4+', '4+', '3', '3', '1', '1', '6', '5+', '2']];
+    const stats = (rows: Sheet['rows'], op = keeper()) => brief(one(op, joined(rows))).filter(([w]) => !/only on the page/.test(w));
+    assert.deepEqual(stats([['Harbour Keeper', KEEP], mate]), []);
+    // One value of the row is missing: the column is there by the other row, and nothing moves over
+    assert.deepEqual(stats([['Harbour Keeper', KEEP.map((v, i) => (i === 5 ? null : v))], mate]).map((l) => l.slice(0, 2)), [['W', 'not compared']]);
+    // Missing in every row: nine columns for ten headings, so nobody can say which is which
+    const lone = one(keeper(), joined([['Harbour Keeper', KEEP.map((v, i) => (i === 5 ? null : v))]]));
+    assert.ok(lone.every((l) => l.list === 'not compared'), JSON.stringify(brief(lone)));
+  });
+
+  test('a heading that a picture gives wrongly is found by the even distance of its neighbours', () => {
+    for (const [h, t] of [['BS', 'ES'], ['M', ''], ['Max', 'MRX'], ['Ld', 'L.d'], ['W', 'w']]) {
+      const pieces = [...sheet(KEEPER), ...lists()].flatMap((p) => (p[4] === h && p[1] < 700 ? (t ? [[p[0], p[1], p[2], p[3], t, 0.8] as Piece] : []) : [p]));
+      assert.deepEqual(brief(one(keeper(), { page: 1, scanned: true, pieces })).filter(([w]) => w !== 'Max'), [], h);
+    }
+  });
+
+  test('the headings of a weapon table on a picture: a box far too wide, and a D that was not read', () => {
+    const scan = (f: (p: Piece) => Piece[]) => ({ page: 1, scanned: true, pieces: [...sheet(KEEPER), ...lists()].flatMap((p) => (p[1] > 2300 ? f(p) : [p])) });
+    assert.deepEqual(brief(one(keeper(), scan((p) => (p[4] === 'S' ? [[p[0], p[1], p[2] + 130, p[3], 'S', 0.97]] : [p])))), []);
+    assert.deepEqual(brief(one(keeper(), scan((p) => (p[4] === 'D' ? [] : [p])))), []);
+  });
+
+  test('a printed page to which a picture was read as well: its own text counts alone', () => {
+    const p = sheetPage();
+    const ghost = p.pieces.filter((q) => q[1] > 2300).map((q) => [q[0], q[1] + 30, q[2], q[3] + 30, q[4] === '4' ? '9' : q[4], 0.99] as Piece);
+    assert.deepEqual(brief(one(keeper(), { ...p, pieces: [...p.pieces, ...ghost] })), []);
+  });
+
+  test('no Ballistic Skill is stored as 0 and shown as a dash: that is what the page prints', () => {
+    const rows: Sheet['rows'] = [['Harbour Keeper', KEEP.map((v, i) => (i === 2 ? '-' : v))]];
+    assert.deepEqual(brief(one(changed((o) => { o.stats.BS = 0; }), sheetPage({ rows }))), []);
+    assert.deepEqual(brief(one(keeper(), sheetPage({ rows }))), [['BS', 'differs', '4+', '-']]);
+  });
+
+  test('a shield that gives the save, said in two sentences, is a condition; of two saves that always hold the better one counts', () => {
+    const save = (t: string[], inv?: number) => find(one(changed((o) => { if (inv) o.stats.inv = inv; }), sheetPage({ abilities: t })), 'invulnerable save');
+    assert.equal(save(['Shield: Add 1 to saving throws made for a model armed with a shield. In addition, it has a 4+ invulnerable save.']).list, 'not compared');
+    assert.equal(save(['Faith: Models with this ability have a 6+ invulnerable save.', 'Lamp: This model has a 4+ invulnerable save.'], 4).list, 'agreed');
+  });
+
+  test('a small heading over some lines of a table is no part of the next name; a sub-line with its full name is the same line', () => {
+    const rows: Gun[] = [['Keeper of the Lamp', '', '', '', '', ''], ...GUNS.slice(0, 1), ['Oil thrower'], ['- Standard oil thrower', '24"', 'Rapid Fire 1', '7', '-3', '1'], ['- Oil thrower (supercharge)', '24"', 'Rapid Fire 1', '8', '-3', '2'], HOOK];
+    assert.deepEqual(brief(one(keeper(), sheetPage({}, rows))), []);
+  });
+
+  test('labels: "shooting" for "ranged" and "long" for "long range" are the same line, and say so; a plural is no second line', () => {
+    const rows: Gun[] = [...GUNS, ['Lance (ranged)', '18"', 'Assault 3', '4', '-3', '1'], ['Whaler'], ['- Long range', '15"', 'Assault 2', '4', '0', '1'], ['Flare pistols', '12"', 'Pistol 1', '4', '0', '1']];
+    const op = changed((o) => { o.weapons.push(weapon('L', 'Lance', [gun('Lance', 18, 'Assault 3', '4', -3, '1', 'Lance (shooting)')]), weapon('W', 'Whaler', [gun('Whaler', 15, 'Assault 2', '4', 0, '1', 'Whaler (3. long)')])); });
+    assert.deepEqual(brief(one(op, sheetPage({}, rows))), [['Lance, Lance (shooting): name', 'differs', 'Lance (shooting)', 'Lance (ranged)', 'label'], ['Whaler, Whaler (3. long): name', 'differs', 'Whaler (3. long)', 'Whaler - Long range', 'label']]);
+  });
+
+  test("a guest's table is not taken with the lists of the next faction, and a line that another faction of the same list has is not missing", () => {
+    const guest = page(1, sheet({ title: 'GUEST', rows: [['Guest', KEEP]], faction: 'ORKS, DRUKHARI', own: [HOOK] }));
+    const others = page(2, sheet({ title: 'PILOT', rows: [['Pilot', KEEP]], faction: 'NECRONS' }), guns([['Star lamp', '9"', 'Pistol 1', '4', '0', '1']], 2400, 'WEAPONS'));
+    const op = changed((o) => { o.name = 'Guest'; o.weapons = o.weapons.slice(2); });
+    assert.deepEqual(brief(compared(pack(team([op])), { [CORE]: [guest, others] }).lines), []);
+    const two = (second: object[]) => brief(compared(pack(team([keeper()], 'adeptus-astartes', 'Adeptus Astartes'), team(second, 'deathwatch', 'Deathwatch')), { [PARIAH]: [sheetPage({ faction: 'ADEPTUS ASTARTES' }, [...GUNS, ['Star lamp', '9"', 'Pistol 1', '4', '0', '1']])] }).lines).map((l) => l[0]);
+    assert.deepEqual(two([changed((o) => { o.weapons.push(weapon('S', 'Star lamp', [gun('Star lamp', 9, 'Pistol 1', '4', 0, '1')])); })]), []);
+    assert.deepEqual(two([keeper()]), ['weapon line only on the page', 'weapon line only on the page']);
+  });
+
+  test('the cards of Rogue Trader print no faction: they count for its two teams', () => {
+    const r = compared(pack(team([keeper()], 'gellerpox-infected', 'Gellerpox Infected')), { 'Rogue Trader Cards': [sheetPage({ faction: '' })] });
+    assert.equal(find(r.lines, 'W').list, 'agreed');
+    assert.equal(find(one(keeper(), sheetPage({ faction: '' })), 'whole model').list, 'not compared', 'in any other book a sheet without a faction is nobody\'s');
+  });
+
+  test("a sheet of a named man is not another model's, though its row bears that name", () => {
+    const named = changed((o) => { o.id = 'N'; o.name = 'Anna Keel'; o.stats.Sv = 3; });
+    const plainOne = changed((o) => { o.name = 'Captain'; });
+    const books = { [ELITES]: [sheetPage({ title: 'ANNA KEEL', rows: [['Captain', KEEP.map((v, i) => (i === 8 ? '3+' : v))]] })], [CORE]: [sheetPage({ title: 'CAPTAIN', rows: [['Captain', KEEP]] })] };
+    assert.deepEqual(brief(compared(pack(team([plainOne, named])), books).lines), []);
   });
 
   test('a reading below the limit is not compared; a lost inch sign is no difference', () => {
@@ -187,6 +268,13 @@ describe('Kill Team 2018 data against the books', () => {
     assert.deepEqual(k('HARBOUR, KEEPER'), []);
     assert.deepEqual(k('HARBOUR, KEEPER, PSYKER'), [['differs', '-', 'PSYKER']]);
     assert.deepEqual(k('HARBOUR'), [['differs', 'KEEPER', '-']]);
+    assert.deepEqual(k('HARBOUR, KEEPER, PSYKER (MATE ONLY)'), []);
+    assert.deepEqual(k('HARBOUR, KEEPER (HARBOUR KEEPER ONLY)'), []);
+    assert.deepEqual(k('HARBOUR, KEEPER/MATE'), []);
+    assert.deepEqual(k('HARBOUR, CAPTAIN/MATE'), [['differs', 'KEEPER', 'CAPTAIN/MATE']]);
+    assert.deepEqual(k('Harbour HARBOUR, KEEPER'), [], 'a name in other letters that stands beside the line');
+    // The faction stands on a line of its own; the site can hold it among the keywords
+    assert.deepEqual(brief(one(changed((o) => { o.keywords.push('ORKS'); }), sheetPage())), []);
     assert.deepEqual(k('SHIP, MATE (Harbour Keeper is HARBOUR, KEEPER)', [['Harbour Keeper', KEEP], ['Mate', KEEP]]), []);
   });
 

@@ -381,7 +381,7 @@ function readBook(edition, name, listed) {
 }
 
 /** The books of Kill Team 2018, by their folder in books-text, with the publisher's updates written over them */
-function openBooks({ edition }) {
+function openBooks({ edition, pack }) {
   const all = JSON.parse(readFileSync(join(TEXTS, 'books.json'), 'utf8'));
   const list = (Array.isArray(all) ? all : all.books ?? Object.values(all)).filter((b) => b?.edition === edition || b?.path?.includes('Kill Team 2018'));
   const nameOf = (b) => b.path.split(/[\\/]/).at(-1).replace(/\.pdf$/i, '');
@@ -394,11 +394,11 @@ function openBooks({ edition }) {
     read.set(name, readBook(edition, name, listed));
     paths.set(`${name}.pdf`, listed.path);
   }
-  return { library: makeLibrary18(names, (name) => read.get(name), SOURCES18), paths, close() {} };
+  return { library: makeLibrary18(names, (name) => read.get(name), SOURCES18, pack), paths, close() {} };
 }
 
 /** The same promises as makeLibrary: a book that is missing or has no mark is a problem, and a fan's book proves nothing */
-export function makeLibrary18(names, read, sources) {
+export function makeLibrary18(names, read, sources, pack) {
   const problems = [], files = new Map();
   const makerOf = (name) => sources.find((s) => s.sha256 === read(name)?.sha256)?.maker;
   for (const name of names) {
@@ -408,7 +408,7 @@ export function makeLibrary18(names, read, sources) {
     files.set(name, problem ? { name, pdf: `${name}.pdf`, sheets: [], tables: [], strange: [], problem } : bookOf18(name, read(name).pages));
   }
   problems.push(...update18((name) => files.get(name), (name) => (files.get(name)?.problem ? undefined : read(name)?.pages)));
-  return { problems, files, book: (name) => files.get(name) ?? { name, pdf: `${name}.pdf`, sheets: [], tables: [], strange: [], problem: `no book "${name}"` } };
+  return { pack, problems, files, book: (name) => files.get(name) ?? { name, pdf: `${name}.pdf`, sheets: [], tables: [], strange: [], problem: `no book "${name}"` } };
 }
 
 function main(argv) {

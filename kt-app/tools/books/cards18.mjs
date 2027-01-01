@@ -13,7 +13,9 @@ const sureOf = (pieces) => { const known = pieces.map((p) => p[5]).filter((s) =>
 /** A piece that holds several words, cut by the share of its letters: "3+ 3+" stands in two columns. Each keeps the sureness of the piece */
 const wordsOf = (pieces) => pieces.flatMap(([x0, y0, x1, y1, t, sure]) => {
   const each = (x1 - x0) / Math.max(t.length, 1);
-  return [...String(t).matchAll(/[^\s\d]+(?=\d{1,2}"(?:\s|$))|\S+/g)].map((m) => [x0 + m.index * each, y0, x0 + (m.index + m[0].length) * each, y1, m[0], sure]);
+  const all = [...String(t).matchAll(/[^\s\d]+(?=\d{1,2}"(?:\s|$))|\S+/g)];
+  // The last entry says with how many others it was read as one: then its place is only a guess
+  return all.map((m) => [x0 + m.index * each, y0, x0 + (m.index + m[0].length) * each, y1, m[0], sure, all.length]);
 });
 
 const plain = (t) => t.replace(/×/g, 'x').replace(/[‐‑‒–—―−]/g, '-').replace(/[”″“]|''/g, '"').replace(/[’‘`´]/g, "'").replace(/\s+/g, '');
@@ -28,7 +30,7 @@ export const FORMS18 = {
 
 /** The heading lines of stat tables: NAME M WS BS S T W A Ld Sv Max in one line, by their letters alone */
 function statHeads(words) {
-  const same = (w, h) => w[4].toUpperCase() === h.toUpperCase();
+  const same = (w, h) => w[4].replace(/\./g, '').toUpperCase() === h.toUpperCase();
   const out = [];
   for (const ws of words.filter((w) => same(w, 'WS'))) {
     const line = words.filter((w) => Math.abs(midY(w) - midY(ws)) < 0.6 * high(ws));
@@ -36,13 +38,49 @@ function statHeads(words) {
     // From WS outwards: M is the nearest at its left, the others follow at its right, each after the one before
     cols.WS = ws;
     cols.M = line.filter((w) => same(w, 'M') && w[2] <= ws[0] + 2).sort(by((w) => -w[0]))[0];
-    let at = ws[2];
-    for (const h of STATS18.slice(2)) { const w = line.filter((x) => same(x, h) && x[0] >= at - 2).sort(by((x) => x[0]))[0]; if (w) { cols[h] = w; at = w[2]; } }
-    if (!cols.M || !cols.BS || !cols.Ld || !cols.Sv) continue;
+    // By where they begin: on a picture the box of one letter can reach over the next
+    let at = ws[0] + 0.4 * high(ws);
+    for (const h of STATS18.slice(2)) { const w = line.filter((x) => same(x, h) && x[0] > at).sort(by((x) => x[0]))[0]; if (w) { cols[h] = h.length === 1 && w[2] - w[0] > 1.1 * high(w) ? [w[0], w[1], w[0] + 0.66 * high(w), w[3], ...w.slice(4)] : w; at = w[0] + 0.4 * high(ws); } }
+    if (!cols.Ld || !cols.Sv || (!cols.M && !cols.BS)) continue;
+    evenly(cols, high(ws), line);
+    if (STATS18.slice(0, 9).some((h) => !cols[h])) continue;
     const name = line.filter((w) => same(w, 'NAME') && w[2] < cols.M[0]).sort(by((w) => -w[0]))[0];
     out.push({ y: midY(ws), k: high(ws), name, cols: Object.fromEntries(STATS18.filter((h) => cols[h]).map((h) => [h, cols[h]])) });
   }
   return out.sort(by((h) => h.y));
+}
+
+/** The headings stand at even distances. One that a picture gives wrongly ("ES") or not at all is put where its neighbours say; two that are missing side by side are not */
+function evenly(cols, k, line) {
+  for (const [i, h] of STATS18.entries()) {
+    if (cols[h]) continue;
+    const [a, b] = [cols[STATS18[i - 1]], cols[STATS18[i + 1]]];
+    const gap = (x, y) => (cols[x] && cols[y] ? midX(cols[y]) - midX(cols[x]) : undefined);
+    let x;
+    if (a && b) x = (midX(a) + midX(b)) / 2; else if (i === 0 && b && gap('WS', 'BS')) x = midX(b) - gap('WS', 'BS');
+    // Max is not printed everywhere: only where something stands in its place
+    else if (h === 'Max' && a && gap('Ld', 'Sv')) { const g = midX(a) + gap('Ld', 'Sv'); if (line.some((w) => w[0] > a[2] + k && Math.abs(midX(w) - g) < 0.8 * k)) x = g; }
+    if (x !== undefined) cols[h] = [x - 0.5 * k, cols.WS[1], x + 0.5 * k, cols.WS[3], h, null, 1];
+  }
+}
+
+/**
+ * Headings that were read as one piece have no places of their own. The values of all rows together show the columns: as many as there
+ * are headings, each in its order. With fewer or more nobody can say which is which, and the table is not read
+ */
+function placedByRows(head, words, bottom) {
+  const names = Object.keys(head.cols);
+  if (!names.some((h) => head.cols[h][6] > 1)) return head.cols;
+  const from = Math.min(...names.map((h) => head.cols[h][0]));
+  const columns = [];
+  for (const l of linesOf(words.filter((w) => midY(w) > head.y + 0.6 * head.k && midY(w) < Math.min(bottom, head.y + 14 * head.k) && w[0] > from - 0.5 * head.k), 0.35 * head.k)) {
+    const cells = l.pieces.filter((w) => /^[\d*+"'°D-]+$/.test(plain(w[4])) && w[6] === 1);
+    if (cells.length < names.length / 2) { if (l.pieces.length > 2) break; continue; }
+    for (const w of cells) { const c = columns.find((x) => Math.abs(x.at - midX(w)) < 0.45 * head.k); if (c) { c.n++; c.at += (midX(w) - c.at) / c.n; } else columns.push({ at: midX(w), n: 1 }); }
+  }
+  if (columns.length !== names.length) return undefined;
+  columns.sort(by((c) => c.at));
+  return Object.fromEntries(names.map((h, i) => [h, [columns[i].at - 0.5 * head.k, head.cols[h][1], columns[i].at + 0.5 * head.k, head.cols[h][3], h, null, 1]]));
 }
 
 /** Groups of pieces whose middles lie within `near`, top to bottom */
@@ -114,14 +152,16 @@ const small = (pieces, k) => pieces.filter((p) => high(p) < 1.35 * k);
 /** The keyword lines of a datasheet, most often one. "Keywords (Ammo Runt):" holds for the row it names: { who, list } */
 function keywordLines(block, labels, right) {
   return labels.filter((l) => /^KEYWORDS/i.test(l[4])).flatMap((l) => {
-    const all = `${l[4].replace(/^KEYWORDS\s*/i, '')} ${beside(block, l, labels, right, { close: true })}`;
+    // "KEYWORDS (HEAVY" and "WEAPON PLATFORM)" under it: a label on two lines
+    const under = (l[4].match(/\(/g) ?? []).length > (l[4].match(/\)/g) ?? []).length ? block.filter((p) => p !== l && Math.abs(p[0] - l[0]) < high(l) && midY(p) > midY(l) && midY(p) - midY(l) < 1.8 * high(l)).map((p) => p[4]).join(' ') : '';
+    const all = `${l[4].replace(/^KEYWORDS\s*/i, '')} ${under} ${beside(block, l, labels, right, { close: true })}`;
     // "INFANTRY, NOB (Ammo Runt is INFANTRY, GRETCHIN)" says it in one line
     return all.replace(/\(([^()]+?) is ([^()]+)\)/g, ' KEYWORDS ($1): $2').split(/\bKEYWORDS\b/i).map((part) => {
       const [, who = '', rest] = /^\s*:?\s*(?:\(([^)]*)\)\s*:?)?\s*([\s\S]*)$/.exec(part);
       const list = rest.replace(/^[:\s]+|[:\s]+$/g, '').split(',').map((k) => k.trim()).filter(Boolean);
-      // The name of the next datasheet can stand close below in other letters: "ORK BOY Gretchin"
-      const capitals = list.length && /^[^a-z]+$/.test(list[0]);
-      return { who, list: capitals ? list.map((k) => k.replace(/\s+\S*[a-z].*$/, '')) : list };
+      // The name of a datasheet can stand close by in other letters: "ORK BOY Gretchin"
+      const capitals = list.some((k) => /(^|\s)[A-Z]{3,}(\s|$)/.test(k));
+      return { who, list: capitals ? list.map((k) => k.split(/\s+/).filter((w) => !/[a-z]/.test(w)).join(' ')).filter(Boolean) : list };
     }).filter((k) => k.list.length);
   });
 }
@@ -137,8 +177,9 @@ export function readSheets18(pages) {
       const right = Math.max(...Object.values(head.cols).map((w) => w[2]));
       const next = heads.find((h) => h.y > head.y + 2 * head.k && Math.abs(midX(h.cols.WS) - midX(head.cols.WS)) < 8 * head.k);
       const bottom = next ? next.y - 3 * head.k : Infinity;
-      const rows = rowsUnder(head, head.cols, small(page.pieces, head.k), small(words, head.k), { bottom, left, forms: FORMS18, scanned: page.scanned });
-      if (!rows.length) { strange.push({ page: page.page, what: 'a stat heading without a row' }); continue; }
+      const cols = placedByRows(head, small(words, head.k), bottom);
+      const rows = cols === undefined ? [] : rowsUnder(head, cols, small(page.pieces, head.k), small(words, head.k), { bottom, left, forms: FORMS18, scanned: page.scanned });
+      if (!rows.length) { strange.push({ page: page.page, what: cols ? 'a stat heading without a row' : 'headings read as one piece, and the values do not show the columns' }); continue; }
       const over = page.pieces.filter((p) => midY(p) < head.y - 0.8 * head.k && midY(p) > head.y - 6 * head.k && midX(p) > left && midX(p) < right + 6 * head.k && high(p) > 1.05 * head.k && /[A-Z]{2}/.test(p[4]));
       const block = small(page.pieces, head.k).filter((p) => midY(p) > rows.at(-1).y && midY(p) < bottom && p[2] > left - head.k);
       const labels = block.filter((p) => LABELS.test(p[4]) && p[0] < left + 2 * head.k);
@@ -165,10 +206,14 @@ function readTables(page) {
   const is = (w, t) => w[4].toUpperCase() === t;
   const heads = words.filter((w) => is(w, 'RANGE')).map((range) => {
     const line = words.filter((w) => Math.abs(midY(w) - midY(range)) < 0.6 * high(range));
-    const after = (t, x) => line.filter((w) => is(w, t) && w[0] >= x - 2).sort(by((w) => w[0]))[0];
-    const name = line.filter((w) => is(w, 'WEAPON') && w[2] <= range[0]).sort(by((w) => -w[0]))[0];
-    const type = after('TYPE', range[2]), S = type && after('S', type[2]), AP = S && after('AP', S[2]), D = AP && after('D', AP[2]);
-    return name && D ? { y: midY(range), k: high(range), name, range, type, S, AP, D, more: after('ABILITIES', D[2]) } : undefined;
+    // On a picture the box of a single letter can be far too wide: then the letter stands at its beginning
+    const tight = (w) => (w && w[4].length === 1 && w[2] - w[0] > 1.1 * high(w) ? [w[0], w[1], w[0] + 0.66 * high(w), w[3], ...w.slice(4)] : w);
+    const after = (t, w) => tight(line.filter((x) => is(x, t) && x[0] > w[0] + 0.5 * high(w)).sort(by((x) => x[0]))[0]);
+    const name = line.filter((w) => (is(w, 'WEAPON') || (page.scanned && /^[A-Z]+$/.test(w[4]) && apart(w[4], 'WEAPON') < 2)) && w[2] <= range[0]).sort(by((w) => -w[0]))[0];
+    const type = after('TYPE', range), S = type && after('S', type), AP = S && after('AP', S);
+    // S, AP and D stand at even distances: a D that was not read is where the other two say
+    const D = AP && (after('D', AP) ?? (page.scanned ? [2 * midX(AP) - midX(S) - 0.33 * high(AP), AP[1], 2 * midX(AP) - midX(S) + 0.33 * high(AP), AP[3], 'D', null, 1] : undefined));
+    return name && D ? { y: midY(range), k: high(range), name, range, type, S, AP, D, more: after('ABILITIES', D) } : undefined;
   }).filter(Boolean).sort(by((h) => h.y));
   // What ends a table: the next one in the same column, a heading of another kind, a stat line
   const others = words.filter((w) => /^(NAME|MODEL|WARGEAR|POINTS|WEAPON)$/.test(w[4]));
@@ -190,13 +235,15 @@ function readTables(page) {
     // (a name of two lines is one: "Kombi-weapon" and "with rokkit launcha" under it)
     for (const l of linesOf(over, 0.4 * h.k)) { const last = headed.at(-1); if (last && l.y - last.end < 1.5 * h.k && !rows.some((r) => r.y > last.end && r.y < l.y)) { last.name += ` ${text(l.pieces)}`; last.end = l.y; } else headed.push({ y: l.y, end: l.y, name: text(l.pieces) }); }
     const line = (p) => rows.reduce((a, b) => (Math.abs(b.y - midY(p)) < Math.abs(a.y - midY(p)) ? b : a), rows[0]);
-    for (const p of names.filter((q) => !over.includes(q))) { const r = line(p); if (r && Math.abs(r.y - midY(p)) < 1.9 * h.k) (r.parts ??= []).push(p); }
+    for (const p of names.filter((q) => !over.includes(q))) { const r = line(p); if (r && Math.abs(r.y - midY(p)) < 1.35 * h.k) (r.parts ??= []).push(p); }
     for (const row of rows) {
       const own = (from, to) => cells.filter((w) => midX(w) > from && w[0] < to && midX(w) < to && Math.abs(midY(w) - row.y) < 1.5 * h.k && line(w) === row);
-      const range = own(edge.range, edge.type).filter((w) => Math.abs(midY(w) - row.y) < 0.7 * h.k), type = own(edge.type, edge.S);
+      // A name that runs into the range leaves its last word there
+      const near = own(edge.range, edge.type).filter((w) => Math.abs(midY(w) - row.y) < 0.7 * h.k);
+      const range = near.filter((w) => !/^[a-z-]{4,}$/.test(w[4])), type = own(edge.type, edge.S);
       row.range = plain(text(range)); row.sure.range = sureOf(range);
       row.type = linesOf(type, 0.4 * h.k).map((l) => text(l.pieces)).join(' '); row.sure.type = sureOf(type);
-      const parts = linesOf(row.parts ?? [], 0.4 * h.k);
+      const parts = linesOf([...(row.parts ?? []), ...near.filter((w) => !range.includes(w))], 0.4 * h.k);
       row.name = parts.map((l) => text(l.pieces)).join(' ').replace(/^[-‐‑–—•]\s*/, (m) => (row.sub = true, ''));
       row.sure.name = sureOf(row.parts ?? []);
       delete row.parts;
@@ -211,14 +258,17 @@ function readTables(page) {
  * A book: its datasheets, each with the weapon lines that hold for it. A table inside a datasheet is that model's own; the lists
  * that follow some datasheets hold for all of these, up to the next datasheet after a list.
  */
-export function bookOf18(file, pages) {
+export function bookOf18(file, all) {
+  // A printed page can hold pieces that were read from its picture as well (words in a drawing). Only its own text counts
+  const pages = all.map((p) => (p.scanned ? p : { ...p, pieces: p.pieces.filter((q) => q[5] === null || q[5] === undefined) }));
   const { sheets, strange } = readSheets18(pages);
   const tables = pages.flatMap(readTables);
   const things = [...sheets.map((sheet) => ({ sheet, page: sheet.page, y: sheet.y })), ...tables.map((table) => ({ table, page: table.page, y: table.y }))].sort((a, b) => a.page - b.page || a.y - b.y);
   const groups = [];
   let group = { sheets: [], tables: [] }, before;
   for (const t of things) {
-    if (t.sheet) { if (group.tables.length) { groups.push(group); group = { sheets: [], tables: [] }; } group.sheets.push(t.sheet); t.sheet.own = []; before = t.sheet; continue; }
+    // Another faction, and another group: a guest at the head of an article has its own table only
+    if (t.sheet) { if (group.tables.length || (group.sheets.length && letters(group.sheets[0].faction) !== letters(t.sheet.faction) && group.sheets.every((s) => s.own.length))) { groups.push(group); group = { sheets: [], tables: [] }; } group.sheets.push(t.sheet); t.sheet.own = []; before = t.sheet; continue; }
     // Without a title of its own, on the page of a datasheet and under it: a table of that datasheet
     if (!t.table.title && before?.page === t.page) { before.own.push(t.table); continue; }
     group.tables.push(t.table);
@@ -226,6 +276,7 @@ export function bookOf18(file, pages) {
   groups.push(group);
   for (const g of groups) for (const s of g.sheets) s.lists = g.tables;
   for (const t of tables) t.pdf = `${file}.pdf`;
+  for (const s of sheets) s.from = file;
   return { name: file, pdf: `${file}.pdf`, sheets, tables, strange };
 }
 export const FORM_WEAPON18 = { range: RANGE, type: TYPE, ...OF_WEAPON };
@@ -252,13 +303,15 @@ export const books18 = () => [...new Set(Object.values(BOOKS18).flat())];
 const ALSO18 = { deathwatch: ['ADEPTUS ASTARTES'] };
 /** Named Commanders whose rules were sold on a card: no book prints them, and a picture is not read */
 const CARD_ONLY = ['Torrvald Orksbane', 'Gaius Acastian', 'Feodor Lasko', 'Magos Dalathrust', 'Balphamus Vaulk', 'Vysa Kharavyxis', 'Crasker Matterzhek', 'Ghyrson Starn', 'Ankra the Colossus', 'Gitzog Wurldkilla', "Shas'nel Vior'la Atsumo Twinflame", 'Nemesis 9 Tyrantis'];
+/** Models of ours that have no row of their own in any book: the site made them from the Terminators and the Company Veteran (seen by the editor, 31 December 2026) */
+const NO_ROW = ['Space Wolf Terminator', 'Space Wolf Terminator Gunner', 'Space Wolf Terminator Sergeant', 'Space Wolf Company Veteran'];
 /** Names of ours that say which of two like-named rows is meant: [title of the datasheet, name of the row] */
 const LABELLED = { 'Boss Nob (Boyz)': ['Ork Boy', 'Boss Nob'], 'Boss Nob (Nobs)': ['Nob', 'Boss Nob'] };
 
 // ---- The updates of August 2019: they outrank the books ----
 
 const CORE_UPDATE = 'kill_team_errata_en', ELITES_UPDATE = 'kill_team_elites_errata_en', COMMANDERS_UPDATE = 'kill_team_commanders_errata_en';
-/** Every change of a number in the stat lines and weapon lines, seen on the page. \`at\`: the words that stand over it, for the cut. Other changes are wording, specialists and wargear */
+/** Every change of a number in the stat lines and weapon lines, seen on the page. `at`: the words that stand over it, for the cut. Other changes are wording, specialists and wargear */
 export const UPDATES18 = [
   { book: CORE, weapon: 'Flail of corruption', to: { D: '1' }, file: CORE_UPDATE, page: 2, at: 'Flail of corruption' },
   { book: CORE, weapon: 'Neuro disruptor', to: { S: '4' }, file: CORE_UPDATE, page: 3, at: 'Neuro disruptor' },
@@ -296,6 +349,7 @@ const inches = (t) => value(t).replace(/"+$/, '');
  */
 export function saveOf(abilities, name, others = []) {
   const all = even(abilities).split(/(?<=[.:]) /);
+  const hangs = /\b(armed with|equipped with|with an? [a-z -]*shield)\b/;
   const isFor = (subject, who) => { const s = stem(subject.replace(/^(an?|the|pairs? of|models?) /, '')); return s.length > 2 && (s === stem(who) || stem(who).endsWith(s) || s === stem(who.replace(/^pair of /i, ''))); };
   let save, condition;
   for (const [i, s] of all.entries()) {
@@ -305,9 +359,10 @@ export function saveOf(abilities, name, others = []) {
     const before = s.slice(0, m.index).replace(/^in addition, /, '').replace(/ (instead|also)$/, '').trim();
     const named = [name, ...others].find((w) => isFor(before, w));
     if (named && named !== name) continue;
-    const always = named || /^(this model|it|models with this ability)$/.test(before);
+    // "... for a model armed with a shield. In addition, it has a 4+": "it" is the model with the shield
+    const always = named || /^(this model|models with this ability)$/.test(before) || (before === 'it' && !hangs.test(all[i - 1] ?? ''));
     const after = s.slice(m.index + m[0].length);
-    if (always && !/\b(phase|while|whilst|until|against|if|when)\b/.test(after.replace(/when determining how far/, '')) && !/first time this invulnerable save is failed/.test(all[i + 1] ?? '')) { if (!save || named) save = n; } else condition ??= n;
+    if (always && !/\b(phase|while|whilst|until|against|if|when)\b/.test(after.replace(/when determining how far/, '')) && !/first time this invulnerable save is failed/.test(all[i + 1] ?? '')) { if (!save || named || n < save) save = n; } else condition ??= n;
   }
   return { save, condition };
 }
@@ -316,7 +371,7 @@ export function saveOf(abilities, name, others = []) {
 const NO_SAVE = ['canticles of the omnissiah', 'power from pain', 'combat drugs', 'voice of command', 'special issue ammunition'];
 /**
  * Abilities a datasheet only names ("Crux Terminatus (pg 48)", "Bionics (see opposite)"), with their text where a datasheet of the same
- * books prints it. What is found nowhere stays in \`open\`: then nobody can say that the model has no save
+ * books prints it. What is found nowhere stays in `open`: then nobody can say that the model has no save
  */
 export function referred(abilities, sheets) {
   let more = '';
@@ -333,7 +388,7 @@ export function referred(abilities, sheets) {
 const shownStat = (op, key) => {
   if (key === 'Max') return op.max === undefined ? '-' : String(op.max);
   const v = op.stats[key];
-  if (v === undefined || v === null) return '-';
+  if (v === undefined || v === null || (v === 0 && /^(WS|BS|Sv)$/.test(key))) return '-'; // the app shows a 0 there as a dash
   return key === 'M' ? `${v}"` : /^(WS|BS|Sv)$/.test(key) ? `${v}+` : String(v);
 };
 /** An operative has his name, nine values, Max, his invulnerable save and his keyword line; a weapon line has its name and five values */
@@ -341,8 +396,12 @@ const PER_MODEL = 13, PER_LINE = 6;
 const valuesOf18 = (op) => PER_MODEL + PER_LINE * (op.weapons ?? []).reduce((n, w) => n + w.profiles.length, 0);
 
 /** Every name under which a row of a datasheet can be meant: "Shas'la" on the sheet "Fire Warrior" is the Fire Warrior Shas'la */
-const namesOf = (sheet, row) => [row.name, ...(sheet.title ? [`${sheet.title} ${row.name}`] : []), ...(sheet.rows.length === 1 && sheet.title ? [sheet.title] : [])];
-const serves = (sheet, team) => { const f = letters(sheet.faction); return [team.name, ...(ALSO18[team.id] ?? [])].some((n) => f.includes(letters(n))); };
+const namesOf = (sheet, row) => [row.name, ...(sheet.title ? [`${sheet.title} ${row.name}`, withoutTwice(sheet.title, row.name)] : []), ...(sheet.rows.length === 1 && sheet.title ? [sheet.title] : [])];
+/** "Skitarii Ranger" and its row "Ranger Alpha" together: the words both have stand once */
+function withoutTwice(title, name) { const have = even(title).split(' '); return [...title.split(/\s+/), ...name.split(/\s+/).filter((w) => !have.includes(even(w)))].join(' '); }
+/** The cards of the Rogue Trader box print no faction */
+const NO_FACTION = { 'Rogue Trader Cards': ['elucidian-starstriders', 'gellerpox-infected'] };
+const serves = (sheet, team) => { if (!sheet.faction) return Boolean(NO_FACTION[sheet.from]?.includes(team.id)); const f = letters(sheet.faction); return [team.name, ...(ALSO18[team.id] ?? [])].some((n) => f.includes(letters(n))); };
 const boxOf = (sheet, row) => [sheet.left - 0.5 * sheet.k, row.y - 0.9 * sheet.k, sheet.right + 0.5 * sheet.k, row.y + 0.9 * sheet.k].map(Math.round);
 const headOf = (sheet) => [sheet.left - 0.5 * sheet.k, sheet.y - 4.6 * sheet.k, sheet.right + 0.5 * sheet.k, sheet.y + 0.7 * sheet.k].map((v) => Math.max(0, Math.round(v)));
 const rowBox = (t, row) => [t.left - 0.5 * t.k, row.y - 1.1 * t.k, t.right + 9 * t.k, row.y + 1.1 * t.k].map(Math.round);
@@ -355,7 +414,9 @@ function findModel(op, team, library) {
   const problem = books.find((b) => b.problem)?.problem;
   for (const book of books) {
     const own = book.sheets.filter((s) => serves(s, team)).sort((a, b) => (letters(b.faction).includes(letters(team.name)) ? 1 : 0) - (letters(a.faction).includes(letters(team.name)) ? 1 : 0));
-    for (const [mark, same] of wanted ? [['label', () => false]] : TIERS) for (const sheet of own) {
+    // The sheet of Severina Raine has a row "Commissar": it is hers, not the Commissar's
+    const anothers = (sheet) => letters(sheet.title) !== letters(op.name) && team.operatives.some((o) => o !== op && letters(o.name) === letters(sheet.title)) && sheet.rows.length === 1;
+    for (const [mark, same] of wanted ? [['label', () => false]] : TIERS) for (const sheet of own.filter((s) => !anothers(s))) {
       const hits = sheet.rows.filter((row) => namesOf(sheet, row).some((n) => same(n, op.name)));
       if (hits.length) return { book, sheet, row: hits[0], twice: hits.length > 1, mark };
     }
@@ -366,13 +427,18 @@ function findModel(op, team, library) {
 
 /** The name of a weapon line of ours: the weapon, and what follows its name in the profile ("Plasma gun - standard" is "standard" of the plasma gun) */
 function partsOfName(weapon, profile) {
-  const cut = (t) => { const m = /^(.*?)\s+-\s+(.+)$/.exec(even(t)) ?? /^(.*?)\s*\(([^()]+)\)$/.exec(even(t)); return m ? [m[1], m[2]] : [even(t), '']; };
+  const cut = (t) => { const m = /^(.*?)\s+-\s+(.+)$/.exec(even(t)) ?? /^(.*?)\s*\(([^()]+)\)$/.exec(even(t)); return m ? [m[1], m[2].replace(/^\d\.\s*/, '')] : [even(t), '']; };
   const [base, label] = cut(profile.name ?? weapon.name);
   return { weapon: even(weapon.name), base, label, whole: even(profile.name ?? weapon.name) };
 }
+/** Words for one thing in a label: ours says "shooting" and "long", the book "ranged" and "long range" */
+const sameLabel = (a, b) => { const one = (t) => letters(t).replace(/^(shooting|ranged?)$/, 'ranged').replace(/(.)range$/, '$1'); return one(a) === one(b); };
 /** Does this line of a book bear that name? A sub-line ("- Standard") bears it together with the name above it */
 function bears(row, n, same) {
   const printed = even(row.name), over = even(row.parent ?? '');
+  // The book can print a sub-line with its full name: "- Frag grenade" of the grenade launcher, "- Plasma gun (supercharge)" of the combi-plasma
+  const flat = (t) => t.replace(/[()]/g, ' ').replace(/\s+-\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (row.sub && n.label && same(over, n.weapon) && (same(flat(printed), `${n.base} ${n.label}`) || same(printed, `${n.label} ${n.base}`) || same(printed, `${n.label} grenade`) || same(printed, `${n.label} missile`))) return true;
   // Our "Plasma gun - standard" inside a combi-plasma, where the book prints the plasma gun in one line
   if (row.sub && n.label === 'standard' && same(over, n.weapon) && same(printed, n.base)) return true;
   if (row.sub) return n.label ? (same(over, n.base) || same(over, n.weapon)) && same(printed, n.label) : same(over, n.weapon) && same(printed, n.base);
@@ -380,7 +446,16 @@ function bears(row, n, same) {
   return Boolean(n.label) && same(printed.replace(/[()]/g, ' ').replace(/\s+/g, ' '), `${n.base} ${n.label}`);
 }
 
-/** The values of a team, as lines for check.mjs. \`library.book(name)\` gives a book with its datasheets */
+/** The same weapon with a label in other words */
+function bearsLabel(row, n) {
+  if (!n.label) return false;
+  const exact = TIERS[1][1];
+  if (row.sub) return (exact(row.parent ?? '', n.base) || exact(row.parent ?? '', n.weapon)) && sameLabel(row.name, n.label);
+  const m = /^(.*?)\s*\(([^()]+)\)$/.exec(even(row.name));
+  return Boolean(m) && exact(m[1], n.base) && sameLabel(m[2], n.label);
+}
+
+/** The values of a team, as lines for check.mjs. `library.book(name)` gives a book with its datasheets */
 export function compareTeam18(team, library) {
   const lines = [], usedRows = new Set(), usedWeapons = new Set(), groups = new Set();
   const at = `teams/${team.id}`;
@@ -388,7 +463,7 @@ export function compareTeam18(team, library) {
     const here = `${at}/operatives/${op.id}`;
     const say = (line) => lines.push({ edition: 'kt18', team: team.id, operative: op.name, values: 1, sure: null, ...line, marks: [...new Set(line.marks ?? [])].filter(Boolean) });
     const found = findModel(op, team, library);
-    if (!found.row) { say({ what: 'whole model', at: here, verdict: 'not compared', reason: found.problem ?? (CARD_ONLY.includes(op.name) ? 'only a picture of the card, no book prints this model' : 'no datasheet found in the books of this faction'), values: valuesOf18(op) }); continue; }
+    if (!found.row) { say({ what: 'whole model', at: here, verdict: 'not compared', reason: found.problem ?? (CARD_ONLY.includes(op.name) ? 'only a picture of the card, no book prints this model' : NO_ROW.includes(op.name) ? 'no book has a row of its own for this model' : 'no datasheet found in the books of this faction'), values: valuesOf18(op) }); continue; }
     const { book, sheet, row } = found;
     usedRows.add(row);
     const head = headOf(sheet);
@@ -417,8 +492,11 @@ export function compareTeam18(team, library) {
     else if (said.condition && inv !== `${said.save}+`) put('invulnerable save', 'stats/inv', inv, `${said.condition}+ with a condition`, { verdict: 'not compared', reason: `condition: the page gives ${said.condition}+ under a condition${said.save ? `, and ${said.save}+ always` : ''}`, box: sheetBox });
     else put('invulnerable save', 'stats/inv', inv, said.save ? `${said.save}+` : '-', { box: sheetBox });
     // Keywords: the whole line is one value; named is what stands on one side only. The faction keyword stands on a line of its own
-    const printed = (sheet.keywords.find((k) => k.who && letters(k.who).includes(letters(row.name))) ?? sheet.keywords.find((k) => !k.who) ?? { list: [] }).list;
-    const [x, y] = [(op.keywords ?? []).filter((k) => !printed.some((p) => letters(p) === letters(k))), printed.filter((p) => !(op.keywords ?? []).some((k) => letters(p) === letters(k)))];
+    const printed = (sheet.keywords.find((k) => k.who && (letters(k.who).includes(letters(row.name)) || letters(row.name).includes(letters(k.who)))) ?? sheet.keywords.find((k) => !k.who) ?? { list: [] }).list
+      // "PSYKER (Aspiring Sorcerer only)" holds for him alone; of "PLATOON COMMANDER/COMPANY COMMANDER" each model has his own
+      .flatMap((k) => { const m = /^(.*?)\s*\((.+?) only\)$/i.exec(k); return m ? (letters(row.name) === letters(m[2]) || letters(op.name) === letters(m[2]) ? [m[1]] : []) : [k]; })
+      .map((k) => (k.includes('/') ? k.split('/').find((part) => (op.keywords ?? []).some((o) => letters(o) === letters(part))) ?? k : k));
+    const [x, y] = [(op.keywords ?? []).filter((k) => !printed.some((p) => letters(p) === letters(k)) && !sheet.faction.split(',').some((f) => letters(f) === letters(k))), printed.filter((p) => !(op.keywords ?? []).some((k) => letters(p) === letters(k)))];
     if (!printed.length) put('keywords', 'keywords', (op.keywords ?? []).join(', '), '', { verdict: 'not compared', reason: 'the keywords were not read', box: sheetBox });
     else put('keywords', 'keywords', x.length || y.length ? x.join(', ') || '-' : op.keywords.join(', '), x.length || y.length ? y.join(', ') || '-' : printed.join(', '), { verdict: x.length || y.length ? 'differs' : 'agrees', box: sheetBox });
     // The weapons: a table of the model's own first, then the lists that hold for his datasheet
@@ -433,7 +511,10 @@ export function compareTeam18(team, library) {
       // A line of ours without values: the book prints the name of the weapon over its sub-lines
       if (p.type === '-' && !p.range) { const t = [...tables, ...further].find((q) => q.headed.some((h) => TIERS[1][1](h, weapon.name))); say({ what: `${p.name}: the line over its profiles`, at: path, site: p.name, book: t ? t.headed.find((h) => TIERS[1][1](h, weapon.name)) : '', verdict: t ? 'agrees' : 'not compared', reason: t ? undefined : 'no such weapon line in the book', values: PER_LINE, file: book.pdf, page: t?.page ?? sheet.page }); continue; }
       let hit;
-      for (const some of [tables, further]) { for (const [mark, same] of some === further ? TIERS.slice(0, 2) : TIERS) { for (const t of some) { const r = t.rows.filter((q) => bears(q, n, same)); if (r.length) { hit = { t, r: r.find((q) => !taken.has(q)) ?? r[0], mark, twice: r.length > 1 }; break; } } if (hit) break; } if (hit) break; }
+      // The boltgun of a combi-flamer comes before the boltgun
+      const [whole, ...less] = TIERS;
+      const labelled = ['label', undefined];
+      for (const some of [tables, further]) { for (const [mark, same] of [whole, labelled, ...less]) { for (const t of some) { const all = t.rows.filter((q) => (same ? bears(q, n, same) : bearsLabel(q, n))); const r = all.some((q) => q.sub) ? all.filter((q) => q.sub) : all; if (r.length) { hit = { t, r: r.find((q) => !taken.has(q)) ?? r[0], mark, twice: r.length > 1 }; break; } } if (hit) break; } if (hit) break; }
       if (!hit) { say({ what: n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`, at: path, site: '', book: '', verdict: 'not compared', reason: 'no such weapon line in the book that counts', values: PER_LINE, file: book.pdf, page: sheet.page }); continue; }
       taken.add(hit.r); usedWeapons.add(hit.r);
       const title = n.whole === n.weapon ? p.name : `${weapon.name}, ${p.name}`;
@@ -462,6 +543,7 @@ export function compareTeam18(team, library) {
   const has = (row, sheet) => team.operatives.some((op) => namesOf(sheet, row).some((n) => TIERS[2][1](n, op.name)) || (LABELLED[op.name] && letters(LABELLED[op.name][1]) === letters(row.name)));
   const only = (what, name, line) => lines.push({ edition: 'kt18', team: team.id, operative: '', what, at: `${at}#page-only:${name}`, site: '', book: name, verdict: 'differs', marks: ['only on the page'], values: 0, sure: null, ...line });
   const told = new Set();
+  const sharing = (library.pack?.teams ?? []).filter((t) => t.id !== team.id && (ALSO18[t.id] ?? []).concat(ALSO18[team.id] ?? []).some((n) => letters(n) === letters(team.name) || letters(n) === letters(t.name))).flatMap((t) => t.operatives);
   for (const name of BOOKS18[team.id] ?? []) for (const sheet of library.book(name).sheets.filter((s) => letters(s.faction).includes(letters(team.name)))) for (const row of sheet.rows) {
     const full = [sheet.title, row.name].filter((n, i, a) => n && a.indexOf(n) === i).join(' / ');
     if (!row.name || usedRows.has(row) || told.has(letters(full)) || has(row, sheet)) continue;
@@ -470,14 +552,16 @@ export function compareTeam18(team, library) {
   }
   for (const t of groups) for (const row of t.rows) {
     const full = row.sub ? `${row.parent} - ${row.name}` : row.name;
-    if (!row.name || usedWeapons.has(row) || told.has(letters(full)) || [...groups].some((g) => g.rows.some((r) => usedWeapons.has(r) && letters(r.name) === letters(row.name) && letters(r.parent ?? '') === letters(row.parent ?? '')))) continue;
+    if (!row.name || usedWeapons.has(row) || told.has(letters(full)) || [...groups].some((g) => g.rows.some((r) => usedWeapons.has(r) && stem(r.name) === stem(row.name) && letters(r.parent ?? '') === letters(row.parent ?? '')))) continue;
+    // One list for several factions: what another of them has is not missing here
+    if (sharing.some((o) => (o.weapons ?? []).some((w) => w.profiles.some((p) => TIERS[1][1](row.sub ? row.parent : row.name, w.name) || bears(row, partsOfName(w, p), TIERS[1][1]))))) continue;
     told.add(letters(full));
     only('weapon line only on the page', full, { book: [full, ...WEAPON18.map((k) => row[k])].join(' | '), file: t.pdf, page: t.page, head: tableHead(t), box: rowBox(t, row) });
   }
   return lines;
 }
 
-/** Writes the updates over what the books print. \`pagesOf(file)\` gives the pages of an update, for the place of the words */
+/** Writes the updates over what the books print. `pagesOf(file)` gives the pages of an update, for the place of the words */
 export function update18(books, updatePages) {
   const missed = [];
   for (const u of UPDATES18) {
