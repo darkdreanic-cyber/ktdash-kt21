@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-fifty-fourth release:** Nothing changes for visitors: this is a repair of the tools that check the site before a release.
 - **1 January 2027, hundred-and-fifty-third release:** For those who work on the site: the same check for the Kill Team 2018 datacards, and locks that keep the text of the books out of the repository. Nothing changes for visitors.
 - **1 January 2027, hundred-and-fifty-second release:** Kill Team 2018: weapon ranges, damage and names now match the books for the Sisters, Meganobz, Breachers of the T'au and others, and Gotfret de Montbard always has his Storm Shield. Sixteen models now show how many a team may take; a saved team with more stays as it is and shows a red line.
 - **1 January 2027, hundred-and-fifty-first release:** Nothing changes for visitors: four files for those who work on the site say what is true since the old Kill Team 2021 pages are gone.
