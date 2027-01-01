@@ -276,7 +276,7 @@ export function bookOf18(file, all) {
   groups.push(group);
   for (const g of groups) for (const s of g.sheets) s.lists = g.tables;
   for (const t of tables) t.pdf = `${file}.pdf`;
-  for (const s of sheets) s.from = file;
+  for (const s of sheets) { s.from = file; for (const r of s.rows) r.name = r.name?.replace(/(?<=[a-z])- (?=[a-z])/g, ''); } // "Horn- blower": broken at the end of a line
   return { name: file, pdf: `${file}.pdf`, sheets, tables, strange };
 }
 export const FORM_WEAPON18 = { range: RANGE, type: TYPE, ...OF_WEAPON };

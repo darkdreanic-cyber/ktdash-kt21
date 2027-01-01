@@ -266,6 +266,11 @@ describe('Kill Team 2018 data against the books', () => {
     assert.deepEqual(named('Primaris Captain', 'Boss Nob (Boyz)'), ['PRIMARIS CHAPLAIN / Primaris Chaplain', 'NOB / Boss Nob']);
   });
 
+  test('a name the book breaks at the end of its line is that name', () => {
+    const op = changed((o) => { o.name = 'Harbour Hornblower'; });
+    assert.deepEqual(brief(one(op, sheetPage({ rows: [['Harbour Horn- blower', KEEP]] }))), []);
+  });
+
   test('a line of the book that counts comes before the sub-lines of an older one', () => {
     const op = changed((o) => { o.weapons.push(weapon('R', 'Rod', [gun('Rod', 12, 'Assault 1', '5', -3, '2', 'Rod (ranged)')])); });
     const r = compared(pack(team([op])), { [ELITES]: [sheetPage({}, [...GUNS, ['Rod (ranged)', '12"', 'Assault 1', '5', '-3', '2']])], [CORE]: [sheetPage({}, [['Rod'], ['- Ranged', '12"', 'Assault 1', '5', '-3', '1']])] });
