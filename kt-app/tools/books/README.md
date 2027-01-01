@@ -181,7 +181,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `check.mjs` | What all editions share: which fields of the pack count, the sum, what the editor settled, the lists, the exit code. It starts the two Python parts itself |
 | `words.py` | The words of every PDF with their places, into `books-check/_words/`. A PDF is read again only when its bytes change |
 | `cards24.mjs` | From words to cards, which file has which team, and the comparison. `BOOKS24` names the file of a team by a part of its name |
-| `cards18.mjs` | The same for Kill Team 2018: datasheets and weapon tables, which book counts for which faction (`BOOKS18`), the publisher's updates (`UPDATES18`) |
+| `cards18.mjs` | The same for Kill Team 2018: datasheets and weapon tables, which book counts for which faction (`BOOKS18`), the publisher's updates (`UPDATES18`), keywords that one page gives to other datasheets (`GIVEN18`) |
 | `cuts.py` | The cuts and `look.html` |
 | `sources24.json`, `sources18.json` | Who made each file (below) |
 
@@ -271,7 +271,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 ### Kill Team 2018
 
-`node check.mjs kt18`: for every model its name, M, WS, BS, S, T, W, A, Ld, Sv, Max, its invulnerable save and its keyword line (13 values); for every weapon the name that stands on the card (1), and for each of its lines name, range, type, S, AP and D (6). Where the name on the card and that of its only line are one, they are one entry for two values. A name of ours for several ("Frag and krak grenades", "Pair of lightning claws") agrees when each part of it is a line of the book; a plural is no difference. "PSYKER (Aspiring Sorcerer only)" counts for him alone. Points, wargear options, specialists and the wording of rules are not measured. Everything above holds for it too, but for what is said here.
+`node check.mjs kt18`: for every model its name, M, WS, BS, S, T, W, A, Ld, Sv, Max, its invulnerable save and its keyword line (13 values); for every weapon the name that stands on the card (1), and for each of its lines name, range, type, S, AP and D (6). Where the name on the card and that of its only line are one, they are one entry for two values. A name of ours for several ("Frag and krak grenades", "Pair of lightning claws") agrees when each part of it is a line of the book; a plural is no difference, here and in the name of a line. "PSYKER (Aspiring Sorcerer only)" counts for him alone. Points, wargear options, specialists and the wording of rules are not measured. Everything above holds for it too, but for what is said here.
 
 **What it reads.** The pages as they stand in `books-text/kt18`, for a third of them are pictures. A page that was not read, or a PDF of another size than the one that was read, stops the run. What was read from a picture carries its sureness in the list, and below 0.80 it is not compared. **On a picture a dash can be read as a sure `1`:** a mark less than half as high as the figures of its row counts as not read. A figure counts only under its own heading; a missing one is never filled from beside it.
 
@@ -302,6 +302,20 @@ Holds every value of the cards in our data against the printed cards and makes t
 
 Above the books stand the publisher's updates of August 2019, each for the book it names only: nine rows in `UPDATES18`, each seen on the page (mark `update August 2019`; the cut shows the update). The file named "errata v1.0" has most of them printed in already.
 
+**Pages that say something about cards printed elsewhere.** The editor's table of 31 December 2026, each page seen as a picture (PDF pages). Searched for more: every page of the 22 books and updates, for sentences that give, add, change or take away a keyword. Apart from these pages such sentences stand only on a datasheet itself, where wargear or a choice of the player gives the keyword.
+
+| Page | What it does | The tool |
+|:--|:--|:--|
+| Elites 24 | KABAL, WYCH CULT and HAEMONCULUS COVEN for five older Drukhari datasheets | **Counts it:** `GIVEN18`, mark `keyword given on another page`. A card that lacks the keyword is named, with this page and its cut |
+| Elites 18; Pariah Nexus 61, 99 | The player's choice of a sub-faction is one keyword more | A card of ours that carried one would be named: the choice is the player's |
+| Elites 20, 23, 24, 27, 28, 29, 31 | Who cannot be drawn from a sub-faction | Silent: wording of rules |
+| Elites 14 | Wargear the book does not print keeps the rules of the Core Manual; the points are those of Elites | Counts the first (`line of an older book`). Points are not compared |
+| Core Manual 186 | A Genestealer may have the faction keyword of the Genestealer Cults | Not compared: that model is on the second list |
+| White Dwarf January 2019, 3 | A Kroot Carnivore may have the faction keyword of the T'au Empire | Counts the T'au sheet of Elites. The faction keyword is silent |
+| Pariah Nexus 62 | Adeptus Astartes as Deathwatch: faction keyword, an ability, points | Counts the sheets of Adeptus Astartes for the Deathwatch. Faction keyword, ability and points are silent |
+| Update of the Core Manual, 2, 3 | Keywords of the two Fire Warrior sheets; specialists, options, abilities; ADEPTUS ASTARTES for two Deathwatch models, which Pariah Nexus 62 no longer gives | The Fire Warrior keywords are printed in our copy and count. The rest is silent |
+| Update of Elites, 1 | Specialists, options, one ability; numbers of the Wrack and the plague spewer | The numbers count (`UPDATES18`). The rest is silent |
+
 **Who made the files:** `sources18.json`, 28 of them: 24 the publisher's, 2 by fans (they never decide), 2 for another game. The Rogue Trader Cards are a poor picture and read badly; no value of a run comes from them, for the Rules of the same box stand before them. "Kill Team - Daemons" is the weakest: somebody set its text anew. It counts for Eisenhorn alone, whom no other book here has; look at a difference of his with that in mind.
 
 | Mark | Means |
@@ -310,27 +324,30 @@ Above the books stand the publisher's updates of August 2019, each for the book 
 | `other name` | The book calls this weapon otherwise, and `NAMED18` says so |
 | `twice on the site` | The team has the model twice |
 | `line of an older book` | The book that counts for the model lacks this weapon line, an older one has it |
-| `only on the page` | A model, a weapon line, or one line of a weapon that the site lacks |
+| `keyword given on another page` | The datasheet does not print the keyword, a page in `GIVEN18` gives it |
+| `only on the page` | A model, a weapon line, or one line of a weapon that the site lacks, **or has under another name**: look for it before it is called missing |
 
-**Not compared, and why:** twelve named Commanders, sold on a card, of whom there are pictures only; the four Space Wolf models that no book gives a row; the Genestealer of the Genestealer Cults and the Exalted Sorcerer on a Disc, without a datasheet of their own in the books of their faction; a save that hangs on a condition (a shield, a phase); two lines of one table with the same name; what was read too unsurely.
+**Not compared, and why:** twelve named Commanders, sold on a card, of whom there are pictures only; the four Space Wolf models that no book gives a row; the Genestealer of the Genestealer Cults and the Exalted Sorcerer on a Disc, without a datasheet of their own in the books of their faction; a save that hangs on a condition (a shield, a phase); two lines of one table with the same name; what was read too unsurely; a line of a shared list whose name only begins one of ours and whose values are the same ("Hyperphase glaive" and our "Hyperphase glaive and tachyon arrow"). **Points, wargear options, specialists and abilities are not compared at all.**
 
-**Measured,** 31 December 2026, on the data of f58d9c6 (23,659 values): **21,868 agreed, 199 differ (171 lines), 1,592 not compared** (about 1,200 of these because no book has the model). 42 to 60 seconds with the cuts, 2 to 6 without.
+**A line of a shared list that a model has in a table of his own** (the aeonstave of the Chronomancer) is not "only on the page", when its name without the label and its five values are the same.
+
+**Measured,** 31 December 2026, on the data of f58d9c6 (23,659 values): **21,938 agreed, 129 differ (116 lines), 1,592 not compared** (1,200 of these because the tool has no datasheet for the model). 42 to 60 seconds with the cuts, 2 to 6 without.
 
 - **Reading:** three draws (seeds 180771, 181231 and 190443), 48 datasheets and 31 weapon tables, 2,555 values against the page as a picture, in the last one every weapon name, keyword line and save too: none wrong. The first draw found one printed line that had not been read, in silence (two values in one piece); mended, and a name without values is on the second list now.
 - **Older books:** for every weapon line taken from one (they are 56) no other book of the faction prints other values.
-- **Planted:** 400 numbers changed by 1, four times (seeds 181301, 181302, 190881, 190882): 1,480 named, 120 on the second list, none lost. Every stat, Max, save, range, type, S, AP and D of the pack, all of them one after the other: none lost. Every weapon name on a card replaced by another of the team (1,993): none lost but "Lightning claw" and "Pair of lightning claws". Each keyword that the book gives to one model only, given to the others or taken from him: all named. 50 faults in the tool itself: each turns a test red.
+- **Planted:** 400 numbers changed by 1, four times (seeds 181301, 181302, 190881, 190882): 1,480 named, 120 on the second list, none lost. Every stat, Max, save, range, type, S, AP and D of the pack, all of them one after the other: none lost. Every weapon name on a card replaced by another of the team (1,993): none lost but "Lightning claw" and "Pair of lightning claws". Each keyword that the book gives to one model only, given to the others or taken from him: all named. Every keyword of the editor's table, given to each model of its factions that lacks it and taken from each that has it (1,084 places): none lost but the keyword of the faction. 77 faults in the tool itself: each turns a test red.
 - **Faults that were there:** of the 16 numbers that WP-149 mended, 14 are named in the older data and agree in the new; the other two are a Space Wolf's, whom no book prints. Of the saves, stats, names and keyword lines mended since 28 December every one that can be compared is named, but for one keyword (below).
 
 **Lost in silence:**
 
-- how many of a weapon a model has ("Lightning claw" for "Pair of lightning claws"), and a weapon, one of its lines or a keyword that stands twice
+- how many of a weapon a model has ("Lightning claw" for "Pair of lightning claws", "Killsaw" for "Two killsaws", "Rending Claw" for "Rending Claws"), and a weapon, one of its lines or a keyword that stands twice
 - a model that has lost all its weapons, when others of the team have them
 - a weapon that one model lacks, while another model of the team has it; **a weapon on a model that may not carry it**, when the lists of his book have it. Who may carry what stands in sentences
 - the same for one line of "Frag and krak grenades" and of other weapons that the books print as lines of their own: missing for one model, it is not named
 - a weapon that the whole team lacks, when its line also serves another weapon of ours ("Lightning claw" and "Pair of lightning claws", "Power sword" and "Power sword and shuriken pistol")
 - a word of a model's name that stands in the title of its datasheet ("Ranger Alpha" for "Skitarii Ranger Alpha")
 - the letter case and the accents of a name
-- the keyword of the faction, on the site or missing there: the books print it on a line of its own
+- the keyword of the faction, on the site or missing there: the books print it on a line of its own. So is ADEPTUS ASTARTES on a card of the Deathwatch whose datasheet is printed for that faction
 - a model that the Deathwatch lacks, when Pariah Nexus prints it for Adeptus Astartes alone; a line of their shared lists that only one of the two has stands on the second list
 - two models or weapons of which one should be the other, when both stand in the book with the values given
 

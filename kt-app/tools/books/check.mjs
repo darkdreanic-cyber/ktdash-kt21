@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BOOKS18, UPDATES18, bookOf18, books18, compareTeam18, update18 } from './cards18.mjs';
+import { BOOKS18, GIVEN18, UPDATES18, bookOf18, books18, compareTeam18, update18 } from './cards18.mjs';
 import { BOOKS24, NO_TEAM24, OTHER24, bookOf24, bookOfNemesis, wordsOfReading, compareTeam24, compareUniversal24, inTexts24, partsOf24, textNumbers24 } from './cards24.mjs';
 
 /** It could not do its work: exit code 2 */
@@ -198,12 +198,14 @@ export const SECTIONS = [
   ['Only on the page', 'The page has it, the site has not.'],
   ['Not read', 'The card was found, this value on it was not read. Not a difference: look at the page.'],
 ];
+/** Kill Team 2018: a name can be joined by hand, and a weapon can stand on our cards under another name */
+export const SECTIONS18 = SECTIONS.map(([name, says]) => [name, { Names: 'Our name is not the one in the book.', 'Only on the page': 'The page has it, the site has not, or has it under another name: look for it before it is called missing.' }[name] ?? says]);
 const sectionOf = (l) => {
   const has = (m) => l.marks.includes(m);
   if (l.list !== 'differs') return 6;
   if (has('only on the page')) return 5;
   if (l.what === 'keywords') return 1;
-  return has('label') ? 4 : has('spelling') ? 3 : has('near name') || l.what === 'name' || l.what.startsWith('name of') ? 2 : 0;
+  return has('label') ? 4 : has('spelling') ? 3 : has('near name') || /(^|: )name( on the card)?$/.test(l.what) || l.what.startsWith('name of') ? 2 : 0;
 };
 /** What is shown, in its order: the same difference in one team stands once, with every operative and a cut of each */
 export function groupsOf(lines) {
@@ -388,7 +390,7 @@ function openBooks({ edition, pack }) {
   const list = (Array.isArray(all) ? all : all.books ?? Object.values(all)).filter((b) => b?.edition === edition || b?.path?.includes('Kill Team 2018'));
   const nameOf = (b) => b.path.split(/[\\/]/).at(-1).replace(/\.pdf$/i, '');
   const paths = new Map(), read = new Map();
-  const names = [...books18(), ...new Set(UPDATES18.map((u) => u.file))];
+  const names = [...new Set([...books18(), ...[...UPDATES18, ...GIVEN18].map((u) => u.file)])];
   for (const name of names) {
     const listed = list.find((b) => nameOf(b) === name);
     if (!listed) continue;
@@ -455,7 +457,7 @@ function main(argv) {
   if (args.cuts) {
     const job = join(out, 'cuts.json');
     const partsOf = (l) => (l.parts ?? [l.head, l.box].filter(Boolean).map((box) => ({ file: l.file, page: l.page, box }))).map((p) => ({ ...p, pdf: paths.get(p.file) }));
-    writeFileSync(job, JSON.stringify({ edition, counts, sections: SECTIONS, groups: groups.map((g) => ({ section: g.section, members: g.members.map((l) => ({ number: l.number, cut: `${String(l.number).padStart(4, '0')}.png`, team: l.team, operative: l.operative, what: l.what, site: l.site, book: l.book, reason: l.reason, marks: l.marks, at: l.at, file: l.file, page: l.page, parts: partsOf(l) })) })) }));
+    writeFileSync(job, JSON.stringify({ edition, counts, sections: edition === 'kt18' ? SECTIONS18 : SECTIONS, groups: groups.map((g) => ({ section: g.section, members: g.members.map((l) => ({ number: l.number, cut: `${String(l.number).padStart(4, '0')}.png`, team: l.team, operative: l.operative, what: l.what, site: l.site, book: l.book, reason: l.reason, marks: l.marks, at: l.at, file: l.file, page: l.page, parts: partsOf(l) })) })) }));
     python('cuts.py', [job, out], 10);
   }
 

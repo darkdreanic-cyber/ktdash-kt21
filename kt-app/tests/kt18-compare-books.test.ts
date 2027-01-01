@@ -74,7 +74,7 @@ type Model = ReturnType<typeof keeper> & { max?: number };
 const changed = (f: (o: Model) => void): Model => { const o = keeper(); f(o); return o; };
 const team = (operatives: object[], id = 'orks', name = 'Orks') => ({ id, edition: 'kt18', factionId: 'X', name, portrait: '', operatives, equipment: [], rules: [] });
 const pack = (...teams: object[]) => ({ id: 'p', edition: 'kt18', schemaVersion: 1, teams });
-const CORE = 'Kill Team - Core Manual (errata v1.0)', ELITES = 'Kill Team - Elites (Bookmarked & ToC)', PARIAH = 'Pariah Nexus';
+const CORE = 'Kill Team - Core Manual (errata v1.0)', ELITES = 'Kill Team - Elites (Bookmarked & ToC)', PARIAH = 'Pariah Nexus', COMMANDERS = 'Commanders - Rule Book (Bookmarked)';
 type Pages = { page: number; scanned: boolean; pieces: Piece[] }[];
 
 function library(data: object, books: Record<string, Pages>, maker: (name: string) => string | undefined = () => 'publisher') {
@@ -175,7 +175,7 @@ describe('Kill Team 2018 data against the books', () => {
 
   test('a shield that gives the save, said in two sentences, is a condition; of two saves that always hold the better one counts', () => {
     const save = (t: string[], inv?: number) => find(one(changed((o) => { if (inv) o.stats.inv = inv; }), sheetPage({ abilities: t })), 'invulnerable save');
-    assert.equal(save(['Shield: Add 1 to saving throws made for a model armed with a shield. In addition, it has a 4+ invulnerable save.']).list, 'not compared');
+    assert.equal(save(['Buoy: A model armed with a shield floats. In addition, it has a 4+ invulnerable save.']).list, 'not compared');
     assert.equal(save(['Faith: Models with this ability have a 6+ invulnerable save.', 'Lamp: This model has a 4+ invulnerable save.'], 4).list, 'agreed');
   });
 
@@ -295,7 +295,8 @@ describe('Kill Team 2018 data against the books', () => {
 
   test('an update whose words or whose row is not found is a problem of the run', () => {
     const missed = reader.update18((name: string) => (name === CORE ? { sheets: [], tables: [] } : undefined), () => []);
-    assert.ok(missed.length && missed.every((m: string) => m.includes('nothing in the book to change')), missed.join());
+    const rows = [...reader.UPDATES18, ...reader.GIVEN18].filter((u: { book: string }) => u.book === CORE);
+    assert.ok(rows.length === 6 && missed.length === 6 && missed.every((m: string) => m.includes('nothing in the book to change')), missed.join());
   });
 
   test('"Blue Keepers instead have ...": the save of that row, and no condition for the others', () => {
@@ -394,6 +395,121 @@ describe('Kill Team 2018 data against the books', () => {
     } finally { rmSync(top, { recursive: true, force: true }); }
   });
 
+  // Elites gives keywords to datasheets that other books print. The titles have to be the real ones, all else is invented
+  const DRUK = 'drukhari', GIVING: Pages[0] = { page: 24, scanned: false, pieces: [left(900, 1000, 'EXISTING DATASHEETS', 40)] };
+  const given = (title: string, keywords: string[], print = 'HARBOUR, KEEPER', book = CORE) => find(compared(pack(team([changed((o) => { o.name = title; o.keywords = keywords; })], DRUK, 'Drukhari')), { [book]: [sheetPage({ title: title.toUpperCase(), rows: [[title, KEEP]], faction: 'DRUKHARI', keywords: print })], [ELITES]: [GIVING] }).lines, 'keywords');
+  test('a keyword that one page gives to a datasheet of another book: with it the card agrees, without it that keyword is named with its page', () => {
+    for (const [title, keyword, book] of [['Kabalite Warrior', 'KABAL', CORE], ['Archon', 'KABAL', COMMANDERS], ['Wych', 'WYCH CULT', CORE], ['Succubus', 'WYCH CULT', COMMANDERS], ['Haemonculus', 'HAEMONCULUS COVEN', COMMANDERS]]) {
+      const has = given(title, ['HARBOUR', 'KEEPER', keyword], undefined, book), lacks = given(title, ['HARBOUR', 'KEEPER'], undefined, book);
+      assert.deepEqual([has.list, has.marks], ['agreed', ['keyword given on another page']], title);
+      assert.deepEqual([lacks.list, lacks.site, lacks.book, lacks.file, lacks.page], ['differs', '-', keyword, `${ELITES}.pdf`, 24], title);
+      assert.deepEqual(lacks.parts!.map((p) => (p as { page: number }).page), [1, 1, 24], 'the cut shows the sheet, its keyword line and the page that gives the keyword');
+    }
+  });
+
+  test('a given keyword is given to its own datasheets alone, and is no second one where the book prints it already', () => {
+    assert.deepEqual([given('Incubus', ['HARBOUR', 'KEEPER', 'KABAL'])].map((l) => [l.list, l.site, l.book]), [['differs', 'KABAL', '-']]);
+    assert.deepEqual([given('Wych', ['HARBOUR', 'KEEPER', 'WYCH CULT', 'KABAL'])].map((l) => [l.list, l.site, l.book]), [['differs', 'KABAL', '-']]);
+    assert.deepEqual([given('Wych', ['HARBOUR', 'KEEPER', 'WYCH CULT'], 'HARBOUR, KEEPER, WYCH CULT')].map((l) => [l.list, l.book]), [['agreed', 'HARBOUR, KEEPER, WYCH CULT']]);
+    assert.equal(given('Wych', ['WYCH CULT'], '').list, 'not compared', 'where the keyword line was not read, a given keyword alone proves nothing');
+    const other = given('Wych', ['HARBOUR', 'WYCH CULT']);
+    assert.deepEqual([other.list, other.book, other.file, other.page], ['differs', 'KEEPER', `${CORE}.pdf`, 1], 'what the datasheet itself prints is named with the page of the datasheet');
+  });
+
+  // Each page seen as a picture. Whoever changes a row changes this test, with the page that says so
+  test('the keywords given on another page, row by row; a row whose datasheet or words are not found is a problem of the run', () => {
+    assert.deepEqual(reader.GIVEN18.map((g: Record<string, string>) => [g.book, g.sheet, g.keyword, g.file, g.page].join(' | ')), [
+      `${CORE} | Kabalite Warrior | KABAL | ${ELITES} | 24`, `${COMMANDERS} | Archon | KABAL | ${ELITES} | 24`, `${CORE} | Wych | WYCH CULT | ${ELITES} | 24`, `${COMMANDERS} | Succubus | WYCH CULT | ${ELITES} | 24`, `${COMMANDERS} | Haemonculus | HAEMONCULUS COVEN | ${ELITES} | 24`,
+    ]);
+    const missed = (reader.update18((name: string) => (name === COMMANDERS || name === CORE ? { sheets: [], tables: [] } : undefined), () => []) as string[]).filter((m) => m.startsWith(ELITES));
+    assert.equal(missed.length, 5, missed.join());
+    const silent = (reader.update18(() => ({ sheets: [{ title: 'ARCHON', rows: [] }], tables: [] }), () => [{ page: 24, pieces: [] }]) as string[]).filter((m) => /Archon: its words were not found/.test(m));
+    assert.equal(silent.length, 1, 'the words are gone from the page');
+  });
+
+  test('a line of the shared list that a model has under his own table is not "only on the page"; where only the beginning of the name fits it is on the second list', () => {
+    const own: Gun[] = [['Bell staff (shooting)', '18"', 'Assault 3', '4', '-3', '1'], ['Bell staff (melee)', 'Melee', 'Melee', 'User', '-2', '1']];
+    const run = (shared: Gun[]) => {
+      const op = changed((o) => { o.weapons = [weapon('B', 'Bell staff', [gun('x', 18, 'Assault 3', '4', -3, '1', 'Bell staff (shooting)'), gun('x', null, 'Melee', 'User', -2, '1', 'Bell staff (melee)')]), weapon('G', 'Tide glaive and star arrow', [gun('Tide glaive and star arrow', null, 'Melee', '+2', -3, 'D3')])] as never; });
+      return brief(one(op, page(1, sheet({ ...KEEPER, own }), lists(shared, 2700)))).filter((l) => /only on the page|name of ours/.test(String(l[0])));
+    };
+    assert.deepEqual(run([['Bell staff (ranged)', '18"', 'Assault 3', '4', '-3', '1'], ['Bell staff', 'Melee', 'Melee', 'User', '-2', '1']]), []);
+    assert.deepEqual(run([['Bell staff (ranged)', '24"', 'Assault 3', '4', '-3', '1']]).map((l) => [l[0], l[1]]), [['weapon line only on the page', 'differs']], 'another value: nobody has this line');
+    assert.deepEqual(run([['Tide glaive', 'Melee', 'Melee', '+2', '-3', 'D3']]).map((l) => l.slice(0, 4)), [['a line that may stand under a longer or shorter name of ours', 'not compared', '', 'Tide glaive | Melee | Melee | +2 | -3 | D3']]);
+    assert.deepEqual(run([['Tide glaive', 'Melee', 'Melee', '+1', '-3', 'D3']]).map((l) => l[1]), ['differs'], 'the beginning of a name with another value proves nothing');
+    assert.deepEqual(run([['Tide glaives of old', 'Melee', 'Melee', '+2', '-3', 'D3']]).map((l) => l[1]), ['differs'], 'the name has to begin word for word');
+  });
+
+  test('a single weapon that the team lacks is named, also when a weapon made of two has a line with its name and values', () => {
+    const op = changed((o) => { o.weapons = o.weapons.slice(1); o.weapons.push(weapon('C', 'Combi-thrower', [gun('x', 12, 'Pistol 1', '4', 0, '1', 'Flare pistol')])); });
+    assert.deepEqual(brief(one(op, sheetPage({}, [...GUNS, ['Combi-thrower'], ['- Flare pistol', '12"', 'Pistol 1', '4', '0', '1']]))).map((l) => [l[0], String(l[3]).split(' | ')[0]]), [['weapon line only on the page', 'Flare pistol']]);
+  });
+
+  test("a line in the table of a model's own datasheet that he lacks is named, though another model has the same weapon from the shared list", () => {
+    const own: Gun[] = [['Bell staff (shooting)', '18"', 'Assault 3', '4', '-3', '1']];
+    const shared: Gun[] = [...GUNS, ['Bell staff'], ['- Ranged', '18"', 'Assault 3', '4', '-3', '1']];
+    const mate = changed((o) => { o.id = 'B'; o.name = 'Mate'; o.weapons.push(weapon('B', 'Bell staff', [gun('x', 18, 'Assault 3', '4', -3, '1', 'Bell staff (shooting)')])); });
+    const pages = [page(1, sheet({ ...KEEPER, own })), page(2, sheet({ title: 'MATE', rows: [['Mate', KEEP]] }), lists(shared))];
+    assert.deepEqual(brief(compared(pack(team([keeper(), mate])), { [CORE]: pages }).lines).filter((l) => /only on the page/.test(String(l[0]))).map((l) => String(l[3]).split(' | ')[0]), ['Bell staff (shooting)']);
+  });
+
+  describe('what is no reason to leave a line of the page out', () => {
+    const SHOOTING: Gun = ['Bell staff (shooting)', '18"', 'Assault 3', '4', '-3', '1'], MELEE: Gun = ['Bell staff (melee)', 'Melee', 'Melee', 'User', '-2', '1'];
+    const shot = gun('x', 18, 'Assault 3', '4', -3, '1', 'Bell staff (shooting)'), blow = gun('x', null, 'Melee', 'User', -2, '1', 'Bell staff (melee)');
+    const named = (name: string, ...profiles: Record<string, unknown>[]) => changed((o) => { o.id = name; o.name = name; if (profiles.length) o.weapons.push(weapon('B', 'Bell staff', profiles)); });
+    const run = (models: object[], sheets: Sheet[], shared: Gun[]) => brief(compared(pack(team(models)), { [CORE]: [...sheets.map((x, i) => page(i + 1, sheet(x))), page(9, sheet({ ...KEEPER, title: 'LAST', rows: [['Last', KEEP]] }), lists([...GUNS, ...shared]))] }).lines).filter((l) => l[0] === 'weapon line only on the page').map((l) => String(l[3]).split(' | ')[0]);
+    const mate = (own: Gun[], title = 'Mate'): Sheet => ({ ...KEEPER, title: title.toUpperCase(), rows: [[title, KEEP]], own });
+
+    test('a model that was held against no book has the weapon', () => {
+      const models = (...profiles: Record<string, unknown>[]) => [named('Last'), named('Mate', ...profiles), named('Nobody We Know', shot, blow)];
+      assert.deepEqual(run(models(shot, blow), [mate([SHOOTING, MELEE])], [SHOOTING, MELEE]), []);
+      assert.deepEqual(run(models(blow), [mate([SHOOTING, MELEE])], [SHOOTING, MELEE]), ['Bell staff (shooting)']);
+      assert.deepEqual(run([named('Last'), named('Nobody We Know', shot)], [], [SHOOTING]), ['Bell staff (shooting)'], 'the shared list alone has it');
+    });
+    test('another model has it, and the line stands in the table of the datasheet of the one who lacks it', () => {
+      assert.deepEqual(run([named('Last'), named('Mate', shot), named('Cook')], [mate([SHOOTING]), mate([['Bell staff (ranged)', ...SHOOTING.slice(1)] as Gun], 'Cook')], []), ['Bell staff (ranged)']);
+    });
+    test('the line is one of several of another weapon', () => {
+      assert.deepEqual(run([named('Last'), named('Mate', gun('x', 18, 'Assault 3', '4', -3, '1', 'Bell staff'))], [mate([['Bell staff', ...SHOOTING.slice(1)] as Gun])], [['Great bell'], ['- Bell staff', ...SHOOTING.slice(1)] as Gun]), ['Great bell - Bell staff']);
+    });
+  });
+
+  test('a weapon of ours without any line in the book: its name on the card is not compared, never agreed', () => {
+    const l = find(one(changed((o) => { o.weapons.push(weapon('B', 'Star bell', [gun('x', 6, 'Assault 1', '4', 0, '1', 'Tin anchor')])); }), sheetPage()), 'Star bell: name on the card');
+    assert.deepEqual([l.list, l.reason, l.values], ['not compared', 'none of its lines was found', 1]);
+  });
+
+  test("a plural is no difference in a line's name either; any other sign is, and a short word keeps its s", () => {
+    const name = (site: string, printed: string) => brief(one(changed((o) => { o.weapons.push(weapon('S', site, [gun(site, 6, 'Grenade D6', '3', 0, '1')])); }), sheetPage({}, [...GUNS, [printed, '6"', 'Grenade D6', '3', '0', '1']]))).map((l) => [l[1], l.at(-1)]);
+    assert.deepEqual([name('Fog grenade', 'Fog grenades'), name('Fog bombs', 'Fog bomb')], [[], []]);
+    assert.deepEqual(name('Fog-lit grenade', 'Fog lit grenades'), [['differs', 'spelling']]);
+    assert.equal(name('Star gas', 'Star ga')[0]?.[0], 'differs', 'the s of a short word is no plural');
+    const rows: Gun[] = [...GUNS, ['Launcher'], ['- Fog grenades', '24"', 'Assault D6', '3', '0', '1']];
+    assert.deepEqual(brief(one(changed((o) => { o.weapons.push(weapon('L', 'Launcher', [gun('x', 24, 'Assault D6', '3', 0, '1', 'Launcher - Fog')])); }), sheetPage({}, rows))), []);
+  });
+
+  test('a newer line that another model of the team uses stands in nobody\'s way; a name that only begins with the same letters is another name', () => {
+    const LAMPS: Gun = ['Star lamp and mirror', '24"', 'Heavy 4', '5', '-3', '1'];
+    const op = (f?: (o: Model) => void) => changed((o) => { o.weapons.push(weapon('G', 'Star lamp and mirror', [gun('Star lamp and mirror', 24, 'Heavy 4', '5', -3, '1')])); f?.(o); });
+    const mate = changed((o) => { o.id = 'B'; o.name = 'Mate'; o.weapons.push(weapon('L', 'Star lamp', [gun('Star lamp', 30, 'Heavy 4', '5', -3, '1')])); });
+    const rows: Sheet['rows'] = [['Harbour Keeper', KEEP], ['Mate', KEEP]];
+    const r = (newer: Gun[], ...ops: object[]) => brief(compared(pack(team(ops)), { [ELITES]: [sheetPage({ rows }, [...GUNS, ...newer])], [CORE]: [sheetPage({ rows }, [...GUNS, LAMPS])] }).lines).filter((l) => /^Star lamp and mirror/.test(String(l[0])));
+    assert.deepEqual(r([['Star lamp', '30"', 'Heavy 4', '5', '-3', '1']], op(), mate), [], 'the short line is the lamp of the mate');
+    assert.equal(r([['Star lamp', '30"', 'Heavy 4', '5', '-3', '1']], op())[0]?.[1], 'not compared');
+    assert.deepEqual(r([['Star lam', '30"', 'Heavy 4', '5', '-3', '1']], op()), [], 'no word of our name');
+  });
+
+  test("the other name of a weapon holds for the book that prints it, and for no other", () => {
+    const op = changed((o) => { o.weapons.push(weapon('G', 'Grav-cannon and grav-amp', [gun('Grav-cannon and grav-amp', 30, 'Heavy 4', '5', -3, '1')])); });
+    const r = (book: string) => brief(compared(pack(team([op], 'adeptus-astartes', 'Adeptus Astartes')), { [book]: [sheetPage({ faction: 'ADEPTUS ASTARTES' }, [...GUNS, ['Grav-cannon', '30"', 'Heavy 4', '5', '-3', '1']])] }).lines).filter((l) => /^Grav-cannon and grav-amp: name$/.test(String(l[0]))).map((l) => l.at(-1));
+    assert.deepEqual([r(PARIAH), r(ELITES)], [['other name'], []]);
+  });
+
+  test('on the page for the eye a difference of a name stands under "Names", also without a mark of its own', () => {
+    const under = (what: string, marks: string[] = []) => check.SECTIONS[check.groupsOf([{ at: 'x', what, site: 'a', book: 'b', list: 'differs', marks, page: 1, box: [0, 0, 1, 1], team: 't', operative: 'o' }])[0].section][0];
+    assert.deepEqual([under('Vane: name on the card'), under('Vane: name', ['other name']), under('name', ['near name']), under('Vane: range'), under('Vane: name', ['spelling']), under('Vane: name', ['label'])], ['Names', 'Names', 'Names', 'Numbers, rules and bases', 'Spelling only', 'Label only']);
+  });
+
   // The editor confirmed both tables on 31 December 2026. Whoever changes one changes this test, with the page that says so
   test('the updates of August 2019, row by row', () => {
     const rows = reader.UPDATES18.map((u: Record<string, string | object>) => [u.book, u.sheet ?? u.list ?? '', u.row ?? '', u.weapon ?? '', Object.entries(u.to ?? u.add).map((x) => x.join(' ')).join(', '), u.file, u.page].join(' | '));
@@ -461,8 +577,8 @@ describe('Kill Team 2018 data against the books', () => {
     assert.deepEqual(save(['Lamp: This model has a 5+ invulnerable save.'], 5), ['agreed', '5+', '5+']);
     assert.deepEqual(save(['Lamp: This model has a 5+ invulnerable save.']), ['differs', '-', '5+']);
     assert.deepEqual(save(['Steady: Re-roll nothing.'], 5), ['differs', '5+', '-']);
-    for (const t of ['A model with a storm shield has a 3+ invulnerable save.', 'This model has a 4+ invulnerable save in the Fight phase.', 'Friendly models within 6" of this model have a 6+ invulnerable save.']) for (const inv of [undefined, 3, 4, 6]) assert.equal(save([`Lamp: ${t}`], inv)[0], 'not compared', `${t} ${inv}`);
-    assert.equal(save(['Veil: This model has a 2+ invulnerable save, which cannot be re-rolled.', 'The first time this invulnerable save is failed the veil is gone.'], 2)[0], 'not compared');
+    for (const t of ['A model with a tin shield has a 3+ invulnerable save.', 'This model has a 4+ invulnerable save in the Fight phase.', 'Friendly models within 6" of this model have a 6+ invulnerable save.']) for (const inv of [undefined, 3, 4, 6]) assert.equal(save([`Lamp: ${t}`], inv)[0], 'not compared', `${t} ${inv}`);
+    assert.equal(save(['Foghorn: This model has a 2+ invulnerable save, wet or dry.', 'It falls silent the first time this invulnerable save is failed.'], 2)[0], 'not compared');
     const two: Sheet['rows'] = [['Harbour Keeper', KEEP], ['Cabin Boy', KEEP]];
     assert.deepEqual(save(['Lamp: A Cabin Boy has a 5+ invulnerable save.'], undefined, two), ['agreed', '-', '-']);
     assert.deepEqual(save(['Lamp: A Harbour Keeper has a 5+ invulnerable save.'], undefined, two), ['differs', '-', '5+']);
