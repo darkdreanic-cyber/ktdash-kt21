@@ -396,6 +396,12 @@ test('crossing: a roster changed on one side, on the other, and on both, three t
   here(two, 'mine too');
   await there('5');
   assert.deepEqual([open(), open(), shown()], ['both-changed', 'nothing', [[id, 'mine'], [two, 'mine too']]]);
+  // The first one deleted here: the further one is still the player's own work
+  const first = device.get(id)!;
+  device.delete(id);
+  await there('5 again');
+  assert.deepEqual([open(), shown()], ['both-changed', [[two, 'mine too']]]);
+  device.set(id, first);
   device.delete(two);
   await there('6');
   assert.deepEqual([open(), shown()], ['nothing', [[id, 'mine']]], 'deleted here, and stays so');
