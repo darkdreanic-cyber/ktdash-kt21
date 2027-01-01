@@ -2,18 +2,24 @@
 // Without --publish it is a rehearsal: everything up to the push, and then the checkout is put back as it was.
 // It stops at the first thing that is not as expected. What it does and never does: README.md beside this file.
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { addedLines, leaveBlock, refusedIn, runsIn, tooLarge, verdicts } from './guards.mjs';
 
 const OPTIONS = {
   branch: { type: 'string' }, id: { type: 'string' }, commit: { type: 'string' }, 'merge-message': { type: 'string' },
   changelog: { type: 'string' }, 'release-name': { type: 'string' }, trailer: { type: 'string' }, worktree: { type: 'string' },
-  'expect-tests': { type: 'string' }, 'expect-cache': { type: 'string' }, repo: { type: 'string' },
+  'expect-main': { type: 'string' }, 'expect-tests': { type: 'string' }, 'expect-cache': { type: 'string' }, repo: { type: 'string' },
+  package: { type: 'string' }, 'judged-verdicts': { type: 'string' }, 'judged-large': { type: 'string' }, 'judged-book-text': { type: 'string' },
+  booktext: { type: 'string' }, leave: { type: 'string' }, seen: { type: 'string' },
   publish: { type: 'boolean', default: false }, offline: { type: 'boolean', default: false }, date: { type: 'string' },
 };
 const BACKUPS = ['backup', 'disk'];
+/** A run of this many words that also stands in a book stops a release until somebody has judged it */
+const BOOK_WORDS = 12;
 /** The two GitHub runs of a push to main, by the names GitHub gives them */
 const RUNS = { check: 'check', pages: 'pages build and deployment' };
 
@@ -49,8 +55,10 @@ export function otherNode(workflow, own) {
  * Of the files that git ignores in a worktree (as `git ls-files --directory` names them), those that would be lost with it. Not counted:
  * what npm, the build and the Mac make again, and the one note the design plugin's hook leaves, .impeccable/hook.cache.json. Git names a
  * folder that holds nothing but ignored files as well as the files in it; its line counts only when it stands alone, without its files (WP-107).
+ * A __pycache__ goes when `inside(folder)`, the names in it, are compiled Python files and nothing else (WP-167).
  */
-export const lostWith = (ignored) => ignored.filter((f) => !/(^|\/)(node_modules|dist)\/?$|\.tsbuildinfo$|(^|\/)\.DS_Store$|^\.impeccable\/hook\.cache\.json$/.test(f)
+export const lostWith = (ignored, inside = () => ['?']) => ignored.filter((f) => !(/(^|\/)__pycache__\/$/.test(f) && inside(f).every((n) => n.endsWith('.pyc')))
+  && !/(^|\/)(node_modules|dist)\/?$|\.tsbuildinfo$|(^|\/)\.DS_Store$|^\.impeccable\/hook\.cache\.json$/.test(f)
   && !(f === '.impeccable/' && ignored.some((g) => g !== f && g.startsWith(f))));
 export const cacheName = (sw) => sw.match(/var CACHE = '([^']+)';/)?.[1] ?? null;
 /**
@@ -84,6 +92,8 @@ async function release(argv) {
   const tag = `before-${o.id}`;
   const worktree = o.worktree && resolve(o.worktree);
   const rebuildMessage = `Rebuild the site for ${o.id}`;
+  /** The number of tests of the last release and its commit, beside the repository's own files, where no push takes it */
+  const noted = join(repo, '.git/ktdash-tests');
 
   // git must answer for this checkout only, never ask a question, and never open an editor
   const env = { ...process.env, LC_ALL: 'C', GIT_TERMINAL_PROMPT: '0', GIT_EDITOR: 'true' };
@@ -145,6 +155,14 @@ async function release(argv) {
     state.before = before; state.tip = tip;
     await look();
     say(`1. ${repo} is clean, on main at ${short(before)}, the same as origin; ${o.branch} is at ${short(tip)}`);
+    // What would only be found at the push is asked now, before the tests: a file no backup may get, and a branch a remote refuses
+    const large = largeFiles(branchTips());
+    say(`   Large new files on all branches here: ${large}`);
+    const read = readVerdicts(tip);
+    say(`   Verdicts: ${read}`);
+    let trial = trialPushes(before, branchTips());
+    say(`   Trial pushes: ${trial.said}`);
+    await look();
 
     // 2.
     git('tag', tag, before);
@@ -159,6 +177,9 @@ async function release(argv) {
     if (parents(merge) !== `${before} ${tip}`) stop('The merge did not give one commit with main and the branch as its parents.');
     state.merge = merge;
     say(`3. Merged as ${short(merge)}`);
+    await look();
+    const books = bookText(before, merge);
+    say(`   Book text: ${books}`);
 
     // 4.
     const tests = countTests(await inApp('npm run check'));
@@ -194,7 +215,7 @@ async function release(argv) {
     say(`8. Only app/ and sw.js changed (${built.length} files)`);
 
     const entry = changelogLine(o.changelog, o['release-name'], new Date(day));
-    const facts = { id: o.id, mode: o.publish ? 'publish' : 'rehearsal', mergeCommit: merge, releaseCommit: null, tests, cache, files, links, runs: null, left: [] };
+    const facts = { id: o.id, mode: o.publish ? 'publish' : 'rehearsal', mergeCommit: merge, releaseCommit: null, tests, cache, files, links, runs: null, left: [], leftOut: trial.leftOut };
 
     if (!o.publish) {
       if (!withLine(readFileSync(join(repo, 'CHANGELOG.md'), 'utf8'), entry)) stop('CHANGELOG.md has no entry to put the new line above.');
@@ -206,7 +227,26 @@ async function release(argv) {
       const left = putBack();
       if (left) return ended(`Nothing was pushed. ${left}`);
       const blind = ['expect-tests', 'expect-cache'].filter((k) => !o[k]).map((k) => `--${k}`);
+      if (o.leave) {
+        const blobs = new Map(names('ls-tree', '-r', '-z', merge).map((l) => [l.slice(l.indexOf('\t') + 1), l.split(/[ \t]/)[2]]));
+        const changed = names('diff', '--name-only', '-z', '--no-renames', before, merge);
+        const like = (commit) => {
+          const there = new Map(names('ls-tree', '-r', '-z', commit).map((l) => [l.slice(l.indexOf('\t') + 1), l.split(/[ \t]/)[2]]));
+          // With what that commit changed and the release no longer does: such a file is not among `changed`
+          const all = [...new Set([...changed, ...names('diff', '--name-only', '-z', '--no-renames', `${before}...${commit}`)])];
+          const other = all.filter((f) => there.get(f) !== blobs.get(f));
+          return { same: all.length - other.length, other };
+        };
+        const note = existsSync(noted) ? readFileSync(noted, 'utf8').trim().split(' ') : [];
+        writeFileSync(resolve(o.leave), leaveBlock({
+          day: longDay(new Date(today())), tip, branch: o.branch, main: short(before), json: JSON.stringify(facts), backups: trial.said, large, verdicts: read, books, tests,
+          testsOnMain: note[0] === before ? Number(note[1]) : null, branchSame: like(tip), seen: o.seen && commitOf(o.seen), seenSame: o.seen && like(o.seen),
+          files: changed.map((f) => [f, blobs.get(f)]),
+        }), { flag: 'wx' });
+        say(`The block "Before leave" is in ${resolve(o.leave)}.`);
+      }
       if (blind.length) say(`Without ${blind.join(' and ')} nothing was compared with what the reviewers saw; --publish needs both.`);
+      tellLeftOut(trial);
       say(`Rehearsal passed. Nothing was pushed; ${repo} is as it was.`);
       return done(facts);
     }
@@ -233,7 +273,12 @@ async function release(argv) {
     // 10. Asked first with --dry-run, so that a remote that would refuse stops the release while nothing is out
     const out = `${rebuilt}:refs/heads/main`;
     reach('push', '--dry-run', 'origin', out);
-    for (const r of backups()) reach('push', '--dry-run', r, '--all');
+    // Once more, since a builder may have committed or pushed while the tests ran
+    // The commits looked at here are the ones sent, not whatever a branch has become since
+    const tips = branchTips();
+    largeFiles(tips);
+    trial = trialPushes(rebuilt, tips);
+    facts.leftOut = trial.leftOut;
     await look(); // the last moment to stop
     state.sent = true;
     const pushed = tryGit('push', 'origin', out);
@@ -244,8 +289,10 @@ async function release(argv) {
       if (there && there !== rebuilt) state.sent = false;
       if (there !== rebuilt) stop(`The push to origin failed${there ? '' : ', and origin does not say whether it arrived'}: ${pushed.err}.`);
     }
-    for (const r of backups()) git('push', r, '--all');
-    say(`10. Pushed main to origin${backups().length ? `, all branches to ${backups().join(' and ')}` : ''}`);
+    for (const r of backups()) git('push', r, ...trial.sends[r]);
+    writeFileSync(noted, `${rebuilt} ${tests}\n`);
+    say(`10. Pushed main to origin${backups().length ? `, ${trial.leftOut.length ? 'the branches' : 'all branches'} to ${backups().join(' and ')}` : ''}`);
+    tellLeftOut(trial);
     await look(); // a Ctrl+C during the push is answered here: with --offline nothing further down listens
 
     // 11 and 12.
@@ -256,6 +303,7 @@ async function release(argv) {
       say(`11. GitHub: check (${facts.runs.check}) and pages (${facts.runs.pages}) passed`);
       await waitForSite(liveSw(site), cache, rebuilt);
       say(`12. The live site shows ${cache}`);
+      say(`    ${liveLook(liveSw(site).replace(/sw\.js$/, ''))}`);
     }
 
     // 13. The release is out: whatever goes wrong from here on is about tidying only
@@ -294,8 +342,112 @@ async function release(argv) {
     return Number(output.match(/(\d+) files in all/)?.[1] ?? stop('check:sw did not say how many files the offline list holds.'));
   }
 
+  /** Every branch here with its commit */
+  function branchTips() { return new Map(line('for-each-ref', '--format=%(refname:short) %(objectname)', 'refs/heads').split('\n').map((l) => l.split(' '))); }
+
+  /** Every file on a branch here that no remote is known to have. Returns what to say, and stops at one that is too large for any backup to get */
+  function largeFiles(tips) {
+    const objects = git('rev-list', '--objects', ...new Set(tips.values()), '--not', '--remotes');
+    const r = run('git', ['cat-file', '--batch-check=%(objecttype) %(objectsize) %(objectname) %(rest)'], { input: objects });
+    if (!r.ok) stop(`The sizes of the new files could not be read: ${r.err}.`);
+    const files = r.out.split('\n').map((l) => l.match(/^blob (\d+) ([0-9a-f]{40}) (.+)$/)).filter(Boolean).map(([, size, blob, path]) => ({ size: Number(size), blob, path }));
+    const onMain = (path) => { const s = tryGit('cat-file', '-s', `refs/heads/main:${path}`); return s.ok ? Number(s.out) : 0; };
+    const found = tooLarge(files, onMain);
+    const judged = (o['judged-large'] ?? '').split(';').map((j) => j.trim()); // '<path>: <who and why>', one after another
+    const unjudged = found.filter((f) => !judged.some((j) => j.startsWith(`${f.path}: `)));
+    const first = unjudged.length ? unjudged : found;
+    const where = first.slice(0, 5).map((f) => {
+      const commit = git('log', '--branches', '--not', '--remotes', '-m', '--format=%H', `--find-object=${f.blob}`).split('\n').filter(Boolean).at(-1);
+      const on = commit ? line('for-each-ref', '--format=%(refname:short)', '--contains', commit, 'refs/heads').replaceAll('\n', ', ') : 'a branch here';
+      return `${f.path} (${f.size} bytes) in commit ${commit ? short(commit) : '?'} on ${on}`;
+    }).join('; ') + (first.length > 5 ? ` and ${first.length - 5} more` : '');
+    if (unjudged.length) stop(`A new file is too large to go to the backups unseen: ${where}. Is it text of a book (the book tools' own file names stop it at any size), a store or a picture a script left behind? See "A large file" in the README. If it may stay: --judged-large '<path>: <who judged it and why>', several with a semicolon between.`);
+    return found.length ? `${where}; judged: ${o['judged-large']}` : `none over 300 kB but in app/, data/, img/ and maps/ (${files.length} new files)`;
+  }
+
+  /** The verdicts on the commit that goes out. Returns what to say; a real publish without two stops */
+  function readVerdicts(tip) {
+    const judged = o['judged-verdicts'] && `; judged: ${o['judged-verdicts']}`;
+    let said = 'not read, no --package';
+    let enough = false;
+    if (o.package) {
+      const found = verdicts(readFileSync(resolve(o.package), 'utf8'), tip) ?? stop(`${o.package} has no "## Review".`);
+      const say = (all) => all.map((h) => `"${h}"`).join(', ');
+      said = `${found.publish.length} \`publish\` at ${short(tip)}${found.publish.length ? `: ${say(found.publish)}` : ''}${found.against.length ? `; AGAINST IT at this commit: ${say(found.against)}` : ''}${found.other.length ? `; ${found.other.length} more verdicts do not name this commit near their heading` : ''}`;
+      enough = found.publish.length >= 2 && !found.against.length;
+    }
+    if (o.publish && !enough && !judged) stop(`Two verdicts \`publish\` at the commit that goes out are needed, and none against it. Found: ${said}. If a person has read them, say who and why with --judged-verdicts.`);
+    return said + (judged ?? '');
+  }
+
+  /**
+   * Asks each remote with --dry-run what it would say: of origin for main, of the backups for every branch here. Refused for the package or for main:
+   * it stops. Refused for somebody else's branch: that one stays out of the push. Returns { leftOut, sends, said }.
+   */
+  function trialPushes(main, tips) {
+    const own = [o.branch, 'main'], leftOut = [], sends = {}, skipped = [];
+    const branches = [...tips.keys()];
+    for (const r of ['origin', ...backups()]) {
+      const onWeb = line('remote', 'get-url', '--push', r).split('\n').some((url) => !existsSync(resolve(repo, url)));
+      if (o.offline && onWeb) { skipped.push(r); continue; }
+      if (r === 'origin') { if (main === state.before) reach('push', '--dry-run', '--porcelain', r, `${main}:refs/heads/main`); continue; }
+      const specs = (all) => all.map((b) => `${tips.get(b)}:refs/heads/${b}`);
+      const t = run('git', ['push', '--dry-run', '--porcelain', r, ...specs(branches)], STOPPABLE);
+      const refused = refusedIn(t.out);
+      if (!t.ok && !refused.length) stop(`git push --dry-run to ${r} failed: ${t.err || 'no reason given'}.`);
+      const mine = refused.find((x) => own.includes(x.branch));
+      if (mine) stop(`${r} refuses ${mine.branch}: ${mine.why}. Its copy holds a commit that is no longer on the branch here (an amended commit, a rebase?). ${mine.branch === 'main' ? 'Look at that remote before anything else.' : `Never force it: give the branch a new name, the commit stays the one that was read (git branch -m ${mine.branch} ${mine.branch}-2), and use that name from here on.`}`);
+      leftOut.push(...refused.map((x) => `${x.branch} on ${r}`));
+      sends[r] = specs(branches.filter((b) => !refused.some((x) => x.branch === b)));
+    }
+    const asked = ['origin', ...backups()].filter((r) => !skipped.includes(r));
+    return { leftOut, sends, said: [asked.length && `${asked.join(', ')} take ${leftOut.length ? 'what goes out' : 'everything'}`, leftOut.length && `refused and left out: ${leftOut.join(', ')}`, skipped.length && `${skipped.join(', ')} not asked (--offline)`].filter(Boolean).join('; ') };
+  }
+  function tellLeftOut({ leftOut }) {
+    if (leftOut.length) say(`ATTENTION: NOT backed up, because the remote refuses them: ${leftOut.join(', ')}. Tell whoever works there: a commit was rewritten.`);
+  }
+
+  /** Holds the text the package adds against the books, where this PC has them. Never prints a word of it */
+  function bookText(before, merge) {
+    const tool = resolve(o.booktext ?? join(repo, '../Planning/tools/booktext.mjs'));
+    if (!existsSync(tool)) return `not looked (${tool} is not there)`;
+    const added = addedLines(git('-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', '--no-ext-diff', '--no-renames', '--src-prefix=a/', '--dst-prefix=b/', before, merge, '--', '.', ':!data', ':!app', ':!sw.js', ':!img', ':!maps'));
+    if (!Object.keys(added).length) return 'no added line outside data/';
+    const folder = mkdtempSync(join(tmpdir(), 'ktdash-added-'));
+    try {
+      for (const [path, text] of Object.entries(added)) {
+        mkdirSync(dirname(join(folder, path)), { recursive: true });
+        writeFileSync(join(folder, `${path}.txt`), text);
+      }
+      const r = run(process.execPath, [tool, folder], STOPPABLE);
+      const last = r.out.trim().split('\n').at(-1);
+      const total = last.match(/^booktext: .* in (\d+) of (\d+) text files/);
+      if (!total || Number(total[2]) !== Object.keys(added).length) return `not looked (${(r.err || last || 'no answer').split('\n')[0]})`;
+      const runs = runsIn(r.out, basename(folder), BOOK_WORDS);
+      if (!runs.length) return `${total[2]} files with added lines, no run of ${BOOK_WORDS} words or more; ${last}`;
+      const where = runs.map((x) => `${x.path}:${x.line} (${x.words} words, ${x.book})`).join('; ');
+      if (!o['judged-book-text']) stop(`The package adds runs of ${BOOK_WORDS} words or more that also stand in a book: ${where}. Look at each; if they may stay, say who judged it with --judged-book-text.`);
+      return `${where}; judged: ${o['judged-book-text']}`;
+    } finally { rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+  }
+
+  /** The live site in a fresh Edge, with and without a network. The release is out, so this never stops anything: it says what it saw */
+  function liveLook(address) {
+    const r = run(process.execPath, [join(import.meta.dirname, 'live.mjs'), address], { timeout: 240_000 });
+    const last = r.out.trim().split('\n').at(-1) || r.err.split('\n')[0] || 'no answer within four minutes';
+    return `${r.ok ? '' : 'ATTENTION: '}${last}`;
+  }
+
   /** Looks, changes nothing (but what `git fetch` learns), and stops when anything is not as it should be. */
   function preflight() {
+    if (o.leave) {
+      const path = resolve(o.leave);
+      if (o.publish) stop('--leave belongs to the rehearsal: what it writes is read before the leave is given.');
+      if (existsSync(path) || !existsSync(dirname(path))) stop(`--leave names a new file in a folder that exists, and ${path} is not that.`);
+      const inside = relative(repo, path);
+      if (!inside.startsWith('..') && !isAbsolute(inside)) stop('--leave may not name a file in the checkout.');
+    }
+    if (o.package && !existsSync(resolve(o.package))) stop(`There is no package file ${resolve(o.package)}.`);
     // Without this git would answer for a repository further up
     if (!existsSync(join(repo, '.git')) || line('rev-parse', '--show-prefix')) stop(`${repo} is not the top folder of a git checkout.`);
     if (tryGit('symbolic-ref', '--quiet', 'HEAD').out.trim() !== 'refs/heads/main') stop(`${repo} is not on main.`);
@@ -322,13 +474,19 @@ async function release(argv) {
     }
     const theirs = commitOf('refs/remotes/origin/main') ?? stop('origin has no main.');
     if (theirs !== before) stop(`main is at ${short(before)} and origin/main at ${short(theirs)}: they must be the same.`);
+    if (o['expect-main'] && !before.startsWith(o['expect-main'].toLowerCase())) stop(`main is at ${short(before)}, and the rehearsal ran on ${short(o['expect-main'])}: another release went out since. Rehearse again on today's main, and ask for the leave with the new numbers.`);
 
     const tip = commitOf(`refs/heads/${o.branch}`) ?? stop(`There is no branch ${o.branch} here.`);
+    // Windows finds a branch in other capitals too, and everything further down compares the name letter by letter
+    if (!branchTips().has(o.branch)) stop(`There is no branch ${o.branch} here: git spells it in other capitals.`);
     if (o.commit && !tip.startsWith(o.commit.toLowerCase())) stop(`${o.branch} is at ${short(tip)}, not at the reviewed commit ${o.commit}.`);
+    if (o.seen && !commitOf(o.seen)) stop(`There is no commit ${o.seen} here (--seen).`);
     if (tryGit('merge-base', '--is-ancestor', tip, before).ok) stop(`${o.branch} holds nothing that main does not have.`);
     const added = names('diff', '--name-only', '-z', '--no-renames', '--diff-filter=A', `${before}...${tip}`);
     // The checkout is clean, so a file already there is one git ignores: the merge would overwrite it without a word
-    const inTheWay = added.filter((f) => existsSync(join(repo, f)));
+    // With two merge bases `added` also names files that main has: git knows those, and the merge leaves them
+    const known = new Set(names('ls-files', '-z'));
+    const inTheWay = added.filter((f) => !known.has(f) && existsSync(join(repo, f)));
     if (inTheWay.length) stop(`The branch brings files that are already in ${repo} and not in git, and the merge would overwrite them: ${inTheWay.slice(0, 5).join(', ')}.`);
     if (names('diff', '--name-only', '-z', `${before}...${tip}`, '--', 'kt-app/package-lock.json').length) stop('The branch changes package-lock.json, and this script does not install packages: publish it by hand.');
     checkWorktree();
@@ -391,7 +549,7 @@ async function release(argv) {
     const open = changes(worktree);
     if (open.length) stop(`The worktree ${worktree} holds work that is not committed: ${open.slice(0, 5).map((c) => c.slice(3)).join(', ')}.`);
     const ignored = names('-C', worktree, 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory');
-    const own = lostWith(ignored);
+    const own = lostWith(ignored, (folder) => readdirSync(join(worktree, folder)));
     if (own.length) stop(`The worktree ${worktree} holds files that git ignores and that would be lost with it: ${own.slice(0, 5).join(', ')}.`);
     const linked = ignored.filter((f) => lstatSync(join(worktree, f.replace(/\/$/, ''))).isSymbolicLink());
     if (linked.length) stop(`${linked.join(', ')} in the worktree ${worktree} is a link to another folder: remove the link by hand first.`);
@@ -546,7 +704,7 @@ async function release(argv) {
 function readOptions(argv) {
   let o;
   try { o = parseArgs({ args: argv, options: OPTIONS, strict: true, allowPositionals: false }).values; } catch (e) { stop(`${e.message}.`); }
-  const needed = ['branch', 'id', 'merge-message', 'changelog', ...(o.publish ? ['commit', 'trailer', 'expect-tests', 'expect-cache'] : [])];
+  const needed = ['branch', 'id', 'merge-message', 'changelog', ...(o.publish ? ['commit', 'trailer', 'expect-main', 'expect-tests', 'expect-cache'] : [])];
   const missing = needed.filter((k) => !o[k]?.trim());
   if (missing.length) stop(`Missing: ${missing.map((k) => `--${k}`).join(', ')}.`);
   for (const k of Object.keys(OPTIONS)) {
@@ -562,6 +720,9 @@ function readOptions(argv) {
     if (Number.isNaN(date.getTime()) || isoDay(date) !== o.date) stop(`--date must be a day written YYYY-MM-DD, not "${o.date}".`);
   }
   shape('commit', /^[0-9a-f]{7,40}$/i, 'the reviewed commit, at least seven of its characters');
+  shape('seen', /^[0-9a-f]{7,40}$/i, 'the commit the readers saw, at least seven of its characters');
+  for (const k of ['judged-verdicts', 'judged-large', 'judged-book-text']) shape(k, /\S+\s+\S+\s+\S+/, 'who judged it and why, in words');
+  shape('expect-main', /^[0-9a-f]{7,40}$/i, 'the commit of main the rehearsal ran on, at least seven of its characters');
   shape('expect-tests', /^[1-9]\d*$/, 'a number');
   shape('expect-cache', /^ktdash21-[0-9a-f]{12}$/, 'a cache name, such as ktdash21-0123456789ab');
   shape('trailer', /^[A-Za-z-]+: \S.*$/, 'a line such as "Co-Authored-By: Name <address>"');

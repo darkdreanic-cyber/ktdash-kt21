@@ -106,7 +106,7 @@ interface Meanwhile {
   /** A file that is gone again after that many waits */
   gone?: { file: string; waits: number };
   /** Stands in for GitHub and the live site: what each question gets, one answer after another, the last one again and again */
-  online?: { ask?: string[]; list?: string[]; watch?: string[]; view?: string[]; site?: string[] };
+  online?: { ask?: string[]; list?: string[]; watch?: string[]; view?: string[]; site?: string[]; look?: { status: number; stdout: string; stderr: string } };
   /** What git's clock says, in every case: without it, half past midnight on 25 December 2026, seven hours behind UTC */
   clock?: { seconds?: number; zone?: string };
 }
@@ -157,6 +157,8 @@ cp.spawnSync = (file, args, opts) => {
     if (e.press) process.emit('SIGINT');
   }
   if (file === 'gh' || file === 'curl') return stranger(file, args, opts.cwd);
+  // The look at the live site would start a browser on the web: never from a test
+  if (/live\.mjs$/.test(args[0])) { appendFileSync(process.env.FAKE_LOG, 'look\n'); return online.look ?? says('live look: played\n'); }
   // The real clock is never read: this file runs in every release, also when node and git name different days. Like git, it answers in UTC when TZ is set
   const { seconds = 1798183800, zone = '-0700' } = clock;
   if (command === 'git var GIT_COMMITTER_IDENT') return says('Stand-in <stand-in@example.invalid> ' + seconds + ' ' + (opts.env.TZ === undefined ? zone : '+0000') + '\n');
@@ -204,6 +206,7 @@ async function place(): Promise<Place> {
   await cp(template, dir, { recursive: true });
   const p = { dir, repo: join(dir, 'repo'), log: join(dir, 'log.txt'), worktree: join(dir, 'wt-90') };
   writeFileSync(p.log, '');
+  writeFileSync(join(dir, 'package.md'), '');
   writeFileSync(`${p.log}.hidden`, '');
   await gitAside(p.repo, 'worktree', 'add', '-q', p.worktree, BRANCH);
   await gitAside(p.repo, 'worktree', 'add', '-q', join(dir, 'wt-91'), OTHER);
@@ -254,8 +257,14 @@ function publish(p: Place, args: string[] = [], ask: Record<string, unknown> = {
   });
 }
 const CACHE = `ktdash21-${createHash('sha256').update('two\n').digest('hex').slice(0, 12)}`;
-const forReal = (p: Place) => ['--publish', '--commit', refs(join(p.repo, '.git'))[`refs/heads/${BRANCH}`], '--trailer', 'Co-Authored-By: A Model <model@example.invalid>',
-  '--release-name', 'third release', '--expect-tests', '5', '--expect-cache', CACHE];
+/** A package file with these verdicts on the branch as it stands now */
+function reviewed(p: Place, verdicts = ['publish', 'publish']): string[] {
+  const tip = refs(join(p.repo, '.git'))[`refs/heads/${BRANCH}`].slice(0, 8);
+  writeFileSync(join(p.dir, 'package.md'), `# WP-90\n\n## Review\n\n${verdicts.map((v, i) => `### Reader ${i + 1}, 1 Jan 2027: \`${v}\`\n\nRead at \`${tip}\`.\n\n`).join('')}`);
+  return ['--package', join(p.dir, 'package.md')];
+}
+const forReal = (p: Place) => ['--publish', ...reviewed(p), '--commit', refs(join(p.repo, '.git'))[`refs/heads/${BRANCH}`], '--trailer', 'Co-Authored-By: A Model <model@example.invalid>',
+  '--release-name', 'third release', '--expect-main', git(p.repo, 'rev-parse', 'origin/main'), '--expect-tests', '5', '--expect-cache', CACHE];
 const last = (r: Result) => JSON.parse(r.out.trim().split('\n').at(-1)!);
 
 /** It stops with this sentence, and nothing anywhere is different from before */
@@ -281,7 +290,7 @@ describe('the publish script', { concurrency: 10 }, () => {
     const facts = last(r);
     assert.match(facts.mergeCommit, /^[0-9a-f]{40}$/);
     assert.match(facts.cache, /^ktdash21-[0-9a-f]{12}$/);
-    assert.deepEqual({ ...facts, mergeCommit: '', cache: '' }, { id: ID, mode: 'rehearsal', mergeCommit: '', releaseCommit: null, tests: 5, cache: '', files: 3, links: 7, runs: null, left: [] });
+    assert.deepEqual({ ...facts, mergeCommit: '', cache: '' }, { id: ID, mode: 'rehearsal', mergeCommit: '', releaseCommit: null, tests: 5, cache: '', files: 3, links: 7, runs: null, left: [], leftOut: [] });
     assert.match(r.out, /Without --expect-cache nothing was compared/);
     assert.match(r.out, /^4\. .*\n {3}ATTENTION: These tests ran on Node [\d.]+, and GitHub's check runs Node 1: /m);
     assert.match(r.out, /^merged as: The package, "in the user's terms" \(WP-90\)\nWith --publish this would be committed as /m);
@@ -336,7 +345,7 @@ describe('the publish script', { concurrency: 10 }, () => {
     const p = await place();
     const main = git(p.repo, 'rev-parse', 'main');
     assert.deepEqual((await stops(p, /not at the reviewed commit/, ['--commit', main])).ran, []);
-    await stops(p, /Missing: --commit, --trailer, --expect-tests, --expect-cache\./, ['--publish']);
+    await stops(p, /Missing: --commit, --trailer, --expect-main, --expect-tests, --expect-cache\./, ['--publish']);
     await stops(p, /--commit must be the reviewed commit/, ['--commit', BRANCH]);
     await stops(p, /name it with --worktree/, forReal(p));
   });
@@ -518,13 +527,216 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.deepEqual(r.ran, ['check', 'build', 'test', 'sw', 'sw']); // it did get as far as the push
   });
 
-  test('a backup or a disk whose copy of a branch went another way stops it before anything reaches origin', async () => {
-    for (const remote of ['backup', 'disk']) {
+  const anotherWay = (p: Place, remote: string, branch: string) => {
+    const bare = join(p.dir, `${remote}.git`);
+    const theirs = git(bare, 'commit-tree', 'main^{tree}', '-m', 'another way');
+    git(bare, 'update-ref', `refs/heads/${branch}`, theirs);
+    return theirs;
+  };
+
+  test('a backup or a disk that refuses the branch of the package, or main, stops it before the tests, the rehearsal too', async () => {
+    for (const [remote, branch] of [['backup', BRANCH], ['disk', BRANCH], ['disk', 'main']]) {
       const p = await place();
-      const bare = join(p.dir, `${remote}.git`);
-      git(bare, 'update-ref', `refs/heads/${OTHER}`, git(bare, 'commit-tree', 'main^{tree}', '-m', 'another way'));
-      await stops(p, /git push failed.*rejected/s, [...forReal(p), '--worktree', p.worktree]);
+      anotherWay(p, remote, branch);
+      for (const args of [[], [...forReal(p), '--worktree', p.worktree]]) {
+        assert.deepEqual((await stops(p, new RegExp(`${remote} refuses ${branch}: \\[rejected\\].*${branch === 'main' ? 'Look at that remote' : `git branch -m ${BRANCH} ${BRANCH}-2`}`), args)).ran, []);
+      }
     }
+  });
+
+  test('a backup that refuses the branch of another package gets everything else, and the end names what it did not get', async () => {
+    const p = await place();
+    const theirs = anotherWay(p, 'backup', OTHER);
+    const was = await picture(p);
+    const trial = await publish(p);
+    assert.equal(trial.code, 0, trial.out + trial.err);
+    assert.deepEqual(last(trial).leftOut, [`${OTHER} on backup`]);
+    assert.deepEqual(await picture(p), was);
+    const later = git(join(p.dir, 'wt-91'), 'commit-tree', `${OTHER}^{tree}`, '-p', OTHER, '-m', 'later');
+    git(join(p.dir, 'wt-91'), 'reset', '-q', '--hard', later);
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree]);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, new RegExp(`ATTENTION: NOT backed up, because the remote refuses them: ${OTHER} on backup\\.`));
+    assert.deepEqual(last(r).leftOut, [`${OTHER} on backup`]);
+    assert.equal(git(join(p.dir, 'backup.git'), 'rev-parse', OTHER), theirs, 'never forced');
+    assert.equal(git(join(p.dir, 'disk.git'), 'rev-parse', OTHER), later, 'the other backup has it');
+    for (const remote of ['backup', 'disk']) assert.equal(git(join(p.dir, `${remote}.git`), 'rev-parse', 'main'), last(r).releaseCommit);
+  });
+
+  /** A commit on the other package's branch with one more file */
+  const theirFile = (p: Place, path: string, size: number) => {
+    const wt = join(p.dir, 'wt-91');
+    put(wt, { [path]: 'x'.repeat(size) });
+    git(wt, 'add', '-f', path);
+    git(wt, 'commit', '-qm', 'A file');
+    return git(wt, 'rev-parse', '--short=7', 'HEAD');
+  };
+
+  test('a large new file on any branch here stops it before the tests, also when a later commit takes it out again', async () => {
+    const p = await place();
+    theirFile(p, 'data/pack.json', 400_000); // the site's own data may be large
+    theirFile(p, 'kt-app/small.json', 299_000);
+    assert.equal((await publish(p)).code, 0);
+    writeFileSync(p.log, '');
+    const commit = theirFile(p, 'kt-app/tools/pages.json', 300_001);
+    git(join(p.dir, 'wt-91'), 'rm', '-q', 'kt-app/tools/pages.json');
+    git(join(p.dir, 'wt-91'), 'commit', '-qm', 'Out again');
+    const named = new RegExp(`kt-app/tools/pages\\.json \\(300001 bytes\\) in commit ${commit} on ${OTHER}`);
+    for (const args of [[], [...forReal(p), '--worktree', p.worktree]]) assert.deepEqual((await stops(p, named, args)).ran, []);
+    const r = await publish(p, ['--judged-large', 'kt-app/tools/pages.json: a table of our own, seen by the architect']);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, named);
+  });
+
+  test('a large file somebody commits while the tests run does not reach a backup', async () => {
+    const p = await place();
+    const wt = join(p.dir, 'wt-91');
+    const file = { [join(wt, 'store.json')]: 'x'.repeat(400_000) };
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'npm run build:site', in: wt, write: file, git: [['add', 'store.json'], ['commit', '-qm', 'A store']] }] });
+    assert.equal(r.code, 1);
+    assert.match(r.err, /too large to go to the backups unseen: store\.json .*Nothing was pushed/);
+    assert.equal(git(join(p.dir, 'origin.git'), 'rev-parse', 'main'), git(p.repo, 'rev-parse', 'main'));
+  });
+
+  test('words for one large file let no other through, and a store of book text stops it at any size', async () => {
+    const p = await place();
+    const wt = join(p.dir, 'wt-91');
+    theirFile(p, 'kt-app/table.json', 310_000);
+    const args = [...forReal(p), '--worktree', p.worktree, '--judged-large', 'kt-app/table.json: a table of our own'];
+    const r = await publish(p, args, {}, { events: [{ before: 'npm run build:site', in: wt, write: { [join(wt, 'table.json')]: 'x'.repeat(400_000) }, git: [['add', 'table.json'], ['commit', '-qm', 'A store']] }] });
+    assert.equal(r.code, 1);
+    assert.match(r.err, /unseen: table\.json \(400000 bytes\)/); // the end of a judged path is not that path
+    const q = await place();
+    for (let i = 1; i <= 8; i++) theirFile(q, `kt-app/tests/store/A book/p000${i}.txt`, 900 + i); // not the same bytes twice: git lists those once
+    await stops(q, /p000\d\.txt \(90\d bytes\) in commit [0-9a-f]{7} on .* and 3 more\. /);
+  });
+
+  test('what comes onto a branch after the last look is not sent', async () => {
+    const p = await place();
+    const wt = join(p.dir, 'wt-91');
+    const was = git(p.repo, 'rev-parse', OTHER);
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree], {}, { events: [{ before: 'git push origin', in: wt, write: { [join(wt, 'store.json')]: 'x'.repeat(400_000) }, git: [['add', 'store.json'], ['commit', '-qm', 'A store']] }] });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.notEqual(git(p.repo, 'rev-parse', OTHER), was);
+    for (const remote of ['backup', 'disk']) assert.equal(git(join(p.dir, `${remote}.git`), 'rev-parse', OTHER), was);
+  });
+
+  test('main that moved since the rehearsal stops it before the tests, and so does a branch name in other capitals', async () => {
+    const p = await place();
+    const args = [...forReal(p), '--worktree', p.worktree];
+    put(p.repo, { 'js/mid.js': 'var m = 1;\n' });
+    git(p.repo, 'add', 'js/mid.js');
+    git(p.repo, 'commit', '-qm', 'Another release');
+    git(p.repo, 'push', '-q', 'origin', 'main');
+    assert.deepEqual((await stops(p, /and the rehearsal ran on [0-9a-f]{7}: another release went out since\. Rehearse again/, args)).ran, []);
+    assert.deepEqual((await stops(p, /There is no branch wp\/WP-90-STAND-IN here/, ['--branch', BRANCH.replace('stand-in', 'STAND-IN')])).ran, []);
+  });
+
+  test('the block names a file the readers saw changed and the release no longer changes', async () => {
+    const p = await place();
+    put(p.worktree, { 'js/extra.js': 'var e = 1;\n' });
+    git(p.worktree, 'add', 'js/extra.js');
+    git(p.worktree, 'commit', '-qm', 'Seen');
+    const seen = git(p.repo, 'rev-parse', BRANCH);
+    git(p.worktree, 'rm', '-q', 'js/extra.js');
+    git(p.worktree, 'commit', '-qm', 'Out again');
+    assert.equal((await publish(p, ['--leave', join(p.dir, 'l.md'), '--seen', seen])).code, 0);
+    assert.match(readFileSync(join(p.dir, 'l.md'), 'utf8'), /which the readers saw; not the same there: `js\/extra\.js`\./);
+  });
+
+  test('a real publish needs two verdicts at the commit that goes out, and none against it, or a person who judged', async () => {
+    const p = await place();
+    const args = [...forReal(p), '--worktree', p.worktree];
+    for (const [all, said] of [[['publish'], /Found: 1 `publish`/], [['publish', 'publish', 'fix first'], /AGAINST IT at this commit: "Reader 3/]] as const) {
+      reviewed(p, [...all]);
+      assert.deepEqual((await stops(p, said, args)).ran, []);
+    }
+    reviewed(p);
+    put(p.worktree, { 'js/added.js': 'var b = 3;\n' });
+    git(p.worktree, 'commit', '-qam', 'After the readers');
+    const without = args.filter((a, i) => a !== '--commit' && args[i - 1] !== '--commit');
+    await stops(p, /Found: 0 `publish` at [0-9a-f]{7}; 2 more verdicts do not name this commit/, [...without, '--commit', git(p.worktree, 'rev-parse', 'HEAD')]);
+    await stops(p, /must be who judged it and why, in words/, ['--judged-verdicts', 'yes']);
+    const r = await publish(p, ['--package', join(p.dir, 'package.md')]);
+    assert.equal(r.code, 0, 'a rehearsal counts and says so');
+    assert.match(r.out, /Verdicts: 0 `publish`/);
+  });
+
+  test('the block "Before leave" comes from the rehearsal itself, and is never written over something', async () => {
+    const p = await place();
+    const block = join(p.dir, 'leave.md');
+    const seen = git(p.repo, 'rev-parse', BRANCH);
+    put(p.worktree, { 'js/added.js': 'var b = 3;\n' });
+    git(p.worktree, 'commit', '-qam', 'After the readers');
+    const tip = git(p.repo, 'rev-parse', BRANCH);
+    writeFileSync(join(p.repo, '.git/ktdash-tests'), `${git(p.repo, 'rev-parse', 'main')} 3\n`);
+    const r = await publish(p, [...reviewed(p), '--leave', block, '--seen', seen.slice(0, 7)]);
+    assert.equal(r.code, 0, r.out + r.err);
+    const text = readFileSync(block, 'utf8');
+    for (const part of [`### Before leave, 25 December 2026 (written by publish.mjs)`, `Rehearsal of \`${tip}\``, `\`${JSON.stringify(last(r))}\``, '2 `publish` at', 'main has 3, so +2', 'origin, backup, disk take everything',
+      `2 of 2 files of the package go out as they are at the branch, \`${tip.slice(0, 8)}\``, `1 of 2 files of the package go out as they are at \`${seen.slice(0, 8)}\`, which the readers saw; not the same there: \`js/added.js\`.`,
+      `  - \`js/added.js\` ${git(p.repo, 'rev-parse', `${tip}:js/added.js`).slice(0, 12)}`, 'not looked']) assert.ok(text.includes(part), `${part}\n--- is not in ---\n${text}`);
+    await stops(p, /--leave names a new file/, ['--leave', block]);
+    writeFileSync(join(p.repo, '.git/ktdash-tests'), `${seen} 3\n`); // the number of another commit than main's says nothing
+    assert.equal((await publish(p, ['--leave', join(p.dir, 'second.md')])).code, 0);
+    assert.match(readFileSync(join(p.dir, 'second.md'), 'utf8'), /\*\*Tests:\*\* 5; main's own number was not noted here\./);
+    await stops(p, /may not name a file in the checkout/, ['--leave', join(p.repo, 'leave.md')]);
+    await stops(p, /belongs to the rehearsal/, [...forReal(p), '--worktree', p.worktree, '--leave', join(p.dir, 'other.md')]);
+  });
+
+  test('a release notes the number of its tests for the next rehearsal', async () => {
+    const p = await place();
+    const r = await publish(p, [...forReal(p), '--worktree', p.worktree]);
+    assert.equal(readFileSync(join(p.repo, '.git/ktdash-tests'), 'utf8'), `${last(r).releaseCommit} 5\n`);
+  });
+
+  test('text that also stands in a book stops it before the tests, until somebody has judged it; without the books it says so', async () => {
+    const p = await place();
+    // Plays Planning/tools/booktext.mjs: every line with the word "quoted" is a run of as many words as the number beside it
+    const tool = join(p.dir, 'booktext.mjs');
+    writeFileSync(tool, `import fs from 'node:fs'; import path from 'node:path';
+const files = fs.readdirSync(process.argv[2], { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name));
+for (const f of files) fs.readFileSync(f, 'utf8').split('\\n').forEach((l, i) => { const m = l.match(/quoted (\\d+)/); if (m) console.log(f + ':' + (i + 1) + '  ' + m[1] + ' words  kt99/A book p7'); });
+console.log('booktext: 1 runs of 8 words or more in 1 of ' + files.length + ' text files, longest 1');`);
+    put(p.worktree, { 'js/old.js': 'var a = 1;\nshort quoted 11\nlong quoted 12\n', 'data/pack.json': 'quoted 99\n' });
+    git(p.worktree, 'add', '-A', 'js', 'data');
+    git(p.worktree, 'commit', '-qm', 'Words');
+    assert.match((await publish(p)).out, /Book text: not looked \(.*booktext\.mjs is not there\)/);
+    writeFileSync(p.log, '');
+    const r = await stops(p, /js\/old\.js:3 \(12 words, kt99\/A book p7\)\. Look at each/, ['--booktext', tool]);
+    assert.deepEqual(r.ran, []);
+    assert.doesNotMatch(r.err, /pack\.json|old\.js:2/);
+    const judged = await publish(p, ['--booktext', tool, '--judged-book-text', 'the editor: a set phrase']);
+    assert.equal(judged.code, 0, judged.out + judged.err);
+    assert.match(judged.out, /old\.js:3 .*; judged: the editor: a set phrase/);
+    writeFileSync(tool, "console.error('booktext: NOT LOOKED, only 0 books found'); process.exit(2);");
+    assert.match((await publish(p, ['--booktext', tool])).out, /Book text: not looked \(booktext: NOT LOOKED, only 0 books/);
+  });
+
+  test('compiled Python files in a worktree do not stop it, and anything beside them in that folder does', async () => {
+    const p = await place();
+    writeFileSync(join(p.repo, '.git/info/exclude'), '__pycache__/\n');
+    put(p.worktree, { 'js/__pycache__/common.cpython-313.pyc': 'x' });
+    const r = await publish(p, ['--worktree', p.worktree]);
+    assert.equal(r.code, 0, r.out + r.err);
+    put(p.worktree, { 'js/__pycache__/notes.txt': 'mine' });
+    await stops(p, /would be lost with it: js\/__pycache__\//, ['--worktree', p.worktree]);
+  });
+
+  test('a branch with two merge bases does not stop it over files that main has', async () => {
+    const p = await place();
+    // Each side takes the other branch and today's main by merges of its own, in another order
+    theirFile(p, 'img/new.txt', 10);
+    put(p.repo, { 'js/mid.js': 'var m = 1;\n' });
+    git(p.repo, 'add', 'js/mid.js');
+    git(p.repo, 'commit', '-qm', 'Live meanwhile');
+    git(p.worktree, 'merge', '-q', '--no-ff', '-m', 'main', 'main');
+    git(p.worktree, 'merge', '-q', '--no-ff', '-m', 'Theirs here too', OTHER);
+    git(p.repo, 'merge', '-q', '--no-ff', '-m', 'Theirs', OTHER);
+    git(p.repo, 'push', '-q', 'origin', 'main');
+    assert.equal(git(p.repo, 'merge-base', '--all', 'main', BRANCH).split('\n').length, 2);
+    const r = await publish(p);
+    assert.equal(r.code, 0, r.out + r.err);
   });
 
   test('a release that somebody else published meanwhile is never overwritten', async () => {
@@ -658,7 +870,7 @@ describe('the publish script', { concurrency: 10 }, () => {
   // ---- Ctrl+C: what the script does once it hears it. That the key arrives at all was tried by hand in a real console (README) ----
 
   test('Ctrl+C stops it at every moment before the push, and the checkout is put back', async () => {
-    await Promise.all(['git fetch', 'git tag before', 'git merge', 'npm run check', 'npm run build:site', 'git add', 'git commit', 'git push --dry-run disk'].map(async (before) => {
+    await Promise.all(['git fetch', 'git tag before', 'git merge', 'npm run check', 'npm run build:site', 'git add', 'git commit', 'git push --dry-run --porcelain disk', 'git push --dry-run origin'].map(async (before) => {
       const p = await place();
       const r = await stops(p, /^STOPPED\. Ctrl\+C was pressed\. /m, [...forReal(p), '--worktree', p.worktree], {},
         { events: [{ before, press: true }], ...(before === 'git fetch' && { online: { ask: ['ok'] } }) });
@@ -821,8 +1033,14 @@ describe('the publish script', { concurrency: 10 }, () => {
       const r = await online(p, { list: [list] });
       assert.equal(r.code, 0, `${list}: ${r.out}${r.err}`);
       assert.deepEqual(last(r).runs, { check: 11, pages: 12 });
-      assert.match(r.out, /11\. GitHub: check \(11\) and pages \(12\) passed\n12\. The live site shows ktdash21-.*\n13\. Removed/);
+      assert.match(r.out, /11\. GitHub: check \(11\) and pages \(12\) passed\n12\. The live site shows ktdash21-.*\n {4}live look: played\n13\. Removed/);
     }
+  });
+
+  test('a look at the live site that finds a fault is said loudly, and takes nothing back', async () => {
+    const r = await online(await place(), { look: { status: 1, stdout: 'live look: the offline worker did not start (none)\n', stderr: '' } });
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.match(r.out, /ATTENTION: live look: the offline worker did not start/);
   });
 
   test('a run that neither field names as expected is not taken for the pages run', async () => {

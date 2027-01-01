@@ -1,0 +1,15 @@
+#!/bin/sh
+# A work branch (wp/...) only grows: amend, rebase, hard reset and `branch -f` would take a commit out of it that the backups may hold already,
+# and a release then meets a branch it may not push. Whoever must do it (a file with book text in a commit) names a reason in KTDASH_REWRITE.
+# git starts this at every change of a ref, so everything else has to leave at once. More: kt-app/tools/release/README.md
+trap '' PIPE  # a closed pipe (git ... | head) must not end this before it has refused
+[ "$1" = prepared ] && [ -z "$KTDASH_REWRITE" ] || exit 0
+while read -r _ new ref; do
+  case "$ref" in refs/heads/wp/*) ;; *) continue ;; esac
+  case "$new" in *[!0]*) ;; *) continue ;; esac                             # the branch is deleted
+  now=$(git rev-parse --quiet --verify "$ref^{commit}") || continue         # the branch is new
+  git merge-base --is-ancestor "$now" "$new" && continue
+  echo "Refused: ${ref#refs/heads/} would lose commit $(git rev-parse --short "$now"). Add a commit instead; never amend, rebase or reset a work branch. After a reset --hard the files are changed already: git reset --hard HEAD brings them back." >&2
+  exit 1
+done
+exit 0
