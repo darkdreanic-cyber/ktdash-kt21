@@ -381,7 +381,7 @@ describe('Kill Team 2024 data against the cards', () => {
   const written = (n: number, ...rows: [string, number?][]) => { const words: Word[] = []; rows.forEach(([t, high], i) => put(words, 300, 300 + i * 120, t, high ?? 21)); return { page: n, size: [2480, 3508], words }; };
   const at = (n: number, p: object) => ({ ...p, page: n });
 
-  test('the update log in a team\'s file counts for nothing, struck-out text that it is: no table, price, sentence or number of it; what follows it counts again', () => {
+  test('the update log in a team\'s file counts for nothing: no table, price, sentence or number of it; what follows it counts again', () => {
     const op = changed((o) => { o.options.push({ id: 'L', name: 'Leader - Wick', text: 'It gains 7 lanterns of oil.', wounds: 1 }); });
     const data = (more: object = {}) => pack(team([op], { rules: [{ id: 'R', name: 'Swim', text: '', ap: 1 }], equipment: [{ id: 'E', name: 'Oyster Knives', text: '', category: 'Faction Equipment', weapon: { id: 'W', name: 'Oyster Knife', type: 'melee', profiles: [{ atk: 3, hit: 4, dmg: 3, crit: 4, wr: [] }] } }], ...more }));
     const says: [string, number?][] = [['It gains 7 lanterns of oil.'], ['Add 1 to that Keeper operative’s Wounds stat for the battle.']];

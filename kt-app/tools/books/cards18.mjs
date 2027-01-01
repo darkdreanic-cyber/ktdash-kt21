@@ -364,7 +364,7 @@ export function saveOf(abilities, name, others = []) {
     const m = /\b(?:has|have) an? (\d)\+ invulnerable save|\b(?:has|have) an invulnerable save of (\d)\+/.exec(s);
     if (!m) continue;
     const n = m[1] ?? m[2];
-    const before = s.slice(0, m.index).replace(/^in addition, /, '').replace(/ (instead|also)$/, '').trim();
+    const before = s.slice(0, m.index).trim().replace(/^in addition, /, '').replace(/ (instead|also)$/, '');
     const named = [name, ...others].find((w) => isFor(before, w));
     if (named && named !== name) continue;
     // "... for a model armed with a shield. In addition, it has a 4+": "it" is the model with the shield

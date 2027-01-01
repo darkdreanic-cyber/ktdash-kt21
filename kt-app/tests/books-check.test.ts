@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { describe, test } from 'node:test';
 
 const check = await import(new URL('../tools/books/check.mjs', import.meta.url).href);
@@ -177,6 +177,11 @@ describe('the whole-book check, the shared part', () => {
       for (const p of ['free/new/deep', 'work/books-check', 'work/books-check/kt24', 'free/good/kt24']) assert.equal(typeof ok(p), 'string', p);
       for (const p of ['work', 'work/plan/x', 'free/way', 'free/way/new/deep', 'work/books-check/../plan', 'work/books-check-2', 'work/books-check/other/x']) assert.throws(() => ok(p), /never go into a repository/, p);
     } finally { rmSync(top, { recursive: true, force: true }); }
+  });
+
+  test('a folder outside of every repository is accepted, named or not', () => {
+    const out = join(parse(tmpdir()).root, 'ktdash-no-such-folder', 'lists'); // right under the drive: no repository is over it, and nothing is made there
+    assert.equal(check.safeOut(out, []), out);
   });
 
   test('the list of what agreed shows both values', () => {

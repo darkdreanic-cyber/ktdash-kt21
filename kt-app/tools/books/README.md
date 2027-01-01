@@ -172,17 +172,20 @@ The script was committed first, then run on the data as it was before two packag
 
 ## The whole-book check: `check.mjs`
 
-Holds every value of the cards in our data against the printed cards and makes three things: a list of the places where they disagree, each with a small picture cut from the page; a list of all it could not compare; and a count of what agreed. It changes nothing. So far it knows Kill Team 2024.
+Holds every value of the cards in our data against the printed cards and makes three things: a list of the places where they disagree, each with a small picture cut from the page; a list of all it could not compare; and a count of what agreed. It changes nothing. It knows Kill Team 2024 and the stat lines and weapon lines of Kill Team 2018 (a chapter of its own below: "Kill Team 2018").
 
-`node check.mjs kt24 [--data <pack>] [--team <id>] [--out <folder>] [--settled <file>] [--faults <file>] [--no-cuts]`
+`node check.mjs kt24|kt18 [--data <pack>] [--team <id>] [--out <folder>] [--settled <file>] [--faults <file>] [--no-cuts]`
 
 | File | What it does |
 |:--|:--|
 | `check.mjs` | What all editions share: which fields of the pack count, the sum, what the editor settled, the lists, the exit code. It starts the two Python parts itself |
 | `words.py` | The words of every PDF with their places, into `books-check/_words/`. A PDF is read again only when its bytes change |
 | `cards24.mjs` | From words to cards, which file has which team, and the comparison. `BOOKS24` names the file of a team by a part of its name |
+| `cards18.mjs` | The same for Kill Team 2018: datasheets and weapon tables, which book counts for which faction (`BOOKS18`), the publisher's updates (`UPDATES18`) |
 | `cuts.py` | The cuts and `look.html` |
-| `sources24.json` | Who made each file (below) |
+| `sources24.json`, `sources18.json` | Who made each file (below) |
+
+**On older data:** `git show <commit>:data/kt24-ktdash.json > old.json` in a scratch folder, then `--data old.json` and an `--out` of its own (for 2018 `data/kt18-battlescribe.json`). It shows whether the tool would have named what was mended since.
 
 **What it reads.** The publisher's PDFs in `Kill Team 2024/`, and from J: the Nemesis Operatives dossier (a scan, taken from `books-text`; its values have the mark `scan`). The Kabalite Archsybarite has no datacard in the publisher's file, so he is not compared. The card counts. **The update log in the same file is left out,** from the page headed "UPDATE LOG" to the page headed "... OPERATIVES" (or the end): it prints changes, struck-out sentences among them, and nothing may agree with those. `counts.json` names the pages left out of each file.
 
@@ -208,7 +211,7 @@ Holds every value of the cards in our data against the printed cards and makes t
 | `differences.tsv` | The same, one line for each place |
 | `not-compared.tsv` | What it could not compare, with the reason and how many values the line stands for. **Read it too: it is not small** |
 | `agreed.tsv`, `settled.tsv`, `counts.json` | What agreed, with both values and its page; what is settled, by whom and why; the numbers for each team, the names that agree but for a word of the team's name, the log pages left out, and the actions with a price that only a text of ours names |
-| `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named. The last column says where the number stands in the update log: then our text can be the newer one |
+| `text-numbers.tsv` | A weaker list: numbers in rule texts that stand beside no equal neighbouring word in the team's file. A wrong number that stands beside the same word elsewhere is not named. The last column says that the number stands in the update log too: then our text can be the newer one. **It does not say whether the number is struck out there or new:** look |
 
 **Where the lists may go:** nowhere inside a repository, whatever link leads there, except `books-check/` and `wt/_scratch/`. `look.html` is made for a computer or an iPad; on a phone its cuts are too small to read.
 
@@ -256,14 +259,74 @@ Holds every value of the cards in our data against the printed cards and makes t
   - a star on a rule or a name, which is levelled: that `Poison*` has lost its star
   - a rule without a price, a ploy, or an item without a weapon, when it is missing whole
   - an equipment weapon on the wrong item of ours
-  - the same operative twice in a team
-  - the same action twice on one operative
+  - the same operative twice in a team, and the same action twice on one operative, each under an id of its own (under the same id the run ends with 2: counted twice)
   - a name in the wrong letter case
   - a team or an operative for whom no book is here: nothing about them can be named
 - **A team that the books have and the pack lacks** is on no list. The end of a run says so, one line for each.
 - **What a card only names in a sentence** is found for one kind: "can use" or "can perform" a grenade, on a card that refers to universal equipment; the grenade may stand in the universal equipment or in the team's own. **Not caught:** any other action or weapon of equipment or of the team's rules that a sentence gives to an operative (such as Sanctification Orb or Clawed Charge; `counts.json` names those with a price of their own), a grenade worded in another way, and one on a card that speaks of faction equipment alone.
 - Six NPOs of one name in several mission packs are compared with all of them; a value on which the packs disagree is not compared.
 - It never judges the wording of a rule, which weapon belongs to which choice, or what a star or a dash means.
+
+### Kill Team 2018
+
+`node check.mjs kt18`: for every model its name, M, WS, BS, S, T, W, A, Ld, Sv, Max, its invulnerable save and its keyword line (13 values); for every weapon line its name, range, type, S, AP and D (6). Points, wargear options, specialists and the wording of rules are not measured. Everything above holds for it too, but for what is said here.
+
+**What it reads.** The pages as they stand in `books-text/kt18`, for a third of them are pictures. A page that was not read, or a PDF of another size than the one that was read, stops the run. What was read from a picture carries its sureness in the list, and below 0.80 it is not compared. **On a picture a dash can be read as a sure `1`:** a mark less than half as high as the figures of its row counts as not read. A figure counts only under its own heading; a missing one is never filled from beside it.
+
+**Which book counts.** For each model the newest book of this row that prints it; for a weapon line the lists that go with its datasheet, then the older books of the row (mark `line of an older book`). Confirmed by the editor on 31 December 2026.
+
+| Faction | Books, newest first |
+|:--|:--|
+| Adeptus Astartes | Pariah Nexus; Annual 2019 (Janus Draik, Neyam Shai Murad); White Dwarf July 2019 (Eisenhorn) |
+| Deathwatch | Pariah Nexus, its own sheets first, then those of Adeptus Astartes; White Dwarf July 2019 (Eisenhorn) |
+| Necrons | Pariah Nexus |
+| Adepta Sororitas | Annual 2019 |
+| Chaos Daemons | Annual 2019; White Dwarf July 2019 |
+| Heretic Astartes | Annual 2019 (Chaos Space Marines); Elites; Commanders; Core Manual |
+| Kroot | Annual 2019; White Dwarf January 2019 |
+| Servants of the Abyss | Annual 2019; White Dwarf September 2019; "Out in the Field", November 2018 |
+| Adeptus Mechanicus | Annual 2019 (guests, X-101, Daedalosus, UR-025); Elites; booklet Theta-7; Commanders; Core Manual; White Dwarf July 2019 (Eisenhorn) |
+| Astra Militarum | Annual 2019 (guests); Elites; White Dwarf February 2019 (Severina Raine); Commanders; Core Manual; White Dwarf July 2019 (Eisenhorn) |
+| Asuryani | Annual 2019 (Amallyn Shadowguide); Elites; Commanders; Core Manual |
+| T'au Empire | Annual 2019 (Dahyak Grekh); Elites (its own sheet of the Kroot Carnivore too); Commanders; Core Manual |
+| Genestealer Cults | Elites; booklet Starn's Disciples; Commanders; Core Manual |
+| Orks | White Dwarf December 2019 (Da Red Gobbo); Elites; Commanders; Core Manual |
+| Death Guard, Drukhari, Grey Knights, Thousand Sons, Tyranids | Elites; Commanders; Core Manual |
+| Harlequins | Commanders; Core Manual |
+| Adeptus Custodes | Elites |
+| Elucidian Starstriders, Gellerpox Infected | Rogue Trader Rules; Rogue Trader Cards |
+| Sisters of Silence | White Dwarf 2020 |
+| Unaligned | White Dwarf 2020 (The Archivist); Annual 2019 (Ambull, Borewyrm Infestation); White Dwarf November 2019 |
+
+Above the books stand the publisher's updates of August 2019, each for the book it names only: nine rows in `UPDATES18`, each seen on the page (mark `update August 2019`; the cut shows the update). The file named "errata v1.0" has most of them printed in already.
+
+**Who made the files:** `sources18.json`, 28 of them: 24 the publisher's, 2 by fans (they never decide), 2 for another game.
+
+| Mark | Means |
+|:--|:--|
+| `label` | The same line in other words: "(shooting)" for "(ranged)", "long" for "long range" |
+| `twice on the site` | The team has the model twice |
+| `line of an older book` | The book that counts for the model lacks this weapon line, an older one has it |
+| `only on the page` | A model, a weapon line, or one line of a weapon that the site lacks |
+
+**Not compared, and why:** twelve named Commanders, sold on a card, of whom there are pictures only; the four Space Wolf models that no book gives a row; the Genestealer of the Genestealer Cults and the Exalted Sorcerer on a Disc, without a datasheet of their own in the books of their faction; a save that hangs on a condition (a shield, a phase); two lines of one table with the same name; what was read too unsurely.
+
+**Measured,** 31 December 2026, on the data of e5d1d58 (21,558 values): **19,939 agreed, 161 differ, 1,458 not compared** (994 of these because no book has the model). 51 seconds with the cuts, 3 without.
+
+- **Reading:** two draws (seeds 180771 and 181231), 32 datasheets and 22 weapon tables, 1,685 values against the page as a picture: none wrong. The first draw found one printed line that had not been read, in silence (two values in one piece); mended, and a name without values is on the second list now. Each difference but the names was looked at on its cut, one of each kind: all stand on the page.
+- **Planted:** 400 numbers changed by 1, twice (seeds 181301 and 181302): 746 named, 54 on the second list, none lost. Every stat, Max, save, range, type, S, AP and D of the pack, all of them one after the other: none lost. 36 faults in the tool itself: each turns a test red.
+- **Faults that were there:** of the 16 numbers that WP-149 mended, 14 are named in the older data and agree in the new; the other two are a Space Wolf's, whom no book prints. Of the saves, stats, names and keyword lines mended since 28 December every one that can be compared is named, but for one keyword (below).
+
+**Lost in silence:**
+
+- a weapon that one model lacks, while another model of the team has it; **a weapon on a model that may not carry it**, when the lists of his book have it. Who may carry what stands in sentences
+- the same for one line of "Frag and krak grenades" and of other weapons that the books print as lines of their own: missing for one model, it is not named
+- a weapon that the whole team lacks, when its line also serves another weapon of ours ("Lightning claw" and "Pair of lightning claws", "Power sword" and "Power sword and shuriken pistol")
+- a word of a model's name that stands in the title of its datasheet ("Ranger Alpha" for "Skitarii Ranger Alpha")
+- the letter case and the accents of a name
+- the keyword of the faction, on the site or missing there: the books print it on a line of its own
+- a model that the Deathwatch lacks, when Pariah Nexus prints it for Adeptus Astartes alone; a line of their shared lists that only one of the two has stands on the second list
+- two models or weapons of which one should be the other, when both stand in the book with the values given
 
 ## Pictures out of the PDFs: `pictures.py`
 

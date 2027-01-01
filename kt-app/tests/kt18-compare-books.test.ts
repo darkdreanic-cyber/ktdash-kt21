@@ -278,6 +278,29 @@ describe('Kill Team 2018 data against the books', () => {
     assert.deepEqual(named('Primaris Captain', 'Boss Nob (Boyz)'), ['PRIMARIS CHAPLAIN / Primaris Chaplain', 'NOB / Boss Nob']);
   });
 
+  test('not compared: a value no such cell can hold, and two lines of one table with the same name', () => {
+    const rows: Sheet['rows'] = [['Harbour Keeper', KEEP.map((v, i) => (i === 4 ? 'O' : v))]];
+    assert.deepEqual(brief(one(keeper(), sheetPage({ rows }))).map((l) => l.slice(0, 2)), [['T', 'not compared']]);
+    const twice = brief(one(keeper(), sheetPage({}, [...GUNS, ['Flare pistol', '12"', 'Pistol 1', '9', '0', '1']])));
+    assert.deepEqual(twice.find((l) => l[0] === 'Flare pistol: S')?.[1], 'not compared');
+  });
+
+  test('a part of a combined weapon that the book lacks is not taken from the single weapon', () => {
+    const op = changed((o) => { o.weapons.push(weapon('C', 'Combi-thrower', [gun('x', 24, 'Rapid Fire 1', '7', -3, '1', 'Oil thrower'), gun('x', 12, 'Pistol 1', '4', 0, '1', 'Flare pistol')])); });
+    assert.deepEqual(brief(one(op, sheetPage({}, [...GUNS, ['Combi-thrower'], ['- Oil thrower', '24"', 'Rapid Fire 1', '7', '-3', '1']]))), [['Combi-thrower, Flare pistol', 'not compared', '', '']]);
+  });
+
+  test('an update whose words or whose row is not found is a problem of the run', () => {
+    const missed = reader.update18((name: string) => (name === CORE ? { sheets: [], tables: [] } : undefined), () => []);
+    assert.ok(missed.length && missed.every((m: string) => m.includes('nothing in the book to change')), missed.join());
+  });
+
+  test('"Blue Keepers instead have ...": the save of that row, and no condition for the others', () => {
+    const abilities = 'Lamp: This model has an invulnerable save of 4+. Blue Keepers instead have an invulnerable save of 5+. Pairs of Small Keepers instead have an invulnerable save of 6+.';
+    const names = ['Harbour Keeper', 'Blue Keeper', 'Pair of Small Keepers'];
+    assert.deepEqual(names.map((n) => reader.saveOf(abilities, n, names.filter((o) => o !== n))).map((r) => [r.save, r.condition]), [['4', undefined], ['5', undefined], ['6', undefined]]);
+  });
+
   test('a name the book breaks at the end of its line is that name', () => {
     const op = changed((o) => { o.name = 'Harbour Hornblower'; });
     assert.deepEqual(brief(one(op, sheetPage({ rows: [['Harbour Horn- blower', KEEP]] }))), []);

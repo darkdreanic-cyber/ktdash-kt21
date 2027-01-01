@@ -6,7 +6,7 @@
 // Importing it starts nothing and reads only the tables of who made the files (sources24.json, sources18.json).
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { BOOKS18, UPDATES18, bookOf18, books18, compareTeam18, update18 } from './cards18.mjs';
@@ -391,6 +391,7 @@ function openBooks({ edition, pack }) {
     const listed = list.find((b) => nameOf(b) === name);
     if (!listed) continue;
     if (!existsSync(listed.path)) throw new Stop(`The PDF is not there: ${listed.path}`);
+    if (statSync(listed.path).size !== listed.bytes) throw new Stop(`The PDF is another than the one that was read: ${listed.path}. Read it again (README.md, "After new books")`);
     read.set(name, readBook(edition, name, listed));
     paths.set(`${name}.pdf`, listed.path);
   }
@@ -436,6 +437,8 @@ function main(argv) {
   const said = about.textNumbers ? some.map((t) => about.textNumbers(t, library)) : [];
   if (about.inTexts) counts['actions with a price that only a text of ours names (not in the sum)'] = some.flatMap((t) => about.inTexts(t, library));
   if (about.inTexts) counts['pages of update logs, left out'] = Object.fromEntries([...library.files.values()].filter((b) => b.log?.length).map((b) => [b.file, `${b.log[0]} to ${b.log.at(-1)}`]).sort());
+  const unread = [...library.files.values()].filter((b) => b.sheets && b.strange.length);
+  if (unread.length) counts['stat headings without values (not in the sum)'] = Object.fromEntries(unread.map((b) => [b.name, b.strange.map((s) => `page ${s.page}: ${s.what}`)]));
   if (about.textNumbers) counts['numbers in texts (not in the sum)'] = { looked: said.reduce((n, s) => n + s.numbers, 0), named: said.reduce((n, s) => n + s.lines.length, 0) };
   mkdirSync(join(out, 'cuts'), { recursive: true });
   // Only what an earlier run of this tool drew
