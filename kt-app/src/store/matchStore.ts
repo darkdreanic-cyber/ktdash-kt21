@@ -45,6 +45,9 @@ export function announceMatch(id = '*'): void {
 /** The state of the open game that the browser has: read from it, or stored by it. Not a count of writes: one that is never answered would stay in it for good. */
 let confirmed: MatchState | null = null;
 
+/** The browser refused to store the open game: only then is it newer than what any other tab stores. `unsaved` may also mean that no answer came. */
+let refused = false;
+
 /** The state that was written last. Another one begins a new round: an answer to an earlier round says nothing about the state that is stored now. */
 let written: MatchState | null = null;
 let round = 0;
@@ -117,6 +120,7 @@ async function write(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean
       notify(lost.words, true);
       return false;
     }
+    refused = true;
     useMatch.setState({ unsaved: true });
     if (unsaved && told === m.id && !asked) return false; // told once: the Dashboard keeps showing it
     told = m.id;
@@ -128,6 +132,7 @@ async function write(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean
   if (!older(match)) {
     if (match === m) {
       confirmed = m;
+      refused = false;
       useMatch.setState({ unsaved: false });
     }
     takeBack(m.id);
@@ -198,7 +203,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
     }
     if (get().match !== before) return; // changed by a tap in the meantime
     // Its last try. Not when this same game is only read anew, because another tab has stored it: that one is newer
-    if (before && (get().unsaved || before.id !== id) && onlyHere()) void persist(before);
+    if (before && (refused || before.id !== id) && onlyHere()) void persist(before);
     let match: MatchState | null = null;
     try {
       match = m ? migrateMatch(m) : null;
@@ -207,11 +212,13 @@ export const useMatch = create<MatchStore>((set, get) => ({
       match = cannotBeShown(id, e);
     }
     if (match && !unreadable.has(match)) confirmed = match;
+    refused = false;
     if (lost.id === id) lost.id = ''; // what it lost stays lost, also when it is saved from now on
     set({ match, unsaved: false, missing: m ? null : id, past: [], future: [] });
   },
   async start(m) {
     lastTry();
+    refused = false;
     set({ match: m, unsaved: false, past: [], future: [] });
     await persist(m); // the game goes on without storage too, with the warning
   },
@@ -254,11 +261,17 @@ useApp.subscribe((now, before) => {
   if (failed) useMatch.setState({ failed: null });
 });
 
-// Back from another app: Safari may have closed the storage in the meantime, and opens it again now
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) lastTry(); });
+// Back from another app: Safari may have closed the storage in the meantime, and opens it again now. Not for a save without an answer:
+// another tab may have stored the game since, and its message may not be here yet
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && refused) lastTry(); });
 
 // The same game in two tabs: show what the other one stored, else the next tap here would undo it
 tabs?.addEventListener('message', (e: MessageEvent<string>) => {
   const { match, load, unsaved } = useMatch.getState();
-  if (match && !unsaved && (e.data === '*' || e.data === match.id)) void load(match.id);
+  if (!match || refused || (e.data !== '*' && e.data !== match.id)) return;
+  if (e.data === match.id) { // what is open here is the older one from now on, also when the other cannot be read: nothing may store it by itself
+    confirmed = match;
+    if (unsaved) useMatch.setState({ unsaved: false });
+  }
+  void load(match.id);
 });
