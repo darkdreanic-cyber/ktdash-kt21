@@ -1,8 +1,9 @@
 // Reminders that keep someone from losing the rosters saved in their browser. The KT21 pages have the same ones (../js/offline-boot.js, ../js/local-api.js).
 import { useState } from 'react';
-import { exportBackup } from '../../data/packs.ts';
+import { exportBackup, reasonOf } from '../../data/packs.ts';
 import { HOSTED, KTDASH } from '../../site.ts';
 import { nowIso } from '../../core/ids.ts';
+import { useApp } from '../../store/appStore.ts';
 import { download } from '../files.ts';
 import { Icon } from './ui.tsx';
 
@@ -42,9 +43,16 @@ export function HomeScreenHint() {
   );
 }
 
-export async function saveBackup(): Promise<void> {
-  download(`kt-primer-2018-2024-backup-${nowIso().slice(0, 10)}.json`, await exportBackup());
+/** True once the file is made. Nothing is written to the device but the day of it, so a failure speaks of the file and not of saved changes. */
+export async function saveBackup(): Promise<boolean> {
+  try {
+    download(`kt-primer-2018-2024-backup-${nowIso().slice(0, 10)}.json`, await exportBackup());
+  } catch (e) {
+    useApp.getState().notify(`The backup file could not be made: ${reasonOf(e)}`, true);
+    return false;
+  }
   write(SAVED, nowIso());
+  return true;
 }
 
 export function BackupReminder() {
@@ -54,7 +62,7 @@ export function BackupReminder() {
     <p className="small m-0 pt-2">
       {(days === undefined || days > 30) && <Icon name="exclamation-triangle" className="text-warning" />}{' '}
       {days === undefined ? 'No backup yet.' : `Last backup: ${days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`}.`}{' '}
-      <button type="button" className="kt-plain text-decoration-underline" onClick={async () => { await saveBackup(); setLast(nowIso()); }}>Save a backup file</button>
+      <button type="button" className="kt-plain text-decoration-underline" onClick={async () => { if (await saveBackup()) setLast(nowIso()); }}>Save a backup file</button>
     </p>
   );
 }

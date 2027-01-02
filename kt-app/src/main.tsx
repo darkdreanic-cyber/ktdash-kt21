@@ -7,6 +7,7 @@ import './card.css';
 import './last.css';
 import { HOSTED } from './site.ts';
 import { startRouting, useApp } from './store/appStore.ts';
+import { GameNotRead } from './store/matchStore.ts';
 import { cameFromTheList } from './ui/listTap.ts';
 import { followTextSize } from './ui/textSize.ts';
 
@@ -26,7 +27,8 @@ if (HOSTED && 'serviceWorker' in navigator) {
 
 // The last resort: what failed and nobody caught, such as a write to storage, is at least told
 window.addEventListener('unhandledrejection', (e) => {
-  useApp.getState().notify(`Something went wrong, and a change may not be saved: ${reasonOf(e.reason)}`, true);
+  const what = e.reason instanceof GameNotRead ? 'A saved game could not be read' : 'Something went wrong, and a change may not be saved';
+  useApp.getState().notify(`${what}: ${reasonOf(e.reason)}`, true);
 });
 
 // Print asks for Oswald 300 and 700, the screen only for 400 to 600: fetched now, or the first print comes out in another font.
