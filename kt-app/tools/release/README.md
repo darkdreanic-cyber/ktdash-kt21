@@ -6,7 +6,7 @@ It is for the architect session, for a package whose review and second look both
 
 ## Two ways to run it
 
-- **Rehearsal** (as it stands): everything up to and including the build and the checks, in the checkout itself. It prints the merge message, the changelog line with its date, and what it would commit and push, and then puts the checkout back as it was. Nothing is pushed. It takes about a minute and a half.
+- **Rehearsal** (as it stands): everything up to and including the build and the checks, in the checkout itself. It prints the merge message, the changelog line with its date, and what it would commit and push, and then puts the checkout back as it was. Nothing is pushed. It takes two to five minutes, the longer the more the PC has to do beside it.
 - **For real** (with `--publish`): the same, and then the commit, the push and the rest.
 
 While either runs, `main` in this checkout holds a release that is not out yet. Start no worktree from `main` and change nothing in the checkout until it has ended. The script notices a commit on `main`, another branch checked out, and files changed outside `app/` and `sw.js`. A file somebody puts into `app/` meanwhile stops a run with `--publish` (the offline list no longer fits, or the cache name differs); a rehearsal may not notice it. Either way the file can be cleared away with the build, so `app/` is not a safe place for anybody's work.
@@ -42,8 +42,14 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 | `--commit` | The commit that was reviewed: the branch must be exactly there. Needed with `--publish` |
 | `--trailer` | The last line of the rebuild commit, such as `Co-Authored-By: ...`. Needed with `--publish` |
 | `--worktree` | The worktree the branch is checked out in, removed at the end. Needed with `--publish` when there is one. A relative path counts from the folder you stand in |
+| `--expect-main` | The commit of `main` the rehearsal ran on (its first line names it). Needed with `--publish`: when another release went out since, it stops before the tests |
 | `--expect-tests` | The number of tests the reviewers saw. Needed with `--publish`; a rehearsal without it says that nothing was compared |
 | `--expect-cache` | The cache name the reviewers saw. Needed with `--publish`, as above. The same name means the same files in the offline list; it says nothing about files outside it, such as other pictures and maps |
+| `--package` | The package file, with its `## Review`. The script counts the verdicts at the commit that goes out ("The verdicts", below). `--publish` needs it, or `--judged-verdicts` |
+| `--judged-verdicts`, `--judged-large`, `--judged-book-text` | Who judged what the script stopped at, and why, in words (`--judged-large` begins each with the file: `'<path>: <who and why>'`): `'the orchestrator: a line for tools, one reading is enough'`. Each opens one stop and no other, and the words stand in the output |
+| `--leave` | Rehearsal only: a new file, outside the checkout, into which the script writes the block "Before leave" from its own output |
+| `--seen` | The commit the readers saw, when it is not the tip of the branch: the block then says, file by file, whether the same goes out |
+| `--booktext` | The tool that holds text against the books. Without it: `Planning/tools/booktext.mjs` beside the checkout |
 | `--publish` | For real |
 | `--repo` | The checkout to publish from. Without it: the one this script is in |
 | `--offline` | Skips what needs GitHub (the runs, the live site, and the fetch when origin is on the web) and says so. Together with `--publish` it only works when every remote is a folder on this computer: it is for the test |
@@ -51,19 +57,20 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 ## The steps
 
 1. The checkout is on `main` and clean, `main` is the same as `origin/main`, no other release is under way (a tag `before-...`), the branch is at `--commit`, nothing that git ignores would be lost in the merge, in the build or with the worktree, and the worktree is not locked. The newest changelog line has a date that can be read and is at most one day after today, and `--date`, when given, is a real day, not before that line's and at most one day after today. With `--publish` it also asks `gh` once whether it can read GitHub's runs.
+   Then, before any test and in the rehearsal too: the sizes of all new files on all branches here; the verdicts; and a trial push (`--dry-run`) to every remote. **A remote that refuses the package's branch or `main` stops it. A branch of another package that is refused stays out of the push,** and the end says `ATTENTION: NOT backed up` with its name; `leftOut` in the JSON says the same.
 2. The tag `before-<id>` marks where `main` was.
-3. The reviewed commit is merged with `--no-ff`.
+3. The reviewed commit is merged with `--no-ff`. What it adds outside `data/` is held against the books.
 4. `npm run check`, with the number of tests. When this PC's Node is of another major version than the one `check.yml` names, a line that starts with ATTENTION says so; it stops nothing.
 5. `npm run build:site`, `npm test` again, `npm run check:sw`, `node scripts/check-links.ts`.
 6. The cache name.
 7. No lookbehind in the built files.
 8. Nothing changed outside `app/` and `sw.js`. A rehearsal ends here.
 9. The changelog line and the commit "Rebuild the site for <id>". The line is printed.
-10. A trial push (`--dry-run`) to every remote, then `main` to `origin`, then all branches to `backup` and `disk`.
+10. The sizes of new files and the trial pushes once more, then `main` to `origin`, then the branches to `backup` and `disk`. The number of tests is noted in `.git/ktdash-tests` for the next rehearsal.
 11. The GitHub runs `check` and `pages build and deployment` of that commit: up to four minutes for both to start, up to twenty for each to end. A lost connection is tried again; a run counts as failed only when GitHub says so.
-12. The live `sw.js` shows the new cache name, within five minutes. A release that changes no published file keeps its cache name, and then only step 11 says that it is out.
+12. The live `sw.js` shows the new cache name, within five minutes. A release that changes no published file keeps its cache name, and then only step 11 says that it is out. Then `live.mjs` opens the live site in a fresh Edge without a window: the offline worker starts, and six addresses open with no network. It takes up to three minutes and asks nobody anything. The release is out by then, so a fault there is said with `ATTENTION` and stops nothing. By hand: `node kt-app/tools/release/live.mjs <address of the site>/`; 0 all opened, 1 something did not, 2 not looked.
 13. The tag, the worktree and the branch (here, on `backup` and on `disk`) are removed.
-14. One line of JSON: `id`, `mode`, `mergeCommit`, `releaseCommit`, `tests`, `cache`, `files`, `links`, `runs`, `left` (what the tidying left behind, normally nothing). After a rehearsal `releaseCommit` and `runs` are null, and `mergeCommit` names a commit that is gone again.
+14. One line of JSON: `id`, `mode`, `mergeCommit`, `releaseCommit`, `tests`, `cache`, `files`, `links`, `runs`, `left` (what the tidying left behind, normally nothing), `leftOut` (branches a backup refused). After a rehearsal `releaseCommit` and `runs` are null, and `mergeCommit` names a commit that is gone again.
 
 ## What it never does
 
@@ -74,6 +81,24 @@ It ends with `Rehearsal passed.` and one line of JSON. Then the same command wit
 - It never takes a release back.
 - It never installs packages: a branch that changes `package-lock.json` is published by hand.
 - It never decides that a package is good enough: that is the reviews, and for a page turned on for everyone the owner's word.
+
+## The verdicts
+
+One verdict is a `### ` heading under `## Review` that holds `publish`, `fix first` or `ask Lawrence` in backticks. It counts for the commit its heading names, or, when that names none, for those named in the first 900 characters under it. `--publish` needs two `publish` at the commit that goes out and none against it. **Write the commit into the heading:** of the last 30 releases before this check the script could count two for 24. Of the other six, three did not have two `publish` at that commit, and in three one of the two sections does not name it near its top.
+
+It can be deceived: a section whose heading names no commit counts for every commit near its top, also one it names only as not read. It cannot read a verdict that only the running text gives, a condition ("publish, once he has said yes"), who wrote it, or whether the reader was another than the builder. It counts; it never replaces reading.
+
+## A large file
+
+A new file over 300,000 bytes on any branch of this clone stops a release, because the last step copies every branch to both backups. Not counted: `app/`, `data/`, `img/`, `maps/`, and a file that `main` has already at two thirds of that size or more. A file named as the book tools name their stores (`p0001.txt`, `pages*.json`, `_words/`, `books-text/`, `books-check/`) stops it at any size. **Many small files under names of their own are stopped by nothing:** against that stands only the rule to add files to a commit by name. The line names branch, commit and file. If it is the text of a book, a store or a picture, take it out of the branch's history, not only out of its last commit, with the branch's owner asked first:
+
+```
+git log --oneline main..<branch>                                       # the commit before the one that brought it
+KTDASH_REWRITE='<why>' git rebase --rebase-merges --onto <commit before> <bad commit>  # in the branch's worktree: the whole bad commit goes
+git restore --source=<bad commit> -- <its other files, by name>  # and add and commit these; never the file itself
+```
+
+If it may stay: `--judged-large '<path>: <who and why>'`, one for every such file with a semicolon between; a file it does not name stops the run all the same. A commit that a backup has already is not looked at again.
 
 ## When it stops
 
@@ -152,6 +177,12 @@ Switched off: `git -C "G:/Claude Code Environment/ktdash-kt21" config --unset co
 **What it does not see:** a merge without a conflict, a cherry-pick, a rebase, a commit on no branch and one with `--no-verify` pass at that moment. If a build came into a work branch that way, the next ordinary commit there is refused. (`git merge --squash main` on a work branch is refused: merge without `--squash`.) `/release-check` stays the guard for the branch as a whole.
 
 The setting points at the file in the main checkout: should the release that brought the check ever be taken back there, the check is off without a word.
+
+## A work branch only grows
+
+Two more hooks in `.githooks`, on as soon as the check above is on: `reference-transaction` refuses whatever would take a commit out of a branch `wp/...` (amend, a rebase, a reset to an older commit, `branch -f`), and `pre-rebase` stops a rebase of one before it begins. The backups may hold the commit already, and would refuse the branch. Both refuse also when nobody reads git's answer (`git ... | head`). Committing, merging `main` in, deleting a branch and `git reset --hard HEAD` go through, and `main` and every other branch are left alone.
+
+**What it does not save:** a refused `git reset --hard <older commit>` has put the files of the worktree back before git asks the hook, so open work is gone; `git reset --hard HEAD` brings the commit's files back. Whoever has to rewrite a branch says why: `KTDASH_REWRITE='<why>' git commit --amend`. Each commit takes up to half a second longer on this PC.
 
 ## The script's own test
 
