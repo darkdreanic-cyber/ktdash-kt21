@@ -12,7 +12,7 @@ export default defineConfig({
     'typescript/no-misused-promises': ['error', { checksVoidReturn: { attributes: false, properties: false } }],
     // It also reports assertions the types need, as in core/migrations.ts: its own fix does not compile
     'typescript/no-unnecessary-type-assertion': 'off',
-    // For the React Compiler, which this app does not use; the five places are meant
+    // For the React Compiler, which this app does not use; the places it names are meant
     'react/set-state-in-effect': 'off',
     // For the React Compiler, which this app does not use
     'react/immutability': 'off',
@@ -24,7 +24,7 @@ export default defineConfig({
     'react/no-unescaped-entities': 'off',
     // Its remedy, iterator helpers, is missing in the oldest Safari the app has to run in
     'quality/no-array-filter-map': 'off',
-    // Edition types meet in shared code, and tests build damaged records: 96 places
+    // Edition types meet in shared code, and tests build damaged records
     'quality/no-chained-type-assertions': 'off',
     // A matter of taste: spreading {} and null give the same
     'quality/no-conditional-empty-object-spread': 'off',
@@ -36,17 +36,17 @@ export default defineConfig({
     'quality/no-unknown-type-aliases': 'off',
     // Records from storage and files are Record<string, unknown> until they are checked
     'quality/no-unsafe-dictionary-type': 'off',
-    // 593 places, most of them where the types of the three editions meet or a test builds a record
+    // Most of its places are where the types of the three editions meet or a test builds a record
     'typescript/no-unsafe-type-assertion': 'off',
-    // 58 places that know more than the type says; each would need a branch that never runs
+    // Its places know more than the type says; each would need a branch that never runs
     'typescript/no-non-null-assertion': 'off',
     // It only moves the Error type from the parameter to a cast
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     // instanceof is how our own error classes and page elements are told apart
     '@nkzw/no-instanceof': 'off',
-    // The code writes short bodies on one line: 2080 places
+    // The code writes short bodies on one line
     curly: 'off',
-    // The code writes T[]: 1446 places
+    // The code writes T[]
     'typescript/array-type': 'off',
     // verbatimModuleSyntax already sees to types, and the code writes them inline
     'import/consistent-type-specifier-style': 'off',
@@ -132,8 +132,8 @@ export default defineConfig({
       },
     },
     {
-      // Names and ids of saved records, or rows that begin with one, whose type is not known there
-      files: ['src/data/oldRosters.ts', 'tests/kt21-old-rosters.test.ts', 'tests/painting-words.test.ts'],
+      // Names and ids of saved records, or rows that begin with one, whose type is not known there; and the app's messages, which are texts
+      files: ['src/data/oldRosters.ts', 'tests/kt21-old-rosters.test.ts', 'tests/painting-words.test.ts', 'tests/unsaved-game.test.ts'],
       rules: {
         'typescript/require-array-sort-compare': 'off',
       },

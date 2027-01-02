@@ -144,7 +144,7 @@ const KEYS = { ' ': 'Space' };
 export class Page {
   errors = []; requests = new Map(); outside = []; workerErrors = []; dialogs = [];
   answer = true;
-  #first = []; #busy = new Set(); #bypass = false; #n = 0;
+  #first = []; #busy = new Set(); #bypass = false;
   constructor(browser, context) { Object.assign(this, { browser, context }); }
 
   /** Finger or mouse, and past the offline worker or not, belong to a context from its first page on: here they cannot change later. */
@@ -196,7 +196,7 @@ export class Page {
   /** As in edge.mjs: complete, fonts there, no request under way, nothing changing for `ms`, no line "Loading ...". */
   async quiet({ ms = 400, timeout = 20_000, status = true } = {}) {
     const start = performance.now();
-    for (let why = ''; ;) {
+    for (let why; ;) {
       const asked = performance.now();
       const now = await this.evaluate(`(() => { const k = Symbol.for('ktdash-quiet'); if (!globalThis[k]) { const m = globalThis[k] = { at: performance.now() }; new MutationObserver(() => { m.at = performance.now(); }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); }
         return { ready: document.readyState === 'complete' && document.fonts.status === 'loaded', still: performance.now() - globalThis[k].at, at: location.href, loading: (document.body?.innerText.match(/^\\s*Loading( [\\w ]+)?(\\.\\.\\.|…)\\s*$/m) ?? [''])[0].trim() }; })()`).catch((e) => { if (/crashed|WebKit did not/.test(e.message)) throw e; return { why: 'its document is being replaced' }; });
@@ -243,7 +243,7 @@ export class Page {
   async clickAt(x, y) { await this.front(); if (this.touch) await this.tab.touchscreen.tap(x, y); else await this.tab.mouse.click(x, y); }
   /** Scrolls the target to the middle, waits until it stands still, refuses a covered one, and taps its middle. Unlike edge.mjs it does not say what was hit. */
   async click(what) {
-    const element = typeof what === 'function' ? `(${what})()` : /^[(\[]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
+    const element = typeof what === 'function' ? `(${what})()` : /^[([]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
     const at = await this.evaluate(`(async () => { const frame = () => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
       let e, r, last = '', calm = 0;
       for (let i = 0; calm < 3; i++) { if (i > 100) return { no: 'it keeps moving' }; e = ${element}; if (!e) return { no: 'it is not there' }; e.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame();

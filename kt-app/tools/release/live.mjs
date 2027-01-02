@@ -26,7 +26,7 @@ export function verdict(seen) {
   return { code: 0, line: `live look: worker active, ${PAGES.length} addresses opened with no network (Edge, not an iPhone)` };
 }
 
-const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+const wait = (ms) => new Promise((go) => { setTimeout(go, ms); });
 const findEdge = () => [process.env['ProgramFiles(x86)'], process.env.ProgramFiles].filter(Boolean).map((p) => join(p, 'Microsoft/Edge/Application/msedge.exe')).find((p) => existsSync(p));
 
 /** The Edge that runs now: at the time limit it has to go too */
@@ -37,7 +37,7 @@ async function withEdge(edge, profile, extra, work) {
   rmSync(port, { force: true });
   const child = spawn(edge, [...FLAGS, `--user-data-dir=${profile}`, ...extra, 'about:blank'], { stdio: 'ignore', windowsHide: true });
   running = child;
-  const ended = new Promise((go) => child.on('exit', go));
+  const ended = new Promise((go) => { child.on('exit', go); });
   try {
     for (let i = 0; i < 80 && !existsSync(port); i++) await wait(250);
     const at = `http://127.0.0.1:${readFileSync(port, 'utf8').split('\n')[0]}`;
