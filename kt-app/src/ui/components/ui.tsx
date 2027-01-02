@@ -82,8 +82,8 @@ export interface MenuItem {
 /** Room between a menu or list and the edge of the window, in px. */
 const EDGE = 8;
 
-/** A button and the menu it opens over the page. The page neither moves nor takes a tap while it is open. */
-export function MenuButton(props: { items: MenuItem[]; label: string; icon: string; className: string; accent?: Accent }) {
+/** A button and the menu it opens over the page. The page neither moves nor takes a tap while it is open. `align`: a button at the left opens it to the right. */
+export function MenuButton(props: { items: MenuItem[]; label: string; icon: string; className: string; accent?: Accent; align?: 'start' }) {
   const button = useRef<HTMLButtonElement>(null);
   const [{ onOpenChange, entries }] = useState(() => steady());
   const outer = accentProps(props.accent);
@@ -91,7 +91,7 @@ export function MenuButton(props: { items: MenuItem[]; label: string; icon: stri
     <BaseMenu.Root onOpenChange={onOpenChange}>
       <BaseMenu.Trigger ref={button} className={props.className} aria-label={props.label} title={props.label}><Icon name={props.icon} /></BaseMenu.Trigger>
       <BaseMenu.Portal>
-        <BaseMenu.Positioner {...outer} className={cx('kt-layer noprint', outer.className)} align="end" sideOffset={4} collisionPadding={EDGE}>
+        <BaseMenu.Positioner {...outer} className={cx('kt-layer noprint', outer.className)} align={props.align ?? 'end'} sideOffset={4} collisionPadding={EDGE}>
           <BaseMenu.Popup className="kt-list" {...entries}>
             {props.items.map((i) => {
               // `label`: what a typed letter is looked for in. The words themselves begin with a space

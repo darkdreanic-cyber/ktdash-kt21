@@ -189,7 +189,8 @@ export function isSamplePack(packId: string): boolean {
 export function reasonOf(e: unknown): string {
   const { name, message, inner } = (e ?? {}) as Partial<Error> & { inner?: Error };
   if ([name, inner?.name].includes('QuotaExceededError')) return 'this browser has no room left for this site.';
-  return (message ?? String(e)).split('\n')[0]; // Dexie adds the same again on a second line
+  // Dexie adds the same again on a second line. Safari ends one of its own with an advice that would throw an unsaved game away
+  return (message ?? String(e)).split('\n')[0].replace(/\.? *Refresh the page to try again\.?$/i, '.');
 }
 
 /** Tell the person that something is not stored, and why. */

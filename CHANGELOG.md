@@ -2,6 +2,11 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-sixty-fifth release:** When a running game is not saved and a page cannot be shown, that page now warns you and has a button to go back to the game or to try saving again. Reload tries to save first and asks you if that fails. If a save fails after you have closed the game, a message names the game and stays until you close it.
+- **1 January 2027, hundred-and-sixty-fourth release:** On Kill Team 2018 and 2024 cards with a picture, the edit button now stands at the top left, and in your rosters the three dots stand beside it, so they no longer cover the miniature. Tap where they were, at the top right, and the large picture opens. The dice calculator shows a wider picture, also during a game, so less of a long weapon is cut off at the sides. With larger letters, long weapon names on Kill Team 2018 cards have more room.
+- **1 January 2027, hundred-and-sixty-third release:** Nothing changes for visitors: three checks of the tools that publish the site now run on GitHub too.
+- **1 January 2027, hundred-and-sixty-second release:** Nothing changes for visitors: the tools that publish the site now check more before a release goes out.
+- **1 January 2027, hundred-and-sixty-first release:** Nothing changes for visitors. The helpers have a second test browser, built on the engine under Safari. It is no iPhone.
 - **1 January 2027, hundred-and-sixtieth release:** Nothing changes for visitors. Groundwork for bringing saved Kill Team 2021 rosters into the new app.
 - **1 January 2027, hundred-and-fifty-ninth release:** The site has a new name: KT Primer. The web address, your rosters and your old backup files stay as they are; new backup files begin with "kt-primer" and name their editions. The icon on a Home Screen may keep its old name; before you remove it, open it and save your backup files there, not in Safari.
 - **1 January 2027, hundred-and-fifty-eighth release:** Kill Team 2018: 22 datacards now show 30 values as the book prints them, such as AP -D3 for the liquifier gun, D3 Attacks for the Eyestinger Swarm, and a star or a dash where the book has one. A card you edited earlier keeps your number until you press Revert.

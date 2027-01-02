@@ -152,7 +152,7 @@ test('a game the browser does not give out: the page says so and nothing is lost
   await assert.rejects(store().load(m.id), { message: 'The storage was closed.' });
   assert.equal(store().match, shown);
   useMatch.setState({ unsaved: true });
-  await assert.rejects(store().load('match_other'), { message: 'The storage was closed.' });
+  await store().load('match_other'); // no message: its page says it (WP-156, unsaved-game.test.ts)
   assert.deepEqual([store().match === shown, store().unsaved], [true, true]);
   db.matches.get = gives;
   useMatch.setState({ unsaved: false });

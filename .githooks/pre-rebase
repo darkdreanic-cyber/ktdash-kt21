@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stops a rebase of a work branch before it begins; reference-transaction would only refuse its last step
+trap '' PIPE  # a closed pipe (git ... | head) must not end this before it has refused
+[ -z "$KTDASH_REWRITE" ] || exit 0
+branch=${2:-$(git symbolic-ref --quiet --short HEAD)}
+case "${branch#refs/heads/}" in wp/*) ;; *) exit 0 ;; esac
+echo "Refused: ${branch#refs/heads/} is a work branch: merge main into it instead (git merge main)." >&2
+exit 1

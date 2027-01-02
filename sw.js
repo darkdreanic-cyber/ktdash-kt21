@@ -2,12 +2,12 @@
  * KTDash Offline service worker. Keeps the app working without a connection when it
  * is served from a web server. Not used when the files are opened straight from disk.
  */
-var CACHE = 'ktdash21-ee0a0f172694';
+var CACHE = 'ktdash21-b88f8c6edea8';
 var CORE = [
- "app/assets/Painting-Cfw44DGc.js",
- "app/assets/Scheme-Canqz1I3.js",
- "app/assets/index-BEkBljqk.css",
- "app/assets/index-D8XvnYJw.js",
+ "app/assets/Painting-CmI-a8Hh.js",
+ "app/assets/Scheme-jqQ2qZ2O.js",
+ "app/assets/index-2LA-9eHZ.js",
+ "app/assets/index-Yu_-PXOe.css",
  "app/assets/photos-BZlR6Unc.js",
  "app/index.html",
  "data/index.json",
