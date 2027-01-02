@@ -220,7 +220,7 @@ test('the small line never advises a reload, nor names a full device by its erro
   assert.equal(small(Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' })), 'this browser has no room left for this site.');
 });
 
-test('a change still being written when another game is opened: it counts as not stored, and the write may yet fail', async () => {
+test('a change still being written when another game is opened, and refused only then: the open game stays if the other cannot be read, else the change is told as lost', async () => {
   for (const readable of [false, true]) {
     reads = true;
     const other = newMatch('kt24', 'Other', ['Strategy', 'Firefight']);
@@ -233,9 +233,10 @@ test('a change still being written when another game is opened: it counts as not
     reads = readable;
     await store().load(other.id);
     waiting = null;
-    answers.forEach((answer, i) => answer(i > 0)); // the first write fails
+    answers[0](false);
     await settle();
-    if (readable) assert.deepEqual([store().match?.id, cp(stored.get(open.id)), messages()], [other.id, 1, []], 'it got a last try, which worked: nothing is lost');
+    // No second try before the first has failed: it would meet the same storage, and could go over what another tab or a backup has stored
+    if (readable) assert.deepEqual([store().match?.id, answers.length, cp(stored.get(open.id)), messages()], [other.id, 1, 0, [lost('Open', CLOSED)]]);
     else assert.deepEqual([store().match === open, store().unsaved, store().failed?.id], [true, true, other.id]);
   }
 });

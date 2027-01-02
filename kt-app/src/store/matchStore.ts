@@ -141,10 +141,12 @@ async function write(m: MatchState, asked?: 'again' | 'reload'): Promise<boolean
   return true;
 }
 
-/** Before another game takes its place: a last try to store what isn't. */
+/**
+ * Before another game takes its place, and back from another app: a last try to store what the browser refused. Not what it has not
+ * answered for: as a rule that is stored, and another tab or a restored backup may have stored the game anew since.
+ */
 function lastTry(): void {
-  const { match, unsaved } = useMatch.getState();
-  if (match && unsaved) void persist(match);
+  if (refused && onlyHere()) void persist(useMatch.getState().match!);
 }
 
 /** Stores the open game if the browser may not have it as it is. True once that game is stored and nothing else is only here. */
@@ -202,8 +204,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
       return set({ match: cannotBeShown(id, why), missing: null, past: [], future: [] });
     }
     if (get().match !== before) return; // changed by a tap in the meantime
-    // Its last try. Not when this same game is only read anew, because another tab has stored it: that one is newer
-    if (before && (refused || before.id !== id) && onlyHere()) void persist(before);
+    lastTry();
     let match: MatchState | null = null;
     try {
       match = m ? migrateMatch(m) : null;
@@ -224,6 +225,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
   },
   close() {
     lastTry();
+    refused = false;
     set({ match: null, unsaved: false, past: [], future: [] });
   },
   apply(fn) {
@@ -261,9 +263,8 @@ useApp.subscribe((now, before) => {
   if (failed) useMatch.setState({ failed: null });
 });
 
-// Back from another app: Safari may have closed the storage in the meantime, and opens it again now. Not for a save without an answer:
-// another tab may have stored the game since, and its message may not be here yet
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && refused) lastTry(); });
+// Back from another app: Safari may have closed the storage in the meantime, and opens it again now
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) lastTry(); });
 
 // The same game in two tabs: show what the other one stored, else the next tap here would undo it
 tabs?.addEventListener('message', (e: MessageEvent<string>) => {

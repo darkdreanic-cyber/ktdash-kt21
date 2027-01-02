@@ -70,6 +70,10 @@ const OTHER_TAB: Record<string, (id: string) => void> = {
   'played on': (id) => stored.set(id, updateSide(stored.get(id)!, 1, (s) => ({ ...s, cp: 7 }))),
   deleted: (id) => stored.delete(id),
 };
+/** The ways in which the open game gives way. */
+const WAYS: Record<string, (edition: Edition, other: string) => unknown> = {
+  'Close Game': () => store().close(), 'a new game': (edition) => store().start(game(edition, 'New')), 'another saved game': (_, other) => store().load(other),
+};
 const CASES = (['kt24', 'kt18'] as const).flatMap((edition) => Object.entries(OTHER_TAB).map(([what, act]) => ({ edition, what, act })));
 
 for (const { edition, what, act } of CASES) {
@@ -98,6 +102,18 @@ for (const { edition, what, act } of CASES) {
     assert.equal(cps(store().match), was);
   });
 
+  for (const [how, leave] of Object.entries(WAYS)) test(`${name}: ${how} before this tab has heard of it stores nothing`, async () => {
+    const { id, other } = await noAnswer(edition);
+    act(id);
+    const was = cps(stored.get(id));
+    await leave(edition, other);
+    await settle();
+    stays(id, was, how);
+    await hear(id); // it comes after all
+    await comeBack();
+    stays(id, was, 'the late message');
+  });
+
   test(`${name}: a restored backup reads the open game anew, and does not store it`, async () => {
     const { id } = await noAnswer(edition);
     act(id);
@@ -108,7 +124,7 @@ for (const { edition, what, act } of CASES) {
   });
 
   test(`${name}: also when it cannot be read anew, this tab never stores its older copy by itself`, async () => {
-    for (const leave of ['close', 'start', 'load'] as const) {
+    for (const [how, leave] of Object.entries(WAYS)) {
       const { id, other } = await noAnswer(edition);
       act(id);
       const was = cps(stored.get(id));
@@ -118,11 +134,9 @@ for (const { edition, what, act } of CASES) {
       await comeBack();
       stays(id, was, 'coming back');
       reads = true;
-      if (leave === 'close') store().close();
-      else if (leave === 'start') await store().start(game(edition, 'New'));
-      else await store().load(other);
+      await leave(edition, other);
       await settle();
-      stays(id, was, leave);
+      stays(id, was, how);
     }
   });
 
@@ -182,6 +196,53 @@ test('a change that the browser refused is only here: another tab does not take 
     answers = true;
   }
 });
+
+for (const edition of ['kt24', 'kt18'] as const) {
+  test(`a save without an answer, and a backup with that game restored in this tab (${edition}): the restored game stays`, async () => {
+    for (const before of [async () => {}, comeBack]) {
+      const { id } = await noAnswer(edition);
+      await before();
+      stored.set(id, updateSide(stored.get(id)!, 0, (s) => ({ ...s, cp: 5 })));
+      store().close(); // as Settings does once the backup is stored
+      await settle();
+      assert.equal(cps(stored.get(id)), '5 - 0');
+    }
+  });
+
+  for (const [what, next] of Object.entries({ 'a further change': async () => cpUp(), 'the try on coming back': comeBack })) {
+    test(`a change that the browser refused, and ${what} without an answer (${edition}): another tab does not take the copy or the warning away`, async () => {
+      await store().start(game(edition, 'Open'));
+      const { id } = store().match!;
+      room = false;
+      cpUp();
+      await settle();
+      room = true;
+      answers = false;
+      await next();
+      const mine = store().match;
+      OTHER_TAB['played on'](id);
+      await hear(id);
+      assert.deepEqual([store().match === mine, store().unsaved], [true, true]);
+    });
+  }
+
+  test(`a refused game is closed, and the next one cannot be read (${edition}): that one is shown once another tab has stored it`, async () => {
+    const next = game(edition, 'Next');
+    stored.set(next.id, next);
+    await store().start(game(edition, 'Open'));
+    room = false;
+    cpUp();
+    await settle();
+    store().close();
+    await settle();
+    reads = false;
+    await store().load(next.id);
+    reads = true;
+    OTHER_TAB['played on'](next.id);
+    await hear(next.id);
+    assert.equal(cps(store().match), '0 - 7');
+  });
+}
 
 test('a backup restored in another tab, and the open game cannot be read anew: nobody knows whether that game was in it, so the warning stays', async () => {
   const { id } = await noAnswer('kt24');
