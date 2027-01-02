@@ -62,16 +62,17 @@ export interface CardHeadProps {
   orders?: ReactNode;
 }
 
-function HeadMenu({ label, items }: { label: string; items: MenuItem[] }) {
+function HeadMenu({ label, items, align }: { label: string; items: MenuItem[]; align?: 'start' }) {
   const accent = useApp((s) => s.accent);
-  return <div className="btn-group kt-ch-menu"><MenuButton items={items} label={label} icon="ellipsis-h" className="kt-plain kt-tap kt-icon" accent={accent} /></div>;
+  return <div className="btn-group kt-ch-menu"><MenuButton items={items} label={label} icon="ellipsis-h" className="kt-plain kt-tap kt-icon" accent={accent} align={align} /></div>;
 }
 
 /**
  * The head of an operative's card. Each part has a class of its own, `kt-ch-...`, which the style sheet goes by; `kt-ch-row` is the first row,
  * whatever it is drawn as, and `kt-ch-with-...` on the head says that a part is there which moves another one.
+ * `pictured`: the dots stand at the left of the card then, so their menu opens to the right, over this card and not over the one beside it.
  */
-export function CardHead({ name, tone, fold, edit, menu, mark, note, orders }: CardHeadProps) {
+export function CardHead({ name, tone, fold, edit, menu, mark, note, orders, pictured }: CardHeadProps & { pictured?: boolean }) {
   // Beside a menu or a mark the name stands in a row with them
   const inRow = !!menu || !!fold;
   const title = (
@@ -88,7 +89,7 @@ export function CardHead({ name, tone, fold, edit, menu, mark, note, orders }: C
         <div className={cx('d-flex kt-ch-row', fold && 'align-items-start gap-2')}>
           {title}
           {mark && <span className={cx('kt-ch-mark', tone === 'down' && 'greytext')} title={mark.title}><Icon name={mark.icon} /></span>}
-          {menu && <HeadMenu {...menu} />}
+          {menu && <HeadMenu {...menu} align={pictured ? 'start' : undefined} />}
         </div>
       ) : title}
       {note && <div className="kt-ch-note">{note}</div>}
@@ -340,7 +341,7 @@ export function OpCard(props: OpCardProps) {
       <div className="card-body">
         {props.head === 'none'
           ? <div className="card-title m-0 kt-ch kt-ch-none"><span className="kt-ch-row" /></div> // Beside a picture it keeps the picture's room
-          : <CardHead {...(props.head ?? { name: op.name })} />}
+          : <CardHead {...(props.head ?? { name: op.name })} pictured={pictured} />}
         {!props.collapsed && (
           <>
             {props.sub && <div className="kt-below">{props.sub}</div>}

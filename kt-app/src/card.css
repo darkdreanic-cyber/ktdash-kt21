@@ -163,6 +163,18 @@
 	.kt-ch-with-menu .kt-ch-edit {
 		right: 52px;
 	}
+	/* Beside a picture the pencil and the dots stand at the top left, or they would lie on the miniature (M395). The name, which is no button there,
+	   begins under the 44px of a finger's button. Where name and note then need more than the picture's height, the head grows */
+	.kt-pictured :is(.kt-ch-edit, .kt-ch-menu) {
+		right: auto;
+		left: 12px;
+	}
+	.kt-pictured .kt-ch-with-edit .kt-ch-menu {
+		left: 52px;
+	}
+	.kt-pictured .kt-ch-with-edit .kt-ch-row {
+		padding-top: 44px;
+	}
 	.opcard:not(.kt-pictured) .kt-ch-with-edit .kt-ch-name {
 		min-height: 44px;
 		padding-right: 52px;
@@ -338,6 +350,13 @@
 	.kt-weapons .kt-arm-figure {
 		font-size: var(--type-figure);
 	}
+	/* Kill Team 2018 has four figures: with larger letters they stand closer, or a long weapon name breaks inside a word */
+	html[style*="--text-scale"] .kt-weapons:has(th:nth-child(5)) :is(th.text-center, td.kt-arm-figure) {
+		padding-left: 3px;
+	}
+	html[style*="--text-scale"] .kt-weapons:has(th:nth-child(5)) :is(th.text-center, td.kt-arm-figure):not(:last-child) {
+		padding-right: 3px;
+	}
 	.kt-weapons td.kt-arm-name {
 		padding-left: calc(12px + var(--tick) + var(--lead));
 		text-indent: calc(0px - var(--tick) - var(--lead));
@@ -476,6 +495,9 @@
 	.kt-ch-edit, .kt-ch-menu {
 		top: 0;
 		right: 0;
+	}
+	.kt-pictured .kt-ch-edit {
+		left: 0;
 	}
 	.opcard:not(.kt-pictured) .kt-ch-with-menu .kt-ch-name {
 		padding-right: 104px;
