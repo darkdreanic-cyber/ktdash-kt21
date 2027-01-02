@@ -114,7 +114,7 @@ const MEANWHILE = String.raw`
 import cp from 'node:child_process';
 import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-const { events = [], gone, online, npm, clock = {} } = JSON.parse(process.env.MEANWHILE);
+const { events = [], gone, online, npm, clock = {} } = JSON.parse(readFileSync(process.env.MEANWHILE, 'utf8'));
 // npm takes most of a case's time to start, and only says which line of package.json to run
 const scripts = { 'npm run check': 'check', 'npm test': 'test', 'npm run build:site': 'build', 'npm run check:sw': 'sw' };
 const real = cp.spawnSync;
@@ -198,14 +198,15 @@ const template = join(base, 'template');
   for (const remote of ['backup', 'disk']) git(repo, 'push', '-q', remote, '--all');
 }
 
-interface Place { dir: string; repo: string; log: string; worktree: string }
+interface Place { dir: string; repo: string; log: string; worktree: string; meanwhile: string }
 let made = 0;
 /** A copy of the stand-in, with the branch and another branch each in a worktree, as builders have them */
 async function place(): Promise<Place> {
   const dir = join(base, `case ${++made}`);
   await cp(template, dir, { recursive: true });
-  const p = { dir, repo: join(dir, 'repo'), log: join(dir, 'log.txt'), worktree: join(dir, 'wt-90') };
+  const p = { dir, repo: join(dir, 'repo'), log: join(dir, 'log.txt'), worktree: join(dir, 'wt-90'), meanwhile: join(dir, 'meanwhile.json') };
   writeFileSync(p.log, '');
+  writeFileSync(p.meanwhile, '');
   writeFileSync(join(dir, 'package.md'), '');
   writeFileSync(`${p.log}.hidden`, '');
   await gitAside(p.repo, 'worktree', 'add', '-q', p.worktree, BRANCH);
@@ -242,13 +243,22 @@ async function picture(p: Place) {
   };
 }
 
+/** Linux starts no program with an argument or a variable of 131,072 bytes ("spawn E2BIG"). Windows does, so a case that hands on a long text would be red on GitHub only. */
+function fits(args: string[], vars: NodeJS.ProcessEnv) {
+  const long = [...args.map((a) => ['An argument', a]), ...Object.entries(vars).map(([k, v]) => [`The variable ${k}`, `${k}=${v}`])].find(([, text]) => Buffer.byteLength(text) > 100_000);
+  if (long) throw new Error(`${long[0]} holds ${Buffer.byteLength(long[1])} bytes, and Linux takes no more than about 131,000: put the text into a file and hand on its path.`);
+}
+
 interface Result { code: number | null; out: string; err: string; ran: string[] }
 const ARGS = ['--branch', BRANCH, '--id', ID, '--merge-message', 'The package, "in the user\'s terms" (WP-90)', '--changelog', 'A $new & <better> thing.'];
 function publish(p: Place, args: string[] = [], ask: Record<string, unknown> = {}, meanwhile: Meanwhile = {}, more: Record<string, string> = {}): Promise<Result> {
   return new Promise((done, fail) => {
     const offline = meanwhile.online ? [] : ['--offline'];
-    const child = spawn(process.execPath, ['--import', pathToFileURL(join(base, 'meanwhile.mjs')).href, SCRIPT, '--repo', p.repo, ...ARGS, ...offline, ...args],
-      { cwd: p.dir, env: { ...env, ...more, FAKE: JSON.stringify(ask), FAKE_LOG: p.log, MEANWHILE: JSON.stringify(meanwhile) } });
+    writeFileSync(p.meanwhile, JSON.stringify(meanwhile)); // a file, because it can hold a large one
+    const all = ['--import', pathToFileURL(join(base, 'meanwhile.mjs')).href, SCRIPT, '--repo', p.repo, ...ARGS, ...offline, ...args];
+    const vars = { ...env, ...more, FAKE: JSON.stringify(ask), FAKE_LOG: p.log, MEANWHILE: p.meanwhile };
+    fits(all, vars);
+    const child = spawn(process.execPath, all, { cwd: p.dir, env: vars });
     let out = '', err = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { err += d; });
@@ -295,6 +305,16 @@ describe('the publish script', { concurrency: 10 }, () => {
     assert.match(r.out, /^4\. .*\n {3}ATTENTION: These tests ran on Node [\d.]+, and GitHub's check runs Node 1: /m);
     assert.match(r.out, /^merged as: The package, "in the user's terms" \(WP-90\)\nWith --publish this would be committed as /m);
     assert.match(r.out, /with this line in CHANGELOG\.md:\n {2}- \*\*25 December 2026:\*\* A \$new & <better> thing\.\n/);
+  });
+
+  test('this test starts the script with nothing that is too long for Linux, where GitHub runs it', async () => {
+    const p = await place();
+    const long = 'x'.repeat(100_001);
+    await assert.rejects(publish(p, [long]), /^Error: An argument holds 100001 bytes, and Linux takes no more/);
+    await assert.rejects(publish(p, [], { long }), /^Error: The variable FAKE holds \d+ bytes, and Linux/);
+    await assert.rejects(publish(p, [], {}, {}, { LONG: 'é'.repeat(50_001) }), /^Error: The variable LONG holds 100007 bytes, and Linux/);
+    fits(['x'.repeat(100_000)], {});
+    assert.equal(readFileSync(p.log, 'utf8'), '', 'nothing was started');
   });
 
   test('a dirty checkout stops it, whatever kind of work is open there', async () => {
