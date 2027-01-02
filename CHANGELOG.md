@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-sixty-fifth release:** When a running game is not saved and a page cannot be shown, that page now warns you and has a button to go back to the game or to try saving again. Reload tries to save first and asks you if that fails. If a save fails after you have closed the game, a message names the game and stays until you close it.
 - **1 January 2027, hundred-and-sixty-fourth release:** On Kill Team 2018 and 2024 cards with a picture, the edit button now stands at the top left, and in your rosters the three dots stand beside it, so they no longer cover the miniature. Tap where they were, at the top right, and the large picture opens. The dice calculator shows a wider picture, also during a game, so less of a long weapon is cut off at the sides. With larger letters, long weapon names on Kill Team 2018 cards have more room.
 - **1 January 2027, hundred-and-sixty-third release:** Nothing changes for visitors: three checks of the tools that publish the site now run on GitHub too.
 - **1 January 2027, hundred-and-sixty-second release:** Nothing changes for visitors: the tools that publish the site now check more before a release goes out.
