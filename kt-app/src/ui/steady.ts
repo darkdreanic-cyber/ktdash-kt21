@@ -80,7 +80,7 @@ export function afterChoice(now: Clock = page) {
   let spot = last;
   return {
     /** The tap heard last chose an entry. */
-    chosen(): void {
+    chosen(this: void): void {
       spot = last;
       own.begin();
     },
@@ -91,7 +91,7 @@ export function afterChoice(now: Clock = page) {
     },
     drawn(): void { own.begin(); },
     /** Every tap of the page comes through here. Base UI makes a click of its own when a mouse is let go over an entry: that one has no place. */
-    hear(tap: PageTap): void {
+    hear(this: void, tap: PageTap): void {
       if (!tap.detail || !tap.isTrusted) return;
       const { clientX: x, clientY: y } = tap;
       if (Math.hypot(x - spot.x, y - spot.y) <= NEAR && own.refuses(tap.timeStamp)) refuse(tap);
@@ -112,7 +112,7 @@ export function steady(now: Clock = page, onChoice: () => void = choice.chosen) 
   const own = wait(now);
   return {
     entries: guard(own),
-    onOpenChange(open: boolean, change: Change): void {
+    onOpenChange(this: void, open: boolean, change: Change): void {
       const { reason, event } = change;
       if (open) own.begin();
       else if (reason === 'trigger-press' && own.refuses(event?.timeStamp ?? now())) change.cancel();

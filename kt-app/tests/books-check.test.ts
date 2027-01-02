@@ -111,7 +111,7 @@ describe('the whole-book check, the shared part', () => {
     assert.ok(run('publisher').lines.some((l: Line) => l.list === 'agreed'));
     const r = run('fan');
     assert.deepEqual(r.problems, []);
-    assert.deepEqual(r.lines.map((l: Line & { reason: string }) => [l.list, l.reason]), Array(2).fill(['not compared', 'only a fan-made file']));
+    assert.deepEqual(r.lines.map((l: Line & { reason: string }) => [l.list, l.reason]), Array.from({ length: 2 }, () => ['not compared', 'only a fan-made file']));
   });
 
   test('a file nobody has a mark for ends the run with 2, and is not used; also one that no team needs, and a mark that says something else', () => {

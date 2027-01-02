@@ -398,7 +398,7 @@ async function plainTools(folder, at) {
       const release = async () => { if (gone) return; gone = true; await taken.close(); };
       try {
         const stopped = stopPort(place, taken.port);
-        if (seconds) comes('the process to be gone', () => child.exitCode !== null || child.signalCode !== null).then(() => sleep(seconds * 1000)).then(release);
+        if (seconds) void comes('the process to be gone', () => child.exitCode !== null || child.signalCode !== null).then(() => sleep(seconds * 1000)).then(release);
         const [d] = await stopped;
         assert.deepEqual([d.note, gone], seconds ? [undefined, true] : [`port ${taken.port} is taken by another process by now`, false]);
       } finally { child.kill(); await release(); }
@@ -1403,14 +1403,14 @@ async function pages(folder, at) {
         res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'image/svg+xml' });
         res.end(readFileSync(file));
       });
-      await new Promise((done) => server.listen(0, '127.0.0.1', done));
+      await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
       try {
         const r = await compare({ ...worker, 'extra.js': paint(block(Y)) }, { a: `http://127.0.0.1:${server.address().port}/` });
         assert.deepEqual([kinds(r), r.errors, r.noise.length, exitCode(r)], [[], [], 1, 0]);
         assert.deepEqual([r.noise[0].control, r.compared.controls], [1, 1], JSON.stringify(r.noise));
         assert.deepEqual((await browser.send('Target.getBrowserContexts')).browserContextIds, [], 'a context of the control stayed open');
         return `${r.noise[0].control} control round`;
-      } finally { server.closeAllConnections(); await new Promise((done) => server.close(done)); }
+      } finally { server.closeAllConnections(); await new Promise((done) => { server.close(done); }); }
     });
     await check('pages.mjs: with the same noise on both sides, a real change is still named', async () => {
       const word = await noised(both({ 'index.html': ['Seven', 'Eight'] }));

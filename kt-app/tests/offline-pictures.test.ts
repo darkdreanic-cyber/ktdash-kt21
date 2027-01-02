@@ -125,7 +125,7 @@ function worker({ caches: before = {}, navigator = {}, online = () => new Respon
     ask, get, keep, run, begun, requests, lookups, seen,
     activate: () => Promise.all(run('activate', {})),
     names: () => [...all.keys()].sort(),
-    inCache: (name: string) => [...(all.get(name) ?? new Map()).keys()].map((u) => u.replace(SITE, '')).sort(),
+    inCache: (name: string) => [...(all.get(name)?.keys() ?? [])].map((u) => u.replace(SITE, '')).sort(),
   };
 }
 
@@ -181,7 +181,7 @@ test('other sites and anything but GET are left to the browser', () => {
   const sw = worker();
   assert.equal(sw.ask('http://other.test/ktdash-kt21/img/portraits/a.jpg').answer, undefined);
   let answered = false;
-  sw.run('fetch', { request: new Request(portrait('A'), { method: 'POST' }), respondWith: () => { answered = true; } });
+  void sw.run('fetch', { request: new Request(portrait('A'), { method: 'POST' }), respondWith: () => { answered = true; } });
   assert.equal(answered, false);
 });
 
@@ -592,7 +592,7 @@ async function oldSettings({ onLine = true, estimate = { usage: 0, quota: 1e10 }
       }) },
       navigator: {
         onLine, userAgent: '', storage: { estimate: async () => estimate, persist: async () => true },
-        serviceWorker: { register, ready: ready ? Promise.resolve({ active: { postMessage: (m: { urls: string[] }, ports: Port[]) => jobs.push({ urls: own(m.urls), port: ports[0] }) } }) : new Promise(() => undefined) },
+        serviceWorker: { register, ready: ready ? Promise.resolve({ active: { postMessage: (m: { urls: string[] }, ports: Port[]) => jobs.push({ urls: own(m.urls), port: ports[0] }) } }) : new Promise(() => {}) },
       },
     },
   });
@@ -731,7 +731,7 @@ test('kt21 Settings: "can\'t be saved" only once the worker has failed, not whil
   states.forEach((fn) => fn());
   assert.equal(p.parts.status.textContent, "Pictures can't be saved in this browser.");
   // A browser that never answers at all
-  const silent = await oldSettings({ ready: false, register: () => new Promise(() => undefined) });
+  const silent = await oldSettings({ ready: false, register: () => new Promise(() => {}) });
   await silent.pass(50000);
   assert.equal(silent.parts.status.textContent, 'Getting ready...');
   await silent.pass(15000);

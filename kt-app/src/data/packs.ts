@@ -59,7 +59,7 @@ async function savePack(json: DataPack | MapsPack): Promise<string> {
 }
 
 export async function importPackFile(file: File): Promise<string> {
-  return `Imported ${await savePack(JSON.parse(await file.text()))}`;
+  return `Imported ${await savePack(JSON.parse(await file.text()) as DataPack | MapsPack)}`;
 }
 
 export function overrideId(packId: string, teamId: string, opId: string): string {
@@ -250,7 +250,7 @@ const LEFT_OUT_NAMED = 3;
 export async function restoreBackup(file: File): Promise<string> {
   let b: Partial<Record<keyof Backup | 'app', unknown>> | null;
   try {
-    b = JSON.parse(await file.text());
+    b = JSON.parse(await file.text()) as typeof b;
   } catch {
     throw new Error('This file cannot be read: it is cut off, or it is not a backup file.');
   }

@@ -30,7 +30,7 @@ Read the repository's `../CLAUDE.md` first: which page is whose, how Kill Team 2
 ## Commands
 
 - `npm run dev` (http://localhost:5173), `npm run build` (standalone, in `dist/`), `npm run preview`
-- `npm run check`: type check and tests (`npm run typecheck`, `npm test`). The type check covers `tests/` and `scripts/` too, the build does not
+- `npm run check`: type check, linter and tests (`npm run typecheck`, `npm run lint`, `npm test`). Which lint rules are off, and why: `oxlint.config.ts`. The type check covers `tests/` and `scripts/` too, the build does not
 - `npm run build:site`: writes `../app/` and `../sw.js`. On a branch only to look at your work: before you commit, `git checkout -- ../app ../sw.js` and `git clean -fd ../app`
 - `npm run check:sw`: does `../sw.js` fit the files beside it? On a branch that changed a root page or its files it says no, on purpose. It does not see that `../app/` is older than the source. `node scripts/check-links.ts`: does any page or the offline list point at a missing file?
 - `npm run import -- --kt18 <dir> --ktdash <dir> --ktdash24 <dir> --kt24-ocr <dir> [--out ../data] [--portraits <dir>] [--no-images]`: any of them; see `README.md`

@@ -26,7 +26,7 @@ db.matches.put = async (m) => {
 
 const toasts: string[] = [];
 useApp.subscribe((s, before) => { if (s.toast && s.toast !== before.toast) toasts.push(s.toast); });
-const settle = () => new Promise((r) => setTimeout(r));
+const settle = () => new Promise((r) => { setTimeout(r); });
 const cpUp = () => useMatch.getState().apply((m) => updateSide(m, 0, (s) => ({ ...s, cp: s.cp + 1 })));
 const cp = (m: MatchState | null | undefined) => m?.sides[0].cp;
 

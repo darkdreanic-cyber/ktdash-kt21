@@ -205,7 +205,7 @@ export const useMatch = create<MatchStore>((set, get) => ({
     }
     if (get().match !== before) return; // changed by a tap in the meantime
     lastTry();
-    let match: MatchState | null = null;
+    let match: MatchState | null;
     try {
       match = m ? migrateMatch(m) : null;
     } catch (e) {

@@ -12,7 +12,7 @@ Stack: Vite · React 19 · TypeScript · Dexie (IndexedDB) · Zustand.
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run check        # type check, and tests of rules engines, dice maths, importers and the old pages' scripts (node:test, no extra deps)
+npm run check        # type check, linter, and tests of rules engines, dice maths, importers and the site's scripts (node:test, no extra deps)
 npm run build        # static build in dist/ (works offline, any browser)
 npm run build:site   # the KT18 & KT24 section of the site, in ../app (see below)
 ```

@@ -91,7 +91,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
       setAddOns(was.addOns);
     } else if (id && !returning) reveal(id);
     // only when an address is gone to
-  }, [route]);
+  }, [route]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { left.set(entry(), { q, closed, folded, addOns }); }, [route, q, closed, folded, addOns]);
   useEffect(() => {
     const el = spot && document.getElementById(spotId(spot.key));
@@ -109,7 +109,7 @@ export function RulesScreen({ edition, id }: { edition: Edition; id?: string }) 
     if (document.fonts.status === 'loading') void document.fonts.ready.then(() => here && show('instant')); // the text above changes height
     const t = setTimeout(() => setSpot(null), 1800); // as long as .rflash takes
     return () => { here = false; clearTimeout(t); };
-  }, [spot]);
+  }, [spot, opened]);
 
   const search = (text: string) => {
     setQ(text);

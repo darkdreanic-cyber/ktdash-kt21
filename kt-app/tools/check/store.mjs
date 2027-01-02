@@ -68,7 +68,7 @@ async function readStored() {
 /** Everything the open page's address has stored. Gives `{ data, counts }`; an error when any part of it cannot be read. */
 export async function dump(page) {
   let data;
-  try { data = JSON.parse(await page.read(readStored)); } catch (e) { throw new Error(`What ${page.address} stored could not be read: ${e.message}`); }
+  try { data = JSON.parse(await page.read(readStored)); } catch (e) { throw new Error(`What ${page.address} stored could not be read: ${e.message}`, { cause: e }); }
   return { data, counts: count(data) };
 }
 

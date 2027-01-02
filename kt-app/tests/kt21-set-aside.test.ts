@@ -48,7 +48,7 @@ test('set aside: the published data has 9 factions and 52 kill teams, and names 
   assert.deepEqual(NOW.setaside, NAMES);
   const { setaside: _, ...rest } = NOW;
   const text = JSON.stringify(rest);
-  assert.deepEqual(text.match(/"factionid":"HBR"|"HBR[\/-]|homebrew|fan-made|Assassin Execution Force|Space Hulk Veteran|Warpdiver/gi), null);
+  assert.deepEqual(text.match(/"factionid":"HBR"|"HBR[/-]|homebrew|fan-made|Assassin Execution Force|Space Hulk Veteran|Warpdiver/gi), null);
   // Every Tac Op and shared item a kill team names is still there
   for (const k of NOW.killteams as unknown as { killteamname: string; tacopids: string[]; equipments: { u?: string }[] }[]) {
     assert.deepEqual(k.tacopids.filter((id) => !(id in NOW.tacops)), [], k.killteamname);

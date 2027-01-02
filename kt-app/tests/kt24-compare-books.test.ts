@@ -291,7 +291,7 @@ describe('Kill Team 2024 data against the cards', () => {
     const grenadier = (name: string, atk = 4) => changed((o) => { o.weapons.push(weapon('G', name, 'ranged', [{ atk, hit: 4, dmg: 2, crit: 4, wr: ['Range 6"', 'Blast 2"'] }])); });
     const card = { ...KEEPER, text: ['Grenadier: This operative can use frag grenades (see universal equipment).'] };
     const right = one(grenadier('Frag Grenade'), card).filter((l) => l.what.startsWith('Frag'));
-    assert.deepEqual(right.map((l) => [l.list, ...l.marks]), Array(5).fill(['agreed', 'universal']));
+    assert.deepEqual(right.map((l) => [l.list, ...l.marks]), Array.from({ length: 5 }, () => ['agreed', 'universal']));
     assert.deepEqual(brief(one(grenadier('Frag Grenade', 5), card)), [['Frag Grenade: Atk', 'differs', '5', '4', 'universal']]);
     // The site has forgotten one of the two
     const both = { ...KEEPER, text: ['Grenadier: This operative can use frag and krak grenades (see universal equipment).'] };

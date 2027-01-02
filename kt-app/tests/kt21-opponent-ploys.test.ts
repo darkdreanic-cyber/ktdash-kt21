@@ -42,7 +42,7 @@ test('kt21 dashboard: the opponent\'s Strategic Ploys have one tick, and it name
   assert.ok(!part('id="opponentdash"', '</html>').includes('toggleStratPloy(dashboardroster'));
 });
 
-const wait = () => new Promise((done) => setTimeout(done, 20));
+const wait = () => new Promise((done) => { setTimeout(done, 20); });
 
 /** The game screen with your roster and an opponent of the given kill teams, without AngularJS: its controller, its storage. */
 async function game(mine: [string, string], theirs: [string, string], theirPloys = '') {

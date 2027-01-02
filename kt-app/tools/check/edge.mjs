@@ -306,7 +306,7 @@ class Browser {
         // The browser has started this worker again, in the same session, and holds it at its start as it does a new one
         if (m === 'Inspector.targetReloadedAfterCrash') setUp();
         if (m === 'Network.requestWillBeSent') this.leaves(p.request.url, targetInfo.url);
-        if (m === 'Fetch.requestPaused') (near().find((q) => q.rules.some((r) => r.matches(p.request.url))) ?? near()[0])?.paused(p, send) ?? send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
+        if (m === 'Fetch.requestPaused') void ((near().find((q) => q.rules.some((r) => r.matches(p.request.url))) ?? near()[0])?.paused(p, send) ?? send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {}));
         if (m === 'Runtime.exceptionThrown' || (m === 'Runtime.consoleAPICalled' && p.type === 'error')) for (const q of near()) q.workerErrors.push(sentence(m, p));
       });
       this.workers.set(sessionId, { send, context: browserContextId });
@@ -593,7 +593,7 @@ export class Page {
    */
   async quiet({ ms = 400, timeout = 20_000, status = true } = {}) {
     const start = performance.now();
-    for (let why = ''; ;) {
+    for (let why; ;) {
       const asked = performance.now();
       const now = await this.read(`({ ready: document.readyState === 'complete' && document.fonts.status === 'loaded', still: performance.now() - changed, at: location.href,
         loading: (document.body?.innerText.match(/^\\s*Loading( [\\w ]+)?(\\.\\.\\.|…)\\s*$/m) ?? [''])[0].trim() })`).catch((e) => {
@@ -686,7 +686,7 @@ export class Page {
    * keeps moving, something lies over it, or the click landed elsewhere.
    */
   async click(what) {
-    const element = typeof what === 'function' ? `(${what})()` : /^[(\[]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
+    const element = typeof what === 'function' ? `(${what})()` : /^[([]?(document|window|\[\.\.\.)/.test(what) ? what : `document.querySelector(${JSON.stringify(what)})`;
     await this.front();
     // Rows further up may take their real height only once they come near the window, so the place is measured until it is the same four times
     const at = await this.evaluate(`(async () => {

@@ -87,7 +87,7 @@ export function OperativeEditor(props: { edition: Edition; packId: string; teamI
       <h6 className="line-top-light mt-3 pt-1">Stats</h6>
       <div className="d-flex flex-wrap gap-1">
         {props.edition === 'kt21' && <MoveInput stats={op.stats as Kt21Stats} onChange={setStats} />}
-        {statFields.map(([k, v]) => <FieldInput key={k} k={k} v={v} onChange={(nv) => setStats({ [k]: nv })} />)}
+        {statFields.map(([k, v]: [string, unknown]) => <FieldInput key={k} k={k} v={v} onChange={(nv) => setStats({ [k]: nv })} />)}
       </div>
       <h6 className="line-top-light mt-3 pt-1">Weapons</h6>
       {weapons.map((w, wi) => (

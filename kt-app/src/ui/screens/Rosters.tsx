@@ -289,7 +289,7 @@ function RosterView({ roster }: { roster: Roster }) {
     await updateOps((ops) => [...ops, ...(settings.randomNames ? withNames(added(ops), team, ops) : added(ops))]);
   };
   const fill = () => void join((ops) => rs.fillTeam({ ...roster, operatives: ops }, team));
-  const deploy = routeHref({ edition: edition, page: 'dashboard', id: roster.id });
+  const deploy = routeHref({ edition, page: 'dashboard', id: roster.id });
   const issues = rs.validate(roster, team);
   return (
     <TeamPage edition={edition} teamId={roster.teamId}>

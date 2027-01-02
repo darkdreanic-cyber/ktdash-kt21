@@ -710,7 +710,6 @@ test('saved records: a datacard edit has every number and text its card prints, 
   for (const edition of EDITIONS) {
     const own = FULL[edition];
     const stats = own.stats as unknown as Rec;
-    const profile = own.weapons[0].profiles[0] as unknown as Rec;
     // Under a pack whose id says the edition, under one that says nothing (then the card's own stats say it), and as a kill team page asks
     const ways: [string, Edition | undefined][] = [[`${edition}-x`, undefined], ['my-pack', undefined], ['my-pack', edition]];
     const whole = (operative: unknown, packId = `${edition}-x`) => edit({ packId, teamId: SAMPLE[edition].id }, operative);
@@ -1164,7 +1163,7 @@ test('restore: everything goes in one transaction, and the settings only after i
 
 // ---------- what is already stored on the device ----------
 
-const settle = () => new Promise((r) => setTimeout(r));
+const settle = () => new Promise((r) => { setTimeout(r); });
 
 test('a stored game that is damaged is never shown with made-up numbers and never written again', async () => {
   let puts = 0;

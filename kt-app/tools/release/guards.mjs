@@ -40,7 +40,7 @@ export function verdicts(text, commit) {
  */
 export function addedLines(diff) {
   const files = {};
-  let lines = null, at = 0;
+  let lines = null, at;
   for (const l of diff.split('\n')) {
     if (l.startsWith('diff --git ')) lines = null;
     else if (!lines && l.startsWith('+++ b/')) { lines = []; files[l.slice(6).replace(/\t$/, '')] = lines; }

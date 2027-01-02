@@ -142,7 +142,7 @@ async function release(argv) {
   /** Hears a Ctrl+C that came while a command ran, and stops for it as long as nothing was sent. */
   let told = false;
   const look = async () => {
-    await new Promise((go) => setTimeout(go, 50));
+    await new Promise((go) => { setTimeout(go, 50); });
     if (!pressed || told) return;
     if (!state.sent) stop('Ctrl+C was pressed.');
     told = true;
@@ -316,7 +316,8 @@ async function release(argv) {
     }
     say(`13. Removed the tag, the branch ${o.branch}${worktree ? ` and its worktree ${worktree}` : ''}`);
     return done(facts);
-  } catch (e) {
+  } catch (error) {
+    let e = error;
     if (!state.sent) await look().catch((key) => { e = key; }); // the command failed because of the key: say that
     const why = e instanceof Stop ? e.message : `Something unexpected went wrong: ${e?.stack ?? e}`;
     if (state.sent) {
@@ -621,7 +622,7 @@ async function release(argv) {
   }
 
   async function waitForRuns(repository, commit) {
-    let runs = null, err = null;
+    let runs = null, err;
     for (const end = Date.now() + 4 * 60 * 1000; ; wait(10)) {
       await look();
       const r = gh('run', 'list', '--repo', repository, '--commit', commit, '--limit', '20', '--json', 'databaseId,workflowName,name,headSha');

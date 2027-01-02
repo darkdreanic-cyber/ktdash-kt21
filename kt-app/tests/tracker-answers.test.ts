@@ -70,7 +70,7 @@ test('initiative: only Kill Team 2024 ties CP to it', () => {
 test('pending: what each edition waits for before Next Phase', () => {
   const kt24 = ruleset('kt24');
   const at = (n: number, change?: Partial<Settings>) => kt24.pending(steps(game('kt24', change), n));
-  assert.deepEqual([at(0), at(1), at(2)], Array(3).fill({ ready: 0, initiative: undefined })); // Setup and turning point 1
+  assert.deepEqual([at(0), at(1), at(2)], Array.from({ length: 3 }, () => ({ ready: 0, initiative: undefined }))); // Setup and turning point 1
   assert.deepEqual(at(3), { ready: 0, initiative: 'cp' });
   assert.deepEqual(at(3, { autoCp: false }), { ready: 0, initiative: 'unset' });
   assert.deepEqual(kt24.pending(kt24.setInitiative(steps(game('kt24'), 3), 0)), { ready: 0, initiative: undefined });

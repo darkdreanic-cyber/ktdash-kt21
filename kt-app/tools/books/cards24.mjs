@@ -76,7 +76,7 @@ function readTable(words, name, right, bottom) {
   const cols = { atk: midX(ATK), hit: midX(HIT), dmg: midX(DMG) };
   const reach = 0.45 * Math.min(cols.hit - cols.atk, cols.dmg - cols.hit);
   const below = words.filter((w) => midY(w) > name[3] && midY(w) < bottom && w[0] >= name[0] - 110 * k && w[0] < stop);
-  let WR = head('WR');
+  const WR = head('WR');
   // On the cards of equipment the rules have a line and a heading of their own under the values
   const under = WR ? undefined : below.filter((w) => w[4] === 'WR' && Math.abs(w[0] - name[0]) < 14 * k).sort(by(midY))[0];
 
@@ -364,7 +364,7 @@ const SURE = 0.8;
 export function compareTeam24(team, library) {
   const lines = [];
   const at = `teams/${team.id}`;
-  const say = (line) => lines.push({ edition: 'kt24', team: team.id, operative: '', marks: [], values: 1, sure: null, ...line, marks: [...new Set(line.marks ?? [])].filter(Boolean) });
+  const say = (line) => lines.push({ edition: 'kt24', team: team.id, operative: '', values: 1, sure: null, ...line, marks: [...new Set(line.marks ?? [])].filter(Boolean) });
   const own = BOOKS24[team.id] && library.book(BOOKS24[team.id]);
   const used = new Set();
   const special = new Set(); // cards of the special packs that an operative has
@@ -737,7 +737,7 @@ function optionLine(option, op, file, at) {
 
 const COUNTED = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', once: '1', twice: '2' };
 /** The words of a sentence, in one form: "two" and "2" are the same, and so are "1D6" and "D6" */
-const tokens = (t) => even(t).replace(/(\d)(?=[a-z]{3,})/g, '$1 ').replace(/[^a-z0-9"+\/']+/g, ' ').replace(/(?<=[a-z])'(s|t|re|ve|ll)\b/g, '').replace(/'/g, '').split(/\s+/).filter(Boolean).map((w) => COUNTED[w] ?? w.replace(/^1(d\d)/, '$1'));
+const tokens = (t) => even(t).replace(/(\d)(?=[a-z]{3,})/g, '$1 ').replace(/[^a-z0-9"+/']+/g, ' ').replace(/(?<=[a-z])'(s|t|re|ve|ll)\b/g, '').replace(/'/g, '').split(/\s+/).filter(Boolean).map((w) => COUNTED[w] ?? w.replace(/^1(d\d)/, '$1'));
 
 /**
  * Numbers in the rule texts of a team that stand beside none of their two neighbours anywhere in its files. It proves nothing:
