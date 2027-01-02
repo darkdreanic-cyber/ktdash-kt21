@@ -182,3 +182,10 @@ test('a change that the browser refused is only here: another tab does not take 
     answers = true;
   }
 });
+
+test('a backup restored in another tab, and the open game cannot be read anew: nobody knows whether that game was in it, so the warning stays', async () => {
+  const { id } = await noAnswer('kt24');
+  reads = false;
+  await hear('*');
+  assert.deepEqual([store().match?.id, store().unsaved], [id, true]);
+});
