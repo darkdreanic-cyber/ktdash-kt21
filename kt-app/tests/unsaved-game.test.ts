@@ -466,6 +466,19 @@ test('a game whose last try works after all was not lost: no message is left', a
   store().close();
   await settle();
   assert.deepEqual(messages(), []);
+  // Also when a change that was still on its way is refused first, and told
+  const { id } = await unsavedGame();
+  writes = true;
+  const answers: ((works: boolean) => void)[] = waiting = [];
+  cpUp();
+  store().close();
+  waiting = null;
+  answers[0](false);
+  await settle();
+  assert.deepEqual(messages(), [lost('Open', CLOSED)]);
+  answers[1](true);
+  await settle();
+  assert.deepEqual([messages(), cp(stored.get(id))], [[], 2]);
 });
 
 test('a game that cannot be read while an unsaved one is open: its page says so, the open game stays, and it is asked anew later', async () => {

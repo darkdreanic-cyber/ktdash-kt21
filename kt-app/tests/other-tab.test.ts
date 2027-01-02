@@ -16,7 +16,7 @@ Object.assign(globalThis, { document: page, BroadcastChannel: Channel });
 
 interface Store {
   match: MatchState | null; unsaved: boolean; failed: { id: string } | null; missing: string | null; load: (id: string) => Promise<void>; start: (m: MatchState) => Promise<void>;
-  close: () => void; apply: (fn: (m: MatchState) => MatchState) => void;
+  close: () => void; keep: () => Promise<boolean>; apply: (fn: (m: MatchState) => MatchState) => void;
 }
 const { db } = await load<{ db: Record<string, Record<string, unknown>> }>('core/db.ts');
 const { useMatch } = await load<{ useMatch: { getState: () => Store; setState: (s: Partial<Store>) => void } }>('store/matchStore.ts');
@@ -130,7 +130,9 @@ for (const { edition, what, act } of CASES) {
       const was = cps(stored.get(id));
       reads = false;
       await hear(id);
-      assert.equal(store().match?.id, id);
+      assert.deepEqual([store().match?.id, store().unsaved], [id, false]);
+      assert.equal(await store().keep(), true, 'Reload has nothing to store');
+      stays(id, was, 'Reload');
       await comeBack();
       stays(id, was, 'coming back');
       reads = true;
@@ -225,6 +227,19 @@ for (const edition of ['kt24', 'kt18'] as const) {
       assert.deepEqual([store().match === mine, store().unsaved], [true, true]);
     });
   }
+
+  test(`a refused game gives way to another saved one (${edition}): that one was not refused, so another tab is heard`, async () => {
+    const next = game(edition, 'Next');
+    stored.set(next.id, next);
+    await store().start(game(edition, 'Open'));
+    room = false;
+    cpUp();
+    await settle();
+    await store().load(next.id);
+    OTHER_TAB['played on'](next.id);
+    await hear(next.id);
+    assert.equal(cps(store().match), '0 - 7');
+  });
 
   test(`a refused game is closed, and the next one cannot be read (${edition}): that one is shown once another tab has stored it`, async () => {
     const next = game(edition, 'Next');
