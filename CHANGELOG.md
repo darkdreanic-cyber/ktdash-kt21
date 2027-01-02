@@ -2,6 +2,7 @@
 
 What each release changed for visitors, newest first. The site is https://darkdreanic-cyber.github.io/ktdash-kt21/. Older releases are in the git history only.
 
+- **1 January 2027, hundred-and-sixty-second release:** Nothing changes for visitors: the tools that publish the site now check more before a release goes out.
 - **1 January 2027, hundred-and-sixty-first release:** Nothing changes for visitors. The helpers have a second test browser, built on the engine under Safari. It is no iPhone.
 - **1 January 2027, hundred-and-sixtieth release:** Nothing changes for visitors. Groundwork for bringing saved Kill Team 2021 rosters into the new app.
 - **1 January 2027, hundred-and-fifty-ninth release:** The site has a new name: KT Primer. The web address, your rosters and your old backup files stay as they are; new backup files begin with "kt-primer" and name their editions. The icon on a Home Screen may keep its old name; before you remove it, open it and save your backup files there, not in Safari.
